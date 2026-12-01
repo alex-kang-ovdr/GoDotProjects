@@ -28,16 +28,32 @@ on:
       config:
         description: "Android build stage"
         required: true
-        default: "release"
+        default: "test"
         type: choice
         options:
+          - test
           - release
           - debug
           - dev
-          - test
+      distribute_app_tester:
+        description: "Upload APK to Firebase App Distribution (Android App Tester)"
+        required: false
+        default: true
+        type: boolean
+      tester_groups:
+        description: "Firebase App Distribution tester group aliases (comma-separated)"
+        required: false
+        default: "internal-qa"
+        type: string
+      release_notes:
+        description: "Release notes shown in Android App Tester"
+        required: false
+        default: ""
+        type: string
 
 permissions:
   contents: read
+  id-token: write
 
 concurrency:
   group: aos-ci-${{ github.event.pull_request.number || github.ref }}
@@ -119,15 +135,42 @@ jobs:
             console.log(`OK: godot-lib.template_release.aar verified (${actual.slice(0, 16)}...)`);
           '
 
+      - name: Prepare Persistent Test Keystore (App Tester OTA Signing)
+        id: signing
+        env:
+          KEYSTORE_B64: ${{ secrets.AOS_TEST_KEYSTORE_BASE64 }}
+        run: |
+          set -euo pipefail
+          if [[ -n "${KEYSTORE_B64}" ]]; then
+            KS_FILE="${RUNNER_TEMP}/playhub-aos-test.jks"
+            printf '%s' "${KEYSTORE_B64}" | base64 -d > "${KS_FILE}"
+            echo "keystore_path=${KS_FILE}" >> "${GITHUB_OUTPUT}"
+            echo "OK: Persistent test keystore decoded for consistent App Tester OTA signatures"
+          else
+            echo "keystore_path=" >> "${GITHUB_OUTPUT}"
+            echo "INFO: No AOS_TEST_KEYSTORE_BASE64 secret present — using debug signing"
+          fi
+
       - name: Run Android Kotlin Unit Tests & Assemble APK
         id: build_apk
         env:
-          INPUT_CONFIG: ${{ inputs.config || 'release' }}
+          INPUT_CONFIG: ${{ inputs.config || (github.event_name == 'push' && github.ref_name == 'PlayHub-Platform' && 'test' || 'release') }}
+          DISTRIBUTE_APP_TESTER: ${{ inputs.distribute_app_tester == true || (github.event_name == 'push' && github.ref_name == 'PlayHub-Platform') }}
           BRANCH_UNDER_TEST: ${{ github.head_ref || github.ref_name }}
+          PLAYHUB_KEYSTORE_PATH: ${{ steps.signing.outputs.keystore_path }}
+          PLAYHUB_KEYSTORE_PASSWORD: ${{ secrets.AOS_TEST_KEYSTORE_PASSWORD }}
+          PLAYHUB_KEY_ALIAS: ${{ secrets.AOS_TEST_KEY_ALIAS }}
+          PLAYHUB_KEY_PASSWORD: ${{ secrets.AOS_TEST_KEY_PASSWORD }}
+          PLAYHUB_VERSION_CODE: ${{ github.run_number }}
         working-directory: android
         run: |
           set -euo pipefail
           CFG="${INPUT_CONFIG:-release}"
+          PKG_BRANCH="${BRANCH_UNDER_TEST}"
+          if [[ "${DISTRIBUTE_APP_TESTER}" == "true" && "${CFG}" == "test" ]]; then
+            # Canonical trunk package ID registered in Firebase App Distribution: com.playhub.gamedev.test
+            PKG_BRANCH="gamedev"
+          fi
           case "${CFG}" in
             debug)   FLAVOR="cfgDebug";   BTYPE="debug";   SUFFIX="CfgDebugDebug";   BUDGET="30.0" ;;
             dev)     FLAVOR="cfgDev";     BTYPE="debug";   SUFFIX="CfgDevDebug";     BUDGET="30.0" ;;
@@ -135,7 +178,7 @@ jobs:
             release) FLAVOR="cfgRelease"; BTYPE="release"; SUFFIX="CfgReleaseRelease"; BUDGET="28.0" ;;
             *) echo "Unsupported config: ${CFG}" >&2; exit 1 ;;
           esac
-          gradle --no-daemon ":app:testCfgDebugDebugUnitTest" ":app:assemble${SUFFIX}" "-PpackageBranch=${BRANCH_UNDER_TEST}"
+          gradle --no-daemon ":app:testCfgDebugDebugUnitTest" ":app:assemble${SUFFIX}" "-PpackageBranch=${PKG_BRANCH}" "-PversionCode=${PLAYHUB_VERSION_CODE}"
           APK_PATH="$(find "app/build/outputs/apk/${FLAVOR}/${BTYPE}" -maxdepth 1 -name '*.apk' | head -n 1)"
           if [[ -z "${APK_PATH}" || ! -f "${APK_PATH}" ]]; then
             echo "APK not found under app/build/outputs/apk/${FLAVOR}/${BTYPE}" >&2
@@ -144,6 +187,7 @@ jobs:
           echo "config=${CFG}" >> "${GITHUB_OUTPUT}"
           echo "budget=${BUDGET}" >> "${GITHUB_OUTPUT}"
           echo "apk_path=android/${APK_PATH}" >> "${GITHUB_OUTPUT}"
+          echo "distribute=${DISTRIBUTE_APP_TESTER}" >> "${GITHUB_OUTPUT}"
 
       - name: Run 5-Gate Android APK Security & Footprint Verifier
         env:
@@ -209,3 +253,22 @@ jobs:
           name: PlayHub-AOS-${{ steps.build_apk.outputs.config }}-apk
           path: ${{ steps.build_apk.outputs.apk_path }}
           retention-days: 14
+
+      - name: Authenticate to Google Cloud (WIF OIDC) for Firebase App Distribution
+        id: gcp_auth
+        if: steps.build_apk.outputs.distribute == 'true' && steps.build_apk.outputs.config == 'test' && secrets.FIREBASE_ANDROID_APP_ID_TEST != ''
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: projects/88778617121/locations/global/workloadIdentityPools/github-actions-pool/providers/github-oidc
+          service_account: github-ci-deployer@playhub-dev-2611.iam.gserviceaccount.com
+          token_format: access_token
+
+      - name: Distribute APK to Firebase App Distribution (Android App Tester)
+        if: steps.build_apk.outputs.distribute == 'true' && steps.build_apk.outputs.config == 'test' && secrets.FIREBASE_ANDROID_APP_ID_TEST != ''
+        env:
+          FIREBASE_ACCESS_TOKEN: ${{ steps.gcp_auth.outputs.access_token }}
+          FIREBASE_ANDROID_APP_ID_TEST: ${{ secrets.FIREBASE_ANDROID_APP_ID_TEST }}
+          FIREBASE_TESTER_GROUPS: ${{ inputs.tester_groups || 'internal-qa' }}
+          FIREBASE_RELEASE_NOTES: ${{ inputs.release_notes || format('PlayHub AOS ({0} @ {1}) — run #{2}', github.ref_name, github.sha, github.run_number) }}
+        run: |
+          node tools/aos/distribute-app-tester.mjs --apk "${{ steps.build_apk.outputs.apk_path }}"

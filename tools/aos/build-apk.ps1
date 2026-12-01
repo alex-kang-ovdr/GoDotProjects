@@ -3,6 +3,8 @@
     [string]$Config = "debug",
     [string]$PackageBranch = "",
     [string]$HubBaseUrl = "",
+    [int]$VersionCode = 0,
+    [string]$VersionName = "",
     [switch]$IncludeX86,
     [switch]$BundleAab,
     [switch]$SkipTests,
@@ -50,7 +52,24 @@ $gradleArgs += $targetTask
 
 if ($PackageBranch) { $gradleArgs += "-PpackageBranch=$PackageBranch" }
 if ($HubBaseUrl) { $gradleArgs += "-PhubBaseUrl=$HubBaseUrl" }
+if ($VersionCode -gt 0) { $gradleArgs += "-PversionCode=$VersionCode" }
+if ($VersionName) { $gradleArgs += "-PversionName=$VersionName" }
 if ($IncludeX86) { $gradleArgs += "-PincludeX86=true" }
+
+# Auto-load local persistent test keystore metadata (stored outside repo) when building App Tester 'test' stage
+if ($Config -eq "test" -and -not $env:PLAYHUB_KEYSTORE_PATH) {
+    $localSecretMeta = Join-Path $HOME ".playhub-secrets\playhub-aos-test.env.json"
+    if (Test-Path $localSecretMeta) {
+        $meta = Get-Content $localSecretMeta -Raw | ConvertFrom-Json
+        if ($meta.keystorePath -and (Test-Path $meta.keystorePath)) {
+            $env:PLAYHUB_KEYSTORE_PATH = $meta.keystorePath
+            $env:PLAYHUB_KEYSTORE_PASSWORD = $meta.storePassword
+            $env:PLAYHUB_KEY_ALIAS = $meta.keyAlias
+            $env:PLAYHUB_KEY_PASSWORD = $meta.keyPassword
+            Write-Host "Using persistent local test keystore: $($meta.keystorePath) (alias=$($meta.keyAlias))"
+        }
+    }
+}
 
 Push-Location $androidDir
 try {

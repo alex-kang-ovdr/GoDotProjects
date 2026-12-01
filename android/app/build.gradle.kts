@@ -64,8 +64,14 @@ android {
         applicationId = "com.playhub.$packageBranchSegment"
         minSdk = 24
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.1.0"
+        val resolvedVersionCode = (findProperty("versionCode") as String?)?.trim()?.toIntOrNull()
+            ?: System.getenv("PLAYHUB_VERSION_CODE")?.trim()?.toIntOrNull()
+            ?: 1
+        val resolvedVersionName = (findProperty("versionName") as String?)?.trim()?.ifEmpty { null }
+            ?: System.getenv("PLAYHUB_VERSION_NAME")?.trim()?.ifEmpty { null }
+            ?: "0.1.0"
+        versionCode = resolvedVersionCode
+        versionName = resolvedVersionName
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -124,6 +130,31 @@ android {
         }
     }
 
+    val keystorePath = (findProperty("keystorePath") as String?)?.trim()?.ifEmpty { null }
+        ?: System.getenv("PLAYHUB_KEYSTORE_PATH")?.trim()?.ifEmpty { null }
+    val keystorePassword = (findProperty("keystorePassword") as String?)?.trim()?.ifEmpty { null }
+        ?: System.getenv("PLAYHUB_KEYSTORE_PASSWORD")?.trim()?.ifEmpty { null }
+    val keyAliasProp = (findProperty("keyAlias") as String?)?.trim()?.ifEmpty { null }
+        ?: System.getenv("PLAYHUB_KEY_ALIAS")?.trim()?.ifEmpty { null }
+    val keyPasswordProp = (findProperty("keyPassword") as String?)?.trim()?.ifEmpty { null }
+        ?: System.getenv("PLAYHUB_KEY_PASSWORD")?.trim()?.ifEmpty { null }
+    val hasReleaseUploadKeystore = keystorePath != null &&
+        file(keystorePath).exists() &&
+        !keystorePassword.isNullOrEmpty() &&
+        !keyAliasProp.isNullOrEmpty() &&
+        !keyPasswordProp.isNullOrEmpty()
+
+    signingConfigs {
+        if (hasReleaseUploadKeystore) {
+            create("releaseUpload") {
+                storeFile = file(keystorePath!!)
+                storePassword = keystorePassword
+                keyAlias = keyAliasProp
+                keyPassword = keyPasswordProp
+            }
+        }
+    }
+
     buildTypes {
         getByName("debug") {
             isDebuggable = true
@@ -134,8 +165,13 @@ android {
             isDebuggable = false
             isMinifyEnabled = true
             isShrinkResources = true
-            // Placeholder debug signing for local/CI verification; live uses Play App Signing upload keystore.
-            signingConfig = signingConfigs.getByName("debug")
+            // Uses persistent upload/test keystore when configured (App Tester OTA / Play App Signing);
+            // falls back to debug keystore for unprivileged local/PR verification.
+            signingConfig = if (hasReleaseUploadKeystore) {
+                signingConfigs.getByName("releaseUpload")
+            } else {
+                signingConfigs.getByName("debug")
+            }
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }
@@ -170,7 +206,7 @@ android {
             resValue("string", "app_name", "$appLabelPrefix (test)")
             buildConfigField("String", "BUILD_STAGE", "\"test\"")
             buildConfigField("boolean", "ALLOW_FARM_SELECTOR", "true")
-            buildConfigField("String", "HUB_BASE_URL", "\"${hubBaseUrlProp.ifEmpty { "https://test.playhub.example.com" }}\"")
+            buildConfigField("String", "HUB_BASE_URL", "\"${hubBaseUrlProp.ifEmpty { "https://playhub-dev-2611.web.app" }}\"")
         }
         create("cfgRelease") {
             dimension = "stage"
