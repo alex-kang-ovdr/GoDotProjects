@@ -1650,8 +1650,8 @@ func get_crew_walk_overlay_barrier_buckets(walk_info: Dictionary = {}) -> Dictio
 	return {"doorless_walkable": doorless_walkable, "doorless_dim": doorless_dim, "doors": doors}
 
 ## 크루 이동 가능 영역 뷰모드 전용 오버레이 렌더러
-## V51: 전선·배관·포탑 숨김 · 격벽 위 테두리 없는 단색 강조 · 도어 없는 격벽 붉은색 강조 · 도어 앰버 골드 강조
-func draw_crew_walkability_overlay(canvas: CanvasItem, offset: Vector2 = Vector2.ZERO, crew_size: float = 26.0) -> void:
+## V52: 전선·배관·포탑 숨김 · 격벽 위 테두리 없는 단색 강조 · 도어 없는 격벽 붉은색 · 도어 앰버 골드 · 빌드 모드 크루 숨김 지원
+func draw_crew_walkability_overlay(canvas: CanvasItem, offset: Vector2 = Vector2.ZERO, crew_size: float = 26.0, show_crew: bool = true) -> void:
 	if model == null:
 		return
 	var info := compute_crew_walkability()
@@ -1742,7 +1742,9 @@ func draw_crew_walkability_overlay(canvas: CanvasItem, offset: Vector2 = Vector2
 			canvas.draw_circle(emid, 3.6, Color("1a0606", 0.95))
 			canvas.draw_circle(emid, 2.0, Color("ffe8cc", 0.98))
 
-	# 5) 생존 크루 위치 표시 (유효 셀 기준)
+	# 5) 생존 크루 위치 표시 (빌드 모드 등 show_crew=false 시 숨김)
+	if not show_crew:
+		return
 	for c in crew:
 		if float(c.hp) <= 0.0:
 			continue

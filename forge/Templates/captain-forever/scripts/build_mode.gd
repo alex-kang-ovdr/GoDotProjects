@@ -703,6 +703,7 @@ func _ready() -> void:
 	world_layer.add_child(player)
 	player.initialize_player()
 	player.hide_crew_in_power_overlay = true
+	player.hide_crew_visuals = true
 	player.build_clean_view = true
 	player.freeze = true
 	_apply_ship_build_rotation()

@@ -3337,6 +3337,17 @@ func _run() -> void:
 		assert(str(d_bh.get("kind", "")) == "door", "doors bucket must contain only doors")
 	for r_bh in (b51.doorless_walkable as Array):
 		assert(str(r_bh.get("kind", "")) != "door", "doorless_walkable bucket must contain only non-door bulkheads")
+	# 50d. V52 빌드 모드에서는 모든 뷰모드(crew_walk 포함)에서 크루 스프라이트 숨김, 실전 함선은 크루 표시 유지
+	assert(not ship50.hide_crew_visuals and ship50.should_draw_crew_visuals(),
+		"Live combat ship in crew_walk/interior must still allow drawing crew visuals")
+	var bm52 := BuildMode.new()
+	root.add_child(bm52)
+	await process_frame
+	for vm52 in ["interior", "exterior", "crew_walk", "power", "cooling"]:
+		bm52.set_view_mode(vm52)
+		assert(bm52.player.hide_crew_visuals and not bm52.player.should_draw_crew_visuals(),
+			"BuildMode must hide crew visuals in view_mode=%s" % vm52)
+	bm52.queue_free()
 	ship50.queue_free()
 	await process_frame
 

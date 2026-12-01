@@ -26,6 +26,7 @@ var model: ShipModel = ShipModelScript.new()
 var interior: ShipInteriorSim = null
 var show_power_overlay := false
 var hide_crew_in_power_overlay := false
+var hide_crew_visuals := false
 var build_clean_view := false
 var render_view_mode := "interior" # "interior" | "exterior" | "crew_walk" | "power" | "cooling"
 var shield_layers := 0
@@ -263,6 +264,14 @@ static func should_draw_conduits_in_view_mode(mode_id: String, is_build_clean_fl
 	if is_build_clean_flag and mode_id == "interior" and not is_power_ov:
 		return false
 	return true
+
+func should_draw_crew_visuals() -> bool:
+	if hide_crew_visuals or build_clean_view:
+		return false
+	var is_power_view := show_power_overlay or render_view_mode == "power"
+	if hide_crew_in_power_overlay and is_power_view:
+		return false
+	return render_view_mode != "exterior" and render_view_mode != "cooling"
 
 ## 그리디 2D 직사각형 병합: 360개 개별 셀 충돌체를 ~18~30개 무손실 직사각형으로 통합하여 물리 솔버 부하 90%+ 절감
 func _compute_merged_cell_boxes() -> Array[Rect2i]:
@@ -2235,14 +2244,14 @@ func _draw_cosmoteer_ship(shake: Vector2, hull_cells: Dictionary) -> void:
 	# Pass 6A: 내부 데크·격벽·방화문·배선·냉각관·승조원 (포탑 아래 레이어)
 	if interior != null and not is_exterior_view:
 		if is_crew_walk_view:
-			interior.draw_crew_walkability_overlay(self, shake, 26.0)
+			interior.draw_crew_walkability_overlay(self, shake, 26.0, should_draw_crew_visuals())
 		elif render_view_mode == "cooling":
 			interior.draw_cooling_pipe_overlay(self, shake, false)
 		elif is_build_clean:
 			interior.draw_bulkheads_only(self, shake)
 		else:
 			var is_power_view := show_power_overlay or render_view_mode == "power"
-			var draw_crew := not (hide_crew_in_power_overlay and is_power_view)
+			var draw_crew := should_draw_crew_visuals()
 			var draw_cooling := not (hide_crew_in_power_overlay and is_power_view)
 			interior.draw_interior_overlays(self, shake, is_power_view, 26.0, draw_crew, draw_cooling, false)
 
