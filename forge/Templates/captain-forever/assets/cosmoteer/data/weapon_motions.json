@@ -1257,16 +1257,16 @@
       ],
       "mirror_right_barrel": true,
       "barrels_behind_housing": true,
-      "rest_frame": "cannon_deck_b0",
+      "rest_frame": "cannon_deck_tl0",
       "fire_sequence": [
-        "cannon_deck_b1",
-        "cannon_deck_b2",
-        "cannon_deck_b3",
-        "cannon_deck_b4",
-        "cannon_deck_b5",
-        "cannon_deck_b6",
-        "cannon_deck_b7",
-        "cannon_deck_b0"
+        "cannon_deck_tl0",
+        "cannon_deck_tl1",
+        "cannon_deck_tl2",
+        "cannon_deck_tl3",
+        "cannon_deck_tl4",
+        "cannon_deck_tl5",
+        "cannon_deck_tl6",
+        "cannon_deck_tl7"
       ],
       "recoil_px": 0.0,
       "rea_controllers": [
@@ -1274,6 +1274,31 @@
         "TurretWeapon",
         "BulletEmitter",
         "PartTriggerProxy"
+      ],
+      "composite_turret": true,
+      "turret_scale_cells": [
+        7.0,
+        7.0
+      ],
+      "fire_left_sequence": [
+        "cannon_deck_tl0",
+        "cannon_deck_tl1",
+        "cannon_deck_tl2",
+        "cannon_deck_tl3",
+        "cannon_deck_tl4",
+        "cannon_deck_tl5",
+        "cannon_deck_tl6",
+        "cannon_deck_tl7"
+      ],
+      "fire_right_sequence": [
+        "cannon_deck_tr0",
+        "cannon_deck_tr1",
+        "cannon_deck_tr2",
+        "cannon_deck_tr3",
+        "cannon_deck_tr4",
+        "cannon_deck_tr5",
+        "cannon_deck_tr6",
+        "cannon_deck_tr7"
       ]
     },
     "cosmoteer.flak_cannon_large": {
@@ -1472,10 +1497,10 @@
       ],
       "shell_offset_cells": [
         0.0,
-        -1.0
+        -1.25
       ],
       "shell_size_cells": [
-        3.0,
+        4.0,
         4.0
       ],
       "recoil_px": 1.8,
@@ -1667,6 +1692,12 @@
         "FixedWeapon",
         "RailgunProjectile",
         "BulletEmitter"
+      ],
+      "overclock_sequence": [
+        "railgun_oc0",
+        "railgun_oc1",
+        "railgun_oc2",
+        "railgun_oc3"
       ]
     },
     "cosmoteer.railgun_accelerator": {

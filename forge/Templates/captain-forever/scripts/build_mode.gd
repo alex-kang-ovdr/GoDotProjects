@@ -13,7 +13,6 @@ const UiTheme = preload("res://scripts/ui_scale_theme.gd")
 const TouchPinchScript = preload("res://scripts/touch_pinch_helper.gd")
 
 const MAX_UNDO_HISTORY := 60
-const DOUBLE_TAP_REMOVE_MSEC := 360
 
 const VIEW_MODES := [
 	{"id": "interior", "label": "내부", "short": "내부", "title": "기본 빌드", "color": Color("6ef2ff")},
@@ -506,6 +505,7 @@ class PartSlotCard extends Control:
 # ==============================================================================
 
 var world_layer: Node2D
+var _weapon_arc_overlay: Node2D = null
 var _warning_overlay: Node2D = null
 var _callout_overlay: Node2D = null
 var _callout_queue: Array[Dictionary] = []
@@ -537,13 +537,10 @@ var _remove_sweep_last_world := Vector2.ZERO
 var _remove_sweep_pre_snap: Dictionary = {}
 var _remove_sweep_erased_count := 0
 
-# 기존 설치물 장착 해제 -> 재설치 우선 파트 (기본 selected_kind/quarter_turn 유지 + 좌하단 구조 탭 위 플로팅 표시)
+# 기존 설치물 선택/하이라이트 -> 재터치(천천히/빠르게 동일 로직) 장착 해제 · 재설치 우선 파트
+var selected_installed_uid: int = -1
 var reinstall_kind: String = ""
 var reinstall_turn: int = 0
-var _reinstall_source_anchor := Vector2i(9999, 9999)
-var _reinstall_source_cells: Array[Vector2i] = []
-var _reinstall_source_msec: int = -100000
-var _reinstall_source_screen := Vector2.ZERO
 var _last_picked_kind: String = ""
 var _last_picked_turn: int = 0
 var _last_picked_anchor := Vector2i(9999, 9999)
@@ -716,6 +713,13 @@ func _ready() -> void:
 	camera.zoom = Vector2(1.06, 1.06)
 	camera.offset = Vector2(0.0, 14.0)
 	world_layer.add_child(camera)
+
+	# 무기 사격각 부채꼴 인디케이터 및 선택된 설치 파츠 하이라이트 오버레이 (함선 선체 위 z=3, 경고 z=4 아래)
+	_weapon_arc_overlay = Node2D.new()
+	_weapon_arc_overlay.name = "WeaponArcAndSelectionOverlay"
+	_weapon_arc_overlay.z_index = 3
+	_weapon_arc_overlay.draw.connect(_draw_weapon_arc_and_selection_overlay)
+	world_layer.add_child(_weapon_arc_overlay)
 
 	# 미연결 파츠 적색 경고 오버레이 (정적 선체 z=-1 및 동적 포탑 z=0 위에 렌더, 콜아웃 z=10 아래)
 	_warning_overlay = Node2D.new()
@@ -2871,12 +2875,27 @@ func _sync_reinstall_badge() -> void:
 func cancel_selected_part() -> void:
 	deselect_part()
 
+func get_selected_installed_part() -> PartData:
+	if selected_installed_uid < 0 or player == null or player.model == null:
+		return null
+	for p in player.model.parts:
+		if p.uid == selected_installed_uid:
+			return p
+	selected_installed_uid = -1
+	return null
+
+func clear_selected_installed_part() -> void:
+	if selected_installed_uid != -1:
+		selected_installed_uid = -1
+		if _weapon_arc_overlay != null:
+			_weapon_arc_overlay.queue_redraw()
+		queue_redraw()
+
 func clear_reinstall_part() -> void:
-	var had := has_reinstall_part()
+	var had := has_reinstall_part() or selected_installed_uid != -1
+	selected_installed_uid = -1
 	reinstall_kind = ""
 	reinstall_turn = 0
-	_reinstall_source_anchor = Vector2i(9999, 9999)
-	_reinstall_source_cells.clear()
 	_last_picked_kind = ""
 	_last_picked_turn = 0
 	_last_picked_anchor = Vector2i(9999, 9999)
@@ -3026,12 +3045,13 @@ func rotate_part(step: int = 1) -> void:
 
 func toggle_overwrite_mode() -> void:
 	overwrite_mode = not overwrite_mode
+	clear_selected_installed_part()
 	if overwrite_mode and remove_mode:
 		remove_mode = false
 		end_remove_sweep()
 	_sync_toggle_buttons()
 	_refresh_palette_highlights()
-	_status_msg = "덮어쓰기 ON · 기존 파츠 위를 터치하면 선택한 파츠로 즉시 교체됩니다" if overwrite_mode else "덮어쓰기 OFF · 기존 파츠 터치 시 장착 해제(재설치)"
+	_status_msg = "덮어쓰기 ON · 기존 파츠 위를 터치하면 선택한 파츠로 즉시 교체됩니다" if overwrite_mode else "덮어쓰기 OFF · 설치 파츠 1회 터치 선택 · 재터치 장착 해제"
 	_update_preview_and_stats()
 	queue_redraw()
 
@@ -3529,8 +3549,8 @@ func _try_overwrite_place(cell: Vector2i, place_kind: String, place_turn: int, _
 	last_refund_credits = refunded
 	refund_credits_total += refunded
 
-	# 재설치 후에도 선택된 파트 창에 해당 파트를 그대로 유지 (더블터치 타이머/임시 스냅만 리셋)
-	_reinstall_source_msec = -100000
+	# 재설치 후에도 선택된 파트 창에 해당 파트를 그대로 유지
+	selected_installed_uid = -1
 	_last_picked_cells.clear()
 	_last_picked_anchor = Vector2i(9999, 9999)
 	_push_undo_snapshot(before_overwrite)
@@ -3572,31 +3592,21 @@ func try_interact_world(world_pos: Vector2, is_right_click: bool = false, is_tou
 		_update_preview_and_stats()
 		return false
 
-	var now_ms := Time.get_ticks_msec()
-	var screen_pt := _world_to_viewport(world_pos)
-
-	# 빠른 더블 터치(360ms 이내 동일 파트 재터치) -> 방금 장착 해제된 재설치 파트를 폐기하여 즉시 제거 완료!
-	if has_reinstall_part() and not overwrite_mode and (now_ms - _reinstall_source_msec) <= DOUBLE_TAP_REMOVE_MSEC:
-		var same_spot := (cell in _reinstall_source_cells) or screen_pt.distance_to(_reinstall_source_screen) <= 44.0
-		if same_spot and player.model.part_at(cell) == null:
-			var removed_name := _part_display_title(reinstall_kind)
-			clear_reinstall_part()
-			_status_msg = "빠른 더블 터치 · 파트 제거 완료 (%s)" % removed_name
-			_update_preview_and_stats()
-			queue_redraw()
-			return true
-
 	var place_kind := get_active_place_kind()
 	var place_turn := get_active_place_turn()
 	var existing_installed := player.model.part_at(cell)
 
 	# 덮어쓰기 ON -> 설치 가능 여부 확인 없이 빈 공간/기존 파츠/발화 구역 모두 강제 설치 (겹치면 삭제 + 환불)
 	if overwrite_mode:
+		selected_installed_uid = -1
 		return _try_overwrite_place(cell, place_kind, place_turn, is_diag)
 
-	# 덮어쓰기 OFF + 기존 설치물 터치 -> 장착 해제 후 재설치 파트로 지정 (기본 선택 파트는 변경하지 않음!)
+	# 덮어쓰기 OFF + 기존 설치물 터치:
+	# 1회 터치 -> 해당 설치 파츠 선택 + 하이라이트 (기본 selected_kind 유지, 재설치 슬롯에 연동)
+	# 동일 파츠 재터치 (천천히 터치든 빠른 두 번 터치든 동일한 단일 로직) -> 장착 해제!
 	if existing_installed != null:
 		if not player.model.can_remove_part(existing_installed):
+			clear_selected_installed_part()
 			_status_msg = "마지막 조종실(코어)은 장착 해제할 수 없습니다"
 			_update_preview_and_stats()
 			return false
@@ -3604,6 +3614,22 @@ func try_interact_world(world_pos: Vector2, is_right_click: bool = false, is_tou
 		var picked_turn := posmod(existing_installed.quarter_turn, 4)
 		var picked_anchor := existing_installed.cell
 		var picked_cells: Array[Vector2i] = existing_installed.cells().duplicate()
+		if existing_installed.uid != selected_installed_uid:
+			selected_installed_uid = existing_installed.uid
+			reinstall_kind = picked_kind
+			reinstall_turn = picked_turn
+			_last_picked_kind = picked_kind
+			_last_picked_turn = picked_turn
+			_last_picked_anchor = picked_anchor
+			_last_picked_cells = picked_cells
+			_hover_cell = picked_anchor
+			_sync_reinstall_badge()
+			_sync_toggle_buttons()
+			_sync_responsive_layout()
+			_status_msg = "설치 파츠 선택: %s (한 번 더 터치 시 장착 해제)" % _part_display_title(picked_kind)
+			_update_preview_and_stats()
+			queue_redraw()
+			return true
 		var before_unequip := _capture_snapshot()
 		var mirror_c := ShipModel.mirror_cell(cell, is_diag, symmetry_axis_step)
 		player.model.remove(existing_installed.uid)
@@ -3611,27 +3637,27 @@ func try_interact_world(world_pos: Vector2, is_right_click: bool = false, is_tou
 			var twin_installed := player.model.part_at(mirror_c)
 			if twin_installed != null and player.model.can_remove_part(twin_installed):
 				player.model.remove(twin_installed.uid)
+		selected_installed_uid = -1
 		_push_undo_snapshot(before_unequip)
 		_refresh_ship()
 		ShipModel.save_player_blueprint(player.model)
-		# 기본 selected_kind / quarter_turn / _palette_filter는 절대 변경하지 않고 재설치 파트로만 설정!
+		# 기본 selected_kind / quarter_turn / _palette_filter는 유지하고 재설치 파트로 연동
 		reinstall_kind = picked_kind
 		reinstall_turn = picked_turn
-		_reinstall_source_anchor = picked_anchor
-		_reinstall_source_cells = picked_cells
-		_reinstall_source_msec = now_ms
-		_reinstall_source_screen = screen_pt
 		_last_picked_kind = picked_kind
 		_last_picked_turn = picked_turn
 		_last_picked_anchor = picked_anchor
 		_last_picked_cells = picked_cells
 		_hover_cell = picked_anchor
+		_sync_reinstall_badge()
 		_sync_toggle_buttons()
 		_sync_responsive_layout()
-		_status_msg = "재설치 대기: %s (터치 시 재설치 우선 · 빠른 더블터치 시 제거)" % _part_display_title(picked_kind)
+		_status_msg = "장착 해제: %s (빈 슬롯 터치 시 재설치)" % _part_display_title(picked_kind)
 		_update_preview_and_stats()
 		queue_redraw()
 		return true
+
+	selected_installed_uid = -1
 
 	# 빈 공간 터치 (덮어쓰기 OFF): 선택된 파츠가 없으면 설치하지 않음
 	if place_kind.is_empty():
@@ -3655,7 +3681,6 @@ func try_interact_world(world_pos: Vector2, is_right_click: bool = false, is_tou
 			if player.model.can_place(m_probe, m_cell):
 				mirrored_ok = player.model.attach(m_probe, m_cell)
 		# 파트 설치 해제 후 재설치해도 선택된 파트 창은 그대로 해당 파트로 유지!
-		_reinstall_source_msec = -100000
 		_last_picked_cells.clear()
 		_last_picked_anchor = Vector2i(9999, 9999)
 		_push_undo_snapshot(before_attach)
@@ -3747,22 +3772,15 @@ func is_world_pos_non_installable(world_pos: Vector2, is_touch: bool = false) ->
 		return prot.has(cell)
 
 	# 덮어쓰기 OFF:
-	# 1) 빠른 더블터치 제거 대기 위치는 설치 불가 패닝/취소 대상에서 제외
-	if has_reinstall_part() and (Time.get_ticks_msec() - _reinstall_source_msec) <= DOUBLE_TAP_REMOVE_MSEC:
-		var screen_pt := _world_to_viewport(world_pos)
-		var same_spot := (cell in _reinstall_source_cells) or screen_pt.distance_to(_reinstall_source_screen) <= 44.0
-		if same_spot and existing_installed == null:
-			return false
-
-	# 2) 기존 설치 파츠 위: 장착 해제 가능한 파츠는 픽업 유지, 불가한 단독 코어는 설치 불가 취급
+	# 1) 기존 설치 파츠 위: 장착 해제 가능한 파츠는 1회 터치 선택·하이라이트 / 재터치 장착 해제, 단독 코어는 설치 불가 취급
 	if existing_installed != null:
 		return not player.model.can_remove_part(existing_installed)
 
-	# 3) 빈 공간 + 선택 파츠 없음 -> 설치 불가 (드래그 패닝 가능)
+	# 2) 빈 공간 + 선택 파츠 없음 -> 설치 불가 (드래그 패닝 가능)
 	if place_kind.is_empty():
 		return true
 
-	# 4) 빈 공간 + 선택 파츠 있음 -> 유효 녹색 설치 슬롯(함체 인접 + 비중복 + 비발화)에 스냅 가능 여부 확인
+	# 3) 빈 공간 + 선택 파츠 있음 -> 유효 녹색 설치 슬롯(함체 인접 + 비중복 + 비발화)에 스냅 가능 여부 확인
 	var probe := player.model.make_part(place_kind, Vector2i.ZERO, place_turn)
 	var snap_cell := _nearest_valid_socket(world_pos, probe, BalanceData.CELL * (0.95 if is_touch else 0.55))
 	return not player.model.can_place(probe, snap_cell)
@@ -3977,7 +3995,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			if _non_inst_press_active and _non_inst_pointer == -1 and mb.button_index == MOUSE_BUTTON_LEFT:
 				var was_panning := _non_inst_panning
 				_reset_non_inst_gesture()
-				if not was_panning and not get_active_place_kind().is_empty():
+				if not was_panning and (not get_active_place_kind().is_empty() or selected_installed_uid != -1):
 					deselect_part()
 					_status_msg = "설치 불가 영역 클릭 · 파츠 선택 해제"
 					_update_preview_and_stats()
@@ -4083,7 +4101,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			if _non_inst_press_active and _non_inst_pointer == st.index:
 				var was_panning := _non_inst_panning
 				_reset_non_inst_gesture()
-				if not st.canceled and not was_panning and not get_active_place_kind().is_empty():
+				if not st.canceled and not was_panning and (not get_active_place_kind().is_empty() or selected_installed_uid != -1):
 					deselect_part()
 					_status_msg = "설치 불가 영역 터치 · 파츠 선택 해제"
 					_update_preview_and_stats()
@@ -4147,6 +4165,8 @@ func _physics_process(_delta: float) -> void:
 		player.apply_player_thrusters(maxf(fwd, 0.0), maxf(-fwd, 0.0), turn, strafe)
 		camera.global_position = player.global_position
 		queue_redraw()
+		if _weapon_arc_overlay != null:
+			_weapon_arc_overlay.queue_redraw()
 		if _warning_overlay != null:
 			_warning_overlay.queue_redraw()
 		if _callout_overlay != null:
@@ -4155,6 +4175,8 @@ func _physics_process(_delta: float) -> void:
 		if camera.global_position != player.global_position:
 			camera.global_position = player.global_position
 			queue_redraw()
+		if _weapon_arc_overlay != null and selected_installed_uid != -1:
+			_weapon_arc_overlay.queue_redraw()
 		if _warning_overlay != null and player != null and player.model != null and not player.model.disconnected_parts().is_empty():
 			_warning_overlay.queue_redraw()
 
@@ -4484,6 +4506,257 @@ func _draw_world_callout_on(canvas: CanvasItem, anchor_world: Vector2, offset_px
 	var baseline := box_rect.position + Vector2(pad.x, pad.y + font.get_ascent(fsz) - 1.0)
 	canvas.draw_string(font, baseline, text, HORIZONTAL_ALIGNMENT_LEFT, -1, fsz, text_col)
 
+static func is_weapon_kind(kind: String) -> bool:
+	if kind.is_empty():
+		return false
+	var wkey := "missile" if kind == "missile_launcher" else ("mini_missile" if kind == "mini_missile_launcher" else kind)
+	return BalanceData.WEAPONS.has(wkey) or CosmoteerWeaponRigs.has_weapon_rig(kind)
+
+static func get_weapon_firing_arc_deg(kind: String) -> float:
+	if not is_weapon_kind(kind):
+		return 0.0
+	var spec := BalanceData.weapon_spec(kind)
+	if spec.has("firing_arc_deg"):
+		return clampf(float(spec.get("firing_arc_deg", 120.0)), 12.0, 360.0)
+	var motion := CosmoteerWeaponRigs.get_weapon_motion(kind)
+	if motion.has("firing_arc_deg") and float(motion.get("firing_arc_deg", 0.0)) > 0.0:
+		return clampf(float(motion.get("firing_arc_deg", 120.0)), 12.0, 360.0)
+	if kind == "mini_missile_launcher":
+		return 360.0
+	return 120.0
+
+static func get_weapon_arc_color(kind: String) -> Color:
+	var spec := BalanceData.weapon_spec(kind)
+	if spec.has("color"):
+		return Color(str(spec.get("color", "6ef2ff")))
+	var mod: Dictionary = BalanceData.MODULES.get(kind, {})
+	if mod.has("stroke"):
+		return Color(str(mod.get("stroke", "6ef2ff")))
+	return Color("6ef2ff")
+
+func _weapon_arc_descriptor(part: PartData, source: String) -> Dictionary:
+	var cs := BalanceData.CELL
+	var arc_deg := get_weapon_firing_arc_deg(part.kind)
+	var aim_local := float(part.quarter_turn) * PI * 0.5
+	var hull_rot := aim_local + PI * 0.5
+	var rig := CosmoteerWeaponRigs.get_rig(part.kind)
+	var piv_off: Vector2 = (rig.get("pivot", Vector2.ZERO) as Vector2) if not rig.is_empty() else Vector2.ZERO
+	var pivot_local := part.local_center_px() + (piv_off * cs * 0.96).rotated(hull_rot)
+	var cells := part.cells()
+	var min_x := 999
+	var max_x := -999
+	var min_y := 999
+	var max_y := -999
+	for c in cells:
+		min_x = mini(min_x, c.x)
+		max_x = maxi(max_x, c.x)
+		min_y = mini(min_y, c.y)
+		max_y = maxi(max_y, c.y)
+	var span_cells := maxi(max_x - min_x + 1, max_y - min_y + 1)
+	var radius := maxf(cs * 2.15, (float(span_cells) * 0.5 + 1.45) * cs)
+	return {
+		"source": source,
+		"uid": part.uid,
+		"kind": part.kind,
+		"cell": part.cell,
+		"quarter_turn": posmod(part.quarter_turn, 4),
+		"arc_deg": arc_deg,
+		"pivot_local": pivot_local,
+		"aim_angle_local": aim_local,
+		"radius": radius,
+		"color": get_weapon_arc_color(part.kind),
+	}
+
+func get_weapon_arc_indicator_targets() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if player == null or player.model == null or test_flight_active or remove_mode:
+		return out
+	var active_kind := get_active_place_kind()
+	var sel_part := get_selected_installed_part()
+	if active_kind.is_empty() and sel_part != null:
+		active_kind = sel_part.kind
+	if not is_weapon_kind(active_kind):
+		return out
+
+	# 1) 현재 함선에 이미 설치된 동일 무기 파츠 전부 표시
+	for p in player.model.parts:
+		if p.kind == active_kind:
+			var src := "selected_installed" if p.uid == selected_installed_uid else "installed"
+			out.append(_weapon_arc_descriptor(p, src))
+
+	# 2) 새로 배치할 위치(호버 또는 활성 슬롯 + 대칭 미러) 프리뷰 사격각 부채꼴 표시
+	var place_kind := get_active_place_kind()
+	if not place_kind.is_empty() and place_kind == active_kind and selected_installed_uid == -1:
+		var place_turn := get_active_place_turn()
+		var probe := PartData.new(0, place_kind, Vector2i.ZERO, place_turn)
+		var hover_anchor := get_hover_preview_anchor()
+		var anchor := hover_anchor
+		if anchor.x == 999:
+			var candidates := _get_cached_candidates(probe)
+			anchor = _pick_display_socket(candidates)
+		if anchor.x != 999:
+			var p_prev := PartData.new(-100, place_kind, anchor, place_turn)
+			out.append(_weapon_arc_descriptor(p_prev, "preview"))
+			var mirror := compute_non_overlapping_mirror(probe, anchor)
+			if bool(mirror.get("valid", false)):
+				var m_probe: PartData = mirror.probe
+				var m_cell: Vector2i = mirror.cell
+				var m_ok: bool = overwrite_mode or player.model.can_place(m_probe, m_cell)
+				if m_ok and overwrite_mode:
+					var prot_cells := _sole_core_protected_cells(place_kind)
+					for mc_chk in m_probe.cells():
+						if prot_cells.has(mc_chk):
+							m_ok = false
+							break
+				if m_ok:
+					var m_prev := PartData.new(-101, place_kind, m_cell, int(mirror.turn))
+					out.append(_weapon_arc_descriptor(m_prev, "preview_mirror"))
+	return out
+
+func _draw_part_perimeter_highlight(canvas: Node2D, part: PartData, fill_col: Color, glow_col: Color, border_col: Color, draw_brackets: bool) -> void:
+	if part == null:
+		return
+	var cs := BalanceData.CELL
+	var half := cs * 0.5
+	var cell_set: Dictionary = {}
+	var min_p := Vector2(INF, INF)
+	var max_p := Vector2(-INF, -INF)
+	for c in part.cells():
+		cell_set[c] = true
+		var center := Vector2(c) * cs
+		var rect := Rect2(center - Vector2.ONE * half, Vector2.ONE * cs)
+		canvas.draw_rect(rect, fill_col, true)
+		min_p = Vector2(minf(min_p.x, rect.position.x), minf(min_p.y, rect.position.y))
+		max_p = Vector2(maxf(max_p.x, rect.end.x), maxf(max_p.y, rect.end.y))
+	for c in part.cells():
+		var center := Vector2(c) * cs
+		var edges := [
+			[Vector2i(0, -1), center + Vector2(-half, -half), center + Vector2(half, -half)],
+			[Vector2i(0, 1), center + Vector2(-half, half), center + Vector2(half, half)],
+			[Vector2i(-1, 0), center + Vector2(-half, -half), center + Vector2(-half, half)],
+			[Vector2i(1, 0), center + Vector2(half, -half), center + Vector2(half, half)],
+		]
+		for ed in edges:
+			var nb: Vector2i = c + (ed[0] as Vector2i)
+			if not cell_set.has(nb):
+				var p1: Vector2 = ed[1]
+				var p2: Vector2 = ed[2]
+				canvas.draw_line(p1, p2, glow_col, 7.6, true)
+				canvas.draw_line(p1, p2, border_col, 2.8, true)
+	if draw_brackets and min_p.x < INF:
+		var bl := minf(11.0, cs * 0.28)
+		var bcol := Color(1.0, 0.96, 0.72, 0.98)
+		var corners := [
+			[Vector2(min_p.x, min_p.y + bl), Vector2(min_p.x, min_p.y), Vector2(min_p.x + bl, min_p.y)],
+			[Vector2(max_p.x - bl, min_p.y), Vector2(max_p.x, min_p.y), Vector2(max_p.x, min_p.y + bl)],
+			[Vector2(max_p.x, max_p.y - bl), Vector2(max_p.x, max_p.y), Vector2(max_p.x - bl, max_p.y)],
+			[Vector2(min_p.x + bl, max_p.y), Vector2(min_p.x, max_p.y), Vector2(min_p.x, max_p.y - bl)],
+		]
+		for cr in corners:
+			canvas.draw_polyline(PackedVector2Array([cr[0], cr[1], cr[2]]), bcol, 3.0, true)
+
+func _draw_weapon_arc_and_selection_overlay() -> void:
+	if _weapon_arc_overlay == null or player == null or player.model == null or test_flight_active:
+		return
+	var targets := get_weapon_arc_indicator_targets()
+	var label_draws: Array[Dictionary] = []
+
+	# 1) 선택한 무기와 동일한 모든 설치 무기 + 배치 프리뷰의 사격각 부채꼴 표시
+	if not targets.is_empty():
+		_weapon_arc_overlay.draw_set_transform(player.global_position, player.global_rotation)
+		for t in targets:
+			var src := str(t.source)
+			var is_preview := (src == "preview" or src == "preview_mirror")
+			var is_sel_inst := (src == "selected_installed")
+			var pivot: Vector2 = t.pivot_local
+			var aim_local: float = float(t.aim_angle_local)
+			var arc_deg: float = float(t.arc_deg)
+			var radius: float = float(t.radius)
+			var base_col: Color = t.color
+			var col := base_col.lerp(Color("6ef2ff"), 0.35) if is_preview else (base_col.lerp(Color("ffe88a"), 0.25) if is_sel_inst else base_col)
+			var fill_alpha := 0.22 if (is_preview or is_sel_inst) else 0.14
+			var rim_alpha := 0.94 if (is_preview or is_sel_inst) else 0.78
+			var rim_w := 2.6 if (is_preview or is_sel_inst) else 2.0
+			var fill_col := Color(col.r, col.g, col.b, fill_alpha)
+			var rim_col := Color(col.r, col.g, col.b, rim_alpha)
+			var edge_col := Color(col.r, col.g, col.b, rim_alpha * 0.85)
+			var inner_col := Color(col.r, col.g, col.b, rim_alpha * 0.34)
+
+			if arc_deg >= 359.5:
+				_weapon_arc_overlay.draw_circle(pivot, radius, fill_col)
+				_weapon_arc_overlay.draw_arc(pivot, radius * 0.55, 0.0, TAU, 36, inner_col, 1.2, true)
+				_weapon_arc_overlay.draw_arc(pivot, radius, 0.0, TAU, 48, rim_col, rim_w, true)
+			else:
+				var half_rad := deg_to_rad(arc_deg * 0.5)
+				var start_a := aim_local - half_rad
+				var end_a := aim_local + half_rad
+				var segs := clampi(int(ceil(arc_deg / 6.0)), 10, 48)
+				var poly := PackedVector2Array()
+				poly.append(pivot)
+				for si in range(segs + 1):
+					var ang := lerpf(start_a, end_a, float(si) / float(segs))
+					poly.append(pivot + Vector2.from_angle(ang) * radius)
+				_weapon_arc_overlay.draw_colored_polygon(poly, fill_col)
+				_weapon_arc_overlay.draw_arc(pivot, radius * 0.55, start_a, end_a, maxi(8, segs / 2), inner_col, 1.2, true)
+				_weapon_arc_overlay.draw_arc(pivot, radius, start_a, end_a, segs, rim_col, rim_w, true)
+				_weapon_arc_overlay.draw_line(pivot, pivot + Vector2.from_angle(start_a) * radius, edge_col, 1.7, true)
+				_weapon_arc_overlay.draw_line(pivot, pivot + Vector2.from_angle(end_a) * radius, edge_col, 1.7, true)
+
+			# 중심 조준선(보어사이트) 및 포탑 피봇 도트
+			var tip := pivot + Vector2.from_angle(aim_local) * radius
+			_weapon_arc_overlay.draw_dashed_line(pivot, tip, Color(col.r, col.g, col.b, 0.62), 1.4, 6.0)
+			_weapon_arc_overlay.draw_circle(pivot, 4.2, Color(0.05, 0.10, 0.16, 0.92))
+			_weapon_arc_overlay.draw_arc(pivot, 4.2, 0.0, TAU, 16, rim_col, 1.8, true)
+
+			var lbl_pos := player.to_global(pivot + Vector2.from_angle(aim_local) * (radius * 0.62))
+			label_draws.append({
+				"pos": lbl_pos,
+				"text": "%d°" % int(round(arc_deg)),
+				"col": rim_col,
+			})
+		_weapon_arc_overlay.draw_set_transform(Vector2.ZERO, 0.0)
+
+		var font_arc := _ui_font if _ui_font != null else ThemeDB.fallback_font
+		if font_arc != null:
+			for ld in label_draws:
+				var p_w: Vector2 = ld.pos
+				var txt: String = ld.text
+				var c_r: Color = ld.col
+				var sz := font_arc.get_string_size(txt, HORIZONTAL_ALIGNMENT_CENTER, -1, 11)
+				var pill := Rect2(p_w - Vector2(sz.x * 0.5 + 6.0, 9.0), Vector2(sz.x + 12.0, 18.0))
+				_weapon_arc_overlay.draw_rect(pill, Color(0.03, 0.08, 0.14, 0.88), true)
+				_weapon_arc_overlay.draw_rect(pill, Color(c_r.r, c_r.g, c_r.b, 0.85), false, 1.3)
+				_weapon_arc_overlay.draw_string(font_arc, Vector2(pill.position.x + 6.0, pill.position.y + 13.0), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("f0fbff"))
+
+	# 2) 1회 터치로 선택된 설치 파츠 하이라이트 (대칭 ON 시 대칭 짝 파츠도 보조 윤곽 표시)
+	var sel_part := get_selected_installed_part()
+	if sel_part != null and not remove_mode and not overwrite_mode:
+		var pulse := 0.5 + 0.5 * sin(float(Time.get_ticks_msec()) * 0.007)
+		_weapon_arc_overlay.draw_set_transform(player.global_position, player.global_rotation)
+		_draw_part_perimeter_highlight(
+			_weapon_arc_overlay,
+			sel_part,
+			Color(0.32, 0.92, 1.0, 0.16 + 0.08 * pulse),
+			Color(0.28, 0.90, 1.0, 0.44 + 0.22 * pulse),
+			Color(1.0, 0.90, 0.46, 0.98),
+			true
+		)
+		if symmetry_enabled:
+			var is_diag := player.model.diagonal_45
+			var mirror_c := ShipModel.mirror_cell(sel_part.cell, is_diag, symmetry_axis_step)
+			if mirror_c != sel_part.cell:
+				var twin := player.model.part_at(mirror_c)
+				if twin != null and twin.uid != sel_part.uid and player.model.can_remove_part(twin):
+					_draw_part_perimeter_highlight(
+						_weapon_arc_overlay,
+						twin,
+						Color(0.32, 0.92, 1.0, 0.08 + 0.05 * pulse),
+						Color(0.28, 0.90, 1.0, 0.24 + 0.12 * pulse),
+						Color(0.46, 0.94, 1.0, 0.82),
+						false
+					)
+		_weapon_arc_overlay.draw_set_transform(Vector2.ZERO, 0.0)
+
 func _draw_disconnected_warning_overlay() -> void:
 	if _warning_overlay == null or player == null or player.model == null or test_flight_active:
 		return
@@ -4734,7 +5007,21 @@ func _draw() -> void:
 	# 3) 화면 정렬 시안·적색 콜아웃 배지 ("설치 가능" / "재설치 가능" / "강제 덮어쓰기" / "발화 구역 · 설치 불가" / "연결 안 됨")
 	_callout_queue.clear()
 	var avoid_callout_pts: Array[Vector2] = []
-	if not remove_mode and active_socket.x != 999 and not get_active_place_kind().is_empty():
+	var sel_inst_callout := get_selected_installed_part()
+	if not remove_mode and not overwrite_mode and sel_inst_callout != null:
+		var sel_world := player.to_global(sel_inst_callout.local_center_px())
+		avoid_callout_pts.append(sel_world)
+		var go_left_sel := (sel_world.x < origin.x - 1.0)
+		_draw_world_callout(
+			sel_world + Vector2(-half * 0.8 if go_left_sel else half * 0.8, -half * 0.45),
+			Vector2(-26.0, -34.0) if go_left_sel else Vector2(26.0, -34.0),
+			"선택됨 · 재터치 해제",
+			Color(0.18, 0.14, 0.03, 0.95),
+			Color("ffd866"),
+			Color("fff2be"),
+			go_left_sel
+		)
+	elif not remove_mode and active_socket.x != 999 and not get_active_place_kind().is_empty():
 		var sock_world := player.to_global(Vector2(active_socket) * cs)
 		avoid_callout_pts.append(sock_world)
 		var callout_txt := "강제 덮어쓰기" if (overwrite_mode and hover_preview_anchor.x != 999) else ("재설치 가능" if has_reinstall_part() else "설치 가능")
@@ -4808,6 +5095,8 @@ func _draw() -> void:
 			badge_callout.fg as Color,
 			go_left
 		)
+	if _weapon_arc_overlay != null:
+		_weapon_arc_overlay.queue_redraw()
 	if _warning_overlay != null:
 		_warning_overlay.queue_redraw()
 	if _callout_overlay != null:

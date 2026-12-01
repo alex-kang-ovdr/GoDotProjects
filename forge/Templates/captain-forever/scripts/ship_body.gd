@@ -1803,10 +1803,24 @@ func _draw_cosmoteer_weapon_motion(part: PartData, shake: Vector2, now_ms: float
 		var t_center := center_local + (piv_off * cell_px).rotated(hull_rot)
 		var draw_rot := aim_local + PI * 0.5
 		if mode == "twin_alternating_recoil":
-			var htex := CosmoteerAssetsScript.get_motion_frame(str(motion.get("housing_key", "")))
 			var ba: Array = weapon_barrel_age.get(part.uid, [99.0, 99.0])
-			var ltex := CosmoteerAssetsScript.get_motion_frame(CosmoteerWeaponRigs.sample_recoil_frame(motion, float(ba[0])))
-			var rtex := CosmoteerAssetsScript.get_motion_frame(CosmoteerWeaponRigs.sample_recoil_frame(motion, float(ba[1])))
+			var left_age := float(ba[0])
+			var right_age := float(ba[1])
+			if bool(motion.get("composite_turret", false)):
+				var use_right := right_age < left_age
+				var seq_key := "fire_right_sequence" if use_right else "fire_left_sequence"
+				var active_age := right_age if use_right else left_age
+				var ckey_td := CosmoteerWeaponRigs.sample_sequence_frame(motion, motion.get(seq_key, []), active_age)
+				var ctex_td := CosmoteerAssetsScript.get_motion_frame(ckey_td)
+				if ctex_td != null:
+					var td_sz := CosmoteerWeaponRigs.motion_draw_size(ctex_td, motion.get("turret_scale_cells"), cell_px)
+					draw_set_transform(t_center, draw_rot, Vector2.ONE)
+					draw_texture_rect(ctex_td, Rect2(-td_sz * 0.5, td_sz), false)
+					draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+					return true
+			var htex := CosmoteerAssetsScript.get_motion_frame(str(motion.get("housing_key", "")))
+			var ltex := CosmoteerAssetsScript.get_motion_frame(CosmoteerWeaponRigs.sample_recoil_frame(motion, left_age))
+			var rtex := CosmoteerAssetsScript.get_motion_frame(CosmoteerWeaponRigs.sample_recoil_frame(motion, right_age))
 			if htex != null and ltex != null and rtex != null:
 				var offs: Array = motion.get("barrel_offsets_cells", [[-0.5, -1.0], [0.5, -1.0]])
 				var loff := Vector2(float(offs[0][0]), float(offs[0][1])) * cell_px

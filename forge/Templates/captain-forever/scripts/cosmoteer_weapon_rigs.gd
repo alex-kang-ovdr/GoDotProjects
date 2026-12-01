@@ -340,8 +340,10 @@ static func get_weapon_motion(kind_or_cosmo_id: String, warhead_kind: String = "
 	return {}
 
 static func sample_recoil_frame(motion: Dictionary, time_since_shot: float) -> String:
+	return sample_sequence_frame(motion, motion.get("fire_sequence", []), time_since_shot)
+
+static func sample_sequence_frame(motion: Dictionary, seq: Array, time_since_shot: float) -> String:
 	var rest := str(motion.get("rest_frame", ""))
-	var seq: Array = motion.get("fire_sequence", [])
 	if seq.is_empty() or time_since_shot < 0.0:
 		return rest
 	var interval := maxf(0.01, float(motion.get("animation_interval", 0.0625)))

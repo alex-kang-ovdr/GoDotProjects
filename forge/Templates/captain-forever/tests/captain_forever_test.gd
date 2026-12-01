@@ -1613,61 +1613,74 @@ func _run() -> void:
 	t1_up.index = 0; t1_up.pressed = false; t1_up.position = tap_22_scr
 	bm_sym._unhandled_input(t1_up)
 
-	# 1차 터치 결과: 양현 갑판포 장착 해제 + 재설치 파트로 선택 + 좌하단 구조 위 플로팅 표시 + 기본 선택(cosmo_armor/turn=2/defense)은 유지!
-	assert(bm_sym.player.model.part_at(Vector2i(2, 2)) == null and bm_sym.player.model.part_at(Vector2i(2, -2)) == null,
-		"Tapping installed 2x2 deck cannon with symmetry ON must unequip both port and starboard deck cannons")
-	assert(bm_sym.player.model.parts.size() == deck_count_init - 2, "Unequipping mirrored pair must reduce part count by 2")
+	# 1차 터치 결과: 설치 파츠 선택 + 하이라이트 (아직 장착 해제되지 않음!) + 좌하단 구조 위 플로팅 표시 + 기본 선택(cosmo_armor/turn=2/defense)은 유지!
+	assert(bm_sym.selected_installed_uid == deck_part.uid,
+		"1st tap on installed 2x2 deck cannon must select & highlight it without unequipping yet")
+	assert(bm_sym.player.model.part_at(Vector2i(2, 2)) != null and bm_sym.player.model.parts.size() == deck_count_init,
+		"1st tap must keep installed part on the ship")
 	assert(bm_sym.has_reinstall_part() and bm_sym.reinstall_kind == "cosmo_cannon_deck" and bm_sym.reinstall_turn == 0,
-		"Unequipping must set floating reinstall part (kind=cosmo_cannon_deck, turn=0)")
+		"Selecting installed part must sync floating selected part panel (kind=cosmo_cannon_deck, turn=0)")
 	assert(bm_sym.selected_kind == "cosmo_armor" and bm_sym.quarter_turn == 2 and bm_sym._palette_filter == "defense",
-		"Unequipping into reinstall part must NOT alter base selected_kind, quarter_turn, or palette category")
-	assert(bm_sym._reinstall_panel.visible, "Floating reinstall part badge must be visible above bottom-left structure tab")
+		"Selecting installed part must NOT alter base selected_kind, quarter_turn, or palette category")
+	assert(bm_sym._reinstall_panel.visible, "Floating selected part badge must be visible above bottom-left structure tab")
 	assert(bm_sym._reinstall_panel.get_global_rect().end.y <= bm_sym._bottom_dock_panel.get_global_rect().position.y + 1.0,
-		"Floating reinstall panel must sit directly above bottom dock's left structure tab")
+		"Floating selected part panel must sit directly above bottom dock's left structure tab")
 
-	# 느린 재터치(>360ms 경과) -> 재설치 파트가 원위치 앵커 (1,1) 및 대칭 (1,-2)에 재장착되고, 선택된 파트 창은 그대로 해당 파트 유지!
-	bm_sym._reinstall_source_msec = Time.get_ticks_msec() - 500
+	# 2차 터치(동일 파츠 재터치) -> 양현 갑판포 장착 해제 + 하이라이트 해제 + 재설치 파트로 유지!
+	bm_sym._unhandled_input(t1_down)
+	bm_sym._unhandled_input(t1_up)
+	assert(bm_sym.selected_installed_uid == -1, "2nd tap unequip must clear selected_installed_uid")
+	assert(bm_sym.player.model.part_at(Vector2i(2, 2)) == null and bm_sym.player.model.part_at(Vector2i(2, -2)) == null,
+		"2nd tap on highlighted 2x2 deck cannon with symmetry ON must unequip both port and starboard deck cannons")
+	assert(bm_sym.player.model.parts.size() == deck_count_init - 2, "Unequipping mirrored pair must reduce part count by 2")
+	assert(bm_sym.has_reinstall_part() and bm_sym.reinstall_kind == "cosmo_cannon_deck",
+		"Unequipping must keep cosmo_cannon_deck ready in reinstall slot")
+
+	# 3차 터치(빈 슬롯 재터치) -> 재설치 파트가 원위치 앵커 (1,1) 및 대칭 (1,-2)에 재장착되고, 선택된 파트 창은 그대로 해당 파트 유지!
 	bm_sym._unhandled_input(t1_down)
 	bm_sym._unhandled_input(t1_up)
 	var re_stbd := bm_sym.player.model.part_at(Vector2i(2, 2))
 	var re_port := bm_sym.player.model.part_at(Vector2i(2, -2))
 	assert(re_stbd != null and re_stbd.kind == "cosmo_cannon_deck" and re_stbd.cell == Vector2i(1, 1),
-		"Tapping after double-tap window must prioritize reinstalling 2x2 deck cannon at anchor (1,1)")
+		"Tapping empty slot after unequip must prioritize reinstalling 2x2 deck cannon at anchor (1,1)")
 	assert(re_port != null and re_port.kind == "cosmo_cannon_deck" and re_port.cell == Vector2i(1, -2),
 		"Re-equipping with symmetry ON must also restore the mirrored twin at (1,-2)")
 	assert(bm_sym.get_active_place_kind() == "cosmo_cannon_deck" and bm_sym._reinstall_panel.visible,
 		"Selected part panel must KEEP the reinstalled part after reinstalling")
 	assert(bm_sym.player.model.parts.size() == deck_count_init, "Part count must be fully restored after reinstall")
 
-	# 빠른 더블 터치(<=360ms 연속 2회 터치) -> 해당 파트 즉시 제거 + 재설치 파트 폐기 (공용 창은 기본 선택 파트로 표시)!
+	# 빠른 두 번 터치(연속 2회 즉시 터치)도 완전히 동일한 단일 로직으로 1회 선택·하이라이트 -> 2회 장착 해제!
 	bm_sym._unhandled_input(t1_down)
 	bm_sym._unhandled_input(t1_up)
-	assert(bm_sym.has_reinstall_part(), "First tap of double-tap lifts part into reinstall slot")
+	assert(bm_sym.selected_installed_uid == re_stbd.uid and bm_sym.player.model.part_at(Vector2i(2, 2)) != null,
+		"Fast double-tap 1st tap must select & highlight part using the exact same unified logic")
 	bm_sym._unhandled_input(t1_down)
 	bm_sym._unhandled_input(t1_up)
-	assert(bm_sym.player.model.part_at(Vector2i(2, 2)) == null and not bm_sym.has_reinstall_part(),
-		"Rapid double-tap must permanently remove the part and clear the reinstall slot")
+	assert(bm_sym.player.model.part_at(Vector2i(2, 2)) == null and bm_sym.selected_installed_uid == -1 and bm_sym.has_reinstall_part(),
+		"Fast double-tap 2nd tap must unequip part identically to a slow 2nd tap")
 	assert(bm_sym.selected_kind == "cosmo_armor" and bm_sym._reinstall_panel.visible,
-		"Rapid double-tap remove must preserve base selected_kind and show it in unified selected part panel")
+		"Unified 2nd-tap unequip must preserve base selected_kind and show unequipped part in floating panel")
 
 	# 덮어쓰기 ON 모드 검증: 기존 파츠 위 터치 시 기본 선택 파츠로 즉시 덮어쓰기!
 	assert(bm_sym.load_preset("oni_ftl_flagship"), "Load oni_ftl_flagship for overwrite & rotated reinstall test")
 	bm_sym.symmetry_enabled = false
 	bm_sym.quarter_turn = 0
 	bm_sym.select_part_kind("cosmo_armor")
-	# (-1, 0) 회전된 cosmo_conveyor(turn=1) 장착 해제 -> 재설치 파트 회전각 승계 + 기본 선택 유지 검증
+	# (-1, 0) 회전된 cosmo_conveyor(turn=1) 1회 선택 -> 2회 장착 해제 -> 재설치 회전각 승계 + 기본 선택 유지 검증
 	var conv_part := bm_sym.player.model.part_at(Vector2i(-1, 0))
 	assert(conv_part != null and conv_part.kind == "cosmo_conveyor" and conv_part.quarter_turn == 1,
 		"Expected rotated cosmo_conveyor (turn=1) at (-1,0)")
 	var w_conv := bm_sym.player.to_global(Vector2(-1, 0) * Balance.CELL)
-	assert(bm_sym.try_interact_world(w_conv, false, true), "Tapping installed conveyor at (-1,0) must unequip into reinstall slot")
-	assert(bm_sym.player.model.part_at(Vector2i(-1, 0)) == null, "Conveyor at (-1,0) must be unequipped")
+	assert(bm_sym.try_interact_world(w_conv, false, true), "1st tap on installed conveyor at (-1,0) must select & highlight it")
+	assert(bm_sym.selected_installed_uid == conv_part.uid and bm_sym.player.model.part_at(Vector2i(-1, 0)) != null,
+		"1st tap on conveyor must highlight without unequipping")
+	assert(bm_sym.try_interact_world(w_conv, false, true), "2nd tap on highlighted conveyor at (-1,0) must unequip into reinstall slot")
+	assert(bm_sym.player.model.part_at(Vector2i(-1, 0)) == null and bm_sym.selected_installed_uid == -1, "Conveyor at (-1,0) must be unequipped on 2nd tap")
 	assert(bm_sym.reinstall_kind == "cosmo_conveyor" and bm_sym.reinstall_turn == 1 and bm_sym._rotate_btn_label.text == "회전 90°",
 		"Unequipping rotated conveyor must set reinstall_kind=cosmo_conveyor and reinstall_turn=1 (회전 90°)")
 	assert(bm_sym.selected_kind == "cosmo_armor" and bm_sym.quarter_turn == 0,
 		"Base selected_kind and quarter_turn must remain unchanged while reinstall part is active")
-	bm_sym._reinstall_source_msec = Time.get_ticks_msec() - 500
-	assert(bm_sym.try_interact_world(w_conv, false, true), "Tapping (-1,0) again must prioritize reinstalling rotated conveyor")
+	assert(bm_sym.try_interact_world(w_conv, false, true), "Tapping empty (-1,0) again must prioritize reinstalling rotated conveyor")
 	var conv_re := bm_sym.player.model.part_at(Vector2i(-1, 0))
 	assert(conv_re != null and conv_re.kind == "cosmo_conveyor" and conv_re.quarter_turn == 1,
 		"Re-equipped conveyor must preserve quarter_turn=1 at (-1,0)")
@@ -2917,6 +2930,93 @@ func _run() -> void:
 		assert(not bh_r.intersects(bm44._top_info_panel.get_global_rect()), "Bulkhead upgrade panel must not overlap top telemetry pill at %s" % str(vp44))
 		bm44.set_open_drawer("")
 	bm44.queue_free()
+	await process_frame
+
+	# 46. V46 테란 전용 리마스터 용량 최적화 · 무기 사격각 부채꼴 인디케이터 · 설치 파츠 1회 선택/하이라이트 -> 재터치 장착 해제(단일 단순화 로직) 검증
+	# 46a. 테란 리마스터 통합 아틀라스/모션/셰이더 검증
+	var wa_meta46: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/cosmoteer/web_atlas.json"))
+	assert(int(wa_meta46.get("version", 0)) == 4 and str(wa_meta46.get("theme", "")) == "terran" and str(wa_meta46.get("format", "")) == "webp",
+		"web_atlas.json must be Terran-only optimized WebP v4")
+	assert((wa_meta46.get("parts", {}) as Dictionary).size() == 95 and (wa_meta46.get("sprites", {}) as Dictionary).size() == 145,
+		"Terran-merged web_atlas must preserve all 95 parts and 145 FX sprites")
+	var wm_meta46: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/cosmoteer/weapon_motions.json"))
+	var wm_frames46: Dictionary = wm_meta46.get("frames", {})
+	assert(int(wm_meta46.get("version", 0)) == 2 and str(wm_meta46.get("theme", "")) == "terran",
+		"weapon_motions.json must be Terran-only optimized WebP v2")
+	assert(wm_frames46.has("cannon_deck_tl0") and wm_frames46.has("cannon_deck_tr7") and wm_frames46.has("railgun_oc3"),
+		"Terran weapon motions must include composite twin cannon_deck recoil & railgun overcharge frames")
+	assert(not wm_frames46.has("cannon_deck_b0"),
+		"Superseded legacy cannon_deck_b0 frame must be pruned from weapon_motions atlas")
+	var cd_motion46 := CosmoteerWeaponRigs.get_weapon_motion("cosmo_cannon_deck")
+	assert(bool(cd_motion46.get("composite_turret", false)) and (cd_motion46.get("fire_left_sequence", []) as Array).size() == 8 and (cd_motion46.get("fire_right_sequence", []) as Array).size() == 8,
+		"Terran cannon_deck must enable composite_turret with 8 left + 8 right alternating recoil frames")
+	assert(FileAccess.file_exists("res://assets/shaders/charge_glow.gdshader"),
+		"Terran charge_glow.gdshader must be installed")
+
+	# 46b. 빌드모드 동일 무기 사격각 부채꼴 인디케이터 검증
+	assert(BuildMode.is_weapon_kind("laser") and BuildMode.is_weapon_kind("cosmo_cannon_deck") and BuildMode.is_weapon_kind("railgun") and BuildMode.is_weapon_kind("missile_launcher"),
+		"Weapon helper must recognize standard & Cosmoteer weapons")
+	assert(not BuildMode.is_weapon_kind("cosmo_armor") and not BuildMode.is_weapon_kind("thruster"),
+		"Non-weapon parts must NOT be classified as weapons")
+	assert(is_equal_approx(BuildMode.get_weapon_firing_arc_deg("laser"), 200.0), "laser arc must be 200 deg")
+	assert(is_equal_approx(BuildMode.get_weapon_firing_arc_deg("cosmo_cannon_deck"), 270.0), "deck cannon arc must be 270 deg")
+	assert(is_equal_approx(BuildMode.get_weapon_firing_arc_deg("railgun"), 32.0), "railgun arc must be 32 deg")
+
+	var bm46 := BuildMode.new()
+	root.add_child(bm46)
+	await process_frame
+	assert(bm46.load_preset("deck_cruiser"), "Load deck_cruiser for V46 weapon arc & tap selection test")
+	bm46.overwrite_mode = false
+	bm46.remove_mode = false
+	bm46.symmetry_enabled = true
+	bm46.select_part_kind("cosmo_armor")
+	assert(bm46.get_weapon_arc_indicator_targets().is_empty(),
+		"Selecting non-weapon cosmo_armor must show zero weapon firing-arc fans")
+
+	bm46.select_part_kind("cosmo_cannon_deck")
+	var arc_targets := bm46.get_weapon_arc_indicator_targets()
+	var inst_arc_cnt := 0
+	var prev_arc_cnt := 0
+	for at46 in arc_targets:
+		assert(str(at46.kind) == "cosmo_cannon_deck" and is_equal_approx(float(at46.arc_deg), 270.0),
+			"Every firing-arc fan must match selected weapon kind and exact 270-deg arc")
+		if str(at46.source) == "installed":
+			inst_arc_cnt += 1
+		elif str(at46.source) == "preview" or str(at46.source) == "preview_mirror":
+			prev_arc_cnt += 1
+	assert(inst_arc_cnt == 2, "deck_cruiser has 2 installed cosmo_cannon_deck; both must display firing-arc fans (got %d)" % inst_arc_cnt)
+	assert(prev_arc_cnt >= 1, "Selecting weapon to install must also show firing-arc fan on placement preview (got %d)" % prev_arc_cnt)
+
+	# 46c. 설치 파츠 1회 터치 선택·하이라이트 -> 다른 설치 파츠 터치 시 선택 전환 -> 동일 파츠 재터치 시 장착 해제 (천천히/빠르게 동일 로직)
+	bm46.select_part_kind("cosmo_armor")
+	var stbd_deck := bm46.player.model.part_at(Vector2i(1, 1))
+	var port_deck := bm46.player.model.part_at(Vector2i(1, -2))
+	assert(stbd_deck != null and port_deck != null and stbd_deck.uid != port_deck.uid, "Expected twin installed deck cannons")
+	var w_stbd := bm46.player.to_global(Vector2(1, 1) * Balance.CELL)
+	var w_port := bm46.player.to_global(Vector2(1, -2) * Balance.CELL)
+
+	# 1회 터치 -> 우현 갑판포 선택 & 하이라이트 + 동일 무기 사격각 자동 표시
+	assert(bm46.try_interact_world(w_stbd, false, true), "1st tap selects starboard deck cannon")
+	assert(bm46.selected_installed_uid == stbd_deck.uid and bm46.player.model.part_at(Vector2i(1, 1)) != null,
+		"1st tap must highlight starboard deck cannon without removing it")
+	var sel_arcs := bm46.get_weapon_arc_indicator_targets()
+	assert(sel_arcs.size() == 2, "Highlighting installed weapon must show firing arcs for all same-kind installed weapons (got %d)" % sel_arcs.size())
+
+	# 다른 설치 파츠(좌현 갑판포) 1회 터치 -> 우현은 그대로 두고 하이라이트만 좌현으로 이동!
+	assert(bm46.try_interact_world(w_port, false, true), "Tapping another installed part switches selection cleanly")
+	assert(bm46.selected_installed_uid == port_deck.uid and bm46.player.model.part_at(Vector2i(1, 1)) != null and bm46.player.model.part_at(Vector2i(1, -2)) != null,
+		"Switching selection to another installed part must NOT unequip either part")
+
+	# 설치 불가 빈 공간 터치 -> 선택 하이라이트 해제
+	bm46.deselect_part()
+	assert(bm46.selected_installed_uid == -1, "deselect_part must clear installed part highlight")
+
+	# 동일 파츠 2회 연속 터치 -> 1회 선택·하이라이트 후 2회 장착 해제 (타이머 없이 단일 로직)
+	assert(bm46.try_interact_world(w_stbd, false, true) and bm46.selected_installed_uid == stbd_deck.uid,
+		"Tap 1 selects & highlights starboard deck cannon")
+	assert(bm46.try_interact_world(w_stbd, false, true) and bm46.selected_installed_uid == -1 and bm46.player.model.part_at(Vector2i(1, 1)) == null,
+		"Tap 2 on same highlighted part unequips it via unified logic")
+	bm46.queue_free()
 	await process_frame
 
 	root.size = Vector2i(1280, 720)
