@@ -20,6 +20,7 @@ const OniTerrainShader = preload("res://shaders/oni_colony_terrain.gdshader")
 const OniTileSurfaceShader = preload("res://shaders/oni_tile_surface.gdshader")
 const OniUndergroundAtlasTex = preload("res://assets/colony/oni_underground_atlas.webp")
 const OniNormalNoiseTex = preload("res://assets/colony/oni_normal_noise.webp")
+const MsCatapultAtlasTex = preload("res://assets/colony/ms_catapult_sprites.webp")
 const BlueprintLibraryScript = preload("res://scripts/blueprint_library.gd")
 const ShipBodyScript = preload("res://scripts/ship_body.gd")
 const EnemyShipScript = preload("res://scripts/enemy_ship.gd")
@@ -104,6 +105,34 @@ class PartRenderUtil:
 			var ts := font.get_string_size(tag, HORIZONTAL_ALIGNMENT_LEFT, -1, fsz)
 			var pos := Vector2(b_rect.get_center().x - ts.x * 0.5, b_rect.get_center().y + float(fsz) * 0.36)
 			canvas.draw_string(font, pos, tag, HORIZONTAL_ALIGNMENT_LEFT, -1, fsz, Color(0.92, 0.98, 1.0, alpha))
+
+	## ms_catapult_sprites.webp (512x512, 8x8 그리드, 64x64 셀) 단일 스프라이트 모션 프레임 렌더
+	static func draw_ms_atlas_cell(canvas: CanvasItem, col: int, row: int, rect: Rect2, modulate: Color = Color.WHITE) -> void:
+		if MsCatapultAtlasTex == null:
+			return
+		var src := Rect2(float(col * 64), float(row * 64), 64.0, 64.0)
+		canvas.draw_texture_rect_region(MsCatapultAtlasTex, rect, src, modulate)
+
+	## 3x4 모빌 슈트 / 소형 전투기 전용 파츠 조립체 + 부스터 화염 모션 렌더
+	static func draw_ms_craft(canvas: CanvasItem, grid: Dictionary, center: Vector2, tile_px: float, rot: float = 0.0, booster_frame: int = -1) -> void:
+		if MsCatapultAtlasTex == null or grid.is_empty():
+			return
+		canvas.draw_set_transform(center, rot, Vector2.ONE)
+		var ox := -float(ColonySimScript.MS_GRID_W) * tile_px * 0.5
+		var oy := -float(ColonySimScript.MS_GRID_H) * tile_px * 0.5
+		if booster_frame >= 0:
+			var f_idx := posmod(booster_frame, 4)
+			var flame_r := Rect2(Vector2(-tile_px * 1.15, float(ColonySimScript.MS_GRID_H) * tile_px * 0.40), Vector2(tile_px * 2.3, tile_px * 1.95))
+			draw_ms_atlas_cell(canvas, f_idx, 6, flame_r, Color(1.0, 1.0, 1.0, 0.95))
+		for c_v in grid.keys():
+			var c: Vector2i = c_v
+			var pk := str(grid[c_v])
+			if not ColonySimScript.MS_PARTS.has(pk):
+				continue
+			var sp: Dictionary = ColonySimScript.MS_PARTS[pk]
+			var r := Rect2(Vector2(ox + float(c.x) * tile_px, oy + float(c.y) * tile_px), Vector2(tile_px, tile_px))
+			draw_ms_atlas_cell(canvas, int(sp.get("col", 0)), int(sp.get("row", 4)), r, Color.WHITE)
+		canvas.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 static func compute_no_stretch_draw_transform(tex: Texture2D, rect: Rect2, quarter_turn: int) -> Dictionary:
 	return PartRenderUtil.compute_no_stretch_draw_transform(tex, rect, quarter_turn)
@@ -237,6 +266,9 @@ class ColonySlotCard extends Control:
 		var origin := (size - box_sz) * 0.5
 		var box_rect := Rect2(origin, box_sz)
 
+		if sp.has("sprite_motion_row"):
+			PartRenderUtil.draw_ms_atlas_cell(self, 0, int(sp.get("sprite_motion_row", 0)), box_rect, Color.WHITE)
+			return
 		var cosmo_id := str(sp.get("cosmo_id", ""))
 		var std_k := str(sp.get("std_kind", ""))
 		var use_dummy := bool(sp.get("use_dummy_texture", false))
@@ -287,14 +319,15 @@ class ColonyBackdropLayer extends Node2D:
 		var cell := ColonySimScript.CELL
 		var world_w := float(ColonySimScript.GRID_W) * cell
 		var world_h := float(ColonySimScript.GRID_H) * cell
-		var bg := Color("091522") if sim.active_floor == 0 else (Color("061016") if sim.active_floor == -1 else Color("10080a"))
+		var depth_t := clampf(float(absi(sim.active_floor)) / 10.0, 0.0, 1.0)
+		var bg := Color("091522") if sim.active_floor == 0 else Color("061016").lerp(Color("160709"), depth_t)
 		if sim.active_floor == 0:
 			if sim.thermal_event == "heatwave":
 				bg = Color("1f1110")
 			elif sim.thermal_event == "coldsnap":
 				bg = Color("071a29")
 		draw_rect(Rect2(-900.0, -700.0, world_w + 1800.0, world_h + 1400.0), bg, true)
-		var border_col := Color("4ec8e8") if sim.active_floor == 0 else (Color("56d998") if sim.active_floor == -1 else Color("ff8c42"))
+		var border_col := ColonySimScript.floor_band_color(sim.active_floor)
 		var map_rect := Rect2(-cell * 0.5, -cell * 0.5, world_w, world_h)
 		draw_rect(map_rect.grow(3.0), Color(border_col.r, border_col.g, border_col.b, 0.36), false, 3.0)
 
@@ -494,7 +527,9 @@ class ColonyBuildingsLayer extends Node2D:
 			elif vm == "power" or vm == "thermal_o2":
 				tint = Color(0.78, 0.84, 0.90, 0.74)
 
-			if tex != null:
+			if sp.has("sprite_motion_row"):
+				PartRenderUtil.draw_ms_atlas_cell(self, 0, int(sp.get("sprite_motion_row", 0)), rect, Color.WHITE)
+			elif tex != null:
 				draw_rect(rect.grow(-1.0), base_fill * Color(0.75, 0.75, 0.75, 0.92), true)
 				var xf: Dictionary = PartRenderUtil.compute_no_stretch_draw_transform(tex, rect, b.quarter_turn)
 				var dsz: Vector2 = xf.size
@@ -687,13 +722,96 @@ class ColonyDynamicLayer extends Node2D:
 				var hpr := clampf(float(wa.hp) / maxf(1.0, float(wa.max_hp)), 0.0, 1.0)
 				draw_rect(Rect2(wp + Vector2(-12.0, -17.0), Vector2(24.0 * hpr, 3.0)), Color("a6ff5e"), true)
 
-		# 5. 0F 궤도 화물 로켓
+		# 5. 0m 궤도 화물 로켓
 		if fz == 0:
 			for rk in sim.active_rockets:
 				var rp: Vector2 = rk.pos
 				draw_circle(rp + Vector2(0.0, 12.0), 7.5, Color(1.0, 0.65, 0.25, 0.78))
 				var body := PackedVector2Array([rp + Vector2(0, -14), rp + Vector2(7, 8), rp + Vector2(-7, 8)])
 				draw_colored_polygon(body, Color("e6f4ff"))
+
+		# 5B. 카타펄트/출격 도어/정비 통로/3x4 MS 도크 실시간 스프라이트 모션 & 수직 사출·0m 출격 유닛 렌더!
+		var launching_now := not sim.active_launches.is_empty()
+		var t_now := sim.sim_time
+		for b in sim.buildings:
+			if b.floor_z != fz:
+				continue
+			var bsp := b.spec()
+			if not bsp.has("sprite_motion_row"):
+				continue
+			var srow := int(bsp.get("sprite_motion_row", 0))
+			var bcells := b.cells()
+			var min_c := Vector2i(999, 999)
+			var max_c := Vector2i(-999, -999)
+			for bc in bcells:
+				min_c.x = mini(min_c.x, bc.x)
+				min_c.y = mini(min_c.y, bc.y)
+				max_c.x = maxi(max_c.x, bc.x)
+				max_c.y = maxi(max_c.y, bc.y)
+			var brect := Rect2((Vector2(min_c) - Vector2(0.5, 0.5)) * cell, Vector2(max_c - min_c + Vector2i.ONE) * cell)
+			var frame_col := 0
+			match b.kind:
+				"colony_launch_door":
+					frame_col = clampi(int(round(sim.launch_door_open * 3.0)), 0, 3)
+				"colony_catapult_rail":
+					frame_col = int(floor(t_now * (16.0 if launching_now else 3.5))) % 4
+				"colony_catapult_passage":
+					frame_col = int(floor(t_now * (10.0 if launching_now else 2.5))) % 4
+				"colony_ms_bay":
+					if launching_now:
+						frame_col = 2 + (int(floor(t_now * 10.0)) % 2)
+					else:
+						frame_col = int(floor(t_now * 2.2)) % 2
+			PartRenderUtil.draw_ms_atlas_cell(self, frame_col, srow, brect, Color.WHITE)
+			# -100m MS 격납 도크 내부에 현재 빌드된 3x4 모빌 슈트 / 소형 전투기 실시간 표시!
+			if b.kind == "colony_ms_bay":
+				var bay_has_ascending := false
+				for L in sim.active_launches:
+					if str(L.phase) != "clamp_release":
+						bay_has_ascending = true
+						break
+				if not bay_has_ascending and not sim.ms_blueprint_grid.is_empty():
+					var b_frame := (int(floor(t_now * 18.0)) % 4) if launching_now else -1
+					PartRenderUtil.draw_ms_craft(self, sim.ms_blueprint_grid, brect.get_center(), cell * 0.72, 0.0, b_frame)
+				if owner_mode._ui_font != null:
+					draw_string(owner_mode._ui_font, brect.position + Vector2(6.0, -5.0), "3×4 MS 도크 · %s (클릭: 편집)" % sim.ms_blueprint_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color("7ef4ff"))
+			elif b.kind == "colony_launch_door" and owner_mode._ui_font != null:
+				var d_txt := "0m 출격 해치 · 개방 %d%%" % int(round(sim.launch_door_open * 100.0)) if sim.launch_door_open > 0.05 else "0m 출격 도어 (대기)"
+				draw_string(owner_mode._ui_font, brect.position + Vector2(-4.0, -5.0), d_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color("ffe27a") if sim.launch_door_open > 0.05 else Color("7ed8f0"))
+
+		# 수직 카타펄트 사출 중인 기체 (-100m -> 0m 상승 & 0m 도어 수직 분출!)
+		var cur_depth_m := float(ColonySimScript.floor_depth_meters(fz))
+		for L in sim.active_launches:
+			var l_depth: float = float(L.current_depth_m)
+			var ph := str(L.phase)
+			var b_f := int(floor(t_now * 22.0)) % 4
+			if fz == 0 and ph == "ejecting":
+				var e_pos: Vector2 = (L.door_pos as Vector2) + Vector2(0.0, float(L.eject_offset_y))
+				draw_line(L.door_pos as Vector2, e_pos, Color(0.45, 0.94, 1.0, 0.72), 16.0, true)
+				draw_line(L.door_pos as Vector2, e_pos, Color(1.0, 0.94, 0.68, 0.92), 6.0, true)
+				PartRenderUtil.draw_ms_craft(self, L.grid as Dictionary, e_pos, 18.0, 0.0, b_f)
+				if owner_mode._ui_font != null:
+					draw_string(owner_mode._ui_font, e_pos + Vector2(-48.0, -44.0), "▲ 카타펄트 사출! %s" % str(L.name), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("8ef8ff"))
+			elif fz < 0 and ph == "ascending" and absf(l_depth - cur_depth_m) <= 14.0:
+				var rel_y := (cur_depth_m - l_depth) * 9.0
+				var a_pos: Vector2 = (L.bay_pos as Vector2) + Vector2(0.0, rel_y)
+				draw_line(a_pos + Vector2(0.0, 95.0), a_pos, Color(0.38, 0.94, 1.0, 0.75), 14.0, true)
+				PartRenderUtil.draw_ms_craft(self, L.grid as Dictionary, a_pos, 22.0, 0.0, b_f)
+				if owner_mode._ui_font != null:
+					draw_string(owner_mode._ui_font, a_pos + Vector2(-44.0, -52.0), "▲ %dm 수직 가속 중!" % int(round(l_depth)), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("ffd86e"))
+
+		# 0m 지상 출격 완료된 자율 전투 모빌 슈트 / 소형 전투기 편대 렌더!
+		if fz == 0:
+			var sf := int(floor(t_now * 20.0)) % 4
+			for u in sim.active_sorties:
+				var upos: Vector2 = u.pos
+				var urot: float = float(u.get("rot", -PI * 0.5)) + PI * 0.5
+				PartRenderUtil.draw_ms_craft(self, u.grid as Dictionary, upos, 13.0, urot, sf)
+				var hpr := clampf(float(u.hp) / maxf(1.0, float(u.max_hp)), 0.0, 1.0)
+				draw_rect(Rect2(upos + Vector2(-22.0, -34.0), Vector2(44.0, 4.0)), Color(0.06, 0.12, 0.18, 0.85), true)
+				draw_rect(Rect2(upos + Vector2(-22.0, -34.0), Vector2(44.0 * hpr, 4.0)), Color("5cf5ff"), true)
+				if owner_mode._ui_font != null:
+					draw_string(owner_mode._ui_font, upos + Vector2(-26.0, -38.0), str(u.name), HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color("9ef6ff"))
 
 		# 6. 현재 층 빔 & 폭발 충격파
 		for bm in sim.active_beams:
@@ -781,7 +899,9 @@ class ColonyDynamicLayer extends Node2D:
 			var fill := Color(0.28, 0.96, 0.66, 0.24) if ok else Color(1.0, 0.28, 0.34, 0.26)
 			var edge := Color(0.45, 1.0, 0.78, 0.92) if ok else Color(1.0, 0.42, 0.48, 0.92)
 			draw_rect(rect, fill, true)
-			if tex != null:
+			if sp.has("sprite_motion_row"):
+				PartRenderUtil.draw_ms_atlas_cell(self, 0, int(sp.get("sprite_motion_row", 0)), rect, Color.WHITE)
+			elif tex != null:
 				var xf: Dictionary = PartRenderUtil.compute_no_stretch_draw_transform(tex, rect, owner_mode.selected_turn)
 				var dsz: Vector2 = xf.size
 				draw_set_transform(xf.center as Vector2, float(xf.rot))
@@ -795,7 +915,8 @@ class ColonyDynamicLayer extends Node2D:
 				match block_reason:
 					"unexplored": reason_txt = "미탐색 구역 · 설치 불가"
 					"not_buildable_tile": reason_txt = "설치 불가 타일 (암석 굴착 필요)"
-					"surface_only": reason_txt = "지표면(0F) 전용"
+					"surface_only": reason_txt = "지표면(0m) 전용"
+					"underground_only": reason_txt = "지하(-10m 이하) 전용"
 					"occupied": reason_txt = "이미 시설 존재"
 					"engine_forbidden": reason_txt = "추진기 설치 불가"
 				draw_string(owner_mode._ui_font, rect.position + Vector2(0.0, -6.0), reason_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("ff7a86"))
@@ -822,6 +943,14 @@ var active_sonar: SonarPulse
 var sonar_popup: SonarResultPopup
 var sonar_cooldown: float = 0.0
 var _sonar_quick_btn: Button
+var _ms_quick_btn: Button
+var _ms_modal: PanelContainer
+var _ms_grid_btns: Dictionary = {} # Vector2i -> Button
+var _ms_part_btns: Dictionary = {} # part_kind -> Button
+var _ms_selected_part: String = "ms_arm_beam"
+var _ms_stats_label: Label
+var _ms_infra_label: Label
+var _ms_launch_btn: Button
 var combat_hud: HudOverlay
 var _surface_combat_ui_active: bool = false
 var active_enemies: Array[EnemyShip] = []
@@ -996,6 +1125,7 @@ func _ready() -> void:
 	_build_settings_drawer()
 	_build_hazard_drawer()
 	_build_preset_modal()
+	_build_ms_hangar_modal()
 	_build_status_toast()
 
 	select_category("structure")
@@ -1333,8 +1463,93 @@ func _step_colony_combat(delta: float) -> void:
 		if primary_enemy != null:
 			CombatRuntimeScript.fire_ship_auto_missiles(surface_colony_ship, primary_enemy, combat_layer, combat_fx if audio_on else null, cosmo_sfx, audio_on)
 
-	# 3) 실전 발사체 비행 및 명중 판정 (SSOT CombatRuntime!)
+	# 3) 0m 지상 출격 모빌 슈트 / 소형 전투기 자율 요격 & 실전 발사체 사격 (SSOT CombatRuntime!)
+	_step_ms_sortie_combat(dt)
+
+	# 4) 실전 발사체 비행 및 명중 판정 (SSOT CombatRuntime!)
 	_resolve_colony_projectiles(dt)
+
+func _step_ms_sortie_combat(dt: float) -> void:
+	if sim == null or surface_colony_ship == null or combat_layer == null or sim.active_sorties.is_empty():
+		return
+	var audio_on := (sim.active_floor == 0)
+	var center_px := surface_colony_ship.global_position
+	var primary_enemy: EnemyShip = selected_target_enemy
+	if primary_enemy == null or not is_instance_valid(primary_enemy) or not primary_enemy.alive():
+		primary_enemy = CombatRuntimeScript.pick_nearest_enemy(active_enemies, center_px)
+
+	for u in sim.active_sorties:
+		var upos: Vector2 = u.pos
+		var st: Dictionary = u.stats
+		var spd := float(st.get("speed", 240.0))
+		var tgt_pos := Vector2.ZERO
+		var has_tgt := false
+		if primary_enemy != null and is_instance_valid(primary_enemy) and primary_enemy.alive():
+			tgt_pos = primary_enemy.global_position
+			has_tgt = true
+		elif not sim.active_meteors.is_empty():
+			tgt_pos = sim.active_meteors[0].pos as Vector2
+			has_tgt = true
+		else:
+			for wa in sim.wild_aliens:
+				if int(wa.get("floor_z", 0)) == 0:
+					tgt_pos = wa.pos as Vector2
+					has_tgt = true
+					break
+
+		u.orbit_angle = float(u.get("orbit_angle", 0.0)) + dt * (1.35 if str(u.craft_type) == "fighter" else 0.95)
+		var desired_pos: Vector2
+		if has_tgt:
+			var stand_r := 180.0 if str(u.craft_type) == "fighter" else 145.0
+			desired_pos = tgt_pos + Vector2.from_angle(float(u.orbit_angle)) * stand_r
+		else:
+			desired_pos = center_px + Vector2.from_angle(float(u.orbit_angle)) * 380.0
+
+		var to_des := desired_pos - upos
+		var move_dir := to_des.normalized() if to_des.length_squared() > 4.0 else Vector2.UP
+		var vel: Vector2 = (u.vel as Vector2).lerp(move_dir * spd, clampf(dt * 4.5, 0.0, 1.0))
+		upos += vel * dt
+		u.pos = upos
+		u.vel = vel
+		var aim_dir := (tgt_pos - upos).normalized() if (has_tgt and upos.distance_squared_to(tgt_pos) > 16.0) else vel.normalized()
+		if aim_dir.length_squared() > 0.01:
+			u.rot = aim_dir.angle()
+
+		if has_tgt and float(u.fire_cd) <= 0.0 and upos.distance_to(tgt_pos) <= 680.0:
+			u.fire_cd = 0.42 if str(u.craft_type) == "fighter" else 0.55
+			var dmg := float(st.get("damage", 24.0))
+			var beam_info := {
+				"position": upos + aim_dir * 20.0,
+				"velocity": vel * 0.25 + aim_dir * 820.0,
+				"fire_dir": aim_dir,
+				"damage": dmg,
+				"color": Color("ff7ef2") if str(u.craft_type) == "mobile_suit" else Color("6ef2ff"),
+				"team": "player",
+				"kind": "laser",
+				"life": 1.6,
+				"shield_mult": 1.0,
+				"penetration": 2.0,
+			}
+			CombatRuntimeScript.spawn_projectile(combat_layer, beam_info)
+			if audio_on and combat_fx != null:
+				combat_fx.spawn_muzzle_for_shot(beam_info, aim_dir * 820.0)
+		if has_tgt and bool(st.get("has_missile", false)) and float(u.missile_cd) <= 0.0 and primary_enemy != null:
+			u.missile_cd = 2.6
+			var m_info := {
+				"position": upos + aim_dir * 16.0,
+				"velocity": vel * 0.2 + aim_dir * 460.0,
+				"damage": float(st.get("damage", 26.0)) * 1.15,
+				"color": Color("ffd466"),
+				"team": "player",
+				"kind": "mini_missile",
+				"guided": true,
+				"target": tgt_pos,
+				"target_ship": primary_enemy,
+				"turn_speed": 4.2,
+				"max_range": 780.0,
+				"life": 2.4,
+			}
+			CombatRuntimeScript.spawn_projectile(combat_layer, m_info)
 
 func _resolve_colony_projectiles(dt: float) -> void:
 	if combat_layer == null or surface_colony_ship == null:
@@ -1576,7 +1791,7 @@ func _is_point_over_ui(screen_pos: Vector2) -> bool:
 		_header_panel, _top_info_panel, _alert_bar_panel, _crew_legend_panel,
 		_left_quick_panel, _right_rail_panel, _view_mode_popup,
 		_bottom_dock_panel, _reinstall_panel,
-		_settings_drawer, _hazard_drawer, _preset_modal,
+		_settings_drawer, _hazard_drawer, _preset_modal, _ms_modal,
 	]
 	for p in panels:
 		if p != null and p.visible and p.get_global_rect().has_point(screen_pos):
@@ -1630,12 +1845,13 @@ func _unhandled_input(event: InputEvent) -> void:
 					trigger_sonar_pulse()
 				else:
 					toggle_symmetry()
+			KEY_L: trigger_ms_catapult_launch()
 			KEY_F: toggle_overwrite()
 			KEY_DELETE, KEY_BACKSPACE: toggle_remove_mode()
 			KEY_ESCAPE: deselect_building_kind()
 			KEY_SPACE: cycle_sim_speed()
-			KEY_PAGEUP, KEY_BRACKETLEFT: switch_floor(mini(0, sim.active_floor + 1))
-			KEY_PAGEDOWN, KEY_BRACKETRIGHT: switch_floor(maxi(-2, sim.active_floor - 1))
+			KEY_PAGEUP, KEY_BRACKETLEFT: switch_floor(mini(ColonySimScript.MAX_FLOOR, sim.active_floor + 1))
+			KEY_PAGEDOWN, KEY_BRACKETRIGHT: switch_floor(maxi(ColonySimScript.MIN_FLOOR, sim.active_floor - 1))
 			KEY_1: set_view_mode("interior")
 			KEY_2: set_view_mode("crew_walk")
 			KEY_3: set_view_mode("power")
@@ -1762,9 +1978,13 @@ func _apply_primary_at_cell(c: Vector2i) -> void:
 		return
 
 	# 빌드 모드 동일: 파츠 미선택 상태에서 기존 건물 클릭 → 하이라이트 → 재클릭 시 장착해제/재설치!
+	# (단, -100m MS 격납 도크 클릭 시 즉시 3x4 모빌 슈트/전투기 빌더·출격 창 오픈!)
 	if selected_kind.is_empty():
 		var ex_b := sim.building_at(c, fz)
 		if ex_b != null:
+			if ex_b.kind == "colony_ms_bay":
+				_open_ms_hangar_modal()
+				return
 			if selected_installed_uid == ex_b.uid and sim.can_remove_building(ex_b):
 				var pick_kind := ex_b.kind
 				var pick_turn := ex_b.quarter_turn
@@ -1814,7 +2034,8 @@ func _apply_primary_at_cell(c: Vector2i) -> void:
 		match reason:
 			"unexplored": _show_toast("미탐색 구역에는 설치할 수 없습니다.")
 			"not_buildable_tile": _show_toast("설치 가능 타일에만 설치할 수 있습니다 (암석 굴착 필요).")
-			"surface_only": _show_toast("지표면(0F) 전용 시설입니다.")
+			"surface_only": _show_toast("지표면(0m) 전용 시설입니다.")
+			"underground_only": _show_toast("지하(-10m 이하) 전용 시설입니다.")
 			"engine_forbidden": _show_toast("콜로니 요새에는 엔진·추진기를 설치할 수 없습니다.")
 		return
 	_push_undo_snapshot()
@@ -1925,11 +2146,11 @@ func toggle_fog_of_war() -> void:
 	_sync_retained_layers(false)
 	_show_toast("ONI 시야 안개(Fog): %s" % ("켜짐" if sim.fog_enabled else "꺼짐"))
 
-## 단일 레이어 층 전환 (0=지표면, -1=B1F, -2=B2F) — 한 화면에 1개 층만 표시!
+## 단일 레이어 층 전환 (0=지표면, -1=B1F ~ -10=B10F) — 한 화면에 1개 층만 표시!
 func switch_floor(floor_z: int) -> void:
 	if sim == null:
 		return
-	var target_z := clampi(floor_z, -2, 0)
+	var target_z := clampi(floor_z, ColonySimScript.MIN_FLOOR, ColonySimScript.MAX_FLOOR)
 	sim.set_active_floor(target_z)
 	selected_installed_uid = -1
 	if target_z != 0 and sonar_popup != null and is_instance_valid(sonar_popup):
@@ -1944,7 +2165,7 @@ func switch_floor(floor_z: int) -> void:
 	if dynamic_layer != null:
 		dynamic_layer.queue_redraw()
 
-## 기존 호환 래퍼 (3->0F 지표면, 2->B1F, 1->B2F)
+## 기존 호환 래퍼 (음수 그대로 전달, 3->0F 지표면, 2->B1F, 1->B2F)
 func focus_floor(floor_num: int) -> void:
 	if floor_num <= 0:
 		switch_floor(floor_num)
@@ -1961,8 +2182,8 @@ func _sync_floor_button_styles() -> void:
 	for fz in _floor_buttons:
 		var fb: Button = _floor_buttons[fz]
 		var act := (int(fz) == sim.active_floor)
-		var border_col := Color("6ef2ff") if int(fz) == 0 else (Color("78f5a8") if int(fz) == -1 else Color("ff9e52"))
-		_apply_btn_style(fb, Color("184660") if act else Color("0d1c2e"), border_col if act else Color("2b4a68"), 8, 6, 4)
+		var border_col := ColonySimScript.floor_band_color(int(fz))
+		_apply_btn_style(fb, Color("184660") if act else Color("0d1c2e"), border_col if act else Color("2b4a68"), 6, 4, 3)
 
 func _sync_header_subtitle() -> void:
 	if _header_subtitle_label == null or sim == null:
@@ -2252,26 +2473,36 @@ func _build_left_quick_bar() -> void:
 	vb.add_theme_constant_override("separation", 5)
 	_left_quick_panel.add_child(vb)
 
-	# 단일 층 레이어 전환 버튼 바 (지표면 0F / B1F / B2F — 한 번에 1개 층만 표시!)
-	var f_row := HBoxContainer.new()
-	f_row.add_theme_constant_override("separation", 4)
-	vb.add_child(f_row)
+	# 단일 깊이 레이어 전환 3x4 그리드 (0m 지표면 ~ -100m 마그마 코어, 기존 1층=10m)
+	var f_grid := GridContainer.new()
+	f_grid.columns = 3
+	f_grid.add_theme_constant_override("h_separation", 4)
+	f_grid.add_theme_constant_override("v_separation", 3)
+	vb.add_child(f_grid)
 	for fb_def in ColonySimScript.FLOOR_BANDS:
 		var fz: int = int(fb_def.floor)
-		var fb := _make_btn(str(fb_def.short), Vector2(52, 30), func() -> void: switch_floor(fz), 12, Color("122a40"), Color("3e6c8c"))
+		var fb := _make_btn(str(fb_def.short), Vector2(52, 24), func() -> void: switch_floor(fz), 11, Color("122a40"), Color("3e6c8c"))
 		fb.clip_text = false
 		fb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		_floor_buttons[fz] = fb
-		f_row.add_child(fb)
+		f_grid.add_child(fb)
+	var step_dn_btn := _make_btn("▼-10m", Vector2(52, 24), func() -> void:
+		var next_z := sim.active_floor - 1 if sim.active_floor > ColonySimScript.MIN_FLOOR else ColonySimScript.MAX_FLOOR
+		switch_floor(next_z), 10, Color("1b2a3e"), Color("5a84a8"))
+	step_dn_btn.clip_text = false
+	step_dn_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	f_grid.add_child(step_dn_btn)
 
-	_recruit_btn = _make_btn("+1 이주 (32/50)", Vector2(166, 30), recruit_one_colonist, 13, Color("13344a"), Color("4ed8ff"))
-	_speed_btn = _make_btn("배속 1x", Vector2(166, 28), cycle_sim_speed, 13, Color("11253a"), Color("3a6080"))
-	_preset_btn = _make_btn("프리셋·저장", Vector2(166, 28), _open_preset_modal, 13, Color("192b42"), Color("6c8eb5"))
-	_sonar_quick_btn = _make_btn("소나 발신 (X)", Vector2(166, 28), func() -> void: trigger_sonar_pulse(), 13, Color("123244"), Color("6ef2ff"))
-	_hazard_btn = _make_btn("위험요소 ⚠", Vector2(166, 28), func() -> void: _toggle_drawer("hazards"), 13, Color("3b1822"), Color("ff6e78"))
+	_recruit_btn = _make_btn("+1 이주 (32/50)", Vector2(166, 25), recruit_one_colonist, 12, Color("13344a"), Color("4ed8ff"))
+	_speed_btn = _make_btn("배속 1x", Vector2(166, 25), cycle_sim_speed, 12, Color("11253a"), Color("3a6080"))
+	_preset_btn = _make_btn("프리셋·저장", Vector2(166, 25), _open_preset_modal, 12, Color("192b42"), Color("6c8eb5"))
+	_ms_quick_btn = _make_btn("MS 격납·출격 (L)", Vector2(166, 25), _open_ms_hangar_modal, 12, Color("18344e"), Color("ffd45e"))
+	_sonar_quick_btn = _make_btn("소나 발신 (X)", Vector2(166, 25), func() -> void: trigger_sonar_pulse(), 12, Color("123244"), Color("6ef2ff"))
+	_hazard_btn = _make_btn("위험요소 ⚠", Vector2(166, 25), func() -> void: _toggle_drawer("hazards"), 12, Color("3b1822"), Color("ff6e78"))
 	vb.add_child(_recruit_btn)
 	vb.add_child(_speed_btn)
 	vb.add_child(_preset_btn)
+	vb.add_child(_ms_quick_btn)
 	vb.add_child(_sonar_quick_btn)
 	vb.add_child(_hazard_btn)
 
@@ -2827,6 +3058,233 @@ func _rebuild_preset_modal_rows() -> void:
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		_preset_list_vbox.add_child(b)
 
+func _make_ms_atlas_icon(col: int, row: int) -> AtlasTexture:
+	var at := AtlasTexture.new()
+	at.atlas = MsCatapultAtlasTex
+	at.region = Rect2(float(col * 64), float(row * 64), 64.0, 64.0)
+	return at
+
+## -100m 3x4 모빌 슈트 / 소형 전투기 전용 빌드 & 수직 카타펄트 출격 모달
+func _build_ms_hangar_modal() -> void:
+	_ms_modal = PanelContainer.new()
+	_ms_modal.theme = _ui_theme
+	_ms_modal.visible = false
+	_ms_modal.add_theme_stylebox_override("panel", _make_box(Color(0.036, 0.074, 0.130, 0.97), Color("6ef2ff"), 14, 14, 12, 2))
+	_ui_layer.add_child(_ms_modal)
+
+	var root_vb := VBoxContainer.new()
+	root_vb.add_theme_constant_override("separation", 8)
+	_ms_modal.add_child(root_vb)
+
+	var top_hb := HBoxContainer.new()
+	root_vb.add_child(top_hb)
+	var title := Label.new()
+	title.text = "-100m 3×4 모빌 슈트 · 소형 전투기 격납고 & 수직 카타펄트"
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title.add_theme_font_size_override("font_size", 15)
+	title.add_theme_color_override("font_color", Color("8ef8ff"))
+	top_hb.add_child(title)
+	top_hb.add_child(_make_btn("닫기", Vector2(56, 26), func() -> void: _ms_modal.visible = false, 12, Color("241822"), Color("b86c7a")))
+
+	# 기체 프리셋 3종 버튼 바
+	var pre_hb := HBoxContainer.new()
+	pre_hb.add_theme_constant_override("separation", 6)
+	root_vb.add_child(pre_hb)
+	for mp in ColonySimScript.MS_PRESETS:
+		var pid := str(mp.id)
+		var pb := _make_btn(str(mp.name), Vector2(150, 28), func() -> void:
+			sim.load_ms_preset(pid)
+			_refresh_ms_hangar_modal()
+			if dynamic_layer != null:
+				dynamic_layer.queue_redraw(), 12, Color("132e46"), Color("5ce2ff"))
+		pb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		pre_hb.add_child(pb)
+
+	var body_hb := HBoxContainer.new()
+	body_hb.add_theme_constant_override("separation", 14)
+	body_hb.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	root_vb.add_child(body_hb)
+
+	# 좌측: 3x4 전용 MS/전투기 빌드 그리드 (12칸)
+	var left_vb := VBoxContainer.new()
+	left_vb.add_theme_constant_override("separation", 6)
+	body_hb.add_child(left_vb)
+	var glbl := Label.new()
+	glbl.text = "3×4 기체 조립 그리드 (클릭: 설치 / 우클릭: 제거)"
+	glbl.add_theme_font_size_override("font_size", 12)
+	glbl.add_theme_color_override("font_color", Color("bfe8ff"))
+	left_vb.add_child(glbl)
+
+	var grid := GridContainer.new()
+	grid.columns = ColonySimScript.MS_GRID_W
+	grid.add_theme_constant_override("h_separation", 4)
+	grid.add_theme_constant_override("v_separation", 4)
+	left_vb.add_child(grid)
+	_ms_grid_btns.clear()
+	for gy in range(ColonySimScript.MS_GRID_H):
+		for gx in range(ColonySimScript.MS_GRID_W):
+			var cell_v := Vector2i(gx, gy)
+			var cb := Button.new()
+			cb.custom_minimum_size = Vector2(64, 64)
+			cb.focus_mode = Control.FOCUS_NONE
+			cb.expand_icon = true
+			cb.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			_apply_btn_style(cb, Color("0d1c2e"), Color("386080"), 8, 4, 4, 1)
+			cb.pressed.connect(func() -> void:
+				if _ms_selected_part == "__erase__":
+					sim.clear_ms_part(cell_v)
+				else:
+					sim.set_ms_part(cell_v, _ms_selected_part)
+				_refresh_ms_hangar_modal()
+				if dynamic_layer != null:
+					dynamic_layer.queue_redraw())
+			cb.gui_input.connect(func(ev: InputEvent) -> void:
+				if ev is InputEventMouseButton and (ev as InputEventMouseButton).pressed and (ev as InputEventMouseButton).button_index == MOUSE_BUTTON_RIGHT:
+					sim.clear_ms_part(cell_v)
+					_refresh_ms_hangar_modal()
+					if dynamic_layer != null:
+						dynamic_layer.queue_redraw())
+			grid.add_child(cb)
+			_ms_grid_btns[cell_v] = cb
+
+	# 우측: 10종 모빌 슈트 전용 파츠 팔레트 + 스탯 + 카타펄트 발사 버튼
+	var right_vb := VBoxContainer.new()
+	right_vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	right_vb.add_theme_constant_override("separation", 6)
+	body_hb.add_child(right_vb)
+
+	var plbl := Label.new()
+	plbl.text = "모빌 슈트 · 소형 전투기 전용 파츠 (10종)"
+	plbl.add_theme_font_size_override("font_size", 12)
+	plbl.add_theme_color_override("font_color", Color("ffd878"))
+	right_vb.add_child(plbl)
+
+	var p_grid := GridContainer.new()
+	p_grid.columns = 2
+	p_grid.add_theme_constant_override("h_separation", 5)
+	p_grid.add_theme_constant_override("v_separation", 4)
+	right_vb.add_child(p_grid)
+	_ms_part_btns.clear()
+	for pk in ColonySimScript.MS_PARTS.keys():
+		var psp: Dictionary = ColonySimScript.MS_PARTS[pk]
+		var pb := Button.new()
+		pb.text = str(psp.name)
+		pb.icon = _make_ms_atlas_icon(int(psp.col), int(psp.row))
+		pb.expand_icon = true
+		pb.add_theme_constant_override("icon_max_width", 26)
+		pb.custom_minimum_size = Vector2(152, 34)
+		pb.focus_mode = Control.FOCUS_NONE
+		pb.add_theme_font_size_override("font_size", 12)
+		pb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var cap_k := str(pk)
+		pb.pressed.connect(func() -> void:
+			_ms_selected_part = cap_k
+			_refresh_ms_hangar_modal())
+		p_grid.add_child(pb)
+		_ms_part_btns[cap_k] = pb
+
+	var erase_btn := _make_btn("지우기 도구", Vector2(150, 28), func() -> void:
+		_ms_selected_part = "__erase__"
+		_refresh_ms_hangar_modal(), 12, Color("321620"), Color("d85a68"))
+	erase_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	p_grid.add_child(erase_btn)
+	_ms_part_btns["__erase__"] = erase_btn
+
+	_ms_stats_label = Label.new()
+	_ms_stats_label.add_theme_font_size_override("font_size", 12)
+	_ms_stats_label.add_theme_color_override("font_color", Color("dceefa"))
+	right_vb.add_child(_ms_stats_label)
+
+	_ms_infra_label = Label.new()
+	_ms_infra_label.add_theme_font_size_override("font_size", 11)
+	_ms_infra_label.add_theme_color_override("font_color", Color("8ef8be"))
+	right_vb.add_child(_ms_infra_label)
+
+	var act_hb := HBoxContainer.new()
+	act_hb.add_theme_constant_override("separation", 6)
+	right_vb.add_child(act_hb)
+	_ms_launch_btn = _make_btn("▲ -100m → 0m 카타펄트 수직 사출 출격!", Vector2(220, 36), func() -> void:
+		_ms_modal.visible = false
+		trigger_ms_catapult_launch(), 13, Color("14485c"), Color("72f8ff"))
+	_ms_launch_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	act_hb.add_child(_ms_launch_btn)
+	act_hb.add_child(_make_btn("-100m 도크 보기", Vector2(110, 36), func() -> void:
+		_ms_modal.visible = false
+		switch_floor(ColonySimScript.MIN_FLOOR), 12, Color("2e1d26"), Color("ff7a52")))
+
+func _open_ms_hangar_modal() -> void:
+	if _ms_modal == null:
+		return
+	_set_open_drawer("")
+	if _preset_modal != null:
+		_preset_modal.visible = false
+	_refresh_ms_hangar_modal()
+	_ms_modal.visible = true
+
+func _refresh_ms_hangar_modal() -> void:
+	if sim == null or _ms_grid_btns.is_empty():
+		return
+	for c_v in _ms_grid_btns.keys():
+		var c: Vector2i = c_v
+		var btn: Button = _ms_grid_btns[c]
+		if sim.ms_blueprint_grid.has(c):
+			var pk := str(sim.ms_blueprint_grid[c])
+			var psp: Dictionary = ColonySimScript.MS_PARTS.get(pk, {})
+			btn.icon = _make_ms_atlas_icon(int(psp.get("col", 0)), int(psp.get("row", 4)))
+			btn.text = ""
+			_apply_btn_style(btn, Color("143248"), Color("6ef2ff"), 8, 4, 4, 2)
+		else:
+			btn.icon = null
+			btn.text = "+"
+			_apply_btn_style(btn, Color("0b1724"), Color("264258"), 8, 4, 4, 1)
+
+	for pk in _ms_part_btns.keys():
+		var pb: Button = _ms_part_btns[pk]
+		var sel := (str(pk) == _ms_selected_part)
+		var bg := Color("1a4a62") if sel else (Color("321620") if pk == "__erase__" else Color("102234"))
+		var bd := Color("7ef8ff") if sel else (Color("c85a68") if pk == "__erase__" else Color("345470"))
+		_apply_btn_style(pb, bg, bd, 7, 6, 4, 2 if sel else 1)
+
+	var st := sim.get_ms_blueprint_stats()
+	var infra := sim.has_catapult_infrastructure()
+	if _ms_stats_label != null:
+		_ms_stats_label.text = "%s · 파츠 %d/12 · HP %.0f · 실드 %.0f · 화력 %.0f · 속도 %.0f%s" % [
+			sim.ms_blueprint_name,
+			int(st.part_count),
+			float(st.hp),
+			float(st.shield),
+			float(st.damage),
+			float(st.speed),
+			"" if bool(st.has_core) else " [코어 콕핏 필수!]",
+		]
+	if _ms_infra_label != null:
+		_ms_infra_label.text = "카타펄트: 0m 도어 %s · 지하 선로 %d구간 · %dm 3×4 도크 %s · 출격 중 %d기" % [
+			"OK" if bool(infra.has_door) else "미설치",
+			int(infra.rail_count),
+			int(infra.bay_depth_m),
+			"OK" if bool(infra.has_bay) else "미설치",
+			sim.active_sorties.size(),
+		]
+	if _ms_launch_btn != null:
+		_ms_launch_btn.disabled = not (bool(st.valid) and bool(infra.ready))
+
+func trigger_ms_catapult_launch(preset_override: String = "") -> Dictionary:
+	if sim == null:
+		return {"ok": false}
+	var res := sim.launch_mobile_suit(preset_override)
+	if bool(res.get("ok", false)):
+		var infra := sim.has_catapult_infrastructure()
+		_show_toast("▲ 카타펄트 출격! %s · %dm → 0m 도어 개방 수직 사출!" % [sim.ms_blueprint_name, int(infra.get("bay_depth_m", -100))])
+		if dynamic_layer != null:
+			dynamic_layer.queue_redraw()
+	else:
+		var reason := str(res.get("reason", ""))
+		if reason == "missing_catapult":
+			_show_toast("카타펄트 출격 불가: 0m 출격 도어·지하 선로·-100m 3×4 도크 필요")
+		else:
+			_show_toast("3×4 기체에 필수 코어 콕핏을 포함해 2개 이상 파츠를 장착하세요")
+	return res
+
 func _build_status_toast() -> void:
 	_status_toast_panel = PanelContainer.new()
 	_status_toast_panel.theme = _ui_theme
@@ -2907,7 +3365,7 @@ func _sync_responsive_layout() -> void:
 	_crew_legend_panel.size = Vector2(leg_w, 28.0)
 	_crew_legend_panel.position = Vector2((vp.x - leg_w) * 0.5, header_h + 78.0)
 
-	_left_quick_panel.size = Vector2(184.0, 192.0)
+	_left_quick_panel.size = Vector2(184.0, 306.0)
 	_left_quick_panel.position = Vector2(10.0, header_h + 48.0 if portrait else header_h + 12.0)
 
 	_right_rail_panel.size = Vector2(56.0, 158.0)
@@ -2935,9 +3393,15 @@ func _sync_responsive_layout() -> void:
 	_hazard_drawer.position = Vector2(_left_quick_panel.position.x + 190.0, header_h + 84.0)
 
 	var mod_w := minf(vp.x - 32.0, 560.0)
-	var mod_h := minf(vp.y - 120.0, 410.0)
+	var mod_h := minf(vp.y - 96.0, 470.0)
 	_preset_modal.size = Vector2(mod_w, mod_h)
 	_preset_modal.position = Vector2((vp.x - mod_w) * 0.5, (vp.y - mod_h) * 0.5)
+
+	if _ms_modal != null:
+		var ms_w := minf(vp.x - 28.0, 660.0)
+		var ms_h := minf(vp.y - 84.0, 440.0)
+		_ms_modal.size = Vector2(ms_w, ms_h)
+		_ms_modal.position = Vector2((vp.x - ms_w) * 0.5, (vp.y - ms_h) * 0.5)
 
 	var toast_w := minf(vp.x - 40.0, 460.0)
 	_status_toast_panel.size = Vector2(toast_w, 34.0)

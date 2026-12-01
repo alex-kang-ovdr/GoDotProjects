@@ -35,9 +35,11 @@ func _initialize() -> void:
 
 func _test_3floor_layers_geology_and_lighting() -> void:
 	var sim: ColonySimScript = ColonySimScript.new()
-	_check(ColonySimScript.GRID_W == 64 and ColonySimScript.GRID_H == 40, "Large 3-floor map must be 64x40")
-	_check(ColonySimScript.FLOOR_LEVELS == [0, -1, -2], "FLOOR_LEVELS must be [0, -1, -2]")
-	_check(ColonySimScript.FLOOR_BANDS.size() == 3, "Must define 3 floor layers (0F surface / B1F / B2F)")
+	_check(ColonySimScript.GRID_W == 64 and ColonySimScript.GRID_H == 40, "Large 11-floor map must be 64x40")
+	_check(ColonySimScript.FLOOR_LEVELS == [0, -1, -2, -3, -4, -5, -6, -7, -8, -9, -10], "FLOOR_LEVELS must span 0m down to -100m (11 levels)")
+	_check(ColonySimScript.FLOOR_BANDS.size() == 11, "Must define 11 depth layers (0m .. -100m)")
+	_check(ColonySimScript.DEPTH_METERS_PER_FLOOR == 10 and ColonySimScript.floor_depth_meters(-1) == -10 and ColonySimScript.floor_depth_meters(-10) == -100, "Depth scale must be 10m per floor (-1=-10m, -10=-100m)")
+	_check(ColonySimScript.floor_depth_short(0) == "0m" and ColonySimScript.floor_depth_short(-10) == "-100m", "Depth short labels must use meters (0m .. -100m)")
 	_check(ColonySimScript.MAX_POPULATION == 50, "Population cap must be 50")
 	_check(sim.vertical_shafts.size() == 3, "Must have 3 aligned 3D vertical shafts")
 
@@ -149,19 +151,28 @@ func _test_shared_parts_no_stretch_and_dummy() -> void:
 	_check(has_laser and has_railgun, "Defense/weapon category must expose shared Balance.WEAPONS parts (laser, railgun)")
 
 func _test_population_cap_and_presets() -> void:
+	var presets := ColonySimScript.get_presets()
+	_check(presets.size() >= 4, "Must define at least 4 presets including B10F deep citadel (%d)" % presets.size())
 	var sim: ColonySimScript = ColonySimScript.new()
 	sim.load_preset("outpost_alpha")
 	_check(sim.colonists.size() == 10, "outpost_alpha must start with 10 colonists")
+	_check(sim.buildings_on_floor(-10).size() >= 5, "outpost_alpha must reach B10F shaft/outpost (%d)" % sim.buildings_on_floor(-10).size())
+
 	sim.load_preset("subterranean_megacity")
 	_check(sim.colonists.size() == 32, "subterranean_megacity must start with 32 colonists")
-	var f0 := sim.buildings_on_floor(0).size()
-	var f1 := sim.buildings_on_floor(-1).size()
-	var f2 := sim.buildings_on_floor(-2).size()
-	_check(f0 >= 10 and f1 >= 10 and f2 >= 8, "Megacity must span 0F(%d), B1F(%d), and B2F(%d)" % [f0, f1, f2])
+	for z in ColonySimScript.FLOOR_LEVELS:
+		var cnt := sim.buildings_on_floor(z).size()
+		_check(cnt >= 10, "Megacity must populate floor %d down to B10F (got %d buildings)" % [z, cnt])
 
 	sim.load_preset("biosphere_50")
 	_check(sim.colonists.size() == 50 and sim.housing_capacity == 50, "biosphere_50 must cap at 50")
 	_check(sim.recruit_colonist(25, true) == 0 and sim.colonists.size() == 50, "Population must NEVER exceed 50")
+
+	sim.load_preset("deep_citadel_b10f")
+	_check(sim.colonists.size() == 50 and sim.housing_capacity == 50, "deep_citadel_b10f must cap at 50")
+	for z in ColonySimScript.FLOOR_LEVELS:
+		var cnt_b10 := sim.buildings_on_floor(z).size()
+		_check(cnt_b10 >= 20, "deep_citadel_b10f must build full-scale base on EVERY floor %d (got %d)" % [z, cnt_b10])
 
 func _test_all_seven_hazards_surface_only() -> void:
 	# 1) 운석 낙하 (0F 지표 전용 · 랜덤 자원 + 돌)
@@ -229,11 +240,11 @@ func _test_scene_build_ui_real_combat_and_perf() -> void:
 	_check(inst._reinstall_panel != null and inst._reinstall_card != null, "BuildMode floating selected part panel must be reused")
 	_check(inst._palette_cards.size() >= 4, "BuildMode metallic slot cards must populate bottom dock")
 
-	# 단일 레이어 전환 검증: 0F에서만 combat_layer 표시, B1F/B2F에서는 숨김!
-	inst.switch_floor(-1)
-	_check(inst.sim.active_floor == -1 and not inst.combat_layer.visible, "B1F must hide 0F combat_layer (single-layer visibility)")
-	inst.switch_floor(-2)
-	_check(inst.sim.active_floor == -2 and not inst.combat_layer.visible, "B2F must hide 0F combat_layer (single-layer visibility)")
+	# 단일 레이어 전환 검증: 0F에서만 combat_layer 표시, B1F ~ B10F에서는 숨김!
+	_check(inst._floor_buttons.size() == 11, "Floor switcher UI must expose all 11 floor buttons (0F..B10F)")
+	for z in [-1, -3, -7, -10]:
+		inst.switch_floor(z)
+		_check(inst.sim.active_floor == z and not inst.combat_layer.visible, "Floor %d must hide 0F combat_layer (single-layer visibility)" % z)
 	inst.switch_floor(0)
 	_check(inst.sim.active_floor == 0 and inst.combat_layer.visible, "0F surface must show combat_layer")
 
@@ -315,6 +326,22 @@ func _test_scene_build_ui_real_combat_and_perf() -> void:
 	# ONI 지하 자원 타일 아틀라스 + 셰이더 포팅 검증
 	_check(ColonyModeScript.OniUndergroundAtlasTex != null and ColonyModeScript.OniNormalNoiseTex != null, "Ported ONI underground atlas & normal_noise textures must load")
 	_check(inst.terrain_layer._sheen_sprite != null and inst.terrain_layer._sheen_mat != null, "Ported ONI tile_surface sheen shader layer must initialize")
+	_check(ColonyModeScript.MsCatapultAtlasTex != null and inst._ms_modal != null, "MS & Catapult sprite motion atlas and 3x4 hangar modal must initialize")
+
+	# -100m 3x4 모빌 슈트/소형 전투기 빌드 규칙 + 수직 카타펄트(-100m -> 0m) 사출 + 0m 도어 자동 개방 검증!
+	var infra := inst.sim.has_catapult_infrastructure()
+	_check(bool(infra.ready) and bool(infra.has_door) and bool(infra.has_bay) and int(infra.rail_count) >= 9 and int(infra.passage_count) >= 10, "Vertical catapult complex must have 0m door, 9 underground rails, passages, and -100m 3x4 MS bay")
+	_check(not inst.sim.set_ms_part(Vector2i(3, 0), "ms_arm_beam") and not inst.sim.set_ms_part(Vector2i(0, 4), "ms_arm_beam"), "3x4 MS builder must reject coordinates outside 3x4 grid")
+	_check(inst.sim.load_ms_preset("sf_viper_wing") and bool(inst.sim.get_ms_blueprint_stats().valid), "Small fighter 3x4 preset (sf_viper_wing) must be valid")
+	_check(inst.sim.load_ms_preset("rx_vanguard") and bool(inst.sim.get_ms_blueprint_stats().valid), "Mobile Suit 3x4 preset (rx_vanguard) must be valid")
+	var l_res := inst.trigger_ms_catapult_launch("rx_vanguard")
+	_check(bool(l_res.get("ok", false)) and inst.sim.active_launches.size() == 1, "trigger_ms_catapult_launch must initiate -100m vertical catapult launch")
+	var peak_door_open := 0.0
+	for _lf in 90:
+		inst._process(0.05)
+		peak_door_open = maxf(peak_door_open, inst.sim.launch_door_open)
+	_check(peak_door_open >= 0.85, "0m launch door must animate wide open during vertical MS catapult ejection (peak=%.2f)" % peak_door_open)
+	_check(inst.sim.active_sorties.size() >= 1, "Launched 3x4 Mobile Suit must complete vertical ejection and join 0m combat sorties")
 
 	var saw_projectile := false
 	for _f in 90:

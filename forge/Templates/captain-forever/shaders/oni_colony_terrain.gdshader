@@ -146,10 +146,11 @@ void fragment() {
 		bool open_r = (tid_r == 7 || tid_r == 8);
 
 		if (tid == 7 || tid == 8) {
-			// ONI 열린 동굴 천연 배경벽 (oni_renderer.gd L1733: SedimentaryRock / IgneousRock 어두운 배벽)
-			int bw_slot = (floor_depth < 1.5) ? 6 : 15;
+			// ONI 열린 동굴 천연 배경벽 (B1F~B3F SedimentaryRock / B4F~B10F IgneousRock + 심도 틴트)
+			int bw_slot = (floor_depth < 3.5) ? 6 : 15;
 			vec3 bw_tex = sample_oni_slot(bw_slot, gpos);
-			vec3 bw_tint = (floor_depth < 1.5) ? vec3(0.28, 0.33, 0.39) : vec3(0.24, 0.27, 0.35);
+			float d_norm = clamp((floor_depth - 1.0) / 9.0, 0.0, 1.0);
+			vec3 bw_tint = mix(vec3(0.28, 0.33, 0.39), vec3(0.32, 0.22, 0.24), d_norm);
 			col = bw_tex * bw_tint;
 
 			// 설치 가능 구역 바닥 타일 미세 그리드 (건설 가능 타일 시인성 강화)

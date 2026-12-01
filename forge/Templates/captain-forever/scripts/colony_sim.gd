@@ -16,15 +16,123 @@ const SURFACE_Y := 20
 const CENTER_X := 32
 const CENTER_Y := 20
 const MAX_POPULATION := 50
-const FLOOR_LEVELS: Array[int] = [0, -1, -2]
+const MAX_FLOOR := 0
+const MIN_FLOOR := -10
+const DEPTH_METERS_PER_FLOOR := 10
+const FLOOR_LEVELS: Array[int] = [0, -1, -2, -3, -4, -5, -6, -7, -8, -9, -10]
 const SAVE_PATH := "user://colony_saves.json"
 const CARDINAL_AXES: Array[Vector2i] = [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]
+const CATAPULT_SHAFT := Vector2i(CENTER_X + 14, CENTER_Y)
+const MS_GRID_W := 3
+const MS_GRID_H := 4
 
-## 3차원 복층 레이어 구조 정의 (지표면 0F · B1F · B2F — 한 화면에 1개 층만 표시)
+## 3차원 11단계 깊이 레이어 정의 (기존 1층 = 10m: 지표 0m · -10m ~ -100m)
 const FLOOR_BANDS := [
-	{"floor": 0, "id": "surface", "label": "지표면 (0F)", "short": "지표면", "color": Color("6ef2ff")},
-	{"floor": -1, "id": "sub1", "label": "B1F (지하 1층)", "short": "B1F", "color": Color("78f5a8")},
-	{"floor": -2, "id": "sub2", "label": "B2F (지하 2층)", "short": "B2F", "color": Color("ff9e52")},
+	{"floor": 0,   "id": "surface", "label": "지표면 (0m)",         "short": "0m",    "color": Color("6ef2ff")},
+	{"floor": -1,  "id": "sub1",    "label": "-10m (사암 표층)",    "short": "-10m",  "color": Color("78f5a8")},
+	{"floor": -2,  "id": "sub2",    "label": "-20m (화강암 층)",    "short": "-20m",  "color": Color("8ce88c")},
+	{"floor": -3,  "id": "sub3",    "label": "-30m (빙하 대수층)",  "short": "-30m",  "color": Color("6ee4ff")},
+	{"floor": -4,  "id": "sub4",    "label": "-40m (생체 동굴층)",  "short": "-40m",  "color": Color("9af56c")},
+	{"floor": -5,  "id": "sub5",    "label": "-50m (현무암 공업)",  "short": "-50m",  "color": Color("b4aeff")},
+	{"floor": -6,  "id": "sub6",    "label": "-60m (심층 빙하구)",  "short": "-60m",  "color": Color("54c8ff")},
+	{"floor": -7,  "id": "sub7",    "label": "-70m (어비설 균열)",  "short": "-70m",  "color": Color("c87eff")},
+	{"floor": -8,  "id": "sub8",    "label": "-80m (우라늄 금광)",  "short": "-80m",  "color": Color("ffd45e")},
+	{"floor": -9,  "id": "sub9",    "label": "-90m (흑요석 맨틀)",  "short": "-90m",  "color": Color("ff8b4d")},
+	{"floor": -10, "id": "sub10",   "label": "-100m (마그마 코어)", "short": "-100m", "color": Color("ff4f52")},
+]
+
+## 3x4 타일 전용 모빌 슈트 / 소형 전투기 파츠 카탈로그 (ms_catapult_sprites.webp Row 4~5 직결)
+const MS_PARTS := {
+	"ms_head": {
+		"name": "헤드 센서", "short": "헤드", "col": 0, "row": 4,
+		"hp": 45.0, "damage": 4.0, "speed": 10.0, "shield": 5.0,
+		"summary": "V-핀 광학 센서 · 명중/사거리 보정",
+	},
+	"ms_cockpit": {
+		"name": "코어 콕핏", "short": "콕핏", "col": 1, "row": 4, "is_core": true,
+		"hp": 130.0, "damage": 6.0, "speed": 15.0, "shield": 15.0,
+		"summary": "필수 파일럿 코어 · 리니어 시트",
+	},
+	"ms_torso": {
+		"name": "장갑 동체", "short": "동체", "col": 2, "row": 4,
+		"hp": 160.0, "damage": 0.0, "speed": 5.0, "shield": 25.0,
+		"summary": "고강도 건다리움 장갑·제네레이터",
+	},
+	"ms_arm_beam": {
+		"name": "빔 라이플 암", "short": "빔암", "col": 3, "row": 4,
+		"hp": 70.0, "damage": 24.0, "speed": 0.0, "shield": 0.0, "weapon": "beam",
+		"summary": "고출력 빔 라이플 · 0m 공중전 주무장",
+	},
+	"ms_arm_shield": {
+		"name": "빔 실드 암", "short": "실드", "col": 4, "row": 4,
+		"hp": 120.0, "damage": 8.0, "speed": 0.0, "shield": 50.0,
+		"summary": "대빔 방패 · 방어력 +50",
+	},
+	"ms_shoulder_pod": {
+		"name": "미사일 포드", "short": "포드", "col": 5, "row": 4,
+		"hp": 65.0, "damage": 28.0, "speed": -5.0, "shield": 0.0, "weapon": "missile",
+		"summary": "어깨 4연장 마이크로 미사일",
+	},
+	"ms_leg_thruster": {
+		"name": "버니어 각부", "short": "각부", "col": 6, "row": 4,
+		"hp": 90.0, "damage": 0.0, "speed": 65.0, "shield": 10.0,
+		"summary": "고추력 버니어 다리 · 기동력 +65",
+	},
+	"ms_wing_binder": {
+		"name": "가변 윙 바인더", "short": "윙", "col": 7, "row": 4,
+		"hp": 60.0, "damage": 10.0, "speed": 85.0, "shield": 5.0,
+		"summary": "가변 에어로 윙 · 선회/속도 +85",
+	},
+	"ms_fighter_nose": {
+		"name": "전투기 기수포", "short": "기수", "col": 0, "row": 5,
+		"hp": 80.0, "damage": 28.0, "speed": 45.0, "shield": 10.0, "weapon": "beam",
+		"summary": "소형 전투기 2연장 기관포 기수",
+	},
+	"ms_booster_pack": {
+		"name": "카타펄트 부스터", "short": "부스터", "col": 1, "row": 5,
+		"hp": 75.0, "damage": 0.0, "speed": 95.0, "shield": 10.0,
+		"summary": "-100m 수직 사출 가속 부스터",
+	},
+}
+
+## 3x4 타일 모빌 슈트 / 소형 전투기 기본 프리셋 3종
+const MS_PRESETS := [
+	{
+		"id": "rx_vanguard",
+		"name": "RX-78 뱅가드 MS",
+		"craft_type": "mobile_suit",
+		"desc": "균형형 모빌 슈트 (빔 라이플·실드·미사일·버니어)",
+		"cells": {
+			Vector2i(1, 0): "ms_head",
+			Vector2i(0, 1): "ms_shoulder_pod", Vector2i(1, 1): "ms_cockpit", Vector2i(2, 1): "ms_booster_pack",
+			Vector2i(0, 2): "ms_arm_beam",     Vector2i(1, 2): "ms_torso",   Vector2i(2, 2): "ms_arm_shield",
+			Vector2i(0, 3): "ms_leg_thruster",                               Vector2i(2, 3): "ms_leg_thruster",
+		},
+	},
+	{
+		"id": "ms_heavy_gunner",
+		"name": "헤비 거너 MS",
+		"craft_type": "mobile_suit",
+		"desc": "쌍포·쌍미사일 중화력 지원형 모빌 슈트",
+		"cells": {
+			Vector2i(0, 0): "ms_shoulder_pod", Vector2i(1, 0): "ms_head",    Vector2i(2, 0): "ms_shoulder_pod",
+			Vector2i(0, 1): "ms_arm_beam",     Vector2i(1, 1): "ms_cockpit", Vector2i(2, 1): "ms_arm_beam",
+			Vector2i(0, 2): "ms_arm_shield",   Vector2i(1, 2): "ms_torso",   Vector2i(2, 2): "ms_booster_pack",
+			Vector2i(0, 3): "ms_leg_thruster",                               Vector2i(2, 3): "ms_leg_thruster",
+		},
+	},
+	{
+		"id": "sf_viper_wing",
+		"name": "바이퍼 소형 전투기",
+		"craft_type": "fighter",
+		"desc": "고속 요격 델타윙 소형 전투기 (3×4)",
+		"cells": {
+			                                   Vector2i(1, 0): "ms_fighter_nose",
+			Vector2i(0, 1): "ms_arm_beam",     Vector2i(1, 1): "ms_cockpit",      Vector2i(2, 1): "ms_arm_beam",
+			Vector2i(0, 2): "ms_wing_binder",  Vector2i(1, 2): "ms_torso",        Vector2i(2, 2): "ms_wing_binder",
+			Vector2i(0, 3): "ms_booster_pack", Vector2i(1, 3): "ms_booster_pack", Vector2i(2, 3): "ms_booster_pack",
+		},
+	},
 ]
 
 ## 일반 전투/빌드 모드 표준 무기 파트 (Balance.MODULES + Balance.WEAPONS 100% 공유 재사용)
@@ -70,6 +178,7 @@ const CATEGORIES := [
 	{"id": "mining", "label": "채굴·생산", "icon": "cat_flight"},
 	{"id": "power", "label": "동력·열", "icon": "cat_power"},
 	{"id": "defense", "label": "무기·방어", "icon": "cat_weapon"},
+	{"id": "hangar", "label": "격납·출격", "icon": "cat_flight"},
 ]
 
 const VIEW_MODES := [
@@ -295,6 +404,45 @@ const BUILDINGS := {
 		"walkable": true, "power": -3.0, "morale": 8.0, "recruit_bonus": 2, "fill": "274463", "stroke": "7de4ff",
 		"summary": "사기 +8 · 이주민 영입 가속",
 	},
+
+	# 6. 격납·수직 카타펄트 출격 (4종 · 전용 스프라이트 모션 내장)
+	"colony_launch_door": {
+		"name": "0m 출격 해치 도어 (2×2)", "category": "hangar", "cosmo_id": "", "dummy_tag": "DOOR",
+		"sprite_motion_row": 0, "surface_only": true,
+		"footprint": [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1)],
+		"cost": 120, "alloy": 24, "hp": 260.0,
+		"walkable": true, "is_corridor": true, "power": -2.0, "fill": "243c52", "stroke": "72f2ff",
+		"summary": "0m 지표 전용 · MS·전투기 출격 시 자동 개폐 도어",
+	},
+	"colony_catapult_rail": {
+		"name": "지하 카타펄트 선로 (2×2)", "category": "hangar", "cosmo_id": "", "dummy_tag": "RAIL",
+		"sprite_motion_row": 1, "underground_only": true,
+		"footprint": [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1)],
+		"cost": 85, "alloy": 18, "hp": 200.0,
+		"walkable": true, "is_corridor": true, "power": -3.0, "fill": "193246", "stroke": "5cecff",
+		"summary": "-10m~-90m 지하 전용 · 전자기 수직 사출 가속 선로",
+	},
+	"colony_catapult_passage": {
+		"name": "출격 정비 통로 (1×1)", "category": "hangar", "cosmo_id": "", "dummy_tag": "PASS",
+		"sprite_motion_row": 2, "underground_only": true,
+		"footprint": [Vector2i(0, 0)],
+		"cost": 20, "alloy": 5, "hp": 95.0,
+		"walkable": true, "is_corridor": true, "speed_mult": 1.55, "fill": "20364a", "stroke": "ffc857",
+		"summary": "지하 선로 인접 정비·이동 통로 (가이드 점등 모션)",
+	},
+	"colony_ms_bay": {
+		"name": "-100m MS 격납 도크 (3×4)", "category": "hangar", "cosmo_id": "", "dummy_tag": "MS-BAY",
+		"sprite_motion_row": 3, "underground_only": true,
+		"footprint": [
+			Vector2i(0, 0), Vector2i(1, 0), Vector2i(2, 0),
+			Vector2i(0, 1), Vector2i(1, 1), Vector2i(2, 1),
+			Vector2i(0, 2), Vector2i(1, 2), Vector2i(2, 2),
+			Vector2i(0, 3), Vector2i(1, 3), Vector2i(2, 3),
+		],
+		"cost": 240, "alloy": 48, "hp": 380.0,
+		"walkable": true, "is_corridor": true, "power": -6.0, "fill": "1b344d", "stroke": "78f2ff",
+		"summary": "3×4 모빌 슈트·소형 전투기 조립 & 수직 카타펄트 발사대",
+	},
 }
 
 const COLONIST_NAMES := [
@@ -485,6 +633,17 @@ var meteors_intercepted: int = 0
 var meteors_landed: int = 0
 var wild_aliens_defeated: int = 0
 var alien_ships_defeated: int = 0
+
+# -100m 3x4 모빌 슈트 / 소형 전투기 빌드 & 수직 카타펄트 사출 상태
+var ms_blueprint_id: String = "rx_vanguard"
+var ms_blueprint_name: String = "RX-78 뱅가드 MS"
+var ms_craft_type: String = "mobile_suit"
+var ms_blueprint_grid: Dictionary = {}        # Vector2i(0..2, 0..3) -> ms_part_kind
+var active_launches: Array[Dictionary] = []   # -100m -> 0m 수직 카타펄트 사출 중인 기체 목록
+var active_sorties: Array[Dictionary] = []    # 0m 지상 출격 완료하여 전투/초계 중인 MS·소형 전투기
+var launch_door_open: float = 0.0             # 0m 출격 해치 도어 개폐도 (0.0=닫힘 ~ 1.0=완전개방)
+var total_ms_launches: int = 0
+var _next_launch_id: int = 1
 var diseases_cured: int = 0
 var _next_hazard_id: int = 1
 var _hazard_rng := RandomNumberGenerator.new()
@@ -639,11 +798,23 @@ func get_weapon_buildings(z: int = 0) -> Array[Building]:
 			out.append(b)
 	return out
 
+static func floor_depth_meters(z: int) -> int:
+	return z * DEPTH_METERS_PER_FLOOR
+
+static func floor_depth_short(z: int) -> String:
+	return "0m" if z == 0 else ("%dm" % (z * DEPTH_METERS_PER_FLOOR))
+
 static func floor_label(z: int) -> String:
 	for fb in FLOOR_BANDS:
 		if int(fb.floor) == z:
 			return str(fb.label)
-	return "%d층" % z
+	return "%dm" % (z * DEPTH_METERS_PER_FLOOR)
+
+static func floor_band_color(z: int) -> Color:
+	for fb in FLOOR_BANDS:
+		if int(fb.floor) == z:
+			return fb.color as Color
+	return Color("6ef2ff")
 
 static func rotate_offset(off: Vector2i, turn: int) -> Vector2i:
 	var t := posmod(turn, 4)
@@ -658,10 +829,11 @@ static func edge_key(a: Vector2i, b: Vector2i) -> String:
 
 func _init() -> void:
 	_hazard_rng.seed = planet_seed + 911
+	load_ms_preset("rx_vanguard")
 	generate_planet(planet_seed)
 
 func set_active_floor(z: int) -> void:
-	var target_z := clampi(z, -2, 0)
+	var target_z := clampi(z, MIN_FLOOR, MAX_FLOOR)
 	if not floor_terrains.has(target_z):
 		return
 	active_floor = target_z
@@ -705,7 +877,7 @@ func generate_planet(seed_val: int = 42077) -> void:
 		floor_explored[z] = exp_arr
 		floor_rooms[z] = [] as Array[Rect2i]
 
-	# 1) 3차원 연속 지질 필드: 동일 (x, y) 컬럼이 z=0 -> -1 -> -2 로 자연스럽게 이어짐!
+	# 1) 3차원 연속 지질 필드: 동일 (x, y) 컬럼이 z=0 -> -1 .. -10 (B10F 마그마 코어)까지 자연스럽게 심화 연결!
 	var ph_x := rng.randf_range(0.0, TAU)
 	var ph_y := rng.randf_range(0.0, TAU)
 	for y in range(GRID_H):
@@ -714,13 +886,14 @@ func generate_planet(seed_val: int = 42077) -> void:
 			var nx := float(x) * 0.22 + ph_x
 			var ny := float(y) * 0.24 + ph_y
 			for z in FLOOR_LEVELS:
-				var nz := float(z) * 0.48 # 3D z-연속성 드리프트 (인접 층 지질이 3차원으로 연결됨)
+				var nz := float(z) * 0.42
 				var bio_v := sin(nx + nz) * cos(ny - nz * 0.6) + 0.45 * sin((nx + ny) * 0.7 + nz * 1.1)
 				var ore_v := sin(nx * 1.85 + nz * 0.8 + 2.1) * cos(ny * 1.75 - nz * 0.7 + 1.3)
 				var t_map: Dictionary = floor_terrains[z]
 				var m_map: Dictionary = floor_minerals[z]
+				var depth := absi(z)
 				if z == 0:
-					# 0층 (지상층): 지표면 타일 전용 (사암/표토, 고원 암반, 서리 패치)
+					# 0F 지표면: 사암/표토, 고원 암반, 서리 패치
 					if bio_v > 0.52:
 						t_map[c] = "ice_aquifer"
 					elif bio_v < -0.45:
@@ -729,38 +902,73 @@ func generate_planet(seed_val: int = 42077) -> void:
 						t_map[c] = "regolith"
 					if ore_v > 0.78 and c.distance_to(Vector2i(CENTER_X, CENTER_Y)) > 5.5:
 						m_map[c] = {"kind": "ice" if bio_v > 0.52 else "iron", "amount": 1600.0}
-				elif z == -1:
-					# -1층 (지하 1층): ONI 사암·현무암·빙하 대수층 (0층/지하 2층과 3차원 연속)
-					if bio_v > 0.42:
+				elif depth <= 2:
+					# B1F~B2F: 사암·화강암·초기 빙하 대수층
+					if bio_v > 0.44:
 						t_map[c] = "ice_aquifer"
-					elif bio_v < -0.15:
+					elif bio_v < (-0.15 if depth == 1 else 0.15):
 						t_map[c] = "basalt"
 					else:
 						t_map[c] = "regolith"
-					if ore_v > 0.56:
-						var mk := "ice" if t_map[c] == "ice_aquifer" else ("titanium" if bio_v < -0.25 else "iron")
-						m_map[c] = {"kind": mk, "amount": 2600.0}
-				else:
-					# -2층 (지하 2층): ONI 어비설라이트·빙하 심층·마그마 코어 (-1층 지질이 심화 연결!)
-					if bio_v > 0.48:
+					if ore_v > 0.54:
+						var mk1 := "ice" if t_map[c] == "ice_aquifer" else ("titanium" if depth == 2 or bio_v < -0.25 else "iron")
+						m_map[c] = {"kind": mk1, "amount": 2600.0 + float(depth) * 400.0}
+				elif depth == 3 or depth == 6:
+					# B3F / B6F: 빙하 대수층·심층 빙하구 (옥실라이트·얼음·티타늄)
+					if bio_v > -0.18:
 						t_map[c] = "ice_aquifer"
-					elif bio_v < -0.52:
-						t_map[c] = "magma_core"
-					elif bio_v < 0.12:
+					elif depth == 6 and bio_v < -0.48:
 						t_map[c] = "crystal_deep"
 					else:
 						t_map[c] = "basalt"
-					if t_map[c] == "magma_core" and ore_v > 0.35:
+					if ore_v > 0.48:
+						var mk3 := "ice" if t_map[c] == "ice_aquifer" else ("uranium" if t_map[c] == "crystal_deep" else "titanium")
+						m_map[c] = {"kind": mk3, "amount": 3200.0 + float(depth) * 450.0}
+				elif depth == 4 or depth == 5:
+					# B4F 생체 동굴층 / B5F 현무암 공업층 (바이오·우라늄·철·티타늄 풍부)
+					if bio_v > 0.50:
+						t_map[c] = "ice_aquifer"
+					elif depth == 5 and bio_v < -0.35:
+						t_map[c] = "crystal_deep"
+					elif bio_v < 0.15:
+						t_map[c] = "basalt"
+					else:
+						t_map[c] = "regolith"
+					if ore_v > 0.46:
+						var mk4 := "uranium" if (depth == 4 and bio_v > -0.15) else ("titanium" if depth == 5 else "iron")
+						m_map[c] = {"kind": mk4, "amount": 3600.0 + float(depth) * 500.0}
+				elif depth == 7 or depth == 8:
+					# B7F 어비설 균열 / B8F 우라늄 금광층 (Katairite 어비설라이트 + 우라늄 + 금아말감/지열)
+					if bio_v < -0.45:
+						t_map[c] = "magma_core"
+					elif bio_v < 0.42:
+						t_map[c] = "crystal_deep"
+					else:
+						t_map[c] = "basalt"
+					if t_map[c] == "magma_core" and ore_v > 0.25:
 						m_map[c] = {"kind": "geothermal", "amount": 99999.0}
-					elif ore_v > 0.50:
-						var mk2 := "ice" if t_map[c] == "ice_aquifer" else ("uranium" if t_map[c] == "crystal_deep" else "titanium")
-						m_map[c] = {"kind": mk2, "amount": 3400.0}
+					elif ore_v > 0.42:
+						var mk7 := "geothermal" if (depth == 8 and bio_v < 0.05) else ("uranium" if t_map[c] == "crystal_deep" else "titanium")
+						m_map[c] = {"kind": mk7, "amount": 4800.0 + float(depth) * 600.0}
+				else:
+					# B9F 흑요석 맨틀 / B10F 최심층 마그마 코어 (Obsidian + 초고밀도 마그마/금아말감/우라늄)
+					if bio_v < (0.08 if depth == 9 else 0.35):
+						t_map[c] = "magma_core"
+					elif bio_v < 0.65:
+						t_map[c] = "crystal_deep"
+					else:
+						t_map[c] = "basalt"
+					if t_map[c] == "magma_core" and ore_v > (0.20 if depth == 9 else 0.12):
+						m_map[c] = {"kind": "geothermal", "amount": 99999.0}
+					elif ore_v > 0.38:
+						m_map[c] = {"kind": "uranium" if t_map[c] == "crystal_deep" else "titanium", "amount": 6500.0 + float(depth) * 700.0}
 
-	# 2) 마인크래프트 던전 생성기(DungeonGenerator + CaveNetwork) 스타일로 -1층 / -2층 3D 연결 동굴·방 조각!
-	_carve_dungeon_floor(-1, rng)
-	_carve_dungeon_floor(-2, rng)
+	# 2) 마인크래프트 던전 생성기(DungeonGenerator + CaveNetwork) 스타일로 B1F ~ B10F 전 10개 지하층 동굴·방 조각!
+	for z in FLOOR_LEVELS:
+		if z < 0:
+			_carve_dungeon_floor(z, rng)
 
-	# 3) 0층↔-1층↔-2층 수직 갱도(Vertical Shafts) 3D 정렬 연결 표시
+	# 3) 0F ↔ B1F ~ B10F 수직 갱도(Vertical Shafts) 전 11층 3D 정렬 연결 표시
 	for sc in vertical_shafts:
 		for z in FLOOR_LEVELS:
 			(floor_terrains[z] as Dictionary)[sc] = "shaft"
@@ -1184,6 +1392,8 @@ func get_placement_block_reason(kind: String, anchor: Vector2i, turn: int = 0, o
 	var sp := building_spec(kind)
 	if bool(sp.get("surface_only", false)) and fz != 0:
 		return "surface_only"
+	if bool(sp.get("underground_only", false)) and fz >= 0:
+		return "underground_only"
 	var probe := Building.new(0, kind, anchor, turn, sp, fz)
 	var pcells := probe.cells()
 	for c in pcells:
@@ -2332,6 +2542,7 @@ func step(delta: float) -> void:
 			active_rockets.remove_at(ri)
 
 	_step_hazards(dt)
+	_step_catapult_launches(dt)
 
 	_rocket_timer -= dt
 	if _rocket_timer <= 0.0:
@@ -2392,28 +2603,367 @@ func restore_snapshot(snap: Dictionary, keep_planet: bool = true) -> void:
 	recruit_colonist(want_pop, true)
 	rebuild_fog_visibility(true)
 
-## 3종 3차원 복층(0층 지상층 / -1층 지하 1층 / -2층 지하 2층) 콜로니 프리셋 (36×24)
+## 3x4 타일 모빌 슈트 / 소형 전투기 전용 빌더 및 -100m → 0m 수직 카타펄트 사출 시스템
+func load_ms_preset(preset_id: String) -> bool:
+	for p in MS_PRESETS:
+		if str(p.id) == preset_id:
+			ms_blueprint_id = preset_id
+			ms_blueprint_name = str(p.name)
+			ms_craft_type = str(p.craft_type)
+			ms_blueprint_grid.clear()
+			var cells_d: Dictionary = p.cells
+			for c_v in cells_d.keys():
+				var c: Vector2i = c_v
+				if c.x >= 0 and c.x < MS_GRID_W and c.y >= 0 and c.y < MS_GRID_H:
+					ms_blueprint_grid[c] = str(cells_d[c])
+			return true
+	return false
+
+func set_ms_part(cell: Vector2i, part_kind: String) -> bool:
+	if cell.x < 0 or cell.x >= MS_GRID_W or cell.y < 0 or cell.y >= MS_GRID_H:
+		return false
+	if part_kind.is_empty():
+		ms_blueprint_grid.erase(cell)
+		return true
+	if not MS_PARTS.has(part_kind):
+		return false
+	ms_blueprint_grid[cell] = part_kind
+	ms_blueprint_id = "custom"
+	if part_kind == "ms_fighter_nose" or part_kind == "ms_wing_binder":
+		ms_craft_type = "fighter"
+	elif part_kind == "ms_head" or part_kind == "ms_leg_thruster":
+		ms_craft_type = "mobile_suit"
+	return true
+
+func clear_ms_part(cell: Vector2i) -> bool:
+	if not ms_blueprint_grid.has(cell):
+		return false
+	ms_blueprint_grid.erase(cell)
+	return true
+
+func get_ms_blueprint_stats(grid_override: Dictionary = {}) -> Dictionary:
+	var g: Dictionary = ms_blueprint_grid if grid_override.is_empty() else grid_override
+	var hp := 80.0
+	var shield := 0.0
+	var damage := 0.0
+	var speed := 140.0
+	var has_core := false
+	var has_missile := false
+	var weapon_cnt := 0
+	for c_v in g.keys():
+		var pk := str(g[c_v])
+		if not MS_PARTS.has(pk):
+			continue
+		var sp: Dictionary = MS_PARTS[pk]
+		hp += float(sp.get("hp", 0.0))
+		shield += float(sp.get("shield", 0.0))
+		damage += float(sp.get("damage", 0.0))
+		speed += float(sp.get("speed", 0.0))
+		if bool(sp.get("is_core", false)):
+			has_core = true
+		var w := str(sp.get("weapon", ""))
+		if not w.is_empty():
+			weapon_cnt += 1
+			if w == "missile":
+				has_missile = true
+	return {
+		"part_count": g.size(),
+		"has_core": has_core,
+		"valid": has_core and g.size() >= 2 and g.size() <= MS_GRID_W * MS_GRID_H,
+		"hp": hp,
+		"shield": shield,
+		"damage": maxf(14.0, damage),
+		"speed": clampf(speed, 160.0, 520.0),
+		"has_missile": has_missile,
+		"weapon_count": weapon_cnt,
+	}
+
+func has_catapult_infrastructure() -> Dictionary:
+	var bay_b: Building = null
+	var door_b: Building = null
+	var rail_floors: Dictionary = {}
+	var passage_cnt := 0
+	for b in buildings:
+		if b.kind == "colony_ms_bay":
+			if bay_b == null or b.floor_z < bay_b.floor_z:
+				bay_b = b
+		elif b.kind == "colony_launch_door" and b.floor_z == 0:
+			door_b = b
+		elif b.kind == "colony_catapult_rail" and b.floor_z < 0:
+			rail_floors[b.floor_z] = b
+		elif b.kind == "colony_catapult_passage" and b.floor_z < 0:
+			passage_cnt += 1
+	var bay_z := bay_b.floor_z if bay_b != null else -10
+	var shaft_c := door_b.cell if door_b != null else (bay_b.cell if bay_b != null else CATAPULT_SHAFT)
+	return {
+		"ready": bay_b != null and door_b != null and not rail_floors.is_empty(),
+		"has_bay": bay_b != null,
+		"has_door": door_b != null,
+		"rail_count": rail_floors.size(),
+		"passage_count": passage_cnt,
+		"bay_floor_z": bay_z,
+		"bay_depth_m": floor_depth_meters(bay_z),
+		"shaft_cell": shaft_c,
+		"door_pos": door_b.local_center_px() if door_b != null else (Vector2(CATAPULT_SHAFT) * CELL),
+		"bay_pos": bay_b.local_center_px() if bay_b != null else (Vector2(CATAPULT_SHAFT) * CELL),
+	}
+
+func launch_mobile_suit(preset_override: String = "") -> Dictionary:
+	if not preset_override.is_empty():
+		load_ms_preset(preset_override)
+	var infra := has_catapult_infrastructure()
+	if not bool(infra.get("ready", false)):
+		return {"ok": false, "reason": "missing_catapult", "infra": infra}
+	var stats := get_ms_blueprint_stats()
+	if not bool(stats.get("valid", false)):
+		return {"ok": false, "reason": "invalid_blueprint", "stats": stats}
+	var start_depth := float(infra.get("bay_depth_m", -100))
+	var launch_rec := {
+		"id": _next_launch_id,
+		"name": ms_blueprint_name,
+		"craft_type": ms_craft_type,
+		"grid": ms_blueprint_grid.duplicate(true),
+		"stats": stats,
+		"phase": "clamp_release",
+		"elapsed": 0.0,
+		"start_depth_m": start_depth,
+		"current_depth_m": start_depth,
+		"shaft_cell": infra.shaft_cell,
+		"door_pos": infra.door_pos,
+		"bay_pos": infra.bay_pos,
+		"eject_offset_y": 0.0,
+		"launch_speed_mps": 62.0,
+	}
+	_next_launch_id += 1
+	active_launches.append(launch_rec)
+	total_ms_launches += 1
+	_push_hazard_log("launch", "%s · %dm 수직 카타펄트 발사 시퀀스 가동!" % [ms_blueprint_name, int(start_depth)], Color("6ef2ff"))
+	return {"ok": true, "launch": launch_rec}
+
+func _step_catapult_launches(dt: float) -> void:
+	if dt <= 0.0:
+		return
+	var want_door_open := false
+	for li in range(active_launches.size() - 1, -1, -1):
+		var L: Dictionary = active_launches[li]
+		L.elapsed = float(L.elapsed) + dt
+		var ph := str(L.phase)
+		if ph == "clamp_release":
+			if float(L.elapsed) >= 0.45:
+				L.phase = "ascending"
+				active_impacts.append({"pos": L.bay_pos, "floor_z": int(round(float(L.start_depth_m) / float(DEPTH_METERS_PER_FLOOR))), "radius": 44.0, "color": Color("6ef2ff"), "ttl": 0.55, "max_ttl": 0.55})
+		elif ph == "ascending":
+			var spd := float(L.get("launch_speed_mps", 62.0))
+			var cur_d := minf(0.0, float(L.current_depth_m) + spd * dt)
+			L.current_depth_m = cur_d
+			if cur_d >= -45.0:
+				want_door_open = true
+			if cur_d >= 0.0:
+				L.phase = "ejecting"
+				L.eject_offset_y = 0.0
+				want_door_open = true
+				active_impacts.append({"pos": L.door_pos, "floor_z": 0, "radius": 58.0, "color": Color("8cf8ff"), "ttl": 0.65, "max_ttl": 0.65})
+		elif ph == "ejecting":
+			want_door_open = true
+			L.eject_offset_y = float(L.eject_offset_y) - 340.0 * dt
+			if float(L.eject_offset_y) <= -165.0:
+				# 0m 지상 출격 완료 -> 자율 전투/초계 유닛으로 편입!
+				var st: Dictionary = L.stats
+				var spawn_pos: Vector2 = (L.door_pos as Vector2) + Vector2(0.0, float(L.eject_offset_y))
+				var sortie := {
+					"id": int(L.id),
+					"name": str(L.name),
+					"craft_type": str(L.craft_type),
+					"grid": (L.grid as Dictionary).duplicate(true),
+					"stats": st,
+					"pos": spawn_pos,
+					"vel": Vector2(0.0, -240.0),
+					"rot": -PI * 0.5,
+					"hp": float(st.get("hp", 350.0)) + float(st.get("shield", 0.0)),
+					"max_hp": float(st.get("hp", 350.0)) + float(st.get("shield", 0.0)),
+					"fire_cd": 0.2,
+					"missile_cd": 1.2,
+					"orbit_angle": float(int(L.id) % 6) * (TAU / 6.0),
+					"ttl": 90.0,
+				}
+				active_sorties.append(sortie)
+				if active_sorties.size() > 6:
+					active_sorties.remove_at(0)
+				active_launches.remove_at(li)
+
+	if want_door_open:
+		launch_door_open = minf(1.0, launch_door_open + dt * 2.8)
+	else:
+		launch_door_open = maxf(0.0, launch_door_open - dt * 1.4)
+
+	# 0m 출격 완료된 모빌 슈트 / 소형 전투기 기본 비행(외부 전투 미관리 시 자체 초계)
+	for si in range(active_sorties.size() - 1, -1, -1):
+		var u: Dictionary = active_sorties[si]
+		u.ttl = float(u.ttl) - dt
+		u.fire_cd = maxf(0.0, float(u.fire_cd) - dt)
+		u.missile_cd = maxf(0.0, float(u.missile_cd) - dt)
+		if float(u.ttl) <= 0.0 or float(u.hp) <= 0.0:
+			active_sorties.remove_at(si)
+
+## 4종 3차원 11단계 깊이(0m 지표면 ~ -100m 마그마 코어) 콜로니 프리셋 (64×40)
 static func get_presets() -> Array[Dictionary]:
 	return [
 		{
 			"id": "outpost_alpha",
-			"name": "지상·지하 3층 전초기지 (10명)",
-			"desc": "0층 지표 착륙기지 + -1층 ONI 동굴 거주/채굴 + -2층 심층 탐색",
+			"name": "지상·지하 전초기지 (10명 · 0m~-100m)",
+			"desc": "0m 초거대 요새·출격 도어 + -10m 기지 + -100m 3×4 MS 격납 도크 & 수직 카타펄트",
 			"population": 10,
 		},
 		{
 			"id": "subterranean_megacity",
-			"name": "3D 복층 메가시티 (32명)",
-			"desc": "0층 방공/발사대 · -1층 거주/농장/공장 · -2층 마그마 지열/레이저 채굴",
+			"name": "3D 심층 메가시티 (32명 · 0m~-100m 완비)",
+			"desc": "0m 드레드노트·출격 도어 · -10m~-100m 지층별 특화 기지 · -100m MS 카타펄트",
 			"population": 32,
 		},
 		{
 			"id": "biosphere_50",
-			"name": "완전 자급 3D 바이오돔 (50명 MAX)",
-			"desc": "최대 인구 50명 · 0F/-1F/-2F 전층 완비 · 동적 조명 & ONI 시야망",
+			"name": "완전 자급 3D 바이오돔 (50명 MAX · -100m)",
+			"desc": "최대 인구 50명 · 0m~-100m 전 지층 완전 자급 생태계 · ONI 자원 타일 & MS 출격",
+			"population": 50,
+		},
+		{
+			"id": "deep_citadel_b10f",
+			"name": "-100m 초심층 마그마 시타델 (50명 · 전층 풀)",
+			"desc": "0m 슈퍼 베히모스·출격 해치 + -10m~-100m 3갱도 풀 시타델 & -100m MS 격납·사출 기지",
 			"population": 50,
 		},
 	]
+
+## 0m 출격 도어 + -10m~-90m 수직 카타펄트 선로/정비 통로 + -100m 3x4 MS 격납 도크 일괄 설치
+func _install_vertical_catapult_complex() -> void:
+	var sx := CATAPULT_SHAFT.x
+	var sy := CATAPULT_SHAFT.y
+	# 0m 지표 출격 해치 도어 (2x2)
+	_force_add("colony_launch_door", Vector2i(sx - 1, sy - 1), 0, 0)
+	# -10m ~ -90m: 수직 카타펄트 선로 (2x2) + 좌우 출격 정비 통로 (1x1)
+	for fz in range(-1, MIN_FLOOR, -1):
+		_force_add("colony_catapult_rail", Vector2i(sx - 1, sy - 1), 0, fz)
+		_force_add("colony_catapult_passage", Vector2i(sx - 2, sy - 1), 0, fz)
+		_force_add("colony_catapult_passage", Vector2i(sx - 2, sy), 0, fz)
+		_force_add("colony_catapult_passage", Vector2i(sx + 1, sy - 1), 0, fz)
+		_force_add("colony_catapult_passage", Vector2i(sx + 1, sy), 0, fz)
+	# -100m 최심층: 3x4 모빌 슈트 격납 도크 + 좌우 정비 통로 & 연결 컨베이어
+	_force_add("colony_ms_bay", Vector2i(sx - 1, sy - 1), 0, MIN_FLOOR)
+	for dy in range(-1, 3):
+		_force_add("colony_catapult_passage", Vector2i(sx - 2, sy + dy), 0, MIN_FLOOR)
+		_force_add("colony_catapult_passage", Vector2i(sx + 2, sy + dy), 0, MIN_FLOOR)
+	for mx in range(CENTER_X + 9, sx - 2):
+		_force_add("colony_conveyor", Vector2i(mx, sy), 0, MIN_FLOOR)
+
+## 각 지하층(B3F ~ B10F) 지질 테마별 표준 기지 모듈 배치 헬퍼 (SSOT)
+func _build_themed_underground_floor(fz: int, cx: int, cy: int, full_scale: bool) -> void:
+	_force_add("colony_ladder", Vector2i(cx, cy), 0, fz)
+	var span := 10 if full_scale else 8
+	for dx in range(-span, span + 1):
+		if dx != 0:
+			var ck := "colony_conveyor" if (absi(dx) >= 4) else "colony_corridor"
+			_force_add(ck, Vector2i(cx + dx, cy), 0, fz)
+
+	match fz:
+		-3:
+			# B3F 빙하 대수층: 대형 정수·산소·축전지 단지
+			_force_add("colony_water_pump", Vector2i(cx - 6, cy - 2), 0, fz)
+			_force_add("colony_o2_gen", Vector2i(cx - 3, cy - 2), 0, fz)
+			_force_add("colony_water_pump", Vector2i(cx + 2, cy - 2), 0, fz)
+			_force_add("colony_hydroponics", Vector2i(cx + 5, cy - 2), 0, fz)
+			_force_add("colony_battery", Vector2i(cx - 6, cy + 1), 0, fz)
+			_force_add("colony_drill", Vector2i(cx - 3, cy + 1), 0, fz)
+			_force_add("colony_warehouse", Vector2i(cx + 2, cy + 1), 0, fz)
+			_force_add("colony_drill", Vector2i(cx + 5, cy + 1), 0, fz)
+		-4:
+			# B4F 생체 동굴층: 대형 수경 재배 농장·의무동·거주동
+			_force_add("colony_hydroponics", Vector2i(cx - 7, cy - 2), 0, fz)
+			_force_add("colony_o2_gen", Vector2i(cx - 3, cy - 2), 0, fz)
+			_force_add("colony_hydroponics", Vector2i(cx + 2, cy - 2), 0, fz)
+			_force_add("colony_medbay", Vector2i(cx + 6, cy - 2), 0, fz)
+			_force_add("colony_arcology", Vector2i(cx - 7, cy + 1), 0, fz)
+			_force_add("colony_medbay", Vector2i(cx - 3, cy + 1), 0, fz)
+			_force_add("colony_arcology", Vector2i(cx + 2, cy + 1), 0, fz)
+			_force_add("colony_scanner", Vector2i(cx + 6, cy + 1), 0, fz)
+		-5:
+			# B5F 현무암 공업층: 제련소·조립 공장·채굴 드릴·물류 창고
+			_force_add("colony_smelter", Vector2i(cx - 7, cy - 2), 0, fz)
+			_force_add("colony_factory", Vector2i(cx - 4, cy - 2), 0, fz)
+			_force_add("colony_smelter", Vector2i(cx + 2, cy - 2), 0, fz)
+			_force_add("colony_factory", Vector2i(cx + 5, cy - 2), 0, fz)
+			_force_add("colony_drill", Vector2i(cx - 7, cy + 1), 0, fz)
+			_force_add("colony_warehouse", Vector2i(cx - 4, cy + 1), 0, fz)
+			_force_add("colony_battery", Vector2i(cx + 2, cy + 1), 0, fz)
+			_force_add("colony_drill", Vector2i(cx + 5, cy + 1), 0, fz)
+		-6:
+			# B6F 심층 빙하구: 초저온 정수·열교환 냉각탑·대용량 축전지
+			_force_add("colony_water_pump", Vector2i(cx - 7, cy - 2), 0, fz)
+			_force_add("colony_radiator", Vector2i(cx - 4, cy - 1), 0, fz)
+			_force_add("colony_battery", Vector2i(cx + 2, cy - 1), 0, fz)
+			_force_add("colony_water_pump", Vector2i(cx + 5, cy - 2), 0, fz)
+			_force_add("colony_o2_gen", Vector2i(cx - 6, cy + 1), 0, fz)
+			_force_add("colony_radiator", Vector2i(cx - 3, cy + 1), 0, fz)
+			_force_add("colony_battery", Vector2i(cx + 2, cy + 1), 0, fz)
+			_force_add("colony_warehouse", Vector2i(cx + 5, cy + 1), 0, fz)
+		-7:
+			# B7F 어비설 균열: 광맥 스캐너·심층 레이저 채굴기·제련 허브
+			_force_add("colony_laser_miner", Vector2i(cx - 8, cy - 1), 0, fz)
+			_force_add("colony_scanner", Vector2i(cx - 4, cy - 2), 0, fz)
+			_force_add("colony_smelter", Vector2i(cx + 2, cy - 2), 0, fz)
+			_force_add("colony_laser_miner", Vector2i(cx + 6, cy - 1), 0, fz)
+			_force_add("colony_battery", Vector2i(cx - 7, cy + 1), 0, fz)
+			_force_add("colony_warehouse", Vector2i(cx - 4, cy + 1), 0, fz)
+			_force_add("colony_o2_gen", Vector2i(cx + 2, cy + 1), 0, fz)
+			_force_add("colony_medbay", Vector2i(cx + 5, cy + 1), 0, fz)
+		-8:
+			# B8F 우라늄 금광층: 핵융합 원자로·심층 레이저 채굴·냉각 제어탑
+			_force_add("colony_reactor", Vector2i(cx - 7, cy - 2), 0, fz)
+			_force_add("colony_radiator", Vector2i(cx - 4, cy - 1), 0, fz)
+			_force_add("colony_reactor", Vector2i(cx + 2, cy - 2), 0, fz)
+			_force_add("colony_laser_miner", Vector2i(cx + 5, cy - 1), 0, fz)
+			_force_add("colony_laser_miner", Vector2i(cx - 7, cy + 1), 0, fz)
+			_force_add("colony_scanner", Vector2i(cx - 4, cy + 1), 0, fz)
+			_force_add("colony_smelter", Vector2i(cx + 2, cy + 1), 0, fz)
+			_force_add("colony_radiator", Vector2i(cx + 5, cy + 1), 0, fz)
+		-9:
+			# B9F 흑요석 맨틀: 고온 지열 발전·냉각탑·중공업 공장
+			_force_add("colony_geothermal", Vector2i(cx - 7, cy - 2), 0, fz)
+			_force_add("colony_radiator", Vector2i(cx - 4, cy - 1), 0, fz)
+			_force_add("colony_geothermal", Vector2i(cx + 2, cy - 2), 0, fz)
+			_force_add("colony_radiator", Vector2i(cx + 5, cy - 1), 0, fz)
+			_force_add("colony_factory", Vector2i(cx - 7, cy + 1), 0, fz)
+			_force_add("colony_battery", Vector2i(cx - 4, cy + 1), 0, fz)
+			_force_add("colony_radiator", Vector2i(cx + 2, cy + 1), 0, fz)
+			_force_add("colony_laser_miner", Vector2i(cx + 5, cy + 1), 0, fz)
+		-10:
+			# B10F 최심층 마그마 코어 시타델: 초대형 지열+핵융합 발전 + 집중 냉각 + 심층 레이저 + 광맥 스캐너!
+			_force_add("colony_geothermal", Vector2i(cx - 8, cy - 2), 0, fz)
+			_force_add("colony_reactor", Vector2i(cx - 5, cy - 2), 0, fz)
+			_force_add("colony_scanner", Vector2i(cx - 3, cy - 2), 0, fz)
+			_force_add("colony_geothermal", Vector2i(cx + 2, cy - 2), 0, fz)
+			_force_add("colony_geothermal", Vector2i(cx + 5, cy - 2), 0, fz)
+			_force_add("colony_laser_miner", Vector2i(cx - 8, cy + 1), 0, fz)
+			_force_add("colony_radiator", Vector2i(cx - 5, cy + 1), 0, fz)
+			_force_add("colony_battery", Vector2i(cx - 3, cy + 1), 0, fz)
+			_force_add("colony_radiator", Vector2i(cx + 2, cy + 1), 0, fz)
+			_force_add("colony_laser_miner", Vector2i(cx + 5, cy + 1), 0, fz)
+
+	if full_scale:
+		# 서측/동측 광산 수직 갱도까지 컨베이어 확장 연결 (3개 수직 갱도 전층 관통!)
+		for sx_v in [cx - 14, cx + 14]:
+			var sx: int = int(sx_v)
+			_force_add("colony_ladder", Vector2i(sx, cy), 0, fz)
+			var step_dir: int = 1 if sx < cx else -1
+			var cur_x: int = sx + step_dir
+			while cur_x != cx - span * step_dir and absi(cur_x - cx) > span:
+				_force_add("colony_conveyor", Vector2i(cur_x, cy), 0, fz)
+				cur_x += step_dir
+			if fz <= -7:
+				_force_add("colony_geothermal" if fz == -10 else "colony_laser_miner", Vector2i(sx - 1, cy - 2), 0, fz)
+				_force_add("colony_radiator", Vector2i(sx - 1, cy + 2), 0, fz)
+			else:
+				_force_add("colony_drill", Vector2i(sx - 1, cy - 1), 0, fz)
+				_force_add("colony_battery", Vector2i(sx - 1, cy + 2), 0, fz)
 
 func load_preset(preset_id: String) -> bool:
 	active_floor = 0
@@ -2443,7 +2993,7 @@ func load_preset(preset_id: String) -> bool:
 	var ship_preset_id := "colossal_dreadnought"
 	if preset_id == "outpost_alpha":
 		ship_preset_id = "colossal_carrier_bastion"
-	elif preset_id == "biosphere_50":
+	elif preset_id == "biosphere_50" or preset_id == "deep_citadel_b10f":
 		ship_preset_id = "super_behemoth_15x"
 	var ship_preset: Dictionary = BlueprintLibraryScript.get_preset_by_id(ship_preset_id)
 	if not ship_preset.is_empty():
@@ -2451,7 +3001,6 @@ func load_preset(preset_id: String) -> bool:
 		for p_v in raw_parts:
 			var pd: Dictionary = p_v
 			var pk := str(pd.get("kind", "cosmo_armor"))
-			# 엔진 · 추진기 · 하이퍼드라이브 완전 제거!
 			if CombatRuntimeScript.is_engine_or_thruster_kind(pk):
 				continue
 			var anchor := Vector2i(cx + int(pd.get("x", 0)), cy + int(pd.get("y", 0)))
@@ -2459,8 +3008,11 @@ func load_preset(preset_id: String) -> bool:
 	if buildings_on_floor(0).is_empty():
 		_force_add("colony_hub", Vector2i(cx - 1, cy - 1), 0, 0)
 
+	# 0m 출격 도어 + -10m~-90m 수직 카타펄트 선로/정비 통로 + -100m 3x4 MS 격납 도크 최우선 배치!
+	_install_vertical_catapult_complex()
+
 	# =========================================================================
-	# -1층 (B1F · ONI 암석 가득 + 3D 동굴): 거주·생존·제련·채굴
+	# B1F (지하 1층 · ONI 사암 표층): 거주·생존·제련·채굴
 	# =========================================================================
 	_force_add("colony_ladder", Vector2i(cx, cy), 0, -1)
 	for dx in range(-6, 7):
@@ -2476,16 +3028,26 @@ func load_preset(preset_id: String) -> bool:
 	_force_add("colony_drill", Vector2i(cx + 5, cy + 1), 0, -1)
 
 	# =========================================================================
-	# -2층 (B2F · ONI 심층 어비설라이트/마그마 코어): 수직 갱도 진입점
+	# B2F (지하 2층 · ONI 화강암 층): 수직 갱도 진입점
 	# =========================================================================
 	_force_add("colony_ladder", Vector2i(cx, cy), 0, -2)
 	for dx in [-3, -2, -1, 1, 2, 3]:
 		_force_add("colony_corridor", Vector2i(cx + dx, cy), 0, -2)
 
 	var target_pop := 10
-	if preset_id == "subterranean_megacity" or preset_id == "biosphere_50":
+	if preset_id == "outpost_alpha":
+		# 전초기지: B3F ~ B10F 모든 층에 수직 리프트 + 전초 탐색 복도 설치
+		for fz in range(-3, MIN_FLOOR - 1, -1):
+			_force_add("colony_ladder", Vector2i(cx, cy), 0, fz)
+			for dx in [-2, -1, 1, 2]:
+				_force_add("colony_corridor", Vector2i(cx + dx, cy), 0, fz)
+			if fz == -10:
+				_force_add("colony_geothermal", Vector2i(cx + 2, cy - 2), 0, fz)
+				_force_add("colony_scanner", Vector2i(cx - 3, cy - 2), 0, fz)
+
+	if preset_id in ["subterranean_megacity", "biosphere_50", "deep_citadel_b10f"]:
 		target_pop = 32
-		# -1층 (B1F) 대형 거주동·공장·배터리 확장
+		# B1F 대형 거주동·공장·배터리 확장
 		for dx in [-9, -8, -7, 7, 8, 9]:
 			_force_add("colony_conveyor", Vector2i(cx + dx, cy), 0, -1)
 		_force_add("colony_arcology", Vector2i(cx - 9, cy - 2), 0, -1)
@@ -2493,7 +3055,7 @@ func load_preset(preset_id: String) -> bool:
 		_force_add("colony_arcology", Vector2i(cx + 7, cy - 2), 0, -1)
 		_force_add("colony_battery", Vector2i(cx + 7, cy + 1), 0, -1)
 
-		# -2층 (B2F 심층 코어) 심층 레이저 채굴·핵융합 원자로·광맥 스캐너·마그마 지열
+		# B2F 심층 레이저 채굴·핵융합 원자로·광맥 스캐너·지열
 		for dx in [-8, -7, -6, -5, -4, 4, 5, 6, 7, 8]:
 			_force_add("colony_conveyor", Vector2i(cx + dx, cy), 0, -2)
 		_force_add("colony_laser_miner", Vector2i(cx - 8, cy - 1), 0, -2)
@@ -2505,7 +3067,12 @@ func load_preset(preset_id: String) -> bool:
 		_force_add("colony_o2_gen", Vector2i(cx - 5, cy + 1), 0, -2)
 		_force_add("colony_hydroponics", Vector2i(cx + 2, cy + 1), 0, -2)
 
-	if preset_id == "biosphere_50":
+		# B3F ~ B10F 전 지층 테마별 심층 콜로니 기지 완비!
+		var full_scale := (preset_id == "deep_citadel_b10f")
+		for fz in range(-3, MIN_FLOOR - 1, -1):
+			_build_themed_underground_floor(fz, cx, cy, full_scale)
+
+	if preset_id == "biosphere_50" or preset_id == "deep_citadel_b10f":
 		target_pop = MAX_POPULATION
 		_force_add("colony_arcology", Vector2i(cx - 9, cy + 4), 0, -1)
 		_force_add("colony_arcology", Vector2i(cx + 6, cy + 4), 0, -1)
@@ -2518,6 +3085,26 @@ func load_preset(preset_id: String) -> bool:
 		_force_add("colony_reactor", Vector2i(cx - 8, cy + 1), 0, -2)
 		_force_add("colony_radiator", Vector2i(cx - 3, cy + 1), 0, -2)
 		_force_add("colony_radiator", Vector2i(cx + 5, cy + 1), 0, -2)
+
+	if preset_id == "deep_citadel_b10f":
+		credits = 9800.0
+		ore_stock = 900.0
+		alloy_stock = 850.0
+		stone_stock = 600.0
+		# B1F/B2F도 3갱도 확장 연결
+		for fz in [-1, -2]:
+			for sx_v in [cx - 14, cx + 14]:
+				var sx: int = int(sx_v)
+				_force_add("colony_ladder", Vector2i(sx, cy), 0, fz)
+				var step_dir: int = 1 if sx < cx else -1
+				var cur_x: int = sx + step_dir
+				while absi(cur_x - cx) > 9:
+					_force_add("colony_conveyor", Vector2i(cur_x, cy), 0, fz)
+					cur_x += step_dir
+
+	active_launches.clear()
+	active_sorties.clear()
+	launch_door_open = 0.0
 
 	set_active_floor(0)
 	terrain_revision += 1
