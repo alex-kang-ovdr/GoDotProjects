@@ -240,6 +240,43 @@
     transition: 0.2s; pointer-events: none;
   }
   .toast.show { opacity: 1; transform: translateY(0); }
+
+  /* Rich Instant Tooltip */
+  th.st-header { cursor: help; transition: background 0.12s; }
+  th.st-header:hover { background: #142c47 !important; }
+  .st-help-mark {
+    display: inline-block; margin-left: 3px; font-size: 9.5px; color: var(--cyan); opacity: 0.78;
+    vertical-align: top;
+  }
+  .rich-tooltip {
+    position: fixed; z-index: 120; pointer-events: none;
+    max-width: 390px; min-width: 240px;
+    background: rgba(6, 15, 28, 0.97);
+    border: 1px solid var(--cyan);
+    border-radius: 9px;
+    padding: 9px 11px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(110, 242, 255, 0.18);
+    color: var(--text);
+    font-size: 11.8px; line-height: 1.48;
+    opacity: 0; transform: translateY(4px);
+    transition: opacity 0.1s ease, transform 0.1s ease;
+    display: none;
+  }
+  .rich-tooltip.visible { display: block; opacity: 1; transform: translateY(0); }
+  .rt-orig {
+    font-weight: 700; color: var(--gold);
+    padding-bottom: 6px; margin-bottom: 6px;
+    border-bottom: 1px solid rgba(72, 169, 214, 0.35);
+    word-break: break-word;
+  }
+  .rt-sec { margin-top: 5px; }
+  .rt-sec:first-of-type { margin-top: 0; }
+  .rt-lbl {
+    display: inline-block; font-size: 10.5px; font-weight: 800;
+    color: var(--cyan); margin-right: 4px; letter-spacing: 0.2px;
+  }
+  .rt-lbl.mint { color: var(--mint); }
+  .rt-body { color: #d5e8fa; }
 </style>
 </head>
 <body>
@@ -364,6 +401,7 @@
 </main>
 
 <div class="toast" id="toast"></div>
+<div class="rich-tooltip" id="rich-tooltip" role="tooltip"></div>
 
 <script>
 const SYS_DATA = __FTL_SYSTEM_ICONS_DATA_JSON__;
@@ -456,7 +494,124 @@ function renderSummary() {
     a.ok ? `✓ 원작 ${a.embeddedIconCount}장 100% 검증 (누락 0건)` : `⚠ 누락 ${a.missingIcons.length}건`;
 }
 
+function escapeAttr(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/"/g, "&quot;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/\n/g, "&#10;");
+}
+
+function escapeHtml(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
+function getSystemStateSpecificLogic(sys, col) {
+  const sid = sys.id;
+  const st = col.id;
+  if (st === "base") {
+    return `${sys.nameKo}(${sid})의 중립 대표 심볼. 상점 구매·업그레이드 패널·시스템 목록에 고정 표시됨.`;
+  }
+  if (st === "overlay") {
+    return `${sys.nameKo} 배치 선실 바닥 중앙에 반투명 표시되어 전투 중 선실 기능을 즉시 식별함.`;
+  }
+  if (st === "overlay2") {
+    return `${sys.nameKo} 선실을 조준·이동·해킹 대상으로 선택/강조할 때 외곽을 강조하는 보조 데칼.`;
+  }
+  if (st === "blue1") {
+    if (sid === "shields") return "이온·펄사 피격 시 5초/스택(최대 25초) 전력 잠금 + 방어막 1층 즉시 붕괴 및 보라색(#e0b0ff) 틴트 적용.";
+    if (["cloaking","hacking","mind","teleporter","battery"].includes(sid)) return "이온 잠금 또는 발동 후 쿨다운 잠금 상태. 타이머 종료까지 투입 전력을 회수·조작할 수 없음.";
+    return `${sys.nameKo} 시스템이 이온 잠금(5초/스택, 최대 25초)되어 가용 최대 전력이 감소하고 전력 조작이 봉인됨.`;
+  }
+  if (st === "red1" || st === "red2") {
+    if (sid === "pilot") return "조종실 완파: 함선 회피율이 즉시 0%로 떨어지고 FTL 점프가 불가능해짐.";
+    if (sid === "clonebay") return "클론베이 완파: 복제 대기열 승무원이 3초 내 수리되지 않으면 영구 사망(Backup DNA 뱅크 예외).";
+    if (sid === "shields") return "방어막 완파: 모든 보호층이 즉시 소멸하며 1바 수리 전까지 방어막 충전 불가.";
+    if (sid === "oxygen") return "산소실 완파: 전 함선 산소가 지속적으로 감소하며 5% 미만 시 승무원 6.4 HP/s 질식 피해.";
+    if (sid === "doors") return "격벽 문 완파: 원격 문/에어락 제어 불가 및 강화 격벽 방어력 상실.";
+    return `${sys.nameKo} 완전 파괴(damage >= level): 기능 전면 중단 및 마지막 바 파괴 시 선체 -1 피해. 1바 수리 전까지 가동 불가.`;
+  }
+  if (st === "orange1" || st === "orange2") {
+    return `${sys.nameKo} 부분 손상(0 < damage < level): 가용 전력이 (level - damage)로 제한되며 승무원 수리(12.5초/바)로 복구 가능.`;
+  }
+  if (st === "grey1" || st === "grey2") {
+    if (sys.kind === "sub") return "서브시스템은 반응로 전력을 쓰지 않으나, 무인·성운 차단·대기 상태 등에서 비활성(grey) 표시로 활용됨.";
+    if (sid === "weapons") return "무기 미전력: 장착 무기가 초당 -6.0초 속도로 역배수되고(0x40ddcf) 0.25초 만에 선체 안쪽으로 수납됨.";
+    return `${sys.nameKo} 미전력 대기(power == 0): 반응로 전력 미배분 상태. 좌클릭으로 전력을 배분하면 즉시 가동됨.`;
+  }
+  // green1 / green2
+  return st === "green2"
+    ? `${sys.nameKo} 정상 가동 상태의 호버/활성 강조 아이콘. 클릭으로 전력 증감 또는 시스템 발동 가능.`
+    : `${sys.nameKo} 정상 가동(power > 0, damage == 0, ion == 0). 현재 투입된 전력 레벨에 비례해 성능 발휘.`;
+}
+
+const tooltipRegistry = new Map();
+let tooltipSeq = 0;
+
+function registerTooltip(origLine, sections) {
+  const id = "tt_" + (++tooltipSeq);
+  tooltipRegistry.set(id, { origLine, sections });
+  const nativeTitle = [origLine, ...sections.map(s => `[${s.label}] ${s.text}`)].join("\n");
+  return { id, nativeTitle };
+}
+
+function showRichTooltip(el, clientX, clientY) {
+  const tid = el?.dataset?.ttId;
+  const data = tid ? tooltipRegistry.get(tid) : null;
+  const box = document.getElementById("rich-tooltip");
+  if (!data || !box) return;
+  box.innerHTML = `
+    <div class="rt-orig">${escapeHtml(data.origLine)}</div>
+    ${data.sections.map(s => `
+      <div class="rt-sec">
+        <span class="rt-lbl ${s.mint ? "mint" : ""}">▸ ${escapeHtml(s.label)}:</span>
+        <span class="rt-body">${escapeHtml(s.text)}</span>
+      </div>
+    `).join("")}
+  `;
+  box.classList.add("visible");
+  positionRichTooltip(clientX, clientY);
+}
+
+function positionRichTooltip(clientX, clientY) {
+  const box = document.getElementById("rich-tooltip");
+  if (!box || !box.classList.contains("visible")) return;
+  const pad = 14;
+  const bw = box.offsetWidth || 320;
+  const bh = box.offsetHeight || 120;
+  let x = clientX + pad;
+  let y = clientY + pad;
+  if (x + bw > window.innerWidth - 10) x = Math.max(10, clientX - bw - pad);
+  if (y + bh > window.innerHeight - 10) y = Math.max(10, clientY - bh - pad);
+  box.style.left = x + "px";
+  box.style.top = y + "px";
+}
+
+function hideRichTooltip() {
+  const box = document.getElementById("rich-tooltip");
+  if (box) box.classList.remove("visible");
+}
+
+document.addEventListener("pointerover", e => {
+  const target = e.target?.closest?.("[data-tt-id]");
+  if (target) showRichTooltip(target, e.clientX, e.clientY);
+});
+document.addEventListener("pointermove", e => {
+  const target = e.target?.closest?.("[data-tt-id]");
+  if (target) positionRichTooltip(e.clientX, e.clientY);
+});
+document.addEventListener("pointerout", e => {
+  const target = e.target?.closest?.("[data-tt-id]");
+  if (target && !target.contains(e.relatedTarget)) hideRichTooltip();
+});
+
 function renderMatrix() {
+  tooltipRegistry.clear();
+  tooltipSeq = 0;
   const cols = getVisibleColumns();
   const rows = getVisibleSystems();
   document.getElementById("matrix-count-lbl").textContent = `${rows.length}시스템 × ${cols.length}상태`;
@@ -465,12 +620,21 @@ function renderMatrix() {
     <thead>
       <tr>
         <th class="col-sys">시스템 (System)</th>
-        ${cols.map(c => `
-          <th title="${c.cond}">
-            <div class="st-h-ko"><span class="st-dot" style="background:${STATE_DOT_COLOR[c.id]}"></span>${c.labelKo}</div>
-            <div class="st-h-en">${c.id}</div>
-          </th>
-        `).join("")}
+        ${cols.map(c => {
+          const tt = registerTooltip(
+            `${c.labelKo} (${c.id}) — ${c.cond}`,
+            [
+              { label: "활용 방식", text: c.usage },
+              { label: "전환·작동 로직", text: c.logic, mint: true },
+            ]
+          );
+          return `
+            <th class="st-header" data-tt-id="${tt.id}" aria-label="${escapeAttr(tt.nativeTitle)}" data-tooltip-text="${escapeAttr(tt.nativeTitle)}">
+              <div class="st-h-ko"><span class="st-dot" style="background:${STATE_DOT_COLOR[c.id]}"></span>${c.labelKo}<span class="st-help-mark">ⓘ</span></div>
+              <div class="st-h-en">${c.id}</div>
+            </th>
+          `;
+        }).join("")}
       </tr>
     </thead>
   `;
@@ -481,9 +645,16 @@ function renderMatrix() {
         const rowAct = sys.id === state.selectedSysId ? "row-active" : "";
         const badgeCls = sys.kind === "main" ? "badge-main" : (sys.kind === "sub" ? "badge-sub" : "badge-alt");
         const badgeTxt = sys.kind === "main" ? "MAIN" : (sys.kind === "sub" ? "SUB" : "ALT");
+        const sysTt = registerTooltip(
+          `${sys.nameKo} (${sys.nameEn} · Max Lv.${sys.maxLvl})`,
+          [
+            { label: "개요", text: sys.desc },
+            { label: "작동 방식 로직", text: sys.logic, mint: true },
+          ]
+        );
         return `
           <tr class="${rowAct}">
-            <td class="sys-cell" onclick="selectSystemCell('${sys.id}', '${state.selectedStateId}')">
+            <td class="sys-cell" data-tt-id="${sysTt.id}" aria-label="${escapeAttr(sysTt.nativeTitle)}" data-tooltip-text="${escapeAttr(sysTt.nativeTitle)}" onclick="selectSystemCell('${sys.id}', '${state.selectedStateId}')">
               <div class="sys-name-ko">${sys.nameKo}</div>
               <div class="sys-name-en">${sys.nameEn} · ${sys.id}</div>
               <div class="sys-badges">
@@ -496,8 +667,14 @@ function renderMatrix() {
               if (!info) return `<td class="icon-cell empty">—</td>`;
               const sel = (sys.id === state.selectedSysId && c.id === state.selectedStateId) ? "selected" : "";
               const uri = SYS_DATA.iconBank[info.path];
+              const origTip = `${sys.nameKo} · ${c.labelKo} (${info.fullPath}, ${info.dims[0]}×${info.dims[1]})`;
+              const cellTt = registerTooltip(origTip, [
+                { label: `${c.labelKo} 상태 활용`, text: c.usage },
+                { label: "작동 방식 로직", text: getSystemStateSpecificLogic(sys, c), mint: true },
+                { label: `${sys.nameKo} 핵심 공식`, text: sys.logic },
+              ]);
               return `
-                <td class="icon-cell ${sel}" title="${sys.nameKo} · ${c.labelKo} (${info.fullPath}, ${info.dims[0]}×${info.dims[1]})" onclick="selectSystemCell('${sys.id}', '${c.id}')">
+                <td class="icon-cell ${sel}" data-tt-id="${cellTt.id}" aria-label="${escapeAttr(cellTt.nativeTitle)}" data-tooltip-text="${escapeAttr(cellTt.nativeTitle)}" onclick="selectSystemCell('${sys.id}', '${c.id}')">
                   <img src="${uri}" alt="${sys.id}_${c.id}" loading="lazy">
                 </td>
               `;
@@ -509,6 +686,8 @@ function renderMatrix() {
   `;
 
   document.getElementById("matrix-table").innerHTML = thead + tbody;
+  renderSpecialGalleries();
+  renderInspector();
 }
 
 function renderSpecialGalleries() {
@@ -516,15 +695,21 @@ function renderSpecialGalleries() {
   wrap.innerHTML = SYS_DATA.specialGroups.map(grp => `
     <div style="font-size:12px;font-weight:700;color:var(--gold);margin:8px 0 6px;">${grp.titleKo} (${grp.items.length}종)</div>
     <div class="special-grid">
-      ${grp.items.map(it => `
-        <div class="spec-card" title="클릭 시 ${it.fullPath} 경로 복사" onclick="copyText('${it.fullPath}')">
-          <div class="spec-icon-box">
-            <img src="${SYS_DATA.iconBank[it.path]}" alt="${it.label}" loading="lazy">
+      ${grp.items.map(it => {
+        const origTip = `${it.label} (${it.fullPath}, ${it.dims[0]}×${it.dims[1]}) · 클릭 시 경로 복사`;
+        const spTt = registerTooltip(origTip, [
+          { label: "작동 방식 로직", text: it.logic || "", mint: true },
+        ]);
+        return `
+          <div class="spec-card" data-tt-id="${spTt.id}" aria-label="${escapeAttr(spTt.nativeTitle)}" data-tooltip-text="${escapeAttr(spTt.nativeTitle)}" onclick="copyText('${it.fullPath}')">
+            <div class="spec-icon-box">
+              <img src="${SYS_DATA.iconBank[it.path]}" alt="${it.label}" loading="lazy">
+            </div>
+            <div class="spec-lbl">${it.label}</div>
+            <div class="spec-dim">${it.dims[0]}×${it.dims[1]} · ${it.path.split('/').pop()}</div>
           </div>
-          <div class="spec-lbl">${it.label}</div>
-          <div class="spec-dim">${it.dims[0]}×${it.dims[1]} · ${it.path.split('/').pop()}</div>
-        </div>
-      `).join("")}
+        `;
+      }).join("")}
     </div>
   `).join("");
 }
@@ -542,7 +727,6 @@ function selectSystemCell(sysId, stId) {
     state.selectedStateId = Object.keys(sys.states).find(k => sys.states[k]) || "green1";
   }
   renderMatrix();
-  renderInspector();
 }
 
 function renderInspector() {
@@ -556,7 +740,11 @@ function renderInspector() {
   document.getElementById("insp-state-pills").innerHTML = SYS_DATA.stateColumns.map(c => {
     const has = Boolean(sys.states[c.id]);
     const act = c.id === state.selectedStateId ? "active" : "";
-    return `<button class="btn sm ${act}" ${has ? "" : "disabled style='opacity:0.35;cursor:not-allowed;'"} onclick="selectSystemCell('${sys.id}', '${c.id}')"><span class="st-dot" style="background:${STATE_DOT_COLOR[c.id]}"></span>${c.labelKo}</button>`;
+    const pTt = registerTooltip(`${c.labelKo} (${c.id}) — ${c.cond}`, [
+      { label: "활용 방식", text: c.usage },
+      { label: "작동 방식 로직", text: getSystemStateSpecificLogic(sys, c), mint: true },
+    ]);
+    return `<button class="btn sm ${act}" data-tt-id="${pTt.id}" aria-label="${escapeAttr(pTt.nativeTitle)}" data-tooltip-text="${escapeAttr(pTt.nativeTitle)}" ${has ? "" : "disabled style='opacity:0.35;cursor:not-allowed;'"} onclick="selectSystemCell('${sys.id}', '${c.id}')"><span class="st-dot" style="background:${STATE_DOT_COLOR[c.id]}"></span>${c.labelKo}</button>`;
   }).join("");
 
   if (info) {
@@ -566,7 +754,9 @@ function renderInspector() {
       <tr><td>파일 경로</td><td><code>${info.fullPath}</code></td></tr>
       <tr><td>상태 코드</td><td><code>${stCol.id}</code> (${stCol.labelKo})</td></tr>
       <tr><td>해상도</td><td><code>${info.dims[0]} × ${info.dims[1]} px</code></td></tr>
-      <tr><td>표시 조건</td><td>${stCol.cond}</td></tr>
+      <tr><td>활용 방식</td><td>${escapeHtml(stCol.usage)}</td></tr>
+      <tr><td>상태 로직</td><td>${escapeHtml(getSystemStateSpecificLogic(sys, stCol))}</td></tr>
+      <tr><td>시스템 공식</td><td>${escapeHtml(sys.logic)}</td></tr>
     `;
   }
 }
@@ -847,8 +1037,6 @@ window.setBgMode = setBgMode;
 preloadAll().then(() => {
   renderSummary();
   renderMatrix();
-  renderSpecialGalleries();
-  renderInspector();
   requestAnimationFrame(tick);
 });
 </script>
