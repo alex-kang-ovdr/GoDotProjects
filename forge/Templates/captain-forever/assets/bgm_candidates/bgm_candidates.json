@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "description": "Scrap to Starship 게임 배경 음악(BGM) 후보 목록. 실제 게임 내 채택 전까지는 후보(candidate_undecided) 상태로 보관하며 Web .pck 익스포트에서는 제외됩니다.",
+  "candidates": [
+    {
+      "id": "03_twilight_hearth",
+      "filename": "03_twilight_hearth.wav",
+      "path": "res://assets/bgm_candidates/03_twilight_hearth.wav",
+      "title": "Twilight Hearth",
+      "title_ko": "황혼의 모닥불",
+      "status": "candidate_undecided",
+      "in_game_used": false,
+      "usage": "야영지·폐허·타이틀 화면 서정 발라드 (트리스트람 후반부 포크/트레몰로 구간 오마주)",
+      "key": "E Dorian / E Minor",
+      "bpm": 92,
+      "time_signature": "3/4",
+      "duration_sec": 106.5,
+      "duration_label": "1분 46초",
+      "features": "3/4박자 12현 기타·켈틱 하프 왈츠 위로 아련한 플루트와 솔로 첼로 선율이 흐르고, 중반부 격정적인 트레몰로 만돌린과 보드란(프레임 드럼)으로 감정을 고조시킨 뒤 고요한 Em9 여운으로 마무리됩니다.",
+      "audio_format": {
+        "codec": "PCM WAV",
+        "sample_rate_hz": 44100,
+        "bit_depth": 16,
+        "channels": 2,
+        "file_size_bytes": 18786644
+      },
+      "added_at": "2026-12-01T10:49:00+09:00"
+    }
+  ]
+}
