@@ -1,11 +1,21 @@
 {
-  "version": 1,
-  "description": "Scrap to Starship 게임 배경 음악(BGM) 후보 목록. 실제 게임 내 채택 전까지는 후보(candidate_undecided) 상태로 보관하며 Web .pck 익스포트에서는 제외됩니다.",
+  "version": 2,
+  "description": "Scrap to Starship 게임 배경 음악(BGM) 후보 목록. 대용량 원본 WAV는 Google Drive Rai/BGM 폴더에서 관리하고, Git 저장소에는 메타데이터 카탈로그만 보관합니다.",
+  "storage_policy": {
+    "master_storage": "google_drive",
+    "drive_folder_name": "Rai/BGM",
+    "drive_folder_id": "1sw4zeGDiQXz9Qdsh3jsVreaiPcY8Z2WU",
+    "drive_folder_url": "https://drive.google.com/drive/folders/1sw4zeGDiQXz9Qdsh3jsVreaiPcY8Z2WU",
+    "git_tracks_wav": false
+  },
   "candidates": [
     {
       "id": "03_twilight_hearth",
       "filename": "03_twilight_hearth.wav",
-      "path": "res://assets/bgm_candidates/03_twilight_hearth.wav",
+      "storage": "google_drive",
+      "drive_folder_id": "1sw4zeGDiQXz9Qdsh3jsVreaiPcY8Z2WU",
+      "drive_file_id": "1shL7oX6KiK0-Xfq05TD2G1aw_hXsysQr",
+      "drive_url": "https://drive.google.com/file/d/1shL7oX6KiK0-Xfq05TD2G1aw_hXsysQr/view",
       "title": "Twilight Hearth",
       "title_ko": "황혼의 모닥불",
       "status": "candidate_undecided",
@@ -24,7 +34,8 @@
         "channels": 2,
         "file_size_bytes": 18786644
       },
-      "added_at": "2026-12-01T10:49:00+09:00"
+      "added_at": "2026-12-01T10:49:00+09:00",
+      "migrated_to_drive_at": "2026-12-01T10:53:39+09:00"
     }
   ]
 }

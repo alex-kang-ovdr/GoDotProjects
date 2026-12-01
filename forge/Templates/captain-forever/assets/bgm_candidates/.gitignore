@@ -1,0 +1,7 @@
+# 대용량 원본 오디오(WAV/FLAC)는 Google Drive Rai/BGM 폴더에서 관리하고 Git 저장소에는 올리지 않음
+*.wav
+*.WAV
+*.flac
+*.FLAC
+*.aiff
+*.aif
