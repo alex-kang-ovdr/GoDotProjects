@@ -598,6 +598,13 @@
         "hub/tests/contract.change-request-*.test.mjs",
         "hub/tests/smoke.change-request-build.test.mjs"
       ]
+    },
+    "Forge-GameDev-Rim": {
+      "role": "RimWorld(R_world) 역공학 기반 변방의 기록(FrontierColonyGodot) Godot 4 네이티브 복원 프로젝트",
+      "owns": [
+        "FrontierColonyGodot/**",
+        "references/rimworld/**"
+      ]
     }
   }
 }
