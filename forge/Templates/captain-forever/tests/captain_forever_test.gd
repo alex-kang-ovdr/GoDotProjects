@@ -3351,6 +3351,54 @@ func _run() -> void:
 	ship50.queue_free()
 	await process_frame
 
+	# 51. V61 구글 드라이브 최신 모빌슈트 v4 (schema 5 · 6기체) 전투모드 도입 + 시작 시 2대 보유 검증
+	var ms_ids := MobileSuitUnit.available_unit_ids()
+	assert(ms_ids.size() == 6, "Expected all 6 Google Drive v4 Mobile Suit definitions (got %d)" % ms_ids.size())
+	for req_uid in ["beam_walker", "laser_tracks", "aegis_tide", "crimson_forge", "harbor_bastion", "ivory_lancer"]:
+		assert(ms_ids.has(req_uid), "Missing v4 Mobile Suit id: %s" % req_uid)
+
+	var main61 := (load("res://scenes/main.tscn") as PackedScene).instantiate()
+	root.add_child(main61)
+	for _f61 in 2:
+		await process_frame
+	assert(main61.mobile_suits.size() == 2,
+		"Combat mode must start with exactly 2 starter Mobile Suits (got %d)" % main61.mobile_suits.size())
+	var ms0: MobileSuitUnit = main61.mobile_suits[0]
+	var ms1: MobileSuitUnit = main61.mobile_suits[1]
+	assert(ms0.alive() and ms1.alive(), "Both starter Mobile Suits must be alive on combat start")
+	assert(ms0.unit_id == "beam_walker" and ms1.unit_id == "crimson_forge",
+		"Starter Mobile Suits should default to beam_walker + crimson_forge")
+	assert(ms0._lower_sprite.texture != null and ms0._body_sprite.texture != null and not ms0._weapon_nodes.is_empty(),
+		"Starter Mobile Suit must bind 2x quarterview sprites and weapon pivot nodes")
+	# 8방향 전환 + 반전(flipH) + 360° 무제한 무장 추적 검증
+	ms0.face_target_and_aim(ms0.global_position + Vector2(-240.0, 20.0), 0.5)
+	assert(ms0.current_dir == "W" and ms0._body_sprite.flip_h,
+		"Aiming west must switch to W direction with flip_h=true")
+	ms0.face_target_and_aim(ms0.global_position + Vector2(240.0, -20.0), 0.5)
+	assert(ms0.current_dir == "E" and not ms0._body_sprite.flip_h,
+		"Aiming east must switch to E direction with flip_h=false")
+	# 주무장 교대 사격 + 반동 + 등 보조 미사일 발사 검증
+	assert(not main61.enemies.is_empty(), "Expected initial enemy for mobile suit firing test")
+	var e61: EnemyShip = main61.enemies[0]
+	e61.global_position = main61.player.global_position + Vector2(280.0, -40.0)
+	var ms_shot := ms1.fire_main_at(e61.global_position, main61.world_layer, main61.combat_fx, null)
+	assert(ms_shot != null and ms_shot.team == "player", "Mobile Suit main weapon must fire player-team projectile")
+	assert(ms1.next_barrel_idx == 1, "Dual-weapon Mobile Suit (crimson_forge) must alternate barrel index 0->1")
+	var ms_salvo := ms0.fire_aux_missiles(e61, main61.world_layer, main61.combat_fx)
+	assert(ms_salvo.size() >= 2, "beam_walker must launch 2 auxiliary back missiles (got %d)" % ms_salvo.size())
+	# 모드 전환(M: 요격<->호위) 및 6기체 전체 순환 교체(U) 검증
+	assert(main61.mobile_suit_mode == "attack", "Initial mobile suit mode should be attack")
+	main61.toggle_mobile_suit_mode()
+	assert(main61.mobile_suit_mode == "escort", "toggle_mobile_suit_mode must switch to escort")
+	main61.cycle_mobile_suit_loadout()
+	assert(ms0.unit_id == "laser_tracks" and ms1.unit_id == "aegis_tide",
+		"First loadout cycle must load laser_tracks + aegis_tide")
+	main61.cycle_mobile_suit_loadout()
+	assert(ms0.unit_id == "harbor_bastion" and ms1.unit_id == "ivory_lancer",
+		"Second loadout cycle must load harbor_bastion + ivory_lancer")
+	main61.queue_free()
+	await process_frame
+
 	root.size = Vector2i(1280, 720)
 	root.content_scale_size = Vector2i(1280, 720)
 	ShipModel.clear_saved_blueprint()

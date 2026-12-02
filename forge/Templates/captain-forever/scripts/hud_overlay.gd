@@ -51,6 +51,7 @@ var laser_ready := true
 var heat := 0.0
 var missile_ammo := 0
 var grapple_label := "READY"
+var mobile_suit_status := "MS 2/2 · 요격"
 var radar_blips: Array[Dictionary] = []
 var waypoint_world := Vector2.ZERO
 var _sweep_angle := 0.0
@@ -244,6 +245,8 @@ func expanded_group_item_rects() -> Array[Dictionary]:
 			var sub_map := {"core": "코어", "weapons": "무장실", "shields": "방어막실", "flight": "추진실"}
 			sub_lbl = "FTL 조준: " + str(sub_map.get(ship.interior.enemy_target_subsystem, "코어"))
 		items = [
+			{"kind": "utility", "action": "ms_mode", "label": "편대: %s (M)" % mobile_suit_status, "accent": Color("72eaff")},
+			{"kind": "utility", "action": "ms_cycle", "label": "MS 기체 교체 (U · 6종)", "accent": Color("a6b8ff")},
 			{"kind": "utility", "action": "ftl_subtarget", "label": sub_lbl, "accent": Color("ff9e78")},
 			{"kind": "weapon", "action": "sonar", "label": "소나 발신 (X)", "accent": Color("6ef2ff")},
 			{"kind": "weapon", "action": "reel", "label": reel_lbl, "accent": Color("ffe680")},
@@ -509,7 +512,7 @@ func _draw() -> void:
 
 		var pwr_pct := roundi(ship.model.power_efficiency() * 100.0)
 		var pwr_col := Color("9be6d8") if pwr_pct >= 95 else Color("ffb86c")
-		draw_string(font, Vector2(26, 142), "속도 %.0f/%.0f · 질량 %.1f · 전력 %d%%" % [ship.linear_velocity.length(), ship.max_linear_speed(), ship.model.total_mass(), pwr_pct], HORIZONTAL_ALIGNMENT_LEFT, card_w - 26.0, 20, pwr_col)
+		draw_string(font, Vector2(26, 142), "속도 %.0f/%.0f · 질량 %.1f · 전력 %d%% · %s" % [ship.linear_velocity.length(), ship.max_linear_speed(), ship.model.total_mass(), pwr_pct, mobile_suit_status], HORIZONTAL_ALIGNMENT_LEFT, card_w - 26.0, 19, pwr_col)
 		draw_string(font, Vector2(26, 174), "%s · %s · 관문 %d/6" % [navigation_label, target_label, sector], HORIZONTAL_ALIGNMENT_LEFT, card_w - 26.0, 20, Color("b9d8ff"))
 
 	# 미션 배너 (가로: 우측 상단 레이더 위 / 세로: 상태카드 바로 아래 전폭)
@@ -614,6 +617,9 @@ func _draw_tactical_radar(font: Font) -> void:
 				draw_circle(pt, 4.2, Color("ff5c77"))
 			elif kind == "salvage":
 				draw_circle(pt, 3.0, Color("6ee7a4"))
+			elif kind == "mobile_suit":
+				var ms_tri := PackedVector2Array([pt + Vector2(0, -5.0), pt + Vector2(4.5, 4.0), pt + Vector2(-4.5, 4.0)])
+				draw_colored_polygon(ms_tri, Color("72eaff"))
 
 		var wp_rel := (waypoint_world - origin) / RADAR_RANGE
 		var wp_pt := rc + wp_rel.limit_length(0.96) * r_rad

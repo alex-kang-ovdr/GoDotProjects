@@ -23,6 +23,9 @@ const SonarResultPopupScript = preload("res://scripts/sonar_result_popup.gd")
 const ModeSwitcherScript = preload("res://scripts/mode_switcher.gd")
 const UiScaleThemeScript = preload("res://scripts/ui_scale_theme.gd")
 const TouchPinchScript = preload("res://scripts/touch_pinch_helper.gd")
+const MobileSuitUnitScript = preload("res://scripts/mobile_suit_unit.gd")
+
+const STARTER_MOBILE_SUITS: Array[String] = ["beam_walker", "crimson_forge"]
 
 var player: ShipBody
 var _lock_overlay_layer: Node2D
@@ -58,12 +61,15 @@ var navigation_target := Vector2.ZERO
 var navigation_active := false
 var nav_fail_banner_timer := 0.0
 var tracking_order = TrackingOrderScript.new()
-var message := "WASD: 추력/회전 · Q/E: 횡추진 · SPACE: 주무기 · F: 미사일 · G: 그래플 · V: 감기 · X: 소나 · B: 부스트 · 상단 바: 빌드 모드"
+var message := "WASD: 추력/회전 · Q/E: 횡추진 · SPACE: 주무기 · F: 미사일 · M: 모빌슈트 요격/호위 · U: 기체 교체 · 상단 바: 빌드 모드"
 var message_time := 8.0
 var world_layer: Node2D
 var combat_fx: CombatFxLayer
 var hud
 var dialogue
+var mobile_suits: Array[MobileSuitUnit] = []
+var mobile_suit_mode := "attack"
+var _mobile_suit_loadout_idx := 0
 var salvage_count := 0
 var kill_count := 0
 var kill_streak := 0
@@ -169,6 +175,7 @@ func _ready() -> void:
 	world_layer.add_child(camera)
 	spawn_asteroid_field()
 	spawn_stations()
+	spawn_starter_mobile_suits()
 	narrative_events["first_hostile"] = true
 	spawn_enemy(1, "", "roamer")
 	if developer_mode_active:
@@ -272,6 +279,12 @@ func _input(event: InputEvent) -> void:
 		elif event.keycode == KEY_T:
 			handle_utility("repair")
 			get_viewport().set_input_as_handled()
+		elif event.keycode == KEY_M:
+			handle_utility("ms_mode")
+			get_viewport().set_input_as_handled()
+		elif event.keycode == KEY_U:
+			handle_utility("ms_cycle")
+			get_viewport().set_input_as_handled()
 		elif event.keycode == KEY_Q and held_part != null:
 			held_part.quarter_turn = posmod(held_part.quarter_turn + 1, 4)
 			get_viewport().set_input_as_handled()
@@ -297,9 +310,16 @@ func handle_utility(action: String) -> void:
 		"repair":
 			if not gameplay_blocked() and not player_destroyed:
 				player.repair_all()
+				repair_mobile_suits()
 				if camera != null and player.hull_bound_radius > 190.0:
 					set_zoom_level(clampf(290.0 / player.hull_bound_radius, 0.34, 1.0), false)
-				announce("REPAIR COMPLETE · 빌드모드 도안으로 함선 복구 완료 (%d파트)" % player.model.parts.size())
+				announce("REPAIR COMPLETE · 함선 및 모빌슈트 편대 복구 완료 (%d파트 · MS %d대)" % [player.model.parts.size(), mobile_suits.size()])
+		"ms_mode":
+			if not gameplay_blocked() and not player_destroyed:
+				toggle_mobile_suit_mode()
+		"ms_cycle":
+			if not gameplay_blocked() and not player_destroyed:
+				cycle_mobile_suit_loadout()
 		"power_grid":
 			if player != null:
 				player.show_power_overlay = not player.show_power_overlay
@@ -477,6 +497,7 @@ func use_station() -> void:
 		announce("NO STATION IN RANGE · 정거장 표식 220px 안에서 E를 누르세요.")
 		return
 	player.repair_all()
+	repair_mobile_suits()
 	for part in player.model.parts:
 		part.ammo = part.capacity
 	var first_visit: bool = not station.used
@@ -580,6 +601,7 @@ func _physics_process(delta: float) -> void:
 	if Input.is_action_just_pressed("zoom_out"):
 		change_zoom(-1)
 	update_enemy_combat()
+	update_mobile_suits(delta)
 	resolve_projectile_hits(delta)
 	_resolve_ship_ramming(delta)
 	hud.salvage = salvage_count
@@ -956,6 +978,11 @@ func update_weapon_hud() -> void:
 	else:
 		grapple_reel_toggle = false
 		hud.grapple_label = "READY"
+	var ms_alive := 0
+	for ms in mobile_suits:
+		if is_instance_valid(ms) and ms.alive():
+			ms_alive += 1
+	hud.mobile_suit_status = "MS %d/%d · %s" % [ms_alive, mobile_suits.size(), "요격" if mobile_suit_mode == "attack" else "호위"]
 
 func trigger_sonar_pulse() -> void:
 	if sonar_cooldown > 0.0:
@@ -1060,6 +1087,9 @@ func resolve_projectile_hits(delta: float = 0.0) -> void:
 		node.advance(delta)
 		if node.team == "enemy" and grapple != null and is_instance_valid(grapple) and grapple.can_be_hit_at(node.global_position):
 			grapple.apply_damage(node.damage)
+			node.queue_free()
+			continue
+		if node.team == "enemy" and _try_hit_mobile_suit(node):
 			node.queue_free()
 			continue
 		var targets: Array = [player] if node.team == "enemy" else enemies
@@ -1554,6 +1584,9 @@ func _refresh_radar_blips() -> void:
 	for enemy in enemies:
 		if is_instance_valid(enemy) and enemy.alive():
 			blips.append({"pos": enemy.global_position, "kind": "boss" if enemy.boss else "enemy"})
+	for ms in mobile_suits:
+		if is_instance_valid(ms) and ms.alive():
+			blips.append({"pos": ms.global_position, "kind": "mobile_suit"})
 	var salvage_added := 0
 	for node in world_layer.get_children():
 		if salvage_added >= 24:
@@ -1563,3 +1596,83 @@ func _refresh_radar_blips() -> void:
 			salvage_added += 1
 	hud.radar_blips = blips
 	hud.waypoint_world = current_waypoint().position if route_step < 6 else Vector2.ZERO
+
+
+# --- Mobile Suit v4 Squadron (Google Drive Latest 6 Units · 2 Starter Units) ---
+
+func spawn_starter_mobile_suits() -> void:
+	for ms in mobile_suits:
+		if is_instance_valid(ms):
+			ms.queue_free()
+	mobile_suits.clear()
+	if world_layer == null or player == null:
+		return
+	var flank_dist := maxf(110.0, player.hull_bound_radius + 78.0)
+	var offsets := [Vector2(-flank_dist, 42.0), Vector2(flank_dist, 42.0)]
+	for i in STARTER_MOBILE_SUITS.size():
+		var uid: String = STARTER_MOBILE_SUITS[i]
+		var ms: MobileSuitUnit = MobileSuitUnitScript.new()
+		ms.name = "MobileSuit_%02d" % (i + 1)
+		ms.global_position = player.global_position + offsets[i]
+		world_layer.add_child(ms)
+		ms.setup(uid, "MS-%02d" % (i + 1), i)
+		mobile_suits.append(ms)
+
+
+func update_mobile_suits(delta: float) -> void:
+	if player == null or player_destroyed or player.is_destroying:
+		return
+	var pref := selected_enemy()
+	for ms in mobile_suits:
+		if is_instance_valid(ms):
+			ms.step_combat(delta, player, enemies, pref, mobile_suit_mode, world_layer, combat_fx, cosmo_sfx)
+
+
+func repair_mobile_suits() -> void:
+	if player == null:
+		return
+	for ms in mobile_suits:
+		if is_instance_valid(ms):
+			ms.repair_and_redeploy(player.global_position)
+
+
+func toggle_mobile_suit_mode() -> void:
+	mobile_suit_mode = "escort" if mobile_suit_mode == "attack" else "attack"
+	if mobile_suit_mode == "attack":
+		announce("모빌슈트 편대 명령 · [적함 요격 모드] — 2기 자율 선회 교전")
+	else:
+		announce("모빌슈트 편대 명령 · [모함 근접 호위 모드] — 좌우 편대 방어")
+
+
+func cycle_mobile_suit_loadout() -> void:
+	var all_ids := MobileSuitUnitScript.available_unit_ids()
+	if all_ids.size() < 2 or mobile_suits.is_empty():
+		return
+	var pairs := [
+		["beam_walker", "crimson_forge"],
+		["laser_tracks", "aegis_tide"],
+		["harbor_bastion", "ivory_lancer"],
+	]
+	_mobile_suit_loadout_idx = (_mobile_suit_loadout_idx + 1) % pairs.size()
+	var chosen: Array = pairs[_mobile_suit_loadout_idx]
+	var names: Array[String] = []
+	for i in mobile_suits.size():
+		var ms := mobile_suits[i]
+		if is_instance_valid(ms):
+			var uid: String = str(chosen[i % chosen.size()])
+			ms.setup(uid, "MS-%02d" % (i + 1), i)
+			names.append(ms.unit_name)
+	announce("모빌슈트 기체 교체 · %s / %s (6종 순환)" % [names[0] if names.size() > 0 else "", names[1] if names.size() > 1 else ""])
+
+
+func _try_hit_mobile_suit(proj: Projectile) -> bool:
+	for ms in mobile_suits:
+		if not is_instance_valid(ms) or not ms.alive():
+			continue
+		if proj.global_position.distance_squared_to(ms.global_position) <= 28.0 * 28.0:
+			var had_shield := ms.shield > 0.0
+			ms.take_damage(proj.damage)
+			if combat_fx != null:
+				combat_fx.spawn_hit(proj.global_position, proj.velocity, proj.tint, had_shield, proj.damage)
+			return true
+	return false
