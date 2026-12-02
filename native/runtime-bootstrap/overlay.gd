@@ -3,14 +3,33 @@ extends CanvasLayer
 ## Toggle: Shift+Tab or top-left floating [Play Hub] button.
 ## Uses SystemFont fallback so CJK (Korean/Japanese/Chinese) renders cleanly without bloating bootstrap.pck.
 
+var _top_bar: HBoxContainer = null
+var _top_bar_always_visible: bool = false
 var _panel: PanelContainer = null
 var _tab_content: Label = null
 var _status_badge: Label = null
 var _ui_font: SystemFont = null
 
+func _is_overlay_bar_enabled() -> bool:
+	for arg in OS.get_cmdline_user_args():
+		var cleaned := arg.strip_edges().to_lower()
+		if cleaned == "--playforge-hud=on" or cleaned == "--playforge-hud=1" or cleaned == "--playhub-overlay-bar=on" or cleaned == "--playhub-overlay-bar=1":
+			return true
+		if cleaned == "--playforge-hud=off" or cleaned == "--playforge-hud=0" or cleaned == "--playhub-overlay-bar=off" or cleaned == "--playhub-overlay-bar=0":
+			return false
+	return false
+
+func _sync_top_bar_visibility() -> void:
+	if _top_bar == null:
+		return
+	var panel_open := _panel != null and _panel.visible
+	var badge_shown := _status_badge != null and _status_badge.visible
+	_top_bar.visible = _top_bar_always_visible or panel_open or badge_shown
+
 func _ready() -> void:
 	layer = 128
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	_top_bar_always_visible = _is_overlay_bar_enabled()
 
 	if DisplayServer.get_name() == "headless":
 		return
@@ -37,6 +56,8 @@ func _ready() -> void:
 	var top_bar := HBoxContainer.new()
 	top_bar.position = Vector2(16, 16)
 	top_bar.add_theme_constant_override("separation", 10)
+	top_bar.visible = _top_bar_always_visible
+	_top_bar = top_bar
 	root_ctrl.add_child(top_bar)
 
 	var toggle_btn := Button.new()
@@ -124,10 +145,12 @@ func _unhandled_input(event: InputEvent) -> void:
 func _toggle_panel() -> void:
 	if _panel != null:
 		_panel.visible = not _panel.visible
+		_sync_top_bar_visibility()
 
 func set_panel_visible(vis: bool) -> void:
 	if _panel != null:
 		_panel.visible = vis
+		_sync_top_bar_visibility()
 
 func set_status_badge(text: String) -> void:
 	if _status_badge != null:
@@ -136,6 +159,7 @@ func set_status_badge(text: String) -> void:
 		var p := _status_badge.get_parent()
 		if p is Control:
 			(p as Control).visible = not text.is_empty()
+		_sync_top_bar_visibility()
 
 func select_tab(tab_name: String) -> void:
 	if _tab_content == null:
