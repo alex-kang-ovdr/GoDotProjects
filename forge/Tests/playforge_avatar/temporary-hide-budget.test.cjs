@@ -259,6 +259,8 @@ avatar/portrait_corner=0
     '--playforge-core-pack', corePackPath,
     '--playforge-ugc-pack', ugcPackPath,
     '--',
+    '--playforge-hud=on',
+    '--playforge-avatar=on',
     `--avatar-assets-dir=${assetsDir}`,
     `--avatar-cache-dir=${path.join(tmp, 'cache')}`,
   ], {
@@ -478,7 +480,7 @@ func _run() -> void:
   assert.ifError(imp.error);
   assert.equal(imp.status, 0, imp.stdout + imp.stderr);
 
-  const run = spawnSync(officialGodot.executable, ['--headless', '--path', projDir, '--', '--playforge-pie-avatar=on'], {
+  const run = spawnSync(officialGodot.executable, ['--headless', '--path', projDir, '--', '--playforge-pie-avatar=on', '--playforge-hud=on'], {
     env, encoding: 'utf8', timeout: 45000, windowsHide: true,
   });
   const output = (run.stdout || '') + '\n' + (run.stderr || '');
@@ -526,7 +528,10 @@ func _check() -> void:
 \tget_tree().quit(0)
 `;
   fs.writeFileSync(path.join(projDir, 'gd_hide_probe.gd'), pieProbe, 'utf8');
-  for (const args of [['--headless', '--path', projDir], ['--headless', '--path', projDir, '--', '--playforge-pie-avatar=off']]) {
+  for (const args of [
+    ['--headless', '--path', projDir],
+    ['--headless', '--path', projDir, '--', '--playforge-pie-avatar=off'],
+  ]) {
     const pieOffRun = spawnSync(officialGodot.executable, args, {
       env, encoding: 'utf8', timeout: 30000, windowsHide: true,
     });
@@ -540,4 +545,17 @@ func _check() -> void:
     assert.equal(pieOff.hasPortrait, false, 'PIE default/OFF must NOT mount PlayForgePortraitLayer');
     assert.equal(pieOff.hasCoreHud, false, 'PIE default/OFF must NOT mount PlayForgeCoreHUD');
   }
+
+  // 6. Even when --playforge-pie-avatar=on without --playforge-hud=on, Top-Left PlayForgeCoreHUD (PLAY HUB / EMOTE) stays hidden by default!
+  const hudDefaultOffRun = spawnSync(officialGodot.executable, ['--headless', '--path', projDir, '--', '--playforge-pie-avatar=on'], {
+    env, encoding: 'utf8', timeout: 30000, windowsHide: true,
+  });
+  const hudDefaultOffOut = (hudDefaultOffRun.stdout || '') + '\n' + (hudDefaultOffRun.stderr || '');
+  assert.ifError(hudDefaultOffRun.error);
+  assert.equal(hudDefaultOffRun.status, 0, hudDefaultOffOut);
+  const hudDefaultOffMatch = /PIE_OFF_AUDIT=(\{[^\r\n]+\})/.exec(hudDefaultOffOut);
+  assert.ok(hudDefaultOffMatch, `Missing PIE_OFF_AUDIT for hud default off:\n${hudDefaultOffOut}`);
+  const hudDefaultOff = JSON.parse(hudDefaultOffMatch[1]);
+  assert.equal(hudDefaultOff.pieDisabled, false, 'PIE ON must keep pieDisabled=false');
+  assert.equal(hudDefaultOff.hasCoreHud, false, 'Top-Left PlayForgeCoreHUD (PLAY HUB / EMOTE) must remain hidden by default without --playforge-hud=on');
 });

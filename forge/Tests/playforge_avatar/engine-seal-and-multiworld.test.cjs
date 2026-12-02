@@ -443,6 +443,8 @@ async function joinWorld({ corePackPath, ugcPackPath, worldId, hubOrigin, cacheD
     '--playforge-ugc-pack',
     ugcPackPath,
     '--',
+    '--playforge-hud=on',
+    '--playforge-avatar=on',
     `--world-id=${worldId}`,
     `--playhub-origin=${hubOrigin}`,
     `--avatar-cache-dir=${cacheDir}`,

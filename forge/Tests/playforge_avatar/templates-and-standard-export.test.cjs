@@ -497,6 +497,8 @@ func _run() -> void:
       '--playforge-core-pack', corePackPath,
       '--playforge-ugc-pack', ugcPackPath,
       '--',
+      '--playforge-hud=on',
+      '--playforge-avatar=on',
       `--avatar-assets-dir=${assetsDir}`,
       `--avatar-cache-dir=${path.join(tmp, 'cache')}`,
     ], {

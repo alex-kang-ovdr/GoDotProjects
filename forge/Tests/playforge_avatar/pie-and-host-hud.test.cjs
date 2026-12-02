@@ -201,7 +201,7 @@ test('2. PlayHub Outer Host Top-Left .platform-core-bar enforces max 30s tempora
     args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
   });
   const page = await browser.newPage({ viewport: { width: 1280, height: 760 } });
-  // 0. Default (experimental OFF): top-left .platform-core-bar and Avatar nav link must NOT be shown
+  // 0. Default (experimental OFF): top-left .platform-core-bar (PLAY HUB / 이모지) and Avatar nav link must NOT be shown
   await page.goto(`http://127.0.0.1:${userPort}/?game=hud-bridge-demo`, { waitUntil: 'domcontentloaded', timeout: 30000 });
   assert.equal(await page.locator('a[data-nav-view="avatar"]').isHidden(), true, 'Avatar nav link must be hidden by default (experimental OFF)');
   const playBtnDefault = page.locator('#play-button, [data-testid="launch-game"]').first();
@@ -210,7 +210,15 @@ test('2. PlayHub Outer Host Top-Left .platform-core-bar enforces max 30s tempora
   await page.frameLocator('iframe').first().locator('#ready').waitFor({ state: 'visible', timeout: 15000 });
   assert.equal(await page.locator('[data-testid="platform-core-bar"]').count(), 0, 'Top-left .platform-core-bar must NOT mount by default when experimental UI is OFF');
 
-  // 1. Experimental ON (?platformUi=on): top-left .platform-core-bar mounts and enforces 30s hide / auto-restore / 0.2s/s recharge
+  // 0b. Even when ?devDemoUi=1 is ON, top-left .platform-core-bar (PLAY HUB / 이모지) stays hidden by default unless ?platformUi=on
+  await page.goto(`http://127.0.0.1:${userPort}/?game=hud-bridge-demo&devDemoUi=1`, { waitUntil: 'domcontentloaded', timeout: 30000 });
+  const playBtnDevDemo = page.locator('#play-button, [data-testid="launch-game"]').first();
+  await playBtnDevDemo.waitFor({ state: 'visible', timeout: 15000 });
+  await playBtnDevDemo.click();
+  await page.frameLocator('iframe').first().locator('#ready').waitFor({ state: 'visible', timeout: 15000 });
+  assert.equal(await page.locator('[data-testid="platform-core-bar"]').count(), 0, 'Top-left .platform-core-bar (PLAY HUB / 이모지) must remain hidden by default even under devDemoUi=1');
+
+  // 1. Explicit opt-in (?platformUi=on): top-left .platform-core-bar mounts and enforces 30s hide / auto-restore / 0.2s/s recharge
   await page.goto(`http://127.0.0.1:${userPort}/?game=hud-bridge-demo&platformUi=on`, { waitUntil: 'domcontentloaded', timeout: 30000 });
   const playBtn = page.locator('#play-button, [data-testid="launch-game"]').first();
   await playBtn.waitFor({ state: 'visible', timeout: 15000 });

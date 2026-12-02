@@ -20,6 +20,7 @@ const PIE_PREF_PATH := "user://playforge_pie_avatar.cfg"
 var _handled_scene_id: int = 0
 var _active_config: Dictionary = {}
 var _pie_disabled := false
+var _hud_enabled := false
 var _hud_layer: CanvasLayer
 var _hud_bar: PanelContainer
 var _hud_menu_panel: PanelContainer
@@ -49,11 +50,28 @@ func _ready() -> void:
 	if _pie_disabled:
 		set_process(false)
 		return
+	_hud_enabled = _is_core_hud_enabled()
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	set_meta("_playforge_avatar_sealed", true)
 	_hide_last_tick_usec = Time.get_ticks_usec()
 	_hud_embedded_host = _is_embedded_in_playhub_host()
 	call_deferred("_sync_with_current_scene")
+
+
+func _is_core_hud_enabled() -> bool:
+	# Top-left PlayHub / Emote default HUD is hidden by default (experimental feature).
+	for arg in OS.get_cmdline_user_args():
+		var cleaned := arg.strip_edges().to_lower()
+		if cleaned == "--playforge-hud=off" or cleaned == "--playforge-hud=0" or cleaned == "--playforge-platform-ui=off":
+			return false
+		if cleaned == "--playforge-hud=on" or cleaned == "--playforge-hud=1" or cleaned == "--playforge-platform-ui=on":
+			return true
+	if ProjectSettings.has_setting("playforge/hud/enabled"):
+		return bool(ProjectSettings.get_setting("playforge/hud/enabled", false))
+	var cfg := ConfigFile.new()
+	if cfg.load(PIE_PREF_PATH) == OK:
+		return bool(cfg.get_value("pie", "hud_enabled", false))
+	return false
 
 
 func _is_pie_preview_disabled() -> bool:
@@ -179,7 +197,7 @@ func get_avatar_hide_state() -> Dictionary:
 
 
 func request_temporary_hud_hide(duration_sec: float = AVATAR_HIDE_MAX_BUDGET_SEC) -> bool:
-	if Engine.is_editor_hint() or _pie_disabled:
+	if Engine.is_editor_hint() or _pie_disabled or not _hud_enabled:
 		return false
 	if Engine.has_singleton("PlayForgePlatform"):
 		return bool(Engine.get_singleton("PlayForgePlatform").call("request_temporary_hud_hide", duration_sec))
@@ -217,7 +235,7 @@ func end_temporary_hud_hide() -> void:
 	if Engine.has_singleton("PlayForgePlatform"):
 		Engine.get_singleton("PlayForgePlatform").call("end_temporary_hud_hide")
 		return
-	if _pie_disabled:
+	if _pie_disabled or not _hud_enabled:
 		return
 	_tick_temporary_hide()
 	_hud_temp_hidden = false
@@ -342,7 +360,7 @@ func _apply_avatar_visibility(show_avatar: bool) -> void:
 
 
 func _apply_hud_visibility(show_hud: bool) -> void:
-	if _hud_embedded_host or _pie_disabled:
+	if _hud_embedded_host or _pie_disabled or not _hud_enabled:
 		return
 	if _hud_layer == null or not is_instance_valid(_hud_layer) or _hud_bar == null or not is_instance_valid(_hud_bar):
 		_ensure_core_hud()
@@ -377,7 +395,7 @@ func _notify_host_hud_hide(hidden: bool, duration_sec: float) -> void:
 
 
 func _ensure_core_hud() -> void:
-	if _hud_embedded_host or _pie_disabled:
+	if _hud_embedded_host or _pie_disabled or not _hud_enabled:
 		return
 	if _hud_layer != null and is_instance_valid(_hud_layer) and _hud_bar != null and is_instance_valid(_hud_bar):
 		return

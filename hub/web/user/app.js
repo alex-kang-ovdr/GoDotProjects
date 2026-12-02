@@ -809,8 +809,9 @@
       const q=String(p.get('platformUi')||p.get('avatarUi')||'').trim().toLowerCase();
       if(q==='on'||q==='1'||q==='true')return true;
       if(q==='off'||q==='0'||q==='false')return false;
+      if(localStorage.getItem('playhub.experimental.platformHud')==='1')return true;
     }catch(_){}
-    return window.PlayHubDevDemoUI?.isEnabled?.()===true;
+    return false;
   }
   function buildHostPlatformOverlay(activeRun){
     const bar=document.createElement('div');
