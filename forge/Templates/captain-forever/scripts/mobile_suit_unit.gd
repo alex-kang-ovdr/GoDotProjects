@@ -51,6 +51,8 @@ var _hover_time: float = 0.0
 var _aim_target_world: Vector2 = Vector2.ZERO
 var _has_aim_target: bool = false
 var _hit_flash: float = 0.0
+var _draw_accum: float = 0.0
+static var _ui_font_cache: Font = null
 
 # 독립 무기별 회전·반동 상태 (weapon_id -> {actual: float, recoil_age: float})
 var _weapon_states: Dictionary = {}
@@ -296,6 +298,7 @@ func face_target_and_aim(world_target: Vector2, dt: float) -> void:
 		_apply_direction(next_dir)
 
 	var max_step := deg_to_rad(tracking_speed_deg) * maxf(dt, 0.001)
+	var moved := false
 	for wn in _weapon_nodes:
 		var wid := str(wn.id)
 		var st: Dictionary = _weapon_states[wid]
@@ -309,8 +312,11 @@ func face_target_and_aim(world_target: Vector2, dt: float) -> void:
 		var requested := axis.angle_to(to_t)
 		var cur_act := float(st.actual)
 		var diff := wrapf(requested - cur_act, -PI, PI)
-		st.actual = cur_act + clampf(diff, -max_step, max_step)
-	_apply_weapon_transforms()
+		if absf(diff) > 0.002:
+			st.actual = cur_act + clampf(diff, -max_step, max_step)
+			moved = true
+	if moved:
+		_apply_weapon_transforms()
 
 func _advance_recoil(dt: float) -> void:
 	var dirty := false
@@ -546,7 +552,10 @@ func step_combat(
 		var look_ahead := global_position + (velocity.normalized() * 160.0 if velocity.length_squared() > 400.0 else fwd * 160.0)
 		face_target_and_aim(look_ahead, delta)
 
-	queue_redraw()
+	_draw_accum += delta
+	if _draw_accum >= 0.05 or _hit_flash > 0.0:
+		_draw_accum = 0.0
+		queue_redraw()
 
 func _draw() -> void:
 	if not alive():
@@ -567,6 +576,7 @@ func _draw() -> void:
 	draw_rect(Rect2(-bar_w * 0.5, by, bar_w * clampf(hp / maxf(1.0, max_hp), 0.0, 1.0), 4.0), Color("5ef5a8"), true)
 	if max_shield > 0.0 and shield > 0.0:
 		draw_rect(Rect2(-bar_w * 0.5, by - 3.5, bar_w * clampf(shield / maxf(1.0, max_shield), 0.0, 1.0), 2.5), Color("6ef2ff"), true)
-	var font := ThemeDB.fallback_font
-	if font != null:
-		draw_string(font, Vector2(-bar_w * 0.5, by - 6.0), "%s" % callsign, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color("9ef6ff"))
+	if _ui_font_cache == null:
+		_ui_font_cache = ThemeDB.fallback_font
+	if _ui_font_cache != null:
+		draw_string(_ui_font_cache, Vector2(-bar_w * 0.5, by - 6.0), "%s" % callsign, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color("9ef6ff"))

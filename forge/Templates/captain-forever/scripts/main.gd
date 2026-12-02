@@ -103,12 +103,18 @@ var _pre_touch_nav_active := false
 var _pre_touch_nav_target := Vector2.ZERO
 var _first_touch_msec: int = -100000
 
+static var _cached_ui_font: FontFile = null
+
 func _install_ui_font() -> void:
+	if _cached_ui_font != null:
+		ThemeDB.fallback_font = _cached_ui_font
+		return
 	if FileAccess.file_exists("res://assets/fonts/captain-ui.txt"):
 		var raw := FileAccess.get_file_as_string("res://assets/fonts/captain-ui.txt").strip_edges()
 		if not raw.is_empty():
 			var ff := FontFile.new()
 			ff.data = Marshalls.base64_to_raw(raw)
+			_cached_ui_font = ff
 			ThemeDB.fallback_font = ff
 
 
