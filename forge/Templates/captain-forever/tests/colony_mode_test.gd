@@ -385,4 +385,61 @@ func _test_scene_build_ui_real_combat_and_perf() -> void:
 	_check(inst.selected_kind.is_empty() and not inst._reinstall_panel.visible, "deselect_building_kind must hide floating selected part panel")
 	inst.set_view_mode("crew_walk")
 	_check(inst._crew_legend_panel.visible, "crew_walk must show 4-chip legend pill")
+
+	# V63: 콜로니 모드 2손가락 핀치 줌인/줌아웃 + 동시 이동(팬) + 1손가락 터치 팬 + 트랙패드 제스처 검증
+	inst.deselect_building_kind()
+	inst.fit_camera_to_colony()
+	var z0 := inst.camera.zoom.x
+	var p0 := inst.camera.position
+	# 1) 2손가락 착지 (1번 손가락 unhandled -> 2번 손가락 _input) 후 벌리기(줌인) + 중점 이동(팬)
+	var t_a := InputEventScreenTouch.new()
+	t_a.index = 0; t_a.pressed = true; t_a.position = Vector2(540, 360)
+	inst._unhandled_input(t_a)
+	var t_b := InputEventScreenTouch.new()
+	t_b.index = 1; t_b.pressed = true; t_b.position = Vector2(640, 360)
+	inst._input(t_b)
+	_check(inst._pinch.is_two_finger_active(), "Colony 2-finger touch must activate TouchPinchHelper pair")
+	var d_in := InputEventScreenDrag.new()
+	d_in.index = 1; d_in.position = Vector2(740, 360) # 거리 100 -> 200 (줌인!)
+	inst._input(d_in)
+	var z_in := inst.camera.zoom.x
+	_check(z_in > z0 * 1.35, "Colony pinch spread must zoom IN (z0=%.3f -> z_in=%.3f)" % [z0, z_in])
+	var d_out := InputEventScreenDrag.new()
+	d_out.index = 1; d_out.position = Vector2(600, 360) # 거리 200 -> 60 (줌아웃!)
+	inst._input(d_out)
+	var z_out := inst.camera.zoom.x
+	_check(z_out < z_in * 0.7, "Colony pinch squeeze must zoom OUT (z_in=%.3f -> z_out=%.3f)" % [z_in, z_out])
+	# 2) 두 손가락 평행 이동(팬)
+	var pos_before_pan := inst.camera.position
+	var d_pan_a := InputEventScreenDrag.new()
+	d_pan_a.index = 0; d_pan_a.position = Vector2(620, 410)
+	inst._input(d_pan_a)
+	var d_pan_b := InputEventScreenDrag.new()
+	d_pan_b.index = 1; d_pan_b.position = Vector2(680, 410)
+	inst._input(d_pan_b)
+	_check(inst.camera.position.distance_to(pos_before_pan) > 30.0, "Colony 2-finger pinch drag must pan camera position")
+	# 3) 두 손가락 릴리스 정리
+	var r_a := InputEventScreenTouch.new(); r_a.index = 0; r_a.pressed = false; r_a.position = Vector2(620, 410)
+	var r_b := InputEventScreenTouch.new(); r_b.index = 1; r_b.pressed = false; r_b.position = Vector2(680, 410)
+	inst._input(r_a); inst._input(r_b)
+	_check(not inst._pinch.is_pinching() and inst._pinch.touch_count() == 0, "Releasing both fingers must cleanly reset pinch state")
+	# 4) 1손가락 터치 드래그 팬 (미선택 상태)
+	inst._pinch.last_pinch_end_msec = -100000
+	var pos_1f_before := inst.camera.position
+	var s1_dn := InputEventScreenTouch.new(); s1_dn.index = 2; s1_dn.pressed = true; s1_dn.position = Vector2(600, 350)
+	inst._unhandled_input(s1_dn)
+	var s1_dr := InputEventScreenDrag.new(); s1_dr.index = 2; s1_dr.position = Vector2(520, 310)
+	inst._unhandled_input(s1_dr)
+	var s1_up := InputEventScreenTouch.new(); s1_up.index = 2; s1_up.pressed = false; s1_up.position = Vector2(520, 310)
+	inst._unhandled_input(s1_up)
+	_check(inst.camera.position.x > pos_1f_before.x + 20.0 and inst.camera.position.y > pos_1f_before.y + 10.0, "Colony 1-finger drag on canvas must pan camera smoothly")
+	# 5) 트랙패드 MagnifyGesture + PanGesture 검증
+	var z_mg_before := inst.camera.zoom.x
+	var mg := InputEventMagnifyGesture.new(); mg.factor = 1.2; mg.position = Vector2(640, 360)
+	inst._unhandled_input(mg)
+	_check(inst.camera.zoom.x > z_mg_before * 1.15, "Colony InputEventMagnifyGesture must zoom in at cursor")
+	var pos_pg_before := inst.camera.position
+	var pg := InputEventPanGesture.new(); pg.delta = Vector2(3.0, -2.0)
+	inst._unhandled_input(pg)
+	_check(inst.camera.position.distance_to(pos_pg_before) > 10.0, "Colony InputEventPanGesture must pan camera")
 	inst.free()

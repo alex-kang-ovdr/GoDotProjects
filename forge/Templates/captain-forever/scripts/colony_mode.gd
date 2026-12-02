@@ -33,6 +33,7 @@ const CombatRuntimeScript = preload("res://scripts/combat_runtime.gd")
 const HudOverlayScript = preload("res://scripts/hud_overlay.gd")
 const SonarPulseScript = preload("res://scripts/sonar_pulse.gd")
 const SonarResultPopupScript = preload("res://scripts/sonar_result_popup.gd")
+const TouchPinchScript = preload("res://scripts/touch_pinch_helper.gd")
 
 const MAX_UNDO_HISTORY := 50
 const SYMMETRY_CENTER_X := 32
@@ -973,6 +974,17 @@ var _undo_stack: Array[Dictionary] = []
 var _redo_stack: Array[Dictionary] = []
 var _panning: bool = false
 var _pan_last_pos := Vector2.ZERO
+var _pinch: TouchPinchHelper = TouchPinchScript.new()
+var _touch_points: Dictionary = _pinch.touches
+var _touch_pan_active: bool = false
+var _touch_pan_pointer: int = -1
+var _touch_pan_start_screen := Vector2.ZERO
+var _touch_pan_prev_screen := Vector2.ZERO
+var _touch_pan_moved: bool = false
+var _touch_pan_was_unselected: bool = false
+var _last_touch_action_msec: int = -100000
+var _last_touch_action_index: int = -1
+var _last_touch_action_undo_size: int = -1
 var _painting_left: bool = false
 var _last_paint_cell := Vector2i(-999, -999)
 var _palette_empty_press: bool = false
@@ -1813,13 +1825,120 @@ func _on_palette_area_gui_input(event: InputEvent) -> void:
 			if mb.global_position.distance_to(_palette_empty_press_pos) < 10.0:
 				deselect_building_kind()
 
+func is_modal_open() -> bool:
+	return (_preset_modal != null and _preset_modal.visible) or (_ms_modal != null and _ms_modal.visible)
+
+func _reset_touch_pan() -> void:
+	_touch_pan_active = false
+	_touch_pan_pointer = -1
+	_touch_pan_moved = false
+	_touch_pan_was_unselected = false
+
+func _is_cell_non_installable_for_pan(c: Vector2i) -> bool:
+	if is_surface_combat_active():
+		return true
+	if remove_mode:
+		return not sim.is_in_bounds(c)
+	if selected_kind.is_empty():
+		return true
+	if not sim.is_in_bounds(c):
+		return true
+	return not sim.can_place(selected_kind, c, selected_turn, overwrite_enabled, sim.active_floor)
+
+func _apply_pinch_zoom_pan(step: Dictionary) -> void:
+	if camera == null or not bool(step.get("apply", false)):
+		return
+	var old_z := maxf(0.14, camera.zoom.x)
+	var new_z := clampf(old_z * float(step.get("zoom_ratio", 1.0)), 0.14, 2.40)
+	var prev_mid: Vector2 = step.get("prev_mid", Vector2.ZERO)
+	var curr_mid: Vector2 = step.get("curr_mid", Vector2.ZERO)
+	var vp_sz := get_viewport_rect().size if get_viewport() != null else Vector2(1280.0, 720.0)
+	camera.position = TouchPinchScript.compute_anchored_position(
+		camera.position, vp_sz, old_z, new_z, prev_mid, curr_mid
+	)
+	camera.zoom = Vector2(new_z, new_z)
+	camera.force_update_scroll()
+	if dynamic_layer != null:
+		dynamic_layer.queue_redraw()
+
+func _zoom_camera_at_screen(target_z: float, screen_pos: Vector2) -> void:
+	if camera == null:
+		return
+	var old_z := maxf(0.14, camera.zoom.x)
+	var new_z := clampf(target_z, 0.14, 2.40)
+	if is_equal_approx(old_z, new_z):
+		return
+	var vp_sz := get_viewport_rect().size if get_viewport() != null else Vector2(1280.0, 720.0)
+	camera.position = TouchPinchScript.compute_anchored_position(
+		camera.position, vp_sz, old_z, new_z, screen_pos, screen_pos
+	)
+	camera.zoom = Vector2(new_z, new_z)
+	camera.force_update_scroll()
+	if dynamic_layer != null:
+		dynamic_layer.queue_redraw()
+
+func _on_pinch_started_cleanup(second_finger_idx: int) -> void:
+	_panning = false
+	_painting_left = false
+	_last_paint_cell = Vector2i(-999, -999)
+	_reset_touch_pan()
+	clear_hover_preview()
+	# 2손가락 핀치 직전 200ms 이내 첫 손가락의 의도치 않은 건설/제거를 카메라 유지한 채 롤백
+	if _last_touch_action_index != -1 and _last_touch_action_index != second_finger_idx and (Time.get_ticks_msec() - _last_touch_action_msec) <= 200 and _undo_stack.size() == _last_touch_action_undo_size:
+		_last_touch_action_index = -1
+		undo()
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
+		clear_hover_preview()
+		_pinch.reset()
+		_panning = false
+		_painting_left = false
+		_reset_touch_pan()
+		_last_touch_action_index = -1
+
 func _input(event: InputEvent) -> void:
-	if event is InputEventMouseMotion:
+	# 빌드 모드와 동일: 터치 릴리스/취소·2손가락 핀치 착지·드래그를 최우선 처리하여 화면 튐·끊김 원천 차단
+	if event is InputEventScreenTouch:
+		var st := event as InputEventScreenTouch
+		if not st.pressed or st.canceled:
+			var was_pinch := _pinch.is_pinching()
+			_pinch.on_touch_release(st.index)
+			if was_pinch:
+				_painting_left = false
+				_reset_touch_pan()
+			elif _touch_pan_active and _touch_pan_pointer == st.index and (st.canceled or _touch_pan_moved or _is_point_over_ui(st.position)):
+				_reset_touch_pan()
+		elif not is_modal_open() and _pinch.touch_count() >= 1 and not _pinch.has_touch(st.index):
+			if _pinch.on_touch_press(st.index, st.position):
+				_on_pinch_started_cleanup(st.index)
+				get_viewport().set_input_as_handled()
+				return
+	elif event is InputEventScreenDrag and not is_modal_open():
+		var sd := event as InputEventScreenDrag
+		if _pinch.is_two_finger_active() and _pinch.has_touch(sd.index):
+			var step := _pinch.on_touch_drag(sd.index, sd.position)
+			_apply_pinch_zoom_pan(step)
+			get_viewport().set_input_as_handled()
+			return
+		if _pinch.has_touch(sd.index):
+			_pinch.sync_drag_position(sd.index, sd.position)
+			if _pinch.is_pinching():
+				get_viewport().set_input_as_handled()
+				return
+	elif event is InputEventMouseMotion:
 		var mm := event as InputEventMouseMotion
-		if _is_point_over_ui(mm.position):
+		if mm.device != -1 and _is_point_over_ui(mm.position):
 			clear_hover_preview()
+	elif event is InputEventMouseButton:
+		var mb_in := event as InputEventMouseButton
+		if mb_in.device != -1 and not mb_in.pressed and mb_in.button_index == MOUSE_BUTTON_LEFT:
+			if _touch_pan_active and _touch_pan_pointer == -1 and (_touch_pan_moved or _is_point_over_ui(mb_in.position)):
+				_reset_touch_pan()
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventMouse and event.device == -1:
+		return
 	if event is InputEventKey and (event as InputEventKey).pressed and not (event as InputEventKey).echo:
 		var k := (event as InputEventKey).keycode
 		var ctrl := (event as InputEventKey).ctrl_pressed
@@ -1844,6 +1963,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_DELETE, KEY_BACKSPACE: toggle_remove_mode()
 			KEY_ESCAPE: deselect_building_kind()
 			KEY_SPACE: cycle_sim_speed()
+			KEY_EQUAL, KEY_KP_ADD: zoom_by(1.15)
+			KEY_MINUS, KEY_KP_SUBTRACT: zoom_by(1.0 / 1.15)
 			KEY_PAGEUP, KEY_BRACKETLEFT: switch_floor(mini(ColonySimScript.MAX_FLOOR, sim.active_floor + 1))
 			KEY_PAGEDOWN, KEY_BRACKETRIGHT: switch_floor(maxi(ColonySimScript.MIN_FLOOR, sim.active_floor - 1))
 			KEY_1: set_view_mode("interior")
@@ -1853,17 +1974,35 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_5: set_view_mode("mineral")
 		return
 
+	if event is InputEventMagnifyGesture and not is_modal_open():
+		if _pinch.should_ignore_magnify():
+			return
+		var mg := event as InputEventMagnifyGesture
+		var safe_factor := clampf(float(mg.factor), 0.80, 1.25)
+		_zoom_camera_at_screen(camera.zoom.x * safe_factor, mg.position)
+		return
+
+	if event is InputEventPanGesture and not is_modal_open():
+		var pg := event as InputEventPanGesture
+		if camera != null:
+			camera.position += pg.delta * 26.0 / maxf(0.14, camera.zoom.x)
+			camera.force_update_scroll()
+			if dynamic_layer != null:
+				dynamic_layer.queue_redraw()
+		return
+
 	if event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton
 		if _is_point_over_ui(mb.position):
 			if not mb.pressed:
 				_panning = false
 				_painting_left = false
+				_reset_touch_pan()
 			return
 		if mb.button_index == MOUSE_BUTTON_WHEEL_UP and mb.pressed:
-			zoom_by(1.14)
+			_zoom_camera_at_screen(camera.zoom.x * 1.14, mb.position)
 		elif mb.button_index == MOUSE_BUTTON_WHEEL_DOWN and mb.pressed:
-			zoom_by(1.0 / 1.14)
+			_zoom_camera_at_screen(camera.zoom.x / 1.14, mb.position)
 		elif mb.button_index == MOUSE_BUTTON_RIGHT or mb.button_index == MOUSE_BUTTON_MIDDLE:
 			_panning = mb.pressed
 			_pan_last_pos = mb.position
@@ -1878,24 +2017,52 @@ func _unhandled_input(event: InputEvent) -> void:
 				if hit_enemy != null:
 					select_enemy_target(hit_enemy)
 					return
-				# 지표면 전투 모드 중에는 건설/제거 비활성화 (전투 타겟 지정 전용!)
-				if is_surface_combat_active():
+				var c := _screen_to_cell(mb.position)
+				# 빌드 모드 동일: 전투 모드 / 미선택 / 설치 불가 영역 좌드래그는 카메라 이동(팬)!
+				if _is_cell_non_installable_for_pan(c):
+					_touch_pan_active = true
+					_touch_pan_pointer = -1
+					_touch_pan_start_screen = mb.position
+					_touch_pan_prev_screen = mb.position
+					_touch_pan_moved = false
+					_touch_pan_was_unselected = selected_kind.is_empty() and not remove_mode
 					return
 				_painting_left = true
 				_last_paint_cell = Vector2i(-999, -999)
-				var c := _screen_to_cell(mb.position)
 				hover_cell = c
 				has_hover_cell = sim.is_in_bounds(c)
 				_apply_primary_at_cell(c)
 			else:
 				_painting_left = false
 				_last_paint_cell = Vector2i(-999, -999)
+				if _touch_pan_active and _touch_pan_pointer == -1:
+					var was_moved := _touch_pan_moved
+					var was_unsel := _touch_pan_was_unselected
+					_reset_touch_pan()
+					if not was_moved and not is_surface_combat_active():
+						if was_unsel:
+							_apply_primary_at_cell(_screen_to_cell(mb.position))
+						elif not selected_kind.is_empty() or selected_installed_uid != -1:
+							deselect_building_kind()
 
 	elif event is InputEventMouseMotion:
 		var mm := event as InputEventMouseMotion
+		if _touch_pan_active and _touch_pan_pointer == -1:
+			if not _touch_pan_moved and mm.position.distance_to(_touch_pan_start_screen) >= 6.0:
+				_touch_pan_moved = true
+			if _touch_pan_moved:
+				var d_scr := mm.position - _touch_pan_prev_screen
+				_touch_pan_prev_screen = mm.position
+				camera.position -= d_scr / maxf(0.14, camera.zoom.x)
+				camera.force_update_scroll()
+				if dynamic_layer != null:
+					dynamic_layer.queue_redraw()
+				return
+			_touch_pan_prev_screen = mm.position
 		if _panning:
-			var delta_px := (mm.position - _pan_last_pos) / maxf(0.15, camera.zoom.x)
+			var delta_px := (mm.position - _pan_last_pos) / maxf(0.14, camera.zoom.x)
 			camera.position -= delta_px
+			camera.force_update_scroll()
 			_pan_last_pos = mm.position
 			if dynamic_layer != null:
 				dynamic_layer.queue_redraw()
@@ -1910,6 +2077,94 @@ func _unhandled_input(event: InputEvent) -> void:
 			_apply_primary_at_cell(c)
 		if dynamic_layer != null:
 			dynamic_layer.queue_redraw()
+
+	elif event is InputEventScreenTouch and not is_modal_open():
+		var st := event as InputEventScreenTouch
+		if st.pressed and not st.canceled:
+			if _is_point_over_ui(st.position):
+				return
+			var became_pinch := _pinch.on_touch_press(st.index, st.position)
+			if became_pinch:
+				_on_pinch_started_cleanup(st.index)
+				return
+			if _pinch.is_in_grace():
+				return
+			_set_open_drawer("")
+			if _view_mode_popup != null:
+				_view_mode_popup.visible = false
+			var world_pt := _screen_to_world(st.position)
+			var hit_enemy := nearest_enemy_at(world_pt, 32.0)
+			if hit_enemy != null:
+				select_enemy_target(hit_enemy)
+				return
+			var c := _screen_to_cell(st.position)
+			if _is_cell_non_installable_for_pan(c):
+				_touch_pan_active = true
+				_touch_pan_pointer = st.index
+				_touch_pan_start_screen = st.position
+				_touch_pan_prev_screen = st.position
+				_touch_pan_moved = false
+				_touch_pan_was_unselected = selected_kind.is_empty() and not remove_mode
+				return
+			var undo_before := _undo_stack.size()
+			_painting_left = true
+			_last_paint_cell = Vector2i(-999, -999)
+			hover_cell = c
+			has_hover_cell = sim.is_in_bounds(c)
+			_apply_primary_at_cell(c)
+			if _undo_stack.size() > undo_before:
+				_last_touch_action_msec = Time.get_ticks_msec()
+				_last_touch_action_index = st.index
+				_last_touch_action_undo_size = _undo_stack.size()
+		else:
+			var was_pinch := _pinch.is_pinching()
+			_pinch.on_touch_release(st.index)
+			_painting_left = false
+			_last_paint_cell = Vector2i(-999, -999)
+			if was_pinch:
+				_reset_touch_pan()
+				return
+			if _touch_pan_active and _touch_pan_pointer == st.index:
+				var was_moved := _touch_pan_moved
+				var was_unsel := _touch_pan_was_unselected
+				_reset_touch_pan()
+				if not st.canceled and not was_moved and not is_surface_combat_active():
+					if was_unsel:
+						_apply_primary_at_cell(_screen_to_cell(st.position))
+					elif not selected_kind.is_empty() or selected_installed_uid != -1:
+						deselect_building_kind()
+
+	elif event is InputEventScreenDrag and not is_modal_open():
+		var sd := event as InputEventScreenDrag
+		if _pinch.is_two_finger_active() and _pinch.has_touch(sd.index):
+			var step := _pinch.on_touch_drag(sd.index, sd.position)
+			_apply_pinch_zoom_pan(step)
+			return
+		if _pinch.is_pinching():
+			_pinch.sync_drag_position(sd.index, sd.position)
+			return
+		_pinch.sync_drag_position(sd.index, sd.position)
+		if _touch_pan_active and _touch_pan_pointer == sd.index:
+			if not _touch_pan_moved and sd.position.distance_to(_touch_pan_start_screen) >= 8.0:
+				_touch_pan_moved = true
+			if _touch_pan_moved:
+				var delta_scr := sd.position - _touch_pan_prev_screen
+				_touch_pan_prev_screen = sd.position
+				camera.position -= delta_scr / maxf(0.14, camera.zoom.x)
+				camera.force_update_scroll()
+				if dynamic_layer != null:
+					dynamic_layer.queue_redraw()
+				return
+			_touch_pan_prev_screen = sd.position
+			return
+		if _painting_left and not _is_point_over_ui(sd.position) and not is_surface_combat_active():
+			var c := _screen_to_cell(sd.position)
+			hover_cell = c
+			has_hover_cell = sim.is_in_bounds(c)
+			if c != _last_paint_cell:
+				_apply_primary_at_cell(c)
+			if dynamic_layer != null:
+				dynamic_layer.queue_redraw()
 
 # ==============================================================================
 # 건설 · 실행취소 · 대칭 · 덮어쓰기 · 제거 · 3층 레이어 전환
@@ -2239,8 +2494,9 @@ func recruit_one_colonist() -> void:
 func zoom_by(factor: float) -> void:
 	if camera == null:
 		return
-	var nz := clampf(camera.zoom.x * factor, 0.18, 2.2)
+	var nz := clampf(camera.zoom.x * factor, 0.14, 2.40)
 	camera.zoom = Vector2(nz, nz)
+	camera.force_update_scroll()
 	if dynamic_layer != null:
 		dynamic_layer.queue_redraw()
 
