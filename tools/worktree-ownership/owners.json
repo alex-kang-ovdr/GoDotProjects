@@ -598,6 +598,13 @@
         "hub/tests/contract.change-request-*.test.mjs",
         "hub/tests/smoke.change-request-build.test.mjs"
       ]
+    },
+    "Forge-GameDev-FTL": {
+      "role": "FTL: Faster Than Light 원본 데이터(C:\\Temp\\FTL) 기반 Godot 4.7.2 복원 프로젝트",
+      "owns": [
+        "forge/Templates/ftl/**",
+        "forge/Tests/ftl-godot.test.cjs"
+      ]
     }
   }
 }

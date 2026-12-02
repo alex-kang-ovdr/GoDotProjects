@@ -6561,6 +6561,20 @@
         "live"
       ],
       "owner": "Hub-ChangeRequest"
+    },
+    {
+      "path": "forge/Tests/ftl-godot.test.cjs",
+      "tier": "integration",
+      "suites": [
+        "godot",
+        "forge",
+        "game"
+      ],
+      "envs": [
+        "local",
+        "dev"
+      ],
+      "owner": "Forge-GameDev-FTL"
     }
   ]
 }
