@@ -92,6 +92,10 @@ static var simdll_constants: Dictionary = {}
 static var rea_managed_constants: Dictionary = {}
 static var rea_nuclear_constants: Dictionary = {}
 static var rea_bionic_constants: Dictionary = {}
+static var rea_worldgen_constants: Dictionary = {}
+static var rea_biome_bands: Array = []
+static var rea_geyser_types: Array = []
+static var rea_geyser_types_map: Dictionary = {}
 
 const BUILDING_COLORS := {
 	"tile": Color(0.60, 0.64, 0.70, 1.0),
@@ -1145,6 +1149,18 @@ static func ensure_loaded() -> void:
 			rea_nuclear_constants = raw_rea["nuclear_reactor_constants"]
 		if raw_rea.get("bionic_constants", {}) is Dictionary:
 			rea_bionic_constants = raw_rea["bionic_constants"]
+		if raw_rea.get("worldgen_constants", {}) is Dictionary:
+			rea_worldgen_constants = raw_rea["worldgen_constants"]
+		if raw_rea.get("worldgen_biome_bands", []) is Array:
+			rea_biome_bands = raw_rea["worldgen_biome_bands"]
+		if raw_rea.get("geyser_types", []) is Array:
+			rea_geyser_types = raw_rea["geyser_types"]
+			rea_geyser_types_map.clear()
+			for gt_v in rea_geyser_types:
+				if gt_v is Dictionary:
+					var gt_id := String((gt_v as Dictionary).get("id", ""))
+					if not gt_id.is_empty():
+						rea_geyser_types_map[gt_id] = gt_v
 
 static func get_simdll_const(key: String, default_val: float) -> float:
 	ensure_loaded()
@@ -1161,6 +1177,31 @@ static func get_nuclear_const(key: String, default_val: float) -> float:
 static func get_bionic_const(key: String, default_val: float) -> float:
 	ensure_loaded()
 	return float(rea_bionic_constants.get(key, default_val))
+
+static func get_worldgen_const(key: String, default_val: float) -> float:
+	ensure_loaded()
+	return float(rea_worldgen_constants.get(key, default_val))
+
+static func get_biome_band_spec(zone_id: int) -> Dictionary:
+	ensure_loaded()
+	if zone_id >= 0 and zone_id < rea_biome_bands.size() and rea_biome_bands[zone_id] is Dictionary:
+		return rea_biome_bands[zone_id] as Dictionary
+	return {"id": 0, "name": "Sandstone", "ko": "사암 바이옴", "temp_c": 22.0, "tint": [0.34, 0.27, 0.19], "border": "Katairite", "bands": [["SandStone", 1.0]]}
+
+static func get_zone_type_name(zone_id: int) -> String:
+	return String(get_biome_band_spec(zone_id).get("name", "Sandstone"))
+
+static func get_zone_type_ko(zone_id: int) -> String:
+	return String(get_biome_band_spec(zone_id).get("ko", "사암 바이옴"))
+
+static func get_rea_geyser_type(type_id: String) -> Dictionary:
+	ensure_loaded()
+	var v: Variant = rea_geyser_types_map.get(type_id, {})
+	return v if v is Dictionary else {}
+
+static func get_all_rea_geyser_types() -> Array:
+	ensure_loaded()
+	return rea_geyser_types
 
 static func get_rea_summary() -> Dictionary:
 	ensure_loaded()

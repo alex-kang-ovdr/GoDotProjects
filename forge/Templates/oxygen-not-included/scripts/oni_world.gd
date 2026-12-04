@@ -44,6 +44,10 @@ var reactor_fuel_kg: PackedFloat32Array = PackedFloat32Array()
 var reactor_coolant_kg: PackedFloat32Array = PackedFloat32Array()
 var reactor_core_k: PackedFloat32Array = PackedFloat32Array()
 var reactor_meltdown: PackedByteArray = PackedByteArray()
+var zone_type: PackedByteArray = PackedByteArray()
+var zone_border_mask: PackedByteArray = PackedByteArray()
+var geyser_instances: Array[Dictionary] = []
+var oil_well_pressure_s: PackedFloat32Array = PackedFloat32Array()
 var has_logic_wire: PackedByteArray = PackedByteArray()
 var logic_signal: PackedByteArray = PackedByteArray()
 var logic_buffer_timer: PackedFloat32Array = PackedFloat32Array()
@@ -294,6 +298,13 @@ func generate(p_seed := 73, p_preset := "") -> void:
 	reactor_core_k.fill(300.0)
 	reactor_meltdown.resize(total)
 	reactor_meltdown.fill(0)
+	zone_type.resize(total)
+	zone_type.fill(0)
+	zone_border_mask.resize(total)
+	zone_border_mask.fill(0)
+	geyser_instances.clear()
+	oil_well_pressure_s.resize(total)
+	oil_well_pressure_s.fill(0.0)
 	has_logic_wire.resize(total)
 	has_logic_wire.fill(0)
 	logic_signal.resize(total)
@@ -544,62 +555,95 @@ func generate(p_seed := 73, p_preset := "") -> void:
 			room_id[i] = -1
 
 			if x == 0 or x == WIDTH - 1 or y == HEIGHT - 1:
+				zone_type[i] = 5 if y == HEIGHT - 1 else (6 if y <= 3 else 0)
 				_set_solid(i, "Unobtanium" if OniElements.elements.has("Unobtanium") else "Granite", 21.0)
 				continue
 
-			# 원작 스타일 유기적 지질 노이즈 (점 단위 체커보드 제거 -> 실제 광맥·지층 형성)
+			# [morluto/rea Wave 3] Klei ProcGenGame Voronoi SubworldZoneRenderData + ElementBandConfiguration 지층 생성
 			var n_biome := _geo_noise(float(x), float(y), 6.5, p_seed + 11)
 			var n_vein_a := _geo_noise(float(x), float(y), 3.4, p_seed + 37)
 			var n_vein_b := _geo_noise(float(x), float(y), 2.9, p_seed + 79)
 			var n_vein_c := _geo_noise(float(x), float(y), 3.8, p_seed + 131)
 
-			# 서쪽: 원작 Frozen 바이옴 (Ice, Snow, Wolframite, Granite)
-			var dist_ice := Vector2(float(x) - 7.0, float(y) - 14.0).length() + (n_biome - 0.5) * 3.2
-			if dist_ice < 6.8:
-				var fel := "Ice"
-				if n_vein_a > 0.66:
-					fel = "Snow"
-				elif n_vein_b > 0.72:
-					fel = "Wolframite"
-				elif n_vein_c < 0.28:
-					fel = "Granite"
-				_set_solid(i, fel, -14.0 + (n_vein_a - 0.5) * 6.0)
-				continue
+			var z_info := _compute_voronoi_zone(x, y, n_biome)
+			var zid := int(z_info["zone"])
+			var is_border := bool(z_info["border"])
+			zone_type[i] = zid
+			zone_border_mask[i] = 1 if is_border else 0
 
-			# 남동쪽: 원작 Magma 심부 + Katairite 단열 경계
-			var dist_hot := Vector2(float(x) - 40.0, float(y) - 26.0).length() + (n_biome - 0.5) * 1.8
-			if dist_hot < 4.2:
-				_set_solid(i, "Obsidian" if n_vein_a > 0.52 else "IgneousRock", 132.0 + n_vein_b * 12.0)
-				continue
-			elif dist_hot < 5.6:
+			# ProcGenGame.Border: 고온/극저온 바이옴 경계에 Katairite(심연석) 단열 지각 배치 (EXTREME_TEMPERATURE_BORDER_MIN_WIDTH=2)
+			if is_border and Vector2(float(x) - 23.0, float(y) - 16.0).length() > 7.5:
 				_set_solid(i, "Katairite", 24.0)
 				continue
 
-			# 동쪽 상단: 원작 HotMarsh(늪) 바이옴 (SlimeMold, Clay, GoldAmalgam, SedimentaryRock)
-			if float(x) + (n_biome - 0.5) * 4.5 >= 35.5 and float(y) + (n_biome - 0.5) * 3.5 <= 17.5:
-				var mel := "SlimeMold"
-				if n_vein_a > 0.62:
-					mel = "Clay"
-				elif n_vein_b > 0.68:
-					mel = "GoldAmalgam"
-				elif n_vein_c < 0.30:
-					mel = "SedimentaryRock"
-				_set_solid(i, mel, 32.0 + (n_vein_a - 0.5) * 4.0)
-				continue
+			var bspec := OniElements.get_biome_band_spec(zid)
+			var bands: Array = bspec.get("bands", []) as Array
+			var band_noise := clampf(n_vein_a * 0.52 + n_vein_b * 0.30 + n_vein_c * 0.18, 0.0, 0.9999)
+			var mass_var := OniElements.get_worldgen_const("mass_variation", 0.2)
+			var mass_jitter := 1.0 + (n_vein_c - 0.5) * 2.0 * mass_var
 
-			# 북쪽: 원작 Jungle(부식) 바이옴 (IgneousRock, IronOre, BleachStone, Carbon)
-			if float(y) + (n_biome - 0.5) * 3.2 <= 6.8:
-				var jel := "IgneousRock"
-				if n_vein_a > 0.64:
-					jel = "IronOre"
-				elif n_vein_b > 0.76:
+			if zid == 1: # FrozenWastes (Frozen.yaml)
+				var s_f := sample_element_band(bands, band_noise, true)
+				var fel := String(s_f.get("element", "Ice"))
+				if not OniElements.is_diggable(fel):
+					fel = "Ice"
+				_set_solid(i, fel, -14.0 + (n_vein_a - 0.5) * 6.0)
+				solid_mass[i] = maxf(200.0, solid_mass[i] * mass_jitter)
+				continue
+			elif zid == 5: # MagmaCore (Magma.yaml)
+				var s_m := sample_element_band(bands, band_noise, true)
+				var mel_c := String(s_m.get("element", "Obsidian"))
+				if not OniElements.is_diggable(mel_c):
+					mel_c = "Obsidian" if n_vein_a > 0.52 else "IgneousRock"
+				_set_solid(i, mel_c, 132.0 + n_vein_b * 12.0)
+				solid_mass[i] = maxf(400.0, solid_mass[i] * mass_jitter)
+				continue
+			elif zid == 2: # BoggyMarsh (HotMarsh.yaml)
+				var s_bm := sample_element_band(bands, band_noise, true)
+				var bmel := String(s_bm.get("element", "SlimeMold"))
+				if n_vein_b > 0.74:
+					bmel = "GoldAmalgam"
+				elif not OniElements.is_diggable(bmel):
+					bmel = "Clay"
+				_set_solid(i, bmel, 32.0 + (n_vein_a - 0.5) * 4.0)
+				solid_mass[i] = maxf(200.0, solid_mass[i] * mass_jitter)
+				continue
+			elif zid == 3: # ToxicJungle (Jungle.yaml)
+				var s_j := sample_element_band(bands, band_noise, true)
+				var jel := String(s_j.get("element", "IgneousRock"))
+				if n_vein_b > 0.78:
 					jel = "BleachStone"
-				elif n_vein_c < 0.26:
-					jel = "Carbon"
+				elif not OniElements.is_diggable(jel):
+					jel = "IgneousRock"
 				_set_solid(i, jel, 35.0 + (n_vein_a - 0.5) * 5.0)
+				solid_mass[i] = maxf(250.0, solid_mass[i] * mass_jitter)
+				continue
+			elif zid == 4: # OilField (Oil.yaml)
+				var s_o := sample_element_band(bands, band_noise, true)
+				var oel := String(s_o.get("element", "IgneousRock"))
+				if not OniElements.is_diggable(oel):
+					oel = "Fossil" if n_vein_a > 0.55 else "Obsidian"
+				_set_solid(i, oel, 62.0 + (n_vein_a - 0.5) * 8.0)
+				solid_mass[i] = maxf(300.0, solid_mass[i] * mass_jitter)
+				continue
+			elif zid == 7: # Ocean (Ocean.yaml)
+				var s_oc := sample_element_band(bands, band_noise, true)
+				var ocel := String(s_oc.get("element", "SedimentaryRock"))
+				if not OniElements.is_diggable(ocel):
+					ocel = "Sand"
+				_set_solid(i, ocel, 26.0 + (n_vein_a - 0.5) * 4.0)
+				solid_mass[i] = maxf(250.0, solid_mass[i] * mass_jitter)
+				continue
+			elif zid == 8: # Rust (Rust.yaml)
+				var s_r := sample_element_band(bands, band_noise, true)
+				var rel := String(s_r.get("element", "Rust"))
+				if not OniElements.is_diggable(rel):
+					rel = "MaficRock"
+				_set_solid(i, rel, -6.0 + (n_vein_a - 0.5) * 6.0)
+				solid_mass[i] = maxf(250.0, solid_mass[i] * mass_jitter)
 				continue
 
-			# 중앙: 행성 프리셋별 기저 암반 + 유기적 광맥
+			# 중앙 사암(Sandstone) & 행성 프리셋별 ElementBandConfiguration 지층
 			var base_temp := 21.5
 			var el := "SandStone"
 			if world_preset == "rime":
@@ -632,19 +676,18 @@ func generate(p_seed := 73, p_preset := "") -> void:
 				elif n_vein_b < 0.22:
 					el = "Algae"
 			else:
-				if n_vein_a > 0.65:
-					el = "Dirt"
-				elif n_vein_b > 0.70:
-					el = "Algae"
-				elif n_vein_c > 0.71:
-					el = "Cuprite"
-				elif y > 18 and n_vein_a < 0.25:
+				var s_ss := sample_element_band(bands, band_noise, true)
+				el = String(s_ss.get("element", "SandStone"))
+				if not OniElements.is_diggable(el):
+					el = "SandStone"
+				if y > 18 and n_vein_a < 0.24:
 					el = "Carbon"
-				elif y > 22 and n_vein_c < 0.26:
+				elif y > 22 and n_vein_c < 0.25:
 					el = "IgneousRock"
 				elif n_vein_b < 0.16 and Vector2(float(x) - 24.0, float(y) - 15.0).length() < 9.5:
 					el = "OxyRock"
 			_set_solid(i, el, base_temp + (n_vein_a - 0.5) * 2.5)
+			solid_mass[i] = maxf(200.0, solid_mass[i] * mass_jitter)
 
 	# 중앙 시작 공실: 원작 sandstoneBase.yaml 추출 셀 스탬프 적용
 	var sb_data: Dictionary = OniElements.worldgen.get("sandstone_base", {})
@@ -970,6 +1013,7 @@ func generate(p_seed := 73, p_preset := "") -> void:
 	building[idx(40, 26)] = "geyser_steam"
 	building[idx(33, 17)] = "geyser_water"
 	building[idx(23, 9)] = "geyser_hydrogen"
+	_init_geyser_instances(p_seed)
 
 	# 원작 생물 10종 스폰 (길들이기/번식/과밀/부화 풀 라이프사이클 지원)
 	critters.clear()
@@ -1145,6 +1189,185 @@ func get_geyser_phase_ko() -> String:
 			return "휴지기"
 		_:
 			return "휴면기"
+
+# ==============================================================================
+# [morluto/rea Wave 3] Klei ProcGenGame Voronoi SubworldZoneRenderData +
+# ElementBandConfiguration + KRandom/SeededRandom + GeyserConfigurator 원작 로직 복원
+# ==============================================================================
+static func klei_seeded_roll(seed_state: int, idx_salt: int) -> float:
+	# KRandom (MBIG = 2147483647, MSEED = 161803398) 기반 결정론적 [0.0, 1.0) 난수
+	var mbig := 2147483647
+	var h := int(abs((seed_state * 1103515245 + idx_salt * 161803398 + 12345) % mbig))
+	h = int(abs((h * 48271 + 7919) % mbig))
+	return clampf(float(h) / float(mbig), 0.0, 0.999999)
+
+static func klei_bell_roll(seed_state: int, idx_salt: int) -> float:
+	# GeyserConfigurator.Roll(): 삼각/종형 분포 (두 균등 난수의 평균)
+	return (klei_seeded_roll(seed_state, idx_salt * 2 + 1) + klei_seeded_roll(seed_state, idx_salt * 2 + 2)) * 0.5
+
+static func sample_element_band(bands: Array, band_val: float, solid_only := false) -> Dictionary:
+	# ProcGen.ElementBandConfiguration: StreamingAssets/worldgen/biomes/*.yaml 누적 bandSize 샘플러
+	var filtered: Array = []
+	var total_w := 0.0
+	for b_v in bands:
+		if not (b_v is Array) or (b_v as Array).size() < 2:
+			continue
+		var arr: Array = b_v as Array
+		var el_id := String(arr[0])
+		var w := float(arr[1])
+		if w <= 0.0:
+			continue
+		if solid_only and not OniElements.is_diggable(el_id):
+			continue
+		filtered.append(arr)
+		total_w += w
+	if filtered.is_empty() or total_w <= 0.0:
+		return {"element": "SandStone", "mass_override": 0.0, "mass_mult": 1.0}
+	var target := clampf(band_val, 0.0, 0.999999) * total_w
+	var acc := 0.0
+	var chosen: Array = filtered[filtered.size() - 1]
+	for arr_v in filtered:
+		var arr: Array = arr_v as Array
+		acc += float(arr[1])
+		if target <= acc:
+			chosen = arr
+			break
+	var mo := float(chosen[2]) if chosen.size() >= 3 else 0.0
+	var mm := float(chosen[3]) if chosen.size() >= 4 else 1.0
+	return {"element": String(chosen[0]), "mass_override": mo, "mass_mult": mm}
+
+func _compute_voronoi_zone(x: int, y: int, n_biome: float) -> Dictionary:
+	# SubWorld.ZoneType (0=Sandstone, 1=FrozenWastes, 2=BoggyMarsh, 3=ToxicJungle, 4=OilField, 5=MagmaCore, 6=Space, 7=Ocean, 8=Rust)
+	if y <= 3:
+		return {"zone": 6, "border": false}
+	var wx := float(x) + (n_biome - 0.5) * 2.8
+	var wy := float(y) + (n_biome - 0.5) * 2.2
+	# 중심 사암 + 사방 원작 보로노이 서브월드 시드 (기존 테스트 좌표 보존)
+	var seeds: Array = [
+		[0, 23.0, 16.0, 0.78, 22.0],   # Sandstone (중앙 콜로니)
+		[1, 6.5, 14.0, 1.05, -25.0],   # FrozenWastes (서쪽 동토)
+		[2, 40.5, 11.5, 0.98, 34.0],   # BoggyMarsh (동북 늪지)
+		[3, 24.5, 5.2, 1.08, 42.0],    # ToxicJungle (북쪽 부식정글)
+		[4, 10.0, 26.5, 1.06, 85.0],   # OilField (남서 원유지대)
+		[5, 40.5, 26.5, 1.15, 1520.0], # MagmaCore (남동 마그마 핵)
+		[7, 45.0, 19.0, 1.12, 28.0],   # Ocean (동쪽 조수해양)
+		[8, 12.0, 6.5, 1.16, -12.0],   # Rust (북서 녹지대)
+	]
+	var best_z := 0
+	var best_d := 1e9
+	var best_t := 22.0
+	var second_d := 1e9
+	var second_t := 22.0
+	for s_v in seeds:
+		var s: Array = s_v as Array
+		var d := Vector2(wx - float(s[1]), wy - float(s[2])).length() * float(s[3])
+		if d < best_d:
+			second_d = best_d
+			second_t = best_t
+			best_d = d
+			best_z = int(s[0])
+			best_t = float(s[4])
+		elif d < second_d:
+			second_d = d
+			second_t = float(s[4])
+	# ProcGenGame.WorldGen.EXTREME_TEMPERATURE_BORDER_RANGE = 150K, MIN_WIDTH = 2
+	var ext_range := OniElements.get_worldgen_const("extreme_temp_border_range_k", 150.0)
+	var ext_w := OniElements.get_worldgen_const("extreme_temp_border_min_width", 2.0)
+	var temp_diff := absf(best_t - second_t)
+	var is_border := (second_d - best_d) < (ext_w * 0.72) and (temp_diff >= ext_range or best_z == 5 or best_z == 1)
+	return {"zone": best_z, "border": is_border}
+
+static func build_geyser_config(type_id: String, g_seed: int, pos: Vector2i) -> Dictionary:
+	# GeyserConfigurator.CreateRandomInstance() + GeyserInstanceConfiguration 원작 주기 수식 복원
+	var gt := OniElements.get_rea_geyser_type(type_id)
+	if gt.is_empty():
+		gt = {"id": type_id, "el": "Steam", "shape": 0, "temp_c": 110.0, "min_g_s": 1000.0, "max_g_s": 2000.0, "max_p_kg": 5.0, "iter_min": 60.0, "iter_max": 1140.0, "ipct_min": 0.1, "ipct_max": 0.9, "yr_min": 15000.0, "yr_max": 135000.0, "ypct_min": 0.4, "ypct_max": 0.8}
+	var r_rate := klei_bell_roll(g_seed, 11)
+	var r_ilen := klei_bell_roll(g_seed, 23)
+	var r_ipct := klei_bell_roll(g_seed, 37)
+	var r_ylen := klei_bell_roll(g_seed, 53)
+	var r_ypct := klei_bell_roll(g_seed, 71)
+	var scaled_rate_g := lerpf(float(gt["min_g_s"]), float(gt["max_g_s"]), r_rate)
+	var iter_len := lerpf(float(gt["iter_min"]), float(gt["iter_max"]), r_ilen)
+	var iter_pct := clampf(lerpf(float(gt["ipct_min"]), float(gt["ipct_max"]), r_ipct), 0.005, 1.0)
+	var year_len := lerpf(float(gt["yr_min"]), float(gt["yr_max"]), r_ylen)
+	var year_pct := clampf(lerpf(float(gt["ypct_min"]), float(gt["ypct_max"]), r_ypct), 0.1, 1.0)
+	var on_dur := iter_len * iter_pct
+	var off_dur := iter_len * (1.0 - iter_pct)
+	var pre_pct := OniElements.get_worldgen_const("geyser_pre_pct", 0.10)
+	var post_pct := OniElements.get_worldgen_const("geyser_post_pct", 0.05)
+	var year_on := year_len * year_pct
+	var year_off := year_len * (1.0 - year_pct)
+	# GeyserInstanceConfiguration.GetEmitRate() = GetScaledRate() / (GetIterationPercent() * GetYearPercent())
+	var emit_kg_s := (scaled_rate_g / maxf(0.001, iter_pct * year_pct)) / 1000.0
+	return {
+		"type_id": type_id,
+		"pos": pos,
+		"seed": g_seed,
+		"el": String(gt.get("el", "Steam")),
+		"shape": int(gt.get("shape", 0)), # 0=Gas, 1=Liquid, 2=Molten
+		"temp_c": float(gt.get("temp_c", 110.0)),
+		"max_pressure_kg": float(gt.get("max_p_kg", 5.0)),
+		"rate_roll": r_rate,
+		"scaled_rate_g_s": scaled_rate_g,
+		"avg_rate_kg_s": scaled_rate_g / 1000.0,
+		"emit_rate_kg_s": emit_kg_s,
+		"iter_len_s": iter_len,
+		"iter_pct": iter_pct,
+		"on_dur_s": on_dur,
+		"off_dur_s": off_dur,
+		"pre_dur_s": on_dur * pre_pct,
+		"post_dur_s": on_dur * post_pct,
+		"year_len_s": year_len,
+		"year_pct": year_pct,
+		"year_on_s": year_on,
+		"year_off_s": year_off,
+		"time_shift": on_dur * pre_pct + 1.0, # 초기 t=0에서 즉시 ERUPT 진입
+		"phase": "ERUPT",
+	}
+
+static func eval_geyser_phase(g: Dictionary, t: float) -> String:
+	# Geyser.States: DORMANT / IDLE / PRE_ERUPT (PRE_PCT=0.10) / ERUPT / POST_ERUPT (POST_PCT=0.05)
+	var yr_len := maxf(1.0, float(g.get("year_len_s", 60000.0)))
+	var yr_on := float(g.get("year_on_s", 36000.0))
+	var lt := fmod(maxf(0.0, t + float(g.get("time_shift", 0.0))), yr_len)
+	if lt >= yr_on:
+		return "DORMANT"
+	var it_len := maxf(1.0, float(g.get("iter_len_s", 600.0)))
+	var on_dur := float(g.get("on_dur_s", 300.0))
+	var pre_dur := float(g.get("pre_dur_s", on_dur * 0.10))
+	var post_dur := float(g.get("post_dur_s", on_dur * 0.05))
+	var it_t := fmod(lt, it_len)
+	if it_t >= on_dur:
+		return "IDLE"
+	if it_t < pre_dur:
+		return "PRE_ERUPT"
+	if it_t >= on_dur - post_dur:
+		return "POST_ERUPT"
+	return "ERUPT"
+
+func _init_geyser_instances(p_seed: int) -> void:
+	geyser_instances.clear()
+	# 코어 3개 간헐천(건물 타일 연동) + 외곽 원작 자원 생성기 4종(슬러시·천연가스·원유균열·구리화산)
+	var specs: Array = [
+		["steam", Vector2i(40, 26), 101],
+		["hot_water", Vector2i(33, 17), 202],
+		["hot_hydrogen", Vector2i(23, 9), 303],
+		["slush_water", Vector2i(7, 14), 404],
+		["methane", Vector2i(39, 12), 505],
+		["oil_drip", Vector2i(10, 25), 606],
+		["molten_copper", Vector2i(42, 25), 707],
+	]
+	for sp_v in specs:
+		var sp: Array = sp_v as Array
+		geyser_instances.append(build_geyser_config(String(sp[0]), p_seed * 31 + int(sp[2]), sp[1] as Vector2i))
+
+func get_geyser_instance_at(x: int, y: int) -> Dictionary:
+	for g: Dictionary in geyser_instances:
+		var p: Vector2i = g["pos"] as Vector2i
+		if p.x == x and p.y == y:
+			return g
+	return {}
 
 func cycle_farm_crop(x: int, y: int) -> String:
 	if not in_bounds(x, y):
@@ -4991,8 +5214,55 @@ func _step_farms(dt: float) -> void:
 						food_kcal += float(spec.get("kcal", OniElements.MEALWOOD_HARVEST_KCAL)) * gmult
 						food_freshness = minf(100.0, food_freshness + 12.0)
 
+func _step_geyser_instance(g: Dictionary, dt: float) -> bool:
+	# [morluto/rea Wave 3] GeyserConfigurator 27종 원작 자원 생성기 분출/최대압력 차단 공통 엔진
+	var ph := eval_geyser_phase(g, sim_time)
+	g["phase"] = ph
+	var pos: Vector2i = g["pos"] as Vector2i
+	if not in_bounds(pos.x, pos.y):
+		return false
+	var gi := idx(pos.x, pos.y)
+	if ph != "ERUPT":
+		return false
+	var gt_cnt := mini(5, geotuner_active_cnt)
+	var gt_mass_m := 1.0 + 0.20 * float(gt_cnt)
+	var gt_temp_add := 15.0 * float(gt_cnt)
+	var el_id := String(g.get("el", "Steam"))
+	var shape := int(g.get("shape", 0)) # 0=Gas, 1=Liquid, 2=Molten
+	var max_p := float(g.get("max_pressure_kg", 5.0))
+	var emit_t := float(g.get("temp_c", 110.0)) + gt_temp_add
+	var rate := minf(float(g.get("emit_rate_kg_s", 1.0)), 25.0) * gt_mass_m * dt
+	if not solid_el[gi].is_empty():
+		return false
+	if shape == 0:
+		if gas_mass[gi] >= max_p:
+			building_status[gi] = "OVERPRESSURE"
+			return false
+		if gas_el[gi] == "Vacuum" or gas_el[gi] == el_id or gas_mass[gi] < 0.05:
+			gas_el[gi] = el_id
+			gas_mass[gi] += minf(rate, max_p - gas_mass[gi])
+			temp_c[gi] = lerpf(temp_c[gi], emit_t, 0.14)
+			return true
+	else:
+		if liquid_mass[gi] >= max_p:
+			building_status[gi] = "OVERPRESSURE"
+			return false
+		if liquid_mass[gi] < 1.0 or liquid_el[gi].is_empty() or liquid_el[gi] == el_id:
+			liquid_el[gi] = el_id
+			liquid_mass[gi] += minf(rate, max_p - liquid_mass[gi])
+			temp_c[gi] = lerpf(temp_c[gi], emit_t, 0.12 if shape == 2 else 0.08)
+			return true
+	return false
+
 func _step_geysers_and_critters(dt: float) -> void:
-	# Assembly-CSharp.dll GeyserGenericConfig 기반 동적 간헐천 주기(ACTIVE/IDLE/DORMANT) & 최대 압력 차단(5kg/500kg)
+	# Assembly-CSharp.dll GeyserGenericConfig + GeyserConfigurator 기반 동적 간헐천 주기 & 최대 압력 차단
+	for g_inst: Dictionary in geyser_instances:
+		g_inst["phase"] = eval_geyser_phase(g_inst, sim_time)
+		var gpos: Vector2i = g_inst["pos"] as Vector2i
+		if in_bounds(gpos.x, gpos.y):
+			var gb_at := building[idx(gpos.x, gpos.y)]
+			if gb_at.is_empty():
+				_step_geyser_instance(g_inst, dt)
 	var phase := get_geyser_phase()
 	for y in range(1, HEIGHT - 1):
 		for x in range(1, WIDTH - 1):
@@ -6514,11 +6784,27 @@ func _step_power_and_machines(dt: float) -> void:
 						net_consumed_w += 10.0
 						machine_running[ci] = 1
 				elif b == "oil_well":
-					# OilWellCapConfig (240W): Water 1.0 kg/s -> CrudeOil 3.333 kg/s (90°C) + Methane 0.033 kg/s
+					# [morluto/rea Wave 3] OilWellCapConfig (240W): WATER_INTAKE_RATE=1.0 -> WATER_TO_OIL_RATIO=3.333333 + GAS_RATE=0.033333 / OVERPRESSURE_TIME=2400s -> RELEASE 180s @ 0.4444 kg/s
 					var ow_sp := OniElements.get_advanced_machine_spec("oil_well")
 					var ow_pw := float(ow_sp.get("power_w", 240.0))
+					var ow_over_s := OniElements.get_worldgen_const("oil_well_overpressure_s", 2400.0)
+					var ow_rel_s := OniElements.get_worldgen_const("oil_well_release_time_s", 180.0)
+					var ow_rel_rate := OniElements.get_worldgen_const("oil_well_release_rate_kg_s", 0.444444)
+					if oil_well_pressure_s[ci] >= ow_over_s:
+						# 배압 100% 도달 -> 천연가스(Methane) 0.4444 kg/s 감압 방출 (180초)
+						building_status[ci] = "OVERPRESSURE"
+						var vent_ch4 := ow_rel_rate * dt
+						if gas_el[ci] == "Vacuum" or gas_el[ci] == "Methane":
+							gas_el[ci] = "Methane"
+							gas_mass[ci] = minf(20.0, gas_mass[ci] + vent_ch4)
+							temp_c[ci] = maxf(temp_c[ci], 150.0)
+						oil_well_pressure_s[ci] = maxf(0.0, oil_well_pressure_s[ci] - (ow_over_s / maxf(1.0, ow_rel_s)) * dt)
+						if oil_well_pressure_s[ci] < ow_over_s * 0.99:
+							building_status[ci] = "DEPRESSURIZING"
+						machine_running[ci] = 0
+						continue
 					var need_j := ow_pw * dt
-					var need_w := float(ow_sp.get("water_in_kg_s", 1.0)) * dt
+					var need_w := OniElements.get_worldgen_const("oil_well_water_intake_kg_s", 1.0) * dt
 					var w_src_ow := 0
 					if has_liquid_pipe[ci] == 1 and lpipe_el[ci] == "Water" and lpipe_mass[ci] >= need_w:
 						w_src_ow = 1
@@ -6538,19 +6824,20 @@ func _step_power_and_machines(dt: float) -> void:
 							liquid_mass[ci] = maxf(0.0, liquid_mass[ci] - need_w)
 						else:
 							inventory["Water"] = maxf(0.0, float(inventory["Water"]) - need_w)
-						var crude_out := float(ow_sp.get("crude_out_kg_s", 3.33333)) * dt
+						var crude_out := OniElements.get_worldgen_const("oil_well_oil_ratio", 3.333333) * dt
 						inventory["CrudeOil"] = float(inventory.get("CrudeOil", 0.0)) + crude_out
 						if liquid_mass[ci] < 400.0 and (liquid_mass[ci] < 1.0 or liquid_el[ci].is_empty() or liquid_el[ci] == "CrudeOil"):
 							liquid_el[ci] = "CrudeOil"
 							liquid_mass[ci] += crude_out
 							temp_c[ci] = maxf(temp_c[ci], 90.0)
-						var ch4_ow := float(ow_sp.get("methane_out_kg_s", 0.03333)) * dt
+						var ch4_ow := OniElements.get_worldgen_const("oil_well_gas_rate_kg_s", 0.033333) * dt
 						if has_gas_pipe[ci] == 1 and (gpipe_el[ci] == "Vacuum" or gpipe_el[ci] == "Methane"):
 							gpipe_el[ci] = "Methane"
 							gpipe_mass[ci] = minf(OniElements.GAS_PIPE_MAX_KG, gpipe_mass[ci] + ch4_ow)
 						elif gas_el[ci] == "Vacuum" or gas_el[ci] == "Methane":
 							gas_el[ci] = "Methane"
 							gas_mass[ci] += ch4_ow
+						oil_well_pressure_s[ci] = minf(ow_over_s, oil_well_pressure_s[ci] + dt)
 						machine_running[ci] = 1
 				elif b == "auto_miner":
 					# AutoMinerConfig (120W, 반경 4칸): 채굴 지시(dig_order==1) 또는 우주 낙하 표토(Regolith) 원격 레이저 채굴
@@ -8985,6 +9272,8 @@ static func run_logic_self_test() -> Dictionary:
 		"res://shaders/oni_temp_blur_postfx.gdshader",
 		"res://shaders/oni_light2d_cones.gdshader",
 		"res://shaders/oni_simdebug_lut8.gdshader",
+		"res://shaders/oni_zone_bg_parallax.gdshader",
+		"res://shaders/oni_geyser_eruption_fx.gdshader",
 		"res://shaders/oni_light_compositor.gdshader",
 		"res://shaders/oni_bloom_lights.gdshader",
 		"res://shaders/oni_overlay_fx.gdshader",
@@ -8998,12 +9287,12 @@ static func run_logic_self_test() -> Dictionary:
 			var fx_sh_res: Variant = load(fx_sp)
 			if fx_sh_res is Shader:
 				fx_sh_ok += 1
-	if fx_tex_ok == 38 and OniMedia.effect_materials.size() >= 25 and OniMedia.effect_shader_specs.size() >= 56 and fx_mat_const_ok and fx_sh_ok == 26:
+	if fx_tex_ok == 38 and OniMedia.effect_materials.size() >= 25 and OniMedia.effect_shader_specs.size() >= 56 and fx_mat_const_ok and fx_sh_ok == 28:
 		passed += 1
-		details.append("PASS [45/85] Klei+REA 이펙트 셰이더 완결 추출 (FX텍%d/38 · 머티리얼%d · GLSL%d/56 · Godot셰이더%d/26)" % [fx_tex_ok, OniMedia.effect_materials.size(), OniMedia.effect_shader_specs.size(), fx_sh_ok])
+		details.append("PASS [45/90] Klei+REA 이펙트 셰이더 완결 추출 (FX텍%d/38 · 머티리얼%d · GLSL%d/56 · Godot셰이더%d/28)" % [fx_tex_ok, OniMedia.effect_materials.size(), OniMedia.effect_shader_specs.size(), fx_sh_ok])
 	else:
 		failed += 1
-		details.append("FAIL [45/85] 이펙트 셰이더 검증 (tex=%d/38 mat=%d glsl=%d const=%s sh=%d/26)" % [fx_tex_ok, OniMedia.effect_materials.size(), OniMedia.effect_shader_specs.size(), str(fx_mat_const_ok), fx_sh_ok])
+		details.append("FAIL [45/90] 이펙트 셰이더 검증 (tex=%d/38 mat=%d glsl=%d const=%s sh=%d/28)" % [fx_tex_ok, OniMedia.effect_materials.size(), OniMedia.effect_shader_specs.size(), str(fx_mat_const_ok), fx_sh_ok])
 
 	# 46) ExteriorWall(석고보드 우주 진공 기밀) & ThermalBlock(열교환판 3x3 고전도 열평형·에너지 보존) 검증
 	var p16_w1 := OniWorld.new(73)
@@ -10933,9 +11222,146 @@ static func run_logic_self_test() -> Dictionary:
 	var p23_diag_ok := p23_w3.solid_el[p23_w3.idx(19, 21)].is_empty() and p23_w3.solid_el[p23_w3.idx(18, 22)] == "Sand"
 	if p23_lux_ok and p23_scald_ok and p23_b2b_ok and p23_diag_ok:
 		passed += 1
-		details.append("PASS [84/85] 광원감쇠0.5(1800→900lx)·5초10HP화상/면역·진공B2B열전도(%.1f°C)·대각모래산사태" % p23_w3.temp_c[p23_w3.idx(16, 22)])
+		details.append("PASS [84/90] 광원감쇠0.5(1800→900lx)·5초10HP화상/면역·진공B2B열전도(%.1f°C)·대각모래산사태" % p23_w3.temp_c[p23_w3.idx(16, 22)])
 	else:
 		failed += 1
-		details.append("FAIL [84/85] 광원/화상/B2B/대각 (lux=%s[%.0f/%.0f] sc=%s b2b=%s[%.1f] diag=%s)" % [str(p23_lux_ok), p23_lux_0, p23_lux_2, str(p23_scald_ok), str(p23_b2b_ok), p23_w3.temp_c[p23_w3.idx(16, 22)], str(p23_diag_ok)])
+		details.append("FAIL [84/90] 광원/화상/B2B/대각 (lux=%s[%.0f/%.0f] sc=%s b2b=%s[%.1f] diag=%s)" % [str(p23_lux_ok), p23_lux_0, p23_lux_2, str(p23_scald_ok), str(p23_b2b_ok), p23_w3.temp_c[p23_w3.idx(16, 22)], str(p23_diag_ok)])
+
+	# 85) SubworldZoneRenderData 9종 바이옴 팔레트(NUM_COLOUR_BYTES=3)·원소 밴드 무결성·좌표별 보로노이 존 배치 검증
+	var p24_z_meta_ok := int(OniElements.get_worldgen_const("subworld_colour_bytes", 0.0)) == 3 and OniElements.rea_biome_bands.size() == 9
+	for p24_zid: int in range(9):
+		var p24_bs := OniElements.get_biome_band_spec(p24_zid)
+		var p24_tint: Array = p24_bs.get("tint", []) as Array
+		var p24_bnds: Array = p24_bs.get("bands", []) as Array
+		if p24_tint.size() != 3 or p24_bnds.is_empty() or String(p24_bs.get("border", "")) != "Katairite":
+			p24_z_meta_ok = false
+			break
+	var p24_w0 := OniWorld.new(73)
+	var p24_z_pos_ok := (
+		p24_w0.zone_type[p24_w0.idx(23, 16)] == 0 # Sandstone
+		and p24_w0.zone_type[p24_w0.idx(23, 2)] == 6 # Space
+		and p24_w0.zone_type[p24_w0.idx(7, 14)] == 1 # FrozenWastes
+		and p24_w0.zone_type[p24_w0.idx(40, 26)] == 5 # MagmaCore
+		and p24_w0.geyser_instances.size() >= 7
+	)
+	if p24_z_meta_ok and p24_z_pos_ok:
+		passed += 1
+		details.append("PASS [85/90] SubworldZoneRenderData 9바이옴 RGB·밴드 무결성 & 코어/외곽 자원생성기 %d기 배치" % p24_w0.geyser_instances.size())
+	else:
+		failed += 1
+		details.append("FAIL [85/90] SubworldZoneRenderData (meta=%s pos=%s gcnt=%d)" % [str(p24_z_meta_ok), str(p24_z_pos_ok), p24_w0.geyser_instances.size()])
+
+	# 86) [morluto/rea Wave 3] Evidence Pack (137 유니폼 · _WorldZoneTex · 9 바이옴 ElementBand · 27 GeyserGenericConfig · OilWellCap)
+	var p24_rea := OniElements.get_rea_summary()
+	var p24_unifs: Array = p24_rea.get("shader_uniforms", []) as Array
+	var p24_biomes: Array = OniElements.rea_biome_bands
+	var p24_geysers: Array = OniElements.get_all_rea_geyser_types()
+	var p24_ev_ok := (
+		int(p24_rea.get("rea_wave", 0)) >= 3
+		and p24_unifs.size() >= 130
+		and p24_unifs.has("_WorldZoneTex")
+		and p24_unifs.has("_WorldZoneIndexTex")
+		and p24_biomes.size() == 9
+		and p24_geysers.size() == 27
+		and absf(OniElements.get_worldgen_const("extreme_temp_border_range_k", 0.0) - 150.0) < 0.5
+		and absf(OniElements.get_worldgen_const("oil_well_oil_ratio", 0.0) - 3.333333) < 0.01
+		and absf(OniElements.get_worldgen_const("geyser_pre_pct", 0.0) - 0.10) < 0.005
+	)
+	if p24_ev_ok:
+		passed += 1
+		details.append("PASS [86/90] morluto/rea Wave3 Evidence (유니폼%d·_WorldZoneTex·바이옴%d·CIL간헐천%d종·OilWell 3.33x)" % [p24_unifs.size(), p24_biomes.size(), p24_geysers.size()])
+	else:
+		failed += 1
+		details.append("FAIL [86/90] REA Wave3 Evidence (w=%d u=%d b=%d g=%d)" % [int(p24_rea.get("rea_wave", 0)), p24_unifs.size(), p24_biomes.size(), p24_geysers.size()])
+
+	# 87) ProcGenGame Voronoi SubworldZoneRenderData + Katairite 심연석 단열경계 + ElementBandConfiguration 누적 bandSize 검증
+	var p24_w1 := OniWorld.new(73)
+	var p24_zones_seen: Dictionary = {}
+	var p24_border_cnt := 0
+	var p24_abyss_cnt := 0
+	for p24_i: int in range(WIDTH * HEIGHT):
+		p24_zones_seen[int(p24_w1.zone_type[p24_i])] = true
+		if p24_w1.zone_border_mask[p24_i] == 1:
+			p24_border_cnt += 1
+		if p24_w1.solid_el[p24_i] == "Katairite":
+			p24_abyss_cnt += 1
+	var p24_ss_bands: Array = OniElements.get_biome_band_spec(0).get("bands", []) as Array
+	var p24_b_low := String(sample_element_band(p24_ss_bands, 0.05, false).get("element", ""))
+	var p24_b_mid := String(sample_element_band(p24_ss_bands, 0.30, false).get("element", ""))
+	var p24_b_hi := String(sample_element_band(p24_ss_bands, 0.85, false).get("element", ""))
+	var p24_wg_ok := p24_zones_seen.size() >= 7 and p24_border_cnt >= 25 and p24_abyss_cnt >= 15 and p24_b_low == "SandStone" and p24_b_hi == "Oxygen" and not p24_b_mid.is_empty()
+	if p24_wg_ok:
+		passed += 1
+		details.append("PASS [87/90] 보로노이 서브월드(%d바이옴)·심연석경계(%d칸)·ElementBand(%s→%s→%s)" % [p24_zones_seen.size(), p24_abyss_cnt, p24_b_low, p24_b_mid, p24_b_hi])
+	else:
+		failed += 1
+		details.append("FAIL [87/90] 보로노이/밴드 (z=%d bdr=%d aby=%d bands=%s/%s/%s)" % [p24_zones_seen.size(), p24_border_cnt, p24_abyss_cnt, p24_b_low, p24_b_mid, p24_b_hi])
+
+	# 88) GeyserConfigurator 결정론적 KRandom 시드 롤 + GetEmitRate() 수식 + 5단계 주기(PRE/ERUPT/POST/IDLE/DORMANT) + 27종 무결성
+	var p24_g_a := build_geyser_config("slush_water", 7777, Vector2i(7, 14))
+	var p24_g_b := build_geyser_config("slush_water", 7777, Vector2i(7, 14))
+	var p24_g_c := build_geyser_config("slush_water", 9999, Vector2i(7, 14))
+	var p24_det_ok := absf(float(p24_g_a["emit_rate_kg_s"]) - float(p24_g_b["emit_rate_kg_s"])) < 0.0001 and absf(float(p24_g_a["emit_rate_kg_s"]) - float(p24_g_c["emit_rate_kg_s"])) > 0.001
+	var p24_exp_emit := (float(p24_g_a["scaled_rate_g_s"]) / (float(p24_g_a["iter_pct"]) * float(p24_g_a["year_pct"]))) / 1000.0
+	var p24_math_ok := absf(float(p24_g_a["emit_rate_kg_s"]) - p24_exp_emit) < 0.001 and absf(float(p24_g_a["temp_c"]) - (-10.0)) < 0.1
+	# 5단계 주기 전이 확인 (time_shift=0 기준)
+	var p24_g_ph := p24_g_a.duplicate()
+	p24_g_ph["time_shift"] = 0.0
+	var p24_on := float(p24_g_ph["on_dur_s"])
+	var p24_ph_pre := eval_geyser_phase(p24_g_ph, p24_on * 0.05) == "PRE_ERUPT"
+	var p24_ph_er := eval_geyser_phase(p24_g_ph, p24_on * 0.50) == "ERUPT"
+	var p24_ph_post := eval_geyser_phase(p24_g_ph, p24_on * 0.97) == "POST_ERUPT"
+	var p24_ph_idle := eval_geyser_phase(p24_g_ph, p24_on + 5.0) == "IDLE"
+	var p24_ph_dorm := eval_geyser_phase(p24_g_ph, float(p24_g_ph["year_on_s"]) + 10.0) == "DORMANT"
+	var p24_all27_ok := true
+	for p24_gt_v in p24_geysers:
+		var p24_gc := build_geyser_config(String((p24_gt_v as Dictionary).get("id", "steam")), 4242, Vector2i(10, 10))
+		if float(p24_gc["emit_rate_kg_s"]) <= 0.0 or float(p24_gc["max_pressure_kg"]) <= 0.0:
+			p24_all27_ok = false
+			break
+	if p24_det_ok and p24_math_ok and p24_ph_pre and p24_ph_er and p24_ph_post and p24_ph_idle and p24_ph_dorm and p24_all27_ok:
+		passed += 1
+		details.append("PASS [88/90] GeyserConfigurator 27종 결정론·수식·5단계 주기(PRE/ERUPT/POST/IDLE/DORMANT, %.2fkg/s)" % float(p24_g_a["emit_rate_kg_s"]))
+	else:
+		failed += 1
+		details.append("FAIL [88/90] GeyserConfigurator (det=%s math=%s ph=%s/%s/%s/%s/%s all27=%s)" % [str(p24_det_ok), str(p24_math_ok), str(p24_ph_pre), str(p24_ph_er), str(p24_ph_post), str(p24_ph_idle), str(p24_ph_dorm), str(p24_all27_ok)])
+
+	# 89) 다종 자원 생성기 분출·최대압력 차단(슬러시 -10°C·천연가스 150°C·구리화산 2227°C) & OilWellCap 2400s 과압 감압(0.4444kg/s Methane)
+	var p24_w2 := OniWorld.new(73)
+	for p24_ci2: int in range(WIDTH * HEIGHT):
+		p24_w2.building[p24_ci2] = ""
+	for p24_px: int in [10, 12, 14, 16]:
+		var p24_ci := p24_w2.idx(p24_px, 20)
+		p24_w2.solid_el[p24_ci] = ""
+		p24_w2.solid_mass[p24_ci] = 0.0
+		p24_w2.liquid_el[p24_ci] = ""
+		p24_w2.liquid_mass[p24_ci] = 0.0
+		p24_w2.gas_el[p24_ci] = "Vacuum"
+		p24_w2.gas_mass[p24_ci] = 0.0
+		p24_w2.temp_c[p24_ci] = 25.0
+	var p24_g_slush := build_geyser_config("slush_water", 1001, Vector2i(10, 20))
+	var p24_g_ch4 := build_geyser_config("methane", 1002, Vector2i(12, 20))
+	var p24_g_cu := build_geyser_config("molten_copper", 1003, Vector2i(14, 20))
+	p24_w2._step_geyser_instance(p24_g_slush, 2.0)
+	p24_w2._step_geyser_instance(p24_g_ch4, 2.0)
+	p24_w2._step_geyser_instance(p24_g_cu, 2.0)
+	var p24_sl_ok := p24_w2.liquid_el[p24_w2.idx(10, 20)] == "DirtyWater" and p24_w2.liquid_mass[p24_w2.idx(10, 20)] > 0.5 and p24_w2.temp_c[p24_w2.idx(10, 20)] < 24.0
+	var p24_ch_ok := p24_w2.gas_el[p24_w2.idx(12, 20)] == "Methane" and p24_w2.gas_mass[p24_w2.idx(12, 20)] > 0.1 and p24_w2.temp_c[p24_w2.idx(12, 20)] > 35.0
+	var p24_cu_ok := p24_w2.liquid_el[p24_w2.idx(14, 20)] == "MoltenCopper" and p24_w2.liquid_mass[p24_w2.idx(14, 20)] > 0.5 and p24_w2.temp_c[p24_w2.idx(14, 20)] > 200.0
+	# 최대 압력(5kg) 초과 시 천연가스 간헐천 차단 확인
+	p24_w2.gas_mass[p24_w2.idx(12, 20)] = 5.5
+	var p24_ch_cap := not p24_w2._step_geyser_instance(p24_g_ch4, 1.0) and p24_w2.building_status[p24_w2.idx(12, 20)] == "OVERPRESSURE"
+	# OilWellCap 2400s 과압 도달 -> 0.4444 kg/s Methane 감압 방출 검증
+	var p24_ow_i := p24_w2.idx(16, 20)
+	p24_w2.building[p24_ow_i] = "oil_well"
+	p24_w2.oil_well_pressure_s[p24_ow_i] = 2400.0
+	p24_w2._step_power_and_machines(2.0)
+	var p24_ow_ok := p24_w2.gas_el[p24_ow_i] == "Methane" and absf(p24_w2.gas_mass[p24_ow_i] - 0.888888) < 0.02 and p24_w2.oil_well_pressure_s[p24_ow_i] < 2380.0
+	if p24_sl_ok and p24_ch_ok and p24_cu_ok and p24_ch_cap and p24_ow_ok:
+		passed += 1
+		details.append("PASS [89/90] 자원생성기 분출(슬러시·메탄·구리화산 %.0f°C)·과압차단·유정2400s감압(%.2fkg CH4)" % [p24_w2.temp_c[p24_w2.idx(14, 20)], p24_w2.gas_mass[p24_ow_i]])
+	else:
+		failed += 1
+		details.append("FAIL [89/90] 자원생성기/유정 (sl=%s ch=%s cu=%s cap=%s ow=%s)" % [str(p24_sl_ok), str(p24_ch_ok), str(p24_cu_ok), str(p24_ch_cap), str(p24_ow_ok)])
 
 	return {"passed": passed, "failed": failed, "total": passed + failed, "details": details}

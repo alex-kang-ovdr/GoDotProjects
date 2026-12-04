@@ -905,12 +905,12 @@ func _run_logic_self_test() -> void:
 	var details_arr: Array = _last_self_test.get("details", [])
 	var p_cnt := int(_last_self_test.get("passed", 0))
 	var f_cnt := int(_last_self_test.get("failed", 0))
-	if bound_n == 26:
+	if bound_n == 28:
 		p_cnt += 1
-		details_arr.append("PASS [85/85] 런타임 GPU 셰이더 파이프라인 바인딩 26/26 (우주·배경벽·기체·액체·광택열·채굴파손·바이옴·활력오라·홀로브리지·열조절화염·차원튠업·로켓관제빔·진료기체관·용융정수압누수·열블러잔류방사·광원원자로HEP·8스톱열LUT·가산입자·데몰리오·레이저핵·라이트·5탭블룸·오버레이·영역표시·배관펄스·3DLUT)")
+		details_arr.append("PASS [90/90] 런타임 GPU 셰이더 파이프라인 바인딩 28/28 (우주·배경벽·보로노이존시차·간헐천플룸·기체·액체·광택열·채굴파손·바이옴·활력오라·홀로브리지·열조절화염·차원튠업·로켓관제빔·진료기체관·용융정수압누수·열블러잔류방사·광원원자로HEP·8스톱열LUT·가산입자·데몰리오·레이저핵·라이트·5탭블룸·오버레이·영역표시·배관펄스·3DLUT)")
 	else:
 		f_cnt += 1
-		details_arr.append("FAIL [85/85] 런타임 GPU 셰이더 바인딩 부족 (%d/26)" % bound_n)
+		details_arr.append("FAIL [90/90] 런타임 GPU 셰이더 바인딩 부족 (%d/28)" % bound_n)
 	var t_cnt := p_cnt + f_cnt
 	_last_self_test["passed"] = p_cnt
 	_last_self_test["failed"] = f_cnt
@@ -1507,7 +1507,8 @@ func _refresh_hud() -> void:
 	var sc := renderer.selected_cell
 	if world.in_bounds(sc.x, sc.y):
 		var info := world.get_cell_summary(sc.x, sc.y)
-		lines.append("[좌표 %d, %d] 온도 %.1f°C" % [sc.x, sc.y, float(info["temp_c"])])
+		var z_ko := OniElements.get_zone_type_ko(int(world.zone_type[world.idx(sc.x, sc.y)])) if world.zone_type.size() == OniWorld.WIDTH * OniWorld.HEIGHT else "사암 바이옴"
+		lines.append("[좌표 %d, %d · %s] 온도 %.1f°C" % [sc.x, sc.y, z_ko, float(info["temp_c"])])
 		var inspect_el := ""
 		if not String(info["solid_el"]).is_empty():
 			inspect_el = String(info["solid_el"])
@@ -1585,7 +1586,11 @@ func _refresh_hud() -> void:
 			elif b_id == "ration_box":
 				extra = " (신선도 %.0f%% · %s)" % [float(info.get("food_freshness", 100.0)), String(info.get("food_preservation_ko", ""))]
 			elif b_id in ["geyser_steam", "geyser_water", "geyser_hydrogen"]:
-				extra = " (%s)" % String(info.get("geyser_phase_ko", "분출 중"))
+				var gi_d := world.get_geyser_instance_at(sc.x, sc.y)
+				if not gi_d.is_empty():
+					extra = " (%s · %.2fkg/s · %.0f°C)" % [String(gi_d.get("phase", "ERUPT")), float(gi_d.get("emit_rate_kg_s", 0.0)), float(gi_d.get("temp_c", 110.0))]
+				else:
+					extra = " (%s)" % String(info.get("geyser_phase_ko", "분출 중"))
 			elif b_id in ["diffuser", "deodorizer", "electrolyzer", "co2_skimmer", "water_sieve", "desalinator", "ceiling_light", "microbe_musher", "electric_grill", "compost", "coal_gen", "natgas_gen", "petrol_gen", "steam_turbine", "solar_panel", "power_transformer", "liquid_pump", "gas_pump", "research_station", "super_computer", "planetarium", "rock_crusher", "kiln", "oil_refinery", "metal_refinery", "polymer_press", "thermo_aquatuner", "thermo_regulator", "space_scanner", "apothecary", "suit_maker", "sweep_station"]:
 				extra = " [가동]" if bool(info["machine_running"]) else " [대기]"
 			lines.append("건물: %s%s" % [bname, extra])

@@ -155,6 +155,12 @@ var _simdebug_lut8_tex: ImageTexture
 var _simdebug_lut8_mat: ShaderMaterial
 var _simdebug_lut8_sprite: Sprite2D
 
+var _zone_bg_mat: ShaderMaterial
+var _zone_bg_node: Node2D
+
+var _geyser_fx_mat: ShaderMaterial
+var _geyser_fx_node: Node2D
+
 var _terrain_fg_node: Node2D
 var _fg_node: Node2D
 var _conduit_fg_node: Node2D
@@ -200,6 +206,8 @@ func get_active_shader_materials() -> Dictionary:
 		"temp_blur_postfx": _temp_blur_mat,
 		"light2d_cones": _light2d_cones_mat,
 		"simdebug_lut8": _simdebug_lut8_mat,
+		"zone_bg_parallax": _zone_bg_mat,
+		"geyser_eruption_fx": _geyser_fx_mat,
 	}
 
 func _setup_render_layers() -> void:
@@ -597,6 +605,24 @@ func _setup_render_layers() -> void:
 		_simdebug_lut8_sprite.material = _simdebug_lut8_mat
 	add_child(_simdebug_lut8_sprite)
 
+	# Layer 0a: [morluto/rea Wave3] SubworldZoneRenderData (_WorldZoneTex) 보로노이 바이옴 시차 암반 배경 셰이더
+	_zone_bg_node = Node2D.new()
+	_zone_bg_node.z_index = 0
+	_zone_bg_mat = _load_shader_mat("res://shaders/oni_zone_bg_parallax.gdshader")
+	if _zone_bg_mat != null:
+		_zone_bg_node.material = _zone_bg_mat
+	_zone_bg_node.draw.connect(_draw_zone_bg_parallax)
+	add_child(_zone_bg_node)
+
+	# Layer 4b: [morluto/rea Wave3] GeyserConfigurator 27종 간헐천·화산·유정 분출 플룸 GPU 셰이더
+	_geyser_fx_node = Node2D.new()
+	_geyser_fx_node.z_index = 4
+	_geyser_fx_mat = _load_shader_mat("res://shaders/oni_geyser_eruption_fx.gdshader")
+	if _geyser_fx_mat != null:
+		_geyser_fx_node.material = _geyser_fx_mat
+	_geyser_fx_node.draw.connect(_draw_geyser_eruption_fx)
+	add_child(_geyser_fx_node)
+
 	# Layer 6: GPU 실시간 2D 라이트맵 + FogOfWar 합성 (blend_mul)
 	_light_img = Image.create_empty(OniWorld.WIDTH, OniWorld.HEIGHT, false, Image.FORMAT_RGBA8)
 	_light_img.fill(Color(1, 1, 1, 1))
@@ -694,6 +720,10 @@ func _setup_render_layers() -> void:
 
 func request_redraw() -> void:
 	queue_redraw()
+	if _zone_bg_node != null:
+		_zone_bg_node.queue_redraw()
+	if _geyser_fx_node != null:
+		_geyser_fx_node.queue_redraw()
 	if _terrain_fg_node != null:
 		_terrain_fg_node.queue_redraw()
 	if _fg_node != null:
@@ -829,6 +859,13 @@ func tick_fx(delta: float) -> void:
 		_simdebug_lut8_mat.set_shader_parameter("sim_time", _anim_time)
 		var lut_m := 1.0 if overlay_mode == "temp" else (2.0 if overlay_mode == "rad" else 0.0)
 		_simdebug_lut8_mat.set_shader_parameter("overlay_active", lut_m)
+
+	if _zone_bg_mat != null:
+		_zone_bg_mat.set_shader_parameter("time_sec", _anim_time)
+		_zone_bg_mat.set_shader_parameter("cam_parallax", camera_world_pos / 256.0)
+
+	if _geyser_fx_mat != null:
+		_geyser_fx_mat.set_shader_parameter("time_sec", _anim_time)
 
 	var alive: Array[Dictionary] = []
 	for p: Dictionary in _fx_particles:
@@ -1700,15 +1737,72 @@ func _update_gpu_textures() -> void:
 		_simdebug_lut8_tex.update(_simdebug_lut8_img)
 
 func _biome_backwall_element(x: int, y: int) -> String:
-	if Vector2(x - 7, y - 14).length() < 6.8:
-		return "Ice"
-	if Vector2(x - 40, y - 26).length() < 6.2:
-		return "Obsidian"
-	if x >= 35 and y <= 17:
-		return "SlimeMold"
-	if y <= 7:
-		return "IgneousRock"
+	# [morluto/rea Wave 3] SubworldZoneRenderData.GetSubWorldZoneType() 기반 바이옴 배경벽 원소 매핑
+	if world != null and world.zone_type.size() == OniWorld.WIDTH * OniWorld.HEIGHT and world.in_bounds(x, y):
+		match int(world.zone_type[world.idx(x, y)]):
+			1: return "Ice"             # FrozenWastes
+			2: return "SlimeMold"       # BoggyMarsh
+			3: return "IgneousRock"     # ToxicJungle
+			4: return "Fossil"          # OilField
+			5: return "Obsidian"        # MagmaCore
+			6: return "MaficRock"       # Space
+			7: return "SedimentaryRock" # Ocean
+			8: return "Rust"            # Rust
+			_: return "SandStone"       # Sandstone
 	return "SandStone"
+
+func _draw_zone_bg_parallax() -> void:
+	if world == null or _zone_bg_node == null or world.zone_type.size() != OniWorld.WIDTH * OniWorld.HEIGHT:
+		return
+	var c := _zone_bg_node
+	var ts := OniWorld.TILE_SIZE
+	var dim_world := overlay_mode in ["gas", "pipe", "room", "germ", "logic", "decor", "power", "rad"]
+	var base_a := 0.20 if dim_world else 0.44
+	for y in range(4, OniWorld.HEIGHT):
+		for x in range(OniWorld.WIDTH):
+			var i := world.idx(x, y)
+			if not world.solid_el[i].is_empty():
+				continue
+			var zid := int(world.zone_type[i])
+			var bspec := OniElements.get_biome_band_spec(zid)
+			var ta: Array = bspec.get("tint", [0.34, 0.27, 0.19]) as Array
+			var col := Color(float(ta[0]), float(ta[1]), float(ta[2]), base_a)
+			if world.zone_border_mask.size() == OniWorld.WIDTH * OniWorld.HEIGHT and world.zone_border_mask[i] == 1:
+				col = col.lerp(Color(0.36, 0.22, 0.44, base_a * 1.15), 0.35)
+			c.draw_rect(Rect2(x * ts, y * ts, ts, ts), col, true)
+
+func _draw_geyser_eruption_fx() -> void:
+	if world == null or _geyser_fx_node == null or world.geyser_instances.is_empty():
+		return
+	var c := _geyser_fx_node
+	var ts := float(OniWorld.TILE_SIZE)
+	for g: Dictionary in world.geyser_instances:
+		var pos: Vector2i = g["pos"] as Vector2i
+		if not world.in_bounds(pos.x, pos.y):
+			continue
+		var ph := String(g.get("phase", "ERUPT"))
+		var el := String(g.get("el", "Steam"))
+		var shape := int(g.get("shape", 0))
+		var pcol := Color(0.84, 0.94, 1.0, 0.85)
+		if el == "Methane":
+			pcol = Color(0.98, 0.62, 0.22, 0.88)
+		elif el == "Hydrogen":
+			pcol = Color(0.92, 0.44, 0.96, 0.88)
+		elif el == "ChlorineGas":
+			pcol = Color(0.64, 0.96, 0.34, 0.85)
+		elif el == "DirtyWater" or el == "Brine":
+			pcol = Color(0.42, 0.86, 0.98, 0.86)
+		elif el == "Water" or el == "SaltWater":
+			pcol = Color(0.32, 0.72, 1.0, 0.86)
+		elif el == "CrudeOil":
+			pcol = Color(0.42, 0.30, 0.18, 0.82)
+		elif shape == 2 or el == "Magma" or el.begins_with("Molten"):
+			pcol = Color(1.0, 0.46, 0.12, 0.94)
+		var mult_a := 0.88 if ph == "ERUPT" else (0.52 if (ph == "PRE_ERUPT" or ph == "POST_ERUPT") else (0.24 if ph == "IDLE" else 0.14))
+		pcol.a = mult_a
+		var plume_h := ts * (2.6 if ph == "ERUPT" else (1.5 if (ph == "PRE_ERUPT" or ph == "POST_ERUPT") else 0.8))
+		var rect := Rect2((float(pos.x) - 0.35) * ts, (float(pos.y) + 0.8) * ts - plume_h, ts * 1.7, plume_h)
+		c.draw_rect(rect, pcol, true)
 
 func _draw() -> void:
 	if world == null:
