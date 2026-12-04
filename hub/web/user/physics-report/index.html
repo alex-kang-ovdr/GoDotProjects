@@ -71,7 +71,9 @@ a:hover { text-decoration: underline; }
 .b-slow { background: rgba(245,158,11,0.18); color: #fbbf24; }
 table { width: 100%; border-collapse: collapse; font-size: 13px; }
 th, td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: left; }
-th { background: #101827; color: #cbd5e1; font-weight: 700; position: sticky; top: 58px; z-index: 10; }
+th { background: #101827; color: #cbd5e1; font-weight: 700; }
+.table-scroll { max-height: 76vh; overflow: auto; }
+.table-scroll thead th { position: sticky; top: 0; z-index: 10; box-shadow: inset 0 -1px 0 var(--border); }
 tr:hover td { background: rgba(56,189,248,0.05); }
 .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .muted { color: var(--muted); }
