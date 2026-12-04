@@ -42,6 +42,7 @@ WORKDIR /app
 COPY hub/package.json ./hub/package.json
 COPY hub/server ./hub/server
 COPY hub/dist ./hub/dist
+COPY hub/web/user/change-request/model.mjs ./hub/web/user/change-request/model.mjs
 COPY hub/tools/runtime-output.cjs ./hub/tools/runtime-output.cjs
 COPY hub/tools/backup.mjs ./hub/tools/backup.mjs
 COPY hub/tools/restore-data.mjs ./hub/tools/restore-data.mjs

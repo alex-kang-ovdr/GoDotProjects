@@ -55,6 +55,7 @@
         "tools/ugc-shared/**",
         "hub/server/version-compat.mjs",
         "hub/tests/compat-version.test.mjs",
+        "hub/web/user/physics-report/**",
         "deploy/cloudrun/**",
         ".github/workflows/**",
         "hub/tools/package-distribution.ps1",
