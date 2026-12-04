@@ -1,5 +1,5 @@
 {
-  "schema_version": "rea_reconstructed_catalog_v2_final",
+  "schema_version": "rea_reconstructed_catalog_v3_mapgen",
   "status": "COMPLETED",
   "tool": {
     "name": "morluto/rea (rea-agents)",
@@ -158,20 +158,70 @@
       "field_count": 117,
       "method_count": 367,
       "call_edge_count": 3399
+    },
+    {
+      "bundle": "rea_mapgen_batch1_noise_terrain",
+      "operation": "inspect_managed_members",
+      "evidence_id": "ev_d680bb10d03e8ee7bc0c95538a689a461c40dcd0665b340fd422f82c624da6ae",
+      "authority": "shipped-artifact",
+      "provider": {
+        "id": "rea-dotnet-static",
+        "name": "REA managed static analysis provider",
+        "version": "1"
+      },
+      "unmatched_type_names": [],
+      "type_count": 10,
+      "field_count": 89,
+      "method_count": 113,
+      "call_edge_count": 733
+    },
+    {
+      "bundle": "rea_mapgen_batch2_caves_scatter",
+      "operation": "inspect_managed_members",
+      "evidence_id": "ev_b53d36d62e3e3a6a763d59581096ed47b6de0582e314802b6a81087d5248f5e7",
+      "authority": "shipped-artifact",
+      "provider": {
+        "id": "rea-dotnet-static",
+        "name": "REA managed static analysis provider",
+        "version": "1"
+      },
+      "unmatched_type_names": [],
+      "type_count": 10,
+      "field_count": 67,
+      "method_count": 90,
+      "call_edge_count": 850
+    },
+    {
+      "bundle": "rea_mapgen_batch3_world_biomes",
+      "operation": "inspect_managed_members",
+      "evidence_id": "ev_fbcebfc7cb1afa6a5183882bd14813cb940e4d74b0acc6cfe30d114f1621a44a",
+      "authority": "shipped-artifact",
+      "provider": {
+        "id": "rea-dotnet-static",
+        "name": "REA managed static analysis provider",
+        "version": "1"
+      },
+      "unmatched_type_names": [],
+      "type_count": 10,
+      "field_count": 77,
+      "method_count": 78,
+      "call_edge_count": 875
     }
   ],
   "summary": {
-    "inspected_types": 65,
-    "inspected_fields": 704,
-    "inspected_methods": 1105,
-    "inspected_call_edges": 9763,
+    "inspected_types": 95,
+    "inspected_fields": 937,
+    "inspected_methods": 1386,
+    "inspected_call_edges": 12221,
     "inspected_user_strings": 652,
-    "decoded_constants": 158,
+    "decoded_constants": 241,
     "unity_shader_files": 218,
     "key_custom_shaders": 40,
     "reconstructed_godot_shaders": 8,
     "extracted_shader_paths": 63,
-    "extracted_shader_uniform_ids": 70
+    "extracted_shader_uniform_ids": 70,
+    "mapgen_types": 30,
+    "mapgen_constants": 83
   },
   "godot_shader_pipeline": [
     {
@@ -2084,7 +2134,90 @@
     "RimWorld.TradeUtility.MinimumSellPrice": 0.009999999776482582,
     "RimWorld.TradeUtility.PriceFactorBuy_Global": 1.399999976158142,
     "RimWorld.TradeUtility.PriceFactorSell_Global": 0.6000000238418579,
-    "RimWorld.StatWorker.IGNORE_CACHE": -1
+    "RimWorld.StatWorker.IGNORE_CACHE": -1,
+    "Verse.MapGenerator.ElevationName": "Elevation",
+    "Verse.MapGenerator.FertilityName": "Fertility",
+    "Verse.MapGenerator.CavesName": "Caves",
+    "Verse.MapGenerator.RectOfInterestName": "RectOfInterest",
+    "Verse.MapGenerator.UsedRectsName": "UsedRects",
+    "Verse.MapGenerator.RectOfInterestTurretsGenStepsCount": "RectOfInterestTurretsGenStepsCount",
+    "Verse.MapGenerator.DontGenerateClearedGravShipTerrain": "DontGenerateClearedGravShipTerrain",
+    "Verse.MapGenerator.GravshipSpawnSet": "GravshipSpawnSet",
+    "Verse.MapGenerator.SpawnRectName": "SpawnRect",
+    "RimWorld.GenStep_ElevationFertility.ElevationOctaves": 3,
+    "RimWorld.GenStep_ElevationFertility.FertilityFreq": 0.020999999716877937,
+    "RimWorld.GenStep_RocksFromGrid.MinRoofedCellsPerGroup": 20,
+    "RimWorld.TileMutatorWorker_Caves.DirectionNoiseFrequency": 0.002050000010058284,
+    "RimWorld.TileMutatorWorker_Caves.AllowBranchingAfterThisManyCells": 10,
+    "RimWorld.TileMutatorWorker_Caves.WaterFrequency": 0.07999999821186066,
+    "RimWorld.TileMutatorWorker_Caves.GravelFrequency": 0.1599999964237213,
+    "RimWorld.TileMutatorWorker_Caves.WaterThreshold": 0.9300000071525574,
+    "RimWorld.TileMutatorWorker_Caves.GravelThreshold": 0.550000011920929,
+    "RimWorld.TileMutatorWorker_River.RiverCurveFrequency": 0.007000000216066837,
+    "RimWorld.TileMutatorWorker_River.RiverCurveLacunarity": 2,
+    "RimWorld.TileMutatorWorker_River.RiverCurvePersistence": 1,
+    "RimWorld.TileMutatorWorker_River.RiverCurveOctaves": 2,
+    "RimWorld.TileMutatorWorker_River.RiverCurveAmplitude": 40,
+    "RimWorld.TileMutatorWorker_River.RiverWidthFrequency": 0.019999999552965164,
+    "RimWorld.TileMutatorWorker_River.RiverWidthLacunarity": 2,
+    "RimWorld.TileMutatorWorker_River.RiverWidthPersistence": 1,
+    "RimWorld.TileMutatorWorker_River.RiverWidthOctaves": 3,
+    "RimWorld.TileMutatorWorker_River.RiverWidthNoiseAmplitude": 0.15000000596046448,
+    "RimWorld.TileMutatorWorker_River.RemoveRoofWidthThreshold": 20,
+    "RimWorld.TileMutatorWorker_River.RiverCaveBankFactor": 0.30000001192092896,
+    "RimWorld.TileMutatorWorker_River.ShallowFactor": 0.20000000298023224,
+    "RimWorld.TileMutatorWorker_River.Oversample": 25,
+    "RimWorld.GenStep_FindPlayerStartSpot.MinRoomCellCount": 10,
+    "RimWorld.GenStep_Plants.ChanceToSkip": 0.0010000000474974513,
+    "RimWorld.GenStep_RockChunks.ThreshLooseRock": 0.550000011920929,
+    "RimWorld.GenStep_RockChunks.PlaceProbabilityPerCell": 0.006000000052154064,
+    "RimWorld.GenStep_RockChunks.RubbleProbability": 0.5,
+    "RimWorld.GenStep_ScatterShrines.SkipNonStartingMapChance": 0.75,
+    "RimWorld.WildPlantSpawner.CavePlantsDensityFactor": 0.5,
+    "RimWorld.WildPlantSpawner.WaterPlantsDensityFactor": 0.10000000149011612,
+    "RimWorld.WildPlantSpawner.PlantSaturationScanRadius": 20,
+    "RimWorld.WildPlantSpawner.MapFractionCheckPerTick": 9.999999747378752e-05,
+    "RimWorld.WildPlantSpawner.ChanceToRegrow": 0.012000000104308128,
+    "RimWorld.WildPlantSpawner.CavePlantChanceToRegrow": 9.999999747378752e-05,
+    "RimWorld.WildPlantSpawner.BaseLowerOrderScanRadius": 7,
+    "RimWorld.WildPlantSpawner.LowerOrderScanRadiusWildClusterRadiusFactor": 1.5,
+    "RimWorld.WildPlantSpawner.MinDesiredLowerOrderPlantsToConsiderSkipping": 4,
+    "RimWorld.WildPlantSpawner.MinLowerOrderPlantsPct": 0.5699999928474426,
+    "RimWorld.WildPlantSpawner.LocalPlantProportionsMaxScanRadius": 25,
+    "RimWorld.WildPlantSpawner.MaxLocalProportionsBias": 7,
+    "RimWorld.WildPlantSpawner.CavePlantRegrowDays": 130,
+    "Verse.GenStep_ScatterThings.ClusterRadius": 4,
+    "RimWorld.GenStep_Roads.CurveControlPointDistance": 4,
+    "RimWorld.GenStep_Roads.CurveSampleMultiplier": 4,
+    "RimWorld.Planet.WorldGenStep_Rivers.HillinessSmallHillsElevation": 15,
+    "RimWorld.Planet.WorldGenStep_Rivers.HillinessLargeHillsElevation": 250,
+    "RimWorld.Planet.WorldGenStep_Rivers.HillinessMountainousElevation": 500,
+    "RimWorld.Planet.WorldGenStep_Rivers.HillinessImpassableElevation": 1000,
+    "RimWorld.Planet.WorldGenStep_Rivers.NonRiverEvaporation": 0,
+    "RimWorld.Planet.WorldGenStep_Rivers.EvaporationMultiple": 250,
+    "RimWorld.Planet.WorldGenStep_Roads.ChanceExtraNonSpanningTreeLink": 0.014999999664723873,
+    "RimWorld.Planet.WorldGenStep_Roads.ChanceHideSpanningTreeLink": 0.10000000149011612,
+    "RimWorld.Planet.WorldGenStep_Roads.ChanceWorldObjectReclusive": 0.05000000074505806,
+    "RimWorld.Planet.WorldGenStep_Roads.PotentialSpanningTreeLinksPerSettlement": 8,
+    "RimWorld.Planet.WorldGenStep_Terrain.ElevationFrequencyMicro": 0.03500000014901161,
+    "RimWorld.Planet.WorldGenStep_Terrain.ElevationFrequencyMacro": 0.012000000104308128,
+    "RimWorld.Planet.WorldGenStep_Terrain.ElevationMacroFactorFrequency": 0.11999999731779099,
+    "RimWorld.Planet.WorldGenStep_Terrain.ElevationContinentsFrequency": 0.009999999776482582,
+    "RimWorld.Planet.WorldGenStep_Terrain.MountainLinesFrequency": 0.02500000037252903,
+    "RimWorld.Planet.WorldGenStep_Terrain.MountainLinesHolesFrequency": 0.05999999865889549,
+    "RimWorld.Planet.WorldGenStep_Terrain.HillsPatchesFrequencyMicro": 0.1899999976158142,
+    "RimWorld.Planet.WorldGenStep_Terrain.HillsPatchesFrequencyMacro": 0.03200000151991844,
+    "RimWorld.Planet.WorldGenStep_Terrain.SwampinessFrequencyMacro": 0.02500000037252903,
+    "RimWorld.Planet.WorldGenStep_Terrain.SwampinessFrequencyMicro": 0.09000000357627869,
+    "RimWorld.Planet.WorldGenStep_Terrain.TemperatureOffsetFrequency": 0.017999999225139618,
+    "RimWorld.Planet.WorldGenStep_Terrain.TemperatureOffsetFactor": 4,
+    "RimWorld.Planet.WorldGenStep_Terrain.ElevationTempReductionStartAlt": 250,
+    "RimWorld.Planet.WorldGenStep_Terrain.ElevationTempReductionEndAlt": 5000,
+    "RimWorld.Planet.WorldGenStep_Terrain.MaxElevationTempReduction": 40,
+    "RimWorld.Planet.WorldGenStep_Terrain.RainfallPower": 1.5,
+    "RimWorld.Planet.WorldGenStep_Terrain.RainfallFactor": 4000,
+    "RimWorld.Planet.WorldGenStep_Terrain.RainfallStartFallAltitude": 500,
+    "RimWorld.Planet.WorldGenStep_Terrain.RainfallFinishFallAltitude": 5000
   },
   "types": {
     "RimWorld.Building_Door": {
@@ -5302,6 +5435,1340 @@
         "Notify_GeneratedPotentiallyHostileMap",
         "ResetSettlementTicks",
         ".ctor"
+      ]
+    },
+    "RimWorld.BiomeWorker_BorealForest": {
+      "token": "0x02002570",
+      "row_offset": 7977594,
+      "field_count": 0,
+      "method_count": 2,
+      "constants": {},
+      "key_fields": [],
+      "key_methods": [
+        "GetScore",
+        ".ctor"
+      ]
+    },
+    "RimWorld.BiomeWorker_Desert": {
+      "token": "0x02002572",
+      "row_offset": 7977634,
+      "field_count": 0,
+      "method_count": 4,
+      "constants": {},
+      "key_fields": [],
+      "key_methods": [
+        "GetScore",
+        "Allowed",
+        "Score",
+        ".ctor"
+      ]
+    },
+    "RimWorld.BiomeWorker_TemperateForest": {
+      "token": "0x0200257d",
+      "row_offset": 7977854,
+      "field_count": 0,
+      "method_count": 4,
+      "constants": {},
+      "key_fields": [],
+      "key_methods": [
+        "GetScore",
+        "Allowed",
+        "Score",
+        ".ctor"
+      ]
+    },
+    "RimWorld.BiomeWorker_TropicalRainforest": {
+      "token": "0x0200257f",
+      "row_offset": 7977894,
+      "field_count": 0,
+      "method_count": 2,
+      "constants": {},
+      "key_fields": [],
+      "key_methods": [
+        "GetScore",
+        ".ctor"
+      ]
+    },
+    "RimWorld.GenStep_Animals": {
+      "token": "0x02001fa5",
+      "row_offset": 7947934,
+      "field_count": 0,
+      "method_count": 3,
+      "constants": {},
+      "key_fields": [],
+      "key_methods": [
+        "get_SeedPart",
+        "Generate",
+        ".ctor"
+      ]
+    },
+    "RimWorld.GenStep_ElevationFertility": {
+      "token": "0x02001fbe",
+      "row_offset": 7948434,
+      "field_count": 11,
+      "method_count": 4,
+      "constants": {
+        "ElevationOctaves": {
+          "value": 3,
+          "element_type": "i4",
+          "raw_hex": "03000000",
+          "token": "0x04007b1f"
+        },
+        "FertilityFreq": {
+          "value": 0.020999999716877937,
+          "element_type": "r4",
+          "raw_hex": "3108ac3c",
+          "token": "0x04007b28"
+        }
+      },
+      "key_fields": [
+        "ElevationFreqRange",
+        "ElevationOctaves",
+        "DetailFreqRange",
+        "DetailStrengthRange",
+        "DetailOctavesRange",
+        "WarpFreqRange",
+        "WarpStrengthRange",
+        "WarpOctavesRange",
+        "PreTurbulenceStretchRange",
+        "PostTurbulenceStretchRange",
+        "FertilityFreq"
+      ],
+      "key_methods": [
+        "get_SeedPart",
+        "Generate",
+        ".ctor",
+        ".cctor"
+      ]
+    },
+    "RimWorld.GenStep_FindPlayerStartSpot": {
+      "token": "0x02001fc0",
+      "row_offset": 7948474,
+      "field_count": 1,
+      "method_count": 4,
+      "constants": {
+        "MinRoomCellCount": {
+          "value": 10,
+          "element_type": "i4",
+          "raw_hex": "0a000000",
+          "token": "0x04007b2b"
+        }
+      },
+      "key_fields": [
+        "MinRoomCellCount"
+      ],
+      "key_methods": [
+        "get_SeedPart",
+        "Generate",
+        "FindLargestContiguousOpenArea",
+        ".ctor"
+      ]
+    },
+    "RimWorld.GenStep_GeothermalVents": {
+      "token": "0x02001fcc",
+      "row_offset": 7948714,
+      "field_count": 3,
+      "method_count": 5,
+      "constants": {},
+      "key_fields": [
+        "floraToScatter",
+        "densityByDistance",
+        "geothermalVents"
+      ],
+      "key_methods": [
+        "get_SeedPart",
+        "Generate",
+        "ScatterAt",
+        "DoPlaceRandomFloraAt",
+        ".ctor"
+      ]
+    },
+    "RimWorld.GenStep_Plants": {
+      "token": "0x02001fef",
+      "row_offset": 7949414,
+      "field_count": 1,
+      "method_count": 3,
+      "constants": {
+        "ChanceToSkip": {
+          "value": 0.0010000000474974513,
+          "element_type": "r4",
+          "raw_hex": "6f12833a",
+          "token": "0x04007be0"
+        }
+      },
+      "key_fields": [
+        "ChanceToSkip"
+      ],
+      "key_methods": [
+        "get_SeedPart",
+        "Generate",
+        ".ctor"
+      ]
+    },
+    "RimWorld.GenStep_Roads": {
+      "token": "0x0200203f",
+      "row_offset": 7951014,
+      "field_count": 6,
+      "method_count": 14,
+      "constants": {
+        "CurveControlPointDistance": {
+          "value": 4,
+          "element_type": "r4",
+          "raw_hex": "00008040",
+          "token": "0x04007cec"
+        },
+        "CurveSampleMultiplier": {
+          "value": 4,
+          "element_type": "i4",
+          "raw_hex": "04000000",
+          "token": "0x04007ced"
+        }
+      },
+      "key_fields": [
+        "CurveControlPointDistance",
+        "CurveSampleMultiplier",
+        "customizer",
+        "tuning",
+        "paths",
+        "endcapSamples"
+      ],
+      "key_methods": [
+        "get_SeedPart",
+        "Generate",
+        "CalculateNeededRoads",
+        "FindRoadExitCell",
+        "PrepDrawRoad",
+        "DrawCurveSegment",
+        "GenerateBezierControls",
+        "ApplyDistanceField",
+        "FillDistanceField",
+        "RefinePath",
+        "RefineEndcap",
+        "LogPath",
+        ".ctor",
+        ".cctor"
+      ]
+    },
+    "RimWorld.GenStep_RockChunks": {
+      "token": "0x02001ffe",
+      "row_offset": 7949714,
+      "field_count": 4,
+      "method_count": 4,
+      "constants": {
+        "ThreshLooseRock": {
+          "value": 0.550000011920929,
+          "element_type": "r4",
+          "raw_hex": "cdcc0c3f",
+          "token": "0x04007c14"
+        },
+        "PlaceProbabilityPerCell": {
+          "value": 0.006000000052154064,
+          "element_type": "r4",
+          "raw_hex": "a69bc43b",
+          "token": "0x04007c15"
+        },
+        "RubbleProbability": {
+          "value": 0.5,
+          "element_type": "r4",
+          "raw_hex": "0000003f",
+          "token": "0x04007c16"
+        }
+      },
+      "key_fields": [
+        "freqFactorNoise",
+        "ThreshLooseRock",
+        "PlaceProbabilityPerCell",
+        "RubbleProbability"
+      ],
+      "key_methods": [
+        "get_SeedPart",
+        "Generate",
+        "GrowLowRockFormationFrom",
+        ".ctor"
+      ]
+    },
+    "RimWorld.GenStep_RocksFromGrid": {
+      "token": "0x02001fff",
+      "row_offset": 7949734,
+      "field_count": 4,
+      "method_count": 6,
+      "constants": {
+        "MinRoofedCellsPerGroup": {
+          "value": 20,
+          "element_type": "i4",
+          "raw_hex": "14000000",
+          "token": "0x04007c1a"
+        }
+      },
+      "key_fields": [
+        "maxMineableValue",
+        "ignoreMaxIfGravship",
+        "overrideBlotchesPer10kCells",
+        "MinRoofedCellsPerGroup"
+      ],
+      "key_methods": [
+        "get_SeedPart",
+        "RockDefAt",
+        "Generate",
+        "GetResourceBlotchesPer10KCellsForMap",
+        "IsNaturalRoofAt",
+        ".ctor"
+      ]
+    },
+    "RimWorld.GenStep_ScatterLumpsMineable": {
+      "token": "0x0200200e",
+      "row_offset": 7950034,
+      "field_count": 5,
+      "method_count": 8,
+      "constants": {},
+      "key_fields": [
+        "forcedDefToScatter",
+        "forcedLumpSize",
+        "maxValue",
+        "useNomadicMineables",
+        "recentLumpCells"
+      ],
+      "key_methods": [
+        "get_SeedPart",
+        "Generate",
+        "CalculateFinalCount",
+        "ChooseThingDef",
+        "CanScatterAt",
+        "ScatterAt",
+        ".ctor",
+        "<ChooseThingDef>b__9_0"
+      ]
+    },
+    "RimWorld.GenStep_ScatterRuinsSimple": {
+      "token": "0x02002015",
+      "row_offset": 7950174,
+      "field_count": 8,
+      "method_count": 7,
+      "constants": {},
+      "key_fields": [
+        "randomSize",
+        "ruinSizeChanceCurve",
+        "clearSurroundingArea",
+        "destroyChanceExp",
+        "mustBeStandable",
+        "canBeOnEdge",
+        "ignoreUsedRects",
+        "usedRectsPadding"
+      ],
+      "key_methods": [
+        "get_SeedPart",
+        "EffectiveRectAt",
+        "TryFindScatterCell",
+        "CanScatterAt",
+        "CanPlaceAncientBuildingInRange",
+        "ScatterAt",
+        ".ctor"
+      ]
+    },
+    "RimWorld.GenStep_ScatterShrines": {
+      "token": "0x02002018",
+      "row_offset": 7950234,
+      "field_count": 3,
+      "method_count": 8,
+      "constants": {
+        "SkipNonStartingMapChance": {
+          "value": 0.75,
+          "element_type": "r4",
+          "raw_hex": "0000403f",
+          "token": "0x04007c63"
+        }
+      },
+      "key_fields": [
+        "randomSize",
+        "SizeRange",
+        "SkipNonStartingMapChance"
+      ],
+      "key_methods": [
+        "get_SeedPart",
+        "TryFindScatterCell",
+        "ShouldSkipMap",
+        "CanScatterAt",
+        "EffectiveRectAt",
+        "ScatterAt",
+        ".ctor",
+        ".cctor"
+      ]
+    },
+    "RimWorld.GenStep_Terrain": {
+      "token": "0x02002020",
+      "row_offset": 7950394,
+      "field_count": 0,
+      "method_count": 3,
+      "constants": {},
+      "key_fields": [],
+      "key_methods": [
+        "get_SeedPart",
+        "Generate",
+        ".ctor"
+      ]
+    },
+    "RimWorld.MapGenCavesUtility": {
+      "token": "0x020020a9",
+      "row_offset": 7953134,
+      "field_count": 5,
+      "method_count": 13,
+      "constants": {},
+      "key_fields": [
+        "tmpCells",
+        "tmpGroupSet",
+        "groupSet",
+        "groupVisited",
+        "subGroup"
+      ],
+      "key_methods": [
+        "GenerateCaves",
+        "DoOpenTunnels",
+        "Trim",
+        "DoClosedTunnels",
+        "FindRandomEdgeCellForTunnel",
+        "FindBestInitialDir",
+        "Dig",
+        "DigInBestDirection",
+        "SetCaveAround",
+        "GetDistToNonRock",
+        "GetDistToCave",
+        "RemoveSmallDisconnectedSubGroups",
+        ".cctor"
+      ]
+    },
+    "RimWorld.Planet.WorldGenStep_Rivers": {
+      "token": "0x02003d22",
+      "row_offset": 8098914,
+      "field_count": 7,
+      "method_count": 14,
+      "constants": {
+        "HillinessSmallHillsElevation": {
+          "value": 15,
+          "element_type": "r4",
+          "raw_hex": "00007041",
+          "token": "0x0400edc5"
+        },
+        "HillinessLargeHillsElevation": {
+          "value": 250,
+          "element_type": "r4",
+          "raw_hex": "00007a43",
+          "token": "0x0400edc6"
+        },
+        "HillinessMountainousElevation": {
+          "value": 500,
+          "element_type": "r4",
+          "raw_hex": "0000fa43",
+          "token": "0x0400edc7"
+        },
+        "HillinessImpassableElevation": {
+          "value": 1000,
+          "element_type": "r4",
+          "raw_hex": "00007a44",
+          "token": "0x0400edc8"
+        },
+        "NonRiverEvaporation": {
+          "value": 0,
+          "element_type": "r4",
+          "raw_hex": "00000000",
+          "token": "0x0400edc9"
+        },
+        "EvaporationMultiple": {
+          "value": 250,
+          "element_type": "r4",
+          "raw_hex": "00007a43",
+          "token": "0x0400edca"
+        }
+      },
+      "key_fields": [
+        "HillinessSmallHillsElevation",
+        "HillinessLargeHillsElevation",
+        "HillinessMountainousElevation",
+        "HillinessImpassableElevation",
+        "NonRiverEvaporation",
+        "EvaporationMultiple",
+        "ElevationChangeCost"
+      ],
+      "key_methods": [
+        "get_SeedPart",
+        "GenerateFresh",
+        "GenerateRivers",
+        "GetImpliedElevation",
+        "GetCoastalWaterTiles",
+        "AccumulateFlow",
+        "CreateRivers",
+        "ExtendRiver",
+        "CalculateEvaporationConstant",
+        "CalculateRiverSurfaceArea",
+        "CalculateEvaporativeArea",
+        "CalculateTotalEvaporation",
+        ".ctor",
+        ".cctor"
+      ]
+    },
+    "RimWorld.Planet.WorldGenStep_Roads": {
+      "token": "0x02003d28",
+      "row_offset": 8099034,
+      "field_count": 6,
+      "method_count": 10,
+      "constants": {
+        "ChanceExtraNonSpanningTreeLink": {
+          "value": 0.014999999664723873,
+          "element_type": "r4",
+          "raw_hex": "8fc2753c",
+          "token": "0x0400edd9"
+        },
+        "ChanceHideSpanningTreeLink": {
+          "value": 0.10000000149011612,
+          "element_type": "r4",
+          "raw_hex": "cdcccc3d",
+          "token": "0x0400edda"
+        },
+        "ChanceWorldObjectReclusive": {
+          "value": 0.05000000074505806,
+          "element_type": "r4",
+          "raw_hex": "cdcc4c3d",
+          "token": "0x0400eddb"
+        },
+        "PotentialSpanningTreeLinksPerSettlement": {
+          "value": 8,
+          "element_type": "i4",
+          "raw_hex": "08000000",
+          "token": "0x0400eddc"
+        }
+      },
+      "key_fields": [
+        "ExtraRoadNodesPer100kTiles",
+        "RoadDistanceFromSettlement",
+        "ChanceExtraNonSpanningTreeLink",
+        "ChanceHideSpanningTreeLink",
+        "ChanceWorldObjectReclusive",
+        "PotentialSpanningTreeLinksPerSettlement"
+      ],
+      "key_methods": [
+        "get_SeedPart",
+        "GenerateFresh",
+        "GenerateWithoutWorldData",
+        "GenerateRoadEndpoints",
+        "GenerateRoadNetwork",
+        "GenerateProspectiveLinks",
+        "GenerateFinalLinks",
+        "DrawLinksOnWorld",
+        ".ctor",
+        ".cctor"
+      ]
+    },
+    "RimWorld.Planet.WorldGenStep_Terrain": {
+      "token": "0x02003d30",
+      "row_offset": 8099194,
+      "field_count": 30,
+      "method_count": 14,
+      "constants": {
+        "ElevationFrequencyMicro": {
+          "value": 0.03500000014901161,
+          "element_type": "r4",
+          "raw_hex": "295c0f3d",
+          "token": "0x0400edf5"
+        },
+        "ElevationFrequencyMacro": {
+          "value": 0.012000000104308128,
+          "element_type": "r4",
+          "raw_hex": "a69b443c",
+          "token": "0x0400edf6"
+        },
+        "ElevationMacroFactorFrequency": {
+          "value": 0.11999999731779099,
+          "element_type": "r4",
+          "raw_hex": "8fc2f53d",
+          "token": "0x0400edf7"
+        },
+        "ElevationContinentsFrequency": {
+          "value": 0.009999999776482582,
+          "element_type": "r4",
+          "raw_hex": "0ad7233c",
+          "token": "0x0400edf8"
+        },
+        "MountainLinesFrequency": {
+          "value": 0.02500000037252903,
+          "element_type": "r4",
+          "raw_hex": "cdcccc3c",
+          "token": "0x0400edf9"
+        },
+        "MountainLinesHolesFrequency": {
+          "value": 0.05999999865889549,
+          "element_type": "r4",
+          "raw_hex": "8fc2753d",
+          "token": "0x0400edfa"
+        },
+        "HillsPatchesFrequencyMicro": {
+          "value": 0.1899999976158142,
+          "element_type": "r4",
+          "raw_hex": "5c8f423e",
+          "token": "0x0400edfb"
+        },
+        "HillsPatchesFrequencyMacro": {
+          "value": 0.03200000151991844,
+          "element_type": "r4",
+          "raw_hex": "6f12033d",
+          "token": "0x0400edfc"
+        },
+        "SwampinessFrequencyMacro": {
+          "value": 0.02500000037252903,
+          "element_type": "r4",
+          "raw_hex": "cdcccc3c",
+          "token": "0x0400edfd"
+        },
+        "SwampinessFrequencyMicro": {
+          "value": 0.09000000357627869,
+          "element_type": "r4",
+          "raw_hex": "ec51b83d",
+          "token": "0x0400edfe"
+        },
+        "TemperatureOffsetFrequency": {
+          "value": 0.017999999225139618,
+          "element_type": "r4",
+          "raw_hex": "bc74933c",
+          "token": "0x0400ee02"
+        },
+        "TemperatureOffsetFactor": {
+          "value": 4,
+          "element_type": "r4",
+          "raw_hex": "00008040",
+          "token": "0x0400ee03"
+        },
+        "ElevationTempReductionStartAlt": {
+          "value": 250,
+          "element_type": "r4",
+          "raw_hex": "00007a43",
+          "token": "0x0400ee05"
+        },
+        "ElevationTempReductionEndAlt": {
+          "value": 5000,
+          "element_type": "r4",
+          "raw_hex": "00409c45",
+          "token": "0x0400ee06"
+        },
+        "MaxElevationTempReduction": {
+          "value": 40,
+          "element_type": "r4",
+          "raw_hex": "00002042",
+          "token": "0x0400ee07"
+        },
+        "RainfallPower": {
+          "value": 1.5,
+          "element_type": "r4",
+          "raw_hex": "0000c03f",
+          "token": "0x0400ee08"
+        },
+        "RainfallFactor": {
+          "value": 4000,
+          "element_type": "r4",
+          "raw_hex": "00007a45",
+          "token": "0x0400ee09"
+        },
+        "RainfallStartFallAltitude": {
+          "value": 500,
+          "element_type": "r4",
+          "raw_hex": "0000fa43",
+          "token": "0x0400ee0a"
+        },
+        "RainfallFinishFallAltitude": {
+          "value": 5000,
+          "element_type": "r4",
+          "raw_hex": "00409c45",
+          "token": "0x0400ee0b"
+        }
+      },
+      "key_fields": [
+        "noiseElevation",
+        "noiseTemperatureOffset",
+        "noiseRainfall",
+        "noiseSwampiness",
+        "noiseMountainLines",
+        "noiseHillsPatchesMicro",
+        "noiseHillsPatchesMacro",
+        "ElevationFrequencyMicro",
+        "ElevationFrequencyMacro",
+        "ElevationMacroFactorFrequency",
+        "ElevationContinentsFrequency",
+        "MountainLinesFrequency",
+        "MountainLinesHolesFrequency",
+        "HillsPatchesFrequencyMicro",
+        "HillsPatchesFrequencyMacro",
+        "SwampinessFrequencyMacro",
+        "SwampinessFrequencyMicro",
+        "SwampinessMaxElevation",
+        "SwampinessMinRainfall",
+        "ElevationRange",
+        "TemperatureOffsetFrequency",
+        "TemperatureOffsetFactor",
+        "AvgTempByLatitudeCurve",
+        "ElevationTempReductionStartAlt",
+        "ElevationTempReductionEndAlt",
+        "MaxElevationTempReduction",
+        "RainfallPower",
+        "RainfallFactor",
+        "RainfallStartFallAltitude",
+        "RainfallFinishFallAltitude"
+      ],
+      "key_methods": [
+        "get_SeedPart",
+        "get_FreqMultiplier",
+        "GenerateFresh",
+        "SetupElevationNoise",
+        "SetupTemperatureOffsetNoise",
+        "SetupRainfallNoise",
+        "SetupHillinessNoise",
+        "SetupSwampinessNoise",
+        "GenerateTileFor",
+        "BiomeFrom",
+        "BaseTemperatureAtLatitude",
+        "TemperatureReductionAtElevation",
+        ".ctor",
+        ".cctor"
+      ]
+    },
+    "RimWorld.RiverDef": {
+      "token": "0x02001ae8",
+      "row_offset": 7923674,
+      "field_count": 8,
+      "method_count": 1,
+      "constants": {},
+      "key_fields": [
+        "spawnFlowThreshold",
+        "spawnChance",
+        "degradeThreshold",
+        "degradeChild",
+        "branches",
+        "widthOnWorld",
+        "widthOnMap",
+        "debugOpacity"
+      ],
+      "key_methods": [
+        ".ctor"
+      ]
+    },
+    "RimWorld.TerrainPatchMaker": {
+      "token": "0x02002021",
+      "row_offset": 7950414,
+      "field_count": 11,
+      "method_count": 5,
+      "constants": {},
+      "key_fields": [
+        "currentlyInitializedForMap",
+        "thresholds",
+        "perlinFrequency",
+        "perlinLacunarity",
+        "perlinPersistence",
+        "perlinOctaves",
+        "minFertility",
+        "maxFertility",
+        "minSize",
+        "isPond",
+        "noise"
+      ],
+      "key_methods": [
+        "Init",
+        "Cleanup",
+        "TerrainAt",
+        ".ctor",
+        "<TerrainAt>b__13_0"
+      ]
+    },
+    "RimWorld.TileMutatorWorker_Caves": {
+      "token": "0x020020ed",
+      "row_offset": 7954494,
+      "field_count": 7,
+      "method_count": 10,
+      "constants": {
+        "DirectionNoiseFrequency": {
+          "value": 0.002050000010058284,
+          "element_type": "r4",
+          "raw_hex": "4b59063b",
+          "token": "0x04007eea"
+        },
+        "AllowBranchingAfterThisManyCells": {
+          "value": 10,
+          "element_type": "i4",
+          "raw_hex": "0a000000",
+          "token": "0x04007eeb"
+        },
+        "WaterFrequency": {
+          "value": 0.07999999821186066,
+          "element_type": "r4",
+          "raw_hex": "0ad7a33d",
+          "token": "0x04007eec"
+        },
+        "GravelFrequency": {
+          "value": 0.1599999964237213,
+          "element_type": "r4",
+          "raw_hex": "0ad7233e",
+          "token": "0x04007eed"
+        },
+        "WaterThreshold": {
+          "value": 0.9300000071525574,
+          "element_type": "r4",
+          "raw_hex": "7b146e3f",
+          "token": "0x04007eee"
+        },
+        "GravelThreshold": {
+          "value": 0.550000011920929,
+          "element_type": "r4",
+          "raw_hex": "cdcc0c3f",
+          "token": "0x04007eef"
+        }
+      },
+      "key_fields": [
+        "directionNoise",
+        "DirectionNoiseFrequency",
+        "AllowBranchingAfterThisManyCells",
+        "WaterFrequency",
+        "GravelFrequency",
+        "WaterThreshold",
+        "GravelThreshold"
+      ],
+      "key_methods": [
+        "get_BranchChance",
+        "get_WidthOffsetPerCell",
+        "get_MinTunnelWidth",
+        ".ctor",
+        "Init",
+        "GeneratePostElevationFertility",
+        "GenerateCaves",
+        "GeneratePostTerrain",
+        "ShouldCarve",
+        "IsRock"
+      ]
+    },
+    "RimWorld.TileMutatorWorker_River": {
+      "token": "0x02002124",
+      "row_offset": 7955594,
+      "field_count": 20,
+      "method_count": 21,
+      "constants": {
+        "RiverCurveFrequency": {
+          "value": 0.007000000216066837,
+          "element_type": "r4",
+          "raw_hex": "4260e53b",
+          "token": "0x04007fe0"
+        },
+        "RiverCurveLacunarity": {
+          "value": 2,
+          "element_type": "r4",
+          "raw_hex": "00000040",
+          "token": "0x04007fe1"
+        },
+        "RiverCurvePersistence": {
+          "value": 1,
+          "element_type": "r4",
+          "raw_hex": "0000803f",
+          "token": "0x04007fe2"
+        },
+        "RiverCurveOctaves": {
+          "value": 2,
+          "element_type": "i4",
+          "raw_hex": "02000000",
+          "token": "0x04007fe3"
+        },
+        "RiverCurveAmplitude": {
+          "value": 40,
+          "element_type": "r4",
+          "raw_hex": "00002042",
+          "token": "0x04007fe4"
+        },
+        "RiverWidthFrequency": {
+          "value": 0.019999999552965164,
+          "element_type": "r4",
+          "raw_hex": "0ad7a33c",
+          "token": "0x04007fe5"
+        },
+        "RiverWidthLacunarity": {
+          "value": 2,
+          "element_type": "r4",
+          "raw_hex": "00000040",
+          "token": "0x04007fe6"
+        },
+        "RiverWidthPersistence": {
+          "value": 1,
+          "element_type": "r4",
+          "raw_hex": "0000803f",
+          "token": "0x04007fe7"
+        },
+        "RiverWidthOctaves": {
+          "value": 3,
+          "element_type": "i4",
+          "raw_hex": "03000000",
+          "token": "0x04007fe8"
+        },
+        "RiverWidthNoiseAmplitude": {
+          "value": 0.15000000596046448,
+          "element_type": "r4",
+          "raw_hex": "9a99193e",
+          "token": "0x04007fe9"
+        },
+        "RemoveRoofWidthThreshold": {
+          "value": 20,
+          "element_type": "r4",
+          "raw_hex": "0000a041",
+          "token": "0x04007fea"
+        },
+        "RiverCaveBankFactor": {
+          "value": 0.30000001192092896,
+          "element_type": "r4",
+          "raw_hex": "9a99993e",
+          "token": "0x04007feb"
+        },
+        "ShallowFactor": {
+          "value": 0.20000000298023224,
+          "element_type": "r4",
+          "raw_hex": "cdcc4c3e",
+          "token": "0x04007fec"
+        },
+        "Oversample": {
+          "value": 25,
+          "element_type": "i4",
+          "raw_hex": "19000000",
+          "token": "0x04007fed"
+        }
+      },
+      "key_fields": [
+        "RiverCurveFrequency",
+        "RiverCurveLacunarity",
+        "RiverCurvePersistence",
+        "RiverCurveOctaves",
+        "RiverCurveAmplitude",
+        "RiverWidthFrequency",
+        "RiverWidthLacunarity",
+        "RiverWidthPersistence",
+        "RiverWidthOctaves",
+        "RiverWidthNoiseAmplitude",
+        "RemoveRoofWidthThreshold",
+        "RiverCaveBankFactor",
+        "ShallowFactor",
+        "Oversample",
+        "riverBendNoise",
+        "riverWidthNoise",
+        "shallowizer",
+        "riverbankNoise",
+        "riverCenter",
+        "nodeDepthMaps"
+      ],
+      "key_methods": [
+        "get_GetCurveFrequency",
+        "get_GetCurveAmplitude",
+        ".ctor",
+        "GetLabel",
+        "Init",
+        "GeneratePostTerrain",
+        "GeneratePostFog",
+        "GenerateRiverGraph",
+        "GetRiverCenter",
+        "GetMapEdgeNodes",
+        "IsFlowingAToB",
+        "GenerateDepthMaps",
+        "GetRiverWidthAt",
+        "GetDepth",
+        "GetSegmentDepth",
+        "GetTValue",
+        "GetDisplacedPoint",
+        "GetWidthNoiseFactor",
+        "RiverTerrainAt",
+        "RiverBankTerrainAt",
+        "GenerateRiverLookupTexture"
+      ]
+    },
+    "RimWorld.WildPlantSpawner": {
+      "token": "0x020021d4",
+      "row_offset": 7959114,
+      "field_count": 37,
+      "method_count": 34,
+      "constants": {
+        "CavePlantsDensityFactor": {
+          "value": 0.5,
+          "element_type": "r4",
+          "raw_hex": "0000003f",
+          "token": "0x04008285"
+        },
+        "WaterPlantsDensityFactor": {
+          "value": 0.10000000149011612,
+          "element_type": "r4",
+          "raw_hex": "cdcccc3d",
+          "token": "0x04008286"
+        },
+        "PlantSaturationScanRadius": {
+          "value": 20,
+          "element_type": "i4",
+          "raw_hex": "14000000",
+          "token": "0x04008287"
+        },
+        "MapFractionCheckPerTick": {
+          "value": 9.999999747378752e-05,
+          "element_type": "r4",
+          "raw_hex": "17b7d138",
+          "token": "0x04008288"
+        },
+        "ChanceToRegrow": {
+          "value": 0.012000000104308128,
+          "element_type": "r4",
+          "raw_hex": "a69b443c",
+          "token": "0x04008289"
+        },
+        "CavePlantChanceToRegrow": {
+          "value": 9.999999747378752e-05,
+          "element_type": "r4",
+          "raw_hex": "17b7d138",
+          "token": "0x0400828a"
+        },
+        "BaseLowerOrderScanRadius": {
+          "value": 7,
+          "element_type": "r4",
+          "raw_hex": "0000e040",
+          "token": "0x0400828b"
+        },
+        "LowerOrderScanRadiusWildClusterRadiusFactor": {
+          "value": 1.5,
+          "element_type": "r4",
+          "raw_hex": "0000c03f",
+          "token": "0x0400828c"
+        },
+        "MinDesiredLowerOrderPlantsToConsiderSkipping": {
+          "value": 4,
+          "element_type": "r4",
+          "raw_hex": "00008040",
+          "token": "0x0400828d"
+        },
+        "MinLowerOrderPlantsPct": {
+          "value": 0.5699999928474426,
+          "element_type": "r4",
+          "raw_hex": "85eb113f",
+          "token": "0x0400828e"
+        },
+        "LocalPlantProportionsMaxScanRadius": {
+          "value": 25,
+          "element_type": "r4",
+          "raw_hex": "0000c841",
+          "token": "0x0400828f"
+        },
+        "MaxLocalProportionsBias": {
+          "value": 7,
+          "element_type": "r4",
+          "raw_hex": "0000e040",
+          "token": "0x04008290"
+        },
+        "CavePlantRegrowDays": {
+          "value": 130,
+          "element_type": "r4",
+          "raw_hex": "00000243",
+          "token": "0x04008291"
+        }
+      },
+      "key_fields": [
+        "map",
+        "cycleIndex",
+        "calculatedWholeMapNumDesiredPlants",
+        "calculatedWholeMapNumDesiredPlantsTmp",
+        "calculatedWholeMapNumNonZeroFertilityCells",
+        "calculatedWholeMapNumNonZeroFertilityCellsTmp",
+        "hasWholeMapNumDesiredPlantsCalculated",
+        "cachedWildPlants",
+        "cachedMutatorWildPlants",
+        "cachedPlantCommonalities",
+        "cachedPlantsCommonalitiesSum",
+        "cachedCavePlantsCommonalitiesSum",
+        "cachedHaveAnyPlantsWhichIgnoreFertility",
+        "cachedOverrideDensityForFertilityCurve",
+        "allCavePlants",
+        "tmpPossiblePlants",
+        "tmpPossiblePlantsWithWeight",
+        "distanceSqToNearbyClusters",
+        "nearbyClusters",
+        "nearbyClustersList",
+        "InitialGrowthRandomRange",
+        "CavePlantsDensityFactor",
+        "WaterPlantsDensityFactor",
+        "PlantSaturationScanRadius",
+        "MapFractionCheckPerTick",
+        "ChanceToRegrow",
+        "CavePlantChanceToRegrow",
+        "BaseLowerOrderScanRadius",
+        "LowerOrderScanRadiusWildClusterRadiusFactor",
+        "MinDesiredLowerOrderPlantsToConsiderSkipping"
+      ],
+      "key_methods": [
+        "get_CurrentPlantDensityFactor",
+        "get_CurrentWholeMapNumDesiredPlants",
+        "get_CurrentWholeMapNumNonZeroFertilityCells",
+        "get_CachedChanceFromDensity",
+        "get_OverrideDensityForFertilityCurve",
+        "get_AllWildPlants",
+        "get_MutatorWildPlants",
+        "get_HaveAnyPlantsWhichIgnoreFertility",
+        "get_PlantsCommonalitiesSum",
+        "get_CavePlantsCommonalitiesSum",
+        ".ctor",
+        "ResetStaticData",
+        "ExposeData",
+        "WildPlantSpawnerTick",
+        "WildPlantSpawnerTickInternal",
+        "CachePlantCommonalitiesIfShould",
+        "CacheWholeMapNumDesiredPlants",
+        "CheckSpawnWildPlantAt",
+        "SpawnPlant",
+        "PlantChoiceWeight",
+        "LocalPlantProportionsWeightFactor",
+        "CalculatePlantsWhichCanGrowAt",
+        "EnoughLowerOrderPlantsNearby",
+        "SaturatedAt",
+        "CalculateDistancesToNearbyClusters",
+        "CanRegrowAt",
+        "GoodRoofForCavePlant",
+        "GetCommonalityOfPlant",
+        "GetCommonalityPctOfPlant",
+        "GetBaseDesiredPlantsCountAt"
+      ]
+    },
+    "Verse.GenStep_ScatterThings": {
+      "token": "0x020004af",
+      "row_offset": 7809894,
+      "field_count": 20,
+      "method_count": 12,
+      "constants": {
+        "ClusterRadius": {
+          "value": 4,
+          "element_type": "i4",
+          "raw_hex": "04000000",
+          "token": "0x04001b08"
+        }
+      },
+      "key_fields": [
+        "thingDef",
+        "stuff",
+        "clearSpaceSize",
+        "clusterSize",
+        "quality",
+        "minify",
+        "avoidUsedRects",
+        "createUsedRect",
+        "skipRoofed",
+        "filthDef",
+        "filthExpandBy",
+        "filthChance",
+        "terrainValidationRadius",
+        "terrainValidationDisallowed",
+        "terrainValidationAllowed",
+        "clusterCenter",
+        "leftInCluster",
+        "ClusterRadius",
+        "possibleRotationsInt",
+        "tmpRotations"
+      ],
+      "key_methods": [
+        "get_SeedPart",
+        "get_PossibleRotations",
+        "Generate",
+        "TryFindScatterCell",
+        "GenerateThing",
+        "ScatterAt",
+        "CanScatterAt",
+        "TryGetRandomValidRotation",
+        "IsRotationValid",
+        "CountDividedIntoStacks",
+        ".ctor",
+        ".cctor"
+      ]
+    },
+    "Verse.MapGenFloatGrid": {
+      "token": "0x020004c1",
+      "row_offset": 7810254,
+      "field_count": 2,
+      "method_count": 6,
+      "constants": {},
+      "key_fields": [
+        "map",
+        "grid"
+      ],
+      "key_methods": [
+        "get_Item",
+        "set_Item",
+        "get_Grid_Unsafe",
+        ".ctor",
+        "Clear",
+        "Dispose"
+      ]
+    },
+    "Verse.MapGenerator": {
+      "token": "0x020004ba",
+      "row_offset": 7810114,
+      "field_count": 20,
+      "method_count": 23,
+      "constants": {
+        "ElevationName": {
+          "value": "Elevation",
+          "element_type": "string",
+          "raw_hex": "45006c00650076006100740069006f006e00",
+          "token": "0x04001b25"
+        },
+        "FertilityName": {
+          "value": "Fertility",
+          "element_type": "string",
+          "raw_hex": "460065007200740069006c00690074007900",
+          "token": "0x04001b26"
+        },
+        "CavesName": {
+          "value": "Caves",
+          "element_type": "string",
+          "raw_hex": "43006100760065007300",
+          "token": "0x04001b27"
+        },
+        "RectOfInterestName": {
+          "value": "RectOfInterest",
+          "element_type": "string",
+          "raw_hex": "52006500630074004f00660049006e00740065007200650073007400",
+          "token": "0x04001b28"
+        },
+        "UsedRectsName": {
+          "value": "UsedRects",
+          "element_type": "string",
+          "raw_hex": "550073006500640052006500630074007300",
+          "token": "0x04001b29"
+        },
+        "RectOfInterestTurretsGenStepsCount": {
+          "value": "RectOfInterestTurretsGenStepsCount",
+          "element_type": "string",
+          "raw_hex": "52006500630074004f00660049006e007400650072006500730074005400750072007200650074007300470065006e005300740065007000730043006f0075006e007400",
+          "token": "0x04001b2a"
+        },
+        "DontGenerateClearedGravShipTerrain": {
+          "value": "DontGenerateClearedGravShipTerrain",
+          "element_type": "string",
+          "raw_hex": "44006f006e007400470065006e006500720061007400650043006c0065006100720065006400470072006100760053006800690070005400650072007200610069006e00",
+          "token": "0x04001b2b"
+        },
+        "GravshipSpawnSet": {
+          "value": "GravshipSpawnSet",
+          "element_type": "string",
+          "raw_hex": "4700720061007600730068006900700053007000610077006e00530065007400",
+          "token": "0x04001b2c"
+        },
+        "SpawnRectName": {
+          "value": "SpawnRect",
+          "element_type": "string",
+          "raw_hex": "53007000610077006e005200650063007400",
+          "token": "0x04001b2d"
+        }
+      },
+      "key_fields": [
+        "mapBeingGenerated",
+        "playerStartSpotInt",
+        "gravship",
+        "rootsToUnfog",
+        "data",
+        "tmpGenSteps",
+        "debugSeed",
+        "debugMode",
+        "debugGenStepIndex",
+        "cachedUsedRects",
+        "ElevationName",
+        "FertilityName",
+        "CavesName",
+        "RectOfInterestName",
+        "UsedRectsName",
+        "RectOfInterestTurretsGenStepsCount",
+        "DontGenerateClearedGravShipTerrain",
+        "GravshipSpawnSet",
+        "SpawnRectName",
+        "tmpDataDump"
+      ],
+      "key_methods": [
+        "get_Elevation",
+        "get_Fertility",
+        "get_Caves",
+        "get_UsedRects",
+        "get_PlayerStartSpot",
+        "set_PlayerStartSpot",
+        "get_PlayerStartSpotValid",
+        "GenerateMap",
+        "DebugDoNextGenStep",
+        "ClearDebugMode",
+        "MapGeneratorPostInit",
+        "GenerateContentsIntoMap",
+        "ClearWorkingData",
+        "DebugDraw",
+        "GetVar",
+        "TryGetVar",
+        "GetOrGenerateVar",
+        "SetVar",
+        "FloatGridNamed",
+        "GetSeedPart",
+        ".cctor",
+        "<GenerateMap>g__IsValidBiome|32_1",
+        "<GenerateMap>g__GetGenStepParms|32_2"
+      ]
+    },
+    "Verse.Noise.Perlin": {
+      "token": "0x02000dba",
+      "row_offset": 7856194,
+      "field_count": 8,
+      "method_count": 18,
+      "constants": {},
+      "key_fields": [
+        "frequency",
+        "lacunarity",
+        "quality",
+        "octaveCount",
+        "persistence",
+        "seed",
+        "normalized",
+        "invert"
+      ],
+      "key_methods": [
+        "get_Frequency",
+        "set_Frequency",
+        "get_Lacunarity",
+        "set_Lacunarity",
+        "get_Quality",
+        "set_Quality",
+        "get_OctaveCount",
+        "set_OctaveCount",
+        "get_Persistence",
+        "set_Persistence",
+        "get_Seed",
+        "set_Seed",
+        "get_Invert",
+        "set_Invert",
+        "get_Normalized",
+        "set_Normalized",
+        ".ctor",
+        "GetValue"
+      ]
+    },
+    "Verse.Noise.RidgedMultifractal": {
+      "token": "0x02000dbb",
+      "row_offset": 7856214,
+      "field_count": 6,
+      "method_count": 13,
+      "constants": {},
+      "key_fields": [
+        "frequency",
+        "lacunarity",
+        "quality",
+        "octaveCount",
+        "seed",
+        "weights"
+      ],
+      "key_methods": [
+        "get_Frequency",
+        "set_Frequency",
+        "get_Lacunarity",
+        "set_Lacunarity",
+        "get_Quality",
+        "set_Quality",
+        "get_OctaveCount",
+        "set_OctaveCount",
+        "get_Seed",
+        "set_Seed",
+        ".ctor",
+        "UpdateWeights",
+        "GetValue"
       ]
     }
   }

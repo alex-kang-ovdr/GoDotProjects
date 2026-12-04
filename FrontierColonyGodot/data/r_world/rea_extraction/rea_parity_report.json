@@ -13,19 +13,21 @@
     "mvid": "61e41735-6189-4da4-9d21-0260257b5097"
   },
   "summary": {
-    "inspected_types": 65,
-    "inspected_fields": 704,
-    "inspected_methods": 1105,
-    "inspected_call_edges": 9763,
+    "inspected_types": 95,
+    "inspected_fields": 937,
+    "inspected_methods": 1386,
+    "inspected_call_edges": 12221,
     "inspected_user_strings": 652,
-    "decoded_constants": 158,
+    "decoded_constants": 241,
     "unity_shader_files": 218,
     "key_custom_shaders": 40,
     "reconstructed_godot_shaders": 8,
     "extracted_shader_paths": 63,
-    "extracted_shader_uniform_ids": 70
+    "extracted_shader_uniform_ids": 70,
+    "mapgen_types": 30,
+    "mapgen_constants": 83
   },
-  "evidence_bundle_count": 9,
+  "evidence_bundle_count": 12,
   "final_batch_unmatched": [
     {
       "bundle": "rea_final_batch1_env",
@@ -268,5 +270,22 @@
     "Verse.SkyManager.DuskMaxCelGlow": 0.6000000238418579,
     "Verse.SkyManager.NightMaxCelGlow": 0.10000000149011612,
     "Verse.TickManager.WorstAllowedFPS": 22
-  }
+  },
+  "mapgen_evidence": [
+    {
+      "bundle": "rea_mapgen_batch1_noise_terrain",
+      "unmatched": [],
+      "types": 10
+    },
+    {
+      "bundle": "rea_mapgen_batch2_caves_scatter",
+      "unmatched": [],
+      "types": 10
+    },
+    {
+      "bundle": "rea_mapgen_batch3_world_biomes",
+      "unmatched": [],
+      "types": 10
+    }
+  ]
 }

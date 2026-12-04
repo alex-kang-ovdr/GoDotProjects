@@ -835,6 +835,7 @@ func _run() -> void:
 	sim.colonists[0]["combat_cooldown"] = 0
 	sim.map.filth_grid.clear()
 	sim.map.fire_grid.clear()
+	sim.ecology.cur_weather = "Clear"
 	sim.effects.clear()
 	var mol_res := sim.throw_molotov_cocktail(Vector2i(25, 13))
 	sim.step_ticks(3) # Chain Shotgun fires 3-pellet burst immediately!
@@ -883,6 +884,50 @@ func _run() -> void:
 	var sc_aud := sim.trigger_rea_shader_showcase("parity_audit")
 	var aud_d: Dictionary = sc_aud.get("audit", {})
 	_check(bool(sc_w.get("ok", false)) and bool(sc_p.get("ok", false)) and bool(sc_v.get("ok", false)) and bool(sc_aud.get("ok", false)) and int(aud_d.get("percent", 0)) == 100, "REA 마무리 신규 셰이더 프리셋 4종(폭풍가스·정신파황혼·독성낙진·패리티감사 %d%%) 검증" % int(aud_d.get("percent", 0)))
+
+	# 12t. Phase 19 (REA MapGenerator): 30 MapGen/WorldGen types, 83 CIL constants, deterministic Perlin+RidgedMultifractal 10-GenStep pipeline across 4 biomes!
+	var mg_cat := RWorldMapGenerator.get_catalog()
+	var mg_sum: Dictionary = mg_cat.get("summary", {})
+	_check(RWorldMapGenerator.is_loaded() and int(mg_sum.get("inspected_types", 0)) >= 30 and int(mg_sum.get("decoded_constants", 0)) >= 80 and is_equal_approx(RWorldMapGenerator.get_mapgen_constant("RimWorld.GenStep_ElevationFertility.ElevationOctaves", 0.0), 3.0) and is_equal_approx(RWorldMapGenerator.get_mapgen_constant("RimWorld.TileMutatorWorker_River.ShallowFactor", 0.0), 0.2), "morluto/rea MapGenerator 카탈로그 로드 확인 (%d타입, %d CIL상수, ElevationOctaves=3, ShallowFactor=0.20)" % [int(mg_sum.get("inspected_types", 0)), int(mg_sum.get("decoded_constants", 0))])
+
+	var mg_sim := RWorldSimulation.new(10101, 32, 24, "TemperateForest")
+	mg_sim.setup_crashlanded_colony()
+	var mg_t1 := mg_sim.generate_authentic_background("TemperateForest", "Mountainous", 424242, true, true)
+	var st_t1: Dictionary = mg_t1.get("stats", {})
+	_check(bool(mg_t1.get("ok", false)) and int(st_t1.get("rockCells", 0)) >= 40 and int(st_t1.get("caveCells", 0)) >= 8 and int(st_t1.get("riverCells", 0)) >= 40 and int(st_t1.get("oreVeins", 0)) >= 2 and int(st_t1.get("plantCount", 0)) >= 15 and int(st_t1.get("geyserCount", 0)) >= 1, "원작 MapGenerator 온대림 산악(암반 %d · 동굴 %d · 강 %d · 광맥 %d · 식생 %d · 간헐천 %d) 생성 확인" % [int(st_t1.get("rockCells", 0)), int(st_t1.get("caveCells", 0)), int(st_t1.get("riverCells", 0)), int(st_t1.get("oreVeins", 0)), int(st_t1.get("plantCount", 0)), int(st_t1.get("geyserCount", 0))])
+
+	# Determinism check: regenerating same seed produces byte-identical terrain & rock count
+	var mg_sim2 := RWorldSimulation.new(10101, 32, 24, "TemperateForest")
+	mg_sim2.setup_crashlanded_colony()
+	var mg_t1_b := mg_sim2.generate_authentic_background("TemperateForest", "Mountainous", 424242, true, true)
+	var st_t1_b: Dictionary = mg_t1_b.get("stats", {})
+	_check(int(st_t1.get("rockCells", -1)) == int(st_t1_b.get("rockCells", -2)) and int(st_t1.get("caveCells", -1)) == int(st_t1_b.get("caveCells", -2)) and int(st_t1.get("riverCells", -1)) == int(st_t1_b.get("riverCells", -2)) and mg_sim.map.terrain_grid == mg_sim2.map.terrain_grid, "원작 MapGenerator 동일 시드(424242) 결정론적 지형·암반·동굴·강 100%% 일치 확인")
+
+	var mg_des := mg_sim.generate_authentic_background("Desert", "LargeHills", 771234, true, true)
+	var has_sand := false
+	for td_d in mg_sim.map.terrain_grid:
+		if td_d == "Sand" or td_d == "SoftSand":
+			has_sand = true
+			break
+	_check(bool(mg_des.get("ok", false)) and has_sand and int((mg_des.get("stats", {}) as Dictionary).get("rockCells", 0)) >= 20, "원작 MapGenerator 사막 협곡(Sand/SoftSand + 암반 %d칸) 생성 확인" % int((mg_des.get("stats", {}) as Dictionary).get("rockCells", 0)))
+
+	var mg_bor := mg_sim.generate_authentic_background("BorealForest", "SmallHills", 995511, true, false)
+	var has_boreal_feat := false
+	for td_b in mg_sim.map.terrain_grid:
+		if td_b == "MossyTerrain" or td_b == "Marsh":
+			has_boreal_feat = true
+			break
+	var has_pine := false
+	for pl_b in mg_sim.map.plants.values():
+		if str((pl_b as Dictionary).get("defName", "")) in ["Plant_TreePine", "Plant_TreeBirch"]:
+			has_pine = true
+			break
+	_check(bool(mg_bor.get("ok", false)) and has_boreal_feat and has_pine, "원작 MapGenerator 아한대림(MossyTerrain/Marsh + 소나무·자작나무 식생) 생성 확인")
+
+	var mg_trp := mg_sim.generate_authentic_background("TropicalRainforest", "Mountainous", 318822, true, true)
+	var st_trp: Dictionary = mg_trp.get("stats", {})
+	var eg_trp: PackedFloat32Array = mg_sim.mapgen_info.get("elevationGrid", PackedFloat32Array())
+	_check(bool(mg_trp.get("ok", false)) and eg_trp.size() == 32 * 24 and int(st_trp.get("plantCount", 0)) >= 20 and float(st_trp.get("elevMax", 0.0)) > float(st_trp.get("elevMin", 0.0)), "원작 MapGenerator 열대 우림 산악(고도 그리드 %d셀 · 고도 %.2f~%.2f · 밀림 식생 %d그루) 생성 확인" % [eg_trp.size(), float(st_trp.get("elevMin", 0.0)), float(st_trp.get("elevMax", 0.0)), int(st_trp.get("plantCount", 0))])
 
 	sim.trigger_rea_shader_showcase("clear")
 	# Restore deterministic weather & clear showcase artifacts before save/load round-trip

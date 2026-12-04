@@ -863,6 +863,16 @@ func _exec_single(cmd_type: String, p: Dictionary) -> Dictionary:
 			var st_txt := "활성화" if sim.rea_shader_enabled else "비활성화"
 			_add_log("info", "REA GPU 셰이더 전환", "REA GPU 셰이더 파이프라인을 %s했습니다." % st_txt)
 			return {"ok": true, "enabled": sim.rea_shader_enabled, "message": "REA GPU 셰이더: %s" % st_txt}
+		"regenMap":
+			var b_nm := str(p.get("biome", sim.map.biome_def_name))
+			var h_nm := str(p.get("hilliness", "Mountainous"))
+			var m_sd := int(p.get("seed", 424242))
+			var has_r := bool(p.get("river", true))
+			var has_c := bool(p.get("caves", true))
+			var mg_res := sim.generate_authentic_background(b_nm, h_nm, m_sd, has_r, has_c)
+			if bool(mg_res.get("ok", false)):
+				_add_log("info", "원작 MapGenerator 생성", str(mg_res.get("message", "")))
+			return mg_res
 		"disease":
 			var pid := str(p.get("id", ""))
 			if pid.is_empty() and not sim.colonists.is_empty():
@@ -1389,6 +1399,19 @@ func _build_snapshot() -> Dictionary:
 			var r_role := str(rinfo.get("role", "None"))
 			var r_lbl := str(rinfo.get("impressiveness_label", ""))
 			var fire_val := float(sim.map.fire_grid[ci]["size"]) / RWorldEcology.FIRE_MAX_SIZE if sim.map.fire_grid.has(ci) else 0.0
+			var mg_elev := 0.35
+			var mg_fert := 0.55
+			var mg_cave := 0.0
+			if not sim.mapgen_info.is_empty():
+				var eg: PackedFloat32Array = sim.mapgen_info.get("elevationGrid", PackedFloat32Array())
+				var fg: PackedFloat32Array = sim.mapgen_info.get("fertilityGrid", PackedFloat32Array())
+				var cg: PackedFloat32Array = sim.mapgen_info.get("caveGrid", PackedFloat32Array())
+				if ci < eg.size():
+					mg_elev = eg[ci]
+				if ci < fg.size():
+					mg_fert = fg[ci]
+				if ci < cg.size():
+					mg_cave = cg[ci]
 			tiles.append({
 				"x": x,
 				"y": y,
@@ -1403,6 +1426,10 @@ func _build_snapshot() -> Dictionary:
 				"building": b_out,
 				"designation": des_out,
 				"roofed": sim.map.is_roofed(c),
+				"roofType": str(sim.map.roof_grid[ci]) if ci < sim.map.roof_grid.size() else "",
+				"elevation": mg_elev,
+				"fertility": mg_fert,
+				"cave": mg_cave,
 				"roomId": rid,
 				"roomRole": r_role,
 				"roomImpressiveness": r_imp,
@@ -1714,6 +1741,18 @@ func _build_snapshot() -> Dictionary:
 		"effects": sim.effects.duplicate(true),
 		"flecks": sim.flecks.duplicate(true),
 		"rea": sim.get_rea_telemetry(),
+		"mapgen": {
+			"active": not sim.mapgen_info.is_empty(),
+			"biome": str(sim.mapgen_info.get("biome", sim.map.biome_def_name)),
+			"biomeLabel": str(sim.mapgen_info.get("biomeLabel", biome_ko)),
+			"hilliness": str(sim.mapgen_info.get("hilliness", "SmallHills")),
+			"hillinessLabel": str(sim.mapgen_info.get("hillinessLabel", "낮은 언덕")),
+			"seed": int(sim.mapgen_info.get("seed", 0)),
+			"hasRiver": bool(sim.mapgen_info.get("hasRiver", true)),
+			"hasCaves": bool(sim.mapgen_info.get("hasCaves", false)),
+			"strata": sim.mapgen_info.get("strata", ["Granite", "Marble"]),
+			"stats": sim.mapgen_info.get("stats", {}),
+		},
 		"audioEvents": sim.drain_audio_events(),
 		"logs": _logs,
 		"factions": factions_out,

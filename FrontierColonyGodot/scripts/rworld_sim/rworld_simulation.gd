@@ -65,6 +65,8 @@ const BIOME_SPECS := {
 	"Desert": {"label": "사막", "base_temp": 31.0, "season_amp": 10.0},
 	"AridShrubland": {"label": "건조 관목지", "base_temp": 26.5, "season_amp": 11.0},
 	"BorealForest": {"label": "아한대림", "base_temp": 4.0, "season_amp": 14.0},
+	"TropicalRainforest": {"label": "열대 우림", "base_temp": 27.5, "season_amp": 5.5},
+	"TemperateSwamp": {"label": "온대 늪지", "base_temp": 17.0, "season_amp": 11.0},
 	"Tundra": {"label": "툰드라", "base_temp": -3.0, "season_amp": 15.0},
 	"IceSheet": {"label": "빙상", "base_temp": -16.0, "season_amp": 14.0},
 }
@@ -73,6 +75,8 @@ var db: DefsDatabase
 var clock: RWorldClock
 var stats: RWorldStats
 var map: RWorldMap
+var mapgen: RWorldMapGenerator
+var mapgen_info: Dictionary = {}
 var env: RWorldEnvPower
 var mind: RWorldMind
 var health: RWorldHealthCombat
@@ -117,6 +121,7 @@ func _init(seed_value: int = 314159, map_w: int = 32, map_h: int = 24, biome: St
 	clock = RWorldClock.new(seed_value)
 	stats = RWorldStats.new(db)
 	map = RWorldMap.new(db, map_w, map_h, biome)
+	mapgen = RWorldMapGenerator.new()
 	env = RWorldEnvPower.new()
 	mind = RWorldMind.new(db, stats)
 	health = RWorldHealthCombat.new(db, stats)
@@ -895,6 +900,91 @@ func trigger_rea_shader_showcase(preset: String) -> Dictionary:
 			_clear_rea_showcase_stage()
 			env.game_condition = ""
 			return {"ok": true, "preset": "clear", "message": "REA 셰이더 프리셋을 기본 상태로 복원했습니다."}
+
+
+func generate_authentic_background(biome: String = "TemperateForest", hilliness: String = "Mountainous", map_seed: int = 424242, has_river: bool = true, has_caves: bool = true) -> Dictionary:
+	if mapgen == null:
+		mapgen = RWorldMapGenerator.new()
+	_clear_rea_showcase_stage()
+	env.game_condition = ""
+	ecology.cur_weather = "Clear"
+	_set_clock_hour_of_day(12.5)
+
+	var bspec: Dictionary = BIOME_SPECS.get(biome, BIOME_SPECS["TemperateForest"])
+	env.base_tile_temp = float(bspec["base_temp"])
+	env.seasonal_amplitude = float(bspec["season_amp"])
+
+	var gen_res := mapgen.generate_map(map, stats, clock, biome, hilliness, map_seed, has_river, has_caves, Rect2i(9, 9, 9, 7))
+	mapgen_info = gen_res
+
+	# Build starter 7x5 wooden cabin inside the GenStep_FindPlayerStartSpot clearing at (10..16, 10..14)
+	for x in range(10, 17):
+		for y in range(10, 15):
+			var c := Vector2i(x, y)
+			var ci := map.idx(c)
+			map.plants.erase(ci)
+			map.buildings.erase(ci)
+			var on_edge := (x == 10 or x == 16 or y == 10 or y == 14)
+			if not on_edge:
+				map.terrain_grid[ci] = "WoodPlankFloor"
+				map.roof_grid[ci] = "RoofConstructed"
+				continue
+			var dn := "Door" if (x == 13 and y == 14) else "Wall"
+			_spawn_building(c, dn, "WoodLog")
+			map.roof_grid[ci] = "RoofConstructed"
+
+	_spawn_building(Vector2i(11, 11), "Bed", "WoodLog")
+	_spawn_building(Vector2i(13, 11), "Bed", "WoodLog")
+	_spawn_building(Vector2i(15, 11), "Bed", "WoodLog")
+	_spawn_building(Vector2i(11, 13), "ElectricStove", "Steel")
+	_spawn_building(Vector2i(15, 13), "SimpleResearchBench", "WoodLog")
+	_spawn_building(Vector2i(18, 12), "SolarGenerator", "Steel")
+	_spawn_building(Vector2i(18, 13), "Battery", "Steel")
+	_spawn_building(Vector2i(17, 12), "PowerConduit", "Steel")
+	_spawn_building(Vector2i(17, 13), "PowerConduit", "Steel")
+	_spawn_building(Vector2i(19, 14), "Sandbags", "Cloth")
+	_spawn_building(Vector2i(20, 14), "Sandbags", "Cloth")
+
+	# Stock starter supplies & position colonists cleanly in the new clearing
+	map.add_item_at(Vector2i(12, 12), {"id": clock.next_id("itm"), "defName": "WoodLog", "count": 200, "rot_progress": 0.0})
+	map.add_item_at(Vector2i(13, 12), {"id": clock.next_id("itm"), "defName": "Steel", "count": 250, "rot_progress": 0.0})
+	map.add_item_at(Vector2i(14, 12), {"id": clock.next_id("itm"), "defName": "MealSurvivalPack", "count": 24, "rot_progress": 0.0})
+	map.add_item_at(Vector2i(12, 13), {"id": clock.next_id("itm"), "defName": "MedicineIndustrial", "count": 15, "rot_progress": 0.0})
+	map.add_item_at(Vector2i(14, 13), {"id": clock.next_id("itm"), "defName": "Silver", "count": 800, "rot_progress": 0.0})
+
+	var slots := [Vector2(12.4, 13.6), Vector2(13.5, 13.6), Vector2(14.6, 13.6)]
+	for i in range(colonists.size()):
+		var p: Dictionary = colonists[i]
+		if not bool(p.get("dead", false)):
+			var sp: Vector2 = slots[i % slots.size()]
+			p["x"] = sp.x
+			p["y"] = sp.y
+			p["drafted"] = false
+			p["job"] = null
+			p["facing"] = "south"
+
+	animals.clear()
+	_spawn_initial_wildlife()
+	env.compute_outdoor_temp(clock)
+	env.rebuild_rooms(map)
+	env.step_power_and_fuel(map, clock, 0)
+	map.update_glow_grid(clock.cur_sky_glow())
+
+	var st: Dictionary = gen_res.get("stats", {})
+	var b_lbl := str(gen_res.get("biomeLabel", biome))
+	var h_lbl := str(gen_res.get("hillinessLabel", hilliness))
+	push_letter("positive", "원작 MapGenerator 생성!", "%s (%s) 원작 GenStep 배경 생성 완료!" % [b_lbl, h_lbl], "morluto/rea로 추출한 10단계 RimWorld GenStep(ElevationFertility·River·Caves·RocksFromGrid·Terrain·Ruins·Plants·SteamGeysers·RockChunks)을 실행했습니다. 암반 %d칸 · 동굴 %d칸 · 강 %d칸 · 광맥 %d개 · 식생 %d그루 · 간헐천 %d개 (시드 %d)." % [int(st.get("rockCells", 0)), int(st.get("caveCells", 0)), int(st.get("riverCells", 0)), int(st.get("oreVeins", 0)), int(st.get("plantCount", 0)), int(st.get("geyserCount", 0)), map_seed])
+	push_audio("trader")
+	return {
+		"ok": true,
+		"biome": biome,
+		"biomeLabel": b_lbl,
+		"hilliness": hilliness,
+		"hillinessLabel": h_lbl,
+		"seed": map_seed,
+		"stats": st,
+		"message": "원작 MapGenerator로 %s(%s · 시드 %d) 배경을 생성했습니다!" % [b_lbl, h_lbl, map_seed],
+	}
 
 
 func get_rea_telemetry() -> Dictionary:

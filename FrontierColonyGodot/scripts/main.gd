@@ -248,6 +248,11 @@ func _create_interface() -> void:
 	menu_popup.add_item("REA GPU 셰이더: 폭풍우·안개·회전가스 셰이더 시연", 77)
 	menu_popup.add_item("REA GPU 셰이더: 정신파·원자로 공명파 + 황혼 태양광", 78)
 	menu_popup.add_item("REA 역공학 최종 완료: 8종 GPU 셰이더 & CIL 패리티 감사", 79)
+	menu_popup.add_separator()
+	menu_popup.add_item("원작 MapGenerator: 온대림 산악·강·동굴 배경 생성", 80)
+	menu_popup.add_item("원작 MapGenerator: 사막 협곡·선인장·유적 배경 생성", 81)
+	menu_popup.add_item("원작 MapGenerator: 아한대림 침엽수·늪지 배경 생성", 82)
+	menu_popup.add_item("원작 MapGenerator: 열대우림 산악 + 고도·비옥도 노이즈 오버레이", 83)
 	menu_popup.id_pressed.connect(_menu_action)
 	_set_speed(0)
 
@@ -1137,6 +1142,35 @@ func _systems() -> void:
 	if engine_mode == "rworld":
 		_button(controls, "방 미관", _overlay.bind("beauty"))
 		_button(controls, "지하 광맥", _overlay.bind("deep_ore"))
+		_button(controls, "고도·비옥", _overlay.bind("mapgen"))
+		_live(panel_body, func() -> String:
+			var mg: Dictionary = state.get("mapgen", {}) if state.get("mapgen") is Dictionary else {}
+			var mst: Dictionary = mg.get("stats", {}) if mg.get("stats") is Dictionary else {}
+			var st_arr: Array = mg.get("strata", ["Granite", "Marble"])
+			var st_txt := "%s/%s" % [str(st_arr[0]), str(st_arr[1])] if st_arr.size() >= 2 else "Granite"
+			return "◆ 원작 MapGenerator (10-GenStep) ◆\n바이옴: %s · 지형: %s · 시드 %d\n지층: %s · 고도 %.2f~%.2f · 평균비옥 %.2f\n암반 %d · 동굴 %d · 강 %d · 광맥 %d · 식생 %d · 간헐천 %d" % [
+				str(mg.get("biomeLabel", "온대림")),
+				str(mg.get("hillinessLabel", "낮은 언덕")),
+				int(mg.get("seed", 0)),
+				st_txt,
+				float(mst.get("elevMin", 0.0)),
+				float(mst.get("elevMax", 0.0)),
+				float(mst.get("avgFertility", 0.55)),
+				int(mst.get("rockCells", 0)),
+				int(mst.get("caveCells", 0)),
+				int(mst.get("riverCells", 0)),
+				int(mst.get("oreVeins", 0)),
+				int(mst.get("plantCount", 0)),
+				int(mst.get("geyserCount", 0)),
+			], GREEN, 12)
+		var r19_a := _row(panel_body, 5)
+		_button(r19_a, "온대 산악·동굴", _command.bind("regenMap", {"biome": "TemperateForest", "hilliness": "Mountainous", "seed": 424242, "river": true, "caves": true}))
+		_button(r19_a, "사막 협곡", _command.bind("regenMap", {"biome": "Desert", "hilliness": "LargeHills", "seed": 771234, "river": true, "caves": true}))
+		_button(r19_a, "아한대 늪지", _command.bind("regenMap", {"biome": "BorealForest", "hilliness": "SmallHills", "seed": 995511, "river": true, "caves": false}))
+		var r19_b := _row(panel_body, 5)
+		_button(r19_b, "열대우림 산악", _command.bind("regenMap", {"biome": "TropicalRainforest", "hilliness": "Mountainous", "seed": 318822, "river": true, "caves": true}))
+		_button(r19_b, "고도·비옥맵", _overlay.bind("mapgen"))
+		_button(r19_b, "시드 재생성", _command.bind("regenMap", {"biome": str((state.get("mapgen", {}) as Dictionary).get("biome", "TemperateForest")), "hilliness": "Mountainous", "seed": int(Time.get_ticks_msec() % 900000) + 100000, "river": true, "caves": true}))
 		_live(panel_body, func() -> String:
 			var ad_st := str(state.get("ancientDanger", {}).get("state", "none"))
 			var ad_ko := "봉인됨" if ad_st == "sealed" else ("개봉됨!" if ad_st == "opened" else "없음")
@@ -2020,6 +2054,31 @@ func _menu_action(id: int) -> void:
 			if engine_mode == "rworld":
 				tabs.current_tab = 4
 				_command("reaShowcase", {"preset": "parity_audit"})
+			else:
+				_notice("R_world 네이티브 모드에서만 사용할 수 있습니다.", ACCENT)
+		80:
+			if engine_mode == "rworld":
+				tabs.current_tab = 4
+				_command("regenMap", {"biome": "TemperateForest", "hilliness": "Mountainous", "seed": 424242, "river": true, "caves": true})
+			else:
+				_notice("R_world 네이티브 모드에서만 사용할 수 있습니다.", ACCENT)
+		81:
+			if engine_mode == "rworld":
+				tabs.current_tab = 4
+				_command("regenMap", {"biome": "Desert", "hilliness": "LargeHills", "seed": 771234, "river": true, "caves": true})
+			else:
+				_notice("R_world 네이티브 모드에서만 사용할 수 있습니다.", ACCENT)
+		82:
+			if engine_mode == "rworld":
+				tabs.current_tab = 4
+				_command("regenMap", {"biome": "BorealForest", "hilliness": "SmallHills", "seed": 995511, "river": true, "caves": false})
+			else:
+				_notice("R_world 네이티브 모드에서만 사용할 수 있습니다.", ACCENT)
+		83:
+			if engine_mode == "rworld":
+				tabs.current_tab = 4
+				_command("regenMap", {"biome": "TropicalRainforest", "hilliness": "Mountainous", "seed": 318822, "river": true, "caves": true})
+				_overlay("mapgen")
 			else:
 				_notice("R_world 네이티브 모드에서만 사용할 수 있습니다.", ACCENT)
 

@@ -1,7 +1,8 @@
 extends SceneTree
 
-## Real GPU (opengl3) evidence capture for Phase 18 Final (morluto/rea completion):
-## Captures 4 NEW screenshots (61_..64_), keeping 01_..60_ untouched!
+## Real GPU (opengl3) evidence capture for Phase 19 (morluto/rea authentic MapGenerator
+## 10-stage GenStep background generator reconstruction):
+## Captures 4 NEW screenshots (65_..68_), keeping 01_..64_ untouched!
 
 var out_dir: String
 var last_action := ""
@@ -26,62 +27,66 @@ func _run() -> void:
 	await _wait("start")
 
 	# ------------------------------------------------------------------
-	# Shot 61: REA GPU Weather Overlay (Dual-Scroll Rain + Fog + Rotating Gas) + Forked Lightning!
+	# Shot 65: Authentic MapGenerator TemperateForest (Mountainous + Curving River + Caves + Ore Veins + Ruins)
 	# ------------------------------------------------------------------
-	game._command("reaShowcase", {"preset": "weather_fog_gas"})
+	game._command("regenMap", {"biome": "TemperateForest", "hilliness": "Mountainous", "seed": 424242, "river": true, "caves": true})
 	await _wait("command")
-	game.board._clock = 2.6
-	game.runtime.request("tick", {"seconds": 0.08})
+	game.board.overlay = ""
+	game.board._clock = 2.2
+	game.runtime.request("tick", {"seconds": 0.06})
 	await _wait("tick")
 	game.tabs.current_tab = 4
-	game.board._center = Vector2(18.5, 12.4)
-	game.board._zoom = 0.98
+	game.board._center = Vector2(15.5, 11.8)
+	game.board._zoom = 0.86
 	game._refresh_panel(true)
-	await _capture("61_rea_final_weather_rain_fog_and_gas_shader.png")
+	await _capture("65_rea_mapgen_temperate_mountain_river_caves.png")
 
 	# ------------------------------------------------------------------
-	# Shot 62: REA GPU Psychic Emanator / Ship Reactor Harmonic Pulse + GenCelestial Golden-Hour Sun Shadow!
+	# Shot 66: Authentic MapGenerator Desert (LargeHills + Sandstone/Limestone Canyons + Saguaro Cactus + Ruins)
 	# ------------------------------------------------------------------
-	game._command("reaShowcase", {"preset": "psychic_sun_shadow"})
+	game._command("regenMap", {"biome": "Desert", "hilliness": "LargeHills", "seed": 771234, "river": true, "caves": true})
 	await _wait("command")
-	game.board._clock = 4.4
-	game.runtime.request("tick", {"seconds": 0.08})
+	game.board.overlay = ""
+	game.board._clock = 3.8
+	game.runtime.request("tick", {"seconds": 0.06})
 	await _wait("tick")
 	game.tabs.current_tab = 4
-	game.board._center = Vector2(20.8, 12.2)
-	game.board._zoom = 1.02
+	game.board._center = Vector2(15.5, 11.8)
+	game.board._zoom = 0.86
 	game._refresh_panel(true)
-	await _capture("62_rea_final_psychic_pulse_and_ship_reactor_shader.png")
+	await _capture("66_rea_mapgen_desert_canyon_cactus_and_ruins.png")
 
 	# ------------------------------------------------------------------
-	# Shot 63: REA GPU ToxicFallout + Rotating Toxic Gas + Defoliator Green Harmonic Pulse!
+	# Shot 67: Authentic MapGenerator BorealForest (SmallHills + Mossy/Marsh Patches + Pine/Birch + Flowing River)
 	# ------------------------------------------------------------------
-	game._command("reaShowcase", {"preset": "volcanic_toxic"})
+	game._command("regenMap", {"biome": "BorealForest", "hilliness": "SmallHills", "seed": 995511, "river": true, "caves": false})
 	await _wait("command")
-	game.board._clock = 6.2
-	game.runtime.request("tick", {"seconds": 0.08})
+	game.board.overlay = ""
+	game.board._clock = 5.4
+	game.runtime.request("tick", {"seconds": 0.06})
 	await _wait("tick")
 	game.tabs.current_tab = 4
-	game.board._center = Vector2(19.5, 12.4)
-	game.board._zoom = 1.00
+	game.board._center = Vector2(15.5, 11.8)
+	game.board._zoom = 0.86
 	game._refresh_panel(true)
-	await _capture("63_rea_final_volcanic_winter_and_toxic_fallout_shader.png")
+	await _capture("67_rea_mapgen_boreal_marsh_pines_and_river.png")
 
 	# ------------------------------------------------------------------
-	# Shot 64: REA Final Completion — All 8 GPU Shaders + Live 20/20 (100%) CIL Logic Parity Audit!
+	# Shot 68: Authentic MapGenerator TropicalRainforest Mountainous + Perlin Elevation/Fertility/Cave Contour Overlay!
 	# ------------------------------------------------------------------
-	game._command("reaShowcase", {"preset": "parity_audit"})
+	game._command("regenMap", {"biome": "TropicalRainforest", "hilliness": "Mountainous", "seed": 318822, "river": true, "caves": true})
 	await _wait("command")
-	game.board._clock = 8.1
-	game.runtime.request("tick", {"seconds": 0.08})
+	game.board.overlay = "mapgen"
+	game.board._clock = 7.0
+	game.runtime.request("tick", {"seconds": 0.06})
 	await _wait("tick")
 	game.tabs.current_tab = 4
-	game.board._center = Vector2(18.2, 12.4)
-	game.board._zoom = 0.96
+	game.board._center = Vector2(15.5, 11.8)
+	game.board._zoom = 0.86
 	game._refresh_panel(true)
-	await _capture("64_rea_final_logic_parity_audit_and_all_8_shaders.png")
+	await _capture("68_rea_mapgen_elevation_fertility_noise_overlay.png")
 
-	print("Captured 4 Final REA GPU evidence screenshots (61..64) to: %s" % out_dir)
+	print("Captured 4 Phase 19 MapGenerator GPU evidence screenshots (65..68) to: %s" % out_dir)
 	quit(0)
 
 

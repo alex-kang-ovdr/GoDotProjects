@@ -25,7 +25,11 @@ const TERRAIN_TEX_MAP := {
 	"Bridge": "terrain/surfaces/ancientwoodbridgefloor.png",
 	"Sand": "terrain/surfaces/sand.png",
 	"SoftSand": "terrain/surfaces/softsand.png",
-	"Gravel": "terrain/surfaces/roughstone.png",
+	"Gravel": "terrain/surfaces/gravel.png",
+	"RoughStone": "terrain/surfaces/roughstone.png",
+	"Marsh": "terrain/surfaces/marsh.png",
+	"MarshyTerrain": "terrain/surfaces/marshyterrain.png",
+	"Mud": "terrain/surfaces/mud.png",
 	"MossyTerrain": "terrain/surfaces/mossy.png",
 	"Ice": "terrain/surfaces/ice.png",
 	"PavedTile": "terrain/surfaces/pavedtile.png",
@@ -1790,6 +1794,29 @@ func _draw_rworld_ground(cell: Vector2i, tile: Dictionary, tiles: Array, dims: V
 			b_col = b_col.lerp(Color("#f7d45e"), clampf((r_imp - 90.0) / 55.0, 0.0, 1.0))
 		b_col.a = 0.34
 		draw_rect(Rect2(pos, Vector2.ONE), b_col)
+	elif overlay == "mapgen":
+		var el := float(tile.get("elevation", 0.35))
+		var ft := float(tile.get("fertility", 0.55))
+		var cv := float(tile.get("cave", 0.0))
+		var m_col: Color
+		if cv > 0.01:
+			m_col = Color(0.16, 0.88, 1.0, 0.52)
+		elif el >= 0.64:
+			m_col = Color("#e06a3b").lerp(Color("#ff3252"), clampf((el - 0.64) / 0.45, 0.0, 1.0))
+			m_col.a = 0.48
+		elif el >= 0.45:
+			m_col = Color("#8bc34a").lerp(Color("#f4b942"), clampf((el - 0.45) / 0.19, 0.0, 1.0))
+			m_col.a = 0.34
+		else:
+			m_col = Color("#2e7d6f").lerp(Color("#76e060"), clampf(ft, 0.0, 1.0))
+			m_col.a = 0.32
+		draw_rect(Rect2(pos, Vector2.ONE), m_col)
+		if cv > 0.01:
+			draw_rect(Rect2(pos + Vector2.ONE * 0.05, Vector2.ONE * 0.90), Color(0.55, 0.98, 1.0, 0.85), false, 0.05)
+	elif float(tile.get("cave", 0.0)) > 0.01:
+		# Subtle dark OverheadMountain cave canopy shading (RimWorld TileMutatorWorker_Caves)
+		draw_rect(Rect2(pos, Vector2.ONE), Color(0.05, 0.07, 0.10, 0.28))
+		draw_rect(Rect2(pos + Vector2.ONE * 0.04, Vector2.ONE * 0.92), Color(0.24, 0.30, 0.36, 0.22), false, 0.03)
 	if grid_visible:
 		draw_rect(Rect2(pos, Vector2.ONE), Color(0.08, 0.11, 0.09, 0.25), false, 0.022)
 
@@ -1867,25 +1894,60 @@ func _draw_tile_contents(cell: Vector2i, tile: Dictionary, tiles: Array, dims: V
 		_draw_fire(pos, fire)
 
 
+const RW_TREE_TEX_MAP := {
+	"Plant_TreeOak": ["things/plant/treeoak/treeoaka.png", "things/plant/treeoak/treeoakb.png"],
+	"Plant_TreePoplar": ["things/plant/treepoplar/treepoplara.png", "things/plant/treepoplar/treepoplarb.png"],
+	"Plant_TreePine": ["things/plant/treepine/treepinea.png", "things/plant/treepine/treepineb.png"],
+	"Plant_TreeBirch": ["things/plant/treebirch/treebircha.png", "things/plant/treebirch/treebirchb.png"],
+	"Plant_TreeCecropia": ["things/plant/treececropia/treececropiaa.png", "things/plant/treececropia/treececropiab.png"],
+	"Plant_TreePalm": ["things/plant/treepalm/treepalma.png", "things/plant/treepalm/treepalmb.png"],
+	"Plant_TreeBamboo": ["things/plant/treebamboo/treebambooa.png", "things/plant/treebamboo/treebamboob.png"],
+	"Plant_TreeTeak": ["things/plant/treeteak/treeteaka.png", "things/plant/treeteak/treeteakb.png"],
+	"Plant_TreeDrago": ["things/plant/treedrago/treedragoa.png", "things/plant/treedrago/treedragob.png"],
+	"Plant_TreeCypress": ["things/plant/treecypress/treecypressa.png", "things/plant/treecypress/treecypressb.png"],
+	"Plant_TreeWillow": ["things/plant/treewillow/treewillowa.png", "things/plant/treewillow/treewillowb.png"],
+}
+
+const RW_SHRUB_TEX_MAP := {
+	"Plant_SaguaroCactus": "things/plant/saguarocactus/saguarocactus.png",
+	"Plant_PincushionCactus": "things/plant/pincushioncactus/pincushioncactus.png",
+	"Plant_Agave": "things/plant/agave/agavea.png",
+	"Plant_Alocasia": "things/plant/alocasia/alocasiaa.png",
+	"Plant_Berry": "things/plant/berryplant/berrybusha.png",
+	"Plant_HealrootWild": "things/plant/healroot/healroota.png",
+	"Plant_Bush": "things/plant/bush/busha.png",
+	"Plant_Brambles": "things/plant/brambles/bramblesa.png",
+	"Plant_TallGrass": "things/plant/grass/grassa.png",
+	"Plant_Grass": "things/plant/grass/grassb.png",
+	"Plant_ShrubLow": "things/plant/bush/busha.png",
+	"Plant_Clivia": "things/plant/alocasia/alocasiaa.png",
+}
+
+
 func _draw_rworld_plant(cell: Vector2i, plant_def: String, growth: float) -> void:
 	var pos := Vector2(cell)
 	var g := clampf(growth, 0.15, 1.0)
-	if plant_def == "Plant_TreeOak":
-		var rel := "things/plant/treeoak/treeoaka.png" if _noise(cell.x, cell.y, 41) > 0.45 else "things/plant/treeoak/treeoakb.png"
+	if RW_TREE_TEX_MAP.has(plant_def):
+		var variants: Array = RW_TREE_TEX_MAP[plant_def]
+		var rel: String = variants[0] if (_noise(cell.x, cell.y, 41) > 0.45 or variants.size() < 2) else variants[1]
 		var tex := _load_rw_tex(rel)
+		if tex == null:
+			tex = _load_rw_tex(str(variants[0]))
 		draw_circle(pos + Vector2(0.56, 0.72), 0.36 * g, Color(0.10, 0.14, 0.09, 0.34), true, -1.0, true)
 		if tex != null:
-			var sz := lerpf(0.85, 1.38, g)
-			var rect := Rect2(pos + Vector2(0.5 - sz * 0.5, 0.65 - sz * 0.75), Vector2(sz, sz))
+			var sz := lerpf(0.88, 1.44, g)
+			var rect := Rect2(pos + Vector2(0.5 - sz * 0.5, 0.66 - sz * 0.76), Vector2(sz, sz))
 			draw_texture_rect(tex, rect, false)
 			return
 		_draw_tree(pos, _noise(cell.x, cell.y, 11))
-	elif plant_def == "Plant_Berry":
-		var tex := _load_rw_tex("things/plant/berryplant/berrybusha.png")
-		draw_circle(pos + Vector2(0.54, 0.68), 0.28 * g, Color(0.10, 0.14, 0.09, 0.30), true, -1.0, true)
-		if tex != null:
-			var sz := lerpf(0.55, 0.94, g)
-			draw_texture_rect(tex, Rect2(pos + Vector2(0.5 - sz * 0.5, 0.52 - sz * 0.52), Vector2(sz, sz)), false)
+	elif RW_SHRUB_TEX_MAP.has(plant_def):
+		var srel := str(RW_SHRUB_TEX_MAP[plant_def])
+		var stex := _load_rw_tex(srel)
+		var is_cactus := plant_def.contains("Cactus")
+		draw_circle(pos + Vector2(0.54, 0.68), (0.30 if is_cactus else 0.25) * g, Color(0.10, 0.14, 0.09, 0.28), true, -1.0, true)
+		if stex != null:
+			var sz_s := lerpf(0.70, 1.18, g) if is_cactus else lerpf(0.52, 0.92, g)
+			draw_texture_rect(stex, Rect2(pos + Vector2(0.5 - sz_s * 0.5, 0.56 - sz_s * 0.58), Vector2(sz_s, sz_s)), false)
 			return
 		_draw_berry(pos)
 	elif plant_def == "Plant_Ambrosia":
