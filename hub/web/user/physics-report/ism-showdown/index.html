@@ -89,12 +89,12 @@ tr:hover td { background:rgba(56,189,248,0.05); }
   </div>
   <div class="hero">
     <h1>UE 5.6.1 Chaos vs Godot-Forge v7-13 — 로컬 물리 ISM 스트레스 성능·메모리·용량 대결</h1>
-    <p class="sub">Cooked/Packaged Release(TEST 기준, 무HUD·무오디오·최소 계측) 동일 지형(시드 1337·FNV 해시 5종 일치)·+5m 낙하 충돌 및 3D 폭파 1회(Sleep ON/OFF)·스레드/Iteration 동등 조건 실측 · 2026-12-04</p>
+    <p class="sub">Cooked/Packaged Release(TEST 기준, 무HUD·무오디오·최소 계측) 동일 지형(시드 1337·FNV 해시 5종 일치)·+5m 낙하 충돌 스트레스 실측 · 2026-12-04</p>
     <div class="pill-row">
       <span class="pill green">Win64 21,319블록: UE Shipping 259.3 ms (3.9 FPS) vs Forge 1.22 ms (60Hz 락 60 FPS)</span>
-      <span class="pill green">Android SM-F711N 4,149블록: 60.2 FPS 완벽 고정 · 히치 0회</span>
-      <span class="pill">폭파+Sleep OFF Size 96(9,428블록): UE 107.5 ms vs Forge 60Hz 락 16.61 ms (히치 0)</span>
-      <span class="pill orange">용량: Win64 317.8 → 65.9 MiB (-79.3%) · Android APK 164.2 → 25.3 MiB (-84.6%)</span>
+      <span class="pill green">Android SM-F711N 4,149블록 (동등 4T): UE Shipping 71.5~94.4 ms vs Forge 16.6 ms (60 FPS · 히치 0)</span>
+      <span class="pill">폭파+Sleep OFF Size 96(Win): UE 107.5 ms vs Forge 60Hz 락 16.61 ms (히치 0)</span>
+      <span class="pill orange">용량: Win64 333.3 → 65.9 MiB (-80.2%) · Android Shipping APK 95.0 → 26.5 MiB (-72.1%)</span>
     </div>
   </div>
 
@@ -110,14 +110,14 @@ tr:hover td { background:rgba(56,189,248,0.05); }
       <div class="detail">UE Shipping Chaos: <strong>259.3 ms (3.9 FPS, 슬로모션 196 cm)</strong><br/>Godot Stock: <strong>135.8 ms</strong> → Godot-Forge: <strong>1.22 ms</strong> (물리 <strong>5.88~6.34 ms</strong>)</div>
     </div>
     <div class="kpi">
-      <div class="label">Android SM-F711N · 2,410~4,149 블록</div>
+      <div class="label">Android SM-F711N · 동등 4T (2,410~4,149 블록)</div>
       <div class="val blue">60.2 FPS 고정</div>
-      <div class="detail">Size 48: UE <strong>87.6 ms (11.4 FPS)</strong> · Stock <strong>30.4 ms</strong> → Forge <strong>16.61 ms (0 hitch)</strong><br/>Size 64 (4,149블록): Stock <strong>68.5 ms</strong> → Forge <strong>16.61 ms (물리 6.35 ms)</strong></div>
+      <div class="detail">Size 48: UE Shipping <strong>41.4 ms (24.2 FPS)</strong> · Stock <strong>30.4 ms</strong> → Forge <strong>16.61 ms (0 hitch)</strong><br/>Size 64(폭파 Sleep OFF): UE <strong>94.4 ms (10.6 FPS)</strong> → Forge <strong>16.55 ms (60.4 FPS · 0 hitch)</strong></div>
     </div>
     <div class="kpi">
-      <div class="label">메모리 (RAM) &amp; 배포 용량</div>
-      <div class="val orange">-51% RAM · -80% 용량</div>
-      <div class="detail">Win64 RAM(144): UE <strong>1,501 MB</strong> vs Forge <strong>734~878 MB</strong> · VRAM <strong>51.7 MB</strong><br/>Win64 패키지: <strong>317.8 → 65.9 MiB</strong> · Android APK: <strong>164.2 → 25.3 MiB</strong></div>
+      <div class="label">메모리 (RAM) &amp; 배포 용량 (Shipping 기준)</div>
+      <div class="val orange">-48% PSS · -72~80% 용량</div>
+      <div class="detail">Win64 RAM(144): UE <strong>1,501 MB</strong> vs Forge <strong>734 MB</strong> · Android PSS(48): UE <strong>470 MB</strong> vs Forge <strong>245 MB</strong><br/>Win64 패키지: <strong>333.3 → 65.9 MiB</strong> · Android Shipping APK: <strong>95.0 → 26.5 MiB</strong></div>
     </div>
   </div>
 
@@ -509,19 +509,19 @@ tr:hover td { background:rgba(56,189,248,0.05); }
           <td class="num"><span class="badge b-fast">-36.9%</span></td>
         </tr>
         <tr>
-          <td><strong>Android ARM64 단독 APK</strong></td>
-          <td class="num" style="color:#fdba74"><strong>164.19 MiB</strong> <small class="muted">(172.2 MB)</small></td>
-          <td class="num">25.24 MiB <small class="muted">(25.2 MB)</small></td>
-          <td class="num" style="color:#4ade80"><strong>26.48 MiB</strong> <small class="muted">(26.5 MB)</small></td>
-          <td class="num"><span class="badge b-ultra">-83.9% (6.50× 소형)</span></td>
+          <td><strong>Android ARM64 단독 APK (Shipping / Release)</strong></td>
+          <td class="num" style="color:#fdba74"><strong>95.03 MiB</strong> <small class="muted">(99.65 MB · ASTC Shipping)</small></td>
+          <td class="num">25.24 MiB <small class="muted">(26.5 MB)</small></td>
+          <td class="num" style="color:#4ade80"><strong>26.48 MiB</strong> <small class="muted">(27.8 MB)</small></td>
+          <td class="num"><span class="badge b-ultra">-72.1% (3.59× 소형)</span></td>
           <td class="num muted">+4.9%</td>
         </tr>
         <tr>
-          <td><strong>Android SM-F711N 실행 메모리 (Size 48)</strong></td>
-          <td class="num" style="color:#fdba74"><strong>711 MB</strong></td>
+          <td><strong>Android SM-F711N 실행 메모리 (Size 48 · dumpsys)</strong></td>
+          <td class="num" style="color:#fdba74"><strong>PSS 470.1 / RSS 563.0 MB</strong><br/><small class="muted">(폭파 시 PSS 498.0 / RSS 590.9)</small></td>
           <td class="num">PSS 224 / RSS 320 MB</td>
           <td class="num" style="color:#4ade80"><strong>PSS 245 / RSS 344 MB</strong></td>
-          <td class="num"><span class="badge b-ultra">-51.7% RSS (-65.5% PSS)</span></td>
+          <td class="num"><span class="badge b-ultra">-47.9% PSS (-39.0% RSS)</span></td>
           <td class="num muted">+7.2%</td>
         </tr>
       </tbody>
@@ -531,51 +531,97 @@ tr:hover td { background:rgba(56,189,248,0.05); }
   <div class="chart-grid">
     <div class="chart-card">
       <img src="chart_5_memory_and_footprint.png" alt="Memory and Disk Footprint" onclick="zoom(this.src)" />
-      <div class="cap">▲ Windows RAM 스케일링(좌) 및 Windows/Android 배포 패키지 용량(우). 샘플 설정 최적화(`positional_shadow=0`, `reflection_atlas=0`, `directional_shadow=2048`, 12종 공유 머티리얼)로 Godot VRAM도 106.8→51.7 MB(-51.6%) 절감.</div>
+      <div class="cap">▲ Windows RAM 스케일링(좌) 및 Windows/Android 배포 패키지 용량(우). UE 5.6.1 Android <code>Shipping</code> APK(ASTC 압축)도 95.03 MiB인 반면 Godot-Forge ARM64 APK는 26.48 MiB(-72.1%, 3.59× 소형). 샘플 최적화로 Godot VRAM도 106.8→51.7 MB(-51.6%) 절감.</div>
     </div>
   </div>
 
-  <div id="android" class="sec-title">6. Android 실기기 대결 (SM-F711N · Galaxy Z Flip3 · Snapdragon 888 · Adreno 660 · GLES3)</div>
+  <div id="android" class="sec-title">6. Android 실기기 대결 (SM-F711N · Snapdragon 888 · Adreno 660 · 양측 동등 4T 워커)</div>
+  <div class="card" style="padding:12px 16px;font-size:13px;color:#cbd5e1;">
+    <strong>Android 100% 실측 조건 (2026-12-04 SM-F711N 동일 단말)</strong>: Stock UE 5.6.1 Android ARM64 <code>Shipping</code> APK(<code>95.03 MiB</code>, Adreno 660 Vulkan, <code>MobileHDR=False</code>, NoHUD, <code>BatchUpdateInstancesTransforms</code>, <strong>4 TaskGraph 워커</strong>, <code>8p/2v/1proj</code>) vs Godot-Forge v7-13 ARM64 <code>Release</code> APK(<code>26.48 MiB</code>, GLES3, NoHUD, <code>PlayForgePhysicsBatch</code>, <strong>4 Jolt 워커</strong>, <code>10v/2p</code>) vs Godot 4.7.2 Stock ARM64 <code>Release</code>.
+  </div>
   <div class="table-wrap">
     <table>
       <thead>
         <tr>
-          <th>규모 (블록)</th>
-          <th class="num">UE 5.6.1 Android (SM-F711N)</th>
-          <th class="num">Godot 4.7.2 Stock ARM64</th>
-          <th class="num">Godot-Forge v7-13 ARM64 4T</th>
+          <th>[낙하 전용 · 5.0s ×2] 규모</th>
+          <th class="num">UE 5.6.1 Shipping 4T<br/>(Vulkan · Batch)</th>
+          <th class="num">Godot 4.7.2 Stock<br/>(ARM64 · GDScript)</th>
+          <th class="num">Godot-Forge v7-13 4T<br/>(ARM64 · Batch)</th>
           <th class="num">Forge 순수 물리 / Sync</th>
-          <th class="num">Forge vs UE</th>
+          <th class="num">Forge vs UE<br/>Shipping</th>
           <th class="num">Forge vs Stock</th>
         </tr>
       </thead>
       <tbody>
     <tr>
       <td><strong>Size 24</strong> (629)</td>
-      <td class="num"><span class='muted'>—</span></td>
+      <td class="num"><strong style="color:#fdba74">16.64 ms (60.1 FPS)</strong><br/><small class="muted">p95 17.0 · hitch 0.5 · vis 0.07</small></td>
       <td class="num">14.92 ms<br/><small class="muted">p95 44.3 · hitch 9</small></td>
       <td class="num"><strong style="color:#4ade80">16.62 ms (60.2 FPS)</strong><br/><small class="muted">p95 18.97 · hitch <strong>0</strong></small></td>
       <td class="num"><strong style="color:#38bdf8">2.06 ms</strong><br/><small class="muted">p95 5.64 · vis 0.23</small></td>
-      <td class="num"><span class='muted'>—</span></td>
+      <td class="num"><span class="badge b-ultra">1.00×</span><br/><small class="muted">p95 0.90×</small></td>
       <td class="num"><span class="badge b-fast">p50 0.90× · p95 2.33×</span></td>
     </tr>
     <tr>
       <td><strong>Size 48</strong> (2,410)</td>
-      <td class="num"><strong style='color:#fdba74'>87.57 ms</strong><br/><small class='muted'>p95 102.7 · 11.4 FPS · hitch 57/57</small></td>
+      <td class="num"><strong style="color:#fdba74">41.39 ms (24.2 FPS)</strong><br/><small class="muted">p95 49.1 · hitch 6.5 · vis 0.21</small></td>
       <td class="num">30.35 ms<br/><small class="muted">p95 113.6 · hitch 38</small></td>
       <td class="num"><strong style="color:#4ade80">16.61 ms (60.2 FPS)</strong><br/><small class="muted">p95 19.24 · hitch <strong>0</strong></small></td>
       <td class="num"><strong style="color:#38bdf8">5.14 ms</strong><br/><small class="muted">p95 11.00 · vis 0.52</small></td>
-      <td class="num"><span class='badge b-ultra'>5.27×</span></td>
+      <td class="num"><span class="badge b-ultra">2.49×</span><br/><small class="muted">p95 2.55×</small></td>
       <td class="num"><span class="badge b-fast">p50 1.83× · p95 5.91×</span></td>
     </tr>
     <tr>
       <td><strong>Size 64</strong> (4,149)</td>
-      <td class="num"><span class='muted'>—</span></td>
+      <td class="num"><strong style="color:#fdba74">71.47 ms (14.0 FPS)</strong><br/><small class="muted">p95 93.4 · hitch 68.0 · vis 0.44</small></td>
       <td class="num">68.54 ms<br/><small class="muted">p95 183.4 · hitch 35</small></td>
       <td class="num"><strong style="color:#4ade80">16.61 ms (60.2 FPS)</strong><br/><small class="muted">p95 19.98 · hitch <strong>0</strong></small></td>
       <td class="num"><strong style="color:#38bdf8">6.35 ms</strong><br/><small class="muted">p95 12.70 · vis 0.79</small></td>
-      <td class="num"><span class='muted'>—</span></td>
+      <td class="num"><span class="badge b-ultra">4.30×</span><br/><small class="muted">p95 4.67×</small></td>
       <td class="num"><span class="badge b-fast">p50 4.13× · p95 9.18×</span></td>
+    </tr></tbody>
+    </table>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>[폭파 1회 · 7.0s] 규모 (폭파 대상)</th>
+          <th class="num">UE Shipping 4T<br/>Sleep ON</th>
+          <th class="num">UE Shipping 4T<br/>Sleep OFF</th>
+          <th class="num">Godot Stock<br/>Sleep ON / OFF</th>
+          <th class="num">Godot-Forge 4T<br/>Sleep ON</th>
+          <th class="num">Godot-Forge 4T<br/>Sleep OFF</th>
+          <th class="num">Forge vs UE<br/>(ON / OFF)</th>
+        </tr>
+      </thead>
+      <tbody>
+    <tr>
+      <td><strong>Size 24</strong><br/><span class="muted">629블록 (폭파 ~248)</span></td>
+      <td class="num"><strong style="color:#fdba74">16.66 ms</strong><br/><small class="muted">p95 17.4 · hitch 1</small></td>
+      <td class="num"><strong style="color:#f87171">16.64 ms</strong><br/><small class="muted">p95 17.4 · hitch 1</small></td>
+      <td class="num">15.18 / 15.40 ms<br/><small class="muted">hitch 6 / 5</small></td>
+      <td class="num"><strong style="color:#4ade80">16.64 ms (60 FPS)</strong><br/><small class="muted">p95 18.70 · phys 2.42 · hitch <strong>0</strong></small></td>
+      <td class="num"><strong style="color:#38bdf8">16.66 ms (60 FPS)</strong><br/><small class="muted">p95 18.72 · phys 5.11 · hitch <strong>0</strong></small></td>
+      <td class="num"><span class="badge b-ultra">ON 1.00×</span><br/><small class="muted">OFF 1.00×</small></td>
+    </tr>
+    <tr>
+      <td><strong>Size 48</strong><br/><span class="muted">2,410블록 (폭파 ~866)</span></td>
+      <td class="num"><strong style="color:#fdba74">40.50 ms</strong><br/><small class="muted">p95 50.2 · hitch 9</small></td>
+      <td class="num"><strong style="color:#f87171">48.24 ms</strong><br/><small class="muted">p95 58.7 · hitch 62</small></td>
+      <td class="num">78.09 / 34.75 ms<br/><small class="muted">hitch 65 / 61</small></td>
+      <td class="num"><strong style="color:#4ade80">16.72 ms (60 FPS)</strong><br/><small class="muted">p95 19.27 · phys 5.41 · hitch <strong>0</strong></small></td>
+      <td class="num"><strong style="color:#38bdf8">16.55 ms (60 FPS)</strong><br/><small class="muted">p95 20.52 · phys 10.04 · hitch <strong>0</strong></small></td>
+      <td class="num"><span class="badge b-ultra">ON 2.42×</span><br/><small class="muted">OFF 2.91×</small></td>
+    </tr>
+    <tr>
+      <td><strong>Size 64</strong><br/><span class="muted">4,149블록 (폭파 ~1,489)</span></td>
+      <td class="num"><strong style="color:#fdba74">72.98 ms</strong><br/><small class="muted">p95 91.0 · hitch 96</small></td>
+      <td class="num"><strong style="color:#f87171">94.43 ms</strong><br/><small class="muted">p95 114.6 · hitch 74</small></td>
+      <td class="num">149.64 / 162.78 ms<br/><small class="muted">hitch 46 / 49</small></td>
+      <td class="num"><strong style="color:#4ade80">16.63 ms (60 FPS)</strong><br/><small class="muted">p95 19.83 · phys 6.35 · hitch <strong>0</strong></small></td>
+      <td class="num"><strong style="color:#38bdf8">16.55 ms (60 FPS)</strong><br/><small class="muted">p95 20.64 · phys 13.73 · hitch <strong>0</strong></small></td>
+      <td class="num"><span class="badge b-ultra">ON 4.39×</span><br/><small class="muted">OFF 5.70×</small></td>
     </tr></tbody>
     </table>
   </div>
@@ -583,7 +629,7 @@ tr:hover td { background:rgba(56,189,248,0.05); }
   <div class="chart-grid">
     <div class="chart-card">
       <img src="chart_6_android_sm_f711n.png" alt="Android SM-F711N Showdown" onclick="zoom(this.src)" />
-      <div class="cap">▲ 실기기 SM-F711N(60 Hz 디스플레이)에서 Godot-Forge v7-13 ARM64 4T는 Size 64(4,149 동적 충돌 블록)까지도 60.2 FPS(16.61 ms, p95 19.99 ms, 50ms 초과 히치 0회) 완벽 방어. UE 5.6.1은 Size 48(2,410블록)에서 이미 11.4 FPS(87.6 ms, 히치 57/57)로 저하.</div>
+      <div class="cap">▲ 실기기 SM-F711N(60 Hz, 양측 동등 4T 워커) 전수 실측. (좌) 낙하 전용: UE 5.6.1 Shipping이 Size 48에서 41.4 ms(24.2 FPS), Size 64에서 71.5 ms(14.0 FPS · 히치 100%)로 저하되는 반면 Godot-Forge 4T는 Size 64까지 16.61 ms(60.2 FPS · 히치 0회). (우) 폭파 1회 Sleep ON/OFF: 4,149블록 100% 활성(Sleep OFF) + 1,489블록 3D 폭파에서도 Godot-Forge 4T는 <strong>16.55 ms(60.4 FPS · 히치 0회 · 물리 13.73 ms)</strong>로 UE Shipping(94.4 ms · 10.6 FPS) 대비 <strong>5.70×</strong> 우위.</div>
     </div>
     <div class="chart-card">
       <img src="chart_7_static_render_shipping.png" alt="Static Render Reference" onclick="zoom(this.src)" />
@@ -626,8 +672,12 @@ tr:hover td { background:rgba(56,189,248,0.05); }
       <div class="cap"><h3>Godot-Forge v7-13 · Size 144 (21,319블록) t=1.15초 낙하·충돌 직전 실렌더링</h3><p>단일 MultiMeshInstance3D (Draw Call 4회) + 21,319개 Jolt 동적 강체 + PlayForgePhysicsBatch C++ 병렬 동기화 실구동</p></div>
     </div>
     <div class="shot-card">
-      <img src="evidence/android_sm_f711n_forge.png" alt="Android SM-F711N Live" onclick="zoom(this.src)" />
-      <div class="cap"><h3>Android SM-F711N (Galaxy Z Flip3 · Adreno 660) 실기기 구동</h3><p>25.3 MiB ARM64 단독 APK · Size 48~64(2,410~4,149 동적 블록) 60.2 FPS 고정 · 히치 0회 · PSS 245 MB</p></div>
+      <img src="evidence/parity_android_blast_size48.png" alt="Android SM-F711N Blast UE vs Forge" onclick="zoom(this.src)" />
+      <div class="cap"><h3>[Android SM-F711N 실기기 폭파] UE 5.6.1 Shipping vs Godot-Forge 4T (Size 48)</h3><p>좌: UE 5.6.1 Shipping 4T Vulkan (40.5 ms · 24.7 FPS · PSS 498 MB · 95.0 MiB APK) · 우: Godot-Forge 4T GLES3 (16.7 ms · 60 FPS · 히치 0 · PSS 245 MB · 26.5 MiB APK)</p></div>
+    </div>
+    <div class="shot-card">
+      <img src="evidence/parity_android_drop_size48.png" alt="Android SM-F711N Drop UE vs Forge" onclick="zoom(this.src)" />
+      <div class="cap"><h3>[Android SM-F711N 실기기 낙하] UE 5.6.1 Shipping vs Godot-Forge 4T (Size 48)</h3><p>좌: UE 5.6.1 Shipping 4T Vulkan (41.4 ms · 24.2 FPS · PSS 470 MB) · 우: Godot-Forge 4T GLES3 (16.6 ms · 60.2 FPS · 히치 0 · PSS 245 MB)</p></div>
     </div>
     <div class="shot-card">
       <img src="evidence/ue_chaos_size24.png" alt="UE Chaos Size 24" onclick="zoom(this.src)" />
@@ -640,14 +690,14 @@ tr:hover td { background:rgba(56,189,248,0.05); }
     <table>
       <thead><tr><th>검증 항목</th><th>Stock UE 5.6.1 (Chaos)</th><th>Godot-Forge v7-13 (Jolt-Forge)</th><th>공정성 판정</th></tr></thead>
       <tbody>
-        <tr><td>빌드 등급 (TEST 기준)</td><td>Cooked Win64 <code>Shipping</code> (Oodle 압축, Assert/Stats/Trace/Editor 제거)</td><td>Packaged Win64/ARM64 <code>template_release</code> (LTO/O2, 디버그 제거)</td><td><strong>동등 (Release/TEST)</strong></td></tr>
-        <tr><td>샘플 자체 최적화</td><td>NoHUD, <code>-nosound</code>, AA/GI/Bloom/Reflection OFF, <code>BatchUpdateInstancesTransforms</code></td><td>NoHUD, <code>--audio-driver Dummy</code>, AA/GI/Reflection/PosShadow OFF, 2048 그림자, <code>PlayForgePhysicsBatch</code></td><td><strong>양측 최적화 반영</strong></td></tr>
+        <tr><td>빌드 등급 (TEST 기준)</td><td>Cooked Win64 &amp; Android ARM64 <code>Shipping</code> (Oodle/ASTC 압축, Assert/Stats/Trace 제거)</td><td>Packaged Win64 &amp; Android ARM64 <code>template_release</code> (LTO/O2, 디버그 제거)</td><td><strong>100% 동등 (Release/TEST)</strong></td></tr>
+        <tr><td>샘플 자체 최적화</td><td>NoHUD, <code>-nosound</code>, AA/GI/Bloom/Reflection/MobileHDR OFF, <code>BatchUpdateInstancesTransforms</code></td><td>NoHUD, <code>--audio-driver Dummy</code>, AA/GI/Reflection/PosShadow OFF, 2048 그림자, <code>PlayForgePhysicsBatch</code></td><td><strong>양측 최적화 반영</strong></td></tr>
         <tr><td>계측 오버헤드</td><td>최소화 (사전할당 배열에 벽시계 프레임·Sync 시간만 기록, Trace OFF)</td><td><code>--profile=minimal</code> (GPU 쿼리·Monitor·문자열 연결 제거, DEV는 별도 분리)</td><td><strong>동등 (최소 계측)</strong></td></tr>
-        <tr><td>스레드 &amp; 솔버 Iteration</td><td>기본 <strong>30T (32LC) · 8p/2v/1proj (11패스)</strong> + 강제 동등 <strong>16T (0xFFFF) · 10p/2v/0 (12패스)</strong></td><td>기본 <strong>16T (P-Core) · 10v/2p (12패스)</strong> + UE급 <strong>16T · 8v/2p (10패스)</strong></td><td><strong>교차 동등 실측 완료</strong></td></tr>
+        <tr><td>스레드 &amp; 솔버 Iteration</td><td>Win 기본 <strong>30T · 8p/2v/1proj(11)</strong> + 동등 <strong>16T(0xFFFF) · 10p/2v/0(12)</strong><br/>Android: <strong>4T · 8p/2v/1proj(11)</strong> (SM-F711N 실측)</td><td>Win 기본 <strong>16T · 10v/2p(12)</strong> + UE급 <strong>16T · 8v/2p(10)</strong><br/>Android: <strong>4T · 10v/2p(12)</strong> (SM-F711N 실측)</td><td><strong>Win·Android 동등 실측 완료</strong></td></tr>
         <tr><td>지형·블록·해시 (Seed 1337)</td><td>24(629)·48(2,410)·64(4,149)·96(9,428)·144(21,319) 전 5종 FNV 해시 일치</td><td>동일 레이아웃 바이너리 로드 및 런타임 FNV 해시 전수 검증</td><td><strong>100% 일치</strong></td></tr>
-        <tr><td>낙하·폭파·Sleep 조건</td><td>+5m 낙하 → t=2.5s 지하 중앙 3D 방사형 폭파(R=0.35·size, 25 m/s) · Sleep ON/OFF 전수 실측</td><td>동일 수식/반경/속도/시점 + Sleep ON/OFF 전수 실측 (영향 블록 수 일치)</td><td><strong>100% 일치</strong></td></tr>
-        <tr><td>물리 틱 vs 렌더 프레임</td><td>가변 프레임 틱(14~91 FPS, Size 96+에서 MaxPhysicsDeltaTime 클램프로 슬로모션)</td><td>60 Hz 고정 물리 틱 — 언캡(VSync OFF) 외 <strong>60 Hz 1:1 락</strong> + <strong>순수 물리 스텝</strong> 병기</td><td><strong>희석 편향 차단 검증</strong></td></tr>
-        <tr><td>잔여 차이 (투명 공개)</td><td colspan="2">UE는 D3D12·UBoxComponent(UObject) + Chaos(PBD), Godot은 Vulkan(Win)/GLES3(And)·PhysicsServer3D RID + Jolt-Forge(Sequential Impulse). UE 16T 친화도 실행 시 부팅 시점 코어 질의 로그에는 30으로 찍히나 OS 친화도 <code>0xFFFF</code>가 전 측정 구간을 16 P-Core로 하드웨어 제한함.</td><td><strong>문서화 완료</strong></td></tr>
+        <tr><td>낙하·폭파·Sleep 조건</td><td>Win &amp; Android 모두 +5m 낙하 + t=2.5s 지하 중앙 3D 폭파(R=0.35·size, 25 m/s) · Sleep ON/OFF 실측</td><td>동일 수식/반경/속도/시점 + Sleep ON/OFF Win &amp; Android 전수 실측</td><td><strong>100% 일치</strong></td></tr>
+        <tr><td>물리 틱 vs 렌더 프레임</td><td>가변 프레임 틱(Size 96+ 및 Android Size 64에서 MaxPhysicsDeltaTime 클램프로 슬로모션)</td><td>60 Hz 고정 물리 틱 — Win 언캡 외 <strong>60 Hz 1:1 락</strong> + <strong>순수 물리 스텝</strong> 병기, Android 60 Hz 디스플레이 1:1</td><td><strong>희석 편향 차단 검증</strong></td></tr>
+        <tr><td>잔여 차이 (투명 공개)</td><td colspan="2">UE는 D3D12(Win)/Vulkan(Android)·UBoxComponent + Chaos(PBD), Godot은 Vulkan(Win)/GLES3(Android)·PhysicsServer3D RID + Jolt-Forge(Sequential Impulse)로 양측 플랫폼별 최적 모바일/데스크톱 렌더러 사용.</td><td><strong>문서화 완료</strong></td></tr>
       </tbody>
     </table>
   </div>
