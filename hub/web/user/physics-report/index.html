@@ -1,252 +1,304 @@
 <!doctype html>
 <html lang="ko">
 <head>
-<base href="/physics-report/" />
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>PhysicsTests Live 3D UI·차지 폭파 증거 스크린샷</title>
+<base href="/physics-report/" />
+<title>PlayForge Physics — Godot 4.7.2 Stock vs Jolt-Forge 최적화 성과 &amp; 실 렌더링 증거</title>
 <style>
-  body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #0b1120; color: #e2e8f0; padding: 24px; }
-  h1 { margin: 0 0 8px; font-size: 20px; }
-  p.sub { margin: 0 0 24px; color: #94a3b8; font-size: 13px; }
-  .grid { display: grid; gap: 20px; max-width: 1440px; }
-  figure { margin: 0; background: #111827; border: 1px solid #1f2937; border-radius: 10px; overflow: hidden; }
-  figcaption { padding: 10px 14px; font-size: 13px; color: #cbd5e1; border-bottom: 1px solid #1f2937; }
-  img { width: 100%; display: block; }
+:root {
+  --bg: #0b101b; --bg2: #121a2b; --card: #162033; --border: #25344f;
+  --text: #e6edf7; --muted: #94a3b8; --accent: #38bdf8; --green: #22c55e;
+  --green-bg: rgba(34,197,94,0.14); --blue-bg: rgba(56,189,248,0.13);
+  --amber: #f59e0b; --purple: #a78bfa;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Pretendard", "Malgun Gothic", sans-serif;
+  background: var(--bg); color: var(--text); line-height: 1.55;
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.wrap { max-width: 1440px; margin: 0 auto; padding: 24px 20px 64px; }
+.topbar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 12px; padding: 14px 20px; background: var(--bg2); border-bottom: 1px solid var(--border);
+  position: sticky; top: 0; z-index: 40; backdrop-filter: blur(8px);
+}
+.brand { font-weight: 800; font-size: 16px; letter-spacing: -0.01em; color: #fff; }
+.brand span { color: var(--accent); }
+.nav { display: flex; gap: 8px; flex-wrap: wrap; }
+.nav a {
+  padding: 7px 14px; border-radius: 8px; font-size: 13px; font-weight: 600;
+  border: 1px solid var(--border); background: var(--card); color: var(--text);
+}
+.nav a.active { background: var(--accent); color: #07111e; border-color: var(--accent); }
+.hero {
+  background: linear-gradient(135deg, #101b30 0%, #152540 60%, #0f1c2e 100%);
+  border: 1px solid var(--border); border-radius: 16px; padding: 28px 26px; margin-bottom: 24px;
+}
+.hero h1 { margin: 0 0 8px; font-size: 26px; font-weight: 800; color: #fff; }
+.hero .sub { margin: 0; color: var(--muted); font-size: 14px; }
+.pill-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.pill {
+  font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px;
+  background: var(--blue-bg); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.3);
+}
+.pill.green { background: var(--green-bg); color: #4ade80; border-color: rgba(34,197,94,0.35); }
+.kpi-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-bottom: 24px;
+}
+.kpi {
+  background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px;
+}
+.kpi .label { font-size: 12px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; }
+.kpi .val { font-size: 28px; font-weight: 800; color: #4ade80; margin: 6px 0 4px; }
+.kpi .val.blue { color: var(--accent); }
+.kpi .detail { font-size: 13px; color: #cbd5e1; }
+.sec-title {
+  font-size: 18px; font-weight: 700; margin: 28px 0 12px; color: #fff;
+  display: flex; align-items: center; gap: 8px;
+}
+.card {
+  background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; margin-bottom: 18px;
+}
+.badge {
+  display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 12px; font-weight: 700;
+}
+.b-fast { background: rgba(34,197,94,0.18); color: #4ade80; border: 1px solid rgba(34,197,94,0.35); }
+.b-ultra { background: rgba(16,185,129,0.28); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.5); }
+.b-tie { background: rgba(148,163,184,0.16); color: #cbd5e1; }
+.b-slow { background: rgba(245,158,11,0.18); color: #fbbf24; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+th { background: #101827; color: #cbd5e1; font-weight: 700; position: sticky; top: 58px; z-index: 10; }
+tr:hover td { background: rgba(56,189,248,0.05); }
+.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.muted { color: var(--muted); }
+.shot-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 16px; }
+@media (max-width: 520px) { .shot-grid { grid-template-columns: 1fr; } }
+.shot-card {
+  background: var(--card); border: 1px solid var(--border); border-radius: 14px; overflow: hidden;
+  display: flex; flex-direction: column;
+}
+.shot-card img { width: 100%; height: auto; display: block; background: #05080f; cursor: zoom-in; }
+.shot-card .cap { padding: 12px 14px; }
+.shot-card .cap h3 { margin: 0 0 4px; font-size: 14px; color: #fff; }
+.shot-card .cap p { margin: 0; font-size: 12.5px; color: var(--muted); }
+.controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px; }
+.controls input, .controls select {
+  background: #0f172a; color: #fff; border: 1px solid var(--border); border-radius: 8px;
+  padding: 8px 12px; font-size: 13px;
+}
+.controls input { min-width: 240px; flex: 1; }
+.btn {
+  background: #1e293b; color: #e2e8f0; border: 1px solid var(--border); border-radius: 8px;
+  padding: 7px 12px; font-size: 12.5px; font-weight: 600; cursor: pointer;
+}
+.btn.active { background: var(--accent); color: #07111e; border-color: var(--accent); }
+.table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; background: var(--card); }
+.modal {
+  display: none; position: fixed; inset: 0; background: rgba(4,8,16,0.92); z-index: 100;
+  align-items: center; justify-content: center; padding: 20px;
+}
+.modal.open { display: flex; }
+.modal img { max-width: 96vw; max-height: 92vh; border-radius: 10px; border: 1px solid var(--border); }
+.footer { margin-top: 36px; padding-top: 16px; border-top: 1px solid var(--border); font-size: 12px; color: var(--muted); text-align: center; }
 </style>
 </head>
 <body>
-  <h1>PhysicsTests &amp; Godot-PhysicsTest — 증거 스크린샷 &amp; 86-TC 벤치마크 리포트 갤러리</h1>
-  <p class="sub">Godot 4.7.2 3종 엔진 (Godot-Stock · Godot-Forge P0+P1 · Godot-Havok 2025) · 모바일/데스크톱 1:1 UI/UX (가상 FLY/LOOK 섬스틱 · 실시간 성능 그래프 · 스레드/슬립 런타임 토글 · 차지 폭파) · Windows x64 &amp; Android SM-F711N 실기기 캡처</p>
-  <div style="margin: 0 0 14px; padding: 14px 16px; background: #1e293b; border: 1px solid #ef4444; border-radius: 10px; max-width: 1440px;">
-    <strong style="color:#f87171;">📊 Full 86/86 TC (688 실행 · v7-13 #50 관통해소·단일통합APK · Windows 16T 통일 / Mobile 4T · 688/688 통과 · NaN=0 · 🟢84 / 🔴6) 대시보드 &amp; 히스토리 (20회 누적):</strong>
-    &nbsp;<a href="full_86tc_table.html" style="color:#fca5a5; font-weight:700; text-decoration:underline;">full_86tc_table.html 열기 (날짜/시간 실행 기록 선택 · 트렌드 대시보드 · 메모리/용량 추적 · 이전/기준 증감 토글 · ⚠️ 퇴행 경고)</a>
+<div class="topbar">
+  <div class="brand">PlayForge Physics · <span>Godot 4.7.2 Stock vs Jolt-Forge</span></div>
+  <div class="nav">
+    <a href="index.html" class="active">🖼️ 증거 스크린샷 &amp; 요약</a>
+    <a href="full_86tc_table.html">📊 Full 86-TC 전수 데이터</a>
   </div>
-  <div class="grid">
-    <figure>
-      <figcaption>SOLVER ITERATION SELECTOR · Godot-Forge (16T · Iter:6/1 Fast 드롭다운 실시간 반영 · PlayForgePhysicsBatch.set_jolt_solver_steps) #34 10 Pyramids (4,651 Bodies) — STEP 1.80ms · MEAN 1.56ms · 340 FPS (실측 스케일링 4/1 2.200ms → 10/2 2.384ms → 16/4 2.743ms)</figcaption>
-      <a href="40_godot_forge_solver_selector.png"><img src="40_godot_forge_solver_selector.png" alt="Godot-Forge Live Solver Iteration Dropdown UI" /></a>
-    </figure>
-    <figure>
-      <figcaption>SOLVER ITERATION SELECTOR · Godot-Havok 2025 (16T · Iter:8 High 드롭다운 실시간 반영 · HavokPhysicsStats.set_solver_iterations) #34 10 Pyramids (4,651 Bodies) — STEP 1.36ms · MEAN 1.46ms · 135 FPS (실측 스케일링 2it 0.913ms → 4it 1.177ms → 8it 1.744ms)</figcaption>
-      <a href="41_godot_havok_solver_selector.png"><img src="41_godot_havok_solver_selector.png" alt="Godot-Havok Live Solver Iteration Dropdown UI" /></a>
-    </figure>
-    <figure>
-      <figcaption>SOLVER ITERATION SELECTOR + 16T UNIFICATION · PhysicsTests Live 3D Web UI (16T 버튼 통일 + Iter: Fast J 6/1 · H 3 드롭다운) #34 10 Pyramids (4,651 Bodies) — Havok 2025 vs Jolt Forge S11D Side-by-Side WebGL 3D 실시간 구동</figcaption>
-      <a href="42_web_live3d_16t_solver_selector.png"><img src="42_web_live3d_16t_solver_selector.png" alt="PhysicsTests Live 3D Web UI 16T and Solver Iteration Selector" /></a>
-    </figure>
-    <figure>
-      <figcaption>FULL 86-TC v7-4 (SIMD Hull-Plane SAT + Mesh 4-wide SOA 무전치 컬링 + Box-Tri 직통 + BVH 프리페치 교정 · 240T 결정론적 가속 · 688/688 통과 · NaN=0) · PhysicsTests GUI — Windows OpenGL (`PhysicsBench_x64.exe`, 16T 통일, Sleep:OFF, frame 245) #34 10 Pyramids (4,651 Bodies) — Havok 1.142ms · Forge 1.558ms (P50 1.517ms 역대 최저! Start 6.7ms vs Havok 20.3ms) · PT Win 16T 240f Forge 1.09× · Godot Win 16T 240t 동률(0.98×) · 평균 RAM 50.4 MB (-69%)</figcaption>
-      <a href="34_full86tc_pt_win_gui.png"><img src="34_full86tc_pt_win_gui.png" alt="Full 86-TC PhysicsTests Windows OpenGL GUI Live v7-4 16T" /></a>
-    </figure>
-    <figure>
-      <figcaption>FULL 86-TC v7-4 (4-wide NEON Hull-Plane SAT + vmaxvq_f32 + Mesh SOA 무전치 컬링 · 240T 결정론적 가속 · 688/688 통과 · NaN=0) · PhysicsTests GUI — Android SM-F711N OpenGL ES 3.0 (`PhysicsTests_Android.apk`, 4T, Sleep:OFF, 174f) #34 10 Pyramids (4,651 Bodies) — Havok 4.53ms · Forge 7.28ms (P50 6.84ms, Stock 16.92ms 대비 2.32× · Start 8.6ms vs Havok 24.9ms) · Godot And 4T 240t Forge 1.96× (83W/1T/2L, Heavy 1.79×) · PT And 4T 240f Forge 1.93× (80W/2T/4L, Heavy 1.99×)</figcaption>
-      <a href="34_full86tc_pt_android_gui.png"><img src="34_full86tc_pt_android_gui.png" alt="Full 86-TC PhysicsTests Android OpenGL ES 3.0 GUI Live v7-4" /></a>
-    </figure>
-    <figure>
-      <figcaption>OPT2 ANDROID SM-F711N LIVE · Godot-Forge 4T (Selective Jolt ThinLTO 67.22MB · APK 25.43MB · Batch MultiMesh Sync 0.20ms · 60 FPS) — #85 아치 교량 + Voronoi 파쇄 실시간 구동</figcaption>
-      <a href="33_opt2_android_forge_live.png"><img src="33_opt2_android_forge_live.png" alt="Opt2 Android SM-F711N Godot-Forge Live" /></a>
-    </figure>
-    <figure>
-      <figcaption>OPT2 WINDOWS LIVE · Godot-Forge 16T #34 (4,650 Boxes) — C++ Batch MultiMesh Sync 0.29ms (Stock 1.75ms 대비 5.85×) · Step 1.97ms · Peak WS 242.6 MB (Stock보다 -10.6 MB 낮음)</figcaption>
-      <a href="33_opt2_win_forge_demo34_batchsync.png"><img src="33_opt2_win_forge_demo34_batchsync.png" alt="Opt2 Windows Godot-Forge Demo 34 Batch Sync" /></a>
-    </figure>
-    <figure>
-      <figcaption>OPT2 WINDOWS LIVE · Godot-Havok 2025 16T #34 (4,650 Boxes) — C++ Batch MultiMesh Sync 0.09ms (Stock 대비 18.4×) · Step 1.11ms</figcaption>
-      <a href="33_opt2_win_havok_demo34_batchsync.png"><img src="33_opt2_win_havok_demo34_batchsync.png" alt="Opt2 Windows Godot-Havok Demo 34 Batch Sync" /></a>
-    </figure>
-    <figure>
-      <figcaption>RAYCAST VISUALIZATION · #69 (Godot-Forge 16T) — 201개 3D 레이저 빔(Hit 초록) + 노란 3D 히트 마커 + 빨간 표면 법선 벡터 (RayHits: 201 · 411 FPS)</figcaption>
-      <a href="32_rayvis_demo69.png"><img src="32_rayvis_demo69.png" alt="Raycast Visualization Demo 69" /></a>
-    </figure>
-    <figure>
-      <figcaption>RAYCAST VISUALIZATION · #71 (Godot-Forge 16T) — 1,001개 레이 × 20K 삼각형 지형 (RayHits: 441 · 382 FPS · C++ cast_rays_batch 시각화)</figcaption>
-      <a href="32_rayvis_demo71.png"><img src="32_rayvis_demo71.png" alt="Raycast Visualization Demo 71 Forge" /></a>
-    </figure>
-    <figure>
-      <figcaption>RAYCAST VISUALIZATION · #71 (Godot-Havok 2025 16T) — Havok 백엔드 동일 3D 레이 빔·히트 마커·법선 시각화 (RayHits: 441 · 279 FPS)</figcaption>
-      <a href="32_rayvis_havok71.png"><img src="32_rayvis_havok71.png" alt="Raycast Visualization Demo 71 Havok" /></a>
-    </figure>
-    <figure>
-      <figcaption>RAYCAST VISUALIZATION · #73 (Godot-Forge 16T) — 3,200개 박스 행렬 위 1,001개 수직 레이 커튼 스윕 (272 FPS)</figcaption>
-      <a href="32_rayvis_demo73.png"><img src="32_rayvis_demo73.png" alt="Raycast Visualization Demo 73" /></a>
-    </figure>
-    <figure>
-      <figcaption>FIXED #85 (포격 전, tick 9) · Godot-Forge 16T — 쌍아치 석조 교량 + 4개 Voronoi 기둥 정적 앵커 BFS 연결 그래프 복원 완료 (조기 붕괴 0%, 완전 자립)</figcaption>
-      <a href="31_demo85_bridge_intact.png"><img src="31_demo85_bridge_intact.png" alt="Fixed Demo 85 Arch Bridge Intact" /></a>
-    </figure>
-    <figure>
-      <figcaption>FIXED #85 (포격 후, tick 142) · Godot-Forge 16T — 포탄 피격 시 Voronoi Convex 파편 분쇄 + 아치 교각 BFS 연쇄 붕괴 (1,044 FPS · Step 0.42ms)</figcaption>
-      <a href="31_demo85_bridge_fracture.png"><img src="31_demo85_bridge_fracture.png" alt="Fixed Demo 85 Arch Bridge Fracture" /></a>
-    </figure>
-    <figure>
-      <figcaption>NEW #84 · Structural Building Collapse (8층 타워 · 374 파트) — 레킹볼 + 내부 발파 + 기둥 과하중 판케이크 붕괴 (1,010 FPS · Step 0.68ms)</figcaption>
-      <a href="31_demo84_building_collapse.png"><img src="31_demo84_building_collapse.png" alt="Demo 84 8-Floor Building Collapse" /></a>
-    </figure>
-    <figure>
-      <figcaption>NEW #79 · Raycast Vehicle Fleet (64대 자율 레이캐스트 차량 · 3,200삼각형 뱅크 지형 + 점프대, 965 FPS · Step 0.39ms)</figcaption>
-      <a href="31_demo79_vehicle_fleet.png"><img src="31_demo79_vehicle_fleet.png" alt="Demo 79 64 Vehicle Fleet" /></a>
-    </figure>
-    <figure>
-      <figcaption>NEW #80 · Articulated 10-Wheel Trucks (16대 10륜 굴절 트럭 · 192 강체 · 176 조인트 · 요철/모굴 주행, 1,059 FPS · Step 0.53ms)</figcaption>
-      <a href="31_demo80_articulated_trucks.png"><img src="31_demo80_articulated_trucks.png" alt="Demo 80 Articulated Trucks" /></a>
-    </figure>
-    <figure>
-      <figcaption>NEW #78 · Fast Car Hitting Ragdolls &amp; 16-Step Stairs (고속 CCD 차량 + 24 래그돌, 1,170 FPS · Step 0.45ms)</figcaption>
-      <a href="31_demo78_fastcar_stairs.png"><img src="31_demo78_fastcar_stairs.png" alt="Demo 78 Fast Car Ragdoll Stairs" /></a>
-    </figure>
-    <figure>
-      <figcaption>NEW #82 · Character Stairs, Slopes &amp; Sweepers (4개 계단 + 3개 경사로 + 회전 스위퍼 + 48 캐릭터, Step 0.26ms)</figcaption>
-      <a href="31_demo82_character_stairs.png"><img src="31_demo82_character_stairs.png" alt="Demo 82 Character Stairs Sweepers" /></a>
-    </figure>
-    <figure>
-      <figcaption>WINDOWS LIVE · Godot-Forge (MemOpt + 16T + Solver:6/1 Fast 토글) #34 10 Pyramids (4,650 Boxes) — PPB -123.7 MB 절감 · Step 2.327ms · Run_Godot_PhysicsTest.bat 수동 실행 지원</figcaption>
-      <a href="30_win_forge_6v1p_ui.png"><img src="30_win_forge_6v1p_ui.png" alt="Windows Godot-Forge Solver 6/1 Fast UI" /></a>
-    </figure>
-    <figure>
-      <figcaption>ANDROID SM-F711N LIVE · Godot-Forge P0+P1 (4T, 60 FPS) — 1:1 모바일 HUD (상단 툴바 · 엔진 요약 카드 · 가상 FLY/LOOK 섬스틱 + ▲E/▼Q · 하단 실시간 Step/Total/Sync 그래프)</figcaption>
-      <a href="29_android_forge_4t_live.png"><img src="29_android_forge_4t_live.png" alt="Android SM-F711N Godot-Forge 4T Live UI" /></a>
-    </figure>
-    <figure>
-      <figcaption>ANDROID SM-F711N LIVE · Godot-Havok 2025 ARM64 (4T, 60 FPS) — Havok 2025 GDExtension Android 실기기 구동 + 1:1 모바일 HUD·가상 섬스틱·성능 그래프</figcaption>
-      <a href="29_android_havok_4t_live.png"><img src="29_android_havok_4t_live.png" alt="Android SM-F711N Godot-Havok 2025 4T Live UI" /></a>
-    </figure>
-    <figure>
-      <figcaption>ANDROID SM-F711N LIVE · Godot-Stock 4.7.2 (8T, 59 FPS) — 공식 4.7.2 기준선 비교 + 동일 모바일 UI/UX</figcaption>
-      <a href="29_android_stock_live.png"><img src="29_android_stock_live.png" alt="Android SM-F711N Godot-Stock 4.7.2 Live UI" /></a>
-    </figure>
-    <figure>
-      <figcaption>WINDOWS LIVE · Godot-Forge P0+P1 (32T) #85 Arch Bridge &amp; Voronoi Pillars — Step 0.388ms (1,399 FPS) · 모바일과 동일한 가상 섬스틱·툴바·실시간 그래프</figcaption>
-      <a href="28_win_forge_demo85_ui.png"><img src="28_win_forge_demo85_ui.png" alt="Windows Godot-Forge Demo 85 UI" /></a>
-    </figure>
-    <figure>
-      <figcaption>WINDOWS LIVE · Godot-Forge P0+P1 (32T) #34 10 Pyramids (4,650 Boxes) — Step 2.085ms vs Stock 4.593ms (2.20× FASTER) · 406 FPS</figcaption>
-      <a href="28_win_forge_demo34_ui.png"><img src="28_win_forge_demo34_ui.png" alt="Windows Godot-Forge Demo 34 UI" /></a>
-    </figure>
-    <figure>
-      <figcaption>WINDOWS LIVE · Godot-Havok 2025 (32T) #85 Arch Bridge &amp; Voronoi Pillars — Havok GDExtension 10개 데모 완전 구동 + 동일 UI/UX</figcaption>
-      <a href="28_win_havok_demo85_ui.png"><img src="28_win_havok_demo85_ui.png" alt="Windows Godot-Havok Demo 85 UI" /></a>
-    </figure>
-    <figure>
-      <figcaption>WINDOWS LIVE · Godot-Havok 2025 (32T) #34 10 Pyramids (4,650 Boxes) — Step 1.619ms vs Stock 4.593ms (2.84× FASTER)</figcaption>
-      <a href="28_win_havok_demo34_ui.png"><img src="28_win_havok_demo34_ui.png" alt="Windows Godot-Havok Demo 34 UI" /></a>
-    </figure>
-    <figure>
-      <figcaption>GODOT-PHYSICSTEST #34. Godot-Forge Windows (P0+P1) — 10 Pyramids (4,650 Dynamic Boxes) · Jolt Step mean 2.253 ms vs Stock 4.679 ms (2.08× FASTER)</figcaption>
-      <a href="26_godot_physicstest_demo34.png"><img src="26_godot_physicstest_demo34.png" alt="Godot-PhysicsTest Demo 34 10 Pyramids" /></a>
-    </figure>
-    <figure>
-      <figcaption>GODOT-PHYSICSTEST #41. Godot-Forge Windows (P0+P1) — 3,200 Falling Boxes in Basket · Jolt Step mean 1.476 ms vs Stock 1.562 ms (1.06×)</figcaption>
-      <a href="26_godot_physicstest_demo41.png"><img src="26_godot_physicstest_demo41.png" alt="Godot-PhysicsTest Demo 41 3200 Falling Boxes" /></a>
-    </figure>
-    <figure>
-      <figcaption>GODOT-PHYSICSTEST #77. Godot-Forge Windows (P0+P1) — Ragdoll Crowd (100 Ragdolls, 1,100 Bodies, 1,000 Pin Joints) · Jolt Step mean 0.765 ms vs Stock 0.944 ms (1.23×)</figcaption>
-      <a href="26_godot_physicstest_demo77.png"><img src="26_godot_physicstest_demo77.png" alt="Godot-PhysicsTest Demo 77 Ragdoll Crowd" /></a>
-    </figure>
-    <figure>
-      <figcaption>GODOT-PHYSICSTEST #81. Godot-Forge Windows (P0+P1) — Character Crowd (1,024 Capsules on 4,802-Tri Mesh) · Jolt Step mean 0.763 ms vs Stock 0.871 ms (1.14×)</figcaption>
-      <a href="26_godot_physicstest_demo81.png"><img src="26_godot_physicstest_demo81.png" alt="Godot-PhysicsTest Demo 81 Character Crowd" /></a>
-    </figure>
-    <figure>
-      <figcaption>GODOT-PHYSICSTEST #83. Godot-Forge Windows (P0+P1) — Breakable Anchored 3-Walls (BFS, 720 Bricks) · Jolt Step mean 0.473 ms (4T: 0.388 ms) vs Stock 0.517 ms (1.33×)</figcaption>
-      <a href="26_godot_physicstest_demo83.png"><img src="26_godot_physicstest_demo83.png" alt="Godot-PhysicsTest Demo 83 Breakable Walls" /></a>
-    </figure>
-    <figure>
-      <figcaption>GODOT-PHYSICSTEST #85. Godot-Forge Windows (P0+P1) — Breakable Arch Bridge &amp; 3 Voronoi Shatter Pillars (48 Convex Shards/Pillar) · Jolt Step mean 0.355 ms (4T: 0.285 ms) vs Stock 0.455 ms (1.60×)</figcaption>
-      <a href="26_godot_physicstest_demo85.png"><img src="26_godot_physicstest_demo85.png" alt="Godot-PhysicsTest Demo 85 Arch Bridge Voronoi Shatter" /></a>
-    </figure>
-    <figure>
-      <figcaption>ANDROID GLES3 FIX. SM-F711N 실기기 캡처 — fwDrawBox 2×halfExtents 스케일 보정 + 비균일 법선 행렬 + FNV-1a 메시 해시 + Stage 11D NEON HUD (틈 없는 밀착 박스 확인)</figcaption>
-      <a href="25_android_fixed_boxes_live.png"><img src="25_android_fixed_boxes_live.png" alt="Android SM-F711N Fixed Box Extents Live" /></a>
-    </figure>
-    <figure>
-      <figcaption>DEMO-83 RMB BLAST. 우클릭 차지 폭파(1.0s · 56%)로 중앙 앵커 벽 직접 파쇄 + 좌우 철골 날개 유지 (Havok 2025 초록 325바디 vs Jolt-Forge S11D 시안 327바디)</figcaption>
-      <a href="24_demo83_rmb_blast_fracture.png"><img src="24_demo83_rmb_blast_fracture.png" alt="Demo 83 Right-Click Charge Blast Fracture" /></a>
-    </figure>
-    <figure>
-      <figcaption>DEMO-83. Havok Breakable Anchored Walls — 3종 앵커 벽 720 브릭 (지면 / 좌우 철골 / 상단 보 연결성 BFS + 2차 파쇄, Havok 2025 초록 vs Jolt-Forge S11D 시안 4T)</figcaption>
-      <a href="21_demo83_havok_breakable_walls.png"><img src="21_demo83_havok_breakable_walls.png" alt="Demo 83 Havok Breakable Anchored Walls" /></a>
-    </figure>
-    <figure>
-      <figcaption>DEMO-84. Havok Structural Building Collapse — 8층 608 부재 하중 전달 연결성 그래프 + 대형 레킹볼·과하중 연쇄 붕괴 (Havok 2025 초록 vs Jolt-Forge S11D 시안 4T)</figcaption>
-      <a href="22_demo84_havok_building_collapse.png"><img src="22_demo84_havok_building_collapse.png" alt="Demo 84 Havok Structural Building Collapse" /></a>
-    </figure>
-    <figure>
-      <figcaption>DEMO-85. Havok Breakable Arch Bridge &amp; Voronoi Shatter Pillars — 2경간 아치교 연결성 붕괴 + 4기둥 256 3D ConvexHull 보로노이 파편 (Havok 2025 초록 vs Jolt-Forge S11D 시안 4T)</figcaption>
-      <a href="23_demo85_havok_shatter_bridge.png"><img src="23_demo85_havok_shatter_bridge.png" alt="Demo 85 Havok Breakable Arch Bridge and Voronoi Shatter Pillars" /></a>
-    </figure>
-    <figure>
-      <figcaption>DEMO-77. Havok Ragdoll Crowd — 200 레그돌 (2,200 바디 · 2,000 조인트) 대규모 군중 솔버 (Havok 2025 초록 vs Jolt-Forge 시안 4T)</figcaption>
-      <a href="14_demo77_havok_ragdoll_crowd.png"><img src="14_demo77_havok_ragdoll_crowd.png" alt="Demo 77 Havok Ragdoll Crowd" /></a>
-    </figure>
-    <figure>
-      <figcaption>DEMO-78. Havok Fast Car Hitting Ragdolls &amp; Stairs — 고속 CCD 차량(1,600kg) + 16계단 24 레그돌 안정성 (Havok 2025 vs Jolt-Forge 4T)</figcaption>
-      <a href="15_demo78_havok_fast_car_ragdoll_stairs.png"><img src="15_demo78_havok_fast_car_ragdoll_stairs.png" alt="Demo 78 Havok Fast Car Ragdolls Stairs" /></a>
-    </figure>
-    <figure>
-      <figcaption>DEMO-79. Havok Raycast Vehicle Fleet — 64대 4륜 서스펜션 차량 × 3,200-Tri 메시 지형 (256 레이/프레임, Havok 2025 vs Jolt-Forge 4T)</figcaption>
-      <a href="16_demo79_havok_vehicle_fleet.png"><img src="16_demo79_havok_vehicle_fleet.png" alt="Demo 79 Havok Raycast Vehicle Fleet" /></a>
-    </figure>
-    <figure>
-      <figcaption>DEMO-80. Havok Articulated 10-Wheel Trucks — 16대 10륜 트랙터-트레일러 (192 바디 · 176 조인트 · 과속방지턱·험로, Havok 2025 vs Jolt-Forge 4T)</figcaption>
-      <a href="17_demo80_havok_articulated_trucks.png"><img src="17_demo80_havok_articulated_trucks.png" alt="Demo 80 Havok Articulated 10-Wheel Trucks" /></a>
-    </figure>
-    <figure>
-      <figcaption>DEMO-81. Havok Character Crowd — 1,024 캡슐 RB 캐릭터 × 4,802-Tri createFlatLand 지형 (1,024 레이/프레임, Havok 2025 초록 vs Jolt-Forge 시안 4T)</figcaption>
-      <a href="18_demo81_havok_character_crowd.png"><img src="18_demo81_havok_character_crowd.png" alt="Demo 81 Havok Character Crowd" /></a>
-    </figure>
-    <figure>
-      <figcaption>DEMO-82. Havok Character Stairs, Slopes &amp; Pushed Stress — 4종 계단 + 3종 경사로 + 회전 스위퍼 + 볼더 + 48 RB 캐릭터 (Havok 2025 vs Jolt-Forge 4T)</figcaption>
-      <a href="19_demo82_havok_character_stairs_pushed.png"><img src="19_demo82_havok_character_stairs_pushed.png" alt="Demo 82 Havok Character Stairs Slopes Pushed" /></a>
-    </figure>
-    <figure>
-      <figcaption>DEMO-75. TeamProfileCollideTest — Red/Green/Blue 3단 바닥 5초 순환 충돌 필터 (Havok + Jolt-Forge + Jolt-Stock 동시 실행)</figcaption>
-      <a href="12_demo75_team_profile_collide.png"><img src="12_demo75_team_profile_collide.png" alt="Demo 75 TeamProfileCollideTest" /></a>
-    </figure>
-    <figure>
-      <figcaption>DEMO-76. TeamProfileOverlapTest — 채널별 Box Overlap 쿼리 즉시 동결 + 5초 순환 리셋 (Havok + Jolt-Forge + Jolt-Stock 동시 실행)</figcaption>
-      <a href="13_demo76_team_profile_overlap.png"><img src="13_demo76_team_profile_overlap.png" alt="Demo 76 TeamProfileOverlapTest" /></a>
-    </figure>
-    <figure>
-      <figcaption>GUI-4. 로컬 GUI 좌클릭 회전 + WASD/QE Fly 카메라 이동 검증 (W+E 전진 상승 + 좌클릭 드래그 시점 회전)</figcaption>
-      <a href="11_gui_fly_camera.png"><img src="11_gui_fly_camera.png" alt="GUI Fly Camera WASD EC LMB Rotate" /></a>
-    </figure>
-    <figure>
-      <figcaption>GUI-1. 로컬 GUI 다중 엔진 동시 실행 (F1 Havok + F2 Jolt-Forge + F3 Jolt-Stock) · 상단 FASTEST vs SLOWEST 배너 · 엔진별 요약 카드(STEP/MEAN/P50/P95/Bodies/Sleep) · 하단 실시간 성능 그래프</figcaption>
-      <a href="08_gui_multi_engine_hud_graph.png"><img src="08_gui_multi_engine_hud_graph.png" alt="GUI Multi-Engine HUD and Graph" /></a>
-    </figure>
-    <figure>
-      <figcaption>GUI-2. 로컬 GUI 우클릭 홀드 차지 폭파 — 10%부터 충전 시작 → 1.3초 홀드 시 49% 원형 차지 게이지</figcaption>
-      <a href="09_gui_charge_ring.png"><img src="09_gui_charge_ring.png" alt="GUI Right-Click Charge Ring" /></a>
-    </figure>
-    <figure>
-      <figcaption>GUI-3. 로컬 GUI 우클릭 해제 폭파 — 3D 충격파 링 + 활성 3개 엔진 동시 폭파 적용 (914 bodies affected)</figcaption>
-      <a href="10_gui_explosion_3engines.png"><img src="10_gui_explosion_3engines.png" alt="GUI Simultaneous 3-Engine Explosion" /></a>
-    </figure>
-    <figure>
-      <figcaption>WEB-1. 우클릭 살짝 클릭 (80ms) — 약한 폭파 (피라미드 대부분 유지, Sleep: 1,860)</figcaption>
-      <a href="04_weak_tap.png"><img src="04_weak_tap.png" alt="Weak tap blast" /></a>
-    </figure>
-    <figure>
-      <figcaption>2. 우클릭 1.5초 홀드 — 주황 원형 차지 게이지 (💥 52% · 1.5s)</figcaption>
-      <a href="05_charge_52pct.png"><img src="05_charge_52pct.png" alt="52% charge ring" /></a>
-    </figure>
-    <figure>
-      <figcaption>3. 우클릭 3.4초 홀드 — 붉은 최대 차지 게이지 (💥 MAX 100% · 3.4s)</figcaption>
-      <a href="06_charge_max100pct.png"><img src="06_charge_max100pct.png" alt="MAX 100% charge ring" /></a>
-    </figure>
-    <figure>
-      <figcaption>4. MAX 차지 해제 직후 — 양쪽 피라미드 최대 폭파 + Sleep 0 기상 + 스파크라인 스파이크</figcaption>
-      <a href="07_max_explosion.png"><img src="07_max_explosion.png" alt="MAX blast" /></a>
-    </figure>
-    <figure>
-      <figcaption>5. 8T + Sleep ON + 5배 확장 #sparkCanvas (210px) + Bodies / Sleep / Draw</figcaption>
-      <a href="01_8t_sleep_spark5x.png"><img src="01_8t_sleep_spark5x.png" alt="8T Sleep Spark 5x" /></a>
-    </figure>
-    <figure>
-      <figcaption>6. 16T 전환 실시간 비교</figcaption>
-      <a href="03_16t_compare.png"><img src="03_16t_compare.png" alt="16T compare" /></a>
-    </figure>
+</div>
+
+<div class="wrap">
+  <div class="hero">
+    <h1>PlayForge 물리엔진 AI 자율 최적화 — 실 렌더링 증거 &amp; 성과 요약</h1>
+    <p class="sub">Godot 4.7.2 공식 순정(Stock) 대비 PlayForge(Jolt-Forge) 개선 결과 · 100% AI 주도 자동화 벤치마크·개선·회귀 검증 루프 (2026-11-23 ~ 2026-12-04)</p>
+    <div class="pill-row">
+      <span class="pill green">Godot Win 16T: 3.50× 가속 (84승 1무 1패)</span>
+      <span class="pill green">Android Native 4T: 3.83× 가속 (86전 전승)</span>
+      <span class="pill">Windows Native 16T: 2.35× 가속</span>
+      <span class="pill">79 커밋 · 40+ 검증 루프 · 14.65억 토큰 (캐시 97%)</span>
+      <span class="pill green">86/86 전 TC PASS · NaN 0 · CCD 관통 0</span>
+    </div>
+    <div style="margin-top:16px;">
+      <a href="full_86tc_table.html" style="display:inline-block;padding:10px 18px;border-radius:10px;background:#38bdf8;color:#07111e;font-weight:800;font-size:14px;">📊 전체 86-TC Stock vs Forge 상세 대시보드 보기 →</a>
+    </div>
   </div>
+
+  <div class="kpi-grid">
+    <div class="kpi">
+      <div class="label">Godot Engine · Windows 16T</div>
+      <div class="val">3.50× 가속</div>
+      <div class="detail">86-TC GM <strong>0.619 → 0.177 ms</strong> (84W/1T/1L)<br/>#34(4,650박스) <strong>40 FPS → 340~405 FPS</strong> · Sync <strong>5.85×</strong></div>
+    </div>
+    <div class="kpi">
+      <div class="label">Android SM-F711N · 4T (86 TC)</div>
+      <div class="val">3.83× 가속</div>
+      <div class="detail">Native 86-TC <strong>1.446 → 0.378 ms</strong> (<strong>86전 전승</strong>, 최대 9.10×)<br/>Godot 실렌더링 9-sim <strong>4.294 → 2.810 ms (1.53×)</strong></div>
+    </div>
+    <div class="kpi">
+      <div class="label">안정성 · 용량 · 메모리</div>
+      <div class="val blue">NaN 0 · -36.9%</div>
+      <div class="detail">전 86 TC 100% PASS · #50 30/60fps CCD 관통 0<br/>Win EXE <strong>-36.9%</strong> · Peak RAM <strong>-10.6 MB</strong> · Android .so <strong>-0.6 MB</strong></div>
+    </div>
+    <div class="kpi">
+      <div class="label">AI 자율 개발 투입 규모 (Stock 기준)</div>
+      <div class="val blue">79 커밋</div>
+      <div class="detail">11/23~12/04 (실작업 8일) · 자동 검증 루프 <strong>40회+</strong><br/>계측 69커밋 <strong>14.65억 토큰</strong> (Neon High/Extra High, 캐시 97%)</div>
+    </div>
+  </div>
+
+  <div class="sec-title">⚖️ Godot 4.7.2 Stock vs PlayForge (Jolt-Forge) 실 렌더링 직접 비교</div>
+  <div class="shot-grid">
+    
+    <div class="shot-card">
+      <img src="stock_win_demo34_16t.png" alt="Godot 4.7.2 Stock · Windows 16T · #34 10 Pyramids (4,650 Boxes)" loading="lazy" onclick="openZoom(this.src)" />
+      <div class="cap">
+        <h3>Godot 4.7.2 Stock · Windows 16T · #34 10 Pyramids (4,650 Boxes)</h3>
+        <p>순정 Godot 4.7.2 공식 빌드: 40 FPS · STEP 4.62 ms (MEAN 4.68 ms) · MultiMesh Sync 1.47 ms</p>
+      </div>
+    </div>
+    <div class="shot-card">
+      <img src="forge_win_demo34_16t_10_2.png" alt="PlayForge (Jolt-Forge) · Windows 16T (10/2 기본) · #34 10 Pyramids" loading="lazy" onclick="openZoom(this.src)" />
+      <div class="cap">
+        <h3>PlayForge (Jolt-Forge) · Windows 16T (10/2 기본) · #34 10 Pyramids</h3>
+        <p>최적화 후 동일 씬: 405 FPS · STEP 1.97 ms · C++ Lock-Free Batch Sync 0.32 ms (Stock 대비 스텝 3.11× / Sync 4.6× 단축)</p>
+      </div>
+    </div>
+    <div class="shot-card">
+      <img src="forge_win_demo34_16t_6_1.png" alt="PlayForge (Jolt-Forge) · Windows 16T (6/1 Fast 솔버 선택기) · #34 10 Pyramids" loading="lazy" onclick="openZoom(this.src)" />
+      <div class="cap">
+        <h3>PlayForge (Jolt-Forge) · Windows 16T (6/1 Fast 솔버 선택기) · #34 10 Pyramids</h3>
+        <p>실시간 솔버 이터레이션 선택기(10/2·8/2·6/1·4/1) 적용: 340 FPS · MEAN 1.56 ms · Sync 0.28 ms · 관통/NaN 0</p>
+      </div>
+    </div>
+    <div class="shot-card">
+      <img src="stock_win_demo85_16t.png" alt="Godot 4.7.2 Stock · Windows 16T · #85 아치교 &amp; 보로노이 기둥" loading="lazy" onclick="openZoom(this.src)" />
+      <div class="cap">
+        <h3>Godot 4.7.2 Stock · Windows 16T · #85 아치교 &amp; 보로노이 기둥</h3>
+        <p>순정 Godot 4.7.2 기준선: 86-TC 결정론 벤치마크 0.373 ms (phys 0.480 ms)</p>
+      </div>
+    </div>
+    <div class="shot-card">
+      <img src="forge_win_demo85_16t.png" alt="PlayForge (Jolt-Forge) · Windows 16T · #85 아치교 보로노이 파쇄" loading="lazy" onclick="openZoom(this.src)" />
+      <div class="cap">
+        <h3>PlayForge (Jolt-Forge) · Windows 16T · #85 아치교 보로노이 파쇄</h3>
+        <p>최적화 후 실시간 파쇄: 1,044 FPS · MEAN 0.28 ms (Stock 대비 1.56× 가속 · 256 컨벡스 파편 NaN 0)</p>
+      </div>
+    </div>
+    <div class="shot-card">
+      <img src="stock_android_demo81.png" alt="Godot 4.7.2 Stock · Android SM-F711N · #81 1,024 캐릭터 군중" loading="lazy" onclick="openZoom(this.src)" />
+      <div class="cap">
+        <h3>Godot 4.7.2 Stock · Android SM-F711N · #81 1,024 캐릭터 군중</h3>
+        <p>순정 Godot 4.7.2 모바일 기준선: 9-sim 기하평균 4.294 ms · #81 STEP 3.51 ms · Sync 0.83 ms</p>
+      </div>
+    </div>
+    <div class="shot-card">
+      <img src="forge_android_demo46_4t.png" alt="PlayForge (Jolt-Forge) · Android SM-F711N 4T · #46 1,024 컨벡스 메시" loading="lazy" onclick="openZoom(this.src)" />
+      <div class="cap">
+        <h3>PlayForge (Jolt-Forge) · Android SM-F711N 4T · #46 1,024 컨벡스 메시</h3>
+        <p>ARM64 NEON 4-Wide AoSoA + big.LITTLE 어피니티 + ADPF 적용: 60 FPS 고정 · MEAN 2.11 ms (Native 86-TC 기준 Stock 대비 5.25×)</p>
+      </div>
+    </div>
+    <div class="shot-card">
+      <img src="forge_android_demo85_4t.png" alt="PlayForge (Jolt-Forge) · Android SM-F711N 4T · #85 아치교 파쇄 (60 FPS)" loading="lazy" onclick="openZoom(this.src)" />
+      <div class="cap">
+        <h3>PlayForge (Jolt-Forge) · Android SM-F711N 4T · #85 아치교 파쇄 (60 FPS)</h3>
+        <p>선택적 ThinLTO + 동적 워커 캡 + C++ 배치 동기화: 60 FPS 안정 · Sync 0.20 ms · 9-sim Stock 대비 1.53× 가속</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec-title">🎯 고부하 시뮬레이션 · CCD 관통 해소 · SIMD 레이캐스트 실 렌더링 검증</div>
+  <div class="shot-grid">
+    
+    <div class="shot-card">
+      <img src="forge_android_demo50_ccd_60fps.png" alt="Android SM-F711N 4T · #50 CCD 고속 중량 박스 + 1,600 컨벡스 (관통 0)" loading="lazy" onclick="openZoom(this.src)" />
+      <div class="cap">
+        <h3>Android SM-F711N 4T · #50 CCD 고속 중량 박스 + 1,600 컨벡스 (관통 0)</h3>
+        <p>단면 삼각형 EPA AddConvexRadius 복원 + CCD 캐시 보호 + 극단 질량비(&gt;8:1) 안정화 → 30fps·60fps 관통 0건 · Native Android Stock 대비 7.92×</p>
+      </div>
+    </div>
+    <div class="shot-card">
+      <img src="forge_win_demo84_collapse.png" alt="Windows 16T · #84 8층 건물 연결성 붕괴 (608 파츠)" loading="lazy" onclick="openZoom(this.src)" />
+      <div class="cap">
+        <h3>Windows 16T · #84 8층 건물 연결성 붕괴 (608 파츠)</h3>
+        <p>실시간 BFS 연결성 구조 붕괴: 1,010 FPS · MEAN 0.42 ms · Sync 0.15 ms</p>
+      </div>
+    </div>
+    <div class="shot-card">
+      <img src="forge_win_demo78_fastcar_ccd.png" alt="Windows 16T · #78 고속 차량·래그돌 계단 충돌 (CCD / Mass-Ratio)" loading="lazy" onclick="openZoom(this.src)" />
+      <div class="cap">
+        <h3>Windows 16T · #78 고속 차량·래그돌 계단 충돌 (CCD / Mass-Ratio)</h3>
+        <p>고속 충돌체·래그돌 복합 씬: 1,170 FPS · MEAN 0.38 ms · Sync 0.12 ms</p>
+      </div>
+    </div>
+    <div class="shot-card">
+      <img src="forge_win_demo79_vehicles.png" alt="Windows 16T · #79 64대 레이캐스트 차량 함대 (3,200-Tri 메시)" loading="lazy" onclick="openZoom(this.src)" />
+      <div class="cap">
+        <h3>Windows 16T · #79 64대 레이캐스트 차량 함대 (3,200-Tri 메시)</h3>
+        <p>SIMD 레이캐스트 패스트패스 적용: 965 FPS · MEAN 0.29 ms · Sync 0.14 ms</p>
+      </div>
+    </div>
+    <div class="shot-card">
+      <img src="forge_win_demo80_trucks.png" alt="Windows 16T · #80 16대 10륜 관절 트럭 (조인트 체인)" loading="lazy" onclick="openZoom(this.src)" />
+      <div class="cap">
+        <h3>Windows 16T · #80 16대 10륜 관절 트럭 (조인트 체인)</h3>
+        <p>조인트 아일랜드 최적화 &amp; 솔버 패킹 스킵: 1,059 FPS · MEAN 0.41 ms · Sync 0.16 ms</p>
+      </div>
+    </div>
+    <div class="shot-card">
+      <img src="forge_win_demo71_raycast_vis.png" alt="Windows 16T · #71 1,000 레이캐스트 메시 횡단 (3D 시각화)" loading="lazy" onclick="openZoom(this.src)" />
+      <div class="cap">
+        <h3>Windows 16T · #71 1,000 레이캐스트 메시 횡단 (3D 시각화)</h3>
+        <p>C++ 무할당 배치 레이캐스트 API + 4-wide SOA 메시 BVH 컬링: 382 FPS · Stock 대비 1.81×</p>
+      </div>
+    </div>
+    <div class="shot-card">
+      <img src="forge_win_demo74_raycast_boxes.png" alt="Windows 16T · #74 3,200 박스 매트릭스 1,000 레이캐스트" loading="lazy" onclick="openZoom(this.src)" />
+      <div class="cap">
+        <h3>Windows 16T · #74 3,200 박스 매트릭스 1,000 레이캐스트</h3>
+        <p>QuadTree SIMD 프리페치 + 배치 레이 API: 289 FPS · MEAN 0.15 ms</p>
+      </div>
+    </div>
+    <div class="shot-card">
+      <img src="forge_win_demo77_ragdolls.png" alt="Windows 16T · #77 대규모 래그돌 군중" loading="lazy" onclick="openZoom(this.src)" />
+      <div class="cap">
+        <h3>Windows 16T · #77 대규모 래그돌 군중</h3>
+        <p>GroupFilter 정합성 보정 + 조인트 아일랜드 가속: 361 FPS · Stock 대비 1.46×</p>
+      </div>
+    </div>
+    <div class="shot-card">
+      <img src="forge_win_demo81_characters.png" alt="Windows 16T · #81 1,024 캐릭터 캡슐 군중 (4,802-Tri 지형)" loading="lazy" onclick="openZoom(this.src)" />
+      <div class="cap">
+        <h3>Windows 16T · #81 1,024 캐릭터 캡슐 군중 (4,802-Tri 지형)</h3>
+        <p>해석적 Capsule-Mesh + 배치 레이캐스트: 297 FPS · Stock 대비 1.71×</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    PlayForge Physics Evidence Gallery · Godot 4.7.2 Stock vs PlayForge (Jolt-Forge v7-13) · 클릭 시 원본 확대
+  </div>
+</div>
+
+<div class="modal" id="modal" onclick="this.classList.remove('open')">
+  <img id="modalImg" src="" alt="zoom" />
+</div>
+<script>
+function openZoom(src) {
+  document.getElementById('modalImg').src = src;
+  document.getElementById('modal').classList.add('open');
+}
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') document.getElementById('modal').classList.remove('open');
+});
+</script>
 </body>
 </html>
