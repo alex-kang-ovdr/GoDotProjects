@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <base href="/physics-report/ism-showdown/" />
-<title>UE 5.6.1 Chaos vs Godot-Forge v7-13 — 로컬 물리 ISM 스트레스 성능·메모리·용량 대결</title>
+<title>UE 5.6.1 Chaos Opt(C1–C8) vs Godot-Forge v7-19 — 로컬 물리 ISM 스트레스 성능·메모리·용량 대결 (60 Hz 해제)</title>
 <style>
 :root {
   --bg:#0b101b; --bg2:#121a2b; --card:#162033; --border:#25344f;
@@ -68,11 +68,11 @@ tr:hover td { background:rgba(56,189,248,0.05); }
 </head>
 <body>
 <div class="topbar">
-  <div class="brand">PlayForge Physics · <span>UE 5.6.1 Chaos vs Godot-Forge v7-13 ISM</span></div>
+  <div class="brand">PlayForge Physics · <span>UE 5.6.1 Chaos Opt(C1–C8) vs Godot-Forge v7-19 ISM</span></div>
   <div class="nav">
     <a href="/physics-report/index.html">🖼️ 증거 스크린샷 &amp; 요약</a>
     <a href="/physics-report/full_86tc_table.html">📊 Full 86-TC 전수 데이터</a>
-    <a href="/physics-report/ism-showdown/" class="active">🔥 UE 5.6 Chaos vs Godot-Forge ISM 대결</a>
+    <a href="/physics-report/ism-showdown/" class="active">🔥 UE 5.6 Chaos Opt vs Godot-Forge ISM 대결</a>
   </div>
 </div>
 
@@ -88,26 +88,26 @@ tr:hover td { background:rgba(56,189,248,0.05); }
     <a href="#parity">8. 동일 조건 감사</a>
   </div>
   <div class="hero">
-    <h1>UE 5.6.1 Chaos vs Godot-Forge v7-13 — 로컬 물리 ISM 스트레스 성능·메모리·용량 대결</h1>
-    <p class="sub">Cooked/Packaged Release(TEST 기준, 무HUD·무오디오·최소 계측) 동일 지형(시드 1337·FNV 해시 5종 일치)·+5m 낙하 충돌 스트레스 실측 · 2026-12-04</p>
+    <h1>UE 5.6.1 Chaos Opt(C1–C8) vs Godot-Forge v7-19 — 로컬 물리 ISM 스트레스 성능·메모리·용량 대결</h1>
+    <p class="sub">Cooked/Packaged Release(TEST 기준, 무HUD·무오디오·최소 계측, <strong>Windows 양측 60 Hz 제한 해제 Every-Frame 1:1 · P-Core 0xFFFF</strong>) 동일 지형(시드 1337·FNV 해시 5종 일치)·+5m 낙하 충돌 및 3D 폭파 실측 · 2026-12-05</p>
     <div class="pill-row">
-      <span class="pill green">Win64 21,319블록: UE Shipping 259.3 ms (3.9 FPS) vs Forge 1.22 ms (60Hz 락 60 FPS)</span>
-      <span class="pill green">Android SM-F711N 4,149블록 (동등 4T): UE Shipping 71.5~94.4 ms vs Forge 16.6 ms (60 FPS · 히치 0)</span>
-      <span class="pill">폭파+Sleep OFF Size 96(Win): UE 107.5 ms vs Forge 60Hz 락 16.61 ms (히치 0)</span>
+      <span class="pill green">Win64 21,319블록(60 Hz 해제 1:1): UE Chaos Opt 41.12 ms (기존 259.3) vs Forge v7-19 1.69 ms (60Hz 락 60.0 FPS · 0h)</span>
+      <span class="pill green">Android SM-F711N 4,149블록 (동등 4T · 12/04): UE Shipping 71.5~94.4 ms vs Forge 16.6 ms (60 FPS · 히치 0)</span>
+      <span class="pill">폭파+Sleep OFF Size 144(Win · 1:1): UE Chaos Opt 72.3 ms (74h) vs Forge v7-19 14.49 ms (0h · 60Hz 락 16.67 ms 0h)</span>
       <span class="pill orange">용량: Win64 333.3 → 65.9 MiB (-80.2%) · Android Shipping APK 95.0 → 26.5 MiB (-72.1%)</span>
     </div>
   </div>
 
   <div class="kpi-grid">
     <div class="kpi">
-      <div class="label">Windows · Size 96 (9,428 동적 블록)</div>
-      <div class="val">60 FPS 무히치</div>
-      <div class="detail">UE 5.6.1 Shipping Chaos: <strong>98.05 ms (10.2 FPS · 히치 100%)</strong><br/>Godot-Forge v7-13: <strong>0.68 ms</strong> (60Hz 락 <strong>16.64 ms · 히치 0</strong> · 물리 2.09 ms)</div>
+      <div class="label">Windows · Size 96 (9,428 동적 블록 · 1:1)</div>
+      <div class="val">8.8× p50 · 0 hitch</div>
+      <div class="detail">UE 5.6.1 Chaos Opt(C1–C8): <strong>9.19 ms (109 FPS · p95 34.3)</strong> <span class="muted">(기존 98.1)</span><br/>Godot-Forge v7-19: <strong>1.04 ms</strong> (60Hz 락 <strong>16.67 ms · 히치 0</strong> · 물리 0.42 ms)</div>
     </div>
     <div class="kpi">
-      <div class="label">Windows · Size 144 (21,319 동적 블록)</div>
-      <div class="val">212× p50 · 59× p95</div>
-      <div class="detail">UE Shipping Chaos: <strong>259.3 ms (3.9 FPS, 슬로모션 196 cm)</strong><br/>Godot Stock: <strong>135.8 ms</strong> → Godot-Forge: <strong>1.22 ms</strong> (물리 <strong>5.88~6.34 ms</strong>)</div>
+      <div class="label">Windows · Size 144 (21,319 동적 블록 · 1:1)</div>
+      <div class="val">24.3× p50 · 11.4× p95</div>
+      <div class="detail">UE Chaos Opt(C1–C8): <strong>41.12 ms (24.3 FPS · 41h)</strong> <span class="muted">(기존 259.3)</span><br/>Godot-Forge v7-19: <strong>1.69 ms</strong> (물리 <strong>0.65 ms</strong> · 폭파 Sleep OFF <strong>14.49 ms · 0h</strong>)</div>
     </div>
     <div class="kpi">
       <div class="label">Android SM-F711N · 동등 4T (2,410~4,149 블록)</div>
@@ -116,24 +116,24 @@ tr:hover td { background:rgba(56,189,248,0.05); }
     </div>
     <div class="kpi">
       <div class="label">메모리 (RAM) &amp; 배포 용량 (Shipping 기준)</div>
-      <div class="val orange">-48% PSS · -72~80% 용량</div>
-      <div class="detail">Win64 RAM(144): UE <strong>1,501 MB</strong> vs Forge <strong>734 MB</strong> · Android PSS(48): UE <strong>470 MB</strong> vs Forge <strong>245 MB</strong><br/>Win64 패키지: <strong>333.3 → 65.9 MiB</strong> · Android Shipping APK: <strong>95.0 → 26.5 MiB</strong></div>
+      <div class="val orange">-57% Win RAM · -72~80% 용량</div>
+      <div class="detail">Win64 RAM(144): UE Chaos Opt <strong>1,608 MB</strong> vs Forge <strong>697 MB</strong> · Android PSS(48): <strong>470 → 245 MB</strong><br/>Win64 패키지: <strong>333.3 → 65.9 MiB</strong> · Android Shipping APK: <strong>95.0 → 26.5 MiB</strong></div>
     </div>
   </div>
 
-  <div id="win" class="sec-title">1. Windows 로컬 물리 ISM 스트레스 대결 (1280×800 · VSync OFF · 5.0초 낙하·충돌·안정화)</div>
+  <div id="win" class="sec-title">1. Windows 로컬 물리 ISM 스트레스 대결 (1280×800 · VSync OFF · 60 Hz 해제 Every-Frame 1:1 · 5.0초)</div>
   <div class="table-wrap">
     <table>
       <thead>
         <tr>
           <th>규모 (블록)</th>
-          <th class="num">UE 5.6.1 Editor<br/>(DEV·Trace·HUD)</th>
-          <th class="num">UE 5.6.1 Shipping<br/>(TEST 기준·Batch)</th>
-          <th class="num">Godot 4.7.2 Stock<br/>(Release·GDScript)</th>
-          <th class="num">Godot-Forge v7-13<br/>(GDScript 어블레이션)</th>
-          <th class="num">Godot-Forge v7-13<br/>(PlayForgePhysicsBatch)</th>
-          <th class="num">Godot-Forge v7-13<br/>(60 Hz 1:1 락 검증)</th>
-          <th class="num">Forge vs<br/>UE Shipping</th>
+          <th class="num">UE 5.6.1 Editor<br/>(DEV·참고)</th>
+          <th class="num">UE 5.6.1 Chaos Opt<br/>(C1–C8 · 60 Hz 해제 1:1)</th>
+          <th class="num">Godot 4.7.2 Stock<br/>(Release·GDScript 참고)</th>
+          <th class="num">Godot-Forge v7-19<br/>(GDScript · 60 Hz 해제)</th>
+          <th class="num">Godot-Forge v7-19<br/>(Batch · 60 Hz 해제 1:1)</th>
+          <th class="num">Godot-Forge v7-19<br/>(60 Hz 1:1 락 검증)</th>
+          <th class="num">Forge vs<br/>UE Chaos Opt</th>
           <th class="num">Forge vs<br/>Godot Stock</th>
         </tr>
       </thead>
@@ -141,57 +141,57 @@ tr:hover td { background:rgba(56,189,248,0.05); }
     <tr>
       <td><strong>Size 24</strong><br/><span class="muted">629 blocks</span></td>
       <td class="num"><span class="muted">24.5 ms</span><br/><small class="muted">(40.8 FPS)</small></td>
-      <td class="num"><strong style="color:#fdba74">10.93 ms</strong><br/><small class="muted">p95 20.3 · 91.5 FPS</small></td>
+      <td class="num"><strong style="color:#fdba74">1.26 ms</strong><br/><small class="muted">p95 2.5 · 792 FPS · 기존 10.9</small></td>
       <td class="num">0.44 ms<br/><small class="muted">p95 1.0</small></td>
-      <td class="num">0.46 ms<br/><small class="muted">p95 0.9</small></td>
-      <td class="num"><strong style="color:#4ade80">0.46 ms</strong><br/><small class="muted">p95 0.80 · phys 0.57</small></td>
-      <td class="num"><strong style="color:#38bdf8">16.66 ms</strong><br/><small class="muted">60.0 FPS · p95 18.0</small></td>
-      <td class="num"><span class="badge b-ultra">23.8×</span><br/><small class="muted">p95 25.5×</small></td>
-      <td class="num"><span class="badge b-fast">1.0×</span></td>
+      <td class="num">0.77 ms<br/><small class="muted">p95 1.1</small></td>
+      <td class="num"><strong style="color:#4ade80">0.55 ms</strong><br/><small class="muted">p95 0.90 · phys 0.26</small></td>
+      <td class="num"><strong style="color:#38bdf8">16.67 ms</strong><br/><small class="muted">60.0 FPS · p95 16.8 · 0h</small></td>
+      <td class="num"><span class="badge b-ultra">2.3×</span><br/><small class="muted">p95 2.7×</small></td>
+      <td class="num"><span class="badge b-fast">0.8×</span></td>
     </tr>
     <tr>
       <td><strong>Size 48</strong><br/><span class="muted">2,410 blocks</span></td>
       <td class="num"><span class="muted">82.9 ms</span><br/><small class="muted">(12.1 FPS)</small></td>
-      <td class="num"><strong style="color:#fdba74">21.38 ms</strong><br/><small class="muted">p95 40.5 · 46.8 FPS</small></td>
+      <td class="num"><strong style="color:#fdba74">1.30 ms</strong><br/><small class="muted">p95 4.2 · 771 FPS · 기존 21.4</small></td>
       <td class="num">0.97 ms<br/><small class="muted">p95 7.3</small></td>
-      <td class="num">0.98 ms<br/><small class="muted">p95 1.8</small></td>
-      <td class="num"><strong style="color:#4ade80">0.51 ms</strong><br/><small class="muted">p95 0.97 · phys 0.83</small></td>
-      <td class="num"><strong style="color:#38bdf8">16.67 ms</strong><br/><small class="muted">60.0 FPS · p95 18.3</small></td>
-      <td class="num"><span class="badge b-ultra">42.3×</span><br/><small class="muted">p95 41.6×</small></td>
-      <td class="num"><span class="badge b-fast">1.9×</span></td>
+      <td class="num">1.56 ms<br/><small class="muted">p95 2.8</small></td>
+      <td class="num"><strong style="color:#4ade80">0.83 ms</strong><br/><small class="muted">p95 2.03 · phys 0.43</small></td>
+      <td class="num"><strong style="color:#38bdf8">16.67 ms</strong><br/><small class="muted">60.0 FPS · p95 16.8 · 0h</small></td>
+      <td class="num"><span class="badge b-ultra">1.6×</span><br/><small class="muted">p95 2.1×</small></td>
+      <td class="num"><span class="badge b-fast">1.2×</span></td>
     </tr>
     <tr>
       <td><strong>Size 64</strong><br/><span class="muted">4,149 blocks</span></td>
       <td class="num"><span class="muted">142.5 ms</span><br/><small class="muted">(7.0 FPS)</small></td>
-      <td class="num"><strong style="color:#fdba74">31.02 ms</strong><br/><small class="muted">p95 45.0 · 32.2 FPS</small></td>
+      <td class="num"><strong style="color:#fdba74">2.50 ms</strong><br/><small class="muted">p95 8.4 · 400 FPS · 기존 31.0</small></td>
       <td class="num">1.97 ms<br/><small class="muted">p95 16.3</small></td>
-      <td class="num">1.63 ms<br/><small class="muted">p95 3.1</small></td>
-      <td class="num"><strong style="color:#4ade80">0.55 ms</strong><br/><small class="muted">p95 1.07 · phys 1.08</small></td>
-      <td class="num"><strong style="color:#38bdf8">16.66 ms</strong><br/><small class="muted">60.0 FPS · p95 19.0</small></td>
-      <td class="num"><span class="badge b-ultra">56.3×</span><br/><small class="muted">p95 42.1×</small></td>
-      <td class="num"><span class="badge b-fast">3.6×</span></td>
+      <td class="num">2.16 ms<br/><small class="muted">p95 4.5</small></td>
+      <td class="num"><strong style="color:#4ade80">0.90 ms</strong><br/><small class="muted">p95 3.16 · phys 0.42</small></td>
+      <td class="num"><strong style="color:#38bdf8">16.67 ms</strong><br/><small class="muted">60.0 FPS · p95 16.8 · 0h</small></td>
+      <td class="num"><span class="badge b-ultra">2.8×</span><br/><small class="muted">p95 2.7×</small></td>
+      <td class="num"><span class="badge b-fast">2.2×</span></td>
     </tr>
     <tr>
       <td><strong>Size 96</strong><br/><span class="muted">9,428 blocks</span></td>
       <td class="num"><span class="muted">327.5 ms</span><br/><small class="muted">(3.1 FPS)</small></td>
-      <td class="num"><strong style="color:#fdba74">98.05 ms</strong><br/><small class="muted">p95 164.3 · 10.2 FPS</small></td>
+      <td class="num"><strong style="color:#fdba74">9.19 ms</strong><br/><small class="muted">p95 34.3 · 109 FPS · 기존 98.0</small></td>
       <td class="num">26.13 ms<br/><small class="muted">p95 159.2</small></td>
-      <td class="num">3.64 ms<br/><small class="muted">p95 8.0</small></td>
-      <td class="num"><strong style="color:#4ade80">0.68 ms</strong><br/><small class="muted">p95 1.73 · phys 2.09</small></td>
-      <td class="num"><strong style="color:#38bdf8">16.64 ms</strong><br/><small class="muted">60.1 FPS · p95 20.5</small></td>
-      <td class="num"><span class="badge b-ultra">145.2×</span><br/><small class="muted">p95 94.8×</small></td>
-      <td class="num"><span class="badge b-fast">38.7×</span></td>
+      <td class="num">4.18 ms<br/><small class="muted">p95 9.3</small></td>
+      <td class="num"><strong style="color:#4ade80">1.04 ms</strong><br/><small class="muted">p95 4.60 · phys 0.42</small></td>
+      <td class="num"><strong style="color:#38bdf8">16.67 ms</strong><br/><small class="muted">60.0 FPS · p95 16.7 · 0h</small></td>
+      <td class="num"><span class="badge b-ultra">8.8×</span><br/><small class="muted">p95 7.5×</small></td>
+      <td class="num"><span class="badge b-fast">25.1×</span></td>
     </tr>
     <tr>
       <td><strong>Size 144</strong><br/><span class="muted">21,319 blocks</span></td>
       <td class="num"><span class="muted">760.3 ms</span><br/><small class="muted">(1.3 FPS)</small></td>
-      <td class="num"><strong style="color:#fdba74">259.32 ms</strong><br/><small class="muted">p95 485.9 · 3.9 FPS</small></td>
+      <td class="num"><strong style="color:#fdba74">41.12 ms</strong><br/><small class="muted">p95 97.5 · 24 FPS · 기존 259.3</small></td>
       <td class="num">135.82 ms<br/><small class="muted">p95 357.0</small></td>
-      <td class="num">13.90 ms<br/><small class="muted">p95 76.0</small></td>
-      <td class="num"><strong style="color:#4ade80">1.22 ms</strong><br/><small class="muted">p95 8.21 · phys 6.34</small></td>
-      <td class="num"><strong style="color:#38bdf8">16.62 ms</strong><br/><small class="muted">60.2 FPS · p95 43.9</small></td>
-      <td class="num"><span class="badge b-ultra">212.0×</span><br/><small class="muted">p95 59.2×</small></td>
-      <td class="num"><span class="badge b-fast">111.1×</span></td>
+      <td class="num">9.07 ms<br/><small class="muted">p95 21.1</small></td>
+      <td class="num"><strong style="color:#4ade80">1.69 ms</strong><br/><small class="muted">p95 8.58 · phys 0.65</small></td>
+      <td class="num"><strong style="color:#38bdf8">16.66 ms</strong><br/><small class="muted">60.0 FPS · p95 16.8 · 0h</small></td>
+      <td class="num"><span class="badge b-ultra">24.3×</span><br/><small class="muted">p95 11.4×</small></td>
+      <td class="num"><span class="badge b-fast">80.4×</span></td>
     </tr></tbody>
     </table>
   </div>
@@ -199,78 +199,78 @@ tr:hover td { background:rgba(56,189,248,0.05); }
   <div class="chart-grid">
     <div class="chart-card">
       <img src="chart_1_win_frame_p50_scaling.png" alt="Windows Frame p50 Scaling" onclick="zoom(this.src)" />
-      <div class="cap">▲ Cooked Win64 Shipping(무HUD·무Trace·BatchUpdate)으로 UE를 최선 조건으로 끌어올린 뒤에도(Editor 대비 3~4.6× 단축), UE Chaos는 2,410블록(21.4 ms)부터 60 FPS를 이탈하고 21,319블록에서 3.9 FPS(슬로모션)로 붕괴. Godot-Forge v7-13은 21,319블록에서도 60Hz 1:1 락 p50 16.63 ms(60 FPS) 유지.</div>
+      <div class="cap">▲ 양측 모두 <strong>60 Hz 고정 물리 제한을 해제(Every-Frame 1:1, 매 프레임 1회 물리 스텝 강제)</strong>하여 프레임 희석 없이 재측정. UE Chaos는 Stage C1–C8 풀 최적화로 Size 24~96이 크게 단축(10.9→1.26 ms, Size 96 98.0→9.19 ms, Size 144 259.3→41.12 ms)되었으나, Size 144(21,319블록)에서 여전히 41.1 ms(24 FPS · 41 hitch)로 60 FPS를 이탈. Godot-Forge v7-19는 매 프레임 1:1 물리 수행에서도 Size 144 <strong>1.69 ms (0 hitch)</strong> 및 60Hz 1:1 락 <strong>16.67 ms (60.0 FPS · 0 hitch)</strong> 유지.</div>
     </div>
   </div>
 
-  <div id="blast" class="sec-title">2. 바닥 착지 후 3D 방사형 폭파 1회 (t=2.5s · 총 7.0s) — Sleep ON vs Sleep OFF 대결</div>
+  <div id="blast" class="sec-title">2. 바닥 착지 후 3D 방사형 폭파 1회 (t=2.5s · 총 7.0s · 60 Hz 해제 1:1) — Sleep ON vs Sleep OFF 대결</div>
   <div class="card" style="padding:12px 16px;font-size:13px;color:#cbd5e1;">
-    <strong>동일 폭파 조건</strong>: 착지 안정화(0~2.5s) 직후 섬 중앙 지하(<code>z = -1.5m - 0.10×size</code>)에서 반경 <code>R = 0.35×size</code>, 최대 속도 변화 <code>25 m/s</code>(선형 감쇠) 3D 상향 방사형 폭파 1회 적용 후 4.5초간 비산·재충돌·재안정화 계측.
+    <strong>동일 폭파 조건</strong>: 착지 안정화(0~2.5s) 직후 섬 중앙 지하(<code>z = -1.5m - 0.10×size</code>)에서 반경 <code>R = 0.35×size</code>, 최대 속도 변화 <code>25 m/s</code>(선형 감쇠) 3D 상향 방사형 폭파 1회 적용 후 4.5초간 비산·재충돌·재안정화를 양측 60 Hz 제한 해제(Every-Frame 1:1)로 계측.
   </div>
   <div class="table-wrap">
     <table>
       <thead>
         <tr>
           <th>규모 (블록 / 폭파 대상)</th>
-          <th class="num">UE 5.6.1 Shipping<br/>Sleep ON</th>
-          <th class="num">UE 5.6.1 Shipping<br/>Sleep OFF</th>
-          <th class="num">Godot Stock<br/>Sleep ON / OFF</th>
-          <th class="num">Godot-Forge 16T<br/>Sleep ON</th>
-          <th class="num">Godot-Forge 16T<br/>Sleep OFF</th>
+          <th class="num">UE Chaos Opt (C1–C8)<br/>Sleep ON (1:1)</th>
+          <th class="num">UE Chaos Opt (C1–C8)<br/>Sleep OFF (1:1)</th>
+          <th class="num">Godot Stock 참고<br/>Sleep ON / OFF</th>
+          <th class="num">Godot-Forge v7-19 16T<br/>Sleep ON (1:1)</th>
+          <th class="num">Godot-Forge v7-19 16T<br/>Sleep OFF (1:1)</th>
           <th class="num">Forge 60 Hz 1:1 락<br/>Sleep ON / OFF</th>
-          <th class="num">Forge vs UE<br/>(ON / OFF)</th>
+          <th class="num">Forge vs UE Opt<br/>(ON / OFF)</th>
         </tr>
       </thead>
       <tbody>
     <tr>
-      <td><strong>Size 24</strong><br/><span class="muted">629블록 (폭파 ~246)</span></td>
-      <td class="num"><strong style="color:#fdba74">5.18 ms</strong><br/><small class="muted">p95 9.3 · hitch 0</small></td>
-      <td class="num"><strong style="color:#f87171">6.16 ms</strong><br/><small class="muted">p95 10.7 · hitch 0</small></td>
+      <td><strong>Size 24</strong><br/><span class="muted">629블록 (폭파 ~235)</span></td>
+      <td class="num"><strong style="color:#fdba74">1.41 ms</strong><br/><small class="muted">p95 2.4 · hitch 0</small></td>
+      <td class="num"><strong style="color:#f87171">2.66 ms</strong><br/><small class="muted">p95 3.8 · hitch 0</small></td>
       <td class="num">0.45 / <span class='muted'>—</span><br/><small class="muted">p95 1.2</small></td>
-      <td class="num"><strong style="color:#4ade80">0.46 ms</strong><br/><small class="muted">p95 0.97 · phys 0.55</small></td>
-      <td class="num"><strong style="color:#38bdf8">0.45 ms</strong><br/><small class="muted">p95 0.92 · phys 0.80</small></td>
+      <td class="num"><strong style="color:#4ade80">0.62 ms</strong><br/><small class="muted">p95 0.91 · phys 0.31 · 0h</small></td>
+      <td class="num"><strong style="color:#38bdf8">0.84 ms</strong><br/><small class="muted">p95 0.97 · phys 0.50 · 0h</small></td>
       <td class="num"><span class='muted'>—</span></td>
-      <td class="num"><span class="badge b-ultra">ON 11.3×</span><br/><small class="muted">OFF 13.8×</small></td>
+      <td class="num"><span class="badge b-ultra">ON 2.3×</span><br/><small class="muted">OFF 3.2×</small></td>
     </tr>
     <tr>
-      <td><strong>Size 48</strong><br/><span class="muted">2,410블록 (폭파 ~866)</span></td>
-      <td class="num"><strong style="color:#fdba74">20.52 ms</strong><br/><small class="muted">p95 33.1 · hitch 2</small></td>
-      <td class="num"><strong style="color:#f87171">22.31 ms</strong><br/><small class="muted">p95 36.0 · hitch 1</small></td>
+      <td><strong>Size 48</strong><br/><span class="muted">2,410블록 (폭파 ~850)</span></td>
+      <td class="num"><strong style="color:#fdba74">2.02 ms</strong><br/><small class="muted">p95 5.4 · hitch 0</small></td>
+      <td class="num"><strong style="color:#f87171">8.12 ms</strong><br/><small class="muted">p95 10.6 · hitch 0</small></td>
       <td class="num">0.98 / 1.08 ms<br/><small class="muted">p95 6.6</small></td>
-      <td class="num"><strong style="color:#4ade80">0.50 ms</strong><br/><small class="muted">p95 1.18 · phys 0.81</small></td>
-      <td class="num"><strong style="color:#38bdf8">0.62 ms</strong><br/><small class="muted">p95 1.68 · phys 2.62</small></td>
-      <td class="num"><strong style='color:#38bdf8'>16.66</strong> / <strong>16.66 ms</strong><br/><small class='muted'>hitch 0 / 0</small></td>
-      <td class="num"><span class="badge b-ultra">ON 41.3×</span><br/><small class="muted">OFF 35.8×</small></td>
+      <td class="num"><strong style="color:#4ade80">1.16 ms</strong><br/><small class="muted">p95 2.02 · phys 0.71 · 0h</small></td>
+      <td class="num"><strong style="color:#38bdf8">2.02 ms</strong><br/><small class="muted">p95 3.90 · phys 1.45 · 0h</small></td>
+      <td class="num"><strong style='color:#38bdf8'>16.66</strong> / <strong>16.67 ms</strong><br/><small class='muted'>hitch 0 / 0</small></td>
+      <td class="num"><span class="badge b-ultra">ON 1.7×</span><br/><small class="muted">OFF 4.0×</small></td>
     </tr>
     <tr>
-      <td><strong>Size 64</strong><br/><span class="muted">4,149블록 (폭파 ~1,489)</span></td>
-      <td class="num"><strong style="color:#fdba74">31.16 ms</strong><br/><small class="muted">p95 55.5 · hitch 14</small></td>
-      <td class="num"><strong style="color:#f87171">47.14 ms</strong><br/><small class="muted">p95 61.8 · hitch 58</small></td>
+      <td><strong>Size 64</strong><br/><span class="muted">4,149블록 (폭파 ~1,475)</span></td>
+      <td class="num"><strong style="color:#fdba74">3.79 ms</strong><br/><small class="muted">p95 12.1 · hitch 0</small></td>
+      <td class="num"><strong style="color:#f87171">14.07 ms</strong><br/><small class="muted">p95 18.8 · hitch 0</small></td>
       <td class="num">2.43 / <span class='muted'>—</span><br/><small class="muted">p95 15.9</small></td>
-      <td class="num"><strong style="color:#4ade80">0.55 ms</strong><br/><small class="muted">p95 1.21 · phys 0.91</small></td>
-      <td class="num"><strong style="color:#38bdf8">0.57 ms</strong><br/><small class="muted">p95 1.70 · phys 2.88</small></td>
+      <td class="num"><strong style="color:#4ade80">1.14 ms</strong><br/><small class="muted">p95 3.32 · phys 0.63 · 0h</small></td>
+      <td class="num"><strong style="color:#38bdf8">3.31 ms</strong><br/><small class="muted">p95 5.76 · phys 2.44 · 0h</small></td>
       <td class="num"><span class='muted'>—</span></td>
-      <td class="num"><span class="badge b-ultra">ON 56.4×</span><br/><small class="muted">OFF 82.1×</small></td>
+      <td class="num"><span class="badge b-ultra">ON 3.3×</span><br/><small class="muted">OFF 4.2×</small></td>
     </tr>
     <tr>
-      <td><strong>Size 96</strong><br/><span class="muted">9,428블록 (폭파 ~3,360)</span></td>
-      <td class="num"><strong style="color:#fdba74">82.03 ms</strong><br/><small class="muted">p95 149.1 · hitch 77</small></td>
-      <td class="num"><strong style="color:#f87171">107.48 ms</strong><br/><small class="muted">p95 185.0 · hitch 59</small></td>
+      <td><strong>Size 96</strong><br/><span class="muted">9,428블록 (폭파 ~3,353)</span></td>
+      <td class="num"><strong style="color:#fdba74">19.74 ms</strong><br/><small class="muted">p95 37.1 · hitch 1</small></td>
+      <td class="num"><strong style="color:#f87171">33.95 ms</strong><br/><small class="muted">p95 41.5 · hitch 1</small></td>
       <td class="num">16.02 / 16.62 ms<br/><small class="muted">p95 138.7</small></td>
-      <td class="num"><strong style="color:#4ade80">0.76 ms</strong><br/><small class="muted">p95 1.75 · phys 1.94</small></td>
-      <td class="num"><strong style="color:#38bdf8">0.75 ms</strong><br/><small class="muted">p95 7.17 · phys 6.66</small></td>
-      <td class="num"><strong style='color:#38bdf8'>16.65</strong> / <strong>16.61 ms</strong><br/><small class='muted'>hitch 1 / 0</small></td>
-      <td class="num"><span class="badge b-ultra">ON 107.5×</span><br/><small class="muted">OFF 143.9×</small></td>
+      <td class="num"><strong style="color:#4ade80">1.50 ms</strong><br/><small class="muted">p95 5.89 · phys 0.77 · 0h</small></td>
+      <td class="num"><strong style="color:#38bdf8">6.38 ms</strong><br/><small class="muted">p95 8.53 · phys 5.09 · 0h</small></td>
+      <td class="num"><strong style='color:#38bdf8'>16.67</strong> / <strong>16.67 ms</strong><br/><small class='muted'>hitch 0 / 0</small></td>
+      <td class="num"><span class="badge b-ultra">ON 13.2×</span><br/><small class="muted">OFF 5.3×</small></td>
     </tr>
     <tr>
-      <td><strong>Size 144</strong><br/><span class="muted">21,319블록 (폭파 ~7,487)</span></td>
-      <td class="num"><strong style="color:#fdba74">200.62 ms</strong><br/><small class="muted">p95 540.6 · hitch 27</small></td>
-      <td class="num"><strong style="color:#f87171">250.18 ms</strong><br/><small class="muted">p95 436.3 · hitch 26</small></td>
+      <td><strong>Size 144</strong><br/><span class="muted">21,319블록 (폭파 ~7,482)</span></td>
+      <td class="num"><strong style="color:#fdba74">68.68 ms</strong><br/><small class="muted">p95 87.3 · hitch 72</small></td>
+      <td class="num"><strong style="color:#f87171">72.33 ms</strong><br/><small class="muted">p95 85.7 · hitch 74</small></td>
       <td class="num">130.22 / 139.89 ms<br/><small class="muted">p95 360.5</small></td>
-      <td class="num"><strong style="color:#4ade80">1.16 ms</strong><br/><small class="muted">p95 6.33 · phys 5.83</small></td>
-      <td class="num"><strong style="color:#38bdf8">1.80 ms</strong><br/><small class="muted">p95 115.03 · phys 24.55</small></td>
-      <td class="num"><strong style='color:#38bdf8'>16.70</strong> / <strong>18.35 ms</strong><br/><small class='muted'>hitch 26 / 52</small></td>
-      <td class="num"><span class="badge b-ultra">ON 172.4×</span><br/><small class="muted">OFF 139.0×</small></td>
+      <td class="num"><strong style="color:#4ade80">2.48 ms</strong><br/><small class="muted">p95 10.57 · phys 1.20 · 0h</small></td>
+      <td class="num"><strong style="color:#38bdf8">14.49 ms</strong><br/><small class="muted">p95 18.96 · phys 12.62 · 0h</small></td>
+      <td class="num"><strong style='color:#38bdf8'>16.67</strong> / <strong>16.67 ms</strong><br/><small class='muted'>hitch 0 / 0</small></td>
+      <td class="num"><span class="badge b-ultra">ON 27.7×</span><br/><small class="muted">OFF 5.0×</small></td>
     </tr></tbody>
     </table>
   </div>
@@ -278,17 +278,17 @@ tr:hover td { background:rgba(56,189,248,0.05); }
   <div class="chart-grid">
     <div class="chart-card">
       <img src="chart_8_blast_sleep_on_off.png" alt="Drop + 1 Explosion Sleep ON vs OFF" onclick="zoom(this.src)" />
-      <div class="cap">▲ (좌) 낙하 + 1회 폭파 7.0초 구간의 Sleep ON vs Sleep OFF 비교. Godot-Forge 16T는 <strong>Sleep OFF(100% 블록 7초 연속 활성 + 3,360블록 3D 폭파)</strong>에서도 Size 96 60Hz 락 <strong>16.61 ms (60 FPS · 히치 0회 · 물리 6.66 ms)</strong>를 방어. (우) Size 96 타임라인: t=2.5s 폭파 직후 Godot-Forge는 2~3초 만에 수렴하는 반면 UE Shipping Chaos는 82~185 ms로 지속 붕괴.</div>
+      <div class="cap">▲ (좌) 60 Hz 해제(Every-Frame 1:1) 낙하 + 1회 폭파 7.0초 구간의 Sleep ON vs Sleep OFF 비교. UE Chaos Opt(C1–C8)가 Stock 대비 3~10× 빨라졌음에도 Size 96(19.7 / 33.9 ms)·Size 144(68.7 / 72.3 ms · 72~74 hitch)에서 60 FPS를 이탈하는 반면, Godot-Forge v7-19 16T는 <strong>Size 144 Sleep OFF(21,319블록 100% 활성 + 7,480블록 3D 폭파)</strong>에서도 언캡 <strong>14.49 ms (69 FPS · 히치 0회)</strong> 및 60Hz 1:1 락 <strong>16.67 ms (60.0 FPS · 히치 0회)</strong>를 완벽 방어. (우) Size 96 7.0초 타임라인.</div>
     </div>
   </div>
 
-  <div id="threads" class="sec-title">3. 스레드 수 &amp; 솔버 Iteration 동등 조건 감사 및 실측 검증</div>
+  <div id="threads" class="sec-title">3. 스레드 수 &amp; 솔버 Iteration 동등 조건 감사 및 실측 검증 (60 Hz 해제 · 16T P-Core 0xFFFF)</div>
   <div class="card" style="padding:14px 18px;font-size:13px;">
-    <strong>핵심 결론 — 기본 조건은 오히려 Stock UE 5.6.1 쪽이 유리한 설정이었다</strong>:
+    <strong>핵심 결론 — C8 솔버 튜닝(4p/1v/0)과 동등 12패스(10p/2v/0) 모두 60 Hz 해제 1:1에서 교차 검증</strong>:
     <ul style="margin:8px 0 0 18px;padding:0;color:#cbd5e1;">
-      <li><strong>스레드 수 (i9-13900HX · 32 논리 코어)</strong>: Stock UE 5.6.1 Chaos 기본값은 <strong><code>30</code>개 TaskGraph 워커 스레드</strong>(32 논리 코어 전체 활용)인 반면, Godot-Forge v7-13 기본값은 P-Core 전용 <strong><code>16</code>개 워커 스레드</strong>(UE의 약 절반).</li>
-      <li><strong>솔버 Iteration 횟수</strong>: Stock UE 5.6.1 Chaos 기본값은 <code>8 Position + 2 Velocity + 1 Projection = <strong>11 패스</strong></code>인 반면, Godot-Forge v7-13 기본값은 <code>10 Velocity + 2 Position = <strong>12 패스</strong></code>로 더 많은 반복을 수행.</li>
-      <li><strong>강제 동등화 실측</strong>: UE를 Windows P-Core 16T 하드웨어 친화도(<code>0xFFFF</code>) + <code>10p/2v/0proj = 12 패스</code>로 맞추고, Godot-Forge도 <code>8v/2p = 10 패스</code>로 맞춘 교차 매트릭스에서도 전 규모 <strong>41×~164×(p50)</strong> 격차 유지. (흥미롭게도 UE는 16 P-Core 고정 시 하이브리드 E-Core 지연이 줄어 Size 144가 250→222 ms로 소폭 개선됨.)</li>
+      <li><strong>스레드 친화도 통제</strong>: 양측 모두 Windows P-Core <strong><code>16T</code> 친화도(<code>0xFFFF</code>)</strong>로 통일해 하이브리드 E-Core 지연 편차를 배제했습니다.</li>
+      <li><strong>솔버 Iteration 교차 비교</strong>: UE Chaos Opt C1–C8 풀 튜닝(<code>4p/1v/0 + PartialSleep</code>)과 함께, Godot-Forge 기본(<code>10v/2p = 12패스</code>)에 솔버 반복 수를 맞춘 <strong>UE Chaos Opt 동등 Iter(<code>10p/2v/0 = 12패스</code>)</strong> 및 <strong>Godot-Forge UE급 Iter(<code>8v/2p = 10패스</code>)</strong> 4종을 전수 재실측했습니다.</li>
+      <li><strong>동등 12패스(16T · 60 Hz 해제 1:1) 실측 격차</strong>: Size 48 <strong>ON 3.2× / OFF 2.3×</strong>, Size 96 <strong>ON 23.8× / OFF 3.0×</strong>, Size 144 <strong>ON 34.0× / OFF 6.2×</strong>로 모든 동등 조건에서 Godot-Forge v7-19 우위가 유지됩니다.</li>
     </ul>
   </div>
   <div class="table-wrap">
@@ -296,37 +296,37 @@ tr:hover td { background:rgba(56,189,248,0.05); }
       <thead>
         <tr>
           <th>규모 (블록)</th>
-          <th class="num">UE 기본<br/>30T(32LC) · 8p/2v/1proj (11)<br/>Sleep ON / OFF</th>
-          <th class="num">UE 동등 조건<br/>16T(0xFFFF) · 10p/2v/0 (12)<br/>Sleep ON / OFF</th>
-          <th class="num">Forge 기본<br/>16T · 10v/2p (12)<br/>Sleep ON / OFF</th>
-          <th class="num">Forge UE급 Iter<br/>16T · 8v/2p (10)<br/>Sleep ON / OFF</th>
+          <th class="num">UE Chaos Opt C8 튜닝<br/>16T(0xFFFF) · 4p/1v/0+PS<br/>Sleep ON / OFF</th>
+          <th class="num">UE Chaos Opt 동등 조건<br/>16T(0xFFFF) · 10p/2v/0 (12)<br/>Sleep ON / OFF</th>
+          <th class="num">Forge v7-19 기본<br/>16T · 10v/2p (12)<br/>Sleep ON / OFF</th>
+          <th class="num">Forge v7-19 UE급 Iter<br/>16T · 8v/2p (10)<br/>Sleep ON / OFF</th>
           <th class="num">동등 조건 배율<br/>(UE 16T·12 vs Forge 16T·12)</th>
         </tr>
       </thead>
       <tbody>
     <tr>
       <td><strong>Size 48</strong> (2,410)</td>
-      <td class="num" style="color:#fdba74">20.52 / 22.31 ms</td>
-      <td class="num" style="color:#f59e0b"><strong>23.32 / 26.06 ms</strong></td>
-      <td class="num" style="color:#4ade80"><strong>0.50 / 0.62 ms</strong><br/><small class="muted">phys 0.81 / 2.62</small></td>
-      <td class="num" style="color:#38bdf8"><strong>0.51 / 0.53 ms</strong><br/><small class="muted">phys 0.75 / 1.72</small></td>
-      <td class="num"><span class="badge b-ultra">16T·12패스: ON 46.9× / OFF 41.8×</span></td>
+      <td class="num" style="color:#fdba74">2.02 / 8.12 ms</td>
+      <td class="num" style="color:#f59e0b"><strong>3.77 / 4.72 ms</strong><br/><small class="muted">mean 11.2 / 12.2</small></td>
+      <td class="num" style="color:#4ade80"><strong>1.16 / 2.02 ms</strong><br/><small class="muted">phys 0.71 / 1.45</small></td>
+      <td class="num" style="color:#38bdf8"><strong>1.19 / 2.00 ms</strong><br/><small class="muted">phys 0.71 / 1.35</small></td>
+      <td class="num"><span class="badge b-ultra">16T·12패스: ON 3.2× / OFF 2.3×</span></td>
     </tr>
     <tr>
       <td><strong>Size 96</strong> (9,428)</td>
-      <td class="num" style="color:#fdba74">82.03 / 107.48 ms</td>
-      <td class="num" style="color:#f59e0b"><strong>81.43 / 88.91 ms</strong></td>
-      <td class="num" style="color:#4ade80"><strong>0.76 / 0.75 ms</strong><br/><small class="muted">phys 1.94 / 6.66</small></td>
-      <td class="num" style="color:#38bdf8"><strong>0.72 / 0.79 ms</strong><br/><small class="muted">phys 2.11 / 7.00</small></td>
-      <td class="num"><span class="badge b-ultra">16T·12패스: ON 106.7× / OFF 119.0×</span></td>
+      <td class="num" style="color:#fdba74">19.74 / 33.95 ms</td>
+      <td class="num" style="color:#f59e0b"><strong>35.64 / 19.31 ms</strong><br/><small class="muted">mean 38.9 / 38.2</small></td>
+      <td class="num" style="color:#4ade80"><strong>1.50 / 6.38 ms</strong><br/><small class="muted">phys 0.77 / 5.09</small></td>
+      <td class="num" style="color:#38bdf8"><strong>1.69 / 6.20 ms</strong><br/><small class="muted">phys 0.90 / 4.97</small></td>
+      <td class="num"><span class="badge b-ultra">16T·12패스: ON 23.8× / OFF 3.0×</span></td>
     </tr>
     <tr>
       <td><strong>Size 144</strong> (21,319)</td>
-      <td class="num" style="color:#fdba74">200.62 / 250.18 ms</td>
-      <td class="num" style="color:#f59e0b"><strong>191.39 / 222.29 ms</strong></td>
-      <td class="num" style="color:#4ade80"><strong>1.16 / 1.80 ms</strong><br/><small class="muted">phys 5.83 / 24.55</small></td>
-      <td class="num" style="color:#38bdf8"><strong>1.18 / 1.25 ms</strong><br/><small class="muted">phys 5.50 / 22.92</small></td>
-      <td class="num"><span class="badge b-ultra">16T·12패스: ON 164.4× / OFF 123.5×</span></td>
+      <td class="num" style="color:#fdba74">68.68 / 72.33 ms</td>
+      <td class="num" style="color:#f59e0b"><strong>84.23 / 89.28 ms</strong><br/><small class="muted">mean 82.4 / 78.2</small></td>
+      <td class="num" style="color:#4ade80"><strong>2.48 / 14.49 ms</strong><br/><small class="muted">phys 1.20 / 12.62</small></td>
+      <td class="num" style="color:#38bdf8"><strong>2.33 / 13.85 ms</strong><br/><small class="muted">phys 1.07 / 11.97</small></td>
+      <td class="num"><span class="badge b-ultra">16T·12패스: ON 34.0× / OFF 6.2×</span></td>
     </tr></tbody>
     </table>
   </div>
@@ -334,69 +334,69 @@ tr:hover td { background:rgba(56,189,248,0.05); }
   <div class="chart-grid">
     <div class="chart-card">
       <img src="chart_9_thread_iter_parity.png" alt="Thread & Solver Iteration Parity Matrix" onclick="zoom(this.src)" />
-      <div class="cap">▲ 스레드(16T P-Core) 및 솔버 반복 수(12패스 vs 10~11패스)를 교차 통제한 4종 구성의 Sleep ON(좌)·Sleep OFF(우) 실측 비교. 설정 차이에 의한 편향 없이 엔진 물리·ISM 아키텍처 격차가 그대로 유지됨을 확인.</div>
+      <div class="cap">▲ P-Core 16T(<code>0xFFFF</code>) 및 솔버 반복 수(C8 4p/1v/0 vs 동등 12패스 vs 10패스)를 60 Hz 제한 해제(Every-Frame 1:1)로 교차 통제한 Sleep ON(좌)·Sleep OFF(우) 실측 비교.</div>
     </div>
   </div>
 
-  <div id="pure" class="sec-title">4. 순수 60 Hz 물리 스텝 · No-Sleep 극한 스트레스 · 어블레이션 분석</div>
+  <div id="pure" class="sec-title">4. 순수 물리 스텝 (1:1 Every-Frame) · No-Sleep 극한 스트레스 · 어블레이션 분석</div>
   <div class="table-wrap">
     <table>
       <thead>
         <tr>
           <th>규모 (블록)</th>
-          <th class="num">Stock Jolt 물리 스텝 p50</th>
-          <th class="num">Forge v7-13 물리 스텝 p50 (16T)</th>
+          <th class="num">Stock Jolt 물리 스텝 p50<br/>(60 Hz 참고)</th>
+          <th class="num">Forge v7-19 물리 스텝 p50<br/>(16T · 60 Hz 해제 1:1)</th>
           <th class="num">순수 물리 가속</th>
-          <th class="num">UE Shipping No-Sleep p50</th>
-          <th class="num">Godot Stock No-Sleep p50</th>
-          <th class="num">Godot-Forge No-Sleep p50</th>
+          <th class="num">UE Chaos Opt No-Sleep p50<br/>(C1–C8 · 1:1)</th>
+          <th class="num">Godot Stock No-Sleep p50<br/>(참고)</th>
+          <th class="num">Godot-Forge v7-19 No-Sleep<br/>(16T · 1:1)</th>
         </tr>
       </thead>
       <tbody>
     <tr>
       <td><strong>Size 24</strong> (629)</td>
       <td class="num">2.29 ms <small class="muted">(mean 2.36)</small></td>
-      <td class="num"><strong style="color:#4ade80">0.41 ms</strong> <small class="muted">(mean 0.51, max 1.6)</small></td>
-      <td class="num"><span class="badge b-ultra">5.5×</span></td>
-      <td class="num" style="color:#fdba74">5.47 ms <small class="muted">(hitch 0/813)</small></td>
+      <td class="num"><strong style="color:#4ade80">0.26 ms</strong> <small class="muted">(mean 0.30, max 1.1)</small></td>
+      <td class="num"><span class="badge b-ultra">8.7×</span></td>
+      <td class="num" style="color:#fdba74">2.38 ms <small class="muted">(hitch 0/2257)</small></td>
       <td class="num">0.47 ms <small class="muted">(p95 1.0)</small></td>
-      <td class="num"><strong style="color:#4ade80">0.44 ms</strong> <small class="muted">(phys p50 0.83 ms)</small></td>
+      <td class="num"><strong style="color:#4ade80">0.76 ms</strong> <small class="muted">(phys p50 0.44 ms · 0h)</small></td>
     </tr>
     <tr>
       <td><strong>Size 48</strong> (2,410)</td>
       <td class="num">14.04 ms <small class="muted">(mean 9.90)</small></td>
-      <td class="num"><strong style="color:#4ade80">0.80 ms</strong> <small class="muted">(mean 0.98, max 3.3)</small></td>
-      <td class="num"><span class="badge b-ultra">17.5×</span></td>
-      <td class="num" style="color:#fdba74">28.27 ms <small class="muted">(hitch 5/172)</small></td>
+      <td class="num"><strong style="color:#4ade80">0.43 ms</strong> <small class="muted">(mean 0.56, max 8.6)</small></td>
+      <td class="num"><span class="badge b-ultra">32.6×</span></td>
+      <td class="num" style="color:#fdba74">6.10 ms <small class="muted">(hitch 0/654)</small></td>
       <td class="num">0.97 ms <small class="muted">(p95 7.1)</small></td>
-      <td class="num"><strong style="color:#4ade80">0.50 ms</strong> <small class="muted">(phys p50 1.74 ms)</small></td>
+      <td class="num"><strong style="color:#4ade80">1.79 ms</strong> <small class="muted">(phys p50 1.29 ms · 0h)</small></td>
     </tr>
     <tr>
       <td><strong>Size 64</strong> (4,149)</td>
       <td class="num">18.14 ms <small class="muted">(mean 22.63)</small></td>
-      <td class="num"><strong style="color:#4ade80">1.02 ms</strong> <small class="muted">(mean 1.16, max 6.4)</small></td>
-      <td class="num"><span class="badge b-ultra">17.7×</span></td>
-      <td class="num" style="color:#fdba74">37.42 ms <small class="muted">(hitch 13/122)</small></td>
+      <td class="num"><strong style="color:#4ade80">0.42 ms</strong> <small class="muted">(mean 0.73, max 14.6)</small></td>
+      <td class="num"><span class="badge b-ultra">42.9×</span></td>
+      <td class="num" style="color:#fdba74">10.85 ms <small class="muted">(hitch 0/474)</small></td>
       <td class="num">2.05 ms <small class="muted">(p95 15.6)</small></td>
-      <td class="num"><strong style="color:#4ade80">0.55 ms</strong> <small class="muted">(phys p50 2.71 ms)</small></td>
+      <td class="num"><strong style="color:#4ade80">2.94 ms</strong> <small class="muted">(phys p50 2.16 ms · 0h)</small></td>
     </tr>
     <tr>
       <td><strong>Size 96</strong> (9,428)</td>
       <td class="num">30.66 ms <small class="muted">(mean 29.96)</small></td>
-      <td class="num"><strong style="color:#4ade80">2.07 ms</strong> <small class="muted">(mean 2.69, max 17.6)</small></td>
-      <td class="num"><span class="badge b-ultra">14.8×</span></td>
-      <td class="num" style="color:#fdba74">95.84 ms <small class="muted">(hitch 48/48)</small></td>
+      <td class="num"><strong style="color:#4ade80">0.42 ms</strong> <small class="muted">(mean 0.89, max 11.8)</small></td>
+      <td class="num"><span class="badge b-ultra">73.7×</span></td>
+      <td class="num" style="color:#fdba74">29.40 ms <small class="muted">(hitch 1/212)</small></td>
       <td class="num">16.10 ms <small class="muted">(p95 133.1)</small></td>
-      <td class="num"><strong style="color:#4ade80">0.76 ms</strong> <small class="muted">(phys p50 6.48 ms)</small></td>
+      <td class="num"><strong style="color:#4ade80">6.10 ms</strong> <small class="muted">(phys p50 4.91 ms · 0h)</small></td>
     </tr>
     <tr>
       <td><strong>Size 144</strong> (21,319)</td>
       <td class="num">91.08 ms <small class="muted">(mean 74.83)</small></td>
-      <td class="num"><strong style="color:#4ade80">5.88 ms</strong> <small class="muted">(mean 7.44, max 33.8)</small></td>
-      <td class="num"><span class="badge b-ultra">15.5×</span></td>
-      <td class="num" style="color:#fdba74">263.79 ms <small class="muted">(hitch 19/19)</small></td>
+      <td class="num"><strong style="color:#4ade80">0.65 ms</strong> <small class="muted">(mean 1.77, max 26.3)</small></td>
+      <td class="num"><span class="badge b-ultra">140.6×</span></td>
+      <td class="num" style="color:#fdba74">60.28 ms <small class="muted">(hitch 52/93)</small></td>
       <td class="num">123.35 ms <small class="muted">(p95 376.4)</small></td>
-      <td class="num"><strong style="color:#4ade80">1.37 ms</strong> <small class="muted">(phys p50 21.14 ms)</small></td>
+      <td class="num"><strong style="color:#4ade80">13.79 ms</strong> <small class="muted">(phys p50 12.02 ms · 0h)</small></td>
     </tr></tbody>
     </table>
   </div>
@@ -404,15 +404,15 @@ tr:hover td { background:rgba(56,189,248,0.05); }
   <div class="chart-grid">
     <div class="chart-card">
       <img src="chart_2_win_pure_physics_step.png" alt="Pure Physics Step & No-Sleep" onclick="zoom(this.src)" />
-      <div class="cap">▲ (좌) 순수 60 Hz 물리 스텝 시간: Stock Jolt 대비 Godot-Forge v7-13 16T가 전 규모 5.6×~17.7× 가속. (우) 슬립을 완전히 끈 극한 스트레스(No-Sleep, 100% 블록 5초 연속 깨어있음)에서도 Godot-Forge는 9,428블록 물리 스텝 p50 6.48 ms(히치 0), 21,319블록 21.14 ms로 UE Shipping Chaos(263.8 ms) 대비 ~12× 우위.</div>
+      <div class="cap">▲ (좌) 순수 물리 스텝 시간: Stock Jolt 대비 Godot-Forge v7-19 16T(매 프레임 1:1)가 Size 144 기준 91.1 → <strong>0.65 ms</strong>(mean 1.77 ms)로 압도적 단축. (우) 슬립을 완전히 끈 극한 스트레스(No-Sleep, 100% 블록 5초 연속 활성 · 60 Hz 해제 1:1)에서도 Godot-Forge v7-19는 Size 144 <strong>13.79 ms (물리 12.02 ms · 히치 0회)</strong>로 UE Chaos Opt(60.28 ms · 52 hitch) 대비 <strong>4.4×</strong> 우위.</div>
     </div>
     <div class="chart-card">
       <img src="chart_3_ablation_and_sync.png" alt="Ablation and Visual Sync" onclick="zoom(this.src)" />
-      <div class="cap">▲ (좌) Size 144 (21,319블록) 최적화 기여도 분해: Stock(135.8 ms) → Jolt-Forge 물리 최적화 단독(13.9 ms, 9.8×) → PlayForgePhysicsBatch C++ 병렬 MultiMesh 동기화 추가(1.22 ms, 추가 11.4× = 총 111×). (우) 프레임당 21,319개 트랜스폼 ISM 동기화 비용: Godot-Forge PlayForgePhysicsBatch(0.81 ms)가 UE C++ BatchUpdateInstancesTransforms(0.87 ms)까지 상회.</div>
+      <div class="cap">▲ (좌) Size 144(21,319블록) 최적화 기여도 분해(60 Hz 해제 1:1): UE Chaos Opt(41.12 ms) vs Godot-Forge v7-19 GDScript(9.07 ms) → PlayForgePhysicsBatch 더티 C++ 병렬 MultiMesh 동기화 추가(<strong>1.69 ms</strong>). (우) 프레임당 ISM 트랜스폼 동기화 비용: UE Chaos Opt FastISM(0.23 ms)이 Stock UE(1.52 ms) 대비 크게 개선되었으며 Godot-Forge v7-19 Dirty Batch(0.70 ms)와 함께 서브-밀리초 대역 달성.</div>
     </div>
     <div class="chart-card">
       <img src="chart_4_timeline_size48_144.png" alt="5s Collapse Timeline" onclick="zoom(this.src)" />
-      <div class="cap">▲ 5.0초 낙하→지면 충돌→안정화 프레임 타임라인 실측. Size 144에서 UE Shipping Chaos는 시작 직후부터 250~520 ms(2~4 FPS)로 고정되어 5초간 18~19프레임만 진행(슬로모션 196 cm 낙하)한 반면, Godot-Forge는 t≈1.15초 충돌 피크 이후 빠르게 안정화되어 650 cm 완전 낙하.</div>
+      <div class="cap">▲ 5.0초 낙하→지면 충돌→안정화 프레임 타임라인 실측(60 Hz 해제 Every-Frame 1:1). UE Chaos Opt(C1–C8)는 Stock Chaos의 슬로모션을 탈출해 Size 48(1.30 ms)·Size 144(41.12 ms) 모두 650 cm 완전 착지에 성공했으나, Size 144에서는 35~95 ms 대역에 머무르는 반면 Godot-Forge v7-19는 충돌 피크 이후 빠르게 1~2 ms대로 수렴(5초간 1,715프레임).</div>
     </div>
   </div>
 
@@ -423,58 +423,58 @@ tr:hover td { background:rgba(56,189,248,0.05); }
         <tr>
           <th>규모 (블록)</th>
           <th class="num">UE 5.6.1 Editor (DEV)</th>
-          <th class="num">UE 5.6.1 Shipping</th>
+          <th class="num">UE 5.6.1 Chaos Opt (C1–C8)</th>
           <th class="num">Godot 4.7.2 Stock</th>
-          <th class="num">Godot-Forge v7-13</th>
+          <th class="num">Godot-Forge v7-19</th>
           <th class="num">Forge VRAM</th>
-          <th class="num">Forge vs UE Shipping</th>
+          <th class="num">Forge vs UE Chaos Opt</th>
         </tr>
       </thead>
       <tbody>
     <tr>
       <td><strong>Size 24</strong> (629)</td>
       <td class="num muted">2,386 MB</td>
-      <td class="num" style="color:#fdba74"><strong>1,057 MB</strong></td>
+      <td class="num" style="color:#fdba74"><strong>1,113 MB</strong></td>
       <td class="num">551 MB</td>
-      <td class="num" style="color:#4ade80"><strong>526 MB</strong> <small class="muted">(2회연속 634)</small></td>
+      <td class="num" style="color:#4ade80"><strong>529 MB</strong> <small class="muted">(언캡 619)</small></td>
       <td class="num">51.7 MB</td>
-      <td class="num"><span class="badge b-fast">-50.2%</span></td>
+      <td class="num"><span class="badge b-fast">-52.4%</span></td>
     </tr>
     <tr>
       <td><strong>Size 48</strong> (2,410)</td>
       <td class="num muted">2,545 MB</td>
-      <td class="num" style="color:#fdba74"><strong>1,111 MB</strong></td>
+      <td class="num" style="color:#fdba74"><strong>1,177 MB</strong></td>
       <td class="num">582 MB</td>
-      <td class="num" style="color:#4ade80"><strong>554 MB</strong> <small class="muted">(2회연속 670)</small></td>
+      <td class="num" style="color:#4ade80"><strong>558 MB</strong> <small class="muted">(언캡 658)</small></td>
       <td class="num">51.8 MB</td>
-      <td class="num"><span class="badge b-fast">-50.1%</span></td>
+      <td class="num"><span class="badge b-fast">-52.6%</span></td>
     </tr>
     <tr>
       <td><strong>Size 64</strong> (4,149)</td>
       <td class="num muted">2,697 MB</td>
-      <td class="num" style="color:#fdba74"><strong>1,182 MB</strong></td>
+      <td class="num" style="color:#fdba74"><strong>1,197 MB</strong></td>
       <td class="num">593 MB</td>
-      <td class="num" style="color:#4ade80"><strong>579 MB</strong> <small class="muted">(2회연속 697)</small></td>
+      <td class="num" style="color:#4ade80"><strong>582 MB</strong> <small class="muted">(언캡 694)</small></td>
       <td class="num">52.4 MB</td>
-      <td class="num"><span class="badge b-fast">-51.0%</span></td>
+      <td class="num"><span class="badge b-fast">-51.4%</span></td>
     </tr>
     <tr>
       <td><strong>Size 96</strong> (9,428)</td>
       <td class="num muted">3,055 MB</td>
-      <td class="num" style="color:#fdba74"><strong>1,272 MB</strong></td>
+      <td class="num" style="color:#fdba74"><strong>1,318 MB</strong></td>
       <td class="num">615 MB</td>
-      <td class="num" style="color:#4ade80"><strong>648 MB</strong> <small class="muted">(2회연속 772)</small></td>
+      <td class="num" style="color:#4ade80"><strong>638 MB</strong> <small class="muted">(언캡 743)</small></td>
       <td class="num">53.2 MB</td>
-      <td class="num"><span class="badge b-fast">-49.1%</span></td>
+      <td class="num"><span class="badge b-fast">-51.6%</span></td>
     </tr>
     <tr>
       <td><strong>Size 144</strong> (21,319)</td>
       <td class="num muted">3,977 MB</td>
-      <td class="num" style="color:#fdba74"><strong>1,501 MB</strong></td>
+      <td class="num" style="color:#fdba74"><strong>1,608 MB</strong></td>
       <td class="num">657 MB</td>
-      <td class="num" style="color:#4ade80"><strong>734 MB</strong> <small class="muted">(2회연속 878)</small></td>
+      <td class="num" style="color:#4ade80"><strong>697 MB</strong> <small class="muted">(언캡 787)</small></td>
       <td class="num">55.5 MB</td>
-      <td class="num"><span class="badge b-fast">-51.1%</span></td>
+      <td class="num"><span class="badge b-fast">-56.7%</span></td>
     </tr></tbody>
     </table>
   </div>
@@ -486,7 +486,7 @@ tr:hover td { background:rgba(56,189,248,0.05); }
           <th>플랫폼 · 패키지 항목</th>
           <th class="num">UE 5.6.1 (Cooked/ASTC)</th>
           <th class="num">Godot 4.7.2 Stock</th>
-          <th class="num">Godot-Forge v7-13</th>
+          <th class="num">Godot-Forge</th>
           <th class="num">Forge vs UE</th>
           <th class="num">Forge vs Stock</th>
         </tr>
@@ -531,13 +531,13 @@ tr:hover td { background:rgba(56,189,248,0.05); }
   <div class="chart-grid">
     <div class="chart-card">
       <img src="chart_5_memory_and_footprint.png" alt="Memory and Disk Footprint" onclick="zoom(this.src)" />
-      <div class="cap">▲ Windows RAM 스케일링(좌) 및 Windows/Android 배포 패키지 용량(우). UE 5.6.1 Android <code>Shipping</code> APK(ASTC 압축)도 95.03 MiB인 반면 Godot-Forge ARM64 APK는 26.48 MiB(-72.1%, 3.59× 소형). 샘플 최적화로 Godot VRAM도 106.8→51.7 MB(-51.6%) 절감.</div>
+      <div class="cap">▲ Windows RAM 스케일링(좌 · UE Chaos Opt 1,113~1,608 MB vs Godot-Forge v7-19 529~697 MB, 최대 -56.7%) 및 Windows/Android 배포 패키지 용량(우).</div>
     </div>
   </div>
 
-  <div id="android" class="sec-title">6. Android 실기기 대결 (SM-F711N · Snapdragon 888 · Adreno 660 · 양측 동등 4T 워커)</div>
+  <div id="android" class="sec-title">6. Android 실기기 대결 (SM-F711N · Snapdragon 888 · Adreno 660 · 양측 동등 4T 워커 · 2026-12-04 기준 유지)</div>
   <div class="card" style="padding:12px 16px;font-size:13px;color:#cbd5e1;">
-    <strong>Android 100% 실측 조건 (2026-12-04 SM-F711N 동일 단말)</strong>: Stock UE 5.6.1 Android ARM64 <code>Shipping</code> APK(<code>95.03 MiB</code>, Adreno 660 Vulkan, <code>MobileHDR=False</code>, NoHUD, <code>BatchUpdateInstancesTransforms</code>, <strong>4 TaskGraph 워커</strong>, <code>8p/2v/1proj</code>) vs Godot-Forge v7-13 ARM64 <code>Release</code> APK(<code>26.48 MiB</code>, GLES3, NoHUD, <code>PlayForgePhysicsBatch</code>, <strong>4 Jolt 워커</strong>, <code>10v/2p</code>) vs Godot 4.7.2 Stock ARM64 <code>Release</code>.
+    <strong>Android 100% 실측 조건 (2026-12-04 SM-F711N 동일 단말 · 기존 실측 유지)</strong>: Stock UE 5.6.1 Android ARM64 <code>Shipping</code> APK(<code>95.03 MiB</code>, Adreno 660 Vulkan, <code>MobileHDR=False</code>, NoHUD, <code>BatchUpdateInstancesTransforms</code>, <strong>4 TaskGraph 워커</strong>, <code>8p/2v/1proj</code>) vs Godot-Forge ARM64 <code>Release</code> APK(<code>26.48 MiB</code>, GLES3, NoHUD, <code>PlayForgePhysicsBatch</code>, <strong>4 Jolt 워커</strong>, <code>10v/2p</code>) vs Godot 4.7.2 Stock ARM64 <code>Release</code>.
   </div>
   <div class="table-wrap">
     <table>
@@ -546,7 +546,7 @@ tr:hover td { background:rgba(56,189,248,0.05); }
           <th>[낙하 전용 · 5.0s ×2] 규모</th>
           <th class="num">UE 5.6.1 Shipping 4T<br/>(Vulkan · Batch)</th>
           <th class="num">Godot 4.7.2 Stock<br/>(ARM64 · GDScript)</th>
-          <th class="num">Godot-Forge v7-13 4T<br/>(ARM64 · Batch)</th>
+          <th class="num">Godot-Forge 4T<br/>(ARM64 · Batch)</th>
           <th class="num">Forge 순수 물리 / Sync</th>
           <th class="num">Forge vs UE<br/>Shipping</th>
           <th class="num">Forge vs Stock</th>
@@ -629,7 +629,7 @@ tr:hover td { background:rgba(56,189,248,0.05); }
   <div class="chart-grid">
     <div class="chart-card">
       <img src="chart_6_android_sm_f711n.png" alt="Android SM-F711N Showdown" onclick="zoom(this.src)" />
-      <div class="cap">▲ 실기기 SM-F711N(60 Hz, 양측 동등 4T 워커) 전수 실측. (좌) 낙하 전용: UE 5.6.1 Shipping이 Size 48에서 41.4 ms(24.2 FPS), Size 64에서 71.5 ms(14.0 FPS · 히치 100%)로 저하되는 반면 Godot-Forge 4T는 Size 64까지 16.61 ms(60.2 FPS · 히치 0회). (우) 폭파 1회 Sleep ON/OFF: 4,149블록 100% 활성(Sleep OFF) + 1,489블록 3D 폭파에서도 Godot-Forge 4T는 <strong>16.55 ms(60.4 FPS · 히치 0회 · 물리 13.73 ms)</strong>로 UE Shipping(94.4 ms · 10.6 FPS) 대비 <strong>5.70×</strong> 우위.</div>
+      <div class="cap">▲ 실기기 SM-F711N(60 Hz, 양측 동등 4T 워커 · 2026-12-04 실측 유지). (좌) 낙하 전용: UE 5.6.1 Shipping이 Size 48에서 41.4 ms(24.2 FPS), Size 64에서 71.5 ms(14.0 FPS · 히치 100%)로 저하되는 반면 Godot-Forge 4T는 Size 64까지 16.61 ms(60.2 FPS · 히치 0회). (우) 폭파 1회 Sleep ON/OFF: Size 64 Sleep OFF에서도 Godot-Forge 4T는 <strong>16.55 ms(60.4 FPS · 히치 0회)</strong>로 UE Shipping(94.4 ms) 대비 <strong>5.70×</strong> 우위.</div>
     </div>
     <div class="chart-card">
       <img src="chart_7_static_render_shipping.png" alt="Static Render Reference" onclick="zoom(this.src)" />
@@ -637,73 +637,72 @@ tr:hover td { background:rgba(56,189,248,0.05); }
     </div>
   </div>
 
-  <div id="evidence" class="sec-title">7. 실렌더링 증거 스크린샷 (UE 5.6.1 Shipping Chaos vs Godot-Forge v7-13 · 클릭 시 확대)</div>
+  <div id="evidence" class="sec-title">7. 실렌더링 증거 스크린샷 (UE 5.6.1 Chaos Opt C1–C8 vs Godot-Forge v7-19 · 60 Hz 해제 · 클릭 시 확대)</div>
   <div class="shot-grid">
     <div class="shot-card">
       <img src="evidence/parity_blast_mid_size48.png" alt="Blast Mid Size 48" onclick="zoom(this.src)" />
-      <div class="cap"><h3>[폭파 중 t=3.1s] Size 48 (2,410블록 · 3D 상향 폭파 0.6초 후)</h3><p>좌: UE 5.6.1 Shipping (836블록 폭파 · p50 20.5 ms) · 우: Godot-Forge v7-13 (866블록 폭파 · p50 0.50 ms) — 동일 섬 중앙 3D 돔 크레이터 형성 확인</p></div>
+      <div class="cap"><h3>[폭파 중 t=3.1s] Size 48 (2,410블록 · 3D 상향 폭파 0.6초 후)</h3><p>좌: UE 5.6.1 Chaos Opt C1–C8 (857블록 폭파 · p50 2.02 ms) · 우: Godot-Forge v7-19 (850블록 폭파 · p50 1.16 ms) — 동일 섬 중앙 3D 돔 크레이터 형성 확인</p></div>
     </div>
     <div class="shot-card">
       <img src="evidence/parity_blast_end_size48.png" alt="Blast End Size 48" onclick="zoom(this.src)" />
-      <div class="cap"><h3>[폭파 후 t=7.0s] Size 48 비산·재착지 완료 비교</h3><p>좌: UE 5.6.1 Shipping (크레이터 공동 + 외곽 비산) · 우: Godot-Forge v7-13 (중앙 돔 붕괴·난적 파편 및 외곽 비산, 전 구간 히치 0회)</p></div>
+      <div class="cap"><h3>[폭파 후 t=7.0s] Size 48 비산·재착지 완료 비교</h3><p>좌: UE 5.6.1 Chaos Opt C1–C8 (p50 2.02 ms · 0h) · 우: Godot-Forge v7-19 (p50 1.16 ms · 0h) — 양측 실시간 폭파·재착지 완료</p></div>
     </div>
     <div class="shot-card">
-      <img src="evidence/parity_blast_end_size96.png" alt="Blast Size 96 RealTime vs SlowMo" onclick="zoom(this.src)" />
-      <div class="cap"><h3>[실시간 vs 슬로모션 증거] Size 96 (9,428블록 · t=7.0s)</h3><p>좌: UE 5.6.1 Shipping (82.0 ms · MaxPhysicsDeltaTime 클램프로 ~3× 슬로모션 → t=7.0s에야 막 폭파 돔 분출) · 우: Godot-Forge v7-13 (0.76 ms · 60Hz 락 60 FPS · 폭파·재착지 완전 완료)</p></div>
+      <img src="evidence/parity_blast_end_size96.png" alt="Blast Size 96 End" onclick="zoom(this.src)" />
+      <div class="cap"><h3>[폭파 후 t=7.0s] Size 96 (9,428블록 · 3,353블록 폭파 비교)</h3><p>좌: UE 5.6.1 Chaos Opt C1–C8 (19.74 ms · Stock 82.0 ms 대비 대폭 개선되어 실시간 재착지 완료) · 우: Godot-Forge v7-19 (1.50 ms · 0 hitch · 13.2× 우위)</p></div>
     </div>
     <div class="shot-card">
       <img src="evidence/forge_blast_mid_size144.png" alt="Forge Blast Mid Size 144" onclick="zoom(this.src)" />
-      <div class="cap"><h3>Godot-Forge v7-13 · Size 144 (21,319블록 · 7,485블록 3D 폭파 t=3.1s)</h3><p>단일 MultiMeshInstance3D (Draw Call 4회)로 21,319개 동적 강체 중 7,485개 동시 상향 폭파 실렌더링 (60 Hz 락 p50 16.70 ms)</p></div>
+      <div class="cap"><h3>Godot-Forge v7-19 · Size 144 (21,319블록 · 7,482블록 3D 폭파 t=3.1s)</h3><p>단일 MultiMeshInstance3D (Draw Call 4회)로 21,319개 동적 강체 중 7,482개 동시 상향 폭파 실렌더링 (60 Hz 해제 p50 2.48 ms · 60 Hz 락 16.67 ms · 0 hitch)</p></div>
     </div>
     <div class="shot-card">
       <img src="evidence/parity_size48_ue_vs_forge.png" alt="Parity Size 48" onclick="zoom(this.src)" />
-      <div class="cap"><h3>[낙하 전용] Size 48 (2,410 동적 블록 · 5.0초 착지 후 비교)</h3><p>좌: UE 5.6.1 Shipping Chaos (21.38 ms · 46.8 FPS, 외곽 블록 미세 튐 관찰) · 우: Godot-Forge v7-13 (0.51 ms · 물리 0.83 ms, 깔끔한 적층·안정화)</p></div>
+      <div class="cap"><h3>[낙하 전용] Size 48 (2,410 동적 블록 · 5.0초 착지 후 비교)</h3><p>좌: UE 5.6.1 Chaos Opt C1–C8 (1.30 ms · 771 FPS · 0h) · 우: Godot-Forge v7-19 (0.83 ms · 물리 0.43 ms · 0h)</p></div>
     </div>
     <div class="shot-card">
       <img src="evidence/parity_size96_ue_vs_forge.png" alt="Parity Size 96" onclick="zoom(this.src)" />
-      <div class="cap"><h3>[낙하 전용] Size 96 (9,428 동적 블록 · 5.0초 후 비교)</h3><p>좌: UE 5.6.1 Shipping Chaos (98.05 ms · 10.2 FPS · 히치 100%) · 우: Godot-Forge v7-13 (0.68 ms · 60Hz 락 60 FPS 무히치)</p></div>
+      <div class="cap"><h3>[낙하 전용] Size 96 (9,428 동적 블록 · 5.0초 후 비교)</h3><p>좌: UE 5.6.1 Chaos Opt C1–C8 (9.19 ms · 109 FPS · 1h) · 우: Godot-Forge v7-19 (1.04 ms · 0 hitch · 8.8× 우위)</p></div>
     </div>
     <div class="shot-card">
       <img src="evidence/parity_size144_ue_vs_forge.png" alt="Parity Size 144" onclick="zoom(this.src)" />
-      <div class="cap"><h3>[낙하 전용] Size 144 (21,319 동적 블록 · 5.0초 후 비교)</h3><p>좌: UE 5.6.1 Shipping Chaos (259.3 ms · 3.9 FPS — MaxPhysicsDeltaTime 클램프로 아직 공중 2.0m 지점 슬로모션 낙하 중, 바닥 그림자 분리 확인) · 우: Godot-Forge v7-13 (1.22 ms · 6.5m 완전 착지 완료)</p></div>
+      <div class="cap"><h3>[낙하 전용] Size 144 (21,319 동적 블록 · 5.0초 후 비교)</h3><p>좌: UE 5.6.1 Chaos Opt C1–C8 (41.12 ms · 24 FPS · 41h — C1–C8 최적화로 Stock 259 ms 슬로모션 탈출·650 cm 완전 착지 달성) · 우: Godot-Forge v7-19 (1.69 ms · 0 hitch · 652 cm 완전 착지 · 24.3× 우위)</p></div>
     </div>
     <div class="shot-card">
       <img src="evidence/forge_mid_size144.png" alt="Forge Mid Collapse 144" onclick="zoom(this.src)" />
-      <div class="cap"><h3>Godot-Forge v7-13 · Size 144 (21,319블록) t=1.15초 낙하·충돌 직전 실렌더링</h3><p>단일 MultiMeshInstance3D (Draw Call 4회) + 21,319개 Jolt 동적 강체 + PlayForgePhysicsBatch C++ 병렬 동기화 실구동</p></div>
+      <div class="cap"><h3>Godot-Forge v7-19 · Size 144 (21,319블록) t=1.15초 낙하·충돌 직전 실렌더링</h3><p>단일 MultiMeshInstance3D (Draw Call 4회) + 21,319개 Jolt-Forge 동적 강체 + 60 Hz 해제 매 프레임 1:1 실구동</p></div>
     </div>
     <div class="shot-card">
       <img src="evidence/parity_android_blast_size48.png" alt="Android SM-F711N Blast UE vs Forge" onclick="zoom(this.src)" />
-      <div class="cap"><h3>[Android SM-F711N 실기기 폭파] UE 5.6.1 Shipping vs Godot-Forge 4T (Size 48)</h3><p>좌: UE 5.6.1 Shipping 4T Vulkan (40.5 ms · 24.7 FPS · PSS 498 MB · 95.0 MiB APK) · 우: Godot-Forge 4T GLES3 (16.7 ms · 60 FPS · 히치 0 · PSS 245 MB · 26.5 MiB APK)</p></div>
+      <div class="cap"><h3>[Android SM-F711N 실기기 폭파 · 12/04 유지] UE 5.6.1 Shipping vs Godot-Forge 4T (Size 48)</h3><p>좌: UE 5.6.1 Shipping 4T Vulkan (40.5 ms · 24.7 FPS · PSS 498 MB · 95.0 MiB APK) · 우: Godot-Forge 4T GLES3 (16.7 ms · 60 FPS · 히치 0 · PSS 245 MB · 26.5 MiB APK)</p></div>
     </div>
     <div class="shot-card">
       <img src="evidence/parity_android_drop_size48.png" alt="Android SM-F711N Drop UE vs Forge" onclick="zoom(this.src)" />
-      <div class="cap"><h3>[Android SM-F711N 실기기 낙하] UE 5.6.1 Shipping vs Godot-Forge 4T (Size 48)</h3><p>좌: UE 5.6.1 Shipping 4T Vulkan (41.4 ms · 24.2 FPS · PSS 470 MB) · 우: Godot-Forge 4T GLES3 (16.6 ms · 60.2 FPS · 히치 0 · PSS 245 MB)</p></div>
+      <div class="cap"><h3>[Android SM-F711N 실기기 낙하 · 12/04 유지] UE 5.6.1 Shipping vs Godot-Forge 4T (Size 48)</h3><p>좌: UE 5.6.1 Shipping 4T Vulkan (41.4 ms · 24.2 FPS · PSS 470 MB) · 우: Godot-Forge 4T GLES3 (16.6 ms · 60.2 FPS · 히치 0 · PSS 245 MB)</p></div>
     </div>
     <div class="shot-card">
-      <img src="evidence/ue_chaos_size24.png" alt="UE Chaos Size 24" onclick="zoom(this.src)" />
-      <div class="cap"><h3>UE 5.6.1 Shipping Chaos · Size 24 (629 동적 블록)</h3><p>가장 가벼운 Size 24에서 UE Shipping Chaos는 10.93 ms (91.5 FPS) 기록 — 무HUD·단독 실행·BatchUpdate 조건 검증</p></div>
+      <img src="evidence/ue_chaos_size24.png" alt="UE Chaos Opt Size 24" onclick="zoom(this.src)" />
+      <div class="cap"><h3>UE 5.6.1 Chaos Opt (C1–C8) · Size 24 (629 동적 블록 · 60 Hz 해제)</h3><p>가장 가벼운 Size 24에서 UE Chaos Opt(C1–C8)는 1.26 ms (792 FPS · 기존 Stock 10.93 ms 대비 8.7× 단축) 기록</p></div>
     </div>
   </div>
 
   <div id="parity" class="sec-title">8. 동일 조건 감사(Parity Audit) 및 해석 시 주의점</div>
   <div class="card">
     <table>
-      <thead><tr><th>검증 항목</th><th>Stock UE 5.6.1 (Chaos)</th><th>Godot-Forge v7-13 (Jolt-Forge)</th><th>공정성 판정</th></tr></thead>
+      <thead><tr><th>검증 항목</th><th>UE 5.6.1 Chaos Opt (Stage C1–C8)</th><th>Godot-Forge v7-19 (Jolt-Forge)</th><th>공정성 판정</th></tr></thead>
       <tbody>
-        <tr><td>빌드 등급 (TEST 기준)</td><td>Cooked Win64 &amp; Android ARM64 <code>Shipping</code> (Oodle/ASTC 압축, Assert/Stats/Trace 제거)</td><td>Packaged Win64 &amp; Android ARM64 <code>template_release</code> (LTO/O2, 디버그 제거)</td><td><strong>100% 동등 (Release/TEST)</strong></td></tr>
-        <tr><td>샘플 자체 최적화</td><td>NoHUD, <code>-nosound</code>, AA/GI/Bloom/Reflection/MobileHDR OFF, <code>BatchUpdateInstancesTransforms</code></td><td>NoHUD, <code>--audio-driver Dummy</code>, AA/GI/Reflection/PosShadow OFF, 2048 그림자, <code>PlayForgePhysicsBatch</code></td><td><strong>양측 최적화 반영</strong></td></tr>
-        <tr><td>계측 오버헤드</td><td>최소화 (사전할당 배열에 벽시계 프레임·Sync 시간만 기록, Trace OFF)</td><td><code>--profile=minimal</code> (GPU 쿼리·Monitor·문자열 연결 제거, DEV는 별도 분리)</td><td><strong>동등 (최소 계측)</strong></td></tr>
-        <tr><td>스레드 &amp; 솔버 Iteration</td><td>Win 기본 <strong>30T · 8p/2v/1proj(11)</strong> + 동등 <strong>16T(0xFFFF) · 10p/2v/0(12)</strong><br/>Android: <strong>4T · 8p/2v/1proj(11)</strong> (SM-F711N 실측)</td><td>Win 기본 <strong>16T · 10v/2p(12)</strong> + UE급 <strong>16T · 8v/2p(10)</strong><br/>Android: <strong>4T · 10v/2p(12)</strong> (SM-F711N 실측)</td><td><strong>Win·Android 동등 실측 완료</strong></td></tr>
+        <tr><td>60 Hz 제한 해제 (Windows)</td><td><code>-NoVSync</code>, <code>-ProfileFixedHz=0</code> — 매 렌더 프레임 1회 물리 스텝 (<code>MaxPhysicsDeltaTime=1/30s</code>, <code>samples == ticks</code>)</td><td><code>VSYNC_DISABLED</code>, <code>max_fps=0</code>, <code>--fixed-hz=0</code> (<code>space_set_manual_step(true)</code> + 매 프레임 <code>space_step(clamp(dt, 0.25ms, 1/30s))</code>)</td><td><strong>100% 동등 (1:1 Every-Frame)</strong></td></tr>
+        <tr><td>빌드 등급 (TEST 기준)</td><td>Cooked Win64 <code>Shipping</code> (Stage C1–C8 엔진 최적화 + FastISM Batch Sync, Assert/Stats/Trace 제거)</td><td>Packaged Win64 <code>template_release</code> (<code>v7-19</code> <code>d68a56d2071</code> · Dirty MultiMesh Batch, 디버그 제거)</td><td><strong>100% 동등 (Release/TEST)</strong></td></tr>
+        <tr><td>계측 &amp; 스크린샷 분리</td><td>NoHUD, <code>-nosound</code>, 수치 측정 시 PNG 저장 배제(가짜 히치 0), 별도 패스에서 증거 캡처</td><td>NoHUD, <code>--audio-driver Dummy</code>, <code>--profile=minimal</code>, 수치 측정 시 PNG 저장 배제</td><td><strong>100% 동등</strong></td></tr>
+        <tr><td>스레드 &amp; 솔버 Iteration</td><td>Win P-Core <strong>16T(<code>0xFFFF</code>)</strong> · C8 풀 튜닝(<code>4p/1v/0 + PartialSleep</code>) + 동등 <strong><code>10p/2v/0 (12패스)</code></strong> 교차 실측<br/>Android(12/04): <strong>4T · 8p/2v/1proj(11)</strong></td><td>Win P-Core <strong>16T(<code>0xFFFF</code>)</strong> · 기본 <strong><code>10v/2p (12패스)</code></strong> + UE급 <strong><code>8v/2p (10패스)</code></strong> 교차 실측<br/>Android(12/04): <strong>4T · 10v/2p(12)</strong></td><td><strong>Win·Android 동등 실측 완료</strong></td></tr>
         <tr><td>지형·블록·해시 (Seed 1337)</td><td>24(629)·48(2,410)·64(4,149)·96(9,428)·144(21,319) 전 5종 FNV 해시 일치</td><td>동일 레이아웃 바이너리 로드 및 런타임 FNV 해시 전수 검증</td><td><strong>100% 일치</strong></td></tr>
-        <tr><td>낙하·폭파·Sleep 조건</td><td>Win &amp; Android 모두 +5m 낙하 + t=2.5s 지하 중앙 3D 폭파(R=0.35·size, 25 m/s) · Sleep ON/OFF 실측</td><td>동일 수식/반경/속도/시점 + Sleep ON/OFF Win &amp; Android 전수 실측</td><td><strong>100% 일치</strong></td></tr>
-        <tr><td>물리 틱 vs 렌더 프레임</td><td>가변 프레임 틱(Size 96+ 및 Android Size 64에서 MaxPhysicsDeltaTime 클램프로 슬로모션)</td><td>60 Hz 고정 물리 틱 — Win 언캡 외 <strong>60 Hz 1:1 락</strong> + <strong>순수 물리 스텝</strong> 병기, Android 60 Hz 디스플레이 1:1</td><td><strong>희석 편향 차단 검증</strong></td></tr>
-        <tr><td>잔여 차이 (투명 공개)</td><td colspan="2">UE는 D3D12(Win)/Vulkan(Android)·UBoxComponent + Chaos(PBD), Godot은 Vulkan(Win)/GLES3(Android)·PhysicsServer3D RID + Jolt-Forge(Sequential Impulse)로 양측 플랫폼별 최적 모바일/데스크톱 렌더러 사용.</td><td><strong>문서화 완료</strong></td></tr>
+        <tr><td>낙하·폭파·Sleep 조건</td><td>+5m 낙하(5.0s) + t=2.5s 지하 중앙 3D 폭파(7.0s, R=0.35·size, 25 m/s) · Sleep ON/OFF 전 규모 실측</td><td>동일 수식/반경/속도/시점 + Sleep ON/OFF 전 규모 실측 (폭파 블록 수 일치)</td><td><strong>100% 일치</strong></td></tr>
+        <tr><td>잔여 차이 (투명 공개)</td><td colspan="2">UE는 D3D12(Win)/Vulkan(Android)·FastISM + Chaos Opt(C1–C8 PBD), Godot은 Vulkan(Win)/GLES3(Android)·PhysicsServer3D RID + Jolt-Forge(v7-19 Sequential Impulse). Android SM-F711N 섹션은 2026-12-04 실기기 실측을 유지.</td><td><strong>문서화 완료</strong></td></tr>
       </tbody>
     </table>
   </div>
 
   <div class="footer">
-    PlayHub-Platform · Forge-ISM-profile (`79240662`) · Godot-Refactoring-Physics v7-13 (`6ec0dd627ea` / `0dd434b0e`) vs Stock UE 5.6.1 (`C:\EpicGames_UE_5.6`) · RTX 4070 Laptop · i9-13900HX · SM-F711N
+    PlayHub-Platform · Forge-ISM-profile · Godot-Forge v7-19 (<code>d68a56d2071</code>) vs UE 5.6.1 Chaos Opt (Stage C1–C8) · 60 Hz 제한 해제 (Every-Frame 1:1) · RTX 4070 Laptop · i9-13900HX · SM-F711N · 2026-12-05
   </div>
 </div>
 
