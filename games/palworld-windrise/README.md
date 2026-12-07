@@ -1,7 +1,34 @@
 # 팰월드 웹 · 바람의 군도 (`palworld-windrise`)
 
-- 버전: `v1.1.0` (v05-8a585f22)
+- 버전: `v1.2.0` (Visual · Staging · PalSFX Spatial Audio · VFX Polish)
+- 브랜치: `PlayHub-JavaGames-PalWorld`
 - 분류: 싱글플레이 (`deployMode: singleplay`) / 아케이드 (`tags: arcade, singleplayer, adventure, survival`)
-- 출처: Palworld Windrise (Google Drive Arcade Archive v05-8a585f22, 2026-12-07)
+- 출처: Google Drive `Palworld` 아카이브 3종 (`palworld-windrise-archive.zip`, `palworld-windrise-update-20261207.zip`, `palworld-sfx-polish-20261207.zip`) → [`Archive/ARCHIVE_MANIFEST.md`](Archive/ARCHIVE_MANIFEST.md)
 - 통합 방식: `native-sdk` (`playhub-bridge.js` + `/shared/sdk.js`)
-- 요약: 3D 오픈 필드에서 팰을 포획하고 거점을 건설하는 싱글플레이 아케이드 어드벤처.
+- 요약: 3D 오픈 필드에서 300종 팰을 조우·포획하고 거점을 건설하며 알파 보스에 도전하는 싱글플레이 웹 어드벤처.
+
+## v1.2.0 원작 재현 폴리싱 내역
+- **비주얼 & 대기 (`Web/world.js`)**:
+  - 4단계 낮/노을/밤/새벽 대기 스카이 돔 셰이더(태양 코로나, 달, 밤하늘 반짝이는 별자리)
+  - 220개 GPU 래핑 대기 파티클(낮 꽃가루 → 밤 에메랄드·골드 반딧불) 및 4줄기 바람 리본
+  - 태양·달 방향 연동 해양 스페큘러 반사, 구름 색조 변화, 야간 유적·알파 성소 룬 발광 강화, 림 라이트
+- **연출 & HUD (`Web/main.js`, `Web/index.html`, `Web/styles.css`)**:
+  - 타이틀 시네마틱 카메라 오빗 및 포획 시 스피어 줌 포커스 연출
+  - 팰월드 스타일 홀로그램 원형 포획률 링 + 팰 초상화 + 흔들림 2단계 인디케이터 + 포획 축하 배너
+  - 알파 베비뇽 보스 전용 상단 HP 바 + 성소 룬 서클 + 최초 조우 배너 + 구역명 자동 전환
+  - 활 100% 풀차지 골드 글로우, 상성 크리티컬(`!`) / 저항 플로팅 데미지, 팰박스 홀로그램 회전·비콘·모닥불 불티
+- **사운드 (`Web/audio.js`)**:
+  - Google Drive `palworld-sfx-polish-20261207.zip` 18종 `PalSFX` 큐 통합 + 16종 확장(총 34종)
+  - 카메라 기준 3D 스테레오 패닝(`playAt`), 거리 감쇠(44m), 쿨다운/동시 보이스 캡(18), 컨볼루션 리버브, 팰 종별 울음소리, 해안 바람·새소리/귀뚜라미 환경음 및 탐험↔보스전 적응형 BGM
+- **이펙트 (`Web/effects.js`)**:
+  - 풀링된 동적 3D 임팩트 포인트 라이트(`impactLight`) 및 10속성 버스트 강화
+  - 신규 연출 FX: `captureVortex`, `capturePulse`, `captureSuccess`, `summonBeam`, `levelUp`, `bossAura`, `dodgeStreak`, `workSpark`, `critSpark`
+
+## 검증 명령
+```bash
+node games/palworld-windrise/Source/tests.mjs
+node games/palworld-windrise/Source/tests-catalog.mjs
+node games/palworld-windrise/Source/tests-integration.mjs
+node games/palworld-windrise/Source/tests-integration.mjs --mobile
+node games/palworld-windrise/Source/tests-polish.mjs
+```

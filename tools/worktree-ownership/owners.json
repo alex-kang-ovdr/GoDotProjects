@@ -599,6 +599,12 @@
         "hub/tests/contract.change-request-*.test.mjs",
         "hub/tests/smoke.change-request-build.test.mjs"
       ]
+    },
+    "PlayHub-JavaGames-PalWorld": {
+      "role": "Palworld Windrise 구글 드라이브 아카이브 관리 및 비주얼·연출·사운드·이펙트 원작 재현 폴리싱",
+      "owns": [
+        "games/palworld-windrise/**"
+      ]
     }
   }
 }

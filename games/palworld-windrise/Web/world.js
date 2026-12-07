@@ -41,6 +41,55 @@ float envHash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float envNoise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(envHash(i),envHash(i+vec2(1.,0.)),f.x),mix(envHash(i+vec2(0.,1.)),envHash(i+1.),f.x),f.y);}
 `;
 
+// Four-phase stylized Palworld atmospheric keyframes across worldTime [0, 1)
+const SKY_KEYS = [
+  { t: 0.00, zenith: 0x0b1630, horizon: 0x1c3456, fog: 0x1e3552, sun: 0x8bb6ff, ambSky: 0x5c7cb5, ambGround: 0x202d3b, rim: 0x76b8ff, cloud: 0x546887, sunInt: 0.52, ambInt: 0.85, rimInt: 0.55, night: 1.0 },
+  { t: 0.21, zenith: 0x182b54, horizon: 0x5d5776, fog: 0x4f5672, sun: 0xffb37d, ambSky: 0x8f88a8, ambGround: 0x353c44, rim: 0xcaa4d8, cloud: 0x9988a1, sunInt: 0.85, ambInt: 1.0, rimInt: 0.62, night: 0.65 },
+  { t: 0.27, zenith: 0x3772b8, horizon: 0xf6b992, fog: 0xe6bfaa, sun: 0xffd29f, ambSky: 0xdccbd6, ambGround: 0x626b54, rim: 0xffcc98, cloud: 0xffe4cf, sunInt: 1.85, ambInt: 1.38, rimInt: 0.72, night: 0.08 },
+  { t: 0.37, zenith: 0x2a86d8, horizon: 0xa4e2f5, fog: 0xb4dff0, sun: 0xfff4dd, ambSky: 0xd2ebff, ambGround: 0x587547, rim: 0xa6ecff, cloud: 0xf7f8f0, sunInt: 2.55, ambInt: 1.78, rimInt: 0.68, night: 0.0 },
+  { t: 0.58, zenith: 0x2680d4, horizon: 0xa6e1f2, fog: 0xb2dce9, sun: 0xfff2d6, ambSky: 0xcfe8ff, ambGround: 0x567346, rim: 0xb2e8ff, cloud: 0xf8f6ec, sunInt: 2.60, ambInt: 1.80, rimInt: 0.66, night: 0.0 },
+  { t: 0.72, zenith: 0x385796, horizon: 0xf2a16b, fog: 0xde9d78, sun: 0xffab5e, ambSky: 0xe8b594, ambGround: 0x575248, rim: 0xffbd78, cloud: 0xffd5b0, sunInt: 2.10, ambInt: 1.42, rimInt: 0.84, night: 0.06 },
+  { t: 0.79, zenith: 0x2e3168, horizon: 0xe87c5a, fog: 0xa86c6c, sun: 0xff7e4a, ambSky: 0xc28588, ambGround: 0x413845, rim: 0xff9878, cloud: 0xd48e82, sunInt: 1.25, ambInt: 1.08, rimInt: 0.78, night: 0.45 },
+  { t: 0.87, zenith: 0x101d3c, horizon: 0x263a5f, fog: 0x243857, sun: 0x8cb8ff, ambSky: 0x627fb5, ambGround: 0x222f3d, rim: 0x7abaff, cloud: 0x5e7291, sunInt: 0.58, ambInt: 0.88, rimInt: 0.58, night: 0.96 },
+  { t: 1.00, zenith: 0x0b1630, horizon: 0x1c3456, fog: 0x1e3552, sun: 0x8bb6ff, ambSky: 0x5c7cb5, ambGround: 0x202d3b, rim: 0x76b8ff, cloud: 0x546887, sunInt: 0.52, ambInt: 0.85, rimInt: 0.55, night: 1.0 },
+];
+
+export function computeAtmosphereState(worldTime = 0.36) {
+  const t = ((Number(worldTime) || 0) % 1 + 1) % 1;
+  let a = SKY_KEYS[0], b = SKY_KEYS[SKY_KEYS.length - 1];
+  for (let i = 0; i < SKY_KEYS.length - 1; i++) {
+    if (t >= SKY_KEYS[i].t && t <= SKY_KEYS[i + 1].t) { a = SKY_KEYS[i]; b = SKY_KEYS[i + 1]; break; }
+  }
+  const span = Math.max(0.0001, b.t - a.t);
+  const f = smooth(0, 1, (t - a.t) / span);
+  const lerpHex = (c1, c2) => new THREE.Color(c1).lerp(new THREE.Color(c2), f);
+  const angle = (t - 0.25) * TAU;
+  const sunDir = new THREE.Vector3(-Math.cos(angle) * 0.78, Math.sin(angle) * 0.86, 0.38).normalize();
+  const moonDir = sunDir.clone().negate();
+  if (moonDir.y < 0.14) moonDir.y = 0.28;
+  moonDir.normalize();
+  const night = THREE.MathUtils.lerp(a.night, b.night, f);
+  const phase = night > 0.65 ? 'night' : (t > 0.68 && t < 0.84) ? 'sunset' : (t > 0.19 && t < 0.31) ? 'dawn' : 'day';
+  return {
+    phase,
+    night,
+    daylight: clamp(1 - night * 0.82, 0.18, 1),
+    zenith: lerpHex(a.zenith, b.zenith),
+    horizon: lerpHex(a.horizon, b.horizon),
+    fog: lerpHex(a.fog, b.fog),
+    sunColor: lerpHex(a.sun, b.sun),
+    ambSky: lerpHex(a.ambSky, b.ambSky),
+    ambGround: lerpHex(a.ambGround, b.ambGround),
+    rimColor: lerpHex(a.rim, b.rim),
+    cloudColor: lerpHex(a.cloud, b.cloud),
+    sunIntensity: THREE.MathUtils.lerp(a.sunInt, b.sunInt, f),
+    ambientIntensity: THREE.MathUtils.lerp(a.ambInt, b.ambInt, f),
+    rimIntensity: THREE.MathUtils.lerp(a.rimInt, b.rimInt, f),
+    sunDir,
+    moonDir,
+  };
+}
+
 // Continuous world-space detail replaces the previous triangle-by-triangle colors.
 function surfaceDetail(mat, kind) {
   mat.onBeforeCompile = shader => {
@@ -97,13 +146,192 @@ function windMaterial(mat, timeUniform, kind) {
       #endif
       ${movement}`);
     shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vEnvTip;');
-    const shading = kind === 'grass' ? 'diffuseColor.rgb*=mix(.63,1.14,clamp(vEnvTip,0.,1.));'
-      : kind === 'cloud' ? 'diffuseColor.rgb*=mix(.84,1.04,clamp(vEnvTip,0.,1.));'
-      : 'diffuseColor.rgb*=mix(.88,1.06,clamp(vEnvTip,0.,1.));';
+    const shading = kind === 'grass' ? 'diffuseColor.rgb*=mix(.84,1.20,clamp(vEnvTip,0.,1.));'
+      : kind === 'cloud' ? 'diffuseColor.rgb*=mix(.88,1.06,clamp(vEnvTip,0.,1.));'
+      : 'diffuseColor.rgb*=mix(.90,1.08,clamp(vEnvTip,0.,1.));';
     shader.fragmentShader = shader.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n' + shading);
   };
   mat.customProgramCacheKey = () => `windrise-wind-v2-${kind}`;
   return mat;
+}
+
+function createSkyDome(scene, timeUniform) {
+  const uniforms = {
+    uZenith: { value: new THREE.Color(0x2a86d8) },
+    uHorizon: { value: new THREE.Color(0xa4e2f5) },
+    uGround: { value: new THREE.Color(0x5288a4) },
+    uSunDir: { value: new THREE.Vector3(-0.44, 0.79, 0.42).normalize() },
+    uSunColor: { value: new THREE.Color(0xfff4dd) },
+    uMoonDir: { value: new THREE.Vector3(0.44, 0.55, -0.42).normalize() },
+    uNight: { value: 0 },
+    uTime: timeUniform,
+  };
+  const mat = new THREE.ShaderMaterial({
+    uniforms,
+    side: THREE.BackSide,
+    depthWrite: false,
+    fog: false,
+    vertexShader: `varying vec3 vSkyDir;
+      void main(){
+        vSkyDir=normalize(position);
+        vec4 mvPosition=modelViewMatrix*vec4(position,1.);
+        gl_Position=projectionMatrix*mvPosition;
+      }`,
+    fragmentShader: `varying vec3 vSkyDir;
+      uniform vec3 uZenith;uniform vec3 uHorizon;uniform vec3 uGround;
+      uniform vec3 uSunDir;uniform vec3 uSunColor;uniform vec3 uMoonDir;
+      uniform float uNight;uniform float uTime;
+      float skyHash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453123);}
+      void main(){
+        vec3 d=normalize(vSkyDir);
+        float h=clamp(d.y,0.,1.);
+        vec3 sky=mix(uHorizon,uZenith,pow(h,.54));
+        if(d.y<0.) sky=mix(uHorizon,uGround,smoothstep(0.,-.35,d.y));
+        // Warm horizon atmospheric Mie scattering around sun azimuth
+        float sunDot=dot(d,normalize(uSunDir));
+        float dayVis=smoothstep(-.18,.08,uSunDir.y);
+        float horizonGlow=pow(max(0.,sunDot),4.)*(1.-smoothstep(0.,.55,abs(d.y)))*.48*dayVis;
+        sky+=uSunColor*horizonGlow;
+        // Sun corona & disc
+        float corona=pow(max(0.,sunDot),42.)*.55*dayVis;
+        float sunDisc=smoothstep(.9962,.9990,sunDot)*dayVis;
+        sky+=uSunColor*(corona+sunDisc*1.35);
+        // Moon glow & disc
+        float moonDot=dot(d,normalize(uMoonDir));
+        float moonVis=uNight*smoothstep(-.05,.18,uMoonDir.y);
+        float moonHalo=pow(max(0.,moonDot),56.)*.34*moonVis;
+        float moonDisc=smoothstep(.9974,.9993,moonDot)*moonVis;
+        sky+=vec3(.78,.89,1.)*(moonHalo+moonDisc*1.15);
+        // Crisp twinkling stars at twilight/night
+        if(uNight>.08&&d.y>.04){
+          vec2 uv=vec2(atan(d.z,d.x)*22.,asin(clamp(d.y,-1.,1.))*28.);
+          vec2 cell=floor(uv);
+          vec2 f=fract(uv)-.5;
+          float rnd=skyHash(cell);
+          if(rnd>.92){
+            vec2 offset=(vec2(skyHash(cell+11.3),skyHash(cell+27.9))-.5)*.55;
+            float starDist=length(f-offset);
+            float twinkle=.65+.35*sin(uTime*(1.6+rnd*3.2)+rnd*62.8);
+            float star=smoothstep(.16,.02,starDist)*twinkle*smoothstep(.04,.24,d.y)*uNight;
+            sky+=mix(vec3(.80,.90,1.),vec3(1.,.95,.82),fract(rnd*17.))*star*.95;
+          }
+        }
+        gl_FragColor=vec4(sky,1.);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`,
+  });
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(285, 32, 20), mat);
+  dome.name = 'Atmospheric sky dome';
+  dome.renderOrder = -10;
+  dome.frustumCulled = false;
+  scene.add(dome);
+  return { dome, uniforms };
+}
+
+function createAtmosphere(scene, random, timeUniform) {
+  // 220 GPU-wrapped ambient motes: sunlit drifting pollen by day -> glowing emerald-gold fireflies at night
+  const count = 220;
+  const basePos = new Float32Array(count * 3);
+  const seed = new Float32Array(count);
+  for (let i = 0; i < count; i++) {
+    basePos[i * 3] = (random() - .5) * 64;
+    basePos[i * 3 + 1] = .45 + random() * 6.5;
+    basePos[i * 3 + 2] = (random() - .5) * 64;
+    seed[i] = random();
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(basePos, 3));
+  geo.setAttribute('aSeed', new THREE.BufferAttribute(seed, 1));
+  const moteUniforms = {
+    uTime: timeUniform,
+    uAnchor: { value: new THREE.Vector3(0, 0, 12) },
+    uNight: { value: 0 },
+    uViewportHeight: { value: 800 },
+  };
+  const moteMat = new THREE.ShaderMaterial({
+    uniforms: moteUniforms,
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    toneMapped: false,
+    vertexShader: `attribute float aSeed;uniform float uTime;uniform vec3 uAnchor;uniform float uNight;uniform float uViewportHeight;
+      varying float vAlpha;varying vec3 vCol;
+      void main(){
+        float driftX=uTime*(.55+aSeed*.45)*(1.-uNight*.65);
+        float driftZ=uTime*(.22+sin(aSeed*19.)*.18);
+        vec3 p=position;
+        p.x=mod(p.x+driftX-uAnchor.x+32.,64.)-32.+uAnchor.x;
+        p.z=mod(p.z+driftZ-uAnchor.z+32.,64.)-32.+uAnchor.z;
+        p.y+=sin(uTime*(.9+aSeed*1.4)+aSeed*25.)*(.32+uNight*.28)+uAnchor.y*.25;
+        vec4 mvPosition=modelViewMatrix*vec4(p,1.);
+        gl_Position=projectionMatrix*mvPosition;
+        float pulse=.45+.55*sin(uTime*(2.0+aSeed*3.1)+aSeed*41.);
+        float distFade=1.-smoothstep(18.,32.,length(p.xz-uAnchor.xz));
+        vAlpha=distFade*mix(.34+.22*pulse,.42+.55*pulse,uNight);
+        vec3 dayCol=mix(vec3(1.,.96,.78),vec3(.88,1.,.90),aSeed);
+        vec3 nightCol=mix(vec3(.55,1.,.76),vec3(1.,.92,.52),fract(aSeed*3.7));
+        vCol=mix(dayCol,nightCol,uNight);
+        float sz=mix(.14+aSeed*.12,.22+aSeed*.16,uNight);
+        gl_PointSize=clamp(sz*uViewportHeight*.42*projectionMatrix[1][1]/max(1.,-mvPosition.z),1.5,24.);
+      }`,
+    fragmentShader: `varying float vAlpha;varying vec3 vCol;
+      void main(){
+        vec2 p=gl_PointCoord*2.-1.;float r=length(p);
+        float mask=pow(max(0.,1.-r),2.2);
+        if(mask<.01)discard;
+        gl_FragColor=vec4(vCol,mask*vAlpha);
+        #include <colorspace_fragment>
+      }`,
+  });
+  const motes = new THREE.Points(geo, moteMat);
+  motes.name = 'Windrise atmospheric motes';
+  motes.frustumCulled = false;
+  motes.renderOrder = 3;
+  scene.add(motes);
+
+  // 4 graceful translucent wind stream ribbons gliding over the meadow
+  const ribbonsGroup = new THREE.Group();
+  ribbonsGroup.name = 'Meadow wind ribbons';
+  const ribbonMat = new THREE.ShaderMaterial({
+    uniforms: { uTime: timeUniform, uColor: { value: new THREE.Color(0xeefbff) } },
+    transparent: true,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+    blending: THREE.AdditiveBlending,
+    vertexShader: `varying vec2 vUv;uniform float uTime;
+      void main(){
+        vUv=uv;vec3 p=position;
+        p.y+=sin(uv.x*6.28318-uTime*2.1)*.26;
+        p.z+=cos(uv.x*4.2-uTime*1.5)*.35;
+        gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
+      }`,
+    fragmentShader: `varying vec2 vUv;uniform float uTime;uniform vec3 uColor;
+      void main(){
+        float head=fract(vUv.x-uTime*.22);
+        float streak=smoothstep(.0,.28,head)*(1.-smoothstep(.55,.95,head));
+        float edge=sin(vUv.y*3.14159);
+        float ends=sin(vUv.x*3.14159);
+        float a=streak*edge*ends*.24;
+        if(a<.004)discard;
+        gl_FragColor=vec4(uColor,a);
+      }`,
+  });
+  const ribbonGeo = new THREE.PlaneGeometry(14, .22, 24, 1);
+  const ribbons = [];
+  for (let i = 0; i < 4; i++) {
+    const r = new THREE.Mesh(ribbonGeo, ribbonMat);
+    const angle = i * 1.55 + 0.4;
+    const dist = 10 + i * 8;
+    r.position.set(Math.cos(angle) * dist, 3.6 + i * 1.1, Math.sin(angle) * dist - 4);
+    r.rotation.y = 0.55 + i * 0.32;
+    r.userData = { baseX: r.position.x, baseY: r.position.y, baseZ: r.position.z, phase: i * 1.7 };
+    ribbonsGroup.add(r);
+    ribbons.push(r);
+  }
+  scene.add(ribbonsGroup);
+
+  return { motes, moteUniforms, ribbonsGroup, ribbons, ribbonMat };
 }
 
 function createGround() {
@@ -161,6 +389,8 @@ function createWater(timeUniform) {
     ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog),
     uTime: timeUniform, uFog: { value: new THREE.Color(0xb4d9e5) }, uDay: { value: 1 },
     uShallow: { value: new THREE.Color(0x41bdbe) }, uDeep: { value: new THREE.Color(0x217ca2) },
+    uSunDir: { value: new THREE.Vector3(-0.44, 0.79, 0.50).normalize() },
+    uSunColor: { value: new THREE.Color(0xfff1ca) },
   };
   const mat = new THREE.ShaderMaterial({ uniforms, fog: true,
     vertexShader: `varying vec3 vWorld;uniform float uTime;
@@ -169,7 +399,7 @@ function createWater(timeUniform) {
       vec4 wp=modelMatrix*vec4(p,1.);vWorld=wp.xyz;vec4 mvPosition=viewMatrix*wp;gl_Position=projectionMatrix*mvPosition;
       #include <fog_vertex>
       }`,
-    fragmentShader: `varying vec3 vWorld;uniform float uTime;uniform float uDay;uniform vec3 uFog;uniform vec3 uShallow;uniform vec3 uDeep;
+    fragmentShader: `varying vec3 vWorld;uniform float uTime;uniform float uDay;uniform vec3 uFog;uniform vec3 uShallow;uniform vec3 uDeep;uniform vec3 uSunDir;uniform vec3 uSunColor;
       #include <fog_pars_fragment>
       ${NOISE_GLSL}
       void main(){
@@ -181,13 +411,14 @@ function createWater(timeUniform) {
         vec3 col=mix(uDeep,uShallow,shallow*.9)*(.43+uDay*.62);
         float warped=sin(p.x*1.64+sin(p.y*.76+uTime*.27)*1.5)*sin(p.y*1.37+sin(p.x*.63-uTime*.22)*1.3);
         float caustic=pow(1.-abs(warped),21.);float distanceToEye=distance(vWorld,cameraPosition);
-        col+=uShallow*caustic*.10*shallow*exp(-distanceToEye*.009);
-        col=mix(col,uFog*.72,fresnel*.43);
-        vec3 halfDir=normalize(viewDir+normalize(vec3(-.44,.79,.50)));
-        float spec=pow(max(dot(n,halfDir),0.),145.)*.48*uDay;
-        col+=vec3(1.,.94,.79)*spec;
+        col+=uShallow*caustic*.12*shallow*exp(-distanceToEye*.009);
+        col=mix(col,uFog*.74,fresnel*.45);
+        vec3 lightDir=normalize(vec3(uSunDir.x,max(.18,abs(uSunDir.y)),uSunDir.z));
+        vec3 halfDir=normalize(viewDir+lightDir);
+        float spec=pow(max(dot(n,halfDir),0.),130.)*(.38+.22*uDay);
+        col+=uSunColor*spec;
         float line=pow(max(0.,sin(p.x*1.17+p.y*.74+uTime*.48)),23.);
-        col+=vec3(.018,.031,.030)*line*(.5+shallow*.5)*exp(-distanceToEye*.008);
+        col+=vec3(.020,.034,.033)*line*(.5+shallow*.5)*exp(-distanceToEye*.008);
         gl_FragColor=vec4(col,1.);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
@@ -269,7 +500,7 @@ function roundedBox(w, h, d, bevel = .08) {
 
 function createVegetation(scene, random, timeUniform, resources) {
   const dummy = new THREE.Object3D(), color = new THREE.Color(), darkGrass = new THREE.Color(0x4a8042), lightGrass = new THREE.Color(0x739846);
-  const grass = new THREE.InstancedMesh(grassGeometry(), windMaterial(material(0xffffff, { side: THREE.DoubleSide }), timeUniform, 'grass'), 4200);
+  const grass = new THREE.InstancedMesh(grassGeometry(), windMaterial(material(0xffffff, { side: THREE.DoubleSide, emissive: 0x1c3818, emissiveIntensity: .34, roughness: .88 }), timeUniform, 'grass'), 4200);
   let g = 0;
   for (let i = 0; i < 12500 && g < 4200; i++) {
     const local = i % 3 === 0, x = (random() - .5) * (local ? 64 : 130), z = (random() - .5) * (local ? 70 : 130) + (local ? 3 : 0);
@@ -339,7 +570,7 @@ function createVegetation(scene, random, timeUniform, resources) {
 function createRuins(scene) {
   const stoneParts = [], mossParts = [], glowParts = [];
   const stone = surfaceDetail(material(0xffffff, { vertexColors: true, roughness: .91 }), 'stone'), moss = material(0xffffff, { vertexColors: true });
-  const glow = material(0x68d6e4, { emissive: 0x169ebf, emissiveIntensity: 1.15, roughness: .35 });
+  const glow = material(0x68d6e4, { emissive: 0x169ebf, emissiveIntensity: 1.25, roughness: .32 });
   const group = new THREE.Group(); group.position.set(-3, terrainHeight(-3, -25), -25);
   const add = (parts, geo, color, position, rotation, scale) => parts.push({ geo, color, position, rotation, scale });
   const blockGeo = roundedBox(1.78, 1.12, 1.7, .11), trimGeo = roundedBox(2.08, .30, 2.0, .055);
@@ -366,7 +597,10 @@ function createRuins(scene) {
   group.add(mesh(mergedGeometry(stoneParts), stone), mesh(mergedGeometry(mossParts), moss), mesh(mergedGeometry(glowParts), glow));
   const crystal = new THREE.Group(); crystal.position.set(0, 6.05, 0);
   const core = mesh(new THREE.OctahedronGeometry(.58), glow); core.scale.y = 1.9; crystal.add(core);
-  const collar = mesh(new THREE.TorusGeometry(.82, .025, 5, 28), glow); collar.rotation.x = Math.PI / 2.7; crystal.add(collar); group.add(crystal); scene.add(group);
+  const collar = mesh(new THREE.TorusGeometry(.82, .025, 5, 28), glow); collar.rotation.x = Math.PI / 2.7; crystal.add(collar);
+  const outerCollar = mesh(new THREE.TorusGeometry(1.18, .018, 5, 36), glow); outerCollar.rotation.y = Math.PI / 3; outerCollar.rotation.x = -Math.PI / 3.4; crystal.add(outerCollar);
+  const archLight = new THREE.PointLight(0x5aeaff, 1.4, 18, 1.6); archLight.position.set(0, 5.4, 0); group.add(archLight);
+  group.add(crystal); scene.add(group);
 
   const tower = new THREE.Group(), towerParts = [], towerMoss = []; tower.position.set(-31, terrainHeight(-31, -29), -29);
   add(towerParts, new THREE.CylinderGeometry(2.35, 3.4, 3.6, 9), 0x758c83, [0, 1.6, 0]);
@@ -375,17 +609,26 @@ function createRuins(scene) {
   for (let k = 0; k < 9; k++) { const a = k / 9 * TAU; add(towerMoss, new THREE.IcosahedronGeometry(1, 1), 0x56784d, [Math.cos(a) * 2, 3.58, Math.sin(a) * 2], [0, a, 0], [.55, .12, .42]); }
   tower.add(mesh(mergedGeometry(towerParts), stone), mesh(mergedGeometry(towerMoss), moss));
   const top = mesh(new THREE.OctahedronGeometry(.9), glow, 0, 12.3, 0); top.scale.y = 1.65; tower.add(top);
-  const beam = new THREE.Mesh(new THREE.CylinderGeometry(.055, .65, 11, 20, 1, true), new THREE.MeshBasicMaterial({ color: 0x84d8ee, transparent: true, opacity: .065, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
-  beam.position.y = 18.3; tower.add(beam); scene.add(tower);
+  const beam = new THREE.Mesh(new THREE.CylinderGeometry(.06, .72, 15, 20, 1, true), new THREE.MeshBasicMaterial({ color: 0x84e4ff, transparent: true, opacity: .075, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+  beam.position.y = 20.2; tower.add(beam); scene.add(tower);
 
   const boss = new THREE.Group(), bossStone = [], bossGlow = []; boss.position.set(28, terrainHeight(28, -33), -33);
   for (let i = 0; i < 8; i++) {
     const a = i / 8 * TAU, h = 2.35 + i % 3 * .34, x = Math.sin(a) * 7, z = Math.cos(a) * 7;
     add(bossStone, roundedBox(.85, h, .92, .095), i % 2 ? 0x7f9689 : 0x98a796, [x, h / 2, z], [0, a, Math.sin(a) * .075]);
-    add(bossGlow, new THREE.BoxGeometry(.055, 1.05, .025), 0xffffff, [x + Math.sin(a) * .48, h * .55, z + Math.cos(a) * .48], [0, a, 0]);
+    add(bossGlow, new THREE.BoxGeometry(.06, 1.15, .028), 0xffffff, [x + Math.sin(a) * .48, h * .55, z + Math.cos(a) * .48], [0, a, 0]);
   }
-  boss.add(mesh(mergedGeometry(bossStone), stone), mesh(mergedGeometry(bossGlow), glow)); scene.add(boss);
-  return { crystal, top, group, beam };
+  boss.add(mesh(mergedGeometry(bossStone), stone), mesh(mergedGeometry(bossGlow), glow));
+  // Mythic frost-violet Alpha Boss Sanctum sigil rings
+  const bossSigilMat = new THREE.MeshBasicMaterial({ color: 0x9fe4ff, transparent: true, opacity: .28, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+  const bossOuterRing = new THREE.Mesh(new THREE.TorusGeometry(6.3, .055, 6, 64), bossSigilMat);
+  bossOuterRing.rotation.x = -Math.PI / 2; bossOuterRing.position.y = .10;
+  const bossInnerRing = new THREE.Mesh(new THREE.TorusGeometry(3.8, .038, 6, 48), new THREE.MeshBasicMaterial({ color: 0xd0a2ff, transparent: true, opacity: .24, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+  bossInnerRing.rotation.x = -Math.PI / 2; bossInnerRing.position.y = .12;
+  const bossLight = new THREE.PointLight(0x9be2ff, 1.8, 22, 1.5); bossLight.position.set(0, 2.8, 0);
+  boss.add(bossOuterRing, bossInnerRing, bossLight);
+  scene.add(boss);
+  return { crystal, outerCollar, top, group, beam, glow, archLight, bossOuterRing, bossInnerRing, bossLight };
 }
 
 function mountainGeometry(seed) {
@@ -419,7 +662,7 @@ function createBackdrop(scene, random, timeUniform) {
       dummy.rotation.set(.03, a, 0); dummy.scale.set(wisp ? 7.0 : 4.7 + random() * 2.6, wisp ? .54 : 1.7 + random() * 1.0, wisp ? 2.1 : 3.3 + random() * 1.8); dummy.updateMatrix(); clouds.setMatrixAt(c++, dummy.matrix);
     }
   }
-  clouds.name = 'High drifting clouds'; clouds.frustumCulled = false; scene.add(clouds); return { clouds };
+  clouds.name = 'High drifting clouds'; clouds.frustumCulled = false; scene.add(clouds); return { clouds, cloudMat };
 }
 
 function createContactShadows(scene, resources) {
@@ -459,6 +702,7 @@ export function createWorld(scene) {
   // This is the original scenery RNG state immediately before resource zero.
   const random = rng(1163788076), sceneryRandom = rng(28371), timeUniform = { value: 0 };
   scene.background = new THREE.Color(0x9dcde6); scene.fog = new THREE.FogExp2(0xb4d9e5, .0043);
+  const sky = createSkyDome(scene, timeUniform);
   scene.add(createGround(), createPath());
   const { water, uniforms } = createWater(timeUniform); scene.add(water, createFoam(timeUniform));
   const resources = [], occupied = [];
@@ -475,23 +719,91 @@ export function createWorld(scene) {
     if (Math.abs(x - Math.sin((z - 12) * .09) * 3.1) < 3.2 && z < 25 && z > -30) continue;
     addResource(types[resources.length % types.length], x, z, resources.length + 91);
   }
-  createVegetation(scene, sceneryRandom, timeUniform, resources); const ruins = createRuins(scene); createBackdrop(scene, sceneryRandom, timeUniform);
+  createVegetation(scene, sceneryRandom, timeUniform, resources);
+  const ruins = createRuins(scene);
+  const backdrop = createBackdrop(scene, sceneryRandom, timeUniform);
+  const atmosphere = createAtmosphere(scene, sceneryRandom, timeUniform);
   const updateShadows = createContactShadows(scene, resources), sunlight = scene.children.find(o => o.isDirectionalLight);
   const baseVertices = [];
   for (let i = 0; i < 72; i++) for (const a of [i / 72 * TAU, (i + .65) / 72 * TAU]) { const x = Math.cos(a) * 6.6, z = 12 + Math.sin(a) * 6.6; baseVertices.push(x, terrainHeight(x, z) + .035, z); }
   const baseGeo = new THREE.BufferGeometry(); baseGeo.setAttribute('position', new THREE.Float32BufferAttribute(baseVertices, 3));
   scene.add(new THREE.LineSegments(baseGeo, new THREE.LineBasicMaterial({ color: 0xc6e7b8, transparent: true, opacity: .24 })));
   let shadowTick = 0;
+  let lastAtmosphere = computeAtmosphereState(0.36);
+
   return {
     resources, basePosition: { x: 0, z: 12 }, bossPosition: { x: 28, z: -33 }, bounds: { radius: 70, minX: -70, maxX: 70, minZ: -70, maxZ: 70 },
-    update(time, dt = .016) {
+    sky, atmosphere,
+    update(time, dt = .016, env = {}) {
       timeUniform.value = time;
+      if (Number.isFinite(env.worldTime)) {
+        const st = computeAtmosphereState(env.worldTime);
+        lastAtmosphere = st;
+        sky.uniforms.uZenith.value.copy(st.zenith);
+        sky.uniforms.uHorizon.value.copy(st.horizon);
+        sky.uniforms.uGround.value.copy(st.fog).multiplyScalar(0.65);
+        sky.uniforms.uSunDir.value.copy(st.sunDir);
+        sky.uniforms.uSunColor.value.copy(st.sunColor);
+        sky.uniforms.uMoonDir.value.copy(st.moonDir);
+        sky.uniforms.uNight.value = st.night;
+        scene.background?.copy(st.horizon);
+        scene.fog?.color.copy(st.fog);
+        backdrop.cloudMat.color.copy(st.cloudColor);
+        uniforms.uSunDir.value.copy(st.sunDir);
+        uniforms.uSunColor.value.copy(st.sunColor);
+        uniforms.uDay.value = st.daylight;
+        atmosphere.moteUniforms.uNight.value = st.night;
+        atmosphere.ribbonMat.uniforms.uColor.value.copy(st.night > 0.4 ? new THREE.Color(0x8deaff) : st.phase === 'sunset' ? new THREE.Color(0xffe1b5) : new THREE.Color(0xeefbff));
+        if (env.sunlight) {
+          env.sunlight.color.copy(st.sunColor);
+          env.sunlight.intensity = st.sunIntensity;
+        }
+        if (env.ambient) {
+          env.ambient.color.copy(st.ambSky);
+          env.ambient.groundColor.copy(st.ambGround);
+          env.ambient.intensity = st.ambientIntensity;
+        }
+        if (env.rimLight) {
+          env.rimLight.color.copy(st.rimColor);
+          env.rimLight.intensity = st.rimIntensity;
+        }
+        // Boost ancient ruins & boss sanctum glow at dusk and night
+        const nightGlow = 1.0 + st.night * 1.45;
+        ruins.glow.emissiveIntensity = 1.15 * nightGlow;
+        ruins.archLight.intensity = 1.2 + st.night * 2.4;
+        ruins.bossLight.intensity = 1.5 + st.night * 2.2;
+        ruins.beam.material.opacity = (.06 + Math.sin(time * .85) * .014) * (1 + st.night * 1.65);
+      } else {
+        uniforms.uDay.value = sunlight ? clamp(sunlight.intensity / 3.2, .23, 1.1) : 1;
+        ruins.beam.material.opacity = .055 + Math.sin(time * .7) * .012;
+      }
+
+      if (env.playerPos) {
+        sky.dome.position.set(env.playerPos.x, 0, env.playerPos.z);
+        atmosphere.moteUniforms.uAnchor.value.copy(env.playerPos);
+      }
+      if (typeof window !== 'undefined') {
+        atmosphere.moteUniforms.uViewportHeight.value = Math.max(1, window.innerHeight * Math.min(window.devicePixelRatio || 1, 2));
+      }
+      const showAtmo = env.atmosphereEnabled !== false;
+      atmosphere.motes.visible = showAtmo;
+      atmosphere.ribbonsGroup.visible = showAtmo;
+      if (showAtmo) {
+        for (const r of atmosphere.ribbons) {
+          r.position.y = r.userData.baseY + Math.sin(time * .6 + r.userData.phase) * .55;
+        }
+      }
+
       uniforms.uFog.value.copy(scene.fog?.color || scene.background);
-      uniforms.uDay.value = sunlight ? clamp(sunlight.intensity / 3.2, .23, 1.1) : 1;
-      ruins.crystal.rotation.y = time * .25; ruins.crystal.position.y = 6.05 + Math.sin(time * 1.05) * .12;
-      ruins.top.rotation.y = -time * .17; ruins.top.position.y = 12.3 + Math.sin(time * .8) * .13;
-      ruins.beam.material.opacity = .055 + Math.sin(time * .7) * .012;
+      ruins.crystal.rotation.y = time * .28; ruins.crystal.position.y = 6.05 + Math.sin(time * 1.05) * .14;
+      ruins.outerCollar.rotation.z = -time * .42;
+      ruins.top.rotation.y = -time * .19; ruins.top.position.y = 12.3 + Math.sin(time * .8) * .14;
+      ruins.bossOuterRing.rotation.z = time * .12;
+      ruins.bossInnerRing.rotation.z = -time * .24;
+      ruins.bossOuterRing.material.opacity = (.22 + Math.sin(time * 1.6) * .06) * (1 + lastAtmosphere.night * .7);
+      ruins.bossInnerRing.material.opacity = (.20 + Math.cos(time * 2.1) * .06) * (1 + lastAtmosphere.night * .7);
       shadowTick += dt; if (shadowTick > .2) { shadowTick = 0; updateShadows(false); }
     },
+    getAtmosphere: () => lastAtmosphere,
   };
 }

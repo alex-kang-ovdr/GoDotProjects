@@ -1,8 +1,9 @@
 import * as THREE from './vendor/three.module.js';
 import {PAL_SPECIES,createPlayer,createPal,animatePlayer,animatePal,createBuilding,createSphere,setPlayerTool,disposePal} from './models.js';
 import {createWorld,terrainHeight,isInland} from './world.js';
-import {SAVE_KEY,PAL_CAPACITY,RESOURCE_NAMES,BUILDINGS,CRAFTS,QUESTS,freshState,loadState,canAfford,spend,captureChance,xpNeeded,addXP,questValue,workTaskFor} from './game-data.js';
+import {SAVE_KEY,PAL_CAPACITY,RESOURCE_NAMES,BUILDINGS,CRAFTS,QUESTS,freshState,loadState,canAfford,spend,captureChance,xpNeeded,addXP,questValue,workTaskFor,zoneAt} from './game-data.js';
 import {createEffects} from './effects.js';
+import {createPalAudio} from './audio.js';
 import {actionState,advanceAction,isBackCapture,captureOutcome,elementMultiplier,skillDamage,segmentDistance} from './combat.js';
 import {PAL_SKILLS,PAL_SKILL_VARIANTS,getPalSkill} from './pal-skills.js';
 import {palPortrait} from './pal-portraits.js';
@@ -17,13 +18,15 @@ const speciesById=new Map(PAL_SPECIES.map(s=>[s.id,s]));
 const species=id=>speciesById.get(id)||speciesById.get('wool');
 const hex=n=>'#'+Number(n).toString(16).padStart(6,'0');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TIME_PRESETS={dawn:.265,noon:.46,sunset:.745,night:.93};
 let state=loadState(localStorage), started=false, paused=false, modalType=null, resetting=false;
 let simTime=0,gameSpeed=1,lastTime=0,uiTime=0,saveTime=0,frameCount=0,fpsTime=0,daylight=-1;
 let yaw=0,pitch=.34,cameraDistance=9.8,slot=state.slot,attackTimer=0,attackPose=0,dodgeTimer=0,jumpY=0,velocityY=0,invulnerable=0;
 let moveSpeed=0,currentTarget=null,nearestResource=null,nearestBuilding=null,buildType=null,buildGhost=null,buildRotation=0,buildValid=false,capture=null;
-let audioContext=null,toastId=0,announcementTimer=null,lastActionHint='';
+let toastId=0,announcementTimer=null,lastActionHint='';
 let playerAction=null,accumulator=0,footstepDistance=0,landingTimer=0,cameraShake=0,hitPause=0,hudHidden=false;
-let bowDrawing=false,bowCharge=0,sphereAiming=false,aimClock=0,statusFxClock=0,companionPortrait='';
+let bowDrawing=false,bowCharge=0,bowFullPlayed=false,sphereAiming=false,aimClock=0,lastAimTargetId=null,statusFxClock=0,companionPortrait='';
+let bossDiscovered=false,currentZoneId='meadow',campfireEmberClock=0;
 const STATUS_KEYS=['burn','freeze','shock','slow','blind','poison'];
 const STATUS_LABELS={burn:'화상',freeze:'빙결',shock:'감전',slow:'진흙',blind:'암흑',poison:'독'};
 const freshStatus=()=>({burn:0,freeze:0,shock:0,slow:0,blind:0,poison:0,tick:0,poisonTick:0});
@@ -32,11 +35,12 @@ const deckUI=createDeckState();let deckMount=null,palViewer=null;
 const keys=new Set(),stick={x:0,y:0},cheats={god:false,capture:false,resources:false,hits:false};
 const wild=[],owned=new Map(),projectiles=[],floaters=[],skillEvents=[],breaths=[];
 const coarse=matchMedia('(pointer:coarse)').matches;
+const palAudio=createPalAudio(state.options);
 
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x9adbe6);
 scene.fog=new THREE.Fog(0xaddfe5,70,185);
-const camera=new THREE.PerspectiveCamera(57,1,.1,330);
+const camera=new THREE.PerspectiveCamera(57,1,.1,340);
 let renderer;
 try{
   renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
@@ -58,6 +62,7 @@ const sunlight=new THREE.DirectionalLight(0xfff1dc,2.55);sunlight.position.set(-
 sunlight.shadow.mapSize.set(coarse?1024:2048,coarse?1024:2048);
 Object.assign(sunlight.shadow.camera,{left:-33,right:33,top:33,bottom:-33,near:1,far:120});
 sunlight.shadow.bias=-.0008;sunlight.shadow.normalBias=.035;scene.add(sunlight,sunlight.target);
+const rimLight=new THREE.DirectionalLight(0xa6ecff,.68);rimLight.position.set(24,18,-26);scene.add(rimLight,rimLight.target);
 const world=createWorld(scene);
 const fx=createEffects(scene,{limit:coarse?180:280,quality:state.options.quality});
 const player=createPlayer();scene.add(player);
@@ -72,7 +77,7 @@ targetRing.rotation.x=-Math.PI/2;targetRing.visible=false;scene.add(targetRing);
 const baseRing=new THREE.Mesh(new THREE.RingGeometry(13.95,14,100),new THREE.MeshBasicMaterial({color:0x70f7e2,transparent:true,opacity:.28,side:THREE.DoubleSide,depthWrite:false}));
 baseRing.rotation.x=-Math.PI/2;scene.add(baseRing);
 const aimPositions=new Float32Array(33*3),aimGeometry=new THREE.BufferGeometry();aimGeometry.setAttribute('position',new THREE.BufferAttribute(aimPositions,3));
-const aimArc=new THREE.Line(aimGeometry,new THREE.LineDashedMaterial({color:0xffd36b,dashSize:.16,gapSize:.1,transparent:true,opacity:.72,depthWrite:false}));aimArc.frustumCulled=false;aimArc.visible=false;scene.add(aimArc);
+const aimArc=new THREE.Line(aimGeometry,new THREE.LineDashedMaterial({color:0xffd36b,dashSize:.16,gapSize:.1,transparent:true,opacity:.78,depthWrite:false}));aimArc.frustumCulled=false;aimArc.visible=false;scene.add(aimArc);
 function aimHeight(e){return e.mesh.userData.aimHeight??species(e.species).aimHeight??(e.boss?1.7:.85);}
 function collisionRadius(e){return e.mesh.userData.radius??species(e.species).radius??(e.boss?1.4:.7);}
 function palCenter(e){return e.mesh.position.clone().add(new THREE.Vector3(0,aimHeight(e),0));}
@@ -99,7 +104,10 @@ function spawnCatalogPal(id,companion=false){
   let x=player.position.x-Math.sin(yaw)*6,z=player.position.z-Math.cos(yaw)*6;
   if(!isInland(x,z,2)){x=player.position.x+2;z=player.position.z+2;}
   const e=makePal(id,x,z);e.testSpawn=true;e.angle=Math.atan2(player.position.x-x,player.position.z-z);e.mesh.rotation.y=e.angle;e.wander=false;e.decision=4;
-  closeModal();if(state.options.effects)fx.burst('summon',palCenter(e),species(id).color,.8);toast(`${species(id).name} · 필드 소환`);updateUI();
+  closeModal();
+  if(state.options.effects)fx.summonBeam(player.position.clone().add(new THREE.Vector3(0,1.2,0)),e.mesh.position,species(id).color);
+  sound('pal',e.mesh.position);sound('palChirp',e.mesh.position,{speciesId:id});
+  toast(`${species(id).name} · 필드 소환`);updateUI();
 }
 function mountCatalog(){
   deckMount=mountPalDeck($('paldeck-root'),{pals:PAL_SPECIES,state,ui:deckUI,art:palPortrait,getSkill:getPalSkill,hasBase,workStatus:id=>owned.get(id)?.workName,onRole:setRole,onSpawn:id=>spawnCatalogPal(id),onCompanion:id=>spawnCatalogPal(id,true),stopPreview:()=>palViewer?.clear(),onPreview:(element,p)=>{palViewer??=createPalViewer(THREE.WebGLRenderer);return palViewer.show(element,p);}});
@@ -114,6 +122,21 @@ state.pals.forEach(p=>instantiateOwned(p));
 
 function instantiateBuilding(b){
   const mesh=createBuilding(b.type);mesh.position.set(b.x,terrainHeight(b.x,b.z),b.z);mesh.rotation.y=b.rotation||0;scene.add(mesh);b._mesh=mesh;b._work=0;
+  if(b.type==='palbox'){
+    // Animated holographic Palbox projector crystal, spinning energy rings, sky beacon & ambient light
+    const holo=new THREE.Group();holo.name='palbox-holo';holo.position.set(0,1.9,0);
+    const holoMat=new THREE.MeshBasicMaterial({color:0x7ff6ff,transparent:true,opacity:.78,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide});
+    const ringA=new THREE.Mesh(new THREE.TorusGeometry(.56,.022,6,32),holoMat);ringA.rotation.x=Math.PI/2;
+    const ringB=new THREE.Mesh(new THREE.TorusGeometry(.36,.018,6,28),holoMat.clone());ringB.rotation.x=Math.PI/3;
+    const orb=new THREE.Mesh(new THREE.OctahedronGeometry(.22,0),new THREE.MeshBasicMaterial({color:0xc2ffff,transparent:true,opacity:.88,blending:THREE.AdditiveBlending,depthWrite:false}));
+    const beacon=new THREE.Mesh(new THREE.CylinderGeometry(.04,.34,11,16,1,true),new THREE.MeshBasicMaterial({color:0x70eeff,transparent:true,opacity:.09,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));
+    beacon.position.y=5.4;
+    const light=new THREE.PointLight(0x6aeaff,1.8,14,1.7);light.position.y=.4;
+    holo.add(ringA,ringB,orb,beacon,light);mesh.add(holo);
+    b._holo={group:holo,ringA,ringB,orb,beacon,light};
+  }else if(b.type==='campfire'){
+    b._light=mesh.children.find(c=>c.isPointLight)||null;
+  }
 }
 function instantiateOwned(p){
   if(p.role==='box')return;
@@ -122,7 +145,9 @@ function instantiateOwned(p){
   mesh.position.set(x,terrainHeight(x,z),z);mesh.scale.multiplyScalar(ownedScale);mesh.userData.aimHeight*=ownedScale;mesh.userData.radius*=ownedScale;scene.add(mesh);
   owned.set(p.id,{record:p,mesh,phase:Math.random()*10,attackCooldown:0,speed:0,workTimer:0,casts:0,workName:'',delivery:p.cargo||null});
   const cargo=new THREE.Mesh(new THREE.BoxGeometry(.42,.34,.34),new THREE.MeshStandardMaterial({color:0x9f784a,roughness:.9}));cargo.material.userData.instanceOwned=true;cargo.position.set(0,mesh.userData.aimHeight/mesh.scale.y*.62,Math.max(.32,mesh.userData.radius/mesh.scale.z*.65));cargo.castShadow=true;cargo.visible=!!p.cargo;mesh.add(cargo);owned.get(p.id).cargoMesh=cargo;
-  if(started)fx.burst('summon',mesh.position.clone().add(new THREE.Vector3(0,.8,0)),0x7af7ff,.7);
+  if(started&&state.options.effects){
+    fx.summonBeam(p.role==='follow'?player.position.clone().add(new THREE.Vector3(0,1.15,0)):null,mesh.position,species(p.species).color);
+  }
 }
 function getBase(){return state.buildings.find(b=>b.type==='palbox')||world.basePosition;}
 function save(){
@@ -135,23 +160,37 @@ function toast(message,type='normal'){
   while($('toast-area').children.length>2)$('toast-area').firstElementChild.remove();
   setTimeout(()=>el.remove(),2400);
 }
-function announce(title,subtitle=''){
-  clearTimeout(announcementTimer);$('announcement').innerHTML=`<strong>${esc(title)}</strong><span>${esc(subtitle)}</span>`;$('announcement').hidden=false;
-  announcementTimer=setTimeout(()=>$('announcement').hidden=true,2200);
+function announce(title,subtitle='',opts={}){
+  clearTimeout(announcementTimer);
+  const el=$('announcement');
+  el.className='hud announcement'+(opts.variant?' '+opts.variant:'');
+  const portrait=opts.speciesId?`<div class="announce-portrait">${palPortrait(opts.speciesId,{compact:true})}</div>`:'';
+  el.innerHTML=`${portrait}<div class="announce-copy"><strong>${esc(title)}</strong><span>${esc(subtitle)}</span></div>`;
+  el.hidden=false;
+  announcementTimer=setTimeout(()=>{el.hidden=true;},opts.duration||2600);
 }
-function sound(kind){
-  if(!state.options.sound||!started)return;
-  try{
-    audioContext??=new (window.AudioContext||window.webkitAudioContext)();if(audioContext.state==='suspended')audioContext.resume();
-    const notes={shoot:[220,110],hit:[130,55],gather:[440,660],capture:[440,660,880,1320],fail:[250,160],build:[330,440,660],jump:[180,300],click:[660],hurt:[90,65]};
-    (notes[kind]||notes.click).forEach((f,i)=>{
-      const o=audioContext.createOscillator(),g=audioContext.createGain(),start=audioContext.currentTime+i*.075;
-      o.type=kind==='hit'||kind==='hurt'?'triangle':'sine';o.frequency.setValueAtTime(f,start);o.frequency.exponentialRampToValueAtTime(f*.75,start+.15);
-      g.gain.setValueAtTime(.0001,start);g.gain.exponentialRampToValueAtTime(.065,start+.01);g.gain.exponentialRampToValueAtTime(.0001,start+.18);o.connect(g);g.connect(audioContext.destination);o.start(start);o.stop(start+.2);
-    });
-  }catch{}
+function sound(kind,pos=null,opts={}){
+  if(!state.options.sound)return;
+  if(!started&&!opts.force)return;
+  const map={click:'ui',shoot:'arrow',gather:'wood',fail:'escape'};
+  const cue=map[kind]||kind;
+  if(pos)palAudio.playAt(cue,pos,camera,opts);
+  else palAudio.play(cue,opts);
 }
-function gainXP(amount){if(addXP(state,amount)){state.player.hp=100;announce(`LEVEL ${state.player.level}`,'탐험가 레벨 상승 · 체력 회복');sound('capture');}}
+function surfaceAtPlayer(){
+  const r=Math.hypot(player.position.x,player.position.z);
+  if(r>51)return 'sand';
+  if(player.position.z<24&&player.position.z>-30&&Math.abs(player.position.x-Math.sin((player.position.z-12)*.09)*3.1)<2.2)return 'path';
+  return 'grass';
+}
+function gainXP(amount){
+  if(addXP(state,amount)){
+    state.player.hp=100;
+    announce(`LEVEL ${state.player.level}`,'탐험가 레벨 상승 · 체력 완전 회복',{variant:'celebrate'});
+    if(state.options.effects)fx.levelUp(player.position);
+    sound('levelup');
+  }
+}
 function costText(cost){return Object.entries(cost).map(([k,v])=>`${RESOURCE_NAMES[k]} ${v}`).join(' · ');}
 function hasBase(){return state.buildings.some(b=>b.type==='palbox');}
 function canAct(){return started&&!paused&&!capture&&!sphereAiming&&playerStatus.freeze<=0&&playerStatus.shock<=0;}
@@ -161,9 +200,9 @@ const projectileGeo=new THREE.CylinderGeometry(.022,.022,.78,6),projectileMats=n
 function particles(pos,color=0xffd998,count=12,power=3){
   if(state.options.effects)fx.burst('hit',pos,color,Math.min(1.3,count/14));
 }
-function floatingText(text,pos,color='#fff'){
+function floatingText(text,pos,color='#fff',variant=''){
   if(floaters.length>16){floaters.shift().el.remove();}
-  const el=document.createElement('span');el.className='float-text';el.textContent=text;el.style.color=color;labelLayer.append(el);floaters.push({el,pos:pos.clone(),age:0,life:.9});
+  const el=document.createElement('span');el.className='float-text'+(variant?' '+variant:'');el.textContent=text;el.style.color=color;labelLayer.append(el);floaters.push({el,pos:pos.clone(),age:0,life:.95});
 }
 function addProjectile(start,end,color,onHit,duration=.24,sphere=false,options={}){
   if(!projectileMats.has(color))projectileMats.set(color,new THREE.MeshBasicMaterial({color}));
@@ -174,7 +213,7 @@ function addProjectile(start,end,color,onHit,duration=.24,sphere=false,options={
 function updateEffects(dt){
   for(let i=projectiles.length-1;i>=0;i--){
     const p=projectiles[i];p.age+=dt;p.trailAge+=dt;const t=Math.min(1,p.age/p.duration);p.previous.copy(p.mesh.position);p.mesh.position.lerpVectors(p.start,p.end,t);
-    if(p.sphere){p.mesh.position.y+=Math.sin(t*Math.PI)*1.7;p.mesh.rotation.x+=dt*7;p.mesh.rotation.z+=dt*4;}
+    if(p.sphere){p.mesh.position.y+=Math.sin(t*Math.PI)*1.7;p.mesh.rotation.x+=dt*8;p.mesh.rotation.z+=dt*5;}
     let impact=false,blocked=false;
     if(p.entity&&!p.entity.dead&&!p.entity.capturing){
       const center=palCenter(p.entity);
@@ -188,39 +227,55 @@ function updateEffects(dt){
     if(state.options.effects&&p.trailAge>.035){p.trailAge=0;if(p.kind&&p.kind!=='arrow')fx.projectile(p.kind,p.mesh.position,p.end.clone().sub(p.start).normalize(),p.color,p.targetPlayer?.85:.65);else fx.trail(p.mesh.position,p.sphere?0x5be9ff:p.color,p.sphere?.15:.055);}
     if(impact||blocked||t>=1){
       scene.remove(p.mesh);if(p.kind&&p.kind!=='arrow'&&!p.sphere)p.mesh.geometry.dispose();projectiles.splice(i,1);
-      if(blocked){if(state.options.effects)fx.burst('stone',p.mesh.position,0xbac3ae,.4);}
+      if(blocked){if(state.options.effects)fx.burst('stone',p.mesh.position,0xbac3ae,.4);sound('stone',p.mesh.position,{intensity:.45});}
       else if((!p.entity&&!p.targetPlayer)||impact)p.onHit?.(p.mesh.position.clone());
     }
   }
-  for(let i=floaters.length-1;i>=0;i--){const f=floaters[i];f.age+=dt;f.pos.y+=dt*.45;const v=projectScreen(f.pos);f.el.style.transform=`translate(${v.x}px,${v.y}px)`;f.el.style.opacity=String(v.visible?1-f.age/f.life:0);if(f.age>f.life){f.el.remove();floaters.splice(i,1);}}
+  for(let i=floaters.length-1;i>=0;i--){const f=floaters[i];f.age+=dt;f.pos.y+=dt*.48;const v=projectScreen(f.pos);f.el.style.transform=`translate(${v.x}px,${v.y}px)`;f.el.style.opacity=String(v.visible?1-f.age/f.life:0);if(f.age>f.life){f.el.remove();floaters.splice(i,1);}}
   fx.update(dt,camera);
 }
 function projectScreen(pos){const v=pos.clone().project(camera);return {x:(v.x*.5+.5)*$('viewport').clientWidth,y:(-v.y*.5+.5)*$('viewport').clientHeight,visible:v.z<1&&v.z>-1};}
 function findTarget(range=24){
   let best=null,score=Infinity;
-  const fx=-Math.sin(yaw),fz=-Math.cos(yaw);
+  const fxDir=-Math.sin(yaw),fzDir=-Math.cos(yaw);
   for(const e of wild){if(e.dead||e.capturing)continue;const dx=e.x-player.position.x,dz=e.z-player.position.z,d=Math.hypot(dx,dz);if(d>range)continue;
-    const dot=(dx*fx+dz*fz)/Math.max(.01,d);if(dot<.35&&d>3.3)continue;
+    const dot=(dx*fxDir+dz*fzDir)/Math.max(.01,d);if(dot<.35&&d>3.3)continue;
     const s=d*.65+(1-dot)*11;if(s<score){score=s;best=e;}
   }return best;
 }
 function damagePal(e,amount,fromPal=false,hit={}){
-  if(e.dead||e.capturing)return;e.hp=Math.max(0,e.hp-amount);e.aggro=15;e.hitFlash=.24;
-  const strong=hit.effectiveness>1;
-  floatingText(`${Math.round(amount)}${strong?'!':''}`,palCenter(e).add(new THREE.Vector3(0,.8,0)),strong?'#ffb75f':fromPal?'#84f0d6':'#fff1bb');
-  if(!hit.dot){if(state.options.effects)fx.burst(hit.style||'hit',palCenter(e),hit.color||(fromPal?0x65e6c0:0xffe4a3),.6);sound('hit');}
+  if(e.dead||e.capturing)return;
+  const wasCalm=e.aggro<=0;
+  e.hp=Math.max(0,e.hp-amount);e.aggro=15;e.hitFlash=.24;
+  const strong=hit.effectiveness>1,weak=hit.effectiveness>0&&hit.effectiveness<1;
+  const center=palCenter(e);
+  floatingText(`${Math.round(amount)}${strong?'!':''}`,center.clone().add(new THREE.Vector3(0,.8,0)),strong?'#ffd368':weak?'#9ec4db':fromPal?'#84f0d6':'#fff1bb',strong?'crit':weak?'resist':'');
+  if(!hit.dot){
+    if(state.options.effects){
+      fx.burst(hit.style||'hit',center,hit.color||(fromPal?0x65e6c0:0xffe4a3),.65);
+      if(strong)fx.critSpark(center,hit.color||0xffc857);
+    }
+    sound(strong?'crit':weak?'resist':(hit.style&&hit.style!=='hit'?hit.style:'hit'),center);
+    if(wasCalm&&e.hp>0)sound('palChirp',center,{speciesId:e.species,intensity:.75});
+  }
   if(hit.status&&Math.random()<hit.statusChance){
     if(!(hit.status==='burn'&&species(e.species).elements?.includes('fire'))&&!(hit.status==='freeze'&&species(e.species).elements?.includes('ice'))){e.status[hit.status]=hit.statusDuration;e.status.power=hit.statusPower||1.5;if(hit.status==='freeze'||hit.status==='shock')e.action=null;e.status[hit.status+'Power']=hit.statusPower||1.2;}
   }
-  if(!fromPal){cameraShake=Math.max(cameraShake,.055);hitPause=.032;}
+  if(!fromPal){cameraShake=Math.max(cameraShake,strong?.085:.055);hitPause=strong?.044:.032;}
   if(e.hp<=0){
     e.dead=true;e.defeatedAt=simTime;e.action=null;e.respawnAt=e.testSpawn?Infinity:simTime+(e.boss?150:50);state.inventory.berry+=e.boss?8:2;state.inventory.crystal+=e.boss?12:1;gainXP(e.boss?180:20);
-    if(e.boss){state.stats.boss++;announce('알파 베비뇽 격파','팰 광석 +12 · 경험치 +180');checkQuests();}else toast(`${species(e.species).name} 제압 · 열매 +2 · 광석 +1`);
+    if(e.boss){
+      state.stats.boss++;
+      if(state.options.effects)fx.burst('success',center,0x9ef0ff,1.4);
+      sound('bossDefeat');
+      announce('알파 베비뇽 격파!','팰 광석 +12 · 경험치 +180',{variant:'celebrate',speciesId:'dragon',duration:3600});
+      checkQuests();
+    }else toast(`${species(e.species).name} 제압 · 열매 +2 · 광석 +1`);
   }
 }
 function hurt(amount){
   if(cheats.god||invulnerable>0||!started||paused)return;
-  state.player.hp=Math.max(0,state.player.hp-amount);invulnerable=.45;cameraShake=Math.max(cameraShake,.14);sound('hurt');($('playfield')||$('game-stage')).classList.remove('hurt');void $('game-stage').offsetWidth;($('playfield')||$('game-stage')).classList.add('hurt');
+  state.player.hp=Math.max(0,state.player.hp-amount);invulnerable=.45;cameraShake=Math.max(cameraShake,.15);sound('hurt');($('playfield')||$('game-stage')).classList.remove('hurt');void $('game-stage').offsetWidth;($('playfield')||$('game-stage')).classList.add('hurt');
   if(state.player.hp<=0){
     const b=getBase();player.position.set(b.x,terrainHeight(b.x,b.z),b.z+3);state.player.hp=100;state.player.food=Math.max(40,state.player.food);invulnerable=3;wild.forEach(e=>e.aggro=0);announce('거점에서 다시 눈을 떴습니다','소지품과 포획한 팰은 유지됩니다');
   }
@@ -232,22 +287,24 @@ function attack(){
   const e=findTarget(slot===0?28:3.6);
   if(slot===0){
     if(state.inventory.arrow<=0&&!cheats.resources){toast('화살이 없습니다. 작업대에서 제작하세요.','warning');return;}
-    if(!bowDrawing){bowDrawing=true;bowCharge=0;}
+    if(!bowDrawing){bowDrawing=true;bowCharge=0;bowFullPlayed=false;sound('bowDraw');}
   }else{
     if(e)playerFacing=Math.atan2(e.x-player.position.x,e.z-player.position.z);
-    beginAction('melee',()=>{const point=player.position.clone().add(new THREE.Vector3(Math.sin(playerFacing)*.9,.9,Math.cos(playerFacing)*.9));if(state.options.effects)fx.slash(point,playerFacing,0xffedc7,1.15);if(e&&dist(e,player.position)<3.6)damagePal(e,24+state.player.level*2);else sound('shoot');});
+    beginAction('melee',()=>{const point=player.position.clone().add(new THREE.Vector3(Math.sin(playerFacing)*.9,.9,Math.cos(playerFacing)*.9));if(state.options.effects)fx.slash(point,playerFacing,0xffedc7,1.25);if(e&&dist(e,player.position)<3.6)damagePal(e,24+state.player.level*2);else sound('melee');});
   }
 }
 function releaseBow(){
-  if(!bowDrawing)return;const charge=clamp(bowCharge/.8,0,1);bowDrawing=false;
+  if(!bowDrawing)return;const charge=clamp(bowCharge/.8,0,1);bowDrawing=false;bowFullPlayed=false;
   if(!canAct()||attackTimer>0)return;
   const e=findTarget(14+charge*18);if(e)playerFacing=Math.atan2(e.x-player.position.x,e.z-player.position.z);
   beginAction('ranged',()=>{
     if(!cheats.resources)state.inventory.arrow--;
     const from=toolOrigin('ranged'),to=e&&!e.dead?palCenter(e):from.clone().add(new THREE.Vector3(-Math.sin(yaw)*(14+charge*18),0,-Math.cos(yaw)*(14+charge*18)));
     if(playerStatus.blind>0){to.y+=1.1;to.x+=(Math.random()-.5)*2;}
-    addProjectile(from,to,0xffe9bf,()=>{if(e)damagePal(e,Math.round((18+state.player.level*2)*(.55+charge*.65)));},Math.max(.13,from.distanceTo(to)/(27+charge*20)),false,{entity:e,kind:'arrow',collision:true});
-    if(state.options.effects)fx.flash(from,0xffe8b8,.3,.07);cameraShake=Math.max(cameraShake,.025);sound('shoot');
+    const fullCharge=charge>=.95;
+    addProjectile(from,to,fullCharge?0xfff2a6:0xffe9bf,()=>{if(e)damagePal(e,Math.round((18+state.player.level*2)*(.55+charge*.65)),false,fullCharge?{effectiveness:1.25}:undefined);},Math.max(.13,from.distanceTo(to)/(27+charge*20)),false,{entity:e,kind:'arrow',collision:true});
+    if(state.options.effects)fx.flash(from,fullCharge?0xfff0a0:0xffe8b8,fullCharge?.52:.32,.09);
+    cameraShake=Math.max(cameraShake,fullCharge?.04:.025);sound('arrow',null,{pitchShift:.92+charge*.24});
   });
   playerAction.age=playerAction.duration*.44;
 }
@@ -255,11 +312,11 @@ function beginCaptureAim(){
   if(!canAct()||attackTimer>0||sphereAiming)return;
   if(buildType){placeBuilding();return;}
   if(state.inventory.sphere<=0&&!cheats.resources){toast('팰 스피어가 없습니다.','warning');return;}
-  bowDrawing=false;sphereAiming=true;aimClock=0;setPlayerTool(player,3);
+  bowDrawing=false;sphereAiming=true;aimClock=0;lastAimTargetId=null;setPlayerTool(player,3);
 }
-function releaseCaptureAim(){if(!sphereAiming)return;sphereAiming=false;aimArc.visible=false;throwSphere();if(!capture)setPlayerTool(player,slot);}
-function cancelAim(){bowDrawing=false;sphereAiming=false;aimArc.visible=false;if(!capture&&!playerAction)setPlayerTool(player,slot);}
-function beginAction(kind,onImpact){bowDrawing=false;sphereAiming=false;aimArc.visible=false;playerAction=actionState(kind,onImpact);attackTimer=playerAction.duration;attackPose=playerAction.duration;}
+function releaseCaptureAim(){if(!sphereAiming)return;sphereAiming=false;lastAimTargetId=null;aimArc.visible=false;throwSphere();if(!capture)setPlayerTool(player,slot);}
+function cancelAim(){bowDrawing=false;bowFullPlayed=false;sphereAiming=false;lastAimTargetId=null;aimArc.visible=false;if(!capture&&!playerAction)setPlayerTool(player,slot);}
+function beginAction(kind,onImpact){bowDrawing=false;bowFullPlayed=false;sphereAiming=false;aimArc.visible=false;playerAction=actionState(kind,onImpact);attackTimer=playerAction.duration;attackPose=playerAction.duration;}
 function toolOrigin(kind){
   // Sample the current release pose so the projectile starts at the held tool.
   if(playerAction)animatePlayer(player,simTime,moveSpeed,true,{attackPhase:playerAction.age/playerAction.duration,attackKind:playerAction.kind,jumping:jumpY>0,grounded:jumpY===0,landing:landingTimer/.18,aiming:kind==='ranged'});
@@ -267,47 +324,72 @@ function toolOrigin(kind){
   return player.userData.rig.sockets[kind].getWorldPosition(new THREE.Vector3());
 }
 function chanceFor(e){return cheats.capture?1:Math.min(.97,captureChance(e.hp,e.maxHp,e.boss,state.player.level)*(STATUS_KEYS.some(k=>e.status[k]>0)?1.09:1));}
+function renderCaptureCard(speciesId,label,pct,stage=0,backBonus=false){
+  const el=$('capture-progress');if(!el)return;
+  const circ=138.23,offset=circ*(1-clamp(pct,0,100)/100);
+  el.classList.toggle('capture-hot',stage>=1||pct>=80);
+  el.innerHTML=`<div class="capture-stage-row"><div class="capture-ring-box"><svg class="capture-ring-svg" viewBox="0 0 54 54"><circle class="capture-ring-bg" cx="27" cy="27" r="22"/><circle class="capture-ring-fill" cx="27" cy="27" r="22" stroke-dasharray="${circ}" stroke-dashoffset="${offset.toFixed(1)}"/></svg><div class="capture-ring-thumb">${palPortrait(speciesId,{compact:true})}</div></div><div class="capture-meta"><span>${esc(label)}</span><strong>${Math.round(pct)}%</strong><div class="capture-dots"><i class="${stage>=1?'lit':''}"></i><i class="${stage>=2?'lit':''}"></i>${backBonus?'<b class="capture-bonus">BACK</b>':''}</div></div></div><div class="capture-track"><i style="width:${Math.min(100,Math.max(0,pct))}%"></i></div>`;
+}
 function throwSphere(){
   if(!canAct()||attackTimer>0)return;if(buildType){placeBuilding();return;}
   const e=findTarget(20);if(!e){toast('화면 앞의 팰에게 가까이 다가가세요.','warning');return;}
   if(state.pals.length>=PAL_CAPACITY){toast('팰 보관함이 가득 찼습니다.','warning');return;}
   if(state.inventory.sphere<=0&&!cheats.resources){toast('스피어가 없습니다. 작업대에서 제작하세요.','warning');return;}
   if(!cheats.resources)state.inventory.sphere--;e.capturing=true;e.action=null;
-  const chance=chanceFor(e);
-  capture={e,age:0,phase:'windup',chance,...captureOutcome(chance,e.hp/e.maxHp,isBackCapture(e,player.position)),ball:null,lastPulse:-1};
+  const chance=chanceFor(e),backBonus=isBackCapture(e,player.position);
+  capture={e,age:0,phase:'windup',chance,backBonus,...captureOutcome(chance,e.hp/e.maxHp,backBonus),ball:null,lastPulse:-1};
   playerFacing=Math.atan2(e.x-player.position.x,e.z-player.position.z);
   setPlayerTool(player,3);
   beginAction('throw',()=>{
     if(!capture)return;capture.phase='throw';capture.age=0;
     const from=toolOrigin('throw'),to=palCenter(e);
     addProjectile(from,to,0x48d9ff,()=>{
-      if(capture?.bounce){e.capturing=false;e.aggro=6;if(state.options.effects)fx.burst('release',to,0xffd172,.5);toast('스피어가 튕겼습니다 · 약화시키거나 뒤에서 던지세요.','warning');capture=null;setPlayerTool(player,slot);$('capture-progress').hidden=true;return;}
-      if(!capture)return;capture.phase='absorb';capture.age=0;capture.ball=createSphere();capture.ball.position.copy(to);capture.ball.scale.setScalar(1.25);scene.add(capture.ball);
-      if(state.options.effects){fx.burst('capture',to,0x4deaff,.8);fx.beam(e.mesh.position.clone().add(new THREE.Vector3(0,1.4,0)),to,0x92fcff,.35);}
-    },Math.max(.35,from.distanceTo(to)/28),true);sound('shoot');
+      if(capture?.bounce){e.capturing=false;e.aggro=6;if(state.options.effects)fx.burst('release',to,0xffd172,.55);sound('bounce',to);toast('스피어가 튕겼습니다 · 약화시키거나 뒤에서 던지세요.','warning');capture=null;setPlayerTool(player,slot);$('capture-progress').hidden=true;return;}
+      if(!capture)return;capture.phase='absorb';capture.age=0;capture.ball=createSphere();capture.ball.position.copy(to);capture.ball.scale.setScalar(1.3);scene.add(capture.ball);
+      if(state.options.effects){fx.burst('capture',to,0x4deaff,.9);fx.captureVortex(e.mesh.position.clone().add(new THREE.Vector3(0,1.2,0)),to,0);}
+      sound('capture',to);
+    },Math.max(.35,from.distanceTo(to)/28),true);sound('captureThrow');
   });
-  $('capture-progress').hidden=false;$('capture-progress').innerHTML=`<span>스피어 투척</span><strong>${Math.round(chance*100)}%</strong><div class="capture-track"><i></i></div>`;
+  $('capture-progress').hidden=false;
+  renderCaptureCard(e.species,'스피어 투척',Math.round(chance*100),0,backBonus);
 }
 function updateCapture(dt){
   if(!capture)return;capture.age+=dt;
   if(capture.phase==='absorb'){
     const c=capture,t=clamp(c.age/.32,0,1);c.e.mesh.scale.copy(c.e.baseScale).multiplyScalar(1-t*.98);
-    if(state.options.effects)fx.captureSwirl(c.ball.position,t);
+    if(state.options.effects)fx.captureVortex(c.e.mesh.position.clone().add(new THREE.Vector3(0,.9,0)),c.ball.position,t);
     if(t>=1){c.e.mesh.visible=false;c.e.mesh.scale.copy(c.e.baseScale);c.phase='shake';c.age=0;}
   }
   if(capture.phase==='shake'){
     const c=capture,cycle=c.age/.86,pulse=Math.floor(cycle),local=cycle%1;
-    c.ball.rotation.z=Math.sin(local*Math.PI*4)*Math.sin(local*Math.PI)*.26;c.ball.position.y=terrainHeight(c.e.x,c.e.z)+1.2+Math.sin(c.age*2)*.06;
-    if(pulse!==c.lastPulse&&pulse<2){c.lastPulse=pulse;if(state.options.effects)fx.ring(c.ball.position,0xffcd64,.75,.45,false);sound('click');}
-    const label=$('capture-progress').querySelector('span');if(label)label.textContent=`스피어 확인 ${Math.min(2,pulse+1)} / 2`;
-    const bar=$('capture-progress').querySelector('i');if(bar)bar.style.width=`${clamp(c.age/1.72*100,0,100)}%`;
+    c.ball.rotation.z=Math.sin(local*Math.PI*4)*Math.sin(local*Math.PI)*.28;
+    c.ball.rotation.y+=dt*2.4;
+    c.ball.position.y=terrainHeight(c.e.x,c.e.z)+1.25+Math.sin(c.age*2.4)*.08;
+    if(pulse!==c.lastPulse&&pulse<2){
+      c.lastPulse=pulse;
+      if(state.options.effects)fx.capturePulse(c.ball.position,pulse);
+      sound('captureWobble',c.ball.position,{stage:pulse});
+      const shownPct=Math.min(99,Math.round((c.chance+(1-c.chance)*(pulse+1)*.38)*100));
+      renderCaptureCard(c.e.species,`스피어 확인 ${pulse+1} / 2`,shownPct,pulse+1,c.backBonus);
+    }
+    const bar=$('capture-progress').querySelector('.capture-track i')||$('capture-progress').querySelector('i');
+    if(bar)bar.style.width=`${clamp(c.age/1.72*100,0,100)}%`;
     if(c.age>=c.escapeAfter*.86){
       scene.remove(c.ball);c.e.capturing=false;
       if(c.success){
         c.e.dead=true;c.e.defeatedAt=-100;c.e.respawnAt=c.e.testSpawn?Infinity:simTime+80;c.e.mesh.visible=false;
         const p={id:crypto.randomUUID(),species:c.e.species,level:c.e.level,role:state.pals.some(p=>p.role==='follow')?'box':'follow'};state.pals.push(p);instantiateOwned(p);state.stats.captured++;if(c.e.boss)state.stats.boss++;
-        gainXP(c.e.boss?220:45);announce(`${species(c.e.species).name} 포획 성공!`,p.role==='follow'?'동료로 합류했습니다':'팰 도감에 등록했습니다');if(state.options.effects)fx.burst('success',c.ball.position,0x91fff2,1.2);sound('capture');checkQuests();save();
-      }else{c.e.mesh.visible=true;c.e.mesh.scale.copy(c.e.baseScale);c.e.aggro=8;c.e.hitFlash=.15;toast('포획 실패 · 더 약화시키거나 뒤에서 던져 보세요.','warning');if(state.options.effects)fx.burst('release',c.ball.position,0xffc788,.8);sound('fail');}
+        gainXP(c.e.boss?220:45);
+        announce(`${species(c.e.species).name} 포획 성공!`,p.role==='follow'?'동료로 합류했습니다 · T 키로 소환·회수':'팰 도감에 등록했습니다 · P 키로 확인',{variant:'celebrate',speciesId:c.e.species,duration:3000});
+        if(state.options.effects)fx.burst('success',c.ball.position,0x91fff2,1.25);
+        sound('success',c.ball.position);sound('palChirp',c.ball.position,{speciesId:c.e.species,intensity:.9});
+        checkQuests();save();
+      }else{
+        c.e.mesh.visible=true;c.e.mesh.scale.copy(c.e.baseScale);c.e.aggro=8;c.e.hitFlash=.15;
+        toast('포획 실패 · 더 약화시키거나 뒤에서 던져 보세요.','warning');
+        if(state.options.effects)fx.burst('release',c.ball.position,0xffc788,.85);
+        sound('escape',c.ball.position);
+      }
       capture=null;setPlayerTool(player,slot);$('capture-progress').hidden=true;
     }
   }
@@ -322,10 +404,14 @@ function gather(){
     const bonus=(r.type==='wood'&&slot===1)||(['stone','crystal'].includes(r.type)&&slot===2);r.hp-=bonus?2:1;
     const n=r.type==='berry'?3:bonus?3:2;state.inventory[r.type]=(state.inventory[r.type]||0)+n;state.stats.gathered++;gainXP(4);
     const pos=r.mesh.position.clone().add(new THREE.Vector3(0,r.type==='wood'?1.1:.7,0));
-    floatingText(`+${n} ${RESOURCE_NAMES[r.type]}`,pos.clone().add(new THREE.Vector3(0,.6,0)),'#caffad');
-    if(state.options.effects)fx.burst(r.type==='wood'?'wood':r.type==='berry'?'hit':'stone',pos,r.type==='wood'?0xb98c57:r.type==='berry'?0xf48b9e:r.type==='crystal'?0x69e4ff:0xbec9cc,.7);
-    sound('gather');r._shake=.25;cameraShake=Math.max(cameraShake,.032);
-    if(r.hp<=0){r.remaining=0;r._fall=r.type==='wood'?.65:0;r.mesh.visible=!!r._fall;r.respawnAt=simTime+55;}
+    floatingText(`+${n} ${RESOURCE_NAMES[r.type]}`,pos.clone().add(new THREE.Vector3(0,.6,0)),r.type==='crystal'?'#8bf0ff':'#caffad','gather');
+    if(state.options.effects)fx.burst(r.type==='wood'?'wood':r.type==='berry'?'hit':'stone',pos,r.type==='wood'?0xb98c57:r.type==='berry'?0xf48b9e:r.type==='crystal'?0x69e4ff:0xbec9cc,.75);
+    sound(r.type==='wood'?'wood':r.type==='crystal'?'crystal':r.type==='berry'?'berry':'stone',pos);
+    r._shake=.25;cameraShake=Math.max(cameraShake,.035);
+    if(r.hp<=0){
+      r.remaining=0;r._fall=r.type==='wood'?.65:0;r.mesh.visible=!!r._fall;r.respawnAt=simTime+55;
+      if(r.type==='wood')sound('treeFall',pos);
+    }
     checkQuests();
   });
 }
@@ -333,8 +419,18 @@ function interact(){
   if(!canAct())return;if(buildType){placeBuilding();return;}
   if(nearResource(3.5)){gather();return;}
   const b=nearBuilding();
-  if(b&&hasOutput(b)){creditOutput(takeOutput(b));toast('생산된 자원을 수거했습니다.');sound('gather');return;}
-  if(b){if(b.type==='palbox')openModal('deck');else if(b.type==='workbench')openModal('craft');else if(b.type==='campfire'){state.player.hp=Math.min(100,state.player.hp+30);toast('따뜻한 불빛에 몸을 쉬었습니다. 체력 +30');}else openModal('base');return;}
+  if(b&&hasOutput(b)){creditOutput(takeOutput(b));toast('생산된 자원을 수거했습니다.');sound('berry');return;}
+  if(b){
+    if(b.type==='palbox')openModal('deck');
+    else if(b.type==='workbench')openModal('craft');
+    else if(b.type==='campfire'){
+      state.player.hp=Math.min(100,state.player.hp+30);
+      floatingText('+30 HP',player.position.clone().add(new THREE.Vector3(0,1.6,0)),'#98f7c4','heal');
+      if(state.options.effects)fx.ring(player.position.clone().add(new THREE.Vector3(0,.15,0)),0xffb45c,1.1,.55,true);
+      sound('eat');toast('따뜻한 불빛에 몸을 쉬었습니다. 체력 +30');
+    }else openModal('base');
+    return;
+  }
   toast('채집할 자원이나 건설물 가까이 다가가세요.');
 }
 function hasOutput(b){return !!b.output&&Object.values(b.output).some(v=>Number.isFinite(v)&&v>0);}
@@ -343,12 +439,28 @@ function creditOutput(output){for(const [type,n]of Object.entries(output||{}))if
 function eat(){
   if(!canAct()||attackTimer>0)return;if(state.inventory.berry<=0&&!cheats.resources){toast('열매가 없습니다. 붉은 열매 덤불을 찾아보세요.','warning');return;}
   if(state.player.hp>=100&&state.player.food>=100){toast('체력과 포만감이 가득 찼습니다.');return;}
-  setPlayerTool(player,4);beginAction('eat',()=>{if(!cheats.resources)state.inventory.berry--;state.player.food=Math.min(100,state.player.food+25);state.player.hp=Math.min(100,state.player.hp+15);sound('gather');toast('열매 · 체력 +15 · 포만감 +25');if(state.options.effects)fx.ring(player.position.clone().add(new THREE.Vector3(0,.12,0)),0x83efb9,.8,.6,true);});
+  setPlayerTool(player,4);
+  beginAction('eat',()=>{
+    if(!cheats.resources)state.inventory.berry--;
+    state.player.food=Math.min(100,state.player.food+25);state.player.hp=Math.min(100,state.player.hp+15);
+    sound('eat');toast('열매 · 체력 +15 · 포만감 +25');
+    floatingText('+15 HP',player.position.clone().add(new THREE.Vector3(0,1.6,0)),'#98f7c4','heal');
+    if(state.options.effects)fx.ring(player.position.clone().add(new THREE.Vector3(0,.12,0)),0x83efb9,.95,.6,true);
+  });
 }
 function jump(){if(!canAct()||jumpY>.02||state.player.stamina<10)return;velocityY=7.2;state.player.stamina-=8;sound('jump');}
-function dodge(){cancelAim();if(!canAct()||dodgeTimer>0||state.player.stamina<22)return;dodgeTimer=.42;invulnerable=.44;state.player.stamina-=22;if(playerAction&&!playerAction.committed){playerAction=null;attackTimer=0;setPlayerTool(player,slot);}if(state.options.effects)fx.dust(player.position,1.3);}
+function dodge(){
+  cancelAim();if(!canAct()||dodgeTimer>0||state.player.stamina<22)return;
+  dodgeTimer=.42;invulnerable=.44;state.player.stamina-=22;
+  if(playerAction&&!playerAction.committed){playerAction=null;attackTimer=0;setPlayerTool(player,slot);}
+  const dir=new THREE.Vector3(Math.sin(playerFacing),0,Math.cos(playerFacing));
+  if(state.options.effects)fx.dodgeStreak(player.position,dir);
+  sound('dodge');
+}
 function toggleCompanion(){
-  if(!started||paused)return;const f=state.pals.find(p=>p.role==='follow');if(f){setRole(f.id,'box');toast('동료를 팰박스로 돌려보냈습니다.');}else{const p=state.pals.find(p=>p.role==='box');if(p){setRole(p.id,'follow');toast(`${species(p.species).name} 소환`);}else toast('먼저 야생 팰을 포획하세요.');}
+  if(!started||paused)return;const f=state.pals.find(p=>p.role==='follow');
+  if(f){setRole(f.id,'box');sound('recall');toast('동료를 팰박스로 돌려보냈습니다.');}
+  else{const p=state.pals.find(p=>p.role==='box');if(p){setRole(p.id,'follow');toast(`${species(p.species).name} 소환`);}else toast('먼저 야생 팰을 포획하세요.');}
 }
 function setRole(id,role){
   const p=state.pals.find(p=>p.id===id);if(!p)return;
@@ -357,7 +469,11 @@ function setRole(id,role){
   if(role==='follow')state.pals.filter(x=>x.role==='follow'&&x.id!==id).forEach(x=>{x.role='box';const o=owned.get(x.id);if(o)disposePal(o.mesh);owned.delete(x.id);});
   if(p.cargo){creditOutput(p.cargo);delete p.cargo;}
   const old=owned.get(id);if(old)disposePal(old.mesh);owned.delete(id);p.role=role;instantiateOwned(p);
-  if(role==='work'){state.stats.assigned++;checkQuests();}sound('click');save();if(modalType==='deck'||modalType==='base')renderModal();
+  if(role==='work'){state.stats.assigned++;checkQuests();}
+  if(role==='follow'){sound('pal');sound('palChirp',null,{speciesId:p.species,intensity:.75});}
+  else if(role==='box')sound('recall');
+  else sound('click');
+  save();if(modalType==='deck'||modalType==='base')renderModal();
 }
 
 function chooseBuilding(type){
@@ -376,16 +492,18 @@ function updateBuild(){
 function placeBuilding(){
   if(!buildType||!buildGhost)return;if(!buildValid){toast('거점 안의 비어 있는 평지에 설치하세요.','warning');return;}
   const type=buildType,recipe=BUILDINGS[type];if(!spend(state.inventory,recipe.cost,cheats.resources)){toast('재료가 부족합니다.','warning');cancelBuild();return;}
-  const b={id:crypto.randomUUID(),type,x:buildGhost.position.x,z:buildGhost.position.z,rotation:buildRotation};state.buildings.push(b);instantiateBuilding(b);state.stats.built++;particles(b._mesh.position.clone().add(new THREE.Vector3(0,1,0)),0xacebd8,24,4);cancelBuild();sound('build');gainXP(20);toast(`${recipe.name} 건설 완료`);checkQuests();save();
+  const b={id:crypto.randomUUID(),type,x:buildGhost.position.x,z:buildGhost.position.z,rotation:buildRotation};state.buildings.push(b);instantiateBuilding(b);state.stats.built++;
+  if(state.options.effects)fx.burst('build',b._mesh.position.clone().add(new THREE.Vector3(0,1,0)),type==='palbox'?0x7ff4ff:0xacebd8,1.1);
+  cancelBuild();sound('build',b._mesh.position);gainXP(20);toast(`${recipe.name} 건설 완료`);checkQuests();save();
 }
 function cancelBuild(){if(buildGhost){scene.remove(buildGhost);buildGhost.traverse(o=>{if(o.isMesh)o.material.dispose();});}buildGhost=null;buildType=null;}
 function craft(type){
   const c=CRAFTS[type];if(!c)return;if(!state.buildings.some(b=>b.type==='workbench')){toast('작업대를 먼저 건설하세요.','warning');return;}
   if(!spend(state.inventory,c.cost,cheats.resources)){toast('제작 재료가 부족합니다.','warning');return;}
-  for(const [k,n]of Object.entries(c.output))state.inventory[k]=(state.inventory[k]||0)+n;sound('build');toast(`${c.name} 제작 완료`);gainXP(5);save();renderModal();
+  for(const [k,n]of Object.entries(c.output))state.inventory[k]=(state.inventory[k]||0)+n;sound('craft');toast(`${c.name} 제작 완료`);gainXP(5);save();renderModal();
 }
 function checkQuests(){
-  for(const q of QUESTS){if(questValue(state,q)>=q.goal&&!state.questsClaimed.includes(q.id)){state.questsClaimed.push(q.id);gainXP(q.reward);toast(`목표 완료 · ${q.name} · EXP +${q.reward}`,'success');}}
+  for(const q of QUESTS){if(questValue(state,q)>=q.goal&&!state.questsClaimed.includes(q.id)){state.questsClaimed.push(q.id);gainXP(q.reward);sound('quest');toast(`목표 완료 · ${q.name} · EXP +${q.reward}`,'success');}}
 }
 
 function updatePlayer(dt){
@@ -395,8 +513,17 @@ function updatePlayer(dt){
   if(playerStatus.burn>0||playerStatus.poison>0){playerStatus.tick+=dt;if(playerStatus.tick>=1){playerStatus.tick=0;hurt(Math.max(1,Math.round((playerStatus.burn>0?(playerStatus.burnPower||1.2):0)+(playerStatus.poison>0?(playerStatus.poisonPower||1.2):0))));}}else playerStatus.tick=0;
   $('playfield').classList.toggle('blinded',playerStatus.blind>0);
   if(playerStatus.freeze>0||playerStatus.shock>0){cancelAim();keys.clear();}
-  if(bowDrawing){bowCharge=Math.min(.8,bowCharge+dt);const target=findTarget(32);playerFacing=target?Math.atan2(target.x-player.position.x,target.z-player.position.z):Math.PI+yaw;}
-  if(sphereAiming){aimClock+=dt;const target=findTarget(20);playerFacing=target?Math.atan2(target.x-player.position.x,target.z-player.position.z):Math.PI+yaw;}
+  if(bowDrawing){
+    bowCharge=Math.min(.8,bowCharge+dt);
+    if(bowCharge>=.78&&!bowFullPlayed){bowFullPlayed=true;sound('bowFull');}
+    const target=findTarget(32);playerFacing=target?Math.atan2(target.x-player.position.x,target.z-player.position.z):Math.PI+yaw;
+  }
+  if(sphereAiming){
+    aimClock+=dt;const target=findTarget(20);
+    if(target&&target.id!==lastAimTargetId){lastAimTargetId=target.id;sound('aimLock',palCenter(target));}
+    else if(!target)lastAimTargetId=null;
+    playerFacing=target?Math.atan2(target.x-player.position.x,target.z-player.position.z):Math.PI+yaw;
+  }
   if(playerAction&&advanceAction(playerAction,dt)){playerAction=null;if(!capture)setPlayerTool(player,slot);}
   let x=(keys.has('KeyD')||keys.has('ArrowRight')?1:0)-(keys.has('KeyA')||keys.has('ArrowLeft')?1:0)+stick.x;
   let z=(keys.has('KeyW')||keys.has('ArrowUp')?1:0)-(keys.has('KeyS')||keys.has('ArrowDown')?1:0)-stick.y;
@@ -416,11 +543,21 @@ function updatePlayer(dt){
   }
   if(!sprint||input<.03)state.player.stamina=Math.min(100,state.player.stamina+dt*21);
   if(cheats.god){state.player.hp=100;state.player.stamina=100;state.player.food=100;}
-  if(jumpY>0||velocityY>0){velocityY-=18*dt;jumpY=Math.max(0,jumpY+velocityY*dt);if(jumpY===0){velocityY=0;landingTimer=.18;if(state.options.effects)fx.dust(player.position,1.6);cameraShake=Math.max(cameraShake,.032);}}
+  if(jumpY>0||velocityY>0){
+    velocityY-=18*dt;jumpY=Math.max(0,jumpY+velocityY*dt);
+    if(jumpY===0){velocityY=0;landingTimer=.18;if(state.options.effects)fx.dust(player.position,1.6);cameraShake=Math.max(cameraShake,.035);sound('land');}
+  }
   player.position.y=terrainHeight(player.position.x,player.position.z)+jumpY;
   player.rotation.y=faceAngle(player.rotation.y,playerFacing,Math.min(1,dt*13));
   animatePlayer(player,simTime,moveSpeed,!!playerAction||bowDrawing||sphereAiming,{attackPhase:bowDrawing?.10+.28*(bowCharge/.8):sphereAiming?Math.min(.2,aimClock*.8):playerAction?playerAction.age/playerAction.duration:undefined,attackKind:bowDrawing?'ranged':sphereAiming?'throw':playerAction?.kind,jumping:jumpY>0,dodging:dodgeTimer>0?1-dodgeTimer/.42:false,grounded:jumpY===0,landing:landingTimer/.18,aiming:bowDrawing||playerAction?.kind==='ranged'});
-  if(jumpY===0&&input>.1){footstepDistance+=moveSpeed*dt;if(footstepDistance>.95){footstepDistance=0;if(state.options.effects)fx.dust(player.position,sprint?.75:.4);}}
+  if(jumpY===0&&input>.1){
+    footstepDistance+=moveSpeed*dt;
+    if(footstepDistance>(sprint?1.15:.95)){
+      footstepDistance=0;
+      if(state.options.effects)fx.dust(player.position,sprint?.75:.4);
+      sound('step',null,{surface:surfaceAtPlayer(),intensity:sprint?.68:.44});
+    }
+  }
   state.player.food=Math.max(0,state.player.food-dt*.075);if(state.player.food<=0)state.player.hp=Math.max(1,state.player.hp-dt*.4);
   if(state.buildings.some(b=>b.type==='campfire'&&dist(player.position,b)<5))state.player.hp=Math.min(100,state.player.hp+dt*3);
   if(state.player.food>65&&state.player.hp<100&&!wild.some(e=>e.aggro>0&&!e.dead&&dist(e,player.position)<10))state.player.hp=Math.min(100,state.player.hp+dt*.8);
@@ -439,7 +576,7 @@ function startPalAction(caster,enemy,skill,ally=false){
   const action=actionState('ranged',()=>castPalSkill(caster,enemy,skill,ally));
   action.duration=skill.windup+skill.recovery;action.impact=skill.windup/action.duration;action.skill=skill;
   caster.action=action;caster.attackCooldown=skill.cooldown;caster.casts++;
-  if(caster.boss&&state.options.effects)fx.telegraph(new THREE.Vector3(player.position.x,terrainHeight(player.position.x,player.position.z)+.05,player.position.z),1.2,skill.windup+.6);
+  if(caster.boss&&state.options.effects)fx.telegraph(new THREE.Vector3(player.position.x,terrainHeight(player.position.x,player.position.z)+.05,player.position.z),1.35,skill.windup+.6);
 }
 function skillHit(caster,enemy,skill,ally,scale=1){
   const id=caster.species||caster.record.species,level=caster.level||caster.record?.level||1;
@@ -458,8 +595,10 @@ function castPalSkill(caster,enemy,skill,ally){
   if(caster.dead||caster.capturing||(caster.status?.freeze>0||caster.status?.shock>0)||caster.mesh.parent!==scene)return;
   const baseEnd=ally?palCenter(enemy):player.position.clone().add(new THREE.Vector3(0,.9,0));
   if(caster.status?.blind>0)baseEnd.y+=1.6;
+  const castPos=palCenter(caster);
+  sound(skill.style==='air'?'wind':skill.style,castPos,{intensity:.82});
   if(skill.style==='breath'){
-    const from=palCenter(caster),dir=baseEnd.clone().sub(from).normalize();
+    const from=castPos,dir=baseEnd.clone().sub(from).normalize();
     breaths.push({caster,enemy,skill,ally,dir,age:0,tick:0,fxAge:0});return;
   }
   for(let i=0;i<skill.volley;i++)skillEvents.push({remaining:i*skill.interval,run:()=>{
@@ -467,7 +606,11 @@ function castPalSkill(caster,enemy,skill,ally){
     const from=palCenter(caster);from.add(new THREE.Vector3(Math.sin(caster.mesh.rotation.y)*.35,0,Math.cos(caster.mesh.rotation.y)*.35));
     if(skill.style==='ice')from.add(new THREE.Vector3((i-1)*.5,.45,0));
     const end=baseEnd.clone();end.x+=(i-(skill.volley-1)/2)*skill.spread;
-    addProjectile(from,end,skill.color,hitPos=>{if(state.options.effects)fx.burst(skill.style,hitPos,skill.color,.65);skillHit(caster,enemy,skill,ally,1/skill.volley);},Math.max(.12,from.distanceTo(end)/skill.speed),false,{kind:skill.style,entity:ally?enemy:null,targetPlayer:!ally,hitRadius:skill.radius*.27,collision:true});
+    addProjectile(from,end,skill.color,hitPos=>{
+      if(state.options.effects)fx.burst(skill.style,hitPos,skill.color,.72);
+      sound(skill.style==='air'?'wind':skill.style,hitPos,{intensity:.72});
+      skillHit(caster,enemy,skill,ally,1/skill.volley);
+    },Math.max(.12,from.distanceTo(end)/skill.speed),false,{kind:skill.style,entity:ally?enemy:null,targetPlayer:!ally,hitRadius:skill.radius*.27,collision:true});
   }});
 }
 function updateSkillEffects(dt){
@@ -476,7 +619,7 @@ function updateSkillEffects(dt){
     const b=breaths[i];b.age+=dt;b.tick+=dt;b.fxAge+=dt;
     if(b.age>b.skill.duration||b.caster.dead||b.caster.capturing||(b.caster.status?.freeze>0||b.caster.status?.shock>0)||b.caster.mesh.parent!==scene){breaths.splice(i,1);continue;}
     const from=palCenter(b.caster),to=from.clone().addScaledVector(b.dir,b.skill.range);
-    if(state.options.effects&&b.fxAge>=.07){b.fxAge=0;fx.breath(from,to,b.skill.color,.8);}
+    if(state.options.effects&&b.fxAge>=.07){b.fxAge=0;fx.breath(from,to,b.skill.color,.85);sound('breath',from,{intensity:.55});}
     if(b.tick>=.19){b.tick=0;const p=b.ally?palCenter(b.enemy):player.position.clone().add(new THREE.Vector3(0,.8,0));if(segmentDistance(p,from,to)<b.skill.radius)skillHit(b.caster,b.enemy,b.skill,b.ally,.19/b.skill.duration);}
   }
   statusFxClock+=dt;
@@ -488,6 +631,7 @@ function updateSkillEffects(dt){
   if(aimArc.visible){
     player.updateMatrixWorld(true);const from=player.userData.rig.sockets.throw.getWorldPosition(new THREE.Vector3()),target=findTarget(20);
     const to=target?palCenter(target):player.position.clone().add(new THREE.Vector3(-Math.sin(yaw)*14,.9,-Math.cos(yaw)*14));
+    aimArc.material.color.setHex(target?0x76f2ff:0xffd36b);
     for(let i=0;i<=32;i++){const t=i/32;aimPositions[i*3]=lerp(from.x,to.x,t);aimPositions[i*3+1]=lerp(from.y,to.y,t)+Math.sin(t*Math.PI)*1.7;aimPositions[i*3+2]=lerp(from.z,to.z,t);}
     aimGeometry.attributes.position.needsUpdate=true;aimArc.computeLineDistances();
   }
@@ -507,6 +651,7 @@ function updateWild(dt){
     if(e.hitFlash>0)e.hitFlash=Math.max(0,e.hitFlash-dt);
     if(e.action&&advanceAction(e.action,dt))e.action=null;
     const d=dist(e,player.position);let moving=false,speed=0;
+    if(e.boss&&d<24&&started&&state.options.effects)fx.bossAura(e.mesh.position,2.8);
     if(e.boss&&d<15&&started)e.aggro=5;
     if(e.aggro>0&&started){
       const dx=player.position.x-e.x,dz=player.position.z-e.z;e.angle=Math.atan2(dx,dz);
@@ -540,7 +685,12 @@ function updateOwned(dt){
       if(Math.hypot(o.mesh.position.x-player.position.x,o.mesh.position.z-player.position.z)>30)o.mesh.position.set(player.position.x+2,player.position.y,player.position.z+2);
     }else if(o.delivery){
       targetX=base.x+2;targetZ=base.z+2;o.workName='운반 중';
-      if(Math.hypot(o.mesh.position.x-targetX,o.mesh.position.z-targetZ)<1.8){creditOutput(o.delivery);o.delivery=null;delete p.cargo;floatingText('운반 완료',o.mesh.position.clone().add(new THREE.Vector3(0,1.5,0)),'#b6f5d1');}
+      if(Math.hypot(o.mesh.position.x-targetX,o.mesh.position.z-targetZ)<1.8){
+        creditOutput(o.delivery);o.delivery=null;delete p.cargo;
+        floatingText('운반 완료',o.mesh.position.clone().add(new THREE.Vector3(0,1.5,0)),'#b6f5d1','gather');
+        if(state.options.effects)fx.workSpark(o.mesh.position.clone().add(new THREE.Vector3(0,.8,0)),'transport');
+        sound('work',o.mesh.position,{intensity:.55});
+      }
     }else{
       const types=species(p.species).workTypes||[];
       const stations=state.buildings.filter(b=>workTaskFor(types,b));const index=state.pals.filter(p=>p.role==='work').findIndex(p=>p.id===o.record.id);
@@ -549,13 +699,20 @@ function updateOwned(dt){
       o.workName=task?({planting:'파종',watering:'물 주기',gathering:'수확',lumbering:'벌목',mining:'채광',kindling:'불 피우기',transport:'운반'}[task]):'작업 대기';
       targetX=station?station.x+1.5:base.x+4+Math.sin(o.phase)*2;targetZ=station?station.z+1:base.z+Math.cos(o.phase)*4;
       const atWork=!!task&&Math.hypot(o.mesh.position.x-targetX,o.mesh.position.z-targetZ)<2;
-      if(atWork)o.workTimer+=dt*(1+Math.max(0,(species(p.species).workLevels?.[task]||1)-1)*.18);else o.workTimer=0;
+      if(atWork){
+        o.workTimer+=dt*(1+Math.max(0,(species(p.species).workLevels?.[task]||1)-1)*.18);
+        o.workFxTick=(o.workFxTick||0)+dt;
+        if(o.workFxTick>=1.25&&station?._mesh){
+          o.workFxTick=0;
+          if(state.options.effects)fx.workSpark(station._mesh.position.clone().add(new THREE.Vector3(0,.65,0)),task);
+        }
+      }else o.workTimer=0;
       if(o.workTimer>=(task==='transport'?1:station?.type==='farm'?3:task==='kindling'?4:12)){o.workTimer=0;
-        if(task==='transport'){o.delivery=takeOutput(station);p.cargo=o.delivery;}
-        else if(task==='planting')station.farmStage=1;
-        else if(task==='watering'){station.farmStage=2;station.growTime=0;}
-        else if(task==='kindling'){station._heated=6;if(state.options.effects)fx.burst('fire',station._mesh.position.clone().add(new THREE.Vector3(0,.7,0)),0xffb64b,.3);}
-        else if(task){const type=task==='lumbering'?'wood':task==='mining'?'stone':'berry',n=task==='gathering'?6:3;station.output??={};station.output[type]=(station.output[type]||0)+n;if(task==='mining')station.output.crystal=(station.output.crystal||0)+1;if(task==='gathering')station.farmStage=0;floatingText(`${RESOURCE_NAMES[type]} ${n} 생산`,o.mesh.position.clone().add(new THREE.Vector3(0,1.7,0)),'#86f6c4');}
+        if(task==='transport'){o.delivery=takeOutput(station);p.cargo=o.delivery;sound('work',o.mesh.position,{intensity:.5});}
+        else if(task==='planting'){station.farmStage=1;if(state.options.effects&&station._mesh)fx.workSpark(station._mesh.position.clone().add(new THREE.Vector3(0,.6,0)),'planting');sound('work',o.mesh.position,{intensity:.5});}
+        else if(task==='watering'){station.farmStage=2;station.growTime=0;if(state.options.effects&&station._mesh)fx.workSpark(station._mesh.position.clone().add(new THREE.Vector3(0,.6,0)),'watering');sound('water',o.mesh.position,{intensity:.45});}
+        else if(task==='kindling'){station._heated=6;if(state.options.effects&&station._mesh)fx.burst('fire',station._mesh.position.clone().add(new THREE.Vector3(0,.7,0)),0xffb64b,.32);sound('fire',o.mesh.position,{intensity:.45});}
+        else if(task){const type=task==='lumbering'?'wood':task==='mining'?'stone':'berry',n=task==='gathering'?6:3;station.output??={};station.output[type]=(station.output[type]||0)+n;if(task==='mining')station.output.crystal=(station.output.crystal||0)+1;if(task==='gathering')station.farmStage=0;floatingText(`${RESOURCE_NAMES[type]} ${n} 생산`,o.mesh.position.clone().add(new THREE.Vector3(0,1.7,0)),'#86f6c4','gather');if(state.options.effects)fx.workSpark(o.mesh.position.clone().add(new THREE.Vector3(0,.8,0)),task);sound('work',o.mesh.position,{intensity:.55});}
       }
       attacking=atWork;
     }
@@ -566,15 +723,41 @@ function updateOwned(dt){
   }
 }
 function updateCamera(dt,instant=false){
-  const aiming=bowDrawing||sphereAiming||playerAction?.kind==='ranged';
-  const shoulder=aiming?.85:.65,aimOffset=aiming?-2.1:0;
-  const wanted=new THREE.Vector3(player.position.x+Math.sin(yaw)*Math.cos(pitch)*(cameraDistance+aimOffset)+Math.cos(yaw)*shoulder,terrainHeight(player.position.x,player.position.z)+1.5+Math.sin(pitch)*(cameraDistance+aimOffset),player.position.z+Math.cos(yaw)*Math.cos(pitch)*(cameraDistance+aimOffset)-Math.sin(yaw)*shoulder);
-  wanted.y=Math.max(wanted.y,terrainHeight(wanted.x,wanted.z)+1.5);camera.position.lerp(wanted,instant?1:1-Math.exp(-dt*14));
-  cameraShake=Math.max(0,cameraShake-dt*.65);const shake=state.options.shake?cameraShake:0;
-  camera.position.x+=Math.sin(simTime*93)*shake;camera.position.y+=Math.cos(simTime*81)*shake*.6;
-  camera.lookAt(player.position.x-Math.sin(yaw)*2.8+Math.cos(yaw)*shoulder,player.position.y+1.2,player.position.z-Math.cos(yaw)*2.8-Math.sin(yaw)*shoulder);
-  const fov=57+(moveSpeed>6?3:0)-(aiming?8:0);camera.fov=lerp(camera.fov,fov,Math.min(1,dt*7));camera.updateProjectionMatrix();
-  sunlight.position.set(player.position.x-22,45,player.position.z+26);sunlight.target.position.set(player.position.x,0,player.position.z);
+  const atmo=world.getAtmosphere?.();
+  if(!started&&!instant){
+    // Scenic Palworld title-screen camera orbit framing player, meadow Pals, Ancient Ruin Arch & sky dome
+    const orbitAngle=.26+Math.sin(simTime*.14)*.38;
+    const radius=11.8;
+    const wx=player.position.x+Math.sin(orbitAngle)*radius;
+    const wz=player.position.z+Math.cos(orbitAngle)*radius;
+    const wy=Math.max(terrainHeight(wx,wz)+2.6,player.position.y+4.2+Math.sin(simTime*.22)*.4);
+    camera.position.lerp(new THREE.Vector3(wx,wy,wz),1-Math.exp(-dt*4));
+    camera.lookAt(player.position.x-1.2,player.position.y+2.2,player.position.z-8.5);
+    camera.fov=lerp(camera.fov,54,Math.min(1,dt*4));camera.updateProjectionMatrix();
+  }else{
+    const aiming=bowDrawing||sphereAiming||playerAction?.kind==='ranged';
+    const captureFocus=!!(capture&&capture.ball&&(capture.phase==='absorb'||capture.phase==='shake'));
+    const shoulder=aiming?.85:.65,aimOffset=aiming?-2.1:captureFocus?-1.1:0;
+    const wanted=new THREE.Vector3(player.position.x+Math.sin(yaw)*Math.cos(pitch)*(cameraDistance+aimOffset)+Math.cos(yaw)*shoulder,terrainHeight(player.position.x,player.position.z)+1.5+Math.sin(pitch)*(cameraDistance+aimOffset),player.position.z+Math.cos(yaw)*Math.cos(pitch)*(cameraDistance+aimOffset)-Math.sin(yaw)*shoulder);
+    wanted.y=Math.max(wanted.y,terrainHeight(wanted.x,wanted.z)+1.5);camera.position.lerp(wanted,instant?1:1-Math.exp(-dt*14));
+    cameraShake=Math.max(0,cameraShake-dt*.65);const shake=state.options.shake?cameraShake:0;
+    camera.position.x+=Math.sin(simTime*93)*shake;camera.position.y+=Math.cos(simTime*81)*shake*.6;
+    const lookTarget=new THREE.Vector3(player.position.x-Math.sin(yaw)*2.8+Math.cos(yaw)*shoulder,player.position.y+1.2,player.position.z-Math.cos(yaw)*2.8-Math.sin(yaw)*shoulder);
+    if(captureFocus)lookTarget.lerp(capture.ball.position,.42);
+    camera.lookAt(lookTarget);
+    const fov=57+(moveSpeed>6?3:0)-(aiming?8:0)-(captureFocus?5:0);camera.fov=lerp(camera.fov,fov,Math.min(1,dt*7));camera.updateProjectionMatrix();
+  }
+  const keyDir=atmo?(atmo.night>.65?atmo.moonDir:atmo.sunDir):new THREE.Vector3(-.44,.79,.46).normalize();
+  sunlight.position.set(player.position.x+keyDir.x*52,Math.max(16,keyDir.y*58),player.position.z+keyDir.z*52);
+  sunlight.target.position.set(player.position.x,0,player.position.z);
+  rimLight.position.set(player.position.x-keyDir.x*34,18,player.position.z-keyDir.z*34);
+  rimLight.target.position.set(player.position.x,1,player.position.z);
+}
+
+function activeBoss(){
+  const b=wild.find(e=>e.boss&&!e.dead);
+  if(!b||!started)return null;
+  return dist(b,player.position)<=26?b:null;
 }
 
 function updateUI(){
@@ -586,13 +769,44 @@ function updateUI(){
   currentTarget=findTarget(24);nearestResource=nearResource(3.5);
   const target=started&&!paused&&!buildType?currentTarget:null;
   $('target-card').hidden=!target;targetRing.visible=!!target;
-  if(target){$('target-name').textContent=species(target.species).name;$('target-level').textContent=`${target.boss?'ALPHA · ':''}LV. ${target.level}`;$('target-health').style.width=`${target.hp/target.maxHp*100}%`;$('target-chance').textContent=sphereAiming?`${Math.round(chanceFor(target)*100)}%${isBackCapture(target,player.position)?' · BACK BONUS':''}`:target.action?.skill?target.action.skill.name:`${species(target.species).element} · ${Math.round(dist(target,player.position))}m${STATUS_KEYS.some(k=>target.status[k]>0)?' · '+STATUS_KEYS.filter(k=>target.status[k]>0).map(k=>STATUS_LABELS[k]).join(' · '):''}`;targetRing.position.set(target.x,terrainHeight(target.x,target.z)+.06,target.z);targetRing.scale.setScalar(collisionRadius(target)*1.25);targetRing.material.color.setHex(sphereAiming?0xffd477:0xdff8f0);}
-  $('reticle').classList.toggle('bow-drawing',bowDrawing);$('reticle').classList.toggle('sphere-aiming',sphereAiming);$('reticle').style.setProperty('--charge',`${Math.round(bowCharge/.8*360)}deg`);
+  if(target){$('target-name').textContent=species(target.species).name;$('target-level').textContent=`${target.boss?'ALPHA · ':''}LV. ${target.level}`;$('target-health').style.width=`${target.hp/target.maxHp*100}%`;$('target-chance').textContent=sphereAiming?`${Math.round(chanceFor(target)*100)}%${isBackCapture(target,player.position)?' · BACK BONUS':''}`:target.action?.skill?target.action.skill.name:`${species(target.species).element} · ${Math.round(dist(target,player.position))}m${STATUS_KEYS.some(k=>target.status[k]>0)?' · '+STATUS_KEYS.filter(k=>target.status[k]>0).map(k=>STATUS_LABELS[k]).join(' · '):''}`;targetRing.position.set(target.x,terrainHeight(target.x,target.z)+.06,target.z);targetRing.scale.setScalar(collisionRadius(target)*1.25);targetRing.material.color.setHex(sphereAiming?0x76f2ff:0xdff8f0);}
+
+  // Alpha Boss HUD bar & one-time discovery staging
+  const boss=activeBoss();
+  const bossBar=$('boss-bar');
+  if(bossBar){
+    bossBar.hidden=!boss;
+    if(boss){
+      if(!bossDiscovered){
+        bossDiscovered=true;
+        announce('ALPHA BOSS · 알파 베비뇽','얼음 · 용 속성 · 약화 후 포획 가능',{variant:'boss-alert',speciesId:'dragon',duration:3400});
+        sound('bossEncounter');
+      }
+      if($('boss-name'))$('boss-name').textContent=`알파 ${species(boss.species).name}`;
+      if($('boss-level'))$('boss-level').textContent=`LV. ${boss.level}`;
+      if($('boss-hp-fill'))$('boss-hp-fill').style.width=`${clamp(boss.hp/boss.maxHp*100,0,100)}%`;
+    }
+  }
+
+  // Dynamic zone landmark indicator
+  const zone=zoneAt(player.position.x,player.position.z);
+  if(zone.id!==currentZoneId){
+    currentZoneId=zone.id;
+    if($('zone-name'))$('zone-name').textContent=zone.name;
+    if($('zone-eyebrow'))$('zone-eyebrow').textContent=zone.eyebrow;
+    if(started&&zone.id!=='meadow')toast(`${zone.name} 구역 진입`);
+  }
+
+  $('reticle').classList.toggle('bow-drawing',bowDrawing);
+  $('reticle').classList.toggle('bow-full',bowDrawing&&bowCharge>=.78);
+  $('reticle').classList.toggle('sphere-aiming',sphereAiming);
+  $('reticle').classList.toggle('sphere-locked',sphereAiming&&!!target);
+  $('reticle').style.setProperty('--charge',`${Math.round(bowCharge/.8*360)}deg`);
   let hint='';
   if(started&&!paused){
     if(buildType)hint=`${BUILDINGS[buildType].name} · ${buildValid?'E / 클릭 설치':'설치할 공간이 필요합니다'} · R 회전 · Esc 취소`;
     else if(sphereAiming)hint=target?'놓아서 투척 · Esc 취소':'팰에게 조준 · Esc 취소';
-    else if(bowDrawing)hint=`활 시위 ${Math.round(bowCharge/.8*100)}% · 놓아서 발사`;
+    else if(bowDrawing)hint=`활 시위 ${Math.round(bowCharge/.8*100)}%${bowCharge>=.78?' · FULL CHARGE!':''} · 놓아서 발사`;
     else if(nearestResource)hint=`E 채집 · ${RESOURCE_NAMES[nearestResource.type]}`;
     else{const b=nearBuilding();if(b)hint=`E ${hasOutput(b)?'생산 자원 수거':BUILDINGS[b.type].name}`;else if(target)hint=`${coarse?'공격 길게 누르기 · 포획 누른 뒤 놓기':'왼쪽 버튼 당겨서 사격 · Q 조준 후 놓기'}`;}
   }
@@ -617,7 +831,10 @@ function drawMinimap(){
 }
 
 function startGame(){
-  started=true;$('welcome').hidden=true;$('game-stage').classList.add('started');sound('click');renderer.domElement.focus({preventScroll:true});toast(state.pals.length?'모험을 이어갑니다.':'WASD 이동 · 우클릭 드래그로 둘러보기 · E 채집');
+  started=true;$('welcome').hidden=true;$('game-stage').classList.add('started');
+  palAudio.unlock();sound('click');
+  renderer.domElement.focus({preventScroll:true});
+  toast(state.pals.length?'모험을 이어갑니다.':'WASD 이동 · 우클릭 드래그로 둘러보기 · E 채집');
 }
 function setSlot(n){if(capture||playerAction)return;if(slot===n)return;cancelAim();slot=n;setPlayerTool(player,slot);sound('click');updateUI();}
 function resize(){const w=$('viewport').clientWidth,h=$('viewport').clientHeight;if(!w||!h)return;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();}
@@ -631,7 +848,7 @@ function clearInput(){keys.clear();attackPointers.clear();gatherPointers.clear()
 const canvas=renderer.domElement;
 canvas.addEventListener('contextmenu',e=>e.preventDefault());
 canvas.addEventListener('pointerdown',e=>{
-  if(!started||paused)return;canvas.focus({preventScroll:true});
+  if(!started||paused)return;palAudio.unlock();canvas.focus({preventScroll:true});
   if(e.button===2||e.pointerType==='touch'){cameraDrag={id:e.pointerId,x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId);}
   else if(e.button===0){attackPointers.add(e.pointerId);heldAttack=true;canvas.setPointerCapture(e.pointerId);attack();}
 });
@@ -650,6 +867,7 @@ window.addEventListener('keydown',e=>{
   if(e.code==='Escape'){if(modalType)closeModal();else if(bowDrawing||sphereAiming)cancelAim();else if(buildType)cancelBuild();else if(started)openModal('settings');return;}
   if(e.code==='KeyH'&&!e.repeat){toggleHUD();return;}
   if(!started){if(e.code==='Enter')startGame();return;}if(e.repeat)return;
+  palAudio.unlock();
   if(e.code==='KeyB'){openModal('build');return;}if(e.code==='Tab'||e.code==='KeyI'){e.preventDefault();openModal('bag');return;}if(e.code==='KeyP'){openModal('deck');return;}if(e.code==='KeyM'){openModal('map');return;}
   if(paused)return;keys.add(e.code);
   if(/^Digit[1-5]$/.test(e.code))setSlot(+e.code.slice(-1)-1);
@@ -657,13 +875,13 @@ window.addEventListener('keydown',e=>{
 });
 window.addEventListener('keyup',e=>{keys.delete(e.code);if(e.code==='KeyQ')releaseCaptureAim();});
 const joystick=$('joystick');
-joystick.addEventListener('pointerdown',e=>{e.preventDefault();if(joystickPointer!==null)return;joystickPointer=e.pointerId;joystick.setPointerCapture(e.pointerId);const r=joystick.getBoundingClientRect();joystickOrigin={x:r.left+r.width/2,y:r.top+r.height/2};moveJoystick(e);});
+joystick.addEventListener('pointerdown',e=>{e.preventDefault();palAudio.unlock();if(joystickPointer!==null)return;joystickPointer=e.pointerId;joystick.setPointerCapture(e.pointerId);const r=joystick.getBoundingClientRect();joystickOrigin={x:r.left+r.width/2,y:r.top+r.height/2};moveJoystick(e);});
 function moveJoystick(e){if(e.pointerId!==joystickPointer)return;const dx=e.clientX-joystickOrigin.x,dy=e.clientY-joystickOrigin.y,d=Math.hypot(dx,dy),max=joystick.clientWidth*.32;stick.x=dx/Math.max(max,d);stick.y=dy/Math.max(max,d);$('joystick-knob').style.transform=`translate(${stick.x*max}px,${stick.y*max}px)`;}
 joystick.addEventListener('pointermove',moveJoystick);
 function releaseJoystick(e){if(e&&e.pointerId!==joystickPointer)return;joystickPointer=null;stick.x=0;stick.y=0;$('joystick-knob').style.transform='translate(0,0)';}
 joystick.addEventListener('pointerup',releaseJoystick);joystick.addEventListener('pointercancel',releaseJoystick);
 document.querySelectorAll('[data-action]').forEach(el=>{
-  el.addEventListener('pointerdown',e=>{e.preventDefault();el.setPointerCapture(e.pointerId);const action=el.dataset.action;if(action==='attack'){attackPointers.add(e.pointerId);heldAttack=true;attack();}if(action==='interact'){gatherPointers.add(e.pointerId);heldGather=true;interact();}if(action==='capture'){capturePointers.add(e.pointerId);beginCaptureAim();}if(action==='jump')jump();if(action==='dodge')dodge();if(action==='companion')toggleCompanion();});
+  el.addEventListener('pointerdown',e=>{e.preventDefault();palAudio.unlock();el.setPointerCapture(e.pointerId);const action=el.dataset.action;if(action==='attack'){attackPointers.add(e.pointerId);heldAttack=true;attack();}if(action==='interact'){gatherPointers.add(e.pointerId);heldGather=true;interact();}if(action==='capture'){capturePointers.add(e.pointerId);beginCaptureAim();}if(action==='jump')jump();if(action==='dodge')dodge();if(action==='companion')toggleCompanion();});
   el.addEventListener('pointerup',releaseActionPointer);el.addEventListener('pointercancel',releaseActionPointer);
 });
 document.querySelectorAll('[data-slot]').forEach(el=>el.addEventListener('click',()=>setSlot(+el.dataset.slot)));
@@ -680,11 +898,80 @@ $('btn-reset').onclick=()=>openModal('reset');
 if($('btn-hud'))$('btn-hud').onclick=toggleHUD;
 function toggleHUD(){hudHidden=!hudHidden;document.body.classList.toggle('hud-hidden',hudHidden);$('btn-hud')?.setAttribute('aria-pressed',String(hudHidden));}
 document.querySelectorAll('[data-fx]').forEach(el=>el.onclick=()=>{
-  const type=el.dataset.fx,pos=player.position.clone().add(new THREE.Vector3(-Math.sin(yaw)*3,type==='dust'?.05:1.1,-Math.cos(yaw)*3));
+  palAudio.unlock();
+  const type=el.dataset.fx,pos=player.position.clone().add(new THREE.Vector3(-Math.sin(yaw)*3.2,type==='dust'?.05:1.15,-Math.cos(yaw)*3.2));
   const color={fire:0xff9544,water:0x60e4ff,ice:0xa6edff,leaf:0x9ae75d,capture:0xffd778,electric:0xffe37c,ground:0xba905e,dark:0xc38aee,dragon:0xab83ff,poison:0xbdf379}[type]||0xffe1a5;
-  if(type==='dust')fx.dust(pos,2);else fx.burst(type==='capture'?'success':type,pos,color,1);
-  sound(type==='capture'?'capture':'hit');
+  if(type==='dust'){fx.dust(pos,2);sound('land',pos,{force:true});}
+  else{fx.burst(type==='capture'?'success':type,pos,color,1.1);sound(type==='capture'?'success':type==='air'?'wind':type,pos,{force:true});}
 });
+function setTimeOfDay(v){
+  const t=typeof v==='string'?(TIME_PRESETS[v]??.46):clamp(Number(v)||.46,0,.999);
+  state.worldTime=t;
+  world.update(simTime,0,{worldTime:state.worldTime,sunlight,ambient,rimLight,playerPos:player.position,atmosphereEnabled:state.options.atmosphere!==false});
+  updateCamera(1,true);
+  updateUI();
+}
+function triggerDemo(kind){
+  palAudio.unlock();
+  const front=player.position.clone().add(new THREE.Vector3(-Math.sin(yaw)*4.2,1.25,-Math.cos(yaw)*4.2));
+  if(kind==='capture'){
+    if(!started)startGame();
+    const target=findTarget(24)||wild.find(e=>!e.dead);
+    if(target){
+      const pos=palCenter(target);
+      fx.burst('capture',pos,0x58eaff,1.2);
+      fx.capturePulse(pos,1);
+      $('capture-progress').hidden=false;
+      renderCaptureCard(target.species,'스피어 확인 2 / 2',89,2,true);
+      sound('capture',pos,{force:true});
+      setTimeout(()=>{if(!capture)$('capture-progress').hidden=true;},2400);
+    }
+  }else if(kind==='levelup'){
+    fx.levelUp(player.position);
+    announce(`LEVEL ${state.player.level+1}`,'탐험가 레벨 상승 · 체력 완전 회복',{variant:'celebrate'});
+    sound('levelup',null,{force:true});
+  }else if(kind==='combat'){
+    if(!started)startGame();
+    if(!capture)$('capture-progress').hidden=true;
+    fx.burst('fire',front.clone().add(new THREE.Vector3(-1.4,0,0)),0xff9438,1.2);
+    fx.burst('electric',front.clone().add(new THREE.Vector3(1.4,.2,0)),0xffe167,1.2);
+    fx.burst('ice',front.clone().add(new THREE.Vector3(0,.5,-.8)),0xa7eaff,1.15);
+    fx.critSpark(front,0xffd066);
+    floatingText('148!',front.clone().add(new THREE.Vector3(0,.9,0)),'#ffd368','crit');
+    floatingText('74',front.clone().add(new THREE.Vector3(-1.2,.6,0)),'#84f0d6');
+    sound('crit',front,{force:true});
+    sound('electric',front,{force:true});
+  }else if(kind==='camp'){
+    if(!started)startGame();
+    if(!capture)$('capture-progress').hidden=true;
+    if(!state.buildings.some(b=>b.type==='palbox')){
+      const pb={id:crypto.randomUUID(),type:'palbox',x:-2.2,z:8.4,rotation:.3};state.buildings.push(pb);instantiateBuilding(pb);
+    }
+    if(!state.buildings.some(b=>b.type==='campfire')){
+      const cf={id:crypto.randomUUID(),type:'campfire',x:2.2,z:9.0,rotation:0};state.buildings.push(cf);instantiateBuilding(cf);
+    }
+    player.position.set(0,terrainHeight(0,13.5),13.5);yaw=0;pitch=.28;
+    setTimeOfDay('night');
+  }else if(kind==='boss'){
+    if(!started)startGame();
+    if(!capture)$('capture-progress').hidden=true;
+    const b=world.bossPosition;
+    player.position.set(b.x,terrainHeight(b.x,b.z+11),b.z+11);yaw=0;pitch=.26;invulnerable=4;
+    const boss=wild.find(e=>e.boss&&!e.dead);
+    if(boss){fx.bossAura(boss.mesh.position,3.1);fx.burst('ice',palCenter(boss),0x9ceeff,1.1);}
+    updateCamera(1,true);updateUI();
+  }else if(kind==='sfx'){
+    const seq=['arrow','crit','fire','ice','electric','capture','captureWobble','success'];
+    seq.forEach((cue,i)=>setTimeout(()=>{
+      const p=player.position.clone().add(new THREE.Vector3((i%2?-2.5:2.5),1.2,-3.8));
+      sound(cue,p,{force:true,stage:1});
+      if(['fire','ice','electric','success'].includes(cue))fx.burst(cue,p,undefined,.9);
+    },i*260));
+    toast('PalSFX 공간 오디오 8종 쇼케이스 재생');
+  }
+}
+document.querySelectorAll('[data-time]').forEach(el=>el.onclick=()=>{setTimeOfDay(el.dataset.time);toast(`시간대: ${el.textContent}`);});
+document.querySelectorAll('[data-demo]').forEach(el=>el.onclick=()=>triggerDemo(el.dataset.demo));
 
 function runCheat(type){
   if(type==='resources'){for(const k of ['wood','stone','crystal','berry'])state.inventory[k]+=100;toast('재료 각 +100');}
@@ -721,7 +1008,7 @@ function renderModal(){
     html=`<div class="modal-stat-row"><div><small>건설물</small><b>${state.buildings.length}</b></div><div><small>작업 중인 팰</small><b>${state.pals.filter(p=>p.role==='work').length}</b></div><div><small>벌목·채광 주기</small><b>12초</b></div></div><p class="modal-lead">큐룰리스는 파종·벌목, 펭키는 물 주기, 까부냥은 채광·수확을 맡습니다. 농장은 파종·물 주기·성장·수확 순서로 생산합니다. 도로롱 등 운반 팰이 생산물을 거점으로 옮기거나, 직접 E로 수거할 수 있습니다.</p><div class="pal-grid">${ownedCards()}</div><button class="primary" data-open="build">건설물 추가</button>`;
   }
   if(modalType==='settings'){
-    html=`<div class="settings-list"><label><span>효과음</span><input id="setting-sound" type="checkbox" ${state.options.sound?'checked':''}></label><label><span>그래픽 품질</span><select id="setting-quality"><option value="low" ${state.options.quality==='low'?'selected':''}>가볍게</option><option value="balanced" ${state.options.quality==='balanced'?'selected':''}>균형</option><option value="high" ${state.options.quality==='high'?'selected':''}>높음</option></select></label><label><span>렌더링 해상도</span><select id="setting-resolution">${[.75,1,1.25].map(n=>`<option value="${n}" ${state.options.renderScale===n?'selected':''}>${Math.round(n*100)}%</option>`).join('')}</select></label><label><span>전투·포획 FX</span><input id="setting-effects" type="checkbox" ${state.options.effects?'checked':''}></label><label><span>타격 시 화면 흔들림</span><input id="setting-shake" type="checkbox" ${state.options.shake?'checked':''}></label><label><span>시점 감도</span><input id="setting-sensitivity" aria-label="시점 감도" type="range" min="0.4" max="2" step="0.1" value="${state.options.sensitivity}"></label></div><div class="modal-actions"><button data-open="guide">조작 안내</button><button data-save>지금 저장</button><button data-export>저장 내보내기</button></div><p class="modal-footnote">H: HUD 표시 전환 · 브라우저 자동 저장 · 메뉴를 열면 일시 정지</p><div class="about-line">PALWORLD WEB · 바람의 군도<br><span>팰월드 캐릭터를 참고해 재제작한 팬 프로젝트 · 싱글 플레이</span></div>`;
+    html=`<div class="settings-list"><label><span>효과음 (PalSFX 공간 오디오)</span><input id="setting-sound" type="checkbox" ${state.options.sound?'checked':''}></label><label><span>배경음악 · 환경음</span><input id="setting-bgm" type="checkbox" ${state.options.bgm!==false?'checked':''}></label><label><span>오디오 볼륨</span><input id="setting-volume" aria-label="오디오 볼륨" type="range" min="0" max="1" step="0.05" value="${state.options.sfxVolume??.75}"></label><label><span>공간 잔향 (Reverb)</span><input id="setting-reverb" aria-label="공간 잔향" type="range" min="0" max="0.55" step="0.05" value="${state.options.reverb??.22}"></label><label><span>그래픽 품질</span><select id="setting-quality"><option value="low" ${state.options.quality==='low'?'selected':''}>가볍게</option><option value="balanced" ${state.options.quality==='balanced'?'selected':''}>균형</option><option value="high" ${state.options.quality==='high'?'selected':''}>높음</option></select></label><label><span>렌더링 해상도</span><select id="setting-resolution">${[.75,1,1.25].map(n=>`<option value="${n}" ${state.options.renderScale===n?'selected':''}>${Math.round(n*100)}%</option>`).join('')}</select></label><label><span>대기 효과 (꽃가루·반딧불·바람)</span><input id="setting-atmosphere" type="checkbox" ${state.options.atmosphere!==false?'checked':''}></label><label><span>전투·포획 FX</span><input id="setting-effects" type="checkbox" ${state.options.effects?'checked':''}></label><label><span>타격 시 화면 흔들림</span><input id="setting-shake" type="checkbox" ${state.options.shake?'checked':''}></label><label><span>시점 감도</span><input id="setting-sensitivity" aria-label="시점 감도" type="range" min="0.4" max="2" step="0.1" value="${state.options.sensitivity}"></label></div><div class="modal-actions"><button data-open="guide">조작 안내</button><button data-save>지금 저장</button><button data-export>저장 내보내기</button></div><p class="modal-footnote">H: HUD 표시 전환 · 브라우저 자동 저장 · 메뉴를 열면 일시 정지</p><div class="about-line">PALWORLD WEB · 바람의 군도 v1.2<br><span>팰월드 캐릭터·연출·사운드를 참고해 재제작한 팬 프로젝트 · 싱글 플레이</span></div>`;
   }
   if(modalType==='guide'){
     html=`<p class="modal-lead">자원을 모으고, 팰과 친구가 되어 섬의 유적에 도전하세요.</p><div class="guide-grid">${[['W A S D','이동'],['Shift','달리기'],['Space','점프'],['C','회피'],['왼쪽 버튼 유지·해제','활 당기기 / 발사'],['우클릭 드래그','카메라 회전'],['휠','카메라 거리'],['Q 유지·해제','스피어 조준 / 투척'],['E','채집 / 상호작용'],['1–5','장비 변경'],['T','동료 소환 / 회수'],['B · Tab · P','건설 · 가방 · 도감']].map(([k,v])=>`<div><kbd>${k}</kbd><span>${v}</span></div>`).join('')}</div><div class="guide-note"><strong>모바일</strong><p>왼쪽 스틱으로 이동하고 빈 화면을 드래그해 둘러보세요. 공격 버튼을 길게 누르고 놓으면 활을 쏩니다. 포획 버튼도 누르면 조준하고 놓으면 던집니다. 스틱을 끝까지 밀면 달립니다.</p></div><div class="guide-note"><strong>첫 번째 목표</strong><p>나무와 돌 곁에서 채집 → 팰을 공격해 체력 감소 → 스피어 포획 → 팰박스 건설 → 도감에서 작업 배치. 북동쪽 지도 표식은 알파 베비뇽입니다.</p></div>`;
@@ -737,7 +1024,7 @@ function ownedCards(){
   if(!state.pals.length)return '<div class="empty-state"><div class="empty-orb"></div><h3>첫 만남을 기다리고 있어요</h3><p>야생 팰을 약화시킨 뒤 Q로 스피어를 던져 보세요.</p></div>';
   return state.pals.map(p=>{const s=species(p.species);return `<article class="pal-card"><div class="pal-portrait" style="--pal-color:${hex(s.color)}">${palArt(p.species)}<span class="pal-element">${s.element}</span></div><div class="pal-card-info"><small>LV. ${p.level} · ${p.role==='follow'?'동행 중':p.role==='work'?'작업 중':'보관 중'}</small><h3>${s.name}</h3><small>${s.english}</small><p>${s.work}</p><span class="skill-label">${getPalSkill(s.id).name}</span>${p.role==='work'?`<small class="work-state">${owned.get(p.id)?.workName||'작업 대기'}</small>`:''}<div class="pal-actions"><button data-role="follow" data-pal="${p.id}" class="${p.role==='follow'?'active':''}">동행</button><button data-role="work" data-pal="${p.id}" class="${p.role==='work'?'active':''}" ${!hasBase()||!s.workTypes?.length?'disabled':''}>작업</button><button data-role="box" data-pal="${p.id}" class="${p.role==='box'?'active':''}">보관</button></div></div></article>`;}).join('');
 }
-function buildingIcon(id){const paths={palbox:'M8 8h16v18H8z M12 4h8v4 M12 13h8 M12 18h8 M13 26v3m6-3v3',workbench:'M4 12h24v5H4z M8 17v12m16-12v12 M9 8l7 4 8-8',campfire:'M6 27l20-5M6 22l20 5M16 3c5 9 9 12 5 17-2 4-9 4-11-1-3-6 4-9 6-16z',farm:'M4 25h24M8 20V9m8 11V5m8 15V9M8 13l-4-4m12 1l5-5m3 9l4-4',lumber:'M16 3L6 15h5l-7 8h10v7h4v-7h10l-7-8h5z',stonepit:'M4 25l4-15 12-6 9 17-8 7z M8 10l13 18m-1-24l1 24'};return `<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[id]}"/></svg>`;}
+function buildingIcon(id){const paths={palbox:'M8 8h16v18H8z M12 4h8v4 M12 13h8 M12 18h8 M13 26v3m6-3v3',workbench:'M4 12h24v5H4z M8 17v12m16-12v12 M9 8l7 4 8-8',campfire:'M6 27l20-5M6 22l20 5M16 3c5 9 9 12 5 17-2 4-9 4-11-1-3-6 4-9 6-16z',farm:'M4 25h24M8 20V9m8 11V5m8 15V9M8 13l-4-4m12 1l5-5m3 9l4-4',lumber:'M16 3L6 15h5l-7 8h10v7h4v7h10l-7-8h5z',stonepit:'M4 25l4-15 12-6 9 17-8 7z M8 10l13 18m-1-24l1 24'};return `<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[id]}"/></svg>`;}
 function resourceIcon(k){return buildingIcon(k==='wood'?'lumber':k==='stone'||k==='crystal'?'stonepit':k==='berry'?'farm':k==='sphere'?'palbox':'workbench');}
 function bindModal(){
   $('modal-content').querySelectorAll('[data-build]').forEach(el=>el.onclick=()=>chooseBuilding(el.dataset.build));
@@ -749,7 +1036,11 @@ function bindModal(){
   $('modal-content').querySelectorAll('[data-save]').forEach(el=>el.onclick=()=>{save();toast('모험을 저장했습니다.','success');});
   $('modal-content').querySelector('[data-export]')?.addEventListener('click',()=>{save();const blob=new Blob([localStorage.getItem(SAVE_KEY)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='windrise-save.json';a.click();URL.revokeObjectURL(a.href);});
   $('confirm-reset')?.addEventListener('click',()=>{resetting=true;localStorage.removeItem(SAVE_KEY);location.reload();});
-  $('setting-sound')?.addEventListener('change',e=>{state.options.sound=e.target.checked;save();});
+  $('setting-sound')?.addEventListener('change',e=>{state.options.sound=e.target.checked;palAudio.configure(state.options);save();});
+  $('setting-bgm')?.addEventListener('change',e=>{state.options.bgm=e.target.checked;palAudio.configure(state.options);save();});
+  $('setting-volume')?.addEventListener('input',e=>{state.options.sfxVolume=+e.target.value;palAudio.configure(state.options);});
+  $('setting-reverb')?.addEventListener('input',e=>{state.options.reverb=+e.target.value;palAudio.configure(state.options);});
+  $('setting-atmosphere')?.addEventListener('change',e=>{state.options.atmosphere=e.target.checked;save();});
   $('setting-quality')?.addEventListener('change',e=>{state.options.quality=e.target.value;applyQuality();save();});
   $('setting-resolution')?.addEventListener('change',e=>{state.options.renderScale=+e.target.value;applyQuality();save();});
   $('setting-effects')?.addEventListener('change',e=>{state.options.effects=e.target.checked;if(!e.target.checked)fx.clear();save();});
@@ -767,7 +1058,9 @@ function drawLargeMap(){
 function applyQuality(){const q=state.options.quality;const scale=Number(state.options.renderScale)||1;renderer.setPixelRatio(Math.min(devicePixelRatio*scale,q==='low'?1.2:q==='high'?2.5:coarse?1.7:2));renderer.shadowMap.enabled=q!=='low';fx.setQuality(q);resize();}
 
 function simulate(dt){
-  simTime+=dt;world.update?.(simTime,dt);updateWild(dt);
+  simTime+=dt;
+  world.update?.(simTime,dt,{worldTime:state.worldTime,sunlight,ambient,rimLight,playerPos:player.position,atmosphereEnabled:state.options.atmosphere!==false});
+  updateWild(dt);
   if(started){
     updatePlayer(dt);updateOwned(dt);updateCapture(dt);if(heldAttack)attack();if(heldGather||keys.has('KeyE')){if(nearResource(3.5))gather();}
     updateBuild();state.worldTime+=dt/900;if(state.worldTime>=1){state.worldTime-=1;state.day++;}
@@ -776,10 +1069,30 @@ function simulate(dt){
       if(r._fall>0){r._fall=Math.max(0,r._fall-dt);r.mesh.rotation.z=(1-r._fall/.65)*1.45;if(r._fall===0)r.mesh.visible=false;}
       if(r.remaining<=0&&simTime>=r.respawnAt){r.remaining=1;r.hp=r.maxHp;r.mesh.visible=true;r.mesh.rotation.z=0;}
     }
-    for(const b of state.buildings){if(b.type==='farm'&&b.farmStage===2){b.growTime=(b.growTime||0)+dt;if(b.growTime>=9)b.farmStage=3;}if(b._heated>0)b._heated=Math.max(0,b._heated-dt);}
-    for(const b of state.buildings)if(b.type==='campfire'){
-      for(const [i,f]of (b._mesh.userData.flames||[]).entries()){f.userData._baseScale??=f.scale.clone();f.scale.copy(f.userData._baseScale);f.scale.y*=1+Math.sin(simTime*8+i*2)*.12;}
+    campfireEmberClock+=dt;
+    const emitEmber=campfireEmberClock>=.28;if(emitEmber)campfireEmberClock=0;
+    const nightBoost=1+(world.getAtmosphere?.().night||0)*1.3;
+    for(const b of state.buildings){
+      if(b.type==='farm'&&b.farmStage===2){b.growTime=(b.growTime||0)+dt;if(b.growTime>=9)b.farmStage=3;}
+      if(b._heated>0)b._heated=Math.max(0,b._heated-dt);
+      if(b.type==='palbox'&&b._holo){
+        b._holo.ringA.rotation.z=simTime*1.1;
+        b._holo.ringB.rotation.y=-simTime*1.5;
+        b._holo.orb.rotation.y=simTime*.9;
+        b._holo.orb.position.y=Math.sin(simTime*2.1)*.11;
+        b._holo.beacon.material.opacity=(.075+Math.sin(simTime*1.4)*.02)*nightBoost;
+        b._holo.light.intensity=(1.5+Math.sin(simTime*2.5)*.25)*nightBoost;
+      }
+      if(b.type==='campfire'){
+        for(const [i,f]of (b._mesh.userData.flames||[]).entries()){f.userData._baseScale??=f.scale.clone();f.scale.copy(f.userData._baseScale);f.scale.y*=1+Math.sin(simTime*9+i*2)*.14;}
+        if(b._light)b._light.intensity=(2.4+Math.sin(simTime*13)*.35+Math.cos(simTime*21)*.2)*nightBoost;
+        if(emitEmber&&state.options.effects&&b._mesh&&dist(player.position,b)<28){
+          fx.workSpark(b._mesh.position.clone().add(new THREE.Vector3(0,.68,0)),'kindling');
+        }
+      }
     }
+    const nearCoast=clamp((Math.hypot(player.position.x,player.position.z)-36)/24,0,1);
+    palAudio.update(dt,{worldTime:state.worldTime,bossActive:!!activeBoss(),nearCoast});
     saveTime+=dt;if(saveTime>=8){saveTime=0;save();}
   }
   updateSkillEffects(dt);updateEffects(dt);
@@ -795,13 +1108,21 @@ function frame(ms){
     if(steps===15)accumulator=Math.min(accumulator,fixed);
   }else accumulator=0;
   updateCamera(rawdt);uiTime+=rawdt;if(uiTime>.12){uiTime=0;updateUI();}
-  const day=Math.max(.18,Math.sin((state.worldTime-.22)*Math.PI*2)*.5+.5);if(Math.abs(day-daylight)>.01){daylight=day;sunlight.intensity=.6+day*2;ambient.intensity=.8+day*1.1;scene.background?.setHex(0x729fc4).lerp(new THREE.Color(0x8bc9ee),day);scene.fog.color.copy(scene.background);}
+  const atmo=world.getAtmosphere?.();if(atmo)daylight=atmo.daylight;
   renderer.render(scene,camera);palViewer?.update(rawdt);
 }
 
 $('spawn-species').innerHTML=PAL_SPECIES.map(s=>`<option value="${s.id}">${s.dex?'#'+s.dex+' ':''}${s.name}</option>`).join('');
+world.update(0,0,{worldTime:state.worldTime,sunlight,ambient,rimLight,playerPos:player.position,atmosphereEnabled:state.options.atmosphere!==false});
 applyQuality();resize();updateCamera(1,true);updateUI();$('loading').hidden=true;
 if(state.pals.length||state.buildings.length||state.stats.gathered>0)$('btn-start').textContent='모험 계속하기';
 requestAnimationFrame(frame);
-// A small read-only snapshot is useful for reproducible development checks.
-window.windrise={getState:()=>JSON.parse(JSON.stringify(state,(k,v)=>k.startsWith('_')?undefined:v)),getDiagnostics:()=>({started,paused,fixedHz:60,action:playerAction?.kind||'idle',effects:fx.count,wild:wild.filter(e=>!e.dead).length,owned:owned.size,drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles,resources:world.resources.length,target:currentTarget?.species,buildType,capturing:!!capture,position:{x:player.position.x,y:player.position.y,z:player.position.z}})};
+// Read-only diagnostics + deterministic QA/showcase hooks
+window.windrise={
+  getState:()=>JSON.parse(JSON.stringify(state,(k,v)=>k.startsWith('_')?undefined:v)),
+  getDiagnostics:()=>({started,paused,fixedHz:60,action:playerAction?.kind||'idle',effects:fx.count,wild:wild.filter(e=>!e.dead).length,owned:owned.size,drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles,resources:world.resources.length,target:currentTarget?.species,buildType,capturing:!!capture,position:{x:player.position.x,y:player.position.y,z:player.position.z},atmosphere:world.getAtmosphere?.().phase,audio:palAudio.getStats()}),
+  setTimeOfDay,
+  triggerDemo,
+  getAudioStats:()=>palAudio.getStats(),
+  getAtmosphere:()=>({phase:world.getAtmosphere?.().phase,night:world.getAtmosphere?.().night,worldTime:state.worldTime,zone:zoneAt(player.position.x,player.position.z).name}),
+};

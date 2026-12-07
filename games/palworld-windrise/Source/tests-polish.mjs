@@ -1,0 +1,156 @@
+/**
+ * Visual, Staging, Audio, and VFX Polish regression checks.
+ * Run: node games/palworld-windrise/Source/tests-polish.mjs
+ */
+import assert from 'node:assert/strict';
+import * as THREE from '../Web/vendor/three.module.js';
+import { createPalAudio } from '../Web/audio.js';
+import { createEffects } from '../Web/effects.js';
+import { createWorld, computeAtmosphereState } from '../Web/world.js';
+import { freshState, loadState, SAVE_KEY, zoneAt, WINDRISE_ZONES } from '../Web/game-data.js';
+
+const results = [];
+function test(name, fn) {
+  try {
+    fn();
+    results.push({ name, status: 'passed' });
+    console.log('PASS ' + name);
+  } catch (error) {
+    results.push({ name, status: 'failed', error: error.message });
+    console.error('FAIL ' + name + '\n' + error.stack);
+  }
+}
+
+test('PalSFX audio engine supports all 34 cues, spatial distance culling, cooldowns, and adaptive BGM mode', () => {
+  const audio = createPalAudio({ sound: true, bgm: true, sfxVolume: 0.8, reverb: 0.25 });
+  const cues = [
+    'step', 'jump', 'land', 'dodge', 'bowDraw', 'bowFull', 'arrow', 'melee', 'hit', 'crit', 'resist', 'hurt',
+    'fire', 'breath', 'water', 'ice', 'electric', 'wind', 'air', 'leaf', 'ground', 'dark', 'dragon', 'poison',
+    'aimLock', 'captureThrow', 'capture', 'captureWobble', 'bounce', 'success', 'escape',
+    'wood', 'treeFall', 'stone', 'crystal', 'berry', 'eat', 'craft', 'build', 'pal', 'recall',
+    'palChirp', 'bossEncounter', 'bossDefeat', 'levelup', 'quest', 'work', 'ui',
+  ];
+  for (const cue of cues) {
+    assert.equal(audio.play(cue, { speciesId: 'dragon', stage: 1, surface: 'grass' }), true, `cue ${cue} must play cleanly`);
+  }
+  const beforeCooldown = audio.getStats().culledCooldown;
+  assert.equal(audio.play('step'), false, 'Rapid duplicate step within cooldown must be culled');
+  assert.ok(audio.getStats().culledCooldown > beforeCooldown);
+
+  const camera = new THREE.PerspectiveCamera();
+  camera.position.set(0, 2, 10);
+  camera.updateMatrixWorld(true);
+  assert.equal(audio.playAt('wood', new THREE.Vector3(2, 1, 8), camera), true, 'Nearby 3D spatial cue must play');
+  const beforeDist = audio.getStats().culledDistance;
+  assert.equal(audio.playAt('wood', new THREE.Vector3(0, 1, -90), camera), false, 'Far sound >44m must be culled');
+  assert.ok(audio.getStats().culledDistance > beforeDist);
+
+  audio.update(0.1, { worldTime: 0.5, bossActive: true, nearCoast: 0.6 });
+  assert.equal(audio.getStats().bgmMode, 'boss');
+  audio.update(0.1, { worldTime: 0.9, bossActive: false, nearCoast: 0.2 });
+  assert.equal(audio.getStats().bgmMode, 'explore');
+
+  audio.configure({ sound: false, bgm: false, sfxVolume: 0.5, reverb: 0.1 });
+  assert.equal(audio.play('success'), false, 'Muted audio must not play');
+  assert.deepEqual(audio.settings().sound, false);
+  assert.deepEqual(audio.settings().bgm, false);
+});
+
+test('effects.js polish staging FX + dynamic impact light obey pool limits and fully expire', () => {
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera();
+  const fx = createEffects(scene, { limit: 180, quality: 'high' });
+  const group = scene.children.find(n => n.name === 'Combat and capture FX');
+  const impactLight = scene.children.find(n => n.name === 'FX dynamic impact light');
+  assert.ok(group && impactLight && impactLight.isPointLight, 'Impact light must live on scene outside FX group');
+  assert.equal(group.children.filter(n => n.isPoints).length, 2, 'FX group keeps exact 2 Points buffers');
+
+  const a = new THREE.Vector3(1, 1, 2), b = new THREE.Vector3(3, 2, -2), dir = new THREE.Vector3(0, 0, -1);
+  const orig = [a.toArray(), b.toArray(), dir.toArray()];
+
+  const calls = [
+    () => fx.captureVortex(a, b, 0.4),
+    () => fx.capturePulse(b, 0),
+    () => fx.capturePulse(b, 1),
+    () => fx.captureSuccess(b, 1.1),
+    () => fx.summonBeam(a, b, 0x70f7ff),
+    () => fx.levelUp(a),
+    () => fx.bossAura(b, 2.8),
+    () => fx.dodgeStreak(a, dir),
+    () => fx.workSpark(a, 'watering'),
+    () => fx.workSpark(a, 'mining'),
+    () => fx.critSpark(b, 0xffd066),
+  ];
+
+  for (const fn of calls) {
+    fx.clear();
+    fn();
+    assert.ok(fx.count > 0 && fx.count <= 180, 'Polish FX emits bounded items');
+    assert.deepEqual([a.toArray(), b.toArray(), dir.toArray()], orig, 'Caller vectors must never be mutated');
+    assert.ok(group.children.length <= 74, 'FX group children remain <= 74');
+    for (let i = 0; i < 150; i++) fx.update(1 / 60, camera);
+    assert.equal(fx.count, 0, 'Polish FX must fully expire within 150 frames');
+    assert.equal(fx.lightIntensity, 0, 'Dynamic impact light must decay to 0');
+  }
+
+  fx.critSpark(b, 0xffd066);
+  assert.ok(fx.lightIntensity > 0, 'Impact light must flash on critical hit');
+  fx.clear();
+  assert.equal(fx.lightIntensity, 0, 'clear() must reset dynamic impact light');
+});
+
+test('world.js sky dome, 4-phase atmosphere keyframes, motes, wind ribbons, and sanctum update cleanly', () => {
+  const scene = new THREE.Scene();
+  const sunlight = new THREE.DirectionalLight(0xfff1dc, 2.5);
+  const ambient = new THREE.HemisphereLight(0xcee7ff, 0x526f44, 1.7);
+  const rimLight = new THREE.DirectionalLight(0xa6ecff, 0.65);
+  scene.add(sunlight, ambient, rimLight);
+
+  const world = createWorld(scene);
+  assert.equal(world.resources.length, 49, 'Resource placement count must stay exact 49');
+  const dome = scene.children.find(n => n.name === 'Atmospheric sky dome');
+  const motes = scene.children.find(n => n.name === 'Windrise atmospheric motes');
+  const ribbons = scene.children.find(n => n.name === 'Meadow wind ribbons');
+  assert.ok(dome && motes && ribbons, 'Sky dome, atmospheric motes, and wind ribbons must exist in scene');
+
+  for (const [t, expected] of [[0.26, 'dawn'], [0.46, 'day'], [0.74, 'sunset'], [0.95, 'night']]) {
+    const st = computeAtmosphereState(t);
+    assert.equal(st.phase, expected, `worldTime ${t} must resolve to ${expected}`);
+    assert.ok(Number.isFinite(st.sunIntensity) && st.sunDir.length() > 0.99);
+    world.update(10 + t * 5, 1 / 60, { worldTime: t, sunlight, ambient, rimLight, playerPos: new THREE.Vector3(2, 1, 10), atmosphereEnabled: true });
+    assert.equal(world.getAtmosphere().phase, expected);
+  }
+  world.update(15, 1 / 60, { worldTime: 0.45, sunlight, ambient, rimLight, playerPos: new THREE.Vector3(0, 1, 12), atmosphereEnabled: false });
+  assert.equal(motes.visible, false);
+  assert.equal(ribbons.visible, false);
+});
+
+test('game-data.js preserves v1 save migration and resolves all 5 Windrise island zones', () => {
+  const fresh = freshState();
+  assert.equal(fresh.options.bgm, true);
+  assert.equal(fresh.options.atmosphere, true);
+  assert.ok(fresh.options.sfxVolume > 0 && fresh.options.reverb > 0);
+
+  // Older v1 save lacking new audio/atmosphere keys must cleanly inherit defaults
+  const legacySave = JSON.stringify({ version: 1, options: { sound: false, quality: 'high' } });
+  const loaded = loadState({ getItem: key => key === SAVE_KEY ? legacySave : null });
+  assert.equal(loaded.options.sound, false);
+  assert.equal(loaded.options.quality, 'high');
+  assert.equal(loaded.options.bgm, true);
+  assert.equal(loaded.options.atmosphere, true);
+
+  assert.equal(WINDRISE_ZONES.length, 5);
+  assert.equal(zoneAt(28, -33).id, 'sanctum');
+  assert.equal(zoneAt(-3, -25).id, 'ruins');
+  assert.equal(zoneAt(-31, -29).id, 'spire');
+  assert.equal(zoneAt(52, 0).id, 'coast');
+  assert.equal(zoneAt(0, 12).id, 'meadow');
+});
+
+console.log(JSON.stringify({
+  scope: 'Palworld Windrise v1.2 polish unit validation',
+  passed: results.filter(r => r.status === 'passed').length,
+  failed: results.filter(r => r.status === 'failed').length,
+  results,
+}, null, 2));
+if (results.some(r => r.status === 'failed')) process.exitCode = 1;

@@ -3,6 +3,20 @@ export const SAVE_KEY = 'palworld-windrise-v1';
 export const PAL_CAPACITY=1024;
 const knownPalIds=new Set(PAL_CATALOG.map(p=>p.id));
 export const RESOURCE_NAMES = { wood: '목재', stone: '돌', berry: '열매', crystal: '팰 광석', sphere: '팰 스피어', arrow: '화살' };
+export const WINDRISE_ZONES = [
+  { id: 'sanctum', name: '알파 베비뇽의 성소', eyebrow: 'ALPHA SANCTUM', x: 28, z: -33, radius: 17 },
+  { id: 'ruins', name: '고대 유적 아치', eyebrow: 'ANCIENT ARCHWAY', x: -3, z: -25, radius: 14 },
+  { id: 'spire', name: '바람의 첨탑', eyebrow: 'WINDRISE SPIRE', x: -31, z: -29, radius: 15 },
+  { id: 'coast', name: '에메랄드 해안', eyebrow: 'EMERALD COAST', coastMinRadius: 47 },
+  { id: 'meadow', name: '시작의 초원', eyebrow: 'WINDRISE ISLAND' },
+];
+export function zoneAt(x, z) {
+  for (const zone of WINDRISE_ZONES) {
+    if (zone.radius && Math.hypot(x - zone.x, z - zone.z) <= zone.radius) return zone;
+    if (zone.coastMinRadius && Math.hypot(x, z) >= zone.coastMinRadius) return zone;
+  }
+  return WINDRISE_ZONES[WINDRISE_ZONES.length - 1];
+}
 export const BUILDINGS = {
   palbox: { name: '팰박스', icon: 'box', cost: {wood:12,stone:8,crystal:2}, description: '거점의 중심. 포획한 팰을 작업에 배치합니다.', limit: 1 },
   workbench: { name: '작업대', icon: 'tools', cost: {wood:10,stone:4}, description: '스피어와 화살을 제작하는 작은 작업대.', limit: 3 },
@@ -30,7 +44,7 @@ export function workTaskFor(types,building){
   return null;
 }
 export function freshState(){
-  return {version:1, player:{x:0,z:12,hp:100,stamina:100,food:100,level:1,xp:0}, inventory:{wood:12,stone:8,berry:8,crystal:3,sphere:20,arrow:100}, pals:[], buildings:[], stats:{gathered:0,captured:0,built:0,assigned:0,boss:0}, worldTime:.36, day:1, questsClaimed:[], options:{sound:true,quality:'balanced',sensitivity:1,renderScale:1,effects:true,shake:true}, slot:0};
+  return {version:1, player:{x:0,z:12,hp:100,stamina:100,food:100,level:1,xp:0}, inventory:{wood:12,stone:8,berry:8,crystal:3,sphere:20,arrow:100}, pals:[], buildings:[], stats:{gathered:0,captured:0,built:0,assigned:0,boss:0}, worldTime:.36, day:1, questsClaimed:[], options:{sound:true,bgm:true,sfxVolume:.75,reverb:.22,atmosphere:true,quality:'balanced',sensitivity:1,renderScale:1,effects:true,shake:true}, slot:0};
 }
 export function loadState(storage){
   const base=freshState();
