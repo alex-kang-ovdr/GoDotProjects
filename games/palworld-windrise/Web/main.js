@@ -3,8 +3,15 @@ import {PAL_SPECIES,createPlayer,createPal,animatePlayer,animatePal,createBuildi
 import {createWorld,terrainHeight,isInland} from './world.js';
 import {SAVE_KEY,PAL_CAPACITY,RESOURCE_NAMES,BUILDINGS,CRAFTS,QUESTS,freshState,loadState,canAfford,spend,captureChance,xpNeeded,addXP,questValue,workTaskFor,zoneAt} from './game-data.js';
 import {createEffects} from './effects.js';
-import {createPalAudio} from './audio.js';
-import {getPalOverride,applyPalMetadataOverride} from './studio-store.js';
+import {createPalAudio,BGM_TRACKS} from './audio.js';
+import {
+  getPalOverride,
+  applyPalMetadataOverride,
+  loadSfxOverrides,
+  saveSfxOverrides,
+  SFX_OVERRIDES_KEY,
+  SFX_USER_DEFAULTS_KEY,
+} from './studio-store.js';
 import {actionState,advanceAction,isBackCapture,captureOutcome,elementMultiplier,skillDamage,segmentDistance} from './combat.js';
 import {PAL_SKILLS,PAL_SKILL_VARIANTS,getPalSkill} from './pal-skills.js';
 import {palPortrait} from './pal-portraits.js';
@@ -12,16 +19,18 @@ import {createDeckState,mountPalDeck} from './paldeck-ui.js';
 import {createPalViewer} from './pal-viewer.js';
 
 const $=id=>document.getElementById(id);
+const safeStorage=(()=>{try{return typeof localStorage!=='undefined'?localStorage:null;}catch{return null;}})();
+const uid=()=>(typeof crypto!=='undefined'&&typeof crypto.randomUUID==='function')?crypto.randomUUID():`id-${Math.random().toString(36).slice(2,10)}-${Date.now().toString(36)}`;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const lerp=(a,b,t)=>a+(b-a)*t;
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const speciesById=new Map(PAL_SPECIES.map(s=>[s.id,s]));
-const species=id=>{const base=speciesById.get(id)||speciesById.get('wool');const ov=getPalOverride(base.id);return ov?applyPalMetadataOverride(base,ov):base;};
+const species=id=>{const base=speciesById.get(id)||speciesById.get('wool');const ov=getPalOverride(base.id,safeStorage);return ov?applyPalMetadataOverride(base,ov):base;};
 const hex=n=>'#'+Number(n).toString(16).padStart(6,'0');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const TIME_PRESETS={dawn:.265,noon:.46,sunset:.745,night:.93};
-let state=loadState(localStorage), started=false, paused=false, modalType=null, resetting=false;
-let simTime=0,gameSpeed=1,lastTime=0,uiTime=0,saveTime=0,frameCount=0,fpsTime=0,daylight=-1;
+let state=loadState(safeStorage), started=false, paused=false, modalType=null, resetting=false;
+let simTime=0,gameSpeed=1,lastTime=0,uiTime=0,saveTime=0,frameCount=0,fpsTime=0,daylight=-1,simTick=0;
 let yaw=0,pitch=.34,cameraDistance=9.8,slot=state.slot,attackTimer=0,attackPose=0,dodgeTimer=0,jumpY=0,velocityY=0,invulnerable=0;
 let moveSpeed=0,currentTarget=null,nearestResource=null,nearestBuilding=null,buildType=null,buildGhost=null,buildRotation=0,buildValid=false,capture=null;
 let toastId=0,announcementTimer=null,lastActionHint='';
@@ -36,7 +45,29 @@ const deckUI=createDeckState();let deckMount=null,palViewer=null;
 const keys=new Set(),stick={x:0,y:0},cheats={god:false,capture:false,resources:false,hits:false};
 const wild=[],owned=new Map(),projectiles=[],floaters=[],skillEvents=[],breaths=[];
 const coarse=matchMedia('(pointer:coarse)').matches;
-const palAudio=createPalAudio(state.options);
+const studioSfxInit=loadSfxOverrides(safeStorage);
+const palAudio=createPalAudio({
+  ...state.options,
+  sfxVolume:state.options.sfxVolume??studioSfxInit.master.volume,
+  reverb:state.options.reverb??studioSfxInit.master.reverb,
+  power:studioSfxInit.master.power,
+  random:studioSfxInit.master.random,
+  bgmMix:studioSfxInit.bgmMix,
+  cues:studioSfxInit.cues,
+});
+if(typeof window!=='undefined'&&typeof window.addEventListener==='function'){
+  window.addEventListener('storage',e=>{
+    if(!e||!e.key||e.key===SFX_OVERRIDES_KEY||e.key===SFX_USER_DEFAULTS_KEY){
+      palAudio.reloadStoredSettings();
+    }
+  });
+}
+
+// Pre-allocated scratch vectors for zero-GC 60Hz camera, projection & AI loops
+const _camWanted=new THREE.Vector3(),_camLook=new THREE.Vector3(),_fallbackKeyDir=new THREE.Vector3(-.44,.79,.46).normalize(),_projVec=new THREE.Vector3();
+let _lastCamFov=57;
+const _uiCache={questHtml:'',compassHtml:'',hpLabel:'',timeLabel:'',coords:'',entityLabel:''};
+let _minimapBase=null;
 
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x9adbe6);
@@ -60,7 +91,7 @@ renderer.domElement.setAttribute('tabindex','0');
 $('viewport').appendChild(renderer.domElement);
 const ambient=new THREE.HemisphereLight(0xcee7ff,0x526f44,1.75);scene.add(ambient);
 const sunlight=new THREE.DirectionalLight(0xfff1dc,2.55);sunlight.position.set(-22,45,26);sunlight.castShadow=true;
-sunlight.shadow.mapSize.set(coarse?1024:2048,coarse?1024:2048);
+sunlight.shadow.mapSize.set(1024,1024);
 Object.assign(sunlight.shadow.camera,{left:-33,right:33,top:33,bottom:-33,near:1,far:120});
 sunlight.shadow.bias=-.0008;sunlight.shadow.normalBias=.035;scene.add(sunlight,sunlight.target);
 const rimLight=new THREE.DirectionalLight(0xa6ecff,.68);rimLight.position.set(24,18,-26);scene.add(rimLight,rimLight.target);
@@ -86,7 +117,7 @@ function palCenter(e){return e.mesh.position.clone().add(new THREE.Vector3(0,aim
 function makePal(id,x,z,boss=false){
   const s=species(id),mesh=createPal(id,{boss});mesh.position.set(x,terrainHeight(x,z),z);scene.add(mesh);
   const hp=boss?520:(s.hp||70);
-  const e={id:crypto.randomUUID(),species:id,mesh,baseScale:mesh.scale.clone(),x,z,homeX:x,homeZ:z,hp,maxHp:hp,boss,level:boss?11:1+Math.floor(Math.random()*4),phase:Math.random()*10,angle:Math.random()*Math.PI*2,decision:0,aggro:0,attackCooldown:0,hitFlash:0,dead:false,respawnAt:0,capturing:false,speed:0,action:null,defeatedAt:0,status:freshStatus(),casts:0};
+  const e={id:uid(),species:id,mesh,baseScale:mesh.scale.clone(),x,z,homeX:x,homeZ:z,hp,maxHp:hp,boss,level:boss?11:1+Math.floor(Math.random()*4),phase:Math.random()*10,angle:Math.random()*Math.PI*2,decision:0,aggro:0,attackCooldown:0,hitFlash:0,dead:false,respawnAt:0,capturing:false,speed:0,action:null,defeatedAt:0,status:freshStatus(),casts:0};
   wild.push(e);return e;
 }
 function replaceWildModel(e,id){
@@ -97,7 +128,7 @@ function spawnCatalogPal(id,companion=false){
   if(!started)startGame();
   if(companion){
     let p=state.pals.find(p=>p.species===id);
-    if(!p){if(state.pals.length>=PAL_CAPACITY){toast('팰 보관함이 가득 찼습니다.','warning');return;}p={id:crypto.randomUUID(),species:id,level:Math.max(1,state.player.level),role:'box'};state.pals.push(p);}
+    if(!p){if(state.pals.length>=PAL_CAPACITY){toast('팰 보관함이 가득 찼습니다.','warning');return;}p={id:uid(),species:id,level:Math.max(1,state.player.level),role:'box'};state.pals.push(p);}
     closeModal();setRole(p.id,'follow');toast(`${species(id).name} · 동료 소환`);return;
   }
   const previous=wild.filter(e=>e.testSpawn);
@@ -152,9 +183,9 @@ function instantiateOwned(p){
 }
 function getBase(){return state.buildings.find(b=>b.type==='palbox')||world.basePosition;}
 function save(){
-  if(resetting)return;
+  if(resetting||!safeStorage)return;
   state.player.x=player.position.x;state.player.z=player.position.z;state.slot=slot;
-  try{localStorage.setItem(SAVE_KEY,JSON.stringify(state,(k,v)=>k.startsWith('_')?undefined:v));$('save-status')?.classList.add('saved');}catch{toast('저장 공간을 사용할 수 없습니다. 현재 플레이는 계속됩니다.','warning');}
+  try{safeStorage.setItem(SAVE_KEY,JSON.stringify(state,(k,v)=>k.startsWith('_')?undefined:v));$('save-status')?.classList.add('saved');}catch{toast('저장 공간을 사용할 수 없습니다. 현재 플레이는 계속됩니다.','warning');}
 }
 function toast(message,type='normal'){
   const el=document.createElement('div');el.className='game-toast '+type;el.textContent=message;el.dataset.toast=String(++toastId);$('toast-area').append(el);
@@ -235,7 +266,7 @@ function updateEffects(dt){
   for(let i=floaters.length-1;i>=0;i--){const f=floaters[i];f.age+=dt;f.pos.y+=dt*.48;const v=projectScreen(f.pos);f.el.style.transform=`translate(${v.x}px,${v.y}px)`;f.el.style.opacity=String(v.visible?1-f.age/f.life:0);if(f.age>f.life){f.el.remove();floaters.splice(i,1);}}
   fx.update(dt,camera);
 }
-function projectScreen(pos){const v=pos.clone().project(camera);return {x:(v.x*.5+.5)*$('viewport').clientWidth,y:(-v.y*.5+.5)*$('viewport').clientHeight,visible:v.z<1&&v.z>-1};}
+function projectScreen(pos){_projVec.copy(pos).project(camera);return {x:(_projVec.x*.5+.5)*$('viewport').clientWidth,y:(-_projVec.y*.5+.5)*$('viewport').clientHeight,visible:_projVec.z<1&&_projVec.z>-1};}
 function findTarget(range=24){
   let best=null,score=Infinity;
   const fxDir=-Math.sin(yaw),fzDir=-Math.cos(yaw);
@@ -379,7 +410,7 @@ function updateCapture(dt){
       scene.remove(c.ball);c.e.capturing=false;
       if(c.success){
         c.e.dead=true;c.e.defeatedAt=-100;c.e.respawnAt=c.e.testSpawn?Infinity:simTime+80;c.e.mesh.visible=false;
-        const p={id:crypto.randomUUID(),species:c.e.species,level:c.e.level,role:state.pals.some(p=>p.role==='follow')?'box':'follow'};state.pals.push(p);instantiateOwned(p);state.stats.captured++;if(c.e.boss)state.stats.boss++;
+        const p={id:uid(),species:c.e.species,level:c.e.level,role:state.pals.some(p=>p.role==='follow')?'box':'follow'};state.pals.push(p);instantiateOwned(p);state.stats.captured++;if(c.e.boss)state.stats.boss++;
         gainXP(c.e.boss?220:45);
         announce(`${species(c.e.species).name} 포획 성공!`,p.role==='follow'?'동료로 합류했습니다 · T 키로 소환·회수':'팰 도감에 등록했습니다 · P 키로 확인',{variant:'celebrate',speciesId:c.e.species,duration:3000});
         if(state.options.effects)fx.burst('success',c.ball.position,0x91fff2,1.25);
@@ -493,7 +524,7 @@ function updateBuild(){
 function placeBuilding(){
   if(!buildType||!buildGhost)return;if(!buildValid){toast('거점 안의 비어 있는 평지에 설치하세요.','warning');return;}
   const type=buildType,recipe=BUILDINGS[type];if(!spend(state.inventory,recipe.cost,cheats.resources)){toast('재료가 부족합니다.','warning');cancelBuild();return;}
-  const b={id:crypto.randomUUID(),type,x:buildGhost.position.x,z:buildGhost.position.z,rotation:buildRotation};state.buildings.push(b);instantiateBuilding(b);state.stats.built++;
+  const b={id:uid(),type,x:buildGhost.position.x,z:buildGhost.position.z,rotation:buildRotation};state.buildings.push(b);instantiateBuilding(b);state.stats.built++;
   if(state.options.effects)fx.burst('build',b._mesh.position.clone().add(new THREE.Vector3(0,1,0)),type==='palbox'?0x7ff4ff:0xacebd8,1.1);
   cancelBuild();sound('build',b._mesh.position);gainXP(20);toast(`${recipe.name} 건설 완료`);checkQuests();save();
 }
@@ -674,7 +705,15 @@ function updateWild(dt){
     }
     if(e.action)moving=false;if(e.hitFlash>0)speed*=.4;if(e.status.slow>0)speed*=.62;
     if(moving){const nx=e.x+Math.sin(e.angle)*speed*dt,nz=e.z+Math.cos(e.angle)*speed*dt;if(isInland(nx,nz,3)){e.x=nx;e.z=nz;}else e.angle+=Math.PI;}
-    e.speed=moving?speed:0;e.mesh.position.set(e.x,terrainHeight(e.x,e.z),e.z);e.mesh.rotation.y=faceAngle(e.mesh.rotation.y,e.angle,Math.min(1,dt*5));animatePal(e.mesh,simTime+e.phase,e.speed,!!e.action,{attackPhase:palActionPhase(e.action),hit:e.hitFlash/.24});
+    e.speed=moving?speed:0;e.mesh.position.set(e.x,terrainHeight(e.x,e.z),e.z);e.mesh.rotation.y=faceAngle(e.mesh.rotation.y,e.angle,Math.min(1,dt*5));
+    // Distance culling & shadow-frustum culling (±33m) + distant idle animation LOD
+    const visibleDist=e.boss||d<62;
+    if(e.mesh.visible!==visibleDist)e.mesh.visible=visibleDist;
+    const nearShadow=d<34;
+    if(e._shadowed!==nearShadow){e._shadowed=nearShadow;e.mesh.traverse(o=>{if(o.isMesh)o.castShadow=nearShadow;});}
+    if(visibleDist&&(d<28||e.aggro>0||e.action||e.hitFlash>0||((simTick+(e._lodOffset??(e._lodOffset=Math.floor(e.phase*7)%3)))%3===0))){
+      animatePal(e.mesh,simTime+e.phase,e.speed,!!e.action,{attackPhase:palActionPhase(e.action),hit:e.hitFlash/.24});
+    }
   }
 }
 function updateOwned(dt){
@@ -737,23 +776,30 @@ function updateCamera(dt,instant=false){
     const wx=player.position.x+Math.sin(orbitAngle)*radius;
     const wz=player.position.z+Math.cos(orbitAngle)*radius;
     const wy=Math.max(terrainHeight(wx,wz)+2.6,player.position.y+4.2+Math.sin(simTime*.22)*.4);
-    camera.position.lerp(new THREE.Vector3(wx,wy,wz),1-Math.exp(-dt*4));
+    _camWanted.set(wx,wy,wz);
+    camera.position.lerp(_camWanted,1-Math.exp(-dt*4));
     camera.lookAt(player.position.x-1.2,player.position.y+2.2,player.position.z-8.5);
-    camera.fov=lerp(camera.fov,54,Math.min(1,dt*4));camera.updateProjectionMatrix();
+    camera.fov=lerp(camera.fov,54,Math.min(1,dt*4));
+    if(Math.abs(camera.fov-_lastCamFov)>.004){_lastCamFov=camera.fov;camera.updateProjectionMatrix();}
   }else{
     const aiming=bowDrawing||sphereAiming||playerAction?.kind==='ranged';
     const captureFocus=!!(capture&&capture.ball&&(capture.phase==='absorb'||capture.phase==='shake'));
     const shoulder=aiming?.85:.65,aimOffset=aiming?-2.1:captureFocus?-1.1:0;
-    const wanted=new THREE.Vector3(player.position.x+Math.sin(yaw)*Math.cos(pitch)*(cameraDistance+aimOffset)+Math.cos(yaw)*shoulder,terrainHeight(player.position.x,player.position.z)+1.5+Math.sin(pitch)*(cameraDistance+aimOffset),player.position.z+Math.cos(yaw)*Math.cos(pitch)*(cameraDistance+aimOffset)-Math.sin(yaw)*shoulder);
-    wanted.y=Math.max(wanted.y,terrainHeight(wanted.x,wanted.z)+1.5);camera.position.lerp(wanted,instant?1:1-Math.exp(-dt*14));
+    const wx=player.position.x+Math.sin(yaw)*Math.cos(pitch)*(cameraDistance+aimOffset)+Math.cos(yaw)*shoulder;
+    const wz=player.position.z+Math.cos(yaw)*Math.cos(pitch)*(cameraDistance+aimOffset)-Math.sin(yaw)*shoulder;
+    const wy=Math.max(terrainHeight(player.position.x,player.position.z)+1.5+Math.sin(pitch)*(cameraDistance+aimOffset),terrainHeight(wx,wz)+1.5);
+    _camWanted.set(wx,wy,wz);
+    camera.position.lerp(_camWanted,instant?1:1-Math.exp(-dt*14));
     cameraShake=Math.max(0,cameraShake-dt*.65);const shake=state.options.shake?cameraShake:0;
-    camera.position.x+=Math.sin(simTime*93)*shake;camera.position.y+=Math.cos(simTime*81)*shake*.6;
-    const lookTarget=new THREE.Vector3(player.position.x-Math.sin(yaw)*2.8+Math.cos(yaw)*shoulder,player.position.y+1.2,player.position.z-Math.cos(yaw)*2.8-Math.sin(yaw)*shoulder);
-    if(captureFocus)lookTarget.lerp(capture.ball.position,.42);
-    camera.lookAt(lookTarget);
-    const fov=57+(moveSpeed>6?3:0)-(aiming?8:0)-(captureFocus?5:0);camera.fov=lerp(camera.fov,fov,Math.min(1,dt*7));camera.updateProjectionMatrix();
+    if(shake>0){camera.position.x+=Math.sin(simTime*93)*shake;camera.position.y+=Math.cos(simTime*81)*shake*.6;}
+    _camLook.set(player.position.x-Math.sin(yaw)*2.8+Math.cos(yaw)*shoulder,player.position.y+1.2,player.position.z-Math.cos(yaw)*2.8-Math.sin(yaw)*shoulder);
+    if(captureFocus)_camLook.lerp(capture.ball.position,.42);
+    camera.lookAt(_camLook);
+    const fov=57+(moveSpeed>6?3:0)-(aiming?8:0)-(captureFocus?5:0);
+    camera.fov=lerp(camera.fov,fov,Math.min(1,dt*7));
+    if(Math.abs(camera.fov-_lastCamFov)>.004){_lastCamFov=camera.fov;camera.updateProjectionMatrix();}
   }
-  const keyDir=atmo?(atmo.night>.65?atmo.moonDir:atmo.sunDir):new THREE.Vector3(-.44,.79,.46).normalize();
+  const keyDir=atmo?(atmo.night>.65?atmo.moonDir:atmo.sunDir):_fallbackKeyDir;
   sunlight.position.set(player.position.x+keyDir.x*52,Math.max(16,keyDir.y*58),player.position.z+keyDir.z*52);
   sunlight.target.position.set(player.position.x,0,player.position.z);
   rimLight.position.set(player.position.x-keyDir.x*34,18,player.position.z-keyDir.z*34);
@@ -817,20 +863,45 @@ function updateUI(){
     else{const b=nearBuilding();if(b)hint=`E ${hasOutput(b)?'생산 자원 수거':BUILDINGS[b.type].name}`;else if(target)hint=`${coarse?'공격 길게 누르기 · 포획 누른 뒤 놓기':'왼쪽 버튼 당겨서 사격 · Q 조준 후 놓기'}`;}
   }
   if(hint!==lastActionHint){$('interact-hint').textContent=hint;$('interact-hint').hidden=!hint;lastActionHint=hint;}
-  const hour=Math.floor(state.worldTime*24),minute=Math.floor(state.worldTime*24%1*60);$('time-label').textContent=`${String(hour).padStart(2,'0')}:${String(minute).padStart(2,'0')}`;$('day-label').textContent=`DAY ${String(state.day).padStart(2,'0')}`;$('coords').textContent=`${Math.round(player.position.x)}, ${Math.round(-player.position.z)}`;
-  const headings=['N','NE','E','SE','S','SW','W','NW'];const heading=(((-yaw/(Math.PI*2)*360)%360)+360)%360;$('compass').innerHTML=`<span>${headings[(Math.round(heading/45)+7)%8]}</span><b>${headings[Math.round(heading/45)%8]}</b><span>${headings[(Math.round(heading/45)+1)%8]}</span>`;
-  $('quest-list').innerHTML=QUESTS.map(q=>{const v=Math.min(q.goal,questValue(state,q));return `<li class="${v>=q.goal?'complete':''}"><span class="quest-check">${v>=q.goal?'✓':''}</span><span>${q.name}<small>${q.hint}</small></span><b>${v}/${q.goal}</b></li>`;}).join('');
-  $('quest-title').textContent=`목표 ${state.questsClaimed.length}/${QUESTS.length}`;
-  $('entity-label').textContent=`팰 ${wild.filter(e=>!e.dead).length+owned.size} · ${renderer.info.render.calls} draws`;
+  const hour=Math.floor(state.worldTime*24),minute=Math.floor(state.worldTime*24%1*60);
+  const nextTime=`${String(hour).padStart(2,'0')}:${String(minute).padStart(2,'0')}`;
+  if(nextTime!==_uiCache.timeLabel){_uiCache.timeLabel=nextTime;$('time-label').textContent=nextTime;}
+  $('day-label').textContent=`DAY ${String(state.day).padStart(2,'0')}`;
+  const nextCoords=`${Math.round(player.position.x)}, ${Math.round(-player.position.z)}`;
+  if(nextCoords!==_uiCache.coords){_uiCache.coords=nextCoords;$('coords').textContent=nextCoords;}
+  const headings=['N','NE','E','SE','S','SW','W','NW'];const heading=(((-yaw/(Math.PI*2)*360)%360)+360)%360;
+  const nextCompass=`<span>${headings[(Math.round(heading/45)+7)%8]}</span><b>${headings[Math.round(heading/45)%8]}</b><span>${headings[(Math.round(heading/45)+1)%8]}</span>`;
+  if(nextCompass!==_uiCache.compassHtml){_uiCache.compassHtml=nextCompass;$('compass').innerHTML=nextCompass;}
+  const nextQuest=QUESTS.map(q=>{const v=Math.min(q.goal,questValue(state,q));return `<li class="${v>=q.goal?'complete':''}"><span class="quest-check">${v>=q.goal?'✓':''}</span><span>${q.name}<small>${q.hint}</small></span><b>${v}/${q.goal}</b></li>`;}).join('');
+  if(nextQuest!==_uiCache.questHtml){_uiCache.questHtml=nextQuest;$('quest-list').innerHTML=nextQuest;$('quest-title').textContent=`목표 ${state.questsClaimed.length}/${QUESTS.length}`;}
+  const nextEntity=`팰 ${wild.filter(e=>!e.dead).length+owned.size} · ${renderer.info.render.calls} draws`;
+  if(nextEntity!==_uiCache.entityLabel){_uiCache.entityLabel=nextEntity;$('entity-label').textContent=nextEntity;}
   if($('motion-label'))$('motion-label').textContent=playerStatus.freeze>0?'빙결':capture?'포획':sphereAiming?'투척 조준':bowDrawing?'활 시위':playerAction?({ranged:'사격',melee:'공격',gather:'채집',throw:'투척',eat:'먹기'}[playerAction.kind]||'행동'):moveSpeed>.1?'이동':'대기';
   const base=getBase();baseRing.visible=hasBase();baseRing.position.set(base.x,terrainHeight(base.x,base.z)+.06,base.z);
   drawMinimap();
 }
+function ensureMinimapBase(w,h){
+  if(_minimapBase&&_minimapBase.width===w&&_minimapBase.height===h)return _minimapBase;
+  try{
+    const off=document.createElement('canvas');off.width=w;off.height=h;
+    const octx=off.getContext?.('2d');if(!octx)return null;
+    octx.save();octx.beginPath();octx.arc(w/2,h/2,w/2-2,0,Math.PI*2);octx.clip();
+    octx.fillStyle='#2a7180';octx.fillRect(0,0,w,h);octx.translate(w/2,h/2);const scale=w/152;octx.scale(scale,scale);
+    octx.beginPath();for(let i=0;i<=100;i++){const a=i/100*Math.PI*2;let r=0;for(let q=45;q<76;q+=1)if(isInland(Math.cos(a)*q,Math.sin(a)*q))r=q;const x=Math.cos(a)*r,z=Math.sin(a)*r;i?octx.lineTo(x,z):octx.moveTo(x,z);}octx.closePath();octx.fillStyle='#8eaa73';octx.fill();octx.strokeStyle='#d7cc9c';octx.lineWidth=3;octx.stroke();
+    octx.strokeStyle='#ffffff14';octx.lineWidth=.5;for(let i=-60;i<=60;i+=20){octx.beginPath();octx.moveTo(i,-70);octx.lineTo(i,70);octx.moveTo(-70,i);octx.lineTo(70,i);octx.stroke();}
+    octx.restore();
+    _minimapBase=off;return off;
+  }catch{return null;}
+}
 function drawMinimap(){
   const canvas=$('minimap'),ctx=canvas.getContext('2d'),w=canvas.width,h=canvas.height;ctx.clearRect(0,0,w,h);ctx.save();ctx.beginPath();ctx.arc(w/2,h/2,w/2-2,0,Math.PI*2);ctx.clip();
-  ctx.fillStyle='#2a7180';ctx.fillRect(0,0,w,h);ctx.translate(w/2,h/2);const scale=w/152;ctx.scale(scale,scale);
-  ctx.beginPath();for(let i=0;i<=100;i++){const a=i/100*Math.PI*2;let r=0;for(let q=45;q<76;q+=1)if(isInland(Math.cos(a)*q,Math.sin(a)*q))r=q;const x=Math.cos(a)*r,z=Math.sin(a)*r;i?ctx.lineTo(x,z):ctx.moveTo(x,z);}ctx.closePath();ctx.fillStyle='#8eaa73';ctx.fill();ctx.strokeStyle='#d7cc9c';ctx.lineWidth=3;ctx.stroke();
-  ctx.strokeStyle='#ffffff14';ctx.lineWidth=.5;for(let i=-60;i<=60;i+=20){ctx.beginPath();ctx.moveTo(i,-70);ctx.lineTo(i,70);ctx.moveTo(-70,i);ctx.lineTo(70,i);ctx.stroke();}
+  const baseImg=ensureMinimapBase(w,h);
+  if(baseImg&&typeof ctx.drawImage==='function'){
+    ctx.drawImage(baseImg,0,0);ctx.translate(w/2,h/2);const scale=w/152;ctx.scale(scale,scale);
+  }else{
+    ctx.fillStyle='#2a7180';ctx.fillRect(0,0,w,h);ctx.translate(w/2,h/2);const scale=w/152;ctx.scale(scale,scale);
+    ctx.beginPath();for(let i=0;i<=72;i++){const a=i/72*Math.PI*2;let r=52;for(let q=45;q<76;q+=2)if(isInland(Math.cos(a)*q,Math.sin(a)*q))r=q;const x=Math.cos(a)*r,z=Math.sin(a)*r;i?ctx.lineTo(x,z):ctx.moveTo(x,z);}ctx.closePath();ctx.fillStyle='#8eaa73';ctx.fill();ctx.strokeStyle='#d7cc9c';ctx.lineWidth=3;ctx.stroke();
+  }
   wild.forEach(e=>{if(e.dead)return;ctx.fillStyle=e.boss?'#c995ff':'#e6e6bb';ctx.beginPath();ctx.arc(e.x,e.z,e.boss?3:1.4,0,Math.PI*2);ctx.fill();});
   state.buildings.forEach(b=>{ctx.fillStyle='#75fff0';ctx.fillRect(b.x-1.7,b.z-1.7,3.4,3.4);});
   ctx.translate(player.position.x,player.position.z);ctx.rotate(-yaw);ctx.fillStyle='#fff';ctx.shadowColor='#ffffff';ctx.shadowBlur=4;ctx.beginPath();ctx.moveTo(0,-4.5);ctx.lineTo(3.2,3);ctx.lineTo(0,1.5);ctx.lineTo(-3.2,3);ctx.closePath();ctx.fill();ctx.restore();
@@ -838,7 +909,13 @@ function drawMinimap(){
 
 function startGame(){
   started=true;$('welcome').hidden=true;$('game-stage').classList.add('started');
+  palAudio.reloadStoredSettings();
   palAudio.unlock();sound('click');
+  if(state.options.sound&&state.options.bgm!==false){
+    const nearCoast=clamp((Math.hypot(player.position.x,player.position.z)-36)/24,0,1);
+    palAudio.update(0,{worldTime:state.worldTime,bossActive:!!activeBoss(),nearCoast,zone:zoneAt(player.position.x,player.position.z).id});
+    palAudio.triggerNextBgmPhrase();
+  }
   renderer.domElement.focus({preventScroll:true});
   toast(state.pals.length?'모험을 이어갑니다.':'WASD 이동 · 우클릭 드래그로 둘러보기 · E 채집');
 }
@@ -951,10 +1028,10 @@ function triggerDemo(kind){
     if(!started)startGame();
     if(!capture)$('capture-progress').hidden=true;
     if(!state.buildings.some(b=>b.type==='palbox')){
-      const pb={id:crypto.randomUUID(),type:'palbox',x:-2.2,z:8.4,rotation:.3};state.buildings.push(pb);instantiateBuilding(pb);
+      const pb={id:uid(),type:'palbox',x:-2.2,z:8.4,rotation:.3};state.buildings.push(pb);instantiateBuilding(pb);
     }
     if(!state.buildings.some(b=>b.type==='campfire')){
-      const cf={id:crypto.randomUUID(),type:'campfire',x:2.2,z:9.0,rotation:0};state.buildings.push(cf);instantiateBuilding(cf);
+      const cf={id:uid(),type:'campfire',x:2.2,z:9.0,rotation:0};state.buildings.push(cf);instantiateBuilding(cf);
     }
     player.position.set(0,terrainHeight(0,13.5),13.5);yaw=0;pitch=.28;
     setTimeOfDay('night');
@@ -1014,7 +1091,11 @@ function renderModal(){
     html=`<div class="modal-stat-row"><div><small>건설물</small><b>${state.buildings.length}</b></div><div><small>작업 중인 팰</small><b>${state.pals.filter(p=>p.role==='work').length}</b></div><div><small>벌목·채광 주기</small><b>12초</b></div></div><p class="modal-lead">큐룰리스는 파종·벌목, 펭키는 물 주기, 까부냥은 채광·수확을 맡습니다. 농장은 파종·물 주기·성장·수확 순서로 생산합니다. 도로롱 등 운반 팰이 생산물을 거점으로 옮기거나, 직접 E로 수거할 수 있습니다.</p><div class="pal-grid">${ownedCards()}</div><button class="primary" data-open="build">건설물 추가</button>`;
   }
   if(modalType==='settings'){
-    html=`<div class="settings-list"><label><span>효과음 (PalSFX 공간 오디오)</span><input id="setting-sound" type="checkbox" ${state.options.sound?'checked':''}></label><label><span>배경음악 · 환경음</span><input id="setting-bgm" type="checkbox" ${state.options.bgm!==false?'checked':''}></label><label><span>오디오 볼륨</span><input id="setting-volume" aria-label="오디오 볼륨" type="range" min="0" max="1" step="0.05" value="${state.options.sfxVolume??.75}"></label><label><span>공간 잔향 (Reverb)</span><input id="setting-reverb" aria-label="공간 잔향" type="range" min="0" max="0.55" step="0.05" value="${state.options.reverb??.22}"></label><label><span>그래픽 품질</span><select id="setting-quality"><option value="low" ${state.options.quality==='low'?'selected':''}>가볍게</option><option value="balanced" ${state.options.quality==='balanced'?'selected':''}>균형</option><option value="high" ${state.options.quality==='high'?'selected':''}>높음</option></select></label><label><span>렌더링 해상도</span><select id="setting-resolution">${[.75,1,1.25].map(n=>`<option value="${n}" ${state.options.renderScale===n?'selected':''}>${Math.round(n*100)}%</option>`).join('')}</select></label><label><span>대기 효과 (꽃가루·반딧불·바람)</span><input id="setting-atmosphere" type="checkbox" ${state.options.atmosphere!==false?'checked':''}></label><label><span>전투·포획 FX</span><input id="setting-effects" type="checkbox" ${state.options.effects?'checked':''}></label><label><span>타격 시 화면 흔들림</span><input id="setting-shake" type="checkbox" ${state.options.shake?'checked':''}></label><label><span>시점 감도</span><input id="setting-sensitivity" aria-label="시점 감도" type="range" min="0.4" max="2" step="0.1" value="${state.options.sensitivity}"></label></div><div class="modal-actions"><button data-open="guide">조작 안내</button><button data-save>지금 저장</button><button data-export>저장 내보내기</button></div><p class="modal-footnote">H: HUD 표시 전환 · 브라우저 자동 저장 · 메뉴를 열면 일시 정지</p><div class="about-line">PALWORLD WEB · 바람의 군도 v1.2<br><span>팰월드 캐릭터·연출·사운드를 참고해 재제작한 팬 프로젝트 · 싱글 플레이</span></div>`;
+    const bm=palAudio.getBgmMix();
+    const curTrack=bm?.track||'zelda';
+    const curHallRev=Number(bm?.space?.reverb??0.58);
+    const nowPlaying=palAudio.getStats().bgmNowPlaying||'최신 젤다풍 리마스터 BGM';
+    html=`<div class="settings-list"><label><span>효과음 (PalSFX v3.0 어쿠스틱)</span><input id="setting-sound" type="checkbox" ${state.options.sound?'checked':''}></label><label><span>배경음악 · 환경음 (프로 리마스터)</span><input id="setting-bgm" type="checkbox" ${state.options.bgm!==false?'checked':''}></label><label><span>BGM 리마스터 곡</span><select id="setting-bgm-track">${BGM_TRACKS.map(tr=>`<option value="${tr.id}" ${curTrack===tr.id?'selected':''}>${tr.icon} ${esc(tr.name)}</option>`).join('')}</select></label><label><span>BGM 홀 잔향감 (${Math.round(curHallRev*100)}%)</span><input id="setting-bgm-reverb" aria-label="BGM 홀 잔향감" type="range" min="0" max="1" step="0.02" value="${curHallRev}"></label><label><span>오디오 볼륨</span><input id="setting-volume" aria-label="오디오 볼륨" type="range" min="0" max="1" step="0.05" value="${state.options.sfxVolume??.78}"></label><label><span>효과음 공간 잔향</span><input id="setting-reverb" aria-label="공간 잔향" type="range" min="0" max="0.55" step="0.05" value="${state.options.reverb??.28}"></label><label><span>그래픽 품질</span><select id="setting-quality"><option value="low" ${state.options.quality==='low'?'selected':''}>가볍게</option><option value="balanced" ${state.options.quality==='balanced'?'selected':''}>균형</option><option value="high" ${state.options.quality==='high'?'selected':''}>높음</option></select></label><label><span>렌더링 해상도</span><select id="setting-resolution">${[.75,1,1.25].map(n=>`<option value="${n}" ${state.options.renderScale===n?'selected':''}>${Math.round(n*100)}%</option>`).join('')}</select></label><label><span>대기 효과 (꽃가루·반딧불·바람)</span><input id="setting-atmosphere" type="checkbox" ${state.options.atmosphere!==false?'checked':''}></label><label><span>전투·포획 FX</span><input id="setting-effects" type="checkbox" ${state.options.effects?'checked':''}></label><label><span>타격 시 화면 흔들림</span><input id="setting-shake" type="checkbox" ${state.options.shake?'checked':''}></label><label><span>시점 감도</span><input id="setting-sensitivity" aria-label="시점 감도" type="range" min="0.4" max="2" step="0.1" value="${state.options.sensitivity}"></label></div><div class="modal-actions"><a class="primary" href="./sound-editor.html" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center">🔊 사운드 편집기</a><button data-open="guide">조작 안내</button><button data-save>지금 저장</button><button data-export>저장 내보내기</button></div><p class="modal-footnote">재생 중 BGM: ${esc(nowPlaying)} · H: HUD 표시 전환</p><div class="about-line">PALWORLD WEB · 바람의 군도 v1.3 (Optimized + Remaster BGM)<br><span>팰월드 캐릭터·연출·사운드를 참고해 재제작한 팬 프로젝트 · 싱글 플레이</span></div>`;
   }
   if(modalType==='guide'){
     html=`<p class="modal-lead">자원을 모으고, 팰과 친구가 되어 섬의 유적에 도전하세요.</p><div class="guide-grid">${[['W A S D','이동'],['Shift','달리기'],['Space','점프'],['C','회피'],['왼쪽 버튼 유지·해제','활 당기기 / 발사'],['우클릭 드래그','카메라 회전'],['휠','카메라 거리'],['Q 유지·해제','스피어 조준 / 투척'],['E','채집 / 상호작용'],['1–5','장비 변경'],['T','동료 소환 / 회수'],['B · Tab · P','건설 · 가방 · 도감']].map(([k,v])=>`<div><kbd>${k}</kbd><span>${v}</span></div>`).join('')}</div><div class="guide-note"><strong>모바일</strong><p>왼쪽 스틱으로 이동하고 빈 화면을 드래그해 둘러보세요. 공격 버튼을 길게 누르고 놓으면 활을 쏩니다. 포획 버튼도 누르면 조준하고 놓으면 던집니다. 스틱을 끝까지 밀면 달립니다.</p></div><div class="guide-note"><strong>첫 번째 목표</strong><p>나무와 돌 곁에서 채집 → 팰을 공격해 체력 감소 → 스피어 포획 → 팰박스 건설 → 도감에서 작업 배치. 북동쪽 지도 표식은 알파 베비뇽입니다.</p></div>`;
@@ -1040,10 +1121,12 @@ function bindModal(){
   $('modal-content').querySelector('[data-close]')?.addEventListener('click',closeModal);
   $('modal-content').querySelector('[data-eat]')?.addEventListener('click',()=>{closeModal();eat();});
   $('modal-content').querySelectorAll('[data-save]').forEach(el=>el.onclick=()=>{save();toast('모험을 저장했습니다.','success');});
-  $('modal-content').querySelector('[data-export]')?.addEventListener('click',()=>{save();const blob=new Blob([localStorage.getItem(SAVE_KEY)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='windrise-save.json';a.click();URL.revokeObjectURL(a.href);});
-  $('confirm-reset')?.addEventListener('click',()=>{resetting=true;localStorage.removeItem(SAVE_KEY);location.reload();});
+  $('modal-content').querySelector('[data-export]')?.addEventListener('click',()=>{save();const raw=safeStorage?.getItem(SAVE_KEY)||JSON.stringify(state,(k,v)=>k.startsWith('_')?undefined:v);const blob=new Blob([raw],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='windrise-save.json';a.click();URL.revokeObjectURL(a.href);});
+  $('confirm-reset')?.addEventListener('click',()=>{resetting=true;try{safeStorage?.removeItem(SAVE_KEY);}catch{}location.reload();});
   $('setting-sound')?.addEventListener('change',e=>{state.options.sound=e.target.checked;palAudio.configure(state.options);save();});
-  $('setting-bgm')?.addEventListener('change',e=>{state.options.bgm=e.target.checked;palAudio.configure(state.options);save();});
+  $('setting-bgm')?.addEventListener('change',e=>{state.options.bgm=e.target.checked;palAudio.configure(state.options);if(e.target.checked){palAudio.unlock();palAudio.triggerNextBgmPhrase();}save();});
+  $('setting-bgm-track')?.addEventListener('change',e=>{const tr=e.target.value;palAudio.setBgmTrack(tr);palAudio.unlock();if(state.options.bgm!==false)palAudio.triggerNextBgmPhrase();const cfg=loadSfxOverrides(safeStorage);cfg.bgmMix=palAudio.getBgmMix();saveSfxOverrides(cfg,safeStorage);renderModal();});
+  $('setting-bgm-reverb')?.addEventListener('input',e=>{const rv=+e.target.value;palAudio.setBgmSpace({reverb:rv});const lbl=e.target.previousElementSibling;if(lbl)lbl.textContent=`BGM 홀 잔향감 (${Math.round(rv*100)}%)`;const cfg=loadSfxOverrides(safeStorage);cfg.bgmMix=palAudio.getBgmMix();saveSfxOverrides(cfg,safeStorage);});
   $('setting-volume')?.addEventListener('input',e=>{state.options.sfxVolume=+e.target.value;palAudio.configure(state.options);});
   $('setting-reverb')?.addEventListener('input',e=>{state.options.reverb=+e.target.value;palAudio.configure(state.options);});
   $('setting-atmosphere')?.addEventListener('change',e=>{state.options.atmosphere=e.target.checked;save();});
@@ -1061,10 +1144,23 @@ function drawLargeMap(){
   wild.filter(e=>!e.dead).forEach(e=>{ctx.fillStyle=e.boss?'#d9a6ff':'#f5dc9b';ctx.beginPath();ctx.arc(e.x,e.z,e.boss?3:1.5,0,7);ctx.fill();});
   state.buildings.forEach(b=>{ctx.fillStyle='#72f4d4';ctx.fillRect(b.x-1.5,b.z-1.5,3,3);});ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(player.position.x,player.position.z,2.5,0,7);ctx.fill();ctx.restore();ctx.fillStyle='#e9efe3';ctx.font='14px system-ui';ctx.fillText('N',275,28);ctx.fillStyle='#cbe0c8';ctx.fillText('시작의 초원',245,310);ctx.fillStyle='#edd2ff';ctx.fillText('알파 베비뇽',352,127);
 }
-function applyQuality(){const q=state.options.quality;const scale=Number(state.options.renderScale)||1;renderer.setPixelRatio(Math.min(devicePixelRatio*scale,q==='low'?1.2:q==='high'?2.5:coarse?1.7:2));renderer.shadowMap.enabled=q!=='low';fx.setQuality(q);resize();}
+function applyQuality(){
+  const q=state.options.quality;
+  const scale=Number(state.options.renderScale)||1;
+  renderer.setPixelRatio(Math.min(devicePixelRatio*scale,q==='low'?1.15:q==='high'?2.0:coarse?1.35:1.5));
+  renderer.shadowMap.enabled=q!=='low';
+  const smSize=q==='high'&&!coarse?2048:1024;
+  if(sunlight.shadow.mapSize.x!==smSize){
+    sunlight.shadow.mapSize.set(smSize,smSize);
+    if(sunlight.shadow.map){sunlight.shadow.map.dispose();sunlight.shadow.map=null;}
+  }
+  world.setQuality?.(q);
+  fx.setQuality(q);
+  resize();
+}
 
 function simulate(dt){
-  simTime+=dt;
+  simTime+=dt;simTick++;
   world.update?.(simTime,dt,{worldTime:state.worldTime,sunlight,ambient,rimLight,playerPos:player.position,atmosphereEnabled:state.options.atmosphere!==false});
   updateWild(dt);
   if(started){
@@ -1074,6 +1170,10 @@ function simulate(dt){
       if(r._shake>0){r._shake=Math.max(0,r._shake-dt);r.mesh.rotation.z=Math.sin(r._shake*52)*r._shake*.2;}
       if(r._fall>0){r._fall=Math.max(0,r._fall-dt);r.mesh.rotation.z=(1-r._fall/.65)*1.45;if(r._fall===0)r.mesh.visible=false;}
       if(r.remaining<=0&&simTime>=r.respawnAt){r.remaining=1;r.hp=r.maxHp;r.mesh.visible=true;r.mesh.rotation.z=0;}
+      if(simTick%15===0){
+        const rNear=Math.hypot(r.x-player.position.x,r.z-player.position.z)<36;
+        if(r._shadowed!==rNear){r._shadowed=rNear;r.mesh.traverse(o=>{if(o.isMesh)o.castShadow=rNear;});}
+      }
     }
     campfireEmberClock+=dt;
     const emitEmber=campfireEmberClock>=.28;if(emitEmber)campfireEmberClock=0;
@@ -1130,7 +1230,7 @@ requestAnimationFrame(frame);
 // Read-only diagnostics + deterministic QA/showcase hooks
 window.windrise={
   getState:()=>JSON.parse(JSON.stringify(state,(k,v)=>k.startsWith('_')?undefined:v)),
-  getDiagnostics:()=>({started,paused,fixedHz:60,action:playerAction?.kind||'idle',effects:fx.count,wild:wild.filter(e=>!e.dead).length,owned:owned.size,drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles,resources:world.resources.length,target:currentTarget?.species,buildType,capturing:!!capture,position:{x:player.position.x,y:player.position.y,z:player.position.z},atmosphere:world.getAtmosphere?.().phase,audio:palAudio.getStats()}),
+  getDiagnostics:()=>({started,paused,fixedHz:60,quality:state.options.quality,action:playerAction?.kind||'idle',effects:fx.count,wild:wild.filter(e=>!e.dead).length,owned:owned.size,drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles,resources:world.resources.length,target:currentTarget?.species,buildType,capturing:!!capture,position:{x:player.position.x,y:player.position.y,z:player.position.z},atmosphere:world.getAtmosphere?.().phase,audio:palAudio.getStats(),bgmMix:palAudio.getBgmMix()}),
   setTimeOfDay,
   triggerDemo,
   getAudioStats:()=>palAudio.getStats(),

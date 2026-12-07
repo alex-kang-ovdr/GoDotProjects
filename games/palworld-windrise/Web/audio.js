@@ -329,8 +329,19 @@ function createBgmHallIR(ctx, seconds = 2.9) {
   return ir;
 }
 
-/** Physical Karplus-Strong plucked acoustic string buffer (harp / lute / bow twang). */
+const _pluckCacheByCtx = new WeakMap();
+
+/** Physical Karplus-Strong plucked acoustic string buffer (harp / lute / bow twang) with per-context LRU cache. */
 function createPluckBuffer(ctx, freq, duration = 0.85, brightness = 0.62, seed = 42) {
+  let cache = _pluckCacheByCtx.get(ctx);
+  if (!cache) {
+    cache = new Map();
+    _pluckCacheByCtx.set(ctx, cache);
+  }
+  const key = `${Math.round(clamp(freq, 55, 4200) * 2)}:${Math.round(duration * 10)}:${Math.round(brightness * 20)}`;
+  const cached = cache.get(key);
+  if (cached) return cached;
+
   const sr = ctx.sampleRate;
   const len = Math.max(256, Math.round(sr * duration));
   const buf = ctx.createBuffer(1, len, sr);
@@ -364,6 +375,11 @@ function createPluckBuffer(ctx, freq, duration = 0.85, brightness = 0.62, seed =
     const env = Math.min(1, i / (sr * 0.004)) * Math.min(1, (len - i) / (sr * 0.06));
     out[i] = cur * env * 1.15;
   }
+  if (cache.size >= 72) {
+    const firstKey = cache.keys().next().value;
+    if (firstKey !== undefined) cache.delete(firstKey);
+  }
+  cache.set(key, buf);
   return buf;
 }
 
@@ -1318,7 +1334,7 @@ export function createPalAudio(initialOptions = {}) {
   let bgmNowPlaying = '낮 초원 · 바람의 군도 — 대기 중';
   let bgmStep = 0;
   let bgmClock = 0;
-  let bgmNextInterval = 0.15;
+  let bgmNextInterval = 0.06;
   let ambStarted = false;
   let ambNodes = null;
   let timeOfDay = 0.36;
@@ -2679,6 +2695,19 @@ export function createPalAudio(initialOptions = {}) {
     else cueOverrides[cueName] = { ...(cueOverrides[cueName] || {}), ...patch };
   }
 
+  function reloadStoredSettings() {
+    const latest = loadSfxOverrides();
+    if (!latest) return false;
+    if (latest.cues && typeof latest.cues === 'object') cueOverrides = { ...latest.cues };
+    if (latest.bgmMix && typeof latest.bgmMix === 'object') bgmMix = normalizeBgmMix(latest.bgmMix);
+    if (latest.master) {
+      if (latest.master.power !== undefined) power = clamp(Number(latest.master.power), 0.3, 1.5);
+      if (latest.master.random !== undefined) pitchRandom = clamp(Number(latest.master.random), 0, 0.25);
+    }
+    syncMix();
+    return true;
+  }
+
   const api = {
     play,
     playAt,
@@ -2696,6 +2725,7 @@ export function createPalAudio(initialOptions = {}) {
     setBgmSpace,
     setBgmMix,
     getBgmMix,
+    reloadStoredSettings,
     update,
     configure,
     setCueOverride,

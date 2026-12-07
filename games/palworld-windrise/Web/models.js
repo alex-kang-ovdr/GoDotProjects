@@ -16,16 +16,16 @@ function mat(color,opts={}) {
   return materials.get(key);
 }
 const geo = {
-  sphere:new THREE.SphereGeometry(1,20,14),
+  sphere:new THREE.SphereGeometry(1,14,10),
   ico:new THREE.IcosahedronGeometry(1,1),
   low:new THREE.IcosahedronGeometry(1,0),
   cube:new THREE.BoxGeometry(1,1,1),
-  cylinder:new THREE.CylinderGeometry(1,1,1,12),
-  cone:new THREE.ConeGeometry(1,1,12),
+  cylinder:new THREE.CylinderGeometry(1,1,1,10),
+  cone:new THREE.ConeGeometry(1,1,10),
   cone4:new THREE.ConeGeometry(1,1,4),
-  taper:new THREE.CylinderGeometry(.65,1,1,12),
-  ring:new THREE.TorusGeometry(1,.1,6,20),
-  half:new THREE.SphereGeometry(1,14,8,0,Math.PI*2,Math.PI/2,Math.PI/2),
+  taper:new THREE.CylinderGeometry(.65,1,1,10),
+  ring:new THREE.TorusGeometry(1,.1,5,16),
+  half:new THREE.SphereGeometry(1,12,7,0,Math.PI*2,Math.PI/2,Math.PI/2),
 };
 for(const geometry of Object.values(geo))geometry.userData.shared=true;
 const C={ink:0x24383e,white:0xfff7df,pink:0xefafa0,wood:0x81543c,woodLight:0xba8451,metal:0x344e59,cyan:0x71e3dd};
@@ -632,13 +632,26 @@ export function createResource(type,seed=0) {
   } else {
     const crystalMat=mat(0x6dd8d5,{emissive:0x2d858c,emissiveIntensity:.3,roughness:.36});
     mesh(g,'ico',0x5f7d88,[0,.19,0],[.9,.3,.7]);
+    // Flatten crystal shard geometry into root so mergeDirect batches all 5 shards into 1 draw call (6 -> 2 draws/node!)
+    const shardObj=new THREE.Object3D(),childObj=new THREE.Object3D(),combinedMat=new THREE.Matrix4(),tmpGeos=[];
     for(let i=0;i<5;i++) {
       const x=(rand(i+3)-.5)*.9,z=(rand(i+8)-.5)*.7,h=.7+rand(i+4)*.9;
-      const c=pivot(g,x,.15,z);c.rotation.z=(rand(i+10)-.5)*.55;c.rotation.x=(rand(i+15)-.5)*.3;
-      mesh(c,'cylinder',crystalMat,[0,h*.35,0],[.16,h*.7,.16]);mesh(c,'cone',crystalMat,[0,h*.84,0],[.16,h*.3,.16]);
+      shardObj.position.set(x,.15,z);shardObj.rotation.set((rand(i+15)-.5)*.3,0,(rand(i+10)-.5)*.55);shardObj.scale.set(1,1,1);shardObj.updateMatrix();
+      for(const [shape,py,sy] of [['cylinder',h*.35,h*.7],['cone',h*.84,h*.3]]) {
+        childObj.position.set(0,py,0);childObj.rotation.set(0,0,0);childObj.scale.set(.16,sy,.16);childObj.updateMatrix();
+        combinedMat.multiplyMatrices(shardObj.matrix,childObj.matrix);
+        const sg=geo[shape].clone();sg.applyMatrix4(combinedMat);tmpGeos.push(sg);
+        const sm=new THREE.Mesh(sg,crystalMat);sm.castShadow=true;sm.receiveShadow=false;g.add(sm);
+      }
     }
+    mergeDirect(g);
+    for(const sg of tmpGeos)sg.dispose();
+    g.traverse(o=>{if(o.isMesh)o.receiveShadow=false;});
+    return g;
   }
-  mergeDirect(g);return g;
+  mergeDirect(g);
+  if(type==='berry')g.traverse(o=>{if(o.isMesh)o.receiveShadow=false;});
+  return g;
 }
 
 function post(g,x,z,h=1,color=C.wood) {mesh(g,'cube',color,[x,h*.5,z],[.15,h,.15]);}
@@ -707,30 +720,36 @@ export function createBuilding(type) {
   if(type!=='campfire')mergeDirect(g);return g;
 }
 
+let _cachedSphereTemplate=null;
 export function createSphere() {
-  const g=new THREE.Group();g.name='pal-sphere';
-  const shell=mat(0x2b9ee0,{roughness:.20,metalness:.24,emissive:0x0c406e,emissiveIntensity:.18}),gold=mat(0xcba653,{metalness:.7,roughness:.32});
-  mesh(g,'sphere',shell,[0,0,0],[.19,.19,.19]);
-  for(const side of [-1,1]){
-    mesh(g,'cylinder',gold,[0,side*.183,0],[.066,.038,.066]);
-    mesh(g,'cone',gold,[0,side*.224,0],[.06,.066,.06],[0,0,side>0?0:Math.PI]);
-    mesh(g,'ring',gold,[0,side*.166,0],[.092,.092,.092],[Math.PI/2,0,0]);
-  }
-  const band=[];for(let i=0;i<=40;i++){const a=i/40*Math.PI*2,y=Math.sin(a*3)*.035,r=Math.sqrt(.193*.193-y*y);band.push([Math.cos(a)*r,y,Math.sin(a)*r]);}
-  mesh(g,curvedTube(band,Array(band.length).fill(.009),6,52),gold);
-  for(let panel=0;panel<4;panel++){
-    const phi=panel*Math.PI/2,points=[];
-    for(let i=0;i<=20;i++){
-      const t=i/20,u=(t-.5)*.27,v=Math.sin(t*Math.PI*2)*.075,z=Math.sqrt(Math.max(.004,.195*.195-u*u-v*v));
-      points.push([Math.cos(phi)*u+Math.sin(phi)*z,v,Math.cos(phi)*z-Math.sin(phi)*u]);
-    }
-    mesh(g,curvedTube(points,Array(points.length).fill(.012),6,24),gold);
+  if(!_cachedSphereTemplate){
+    const g=new THREE.Group();g.name='pal-sphere';
+    const shell=mat(0x2b9ee0,{roughness:.20,metalness:.24,emissive:0x0c406e,emissiveIntensity:.18}),gold=mat(0xcba653,{metalness:.7,roughness:.32});
+    mesh(g,'sphere',shell,[0,0,0],[.19,.19,.19]);
     for(const side of [-1,1]){
-      const az=phi+side*.24,p=[[Math.sin(az)*.12,side*.145,Math.cos(az)*.12],[Math.sin(az+.16)*.168,side*.083,Math.cos(az+.16)*.168],[Math.sin(az+.34)*.188,side*.027,Math.cos(az+.34)*.188]];
-      mesh(g,curvedTube(p,[.013,.013,.007],6,12),gold);
+      mesh(g,'cylinder',gold,[0,side*.183,0],[.066,.038,.066]);
+      mesh(g,'cone',gold,[0,side*.224,0],[.06,.066,.06],[0,0,side>0?0:Math.PI]);
+      mesh(g,'ring',gold,[0,side*.166,0],[.092,.092,.092],[Math.PI/2,0,0]);
     }
+    const band=[];for(let i=0;i<=28;i++){const a=i/28*Math.PI*2,y=Math.sin(a*3)*.035,r=Math.sqrt(.193*.193-y*y);band.push([Math.cos(a)*r,y,Math.sin(a)*r]);}
+    mesh(g,curvedTube(band,Array(band.length).fill(.009),5,32),gold);
+    for(let panel=0;panel<4;panel++){
+      const phi=panel*Math.PI/2,points=[];
+      for(let i=0;i<=12;i++){
+        const t=i/12,u=(t-.5)*.27,v=Math.sin(t*Math.PI*2)*.075,z=Math.sqrt(Math.max(.004,.195*.195-u*u-v*v));
+        points.push([Math.cos(phi)*u+Math.sin(phi)*z,v,Math.cos(phi)*z-Math.sin(phi)*u]);
+      }
+      mesh(g,curvedTube(points,Array(points.length).fill(.012),5,16),gold);
+      for(const side of [-1,1]){
+        const az=phi+side*.24,p=[[Math.sin(az)*.12,side*.145,Math.cos(az)*.12],[Math.sin(az+.16)*.168,side*.083,Math.cos(az+.16)*.168],[Math.sin(az+.34)*.188,side*.027,Math.cos(az+.34)*.188]];
+        mesh(g,curvedTube(p,[.013,.013,.007],5,8),gold);
+      }
+    }
+    mergeDirect(g);
+    g.traverse(o=>{if(o.isMesh&&o.geometry)o.geometry.userData.shared=true;});
+    _cachedSphereTemplate=g;
   }
-  mergeDirect(g);return g;
+  return _cachedSphereTemplate.clone(true);
 }
 
 /** Release one creature/player instance without disposing shared primitive caches. */

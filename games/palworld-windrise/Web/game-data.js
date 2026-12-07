@@ -44,7 +44,7 @@ export function workTaskFor(types,building){
   return null;
 }
 export function freshState(){
-  return {version:1, player:{x:0,z:12,hp:100,stamina:100,food:100,level:1,xp:0}, inventory:{wood:12,stone:8,berry:8,crystal:3,sphere:20,arrow:100}, pals:[], buildings:[], stats:{gathered:0,captured:0,built:0,assigned:0,boss:0}, worldTime:.36, day:1, questsClaimed:[], options:{sound:true,bgm:true,sfxVolume:.75,reverb:.22,atmosphere:true,quality:'balanced',sensitivity:1,renderScale:1,effects:true,shake:true}, slot:0};
+  return {version:1, player:{x:0,z:12,hp:100,stamina:100,food:100,level:1,xp:0}, inventory:{wood:12,stone:8,berry:8,crystal:3,sphere:20,arrow:100}, pals:[], buildings:[], stats:{gathered:0,captured:0,built:0,assigned:0,boss:0}, worldTime:.36, day:1, questsClaimed:[], options:{sound:true,bgm:true,sfxVolume:.78,reverb:.28,atmosphere:true,quality:'balanced',sensitivity:1,renderScale:1,effects:true,shake:true}, slot:0};
 }
 export function loadState(storage){
   const base=freshState();

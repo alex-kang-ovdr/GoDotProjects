@@ -317,7 +317,7 @@ function createAtmosphere(scene, random, timeUniform) {
         gl_FragColor=vec4(uColor,a);
       }`,
   });
-  const ribbonGeo = new THREE.PlaneGeometry(14, .22, 24, 1);
+  const ribbonGeo = new THREE.PlaneGeometry(14, .22, 12, 1);
   const ribbons = [];
   for (let i = 0; i < 4; i++) {
     const r = new THREE.Mesh(ribbonGeo, ribbonMat);
@@ -331,12 +331,12 @@ function createAtmosphere(scene, random, timeUniform) {
   }
   scene.add(ribbonsGroup);
 
-  return { motes, moteUniforms, ribbonsGroup, ribbons, ribbonMat };
+  return { motes, moteCount: count, moteUniforms, ribbonsGroup, ribbons, ribbonMat };
 }
 
 function createGround() {
   const positions = [], colors = [], normals = [], uvs = [], indices = [];
-  const sectors = 192, rings = 80;
+  const sectors = 128, rings = 56;
   const deepGrass = new THREE.Color(0x467544), lightGrass = new THREE.Color(0x72934b), dryGrass = new THREE.Color(0x8b9861);
   const sand = new THREE.Color(0xd7c9a7), wetSand = new THREE.Color(0x9fae9d), col = new THREE.Color();
   const add = (x, z) => {
@@ -425,12 +425,12 @@ function createWater(timeUniform) {
         #include <fog_fragment>
       }`,
   });
-  const water = new THREE.Mesh(new THREE.PlaneGeometry(800, 800, 112, 112), mat); water.rotation.x = -Math.PI / 2; water.position.y = -.41; water.name = 'Coastal water';
+  const water = new THREE.Mesh(new THREE.PlaneGeometry(800, 800, 64, 64), mat); water.rotation.x = -Math.PI / 2; water.position.y = -.41; water.name = 'Coastal water';
   return { water, uniforms };
 }
 
 function createFoam(timeUniform) {
-  const positions = [], uvs = [], indices = [], sectors = 320, bands = 5;
+  const positions = [], uvs = [], indices = [], sectors = 180, bands = 3;
   for (let s = 0; s <= sectors; s++) {
     const a = s / sectors * TAU; let lo = shoreRadius(a) - 9, hi = shoreRadius(a);
     for (let n = 0; n < 12; n++) { const r = (lo + hi) / 2; if (terrainHeight(Math.cos(a) * r, Math.sin(a) * r) > -.41) lo = r; else hi = r; }
@@ -462,12 +462,12 @@ function createFoam(timeUniform) {
 
 function grassGeometry() {
   const p = [], n = [], random = rng(9173);
-  for (let b = 0; b < 6; b++) {
-    const angle = b / 6 * TAU + random() * .8, h = .31 + random() * .34, width = .044 + random() * .027;
+  for (let b = 0; b < 5; b++) {
+    const angle = b / 5 * TAU + random() * .8, h = .32 + random() * .34, width = .048 + random() * .028;
     const ox = Math.cos(angle) * (.10 + random() * .22), oz = Math.sin(angle) * (.10 + random() * .22), bend = .13 + random() * .13;
     const point = (t, side) => { const w = width * (1 - t) * side; return [ox + Math.cos(angle) * bend * t * t + Math.sin(angle) * w, h * t, oz + Math.sin(angle) * bend * t * t - Math.cos(angle) * w]; };
-    for (let s = 0; s < 3; s++) {
-      const t0 = s / 3, t1 = (s + 1) / 3, a = point(t0, -1), c = point(t1, 1), b0 = point(t0, 1), d = point(t1, -1);
+    for (let s = 0; s < 2; s++) {
+      const t0 = s / 2, t1 = (s + 1) / 2, a = point(t0, -1), c = point(t1, 1), b0 = point(t0, 1), d = point(t1, -1);
       p.push(...a, ...b0, ...c, ...a, ...c, ...d);
       for (let i = 0; i < 6; i++) n.push(Math.sin(angle) * .25, .94, Math.cos(angle) * .25);
     }
@@ -500,13 +500,14 @@ function roundedBox(w, h, d, bevel = .08) {
 
 function createVegetation(scene, random, timeUniform, resources) {
   const dummy = new THREE.Object3D(), color = new THREE.Color(), darkGrass = new THREE.Color(0x4a8042), lightGrass = new THREE.Color(0x739846);
-  const grass = new THREE.InstancedMesh(grassGeometry(), windMaterial(material(0xffffff, { side: THREE.DoubleSide, emissive: 0x1c3818, emissiveIntensity: .34, roughness: .88 }), timeUniform, 'grass'), 4200);
+  const maxGrass = 3400;
+  const grass = new THREE.InstancedMesh(grassGeometry(), windMaterial(material(0xffffff, { side: THREE.DoubleSide, emissive: 0x1c3818, emissiveIntensity: .34, roughness: .88 }), timeUniform, 'grass'), maxGrass);
   let g = 0;
-  for (let i = 0; i < 12500 && g < 4200; i++) {
-    const local = i % 3 === 0, x = (random() - .5) * (local ? 64 : 130), z = (random() - .5) * (local ? 70 : 130) + (local ? 3 : 0);
+  for (let i = 0; i < 11000 && g < maxGrass; i++) {
+    const local = i % 2 === 0, x = (random() - .5) * (local ? 62 : 128), z = (random() - .5) * (local ? 68 : 128) + (local ? 3 : 0);
     if (!isInland(x, z, 7) || Math.hypot(x, z - 12) < 4.8 || (Math.abs(x - pathCenter(z)) < 1.65 && z < 25 && z > -31) || Math.hypot(x - 28, z + 33) < 4.5) continue;
     if (resources.some(r => Math.hypot(r.x - x, r.z - z) < (r.type === 'wood' ? .7 : .95))) continue;
-    const scale = .62 + random() * .70; dummy.position.set(x, terrainHeight(x, z) + .012, z); dummy.rotation.set(0, random() * TAU, 0); dummy.scale.set(scale, scale * (.66 + random() * .44), scale); dummy.updateMatrix();
+    const scale = .66 + random() * .72; dummy.position.set(x, terrainHeight(x, z) + .012, z); dummy.rotation.set(0, random() * TAU, 0); dummy.scale.set(scale, scale * (.68 + random() * .44), scale); dummy.updateMatrix();
     grass.setMatrixAt(g, dummy.matrix); color.copy(darkGrass).lerp(lightGrass, .2 + noise(x * .13, z * .13) * .68); grass.setColorAt(g++, color);
   }
   grass.count = g; grass.receiveShadow = true; grass.name = 'Wind-swept meadow tufts'; scene.add(grass);
@@ -514,10 +515,10 @@ function createVegetation(scene, random, timeUniform, resources) {
   const petals = [], petalGeo = new THREE.SphereGeometry(.074, 5, 3);
   for (let i = 0; i < 5; i++) { const a = i / 5 * TAU; petals.push({ geo: petalGeo, position: [Math.cos(a) * .066, 0, Math.sin(a) * .066], scale: [1, .28, 1] }); }
   petals.push({ geo: new THREE.SphereGeometry(.042, 5, 3), position: [0, .016, 0], scale: [1, .5, 1], color: 0xf3c762 });
-  const flowers = new THREE.InstancedMesh(mergedGeometry(petals), material(0xffffff, { vertexColors: true }), 250);
-  const stems = new THREE.InstancedMesh(new THREE.CylinderGeometry(.012, .019, .29, 4), material(0x4c7946), 250);
+  const flowers = new THREE.InstancedMesh(mergedGeometry(petals), material(0xffffff, { vertexColors: true }), 220);
+  const stems = new THREE.InstancedMesh(new THREE.CylinderGeometry(.012, .019, .29, 4), material(0x4c7946), 220);
   const flowerColors = [0xffefd3, 0xe9edf6, 0xb4b9e0, 0xe9adc1]; let f = 0;
-  for (let i = 0; i < 1500 && f < 250; i++) {
+  for (let i = 0; i < 1400 && f < 220; i++) {
     const x = (random() - .5) * 106, z = (random() - .5) * 100 + 3;
     if (!isInland(x, z, 10) || Math.hypot(x, z - 12) < 5 || (Math.abs(x - pathCenter(z)) < 2 && z > -30 && z < 25)) continue;
     dummy.position.set(x, terrainHeight(x, z) + .16, z); dummy.scale.set(1, 1, 1); dummy.rotation.set(0, 0, 0); dummy.updateMatrix(); stems.setMatrixAt(f, dummy.matrix);
@@ -526,12 +527,12 @@ function createVegetation(scene, random, timeUniform, resources) {
   flowers.count = f; stems.count = f; scene.add(stems, flowers);
 
   const trunkMaterial = surfaceDetail(material(0x786049), 'bark');
-  const trunks = new THREE.InstancedMesh(new THREE.CylinderGeometry(.19, .35, 1, 9, 3), trunkMaterial, 62);
-  const branches = new THREE.InstancedMesh(new THREE.CylinderGeometry(.07, .13, 1, 7), trunkMaterial, 124);
+  const trunks = new THREE.InstancedMesh(new THREE.CylinderGeometry(.19, .35, 1, 8, 2), trunkMaterial, 62);
+  const branches = new THREE.InstancedMesh(new THREE.CylinderGeometry(.07, .13, 1, 6), trunkMaterial, 124);
   const crownGeo = new THREE.IcosahedronGeometry(1, 1), crownMat = windMaterial(material(0xffffff), timeUniform, 'leaves');
   const crowns = new THREE.InstancedMesh(crownGeo, crownMat, 280);
   const pineProfile = [new THREE.Vector2(.24, 0), new THREE.Vector2(1.55, .45), new THREE.Vector2(.74, 1.1), new THREE.Vector2(1.2, 1.22), new THREE.Vector2(.43, 1.95), new THREE.Vector2(.87, 2.08), new THREE.Vector2(.08, 3.55), new THREE.Vector2(0, 3.7)];
-  const pines = new THREE.InstancedMesh(new THREE.LatheGeometry(pineProfile, 11), crownMat, 18);
+  const pines = new THREE.InstancedMesh(new THREE.LatheGeometry(pineProfile, 9), crownMat, 18);
   let t = 0, c = 0, pine = 0, branch = 0;
   for (let i = 0; i < 1200 && t < 62; i++) {
     const a = random() * TAU, r = 29 + random() * 27, x = Math.cos(a) * r, z = Math.sin(a) * r;
@@ -555,16 +556,18 @@ function createVegetation(scene, random, timeUniform, resources) {
     t++;
   }
   trunks.count = t; branches.count = branch; crowns.count = c; pines.count = pine;
-  for (const part of [trunks, branches, crowns, pines]) { part.castShadow = true; part.receiveShadow = true; scene.add(part); }
+  for (const part of [trunks, crowns, pines]) { part.castShadow = true; part.receiveShadow = true; scene.add(part); }
+  branches.castShadow = false; branches.receiveShadow = true; scene.add(branches);
   trunks.name = 'Barked forest trunks'; crowns.name = 'Layered broadleaf canopy'; pines.name = 'Young conifers';
 
-  const pebbles = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), surfaceDetail(material(0xffffff), 'stone'), 150); let p = 0;
-  for (let i = 0; i < 600 && p < 150; i++) {
+  const pebbles = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 0), surfaceDetail(material(0xffffff), 'stone'), 130); let p = 0;
+  for (let i = 0; i < 540 && p < 130; i++) {
     const a = random() * TAU, r = 46 + random() * 18, x = Math.cos(a) * r, z = Math.sin(a) * r; if (!isInland(x, z, .7)) continue;
     const s = .10 + random() ** 2 * .65; dummy.position.set(x, terrainHeight(x, z) + s * .24, z); dummy.scale.set(s * 1.4, s * .68, s); dummy.rotation.set(random() * .4, random() * TAU, random() * .3); dummy.updateMatrix(); pebbles.setMatrixAt(p, dummy.matrix);
     pebbles.setColorAt(p++, color.set(0x87968b).lerp(new THREE.Color(0xb9b9a5), random() * .75));
   }
-  pebbles.count = p; pebbles.receiveShadow = true; scene.add(pebbles);
+  pebbles.count = p; pebbles.receiveShadow = false; scene.add(pebbles);
+  return { grass, maxGrass: g, flowers, stems, maxFlowers: f, pebbles, maxPebbles: p };
 }
 
 function createRuins(scene) {
@@ -632,7 +635,7 @@ function createRuins(scene) {
 }
 
 function mountainGeometry(seed) {
-  const positions = [], colors = [], indices = [], sectors = 26, rings = 15, random = rng(seed), phases = [random() * TAU, random() * TAU];
+  const positions = [], colors = [], indices = [], sectors = 18, rings = 10, random = rng(seed), phases = [random() * TAU, random() * TAU];
   const rock = new THREE.Color(0x6d8585), meadow = new THREE.Color(0x759887), topColor = new THREE.Color(0xa1b5a5), col = new THREE.Color();
   for (let j = 0; j <= rings; j++) {
     const v = j / rings, radius = Math.pow(1 - v, .78) * .72;
@@ -649,11 +652,34 @@ function mountainGeometry(seed) {
 function createBackdrop(scene, random, timeUniform) {
   const mountains = material(0xffffff, { vertexColors: true, roughness: 1 });
   const positions = [[-92, -110, 22], [-65, -143, 31], [42, -155, 45], [86, -119, 27], [137, -61, 37], [-140, -25, 25], [145, 78, 20], [-115, 95, 18]];
+  // Batch all 8 distant mountain islands into 1 single static draw call (-7 draw calls)
+  const mPos = [], mNorm = [], mCol = [], mObj = new THREE.Object3D(), mMat = new THREE.Matrix4();
   positions.forEach(([x, z, h], i) => {
-    const m = new THREE.Mesh(mountainGeometry(619 + i * 63), mountains); m.position.set(x, -2.1, z); m.scale.set(h * 1.1, h, h * .95); m.rotation.y = random() * TAU; m.name = 'Distant mountain island'; scene.add(m);
+    const g = mountainGeometry(619 + i * 63);
+    const nonIdx = g.toNonIndexed();
+    g.dispose();
+    mObj.position.set(x, -2.1, z); mObj.scale.set(h * 1.1, h, h * .95); mObj.rotation.set(0, random() * TAU, 0); mObj.updateMatrix();
+    mMat.copy(mObj.matrix);
+    nonIdx.applyMatrix4(mMat);
+    const p = nonIdx.attributes.position, n = nonIdx.attributes.normal, c = nonIdx.attributes.color;
+    for (let k = 0; k < p.count; k++) {
+      mPos.push(p.getX(k), p.getY(k), p.getZ(k));
+      mNorm.push(n.getX(k), n.getY(k), n.getZ(k));
+      mCol.push(c.getX(k), c.getY(k), c.getZ(k));
+    }
+    nonIdx.dispose();
   });
+  const mergedMountains = new THREE.BufferGeometry();
+  mergedMountains.setAttribute('position', new THREE.Float32BufferAttribute(mPos, 3));
+  mergedMountains.setAttribute('normal', new THREE.Float32BufferAttribute(mNorm, 3));
+  mergedMountains.setAttribute('color', new THREE.Float32BufferAttribute(mCol, 3));
+  mergedMountains.computeBoundingSphere();
+  const mountainMesh = new THREE.Mesh(mergedMountains, mountains);
+  mountainMesh.name = 'Distant mountain islands';
+  scene.add(mountainMesh);
+
   const cloudMat = windMaterial(material(0xf6f7ef, { roughness: 1 }), timeUniform, 'cloud');
-  const clouds = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 2), cloudMat, 84), dummy = new THREE.Object3D(); let c = 0;
+  const clouds = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), cloudMat, 84), dummy = new THREE.Object3D(); let c = 0;
   for (let i = 0; i < 14; i++) {
     const a = i / 14 * TAU + .25, r = 126 + random() * 82, cx = Math.sin(a) * r, cz = Math.cos(a) * r, cy = 29 + random() * 25;
     for (let k = 0; k < 6; k++) {
@@ -719,7 +745,7 @@ export function createWorld(scene) {
     if (Math.abs(x - Math.sin((z - 12) * .09) * 3.1) < 3.2 && z < 25 && z > -30) continue;
     addResource(types[resources.length % types.length], x, z, resources.length + 91);
   }
-  createVegetation(scene, sceneryRandom, timeUniform, resources);
+  const vegetation = createVegetation(scene, sceneryRandom, timeUniform, resources);
   const ruins = createRuins(scene);
   const backdrop = createBackdrop(scene, sceneryRandom, timeUniform);
   const atmosphere = createAtmosphere(scene, sceneryRandom, timeUniform);
@@ -730,49 +756,68 @@ export function createWorld(scene) {
   scene.add(new THREE.LineSegments(baseGeo, new THREE.LineBasicMaterial({ color: 0xc6e7b8, transparent: true, opacity: .24 })));
   let shadowTick = 0;
   let lastAtmosphere = computeAtmosphereState(0.36);
+  let lastAtmoWorldTime = -999;
+  const _ribbonDay = new THREE.Color(0xeefbff);
+  const _ribbonSunset = new THREE.Color(0xffe1b5);
+  const _ribbonNight = new THREE.Color(0x8deaff);
+
+  function setQuality(q = 'balanced') {
+    const grassRatio = q === 'low' ? 0.36 : q === 'high' ? 1.0 : 0.68;
+    const flowerRatio = q === 'low' ? 0.45 : q === 'high' ? 1.0 : 0.78;
+    const moteRatio = q === 'low' ? 0.42 : q === 'high' ? 1.0 : 0.72;
+    vegetation.grass.count = Math.max(1, Math.round(vegetation.maxGrass * grassRatio));
+    const fc = Math.max(1, Math.round(vegetation.maxFlowers * flowerRatio));
+    vegetation.flowers.count = fc;
+    vegetation.stems.count = fc;
+    vegetation.pebbles.count = Math.max(1, Math.round(vegetation.maxPebbles * flowerRatio));
+    atmosphere.motes.geometry.setDrawRange(0, Math.max(1, Math.round(atmosphere.moteCount * moteRatio)));
+  }
 
   return {
     resources, basePosition: { x: 0, z: 12 }, bossPosition: { x: 28, z: -33 }, bounds: { radius: 70, minX: -70, maxX: 70, minZ: -70, maxZ: 70 },
-    sky, atmosphere,
+    sky, atmosphere, setQuality,
     update(time, dt = .016, env = {}) {
       timeUniform.value = time;
       if (Number.isFinite(env.worldTime)) {
-        const st = computeAtmosphereState(env.worldTime);
-        lastAtmosphere = st;
-        sky.uniforms.uZenith.value.copy(st.zenith);
-        sky.uniforms.uHorizon.value.copy(st.horizon);
-        sky.uniforms.uGround.value.copy(st.fog).multiplyScalar(0.65);
-        sky.uniforms.uSunDir.value.copy(st.sunDir);
-        sky.uniforms.uSunColor.value.copy(st.sunColor);
-        sky.uniforms.uMoonDir.value.copy(st.moonDir);
-        sky.uniforms.uNight.value = st.night;
-        scene.background?.copy(st.horizon);
-        scene.fog?.color.copy(st.fog);
-        backdrop.cloudMat.color.copy(st.cloudColor);
-        uniforms.uSunDir.value.copy(st.sunDir);
-        uniforms.uSunColor.value.copy(st.sunColor);
-        uniforms.uDay.value = st.daylight;
-        atmosphere.moteUniforms.uNight.value = st.night;
-        atmosphere.ribbonMat.uniforms.uColor.value.copy(st.night > 0.4 ? new THREE.Color(0x8deaff) : st.phase === 'sunset' ? new THREE.Color(0xffe1b5) : new THREE.Color(0xeefbff));
-        if (env.sunlight) {
-          env.sunlight.color.copy(st.sunColor);
-          env.sunlight.intensity = st.sunIntensity;
+        const wt = ((Number(env.worldTime) || 0) % 1 + 1) % 1;
+        if (Math.abs(wt - lastAtmoWorldTime) >= 0.00025) {
+          lastAtmoWorldTime = wt;
+          const st = computeAtmosphereState(wt);
+          lastAtmosphere = st;
+          sky.uniforms.uZenith.value.copy(st.zenith);
+          sky.uniforms.uHorizon.value.copy(st.horizon);
+          sky.uniforms.uGround.value.copy(st.fog).multiplyScalar(0.65);
+          sky.uniforms.uSunDir.value.copy(st.sunDir);
+          sky.uniforms.uSunColor.value.copy(st.sunColor);
+          sky.uniforms.uMoonDir.value.copy(st.moonDir);
+          sky.uniforms.uNight.value = st.night;
+          scene.background?.copy(st.horizon);
+          scene.fog?.color.copy(st.fog);
+          backdrop.cloudMat.color.copy(st.cloudColor);
+          uniforms.uSunDir.value.copy(st.sunDir);
+          uniforms.uSunColor.value.copy(st.sunColor);
+          uniforms.uDay.value = st.daylight;
+          atmosphere.moteUniforms.uNight.value = st.night;
+          atmosphere.ribbonMat.uniforms.uColor.value.copy(st.night > 0.4 ? _ribbonNight : st.phase === 'sunset' ? _ribbonSunset : _ribbonDay);
+          if (env.sunlight) {
+            env.sunlight.color.copy(st.sunColor);
+            env.sunlight.intensity = st.sunIntensity;
+          }
+          if (env.ambient) {
+            env.ambient.color.copy(st.ambSky);
+            env.ambient.groundColor.copy(st.ambGround);
+            env.ambient.intensity = st.ambientIntensity;
+          }
+          if (env.rimLight) {
+            env.rimLight.color.copy(st.rimColor);
+            env.rimLight.intensity = st.rimIntensity;
+          }
+          const nightGlow = 1.0 + st.night * 1.45;
+          ruins.glow.emissiveIntensity = 1.15 * nightGlow;
+          ruins.archLight.intensity = 1.2 + st.night * 2.4;
+          ruins.bossLight.intensity = 1.5 + st.night * 2.2;
         }
-        if (env.ambient) {
-          env.ambient.color.copy(st.ambSky);
-          env.ambient.groundColor.copy(st.ambGround);
-          env.ambient.intensity = st.ambientIntensity;
-        }
-        if (env.rimLight) {
-          env.rimLight.color.copy(st.rimColor);
-          env.rimLight.intensity = st.rimIntensity;
-        }
-        // Boost ancient ruins & boss sanctum glow at dusk and night
-        const nightGlow = 1.0 + st.night * 1.45;
-        ruins.glow.emissiveIntensity = 1.15 * nightGlow;
-        ruins.archLight.intensity = 1.2 + st.night * 2.4;
-        ruins.bossLight.intensity = 1.5 + st.night * 2.2;
-        ruins.beam.material.opacity = (.06 + Math.sin(time * .85) * .014) * (1 + st.night * 1.65);
+        ruins.beam.material.opacity = (.06 + Math.sin(time * .85) * .014) * (1 + lastAtmosphere.night * 1.65);
       } else {
         uniforms.uDay.value = sunlight ? clamp(sunlight.intensity / 3.2, .23, 1.1) : 1;
         ruins.beam.material.opacity = .055 + Math.sin(time * .7) * .012;

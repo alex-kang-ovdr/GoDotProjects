@@ -43,12 +43,34 @@ function getStorage(storage) {
   return null;
 }
 
+// Fast in-memory cache for default browser localStorage (eliminates hot-loop JSON.parse in 60Hz game loops).
+let _palCache = null;
+let _palCacheRaw = undefined;
+
+export function invalidateStudioCache() {
+  _palCache = null;
+  _palCacheRaw = undefined;
+}
+
+if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+  window.addEventListener('storage', e => {
+    if (!e || !e.key || e.key === PAL_OVERRIDES_KEY) invalidateStudioCache();
+  });
+}
+
 export function loadPalOverrides(storage) {
   const s = getStorage(storage);
   if (!s) return {};
   try {
-    const raw = JSON.parse(s.getItem(PAL_OVERRIDES_KEY) || '{}');
-    return raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
+    const rawStr = s.getItem(PAL_OVERRIDES_KEY) || '{}';
+    if (!storage && _palCache && rawStr === _palCacheRaw) return _palCache;
+    const raw = JSON.parse(rawStr);
+    const parsed = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
+    if (!storage) {
+      _palCache = parsed;
+      _palCacheRaw = rawStr;
+    }
+    return parsed;
   } catch {
     return {};
   }
@@ -64,9 +86,11 @@ export function savePalOverride(id, patch, storage) {
   const s = getStorage(storage);
   if (!s || !id || !patch) return false;
   try {
-    const all = loadPalOverrides(s);
+    const all = { ...loadPalOverrides(s) };
     all[id] = { ...patch, updatedAt: new Date().toISOString() };
-    s.setItem(PAL_OVERRIDES_KEY, JSON.stringify(all));
+    const serialized = JSON.stringify(all);
+    s.setItem(PAL_OVERRIDES_KEY, serialized);
+    if (!storage) { _palCache = all; _palCacheRaw = serialized; }
     return true;
   } catch {
     return false;
@@ -77,9 +101,11 @@ export function deletePalOverride(id, storage) {
   const s = getStorage(storage);
   if (!s || !id) return false;
   try {
-    const all = loadPalOverrides(s);
+    const all = { ...loadPalOverrides(s) };
     delete all[id];
-    s.setItem(PAL_OVERRIDES_KEY, JSON.stringify(all));
+    const serialized = JSON.stringify(all);
+    s.setItem(PAL_OVERRIDES_KEY, serialized);
+    if (!storage) { _palCache = all; _palCacheRaw = serialized; }
     return true;
   } catch {
     return false;
@@ -91,6 +117,7 @@ export function clearPalOverrides(storage) {
   if (!s) return false;
   try {
     s.removeItem(PAL_OVERRIDES_KEY);
+    if (!storage) invalidateStudioCache();
     return true;
   } catch {
     return false;
