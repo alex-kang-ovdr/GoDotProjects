@@ -761,8 +761,13 @@ p { overflow-wrap: anywhere; word-break: keep-all; }
   border-radius: var(--radius-pill);
   background: var(--paper);
   color: var(--muted);
+  font: inherit;
   font-size: 12.5px;
   font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   transition: background 150ms ease-out, color 150ms ease-out, border-color 150ms ease-out;
 }
 .quick-pill:hover { border-color: var(--primary); color: var(--primary); }
@@ -770,6 +775,11 @@ p { overflow-wrap: anywhere; word-break: keep-all; }
   border-color: var(--primary);
   background: var(--primary);
   color: #FFFFFF;
+}
+button.quick-pill.active::after {
+  content: '×';
+  font-size: 13px;
+  opacity: .88;
 }
 
 .filters { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 14px; }
@@ -787,6 +797,20 @@ p { overflow-wrap: anywhere; word-break: keep-all; }
 }
 .filter:hover:not(.active) { border-color: var(--primary); background: var(--surface-low); color: var(--primary); }
 .filter.active { border-color: var(--primary); background: var(--primary); color: var(--on-primary); }
+.filter.active[data-genre-filter]:not([data-genre-filter="all"])::after {
+  content: ' ×';
+  opacity: .88;
+}
+.filter-reset {
+  border-style: dashed;
+  color: var(--danger, #dc2626);
+  border-color: rgba(220, 38, 38, 0.35);
+}
+.filter-reset:hover:not(.active) {
+  background: rgba(220, 38, 38, 0.08);
+  border-color: var(--danger, #dc2626);
+  color: var(--danger, #dc2626);
+}
 
 .browse-filters {
   display: grid;

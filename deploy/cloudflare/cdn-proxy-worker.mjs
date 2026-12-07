@@ -22,6 +22,7 @@ const BYPASS_PREFIXES = [
   '/api/creator/',
   '/api/billing/',
   '/api/admin/',
+  '/api/deploy/',
   '/api/store/my-assets',
   '/api/store/session',
   '/internal/',
@@ -37,8 +38,8 @@ function isCacheableRequest(request, url) {
   // Immutable shared Godot runtime: always cacheable regardless of cookies
   if (IMMUTABLE_PREFIXES.some((p) => pathname.startsWith(p))) return true;
 
-  // Immutable CAS UGC binary/asset files (non-HTML); HTML always revalidates for instant CAS switchover
-  if (pathname.startsWith('/play-ugc/')) {
+  // Immutable CAS UGC & Live-Deployed game binary/asset files (non-HTML); HTML always revalidates for instant switchover
+  if (pathname.startsWith('/play-ugc/') || pathname.startsWith('/live-games/')) {
     return !pathname.endsWith('.html') && !pathname.endsWith('/');
   }
 

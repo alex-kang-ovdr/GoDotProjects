@@ -15,9 +15,66 @@ export function readCatalog(rootDir, db, options = {}) {
   try { catalog = JSON.parse(readFileSync(resolve(rootDir, 'catalog/games.json'), 'utf8')); }
   catch { throw new ApiError(503, 'CATALOG_UNAVAILABLE', '게임 목록을 읽을 수 없습니다.'); }
   if (catalog.schemaVersion !== 1 || !Array.isArray(catalog.entries) || catalog.entries.length > 1000) throw new ApiError(503, 'CATALOG_INVALID');
+  const liveOverlay = typeof options?.getLiveOverlay === 'function' ? options.getLiveOverlay() : (options?.liveOverlay || null);
+  const overlayGamesMap = liveOverlay && typeof liveOverlay.games === 'object' && liveOverlay.games ? liveOverlay.games : {};
+  const previewRelease = options?.previewRelease || null;
   const seen = new Set();
-  const staticGames = catalog.entries.map(entry => {
-    if (!validId.test(entry.id || '') || entry.path !== `games/${entry.id}` || seen.has(entry.id)) throw new ApiError(503, 'CATALOG_INVALID');
+
+  const liveGames = [];
+  const suppressedStaticIds = new Set();
+  for (const [gameId, entry] of Object.entries(overlayGamesMap)) {
+    if (!validId.test(gameId || '') || !entry || typeof entry !== 'object') continue;
+    const isPreviewMatch = Boolean(previewRelease && previewRelease.gameId === gameId && previewRelease.releaseId);
+    const useStage = isPreviewMatch && entry.stageReleaseId === previewRelease.releaseId && entry.stageManifest;
+    const manifest = useStage ? entry.stageManifest : entry.manifest;
+    const releaseId = useStage ? entry.stageReleaseId : entry.activeReleaseId;
+    const rawBase = useStage ? (entry.stageArtifactBaseUrl || entry.artifactBaseUrl) : entry.artifactBaseUrl;
+    const status = entry.status || 'unpublished';
+    const visibility = entry.visibility || 'public';
+
+    // Explicit unpublished/suspended overlay acts as an immediate kill-switch even for baked static games.
+    if (!isPreviewMatch && (status === 'unpublished' || status === 'suspended')) {
+      suppressedStaticIds.add(gameId);
+      continue;
+    }
+    if (!manifest || typeof manifest !== 'object' || !releaseId || !rawBase) continue;
+    const isPublicActive = isPreviewMatch || (status === 'published' && visibility === 'public');
+    const override = db.prepare('SELECT enabled FROM game_overrides WHERE game_id=?').get(gameId);
+    const baseUrl = String(rawBase).replace(/\/?$/, '/');
+    const coverRel = manifest.media?.cover || 'assets/cover.png';
+    seen.add(gameId);
+    liveGames.push({
+      id: gameId,
+      title: localized(manifest.title) || gameId,
+      description: localized(manifest.summary) || '',
+      genre: manifest.tags?.[0] || 'arcade',
+      tags: Array.isArray(manifest.tags) ? manifest.tags : ['arcade'],
+      enabled: isPublicActive && (override ? override.enabled === 1 : true),
+      catalogEnabled: isPublicActive,
+      entryUrl: `${baseUrl}${manifest.entry || 'index.html'}`,
+      coverUrl: `${baseUrl}${coverRel}`,
+      controls: Array.isArray(manifest.controls) ? manifest.controls : ['keyboard', 'mouse'],
+      orientation: manifest.viewport?.orientation || 'any',
+      instructions: localized(manifest.instructions) || '',
+      saveSchemaVersion: manifest.save?.schemaVersion || 1,
+      pointerLock: manifest.capabilities?.pointerLock === true,
+      publishedOn: validGameUpdateDate(manifest.publishedOn) ? manifest.publishedOn : undefined,
+      updatedOn: validGameUpdateDate(manifest.updatedOn) ? manifest.updatedOn : undefined,
+      buildId: `${manifest.version || '1.0.0'}-${String(entry.artifactSha256 || '').slice(0, 12) || digest(JSON.stringify(manifest)).slice(0, 12)}`,
+      source: 'live-release',
+      deployMode: entry.deployMode || manifest.deployMode || 'singleplay',
+      activeReleaseId: releaseId,
+      priority: Number.isSafeInteger(entry.priority) ? entry.priority : 150
+    });
+  }
+  liveGames.sort((a, b) => (b.priority - a.priority) || a.id.localeCompare(b.id));
+
+  const staticSeen = new Set();
+  const staticGames = [];
+  for (const entry of catalog.entries) {
+    if (!validId.test(entry.id || '') || entry.path !== `games/${entry.id}` || staticSeen.has(entry.id)) throw new ApiError(503, 'CATALOG_INVALID');
+    staticSeen.add(entry.id);
+    if (seen.has(entry.id)) continue;
     seen.add(entry.id);
     let raw, manifest;
     try {
@@ -28,11 +85,12 @@ export function readCatalog(rootDir, db, options = {}) {
     } catch { throw new ApiError(503, 'MANIFEST_INVALID', `게임 manifest를 확인하세요: ${entry.id}`); }
     if (manifest.id !== entry.id || manifest.entry !== 'index.html') throw new ApiError(503, 'MANIFEST_INVALID');
     const override = db.prepare('SELECT enabled FROM game_overrides WHERE game_id=?').get(entry.id);
-    return {
+    const suppressed = suppressedStaticIds.has(entry.id);
+    staticGames.push({
       id: entry.id, title: localized(manifest.title), description: localized(manifest.summary),
       genre: manifest.tags?.[0] || 'puzzle', tags: manifest.tags || [],
-      enabled: entry.enabled === true && (override ? override.enabled === 1 : true),
-      catalogEnabled: entry.enabled === true, entryUrl: `/games/${entry.id}/index.html`,
+      enabled: !suppressed && entry.enabled === true && (override ? override.enabled === 1 : true),
+      catalogEnabled: !suppressed && entry.enabled === true, entryUrl: `/games/${entry.id}/index.html`,
       coverUrl: `/games/${entry.id}/${manifest.media?.cover || 'assets/cover.svg'}`,
       controls: manifest.controls || [], orientation: manifest.viewport?.orientation || 'any',
       instructions: localized(manifest.instructions), saveSchemaVersion: manifest.save?.schemaVersion || 1,
@@ -40,8 +98,8 @@ export function readCatalog(rootDir, db, options = {}) {
       updatedOn: validGameUpdateDate(manifest.updatedOn) ? manifest.updatedOn : undefined,
       buildId: `${manifest.version || '0.1.0'}-${digest(raw).slice(0, 12)}`,
       deployMode: manifest.deployMode || 'singleplay'
-    };
-  });
+    });
+  }
 
   let ugcRows = [];
   try {
@@ -92,7 +150,7 @@ export function readCatalog(rootDir, db, options = {}) {
     });
   }
 
-  return [...staticGames, ...ugcGames];
+  return [...liveGames, ...staticGames, ...ugcGames];
 }
 export function findGame(rootDir, db, id, activeOnly = true, options = {}) {
   const game = readCatalog(rootDir, db, options).find(g => g.id === id && (!activeOnly || g.enabled));

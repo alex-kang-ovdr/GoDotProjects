@@ -150,6 +150,17 @@ function buildConfig() {
       enabled: !['0', 'false', 'off', 'no'].includes(String(process.env.PLAYHUB_MOBILE_ENABLED || '1').trim().toLowerCase()),
       ...(process.env.PLAYHUB_MOBILE_JWT_SECRET ? { jwtSecret: process.env.PLAYHUB_MOBILE_JWT_SECRET } : {}),
     },
+    gameDeploy: {
+      enabled: ['1', 'true', 'yes'].includes(String(process.env.PLAYHUB_GAME_DEPLOY_ENABLED || '').trim().toLowerCase()),
+      storageMode: (process.env.PLAYHUB_GAME_DEPLOY_STORAGE || (process.env.PLAYHUB_GAME_DEPLOY_BUCKET ? 'gcs' : 'local-fs')).trim().toLowerCase(),
+      gcsBucket: (process.env.PLAYHUB_GAME_DEPLOY_BUCKET || '').trim(),
+      gcsPrefix: (process.env.PLAYHUB_GAME_DEPLOY_PREFIX || 'playhub-live').trim(),
+      publicAssetBaseUrl: (process.env.PLAYHUB_GAME_DEPLOY_PUBLIC_ASSET_BASE || '').trim(),
+      deploySecret: (process.env.PLAYHUB_GAME_DEPLOY_SECRET || '').trim(),
+      previousDeploySecret: (process.env.PLAYHUB_GAME_DEPLOY_SECRET_PREVIOUS || '').trim(),
+      allowedEmails: String(process.env.PLAYHUB_GAME_DEPLOY_ALLOWED_EMAILS || '').split(',').map(s => s.trim()).filter(Boolean),
+      oidcAudience: (process.env.PLAYHUB_GAME_DEPLOY_OIDC_AUDIENCE || fallbackOrigin).trim(),
+    },
   };
 }
 
@@ -558,6 +569,13 @@ export function serveStatic(req, res, staticRoot, options = {}) {
   if (fs.existsSync(target) && fs.statSync(target).isDirectory()) {
     target = path.join(target, 'index.html');
   }
+  // SPA fallback for live-deployed games whose /play/<id>/index.html was not pre-baked into the container.
+  if ((!fs.existsSync(target) || !fs.statSync(target).isFile()) && /^\/play\/[a-z][a-z0-9]*(?:-[a-z0-9]+)*\/?$/.test(pathname)) {
+    const spaFallback = path.join(staticRoot, 'index.html');
+    if (fs.existsSync(spaFallback) && fs.statSync(spaFallback).isFile()) {
+      target = spaFallback;
+    }
+  }
   if (!fs.existsSync(target) || !fs.statSync(target).isFile()) {
     res.writeHead(404);
     res.end('Not found');
@@ -913,10 +931,10 @@ if (isDirectExecution) {
       }
     }
 
-    if (pathname.startsWith('/api/') || (ROLE === 'public' && pathname.startsWith('/play-ugc/'))) {
+    if (pathname.startsWith('/api/') || (ROLE === 'public' && (pathname.startsWith('/play-ugc/') || pathname.startsWith('/live-games/')))) {
       if (ROLE === 'public') allowCloudRunSameHostOrigin(req, config.userOrigins);
       stripSpoofedHeaders(req);
-      if (pathname.startsWith('/api/')) attachEdgeCompressionAndEtag(req, res, pathname);
+      if (pathname.startsWith('/api/') && !pathname.startsWith('/api/deploy/')) attachEdgeCompressionAndEtag(req, res, pathname);
       apiHandler(req, res);
       return;
     }

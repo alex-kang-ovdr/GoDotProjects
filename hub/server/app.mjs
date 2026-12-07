@@ -4,6 +4,7 @@ import { isIP } from 'node:net';
 import { createHubForge, googleIdentityForSession, forgeAccountKey } from './forge-account.mjs';
 import { createCreatorReview } from './creator-review.mjs';
 import { createUgcPublish } from './ugc-publish.mjs';
+import { createGameDeploy } from './game-deploy.mjs';
 import { createAvatarService, mergeGuestAvatar } from './avatar/service.mjs';
 import { createAdminConsole } from './admin-console.mjs';
 import { createForgeGateway } from './forge-gateway.mjs';
@@ -187,7 +188,11 @@ export function createApp(input, dependencies = {}) {
   const forge=createHubForge({config:config.forge,db,requireSession:requireUnsanctionedSession,root:platformRoot,fetchImpl:dependencies.fetch||globalThis.fetch,gateway:forgeGateway});
   const creatorReview=createCreatorReview({config:config.forge,db,requireSession,root:platformRoot,now,audit,forgeGateway});
   const ugcPublish=createUgcPublish({config,db,requireSession,rootDir,now,audit,forgeGateway,artifactStorage:dependencies.artifactStorage||null,env});
-  const catalogOptions = ugcPublish.ugcOrigin ? { ugcOrigin: ugcPublish.ugcOrigin } : {};
+  const gameDeploy=createGameDeploy({config,rootDir,platformRoot,now,audit,storage:dependencies.liveGameStorage||null,fetchImpl:dependencies.fetch||globalThis.fetch,verifyOidcToken:dependencies.verifyDeployOidcToken||null,env});
+  const catalogOptions = {
+    ...(ugcPublish.ugcOrigin ? { ugcOrigin: ugcPublish.ugcOrigin } : {}),
+    getLiveOverlay: () => gameDeploy.getCachedOverlay()
+  };
   const adminConsole=createAdminConsole({config,db,rootDir,platformRoot,now,audit,env:dependencies.env||process.env,rate,requireSession,forgeGateway});
   const l10n=createL10n({config,db,rootDir,now,audit,env:dependencies.env||process.env,fetchImpl:dependencies.fetch||globalThis.fetch,requireSession});
   const community = createCommunity({ db, rootDir, now, sessionFor, requireSession, promote, rate, audit });
@@ -370,7 +375,7 @@ export function createApp(input, dependencies = {}) {
   function wishlist(s) {
     if (!s?.principal_id) return {items:[],kind:'anonymous'};
     const kind=db.prepare('SELECT kind FROM users WHERE id=?').get(s.principal_id)?.kind || 'anonymous';
-    const availableGames=new Set(readCatalog(rootDir,db).filter(game=>game.enabled).map(game=>game.id));
+    const availableGames=new Set(readCatalog(rootDir,db,catalogOptions).filter(game=>game.enabled).map(game=>game.id));
     const items=db.prepare('SELECT game_id,added_at FROM wishlist_items WHERE principal_id=? ORDER BY added_at DESC,game_id').all(s.principal_id).map(row => {
       return {gameId:row.game_id,addedAt:new Date(row.added_at).toISOString(),available:availableGames.has(row.game_id)};
     });
@@ -405,7 +410,7 @@ export function createApp(input, dependencies = {}) {
     if(result.qaRunId && (dataset!=='qa' || !/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(result.qaRunId)))throw new ApiError(400,'QA_RUN_FILTER_INVALID');
     if(result.qaRunId)result.qaRunId=result.qaRunId.toLowerCase();
     if(dataset==='demo' && [result.from,result.to,result.gameId,result.qaRunId].some(Boolean))throw new ApiError(400,'DEMO_FILTERS_UNSUPPORTED');
-    if(result.gameId)findGame(rootDir,db,assertId(result.gameId),false);
+    if(result.gameId)findGame(rootDir,db,assertId(result.gameId),false,catalogOptions);
     return result;
   }
   function processEvent(event, s) {
@@ -427,7 +432,7 @@ export function createApp(input, dependencies = {}) {
       if (!play || play.session_hash !== s.id_hash || play.principal_id !== s.principal_id || play.expires_at <= stamp || play.ended_at !== null) throw new ApiError(403,'PLAY_SESSION_INVALID');
       if (gameId && gameId !== play.game_id) throw new ApiError(403,'GAME_SCOPE_INVALID');
       gameId = play.game_id;
-    } else findGame(rootDir,db,assertId(gameId));
+    } else findGame(rootDir,db,assertId(gameId),true,catalogOptions);
     if (event.event_name === 'game_impression' && (!(p.visible_fraction >= 0.5 && p.visible_fraction <= 1) || !Number.isFinite(p.visible_duration_ms) || p.visible_duration_ms < 1000 || p.document_visible !== true || !safeString(event.impression_id))) throw new ApiError(422,'IMPRESSION_NOT_VISIBLE');
     if (event.event_name === 'game_card_click' && !safeString(event.impression_id)) throw new ApiError(422,'IMPRESSION_ID_REQUIRED');
     if (event.event_name === 'game_ready') db.prepare('UPDATE play_sessions SET ready_at=COALESCE(ready_at,?),last_heartbeat_at=COALESCE(last_heartbeat_at,?) WHERE id=?').run(stamp,stamp,play.id);
@@ -462,6 +467,7 @@ export function createApp(input, dependencies = {}) {
   }
 
   async function publicRoute(req,res,url) {
+    if (await gameDeploy.publicRoute(req,res,url)) return;
     if (await versionCompat.publicRoute(req,res,url)) return;
     if (await cdn.publicRoute(req,res,url)) return;
     if (await billing.publicRoute(req,res,url)) return;
@@ -488,7 +494,11 @@ export function createApp(input, dependencies = {}) {
     if (path === '/api/games' && req.method === 'GET') { json(res,200,{ games:readCatalog(rootDir,db,catalogOptions).filter(g => g.enabled).map(g => ({ ...g, multiplayer: ugcMultiplayer.descriptorForGame(g) })) }); return; }
     if ((path === '/api/downloads' || path.startsWith('/api/downloads/')) && await downloads.publicRoute(req, res, url)) return;
     const gamePath = path.match(/^\/api\/games\/([a-zA-Z0-9_-]+)$/);
-    if (gamePath && req.method === 'GET') { const g = findGame(rootDir,db,gamePath[1],true,catalogOptions); json(res,200,{ ...g, multiplayer: ugcMultiplayer.descriptorForGame(g) }); return; }
+    if (gamePath && req.method === 'GET') {
+      const releaseParam = url.searchParams.get('release') || '';
+      const opts = releaseParam ? { ...catalogOptions, previewRelease: { gameId: gamePath[1], releaseId: releaseParam } } : catalogOptions;
+      const g = findGame(rootDir,db,gamePath[1],true,opts); json(res,200,{ ...g, multiplayer: ugcMultiplayer.descriptorForGame(g) }); return;
+    }
     if (path === '/api/auth/google/start' && req.method === 'GET') {
       const s = sessionFor(req,'public') || newSession(res,'public');if(s.traffic_type==='qa')throw new ApiError(403,'QA_GOOGLE_DISABLED');await google.start(req,res,s,url); return;
     }
@@ -504,7 +514,7 @@ export function createApp(input, dependencies = {}) {
     if (wishlistPath && req.method === 'PUT') {
       rate(`wishlist:${s.id_hash}`,120,60000);
       const body=await readJson(req,4096); if(Object.keys(body).length)throw new ApiError(422,'WISHLIST_BODY_INVALID');
-      const game=findGame(rootDir,db,wishlistPath[1]); const principal=promote(s,req,res);
+      const game=findGame(rootDir,db,wishlistPath[1],true,catalogOptions); const principal=promote(s,req,res);
       transaction(db,()=>{
         const inserted=db.prepare('INSERT OR IGNORE INTO wishlist_items VALUES(?,?,?)').run(principal.principal_id,game.id,now());
         if(inserted.changes)serverEvent('wishlist_add',principal,game.id,null);
@@ -539,7 +549,11 @@ export function createApp(input, dependencies = {}) {
     if (path === '/api/play-sessions' && req.method === 'POST') {
       assertNotPlatformSanctioned(s.principal_id);
       rate(`play:${s.id_hash}`,60,60000);
-      const body = await readJson(req,8192), game = findGame(rootDir,db,assertId(body.gameId),true,catalogOptions), principal = promote(s,req,res), id = uid();
+      const body = await readJson(req,8192);
+      const playOpts = typeof body.releaseId === 'string' && body.releaseId
+        ? { ...catalogOptions, previewRelease: { gameId: assertId(body.gameId), releaseId: body.releaseId } }
+        : catalogOptions;
+      const game = findGame(rootDir,db,assertId(body.gameId),true,playOpts), principal = promote(s,req,res), id = uid();
       assertNotPlatformSanctioned(principal.principal_id);
       db.prepare('INSERT INTO play_sessions(id,session_hash,principal_id,subject_id,game_id,build_id,started_at,expires_at,traffic_type,qa_run_id) VALUES(?,?,?,?,?,?,?,?,?,?)').run(id,principal.id_hash,principal.principal_id,principal.analytics_subject,game.id,game.buildId,now(),now()+2*3600000,principal.traffic_type,principal.qa_run_id);
       serverEvent('play_session_created',principal,game.id,id);
@@ -548,7 +562,7 @@ export function createApp(input, dependencies = {}) {
     }
     const slotsPath=path.match(/^\/api\/saves\/([a-zA-Z0-9_-]+)\/slots$/);
     if(slotsPath && req.method==='GET'){
-      const game=findGame(rootDir,db,slotsPath[1],false);
+      const game=findGame(rootDir,db,slotsPath[1],false,catalogOptions);
       if(!s.principal_id)throw new ApiError(401,'PLAY_FIRST');
       const slots=db.prepare('SELECT slot,schema_version,revision,updated_at FROM save_slots WHERE principal_id=? AND game_id=? ORDER BY slot').all(s.principal_id,game.id).map(row=>({slot:row.slot,schemaVersion:row.schema_version,revision:row.revision,updatedAt:new Date(row.updated_at).toISOString(),reason:row.slot==='main'?'main':row.slot.startsWith('guest-')?'merge_guest_copy':'additional_slot'}));
       const backups=recoverableBackups(s.principal_id,game.id).map(row=>({id:row.id,sourceSlot:row.slot,schemaVersion:row.schema_version,revision:row.revision,createdAt:new Date(row.created_at).toISOString(),reason:row.reason,source:row.principal_id===s.principal_id?'account':'guest'}));
@@ -556,7 +570,7 @@ export function createApp(input, dependencies = {}) {
     }
     const restorePath=path.match(/^\/api\/saves\/([a-zA-Z0-9_-]+)\/restore$/);
     if(restorePath && req.method==='POST'){
-      const game=findGame(rootDir,db,restorePath[1],false);
+      const game=findGame(rootDir,db,restorePath[1],false,catalogOptions);
       if(!s.principal_id)throw new ApiError(401,'PLAY_FIRST');
       assertNotPlatformSanctioned(s.principal_id);
       rate(`restore:${s.principal_id}`,20,60000);
@@ -590,7 +604,7 @@ export function createApp(input, dependencies = {}) {
     }
     const savePath = path.match(/^\/api\/saves\/([a-zA-Z0-9_-]+)$/);
     if (savePath && ['GET','PUT','DELETE'].includes(req.method)) {
-      const game = findGame(rootDir,db,savePath[1],false), slot = url.searchParams.get('slot') || 'main';
+      const game = findGame(rootDir,db,savePath[1],false,catalogOptions), slot = url.searchParams.get('slot') || 'main';
       if (!/^[A-Za-z0-9_-]{1,64}$/.test(slot)) throw new ApiError(400,'SLOT_INVALID');
       if (!s.principal_id) throw new ApiError(401,'PLAY_FIRST');
       const existing = getSave(s,game.id,slot);
@@ -793,18 +807,18 @@ export function createApp(input, dependencies = {}) {
     if (path.includes('/datastore/') && await datastore.adminRoute(req,res,url,s)) return;
     if (path === '/api/admin/logout' && req.method === 'POST') { await readJson(req,4096); revokeSession(s); setCookie(res,ADMIN_COOKIE,'',config.secureCookies,0); audit('admin_logout',s.admin_username); json(res,200,{ok:true}); return; }
     if (path === '/api/admin/metrics' && req.method === 'GET') {
-      const filters=metricsOptions(url),games=readCatalog(rootDir,db);
+      const filters=metricsOptions(url),games=readCatalog(rootDir,db,catalogOptions);
       const result=filters.dataset==='demo'?demoMetrics(games):liveMetrics(db,games,now(),filters);
       if(filters.dataset==='demo'){result.filters={from:null,to:null,gameId:null,qaRunId:null};result.retentionScope='platform';result.retention.selected=result.retention.platform;}
       json(res,200,result);return;
     }
-    if (path === '/api/admin/games' && req.method === 'GET') { json(res,200,{games:readCatalog(rootDir,db)}); return; }
+    if (path === '/api/admin/games' && req.method === 'GET') { json(res,200,{games:readCatalog(rootDir,db,catalogOptions)}); return; }
     const game = path.match(/^\/api\/admin\/games\/([a-zA-Z0-9_-]+)$/);
     if (game && req.method === 'PATCH') {
-      findGame(rootDir,db,game[1],false); const body = await readJson(req,4096);
+      findGame(rootDir,db,game[1],false,catalogOptions); const body = await readJson(req,4096);
       if (typeof body.enabled !== 'boolean') throw new ApiError(422,'ENABLED_REQUIRED');
       db.prepare('INSERT INTO game_overrides VALUES(?,?,?) ON CONFLICT(game_id) DO UPDATE SET enabled=excluded.enabled,updated_at=excluded.updated_at').run(game[1],body.enabled ? 1 : 0,now());
-      audit('game_enabled',game[1],{enabled:body.enabled,admin:s.admin_username}); json(res,200,{game:findGame(rootDir,db,game[1],false)}); return;
+      audit('game_enabled',game[1],{enabled:body.enabled,admin:s.admin_username}); json(res,200,{game:findGame(rootDir,db,game[1],false,catalogOptions)}); return;
     }
     if (path === '/api/admin/errors' && req.method === 'GET') {
       const filters=metricsOptions(url);
@@ -908,6 +922,11 @@ export function createApp(input, dependencies = {}) {
           ugcPublish.serveUgcAsset(req, res, url.pathname);
           return;
         }
+        if (kind === 'public' && url.pathname.startsWith('/live-games/')) {
+          isUgcAsset = true;
+          if (await gameDeploy.publicRoute(req, res, url)) return;
+          throw new ApiError(404, 'NOT_FOUND');
+        }
         if ((kind === 'admin' || remoteForgeVerify) && url.pathname.startsWith('/internal/v1/datastore/')) {
           if (await datastore.internalRoute(req, res, url)) return;
           throw new ApiError(404, 'NOT_FOUND');
@@ -944,7 +963,8 @@ export function createApp(input, dependencies = {}) {
           if (await changeRequest.publicRoute(req, res, url)) return;
         }
         const isBillingS2S = kind === 'public' && billing.enabled && (url.pathname.startsWith('/api/billing/webhooks/') || url.pathname === '/api/billing/usage' || url.pathname.startsWith('/api/billing/usage/holds'));
-        const isMutation = ['POST','PUT','PATCH','DELETE'].includes(req.method) && !(kind === 'public' && url.pathname === '/api/compat/check') && !isBillingS2S;
+        const isGameDeployS2S = kind === 'public' && (url.pathname === '/api/deploy/games' || url.pathname.startsWith('/api/deploy/games/'));
+        const isMutation = ['POST','PUT','PATCH','DELETE'].includes(req.method) && !(kind === 'public' && url.pathname === '/api/compat/check') && !isBillingS2S && !isGameDeployS2S;
         if (cors(req,res,kind === 'public' ? config.userOrigins : config.adminOrigins,isMutation)) return;
         if (url.pathname === '/api/health' && req.method === 'GET') { json(res,200,{ok:true,service:kind,version:versionCompat.buildInfo.semver,buildId:versionCompat.buildInfo.buildId,buildCode:versionCompat.buildInfo.buildCode}); return; }
         if (url.pathname === '/api/version' && req.method === 'GET') { versionCompat.handleVersion(res); return; }

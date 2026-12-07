@@ -1,0 +1,332 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { createApp } from '../server/app.mjs';
+import { createLiveGameStorage } from '../server/live-game-storage.mjs';
+import { buildAuthHeaders, buildZipBuffer } from '../../tools/deploy-game.mjs';
+
+const hubRoot = fileURLToPath(new URL('..', import.meta.url));
+const platformRoot = path.resolve(hubRoot, '..');
+const SECRET = 'a'.repeat(48);
+
+function makeSampleManifest(id, overrides = {}) {
+  return {
+    schemaVersion: 1,
+    id,
+    slug: id,
+    deployMode: 'singleplay',
+    title: { ko: `라이브 테스트 ${id}`, en: `Live Test ${id}` },
+    summary: { ko: '단독 배포 테스트 게임', en: 'Game-only live deploy test' },
+    instructions: { ko: '방향키로 플레이하세요.', en: 'Play with arrow keys.' },
+    entry: 'index.html',
+    version: '1.0.0',
+    publishedOn: '2026-12-07',
+    updatedOn: '2026-12-07',
+    tags: ['arcade', 'singleplayer'],
+    controls: ['keyboard', 'touch'],
+    viewport: { width: 1280, height: 720, orientation: 'landscape', resize: 'responsive' },
+    capabilities: { webgl: false, wasm: false, workers: false, fullscreen: true, pointerLock: false, externalNetwork: [] },
+    save: { enabled: true, schemaVersion: 1, maxSlots: 1 },
+    media: { cover: 'assets/cover.png', screenshots: [] },
+    ...overrides
+  };
+}
+
+function makeGameZip(id, { html = '<!doctype html><html><head><script src="/shared/sdk.js"></script></head><body>OK</body></html>', manifestOverrides = {} } = {}) {
+  const manifest = makeSampleManifest(id, manifestOverrides);
+  const pngStub = Buffer.from('89504e470d0a1a0a0000000d49484452', 'hex');
+  const zip = buildZipBuffer([
+    { name: 'game.manifest.json', data: Buffer.from(JSON.stringify(manifest, null, 2)) },
+    { name: 'index.html', data: Buffer.from(html) },
+    { name: 'assets/cover.png', data: pngStub }
+  ]);
+  const sha256 = crypto.createHash('sha256').update(zip).digest('hex');
+  return { zip, sha256, manifest };
+}
+
+function setupHubFixture({ enabled = true, allowedEmails = [], verifyDeployOidcToken = null } = {}) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'playhub-game-deploy-test-'));
+  const rootDir = path.join(dir, 'root');
+  const staticGameDir = path.join(rootDir, 'games', 'baked-arcade');
+  fs.mkdirSync(path.join(staticGameDir, 'assets'), { recursive: true });
+  fs.mkdirSync(path.join(rootDir, 'catalog'), { recursive: true });
+  fs.writeFileSync(path.join(rootDir, 'catalog', 'games.json'), JSON.stringify({
+    schemaVersion: 1,
+    entries: [{ id: 'baked-arcade', path: 'games/baked-arcade', enabled: true }]
+  }));
+  fs.writeFileSync(path.join(staticGameDir, 'game.manifest.json'), JSON.stringify(makeSampleManifest('baked-arcade', {
+    title: { ko: '내장 아케이드 v1', en: 'Baked Arcade v1' },
+    media: { cover: 'assets/cover.png', screenshots: [] }
+  })));
+  fs.writeFileSync(path.join(staticGameDir, 'index.html'), '<!doctype html><html><body>BAKED</body></html>');
+  fs.writeFileSync(path.join(staticGameDir, 'assets', 'cover.png'), Buffer.from('89504e47', 'hex'));
+
+  const salt = '0123456789abcdef0123456789abcdef';
+  const passwordHash = crypto.scryptSync('admin-pass-1234', salt, 64).toString('hex');
+  const dataDir = path.join(dir, 'data');
+  fs.mkdirSync(dataDir, { recursive: true });
+
+  const app = createApp({
+    dataDir,
+    publicHost: '127.0.0.1',
+    publicPort: 0,
+    adminHost: '127.0.0.1',
+    adminPort: 0,
+    userBaseUrl: 'http://127.0.0.1:8080',
+    userOrigins: ['http://127.0.0.1:8080'],
+    adminOrigins: ['http://127.0.0.1:8081'],
+    secureCookies: false,
+    admin: { username: 'admin', salt, passwordHash, localAutoLogin: false },
+    gameDeploy: {
+      enabled,
+      storageMode: 'local-fs',
+      deploySecret: SECRET,
+      allowedEmails,
+      oidcAudience: 'http://127.0.0.1:8080'
+    }
+  }, { rootDir, platformRoot, verifyDeployOidcToken });
+
+  return { dir, app };
+}
+
+async function listenApp(app) {
+  await app.listen();
+  const pubPort = app.publicServer.address().port;
+  const admPort = app.adminServer.address().port;
+  return { pub: `http://127.0.0.1:${pubPort}`, adm: `http://127.0.0.1:${admPort}` };
+}
+
+async function deployRequest(base, method, pathname, body, { secret = SECRET, oidcToken = '', idempotencyKey = '' } = {}) {
+  const bodyBuf = body === undefined ? Buffer.alloc(0) : Buffer.from(JSON.stringify(body), 'utf8');
+  const headers = {
+    ...(secret || oidcToken ? buildAuthHeaders({ method, pathname, bodyBuf, secret, oidcToken }) : {}),
+    ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
+    ...(idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : {})
+  };
+  const res = await fetch(`${base}${pathname}`, { method, headers, body: body === undefined ? undefined : bodyBuf });
+  return { status: res.status, headers: res.headers, data: await res.json().catch(() => null) };
+}
+
+test('Game-Only Live Deploy API is fail-closed when disabled and rejects unauthenticated calls', async () => {
+  const f1 = setupHubFixture({ enabled: false });
+  try {
+    const { pub } = await listenApp(f1.app);
+    const res = await deployRequest(pub, 'GET', '/api/deploy/games', undefined, { secret: SECRET });
+    assert.equal(res.status, 404);
+  } finally {
+    await f1.app.close();
+    fs.rmSync(f1.dir, { recursive: true, force: true });
+  }
+
+  const f2 = setupHubFixture({ enabled: true });
+  try {
+    const { pub } = await listenApp(f2.app);
+    const unauth = await deployRequest(pub, 'GET', '/api/deploy/games', undefined, { secret: '' });
+    assert.equal(unauth.status, 401);
+    const badSig = await deployRequest(pub, 'GET', '/api/deploy/games', undefined, { secret: 'b'.repeat(48) });
+    assert.equal(badSig.status, 401);
+  } finally {
+    await f2.app.close();
+    fs.rmSync(f2.dir, { recursive: true, force: true });
+  }
+});
+
+test('Game-Only Live Deploy immediately activates live, serves immutable assets, and supports Admin single-game hide & baked rollback', async () => {
+  const fx = setupHubFixture({ enabled: true });
+  try {
+    const { pub, adm } = await listenApp(fx.app);
+
+    // 1. Deploy brand-new game (default channel = live immediate activation)
+    const { zip, sha256 } = makeGameZip('fresh-arcade');
+    const up = await deployRequest(pub, 'POST', '/api/deploy/games/fresh-arcade/uploads', { contentLength: zip.length, sha256 });
+    assert.equal(up.status, 201);
+    const putUrl = `${pub}${new URL(up.data.uploadUrl).pathname}${new URL(up.data.uploadUrl).search}`;
+    const putRes = await fetch(putUrl, { method: 'PUT', headers: { 'Content-Type': 'application/zip' }, body: zip });
+    assert.equal(putRes.status, 200);
+
+    const rel = await deployRequest(pub, 'POST', '/api/deploy/games/fresh-arcade/releases', {
+      uploadId: up.data.uploadId,
+      expectedSha256: sha256,
+      priority: 170
+    }, { idempotencyKey: 'idem-fresh-1' });
+    assert.equal(rel.status, 201);
+    assert.equal(rel.data.channel, 'live');
+    assert.equal(rel.data.validation.hasSdkBridge, true);
+
+    // 2. Verify immediately visible in /api/games & playable via /live-games/
+    const cat1 = await fetch(`${pub}/api/games`).then(r => r.json());
+    const fresh = cat1.games.find(g => g.id === 'fresh-arcade');
+    assert.ok(fresh, 'fresh-arcade should be immediately live in /api/games');
+    assert.equal(fresh.deployMode, 'singleplay');
+    assert.equal(fresh.source, 'live-release');
+    assert.match(fresh.entryUrl, /^\/live-games\/fresh-arcade\/rel_/);
+
+    const htmlRes = await fetch(`${pub}${fresh.entryUrl}`);
+    assert.equal(htmlRes.status, 200);
+    assert.equal(htmlRes.headers.get('access-control-allow-origin'), '*');
+    assert.match(htmlRes.headers.get('content-security-policy') || '', /sandbox allow-scripts/);
+    const htmlText = await htmlRes.text();
+    assert.match(htmlText, /vendor\/sdk\.js/, '/shared/sdk.js must be rewritten to vendor/sdk.js');
+
+    const coverRes = await fetch(`${pub}${fresh.coverUrl}`);
+    assert.equal(coverRes.status, 200);
+    assert.match(coverRes.headers.get('cache-control') || '', /immutable/);
+
+    // 3. Admin console hides ONLY fresh-arcade via PATCH /api/admin/games/fresh-arcade
+    const sessRes = await fetch(`${adm}/api/admin/session`, { headers: { Origin: 'http://127.0.0.1:8081' } });
+    assert.equal(sessRes.status, 200);
+    const sessCookie = sessRes.headers.getSetCookie()[0].split(';')[0];
+    const sessBody = await sessRes.json();
+
+    const loginRes = await fetch(`${adm}/api/admin/login`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Origin: 'http://127.0.0.1:8081',
+        Cookie: sessCookie,
+        'X-CSRF-Token': sessBody.csrfToken
+      },
+      body: JSON.stringify({ username: 'admin', password: 'admin-pass-1234' })
+    });
+    assert.equal(loginRes.status, 200);
+    const adminCookie = (loginRes.headers.getSetCookie()[0] || sessCookie).split(';')[0];
+    const adminLoginBody = await loginRes.json();
+
+    const hideRes = await fetch(`${adm}/api/admin/games/fresh-arcade`, {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+        Origin: 'http://127.0.0.1:8081',
+        Cookie: adminCookie,
+        'X-CSRF-Token': adminLoginBody.csrfToken
+      },
+      body: JSON.stringify({ enabled: false })
+    });
+    assert.equal(hideRes.status, 200);
+
+    const catAfterHide = await fetch(`${pub}/api/games`).then(r => r.json());
+    assert.equal(catAfterHide.games.some(g => g.id === 'fresh-arcade'), false, 'Admin hide must remove only fresh-arcade from public /api/games');
+    assert.equal(catAfterHide.games.some(g => g.id === 'baked-arcade'), true, 'Other games remain visible');
+
+    // 4. Live override of existing baked-arcade, then rollback to baked
+    const patch = makeGameZip('baked-arcade', {
+      html: '<!doctype html><html><body>HOTFIX_V2</body></html>',
+      manifestOverrides: { title: { ko: '내장 아케이드 핫픽스 v2', en: 'Baked Arcade Hotfix v2' }, version: '1.1.0' }
+    });
+    const up2 = await deployRequest(pub, 'POST', '/api/deploy/games/baked-arcade/uploads', { contentLength: patch.zip.length, sha256: patch.sha256 });
+    const put2Url = `${pub}${new URL(up2.data.uploadUrl).pathname}${new URL(up2.data.uploadUrl).search}`;
+    await fetch(put2Url, { method: 'PUT', headers: { 'Content-Type': 'application/zip' }, body: patch.zip });
+    const rel2 = await deployRequest(pub, 'POST', '/api/deploy/games/baked-arcade/releases', {
+      uploadId: up2.data.uploadId,
+      expectedSha256: patch.sha256
+    });
+    assert.equal(rel2.status, 201);
+
+    const catPatched = await fetch(`${pub}/api/games`).then(r => r.json());
+    assert.equal(catPatched.games.find(g => g.id === 'baked-arcade').title, '내장 아케이드 핫픽스 v2');
+
+    // Stale CAS fails with 409
+    const staleRb = await deployRequest(pub, 'POST', '/api/deploy/games/baked-arcade/rollback', {
+      targetReleaseId: 'baked',
+      expectedCasVersion: 1
+    });
+    assert.equal(staleRb.status, 409);
+
+    // Valid rollback to baked restores container-baked title
+    const rb = await deployRequest(pub, 'POST', '/api/deploy/games/baked-arcade/rollback', {
+      targetReleaseId: 'baked',
+      expectedCasVersion: rel2.data.casVersion
+    });
+    assert.equal(rb.status, 200);
+    const catRestored = await fetch(`${pub}/api/games`).then(r => r.json());
+    assert.equal(catRestored.games.find(g => g.id === 'baked-arcade').title, '내장 아케이드 v1');
+  } finally {
+    await fx.app.close();
+    fs.rmSync(fx.dir, { recursive: true, force: true });
+  }
+});
+
+test('Game-Only Live Deploy blocks external CDN URLs and verifies OIDC allowlist', async () => {
+  const fx = setupHubFixture({
+    enabled: true,
+    allowedEmails: ['deployer@playhub-dev-2611.iam.gserviceaccount.com'],
+    verifyDeployOidcToken: async token => {
+      if (token === 'good-jwt') return { email: 'deployer@playhub-dev-2611.iam.gserviceaccount.com', email_verified: true, aud: 'http://127.0.0.1:8080' };
+      return { email: 'intruder@example.com', email_verified: true, aud: 'http://127.0.0.1:8080' };
+    }
+  });
+  try {
+    const { pub } = await listenApp(fx.app);
+    const forbidden = await deployRequest(pub, 'GET', '/api/deploy/games', undefined, { secret: '', oidcToken: 'bad-jwt' });
+    assert.equal(forbidden.status, 403);
+    const allowed = await deployRequest(pub, 'GET', '/api/deploy/games', undefined, { secret: '', oidcToken: 'good-jwt' });
+    assert.equal(allowed.status, 200);
+
+    // External CDN script in index.html must be rejected with 422
+    const bad = makeGameZip('bad-cdn-game', {
+      html: '<!doctype html><html><head><script src="https://cdn.evil.example/app.js"></script></head><body>BAD</body></html>'
+    });
+    const up = await deployRequest(pub, 'POST', '/api/deploy/games/bad-cdn-game/uploads', { contentLength: bad.zip.length, sha256: bad.sha256 }, { secret: '', oidcToken: 'good-jwt' });
+    const putUrl = `${pub}${new URL(up.data.uploadUrl).pathname}${new URL(up.data.uploadUrl).search}`;
+    await fetch(putUrl, { method: 'PUT', headers: { 'Content-Type': 'application/zip' }, body: bad.zip });
+    const rel = await deployRequest(pub, 'POST', '/api/deploy/games/bad-cdn-game/releases', { uploadId: up.data.uploadId, expectedSha256: bad.sha256 }, { secret: '', oidcToken: 'good-jwt' });
+    assert.equal(rel.status, 422);
+    assert.equal(rel.data.error.code, 'SANDBOX_EXTERNAL_NETWORK_VIOLATION');
+  } finally {
+    await fx.app.close();
+    fs.rmSync(fx.dir, { recursive: true, force: true });
+  }
+});
+
+test('GCS LiveGameStorage enforces ifGenerationMatch CAS and translates HTTP 412 to CAS_CONFLICT', async () => {
+  const objects = new Map();
+  let genSeq = 1;
+  const mockFetch = async (url, options = {}) => {
+    const u = new URL(url);
+    if (u.pathname.startsWith('/upload/storage/v1/b/')) {
+      const name = u.searchParams.get('name');
+      const ifGen = u.searchParams.get('ifGenerationMatch');
+      const cur = objects.get(name);
+      const curGen = cur ? cur.generation : '0';
+      if (ifGen !== null && ifGen !== curGen) {
+        return new Response('Precondition Failed', { status: 412 });
+      }
+      const nextGen = String(++genSeq);
+      const buf = Buffer.isBuffer(options.body) ? options.body : Buffer.from(options.body || '');
+      objects.set(name, { body: buf, generation: nextGen });
+      return new Response(JSON.stringify({ name, generation: nextGen }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+    }
+    const m = u.pathname.match(/\/storage\/v1\/b\/[^/]+\/o\/(.+)$/);
+    if (m) {
+      const name = decodeURIComponent(m[1]);
+      const cur = objects.get(name);
+      if (!cur) return new Response('Not Found', { status: 404 });
+      if (u.searchParams.get('alt') === 'media') {
+        return new Response(cur.body, { status: 200 });
+      }
+      return new Response(JSON.stringify({ name, generation: cur.generation }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+    }
+    return new Response('Not Found', { status: 404 });
+  };
+
+  const gcs = createLiveGameStorage({
+    storageMode: 'gcs',
+    bucket: 'playhub-test-bucket',
+    keyPrefix: 'live',
+    fetchImpl: mockFetch,
+    getAccessToken: async () => 'mock-access-token'
+  });
+
+  const init = await gcs.readOverlay();
+  assert.equal(init.generation, '0');
+  const first = await gcs.writeOverlay({ schemaVersion: 1, casVersion: 1, updatedAt: '2026-12-07T00:00:00Z', games: {} }, '0');
+  assert.notEqual(first.generation, '0');
+  await assert.rejects(
+    () => gcs.writeOverlay({ schemaVersion: 1, casVersion: 2, updatedAt: '2026-12-07T00:00:01Z', games: {} }, '0'),
+    err => err.code === 'CAS_CONFLICT' && err.status === 409
+  );
+});

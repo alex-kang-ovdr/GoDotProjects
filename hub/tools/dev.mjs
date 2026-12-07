@@ -44,13 +44,13 @@ export function createStaticServer(directory,{forgeProxy,storeProxy,ugcMultiplay
     if(rawPath==='/PlayForge'||rawPath==='/PlayForge/'){response.writeHead(302,{Location:'/forge/OfficialGodot/','Cache-Control':'no-store'});response.end();return;}
     if(storeProxy&&storeProxy.matches(rawPath)){storeProxy.handle(request,response);return;}
     let normalizedProxyPath=null;
-    if(apiPort&&(rawPath.startsWith('/api/')||rawPath.startsWith('/play-ugc/')||rawPath.startsWith('/ad/')||rawPath==='/.well-known/assetlinks.json')){
+    if(apiPort&&(rawPath.startsWith('/api/')||rawPath.startsWith('/play-ugc/')||rawPath.startsWith('/live-games/')||rawPath.startsWith('/ad/')||rawPath==='/.well-known/assetlinks.json')){
       try{
         const decoded=decodeURIComponent(rawPath);
         if(!decoded.includes('\0')&&!decoded.includes('\\'))normalizedProxyPath=path.posix.normalize(decoded);
       }catch{}
     }
-    if(apiPort&&normalizedProxyPath&&((normalizedProxyPath.startsWith('/api/')&&normalizedProxyPath!=='/api/admin'&&!normalizedProxyPath.startsWith('/api/admin/'))||normalizedProxyPath.startsWith('/play-ugc/')||normalizedProxyPath.startsWith('/ad/')||normalizedProxyPath==='/.well-known/assetlinks.json')){
+    if(apiPort&&normalizedProxyPath&&((normalizedProxyPath.startsWith('/api/')&&normalizedProxyPath!=='/api/admin'&&!normalizedProxyPath.startsWith('/api/admin/'))||normalizedProxyPath.startsWith('/play-ugc/')||normalizedProxyPath.startsWith('/live-games/')||normalizedProxyPath.startsWith('/ad/')||normalizedProxyPath==='/.well-known/assetlinks.json')){
       const headers={...request.headers,host:`127.0.0.1:${apiPort}`};
       delete headers['x-playhub-proxy-secret'];
       delete headers['cf-connecting-ip'];
@@ -77,6 +77,10 @@ export function createStaticServer(directory,{forgeProxy,storeProxy,ugcMultiplay
       let target=path.resolve(root,'.'+pathname);
       if(target!==root&&!target.startsWith(root+path.sep)){response.writeHead(403);response.end();return;}
       if(fs.existsSync(target)&&fs.statSync(target).isDirectory())target=path.join(target,'index.html');
+      if((!fs.existsSync(target)||!fs.statSync(target).isFile())&&/^\/play\/[a-z][a-z0-9]*(?:-[a-z0-9]+)*\/?$/.test(pathname)){
+        const spaFallback=path.join(root,'index.html');
+        if(fs.existsSync(spaFallback)&&fs.statSync(spaFallback).isFile())target=spaFallback;
+      }
       if(!fs.existsSync(target)||!fs.statSync(target).isFile()){response.writeHead(404);response.end('Not found');return;}
       const real=fs.realpathSync(target),ext=path.extname(real).toLowerCase();
       if(!real.startsWith(root+path.sep)||!types[ext]){response.writeHead(404);response.end();return;}

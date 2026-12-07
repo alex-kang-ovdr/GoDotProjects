@@ -100,6 +100,14 @@ test('site navigation, filters, OAuth return, creator access and mobile layout',
     await evaluate("document.querySelector('[data-genre-filter=\"action\"]').click()");
     await until("document.querySelectorAll('.game-card').length===1");
     assert.match(await evaluate("document.querySelector('.game-card').textContent"), /Keyboard Action/);
+    // Clicking the already-active genre chip toggles it OFF cleanly (multi-select deselect)
+    await evaluate("document.querySelector('[data-genre-filter=\"action\"]').click()");
+    await until("document.querySelectorAll('.game-card').length===2");
+    // Re-select action, then multi-select puzzle too -> 0 matching intersection; then clear via 'all'
+    await evaluate("document.querySelector('[data-genre-filter=\"action\"]').click()");
+    await until("document.querySelectorAll('.game-card').length===1");
+    await evaluate("document.querySelector('[data-genre-filter=\"puzzle\"]').click()");
+    await until("document.querySelectorAll('.game-card').length===0");
     await evaluate("document.querySelector('[data-genre-filter=\"all\"]').click()");
     await until("document.querySelectorAll('.game-card').length===2");
     await evaluate("const control=document.querySelector('#browse-filters [name=control]'); control.value='touch'; control.dispatchEvent(new Event('change', { bubbles: true }));");

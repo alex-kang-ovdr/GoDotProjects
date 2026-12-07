@@ -6561,6 +6561,23 @@
         "live"
       ],
       "owner": "Hub-ChangeRequest"
+    },
+    {
+      "path": "hub/tests/contract.game-deploy.test.mjs",
+      "tier": "fast",
+      "suites": [
+        "smoke",
+        "component",
+        "hub",
+        "game",
+        "regression"
+      ],
+      "envs": [
+        "local",
+        "dev",
+        "live"
+      ],
+      "owner": "PlayHub-Platform"
     }
   ]
 }

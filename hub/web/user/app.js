@@ -6,7 +6,7 @@
   const conf=window.PLAYHUB_CONFIG||{}, hostname=location.hostname.includes(':')&&!location.hostname.startsWith('[')?'['+location.hostname+']':location.hostname;
   const sameOriginApi=conf.sameOriginApi===true||(location.protocol==='https:'&&!location.port&&!conf.apiBaseUrl);
   const API=sameOriginApi?'':(conf.apiBaseUrl||`${location.protocol==='https:'?'https:':'http:'}//${hostname}:${Number(conf.apiPort)||8090}`).replace(/\/$/,'');
-  const state={session:null,games:[],allMetadata:new Map(),trusted:new Set(),limited:false,genre:'all',mode:'all',query:'',active:null,route:0,events:[],flushing:false,flushAgain:false,impressions:[],observer:null,cacheScope:'',closing:null,sessionEpoch:0,authStale:false,authChanging:false,reconnecting:false,saveManager:null,preparedPlay:null};
+  const state={session:null,games:[],allMetadata:new Map(),trusted:new Set(),limited:false,genre:'all',genres:[],mode:'all',query:'',active:null,route:0,events:[],flushing:false,flushAgain:false,impressions:[],observer:null,cacheScope:'',closing:null,sessionEpoch:0,authStale:false,authChanging:false,reconnecting:false,saveManager:null,preparedPlay:null};
   const genres={strategy:'전략',simulation:'시뮬레이션',action:'액션',arcade:'아케이드',singleplayer:'싱글플레이',fighting:'대전 격투',adventure:'어드벤처',puzzle:'퍼즐',classic:'클래식',logic:'두뇌',casual:'캐주얼',memory:'기억력',numbers:'숫자',match3:'매치3',blocks:'블록',survival:'생존',building:'건설',management:'경영',shooter:'슈팅',tactics:'전술',rpg:'RPG',roguelike:'로그라이크',sports:'스포츠',racing:'레이싱',physics:'물리',godot:'Godot','tower-defense':'타워 디펜스'};
   const deployModeLabels={singleplay:'싱글플레이',mo:'멀티플레이 (MO)',mmo:'MMO'};
   const nativeGames=new Set(['match3-garden','falling-blocks','bubble-split','brick-breaker','slide-puzzle','mines-grid','memory-pairs','merge-tiles']);
@@ -415,18 +415,23 @@
     const rawTagOptions=[...new Set(state.games.flatMap(game=>game.tags))].map(tag=>[tag,genres[tag]||tag]);
     const match3Idx=rawTagOptions.findIndex(([tag])=>tag==='match3');
     const tagOptions=match3Idx>=0?rawTagOptions.slice(0,match3Idx):rawTagOptions;
-    const {genre,mode,device,control,sort}=state;
+    const {mode,device,control,sort}=state;
+    const selectedGenres=Array.isArray(state.genres)?state.genres:[];
+    const hasActiveFilter=selectedGenres.length>0||mode!=='all'||device!=='all'||control!=='all'||sort!=='default';
     const games=state.games.filter(game=>{
       const touch=game.controls.includes('touch');
-      return (genre==='all'||game.tags.includes(genre))&&
+      return (!selectedGenres.length||selectedGenres.every(tag=>game.tags.includes(tag)))&&
         (mode==='all'||(game.deployMode||'singleplay')===mode)&&
         (device==='all'||(device==='touch'?touch:game.controls.length>0&&!touch))&&
         (control==='all'||game.controls.includes(control))&&gameMatches(game,terms);
     });
     if(sort==='updated')games.sort((a,b)=>(Rules.parseGameUpdateDate(b.updatedOn)?.getTime()||0)-(Rules.parseGameUpdateDate(a.updatedOn)?.getTime()||0));
     if(sort==='title')games.sort((a,b)=>localizedGameTitle(a).localeCompare(localizedGameTitle(b),state.locale));
-    const genreButtons=[['all','전체'],...tagOptions].map(([value,label])=>`<button class="filter${value===genre?' active':''}" type="button" data-genre-filter="${esc(value)}" aria-pressed="${value===genre?'true':'false'}">${esc(label)}</button>`).join('');
-    const isHomePortal=state.view==='home'&&!terms.length&&genre==='all'&&mode==='all'&&device==='all'&&control==='all'&&sort==='default';
+    const genreButtons=[['all','전체'],...tagOptions].map(([value,label])=>{
+      const active=value==='all'?selectedGenres.length===0:selectedGenres.includes(value);
+      return `<button class="filter${active?' active':''}" type="button" data-genre-filter="${esc(value)}" aria-pressed="${active?'true':'false'}">${esc(label)}</button>`;
+    }).join('')+(hasActiveFilter?'<button class="filter filter-reset" type="button" data-clear-filters>선택 해제</button>':'');
+    const isHomePortal=state.view==='home'&&!terms.length&&!hasActiveFilter;
     let homeContinueHtml='';
     let homeHubsHtml='';
     let homeCreatorHubHtml='';
@@ -497,10 +502,10 @@
         <div class="section-heading-left">
           <h1 id="library-title">${terms.length?`“${esc(state.query)}” 검색 결과`:isHomePortal?'전체 게임 라이브러리':'전체 게임'}</h1>
           <div class="home-quick-pills">
-            <a class="quick-pill${mode==='all'&&genre==='all'&&device==='all'&&sort==='default'?' active':''}" href="${browsePath}" data-route>전체 (${state.games.length})</a>
-            <a class="quick-pill${mode==='singleplay'&&genre==='arcade'?' active':''}" href="/?view=browse&amp;mode=singleplay&amp;genre=arcade" data-route>싱글플레이 · 아케이드</a>
-            <a class="quick-pill${device==='touch'?' active':''}" href="/?view=browse&amp;device=touch" data-route>터치 지원</a>
-            <a class="quick-pill${sort==='updated'?' active':''}" href="/?view=browse&amp;sort=updated" data-route>최근 업데이트</a>
+            <a class="quick-pill${!hasActiveFilter?' active':''}" href="${browsePath}" data-route>전체 (${state.games.length})</a>
+            <button class="quick-pill${mode==='singleplay'&&selectedGenres.includes('arcade')?' active':''}" type="button" data-quick-toggle="singleplay-arcade" aria-pressed="${mode==='singleplay'&&selectedGenres.includes('arcade')?'true':'false'}">싱글플레이 · 아케이드</button>
+            <button class="quick-pill${device==='touch'?' active':''}" type="button" data-quick-toggle="touch" aria-pressed="${device==='touch'?'true':'false'}">터치 지원</button>
+            <button class="quick-pill${sort==='updated'?' active':''}" type="button" data-quick-toggle="updated" aria-pressed="${sort==='updated'?'true':'false'}">최근 업데이트</button>
           </div>
         </div>
         <span class="section-count">${games.length}개 게임</span>
@@ -520,15 +525,40 @@
       :`<div class="page">${librarySectionHtml}</div>`;
     if(isHomePortal&&!state.limited)void window.PlayHubShorts?.mountHomeShelf($('home-shorts-shelf'),{api,navigate});
     const filterForm=$('browse-filters');
-    const applyBrowseFilters=(nextGenre=state.genre)=>{
+    const applyBrowseFilters=(nextGenres=selectedGenres,overrides={})=>{
       const params=new URLSearchParams({view:'browse'});
       if(state.query)params.set('q',state.query);
-      if(nextGenre&&nextGenre!=='all')params.set('genre',nextGenre);
-      for(const [name,value] of new FormData(filterForm))if(!['all','default'].includes(value))params.set(name,value);
+      const cleanGenres=[...new Set((Array.isArray(nextGenres)?nextGenres:[]).filter(g=>g&&g!=='all'))];
+      if(cleanGenres.length)params.set('genre',cleanGenres.join(','));
+      const formEntries=Object.fromEntries(new FormData(filterForm));
+      const merged={...formEntries,...overrides};
+      for(const [name,value] of Object.entries(merged))if(value&&!['all','default'].includes(value))params.set(name,value);
       navigate('/?'+params);
     };
     for(const button of $('app').querySelectorAll('[data-genre-filter]')){
-      button.addEventListener('click',()=>applyBrowseFilters(button.dataset.genreFilter));
+      button.addEventListener('click',()=>{
+        const value=button.dataset.genreFilter;
+        if(value==='all'){applyBrowseFilters([]);return;}
+        const exists=selectedGenres.includes(value);
+        const next=exists?selectedGenres.filter(g=>g!==value):[...selectedGenres,value];
+        applyBrowseFilters(next);
+      });
+    }
+    const clearBtn=$('app').querySelector('[data-clear-filters]');
+    if(clearBtn)clearBtn.addEventListener('click',()=>applyBrowseFilters([],{mode:'all',device:'all',control:'all',sort:'default'}));
+    for(const pill of $('app').querySelectorAll('[data-quick-toggle]')){
+      pill.addEventListener('click',()=>{
+        const kind=pill.dataset.quickToggle;
+        if(kind==='singleplay-arcade'){
+          const on=mode==='singleplay'&&selectedGenres.includes('arcade');
+          const nextGenres=on?selectedGenres.filter(g=>g!=='arcade'):[...selectedGenres,'arcade'];
+          applyBrowseFilters(nextGenres,{mode:on?'all':'singleplay'});
+        }else if(kind==='touch'){
+          applyBrowseFilters(selectedGenres,{device:device==='touch'?'all':'touch'});
+        }else if(kind==='updated'){
+          applyBrowseFilters(selectedGenres,{sort:sort==='updated'?'default':'updated'});
+        }
+      });
     }
     filterForm.addEventListener('change',()=>applyBrowseFilters());
     filterForm.addEventListener('submit',event=>{
@@ -583,8 +613,10 @@
     if(state.allMetadata.has(id)&&!state.limited)empty('지금은 쉬고 있는 게임이에요','이 게임은 현재 공개 상태가 아닙니다. 다른 게임을 만나보세요.');
     else empty('게임을 찾을 수 없어요','주소를 확인하거나 지금 이용할 수 있는 다른 게임을 골라보세요.');
     return;}
+    const detailRelease=new URLSearchParams(location.search).get('release')||'';
+    const gameApiQuery=detailRelease?`?release=${encodeURIComponent(detailRelease)}`:'';
     const manifestPromise=ensureManifest(id);
-    if(!state.limited){try{await api('/api/games/'+encodeURIComponent(id));}catch(error){if(route!==state.route)return;if(error.status===404){empty('지금은 쉬고 있는 게임이에요','운영자가 이 게임의 공개를 중단했습니다. 다른 게임을 만나보세요.');return;}banner('서버의 최신 게임 상태를 확인하지 못했습니다. 게임 시작 때 다시 확인합니다.');}}
+    if(!state.limited){try{const liveData=await api('/api/games/'+encodeURIComponent(id)+gameApiQuery);if(liveData&&liveData.id===id)Object.assign(game,normalizeGame(liveData));}catch(error){if(route!==state.route)return;if(error.status===404){empty('지금은 쉬고 있는 게임이에요','운영자가 이 게임의 공개를 중단했습니다. 다른 게임을 만나보세요.');return;}banner('서버의 최신 게임 상태를 확인하지 못했습니다. 게임 시작 때 다시 확인합니다.');}}
     await manifestPromise;
     if(route!==state.route)return;
     if(state.allMetadata.has(id)){const updated=normalizeGame(game);Object.assign(game,updated);}
@@ -911,7 +943,9 @@
     $('search').value=state.query;
     const explicitLocale=localeFromUrl();
     if(explicitLocale&&state.locale!==explicitLocale)applyLocale(explicitLocale,{remember:true});
-    state.genre=state.games.some(game=>game.tags.includes(params.get('genre')))?params.get('genre'):'all';
+    const requestedGenres=params.getAll('genre').flatMap(v=>String(v||'').split(',')).map(s=>s.trim()).filter(Boolean);
+    state.genres=[...new Set(requestedGenres.filter(tag=>state.games.some(game=>game.tags.includes(tag))))];
+    state.genre=state.genres[0]||'all';
     state.mode=['singleplay','mo','mmo'].includes(params.get('mode'))?params.get('mode'):'all';
     state.device=['touch','non-touch'].includes(params.get('device'))?params.get('device'):'all';
     state.control=Object.hasOwn(controlLabels,params.get('control'))?params.get('control'):'all';
@@ -1029,7 +1063,7 @@
   async function startPlay(game){if(state.active||state.authChanging)return;if(state.authStale){await refreshConnection(true);return;}const route=state.route;const button=$('play-button');if(!button)return;button.disabled=true;button.textContent='게임을 연결하고 있어요…';
     try{let local=state.limited,play;
       if(local){await allowLocal(game);play={id:'local-'+uuid(),gameId:game.id,kind:'local'};}
-      else{try{event('play_click',game.id);if(state.preparedPlay?.gameId===game.id&&state.preparedPlay.epoch===state.sessionEpoch){await api('/api/games/'+encodeURIComponent(game.id));play=state.preparedPlay;state.preparedPlay=null;}else play=await api('/api/play-sessions',{method:'POST',body:{gameId:game.id},timeout:3500});}
+      else{try{const releaseId=new URLSearchParams(location.search).get('release')||'';event('play_click',game.id);if(!releaseId&&state.preparedPlay?.gameId===game.id&&state.preparedPlay.epoch===state.sessionEpoch){await api('/api/games/'+encodeURIComponent(game.id));play=state.preparedPlay;state.preparedPlay=null;}else play=await api('/api/play-sessions',{method:'POST',body:{gameId:game.id,...(releaseId?{releaseId}:{})},timeout:3500});}
         catch(error){if(!Rules.allowsLocal(error))throw error;await allowLocal(game);local=true;state.limited=true;if(state.session?.kind==='anonymous')state.authStale=false;state.events=[];banner('서버 연결 또는 쿠키를 사용할 수 없어 로컬 모드로 제공합니다. 이 탭의 임시 기록은 서버에 자동 연결되지 않습니다.');updateAccount();play={id:'local-'+uuid(),gameId:game.id,kind:'local'};toast('로컬 모드로 시작합니다. 서버 저장·게임 통계 없이 이 탭에만 임시 저장됩니다.');}}
       if(!play.id||play.gameId!==game.id)throw new Error('플레이 세션을 만들지 못했습니다.');if(state.session&&!local){state.session.kind=play.kind||'guest';updateAccount();}
       if(route!==state.route||!document.contains(button)){if(!local)event('game_end',game.id,{reason:'launch_cancelled'},{play_session_id:play.id});return;}
@@ -1401,9 +1435,12 @@
     const manifest=state.allMetadata.get(game.id)||{};
     const localize=value=>typeof value==='string'?value:value?.ko||value?.en||'';
     const assetRoot=`/games/${game.id}/`;
-    const apiCover=typeof game.coverUrl==='string'&&game.coverUrl.startsWith(assetRoot)?game.coverUrl.slice(assetRoot.length):'';
+    const rawApiCover=typeof game.coverUrl==='string'?game.coverUrl.trim():'';
+    const isDirectCover=/^(?:\/(?:live-games|play-ugc|games)\/|https:\/\/)/i.test(rawApiCover)&&!rawApiCover.includes('..');
+    const apiCover=rawApiCover.startsWith(assetRoot)?rawApiCover.slice(assetRoot.length):'';
     const cover=manifest.media?.cover||apiCover;
     const safeCover=typeof cover==='string'&&/^(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_.-]+$/.test(cover)&&!cover.includes('..');
+    const resolvedCover=isDirectCover?rawApiCover:(assetRoot+(safeCover?cover:'assets/cover.svg'));
     return {
       id:game.id,
       title:localize(game.title)||localize(manifest.title)||game.id,
@@ -1415,8 +1452,9 @@
       deployMode:game.deployMode||manifest.deployMode||'singleplay',
       controls:Array.isArray(game.controls)?game.controls:Array.isArray(manifest.controls)?manifest.controls:[],
       orientation:game.orientation||manifest.viewport?.orientation,
-      pointerLock:manifest.capabilities?.pointerLock===true,
-      cover:assetRoot+(safeCover?cover:'assets/cover.svg'),
+      pointerLock:game.pointerLock===true||manifest.capabilities?.pointerLock===true,
+      entryUrl:typeof game.entryUrl==='string'?game.entryUrl:undefined,
+      cover:resolvedCover,
       publishedOn:game.publishedOn??manifest.publishedOn,
       updatedOn:game.updatedOn??manifest.updatedOn,
     };
