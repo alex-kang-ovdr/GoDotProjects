@@ -150,11 +150,30 @@ export function applyPalProfileOverride(baseProfile, override) {
   return next;
 }
 
+export function defaultBgmMix() {
+  return {
+    layers: {
+      piano: { enabled: true, solo: false, gain: 1.0 },
+      strings: { enabled: true, solo: false, gain: 1.0 },
+      flute: { enabled: true, solo: false, gain: 1.0 },
+      harp: { enabled: true, solo: false, gain: 1.0 },
+      glass: { enabled: true, solo: false, gain: 1.0 },
+      violin: { enabled: true, solo: false, gain: 1.0 },
+      perc: { enabled: true, solo: false, gain: 1.0 },
+    },
+    eq: {
+      enabled: true,
+      bands: { sub: 1.5, lowMid: -1.0, mid: 0.5, presence: 1.5, air: 2.5 },
+    },
+  };
+}
+
 export function defaultSfxOverrides() {
   return {
-    version: 2,
+    version: 3,
     master: { volume: 0.78, power: 1.0, random: 0.06, reverb: 0.28, bgm: true },
     cues: {},
+    bgmMix: defaultBgmMix(),
     customSynth: {
       name: '팰 스피어 공명 (어쿠스틱)',
       tone1: { enabled: true, type: 'sine', f1: 185, f2: 58, delay: 0, dur: 0.28, vol: 0.24, cutoff: 1400 },
@@ -178,10 +197,32 @@ export function loadSfxOverrides(storage) {
     const tone2 = { ...base.customSynth.tone2, ...(rawSynth.tone2 || {}) };
     tone1.type = sanitizeWave(tone1.type);
     tone2.type = sanitizeWave(tone2.type);
+    const rawBgm = raw.bgmMix && typeof raw.bgmMix === 'object' ? raw.bgmMix : {};
+    const mergedLayers = {};
+    for (const [k, def] of Object.entries(base.bgmMix.layers)) {
+      const ov = rawBgm.layers?.[k];
+      mergedLayers[k] = {
+        enabled: ov?.enabled !== undefined ? Boolean(ov.enabled) : def.enabled,
+        solo: ov?.solo !== undefined ? Boolean(ov.solo) : false,
+        gain: Number.isFinite(Number(ov?.gain)) ? Math.max(0, Math.min(1.8, Number(ov.gain))) : def.gain,
+      };
+    }
+    const mergedBands = {};
+    for (const [k, defVal] of Object.entries(base.bgmMix.eq.bands)) {
+      const v = Number(rawBgm.eq?.bands?.[k]);
+      mergedBands[k] = Number.isFinite(v) ? Math.max(-12, Math.min(12, v)) : defVal;
+    }
     return {
       ...base,
       master: { ...base.master, ...(raw.master || {}) },
       cues: raw.cues && typeof raw.cues === 'object' ? { ...raw.cues } : {},
+      bgmMix: {
+        layers: mergedLayers,
+        eq: {
+          enabled: rawBgm.eq?.enabled !== undefined ? Boolean(rawBgm.eq.enabled) : base.bgmMix.eq.enabled,
+          bands: mergedBands,
+        },
+      },
       customSynth: {
         ...base.customSynth,
         ...rawSynth,
@@ -200,7 +241,7 @@ export function saveSfxOverrides(cfg, storage) {
   const s = getStorage(storage);
   if (!s || !cfg) return false;
   try {
-    s.setItem(SFX_OVERRIDES_KEY, JSON.stringify({ ...cfg, version: 2, updatedAt: new Date().toISOString() }));
+    s.setItem(SFX_OVERRIDES_KEY, JSON.stringify({ ...cfg, version: 3, updatedAt: new Date().toISOString() }));
     return true;
   } catch {
     return false;

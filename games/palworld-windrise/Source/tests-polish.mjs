@@ -4,7 +4,7 @@
  */
 import assert from 'node:assert/strict';
 import * as THREE from '../Web/vendor/three.module.js';
-import { createPalAudio, SFX_CATALOG, BGM_SCENES } from '../Web/audio.js';
+import { createPalAudio, SFX_CATALOG, BGM_SCENES, BGM_LAYERS, BGM_EQ_BANDS } from '../Web/audio.js';
 import { createEffects } from '../Web/effects.js';
 import { createWorld, computeAtmosphereState } from '../Web/world.js';
 import { freshState, loadState, SAVE_KEY, zoneAt, WINDRISE_ZONES } from '../Web/game-data.js';
@@ -84,6 +84,21 @@ test('PalSFX v3.0 Acoustic Remaster supports all 47 cues, spatial culling, coold
   assert.equal(audio.getStats().bgmMode, 'explore');
   assert.equal(audio.getStats().bgmScene, 'night');
   assert.equal(audio.triggerNextBgmPhrase('day'), true);
+
+  // Verify 7-stem BGM instrument layers (Mute/Solo/Gain) & 5-band Equalizer API + persistence
+  assert.equal(BGM_LAYERS.length, 7, 'BGM mixer must expose 7 instrument layers');
+  assert.equal(BGM_EQ_BANDS.length, 5, 'BGM equalizer must expose 5 frequency bands');
+  assert.equal(audio.setBgmLayer('piano', { solo: true, gain: 1.3 }), true);
+  assert.deepEqual(audio.getStats().bgmActiveLayers, ['piano'], 'Soloing piano must isolate only piano layer');
+  assert.equal(audio.setBgmLayer('piano', { solo: false }), true);
+  assert.equal(audio.setBgmLayer('perc', { enabled: false }), true);
+  assert.equal(audio.getStats().bgmActiveLayers.includes('perc'), false, 'Muted perc layer must be excluded');
+  assert.equal(audio.setBgmEq({ enabled: true, bands: { sub: 6, air: -4 } }), true);
+  assert.equal(audio.getBgmMix().eq.bands.sub, 6);
+  const eqCurve = audio.getBgmEqCurve([80, 1000, 9000]);
+  assert.ok(eqCurve[0] > 2.0 && eqCurve[2] < -1.0, 'EQ frequency response curve must reflect sub boost and air cut');
+  assert.equal(audio.setBgmEq({ enabled: false }), true);
+  assert.equal(audio.getBgmEqCurve([80, 1000, 9000])[0], 0, 'Bypassed EQ must output flat 0dB curve');
 
   audio.configure({ sound: false, bgm: false, sfxVolume: 0.5, reverb: 0.1 });
   assert.equal(audio.play('success'), false, 'Muted audio must not play');

@@ -273,6 +273,49 @@ input[type=range] { width: 100%; accent-color: var(--cyan); cursor: pointer; }
   background: #173144; border: 1px solid var(--line); font-size: 12px;
 }
 .seq-step.active { background: #2b6078; border-color: var(--gold); color: #fff6c9; }
+/* BGM Instrument Layer Mixer & 5-Band Studio Equalizer */
+.bgm-scene-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.bgm-scene-btn {
+  text-align: left; padding: 7px 9px; border-radius: 7px;
+  background: #142a3b; border: 1px solid #406b8255; transition: background .12s, border-color .12s;
+}
+.bgm-scene-btn:hover { background: #1d3d54; border-color: #84e4f588; }
+.bgm-scene-btn.selected { background: linear-gradient(145deg, #1d4a63, #17364c); border-color: var(--cyan); box-shadow: 0 0 12px #7eeeff26; }
+.bgm-scene-btn strong { display: flex; align-items: center; justify-content: space-between; gap: 4px; font-size: 12px; color: #f0f9fc; }
+.bgm-scene-btn span { display: block; font-size: 10.5px; color: var(--muted); margin-top: 2px; line-height: 1.3; }
+.bgm-scene-btn.full { grid-column: 1 / -1; }
+.stem-list { display: flex; flex-direction: column; gap: 6px; }
+.stem-row {
+  display: grid; grid-template-columns: minmax(96px, 1fr) auto auto minmax(68px, 1.15fr) 36px;
+  align-items: center; gap: 6px; padding: 6px 8px; border-radius: 7px;
+  background: #112433; border: 1px solid #406b8244; transition: opacity .15s, border-color .15s;
+}
+.stem-row.muted { opacity: 0.48; }
+.stem-row.soloed { border-color: var(--gold); background: #22343f; }
+.stem-name { display: flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; color: #e8f6fb; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stem-toggle {
+  min-width: 24px; height: 22px; padding: 0 5px; border-radius: 4px; font-size: 10.5px; font-weight: 800;
+  background: #183447; border: 1px solid #598ea566; color: #9ec0ce; cursor: pointer;
+}
+.stem-toggle.on { background: #1e576e; border-color: var(--cyan); color: #e6fbff; }
+.stem-toggle.mute-on { background: #5a252a; border-color: #f0867a; color: #ffd9d4; }
+.stem-toggle.solo-on { background: #665018; border-color: var(--gold); color: #fff0b8; }
+.stem-row input[type=range] { width: 100%; margin: 0; accent-color: var(--cyan); }
+.stem-pct { font-size: 11px; color: var(--cyan); text-align: right; font-variant-numeric: tabular-nums; }
+.eq-canvas-wrap {
+  border-radius: 8px; overflow: hidden; border: 1px solid var(--line-strong);
+  background: linear-gradient(180deg, #0b1b29, #08131e); margin-bottom: 8px;
+}
+.eq-canvas-wrap canvas { display: block; width: 100%; height: 108px; }
+.eq-bands-list { display: flex; flex-direction: column; gap: 6px; }
+.eq-band-row {
+  display: grid; grid-template-columns: 50px minmax(72px, 0.9fr) minmax(80px, 1.3fr) 44px;
+  align-items: center; gap: 6px; font-size: 11.5px;
+}
+.eq-band-freq { font-weight: 700; color: var(--gold); font-variant-numeric: tabular-nums; }
+.eq-band-name { color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.eq-band-row input[type=range] { width: 100%; margin: 0; accent-color: var(--cyan); }
+.eq-band-val { text-align: right; color: var(--cyan); font-weight: 700; font-variant-numeric: tabular-nums; }
 .toast-banner {
   position: fixed; right: 18px; bottom: 18px; z-index: 90;
   padding: 10px 16px; border-radius: 7px; font-size: 13px; font-weight: 600;

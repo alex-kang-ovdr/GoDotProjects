@@ -13,7 +13,7 @@
  *
  * 100% original procedural Web Audio DSP; contains zero copyrighted audio recordings.
  */
-import { loadSfxOverrides } from './studio-store.js';
+import { loadSfxOverrides, defaultBgmMix } from './studio-store.js';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const rand = (a, b) => a + Math.random() * (b - a);
@@ -25,6 +25,24 @@ export const BGM_SCENES = Object.freeze([
   { id: 'night', icon: '🌙', name: '별빛 야간 · 고요한 야상곡', subtitle: '투명한 고음 야상곡 피아노 + 글래스 하모닉 + 별빛 하프', color: '#9ab8ff' },
   { id: 'sky', icon: '☁', name: '하늘 섬 · 고대 유적', subtitle: 'TotK풍 E-Lydian 글래스 공명 + 몽환 하프 + 하늘 플루트', color: '#7eeeff' },
   { id: 'boss', icon: '⚔', name: '알파 보스전 · 격정 피아노', subtitle: '가디언/보스풍 스타카토 피아노 오스티나토 + 타이코 + 격정 현악', color: '#ff8a9e' },
+]);
+
+export const BGM_LAYERS = Object.freeze([
+  { id: 'piano', icon: '🎹', name: '펠트 피아노', desc: '인상파 멜로디 · 보스 오스티나토', color: '#ffe08a' },
+  { id: 'strings', icon: '🎻', name: '쳄버 현악', desc: '24dB 첼로 · 비올라 · 바이올린 스웰', color: '#f7a278' },
+  { id: 'flute', icon: '🪈', name: '목관 플루트', desc: '오픈월드 숨소리 대나무 플루트', color: '#8ef0c0' },
+  { id: 'harp', icon: '🎼', name: '콘서트 하프', desc: 'Karplus-Strong 물리 현악 글리산도', color: '#8ee6ff' },
+  { id: 'glass', icon: '✨', name: '유리 공명', desc: 'TotK 하늘 섬 · 조나우 하모닉', color: '#c4b8ff' },
+  { id: 'violin', icon: '🎻', name: '솔로 바이올린', desc: '노을 · 보스전 포르타멘토 선율', color: '#ff96b8' },
+  { id: 'perc', icon: '🥁', name: '타이코 · 타악', desc: '콘서트 타이코 북 · 림 클릭', color: '#ffb870' },
+]);
+
+export const BGM_EQ_BANDS = Object.freeze([
+  { id: 'sub', label: '80Hz', name: '저음 · 타이코', type: 'lowshelf', freq: 80, q: 0.7 },
+  { id: 'lowMid', label: '280Hz', name: '온기 · 첼로', type: 'peaking', freq: 280, q: 1.0 },
+  { id: 'mid', label: '1.0kHz', name: '피아노 · 플루트', type: 'peaking', freq: 1000, q: 1.0 },
+  { id: 'presence', label: '3.2kHz', name: '하프 · 명료도', type: 'peaking', freq: 3200, q: 1.1 },
+  { id: 'air', label: '9.0kHz', name: '공기감 · 유리', type: 'highshelf', freq: 9000, q: 0.7 },
 ]);
 
 export const SFX_CATALOG = Object.freeze([
@@ -962,6 +980,7 @@ export function createPalAudio(initialOptions = {}) {
   const stored = initialOptions.ignoreStoredOverrides ? null : loadSfxOverrides();
   let ac = null;
   let bus = null;
+  let bgmBus = null;
   let analyser = null;
   let bgmGain = null;
   let ambGain = null;
@@ -974,6 +993,92 @@ export function createPalAudio(initialOptions = {}) {
   let pitchRandom = clamp(Number(initialOptions.random ?? stored?.master?.random ?? 0.06), 0, 0.25);
   let reverbAmount = clamp(Number(initialOptions.reverb ?? stored?.master?.reverb ?? 0.28), 0, 0.70);
   let cueOverrides = stored?.cues ? { ...stored.cues } : {};
+
+  function normalizeBgmMix(raw) {
+    const def = defaultBgmMix();
+    const layers = {};
+    for (const l of BGM_LAYERS) {
+      const ov = raw?.layers?.[l.id];
+      layers[l.id] = {
+        enabled: ov?.enabled !== undefined ? Boolean(ov.enabled) : def.layers[l.id].enabled,
+        solo: ov?.solo !== undefined ? Boolean(ov.solo) : false,
+        gain: Number.isFinite(Number(ov?.gain)) ? clamp(Number(ov.gain), 0, 1.8) : def.layers[l.id].gain,
+      };
+    }
+    const bands = {};
+    for (const b of BGM_EQ_BANDS) {
+      const v = Number(raw?.eq?.bands?.[b.id]);
+      bands[b.id] = Number.isFinite(v) ? clamp(v, -12, 12) : def.eq.bands[b.id];
+    }
+    return {
+      layers,
+      eq: {
+        enabled: raw?.eq?.enabled !== undefined ? Boolean(raw.eq.enabled) : def.eq.enabled,
+        bands,
+      },
+    };
+  }
+
+  let bgmMix = normalizeBgmMix(initialOptions.bgmMix || stored?.bgmMix);
+
+  function computeStemGain(mix, layerId) {
+    const anySolo = BGM_LAYERS.some(l => Boolean(mix.layers[l.id]?.solo));
+    const st = mix.layers[layerId];
+    if (!st) return 1;
+    if (anySolo) return st.solo ? st.gain : 0;
+    return st.enabled ? st.gain : 0;
+  }
+
+  function buildBgmBus(ctx, mix, destDry, destVerb, initialGain = 0.0001) {
+    const outGain = ctx.createGain();
+    outGain.gain.value = initialGain;
+    outGain.connect(destDry);
+    if (destVerb) {
+      const vSend = ctx.createGain();
+      vSend.gain.value = 1.25;
+      outGain.connect(vSend);
+      vSend.connect(destVerb);
+    }
+
+    // 5-Band Studio BGM Equalizer chain (80Hz LowShelf -> 280Hz -> 1kHz -> 3.2kHz -> 9kHz HighShelf)
+    const eqFilters = {};
+    let head = outGain;
+    for (let i = BGM_EQ_BANDS.length - 1; i >= 0; i--) {
+      const b = BGM_EQ_BANDS[i];
+      const f = ctx.createBiquadFilter();
+      f.type = b.type;
+      f.frequency.value = b.freq;
+      f.Q.value = b.q;
+      f.gain.value = mix.eq.enabled ? (mix.eq.bands[b.id] || 0) : 0;
+      f.connect(head);
+      head = f;
+      eqFilters[b.id] = f;
+    }
+
+    // 7 Independent Instrument Stem Gain Buses
+    const stems = {};
+    for (const l of BGM_LAYERS) {
+      const g = ctx.createGain();
+      g.gain.value = computeStemGain(mix, l.id);
+      g.connect(head);
+      stems[l.id] = g;
+    }
+
+    return { outGain, stems, eqFilters, eqInput: head };
+  }
+
+  function syncBgmBus() {
+    if (!ac || !bgmBus) return;
+    const t = ac.currentTime;
+    for (const l of BGM_LAYERS) {
+      const g = bgmBus.stems[l.id];
+      if (g) g.gain.setTargetAtTime(computeStemGain(bgmMix, l.id), t, 0.03);
+    }
+    for (const b of BGM_EQ_BANDS) {
+      const f = bgmBus.eqFilters[b.id];
+      if (f) f.gain.setTargetAtTime(bgmMix.eq.enabled ? (bgmMix.eq.bands[b.id] || 0) : 0, t, 0.03);
+    }
+  }
 
   let activeVoices = 0;
   let bgmMode = 'explore';
@@ -1014,13 +1119,8 @@ export function createPalAudio(initialOptions = {}) {
       bus.compressor.connect(analyser);
       analyser.connect(ac.destination);
 
-      bgmGain = ac.createGain();
-      bgmGain.gain.value = 0.0001;
-      bgmGain.connect(bus.dry);
-      const bgmVerbSend = ac.createGain();
-      bgmVerbSend.gain.value = 1.25;
-      bgmGain.connect(bgmVerbSend);
-      bgmVerbSend.connect(bus.verb);
+      bgmBus = buildBgmBus(ac, bgmMix, bus.dry, bus.verb, 0.0001);
+      bgmGain = bgmBus.outGain;
 
       ambGain = ac.createGain();
       ambGain.gain.value = 0.0001;
@@ -1043,6 +1143,7 @@ export function createPalAudio(initialOptions = {}) {
     bus.wet.gain.setTargetAtTime(reverbAmount, t, 0.02);
     if (bgmGain) bgmGain.gain.setTargetAtTime(enabled && bgmEnabled ? 0.42 : 0.0001, t, 0.22);
     if (ambGain) ambGain.gain.setTargetAtTime(enabled && bgmEnabled ? 0.16 : 0.0001, t, 0.28);
+    syncBgmBus();
   }
 
   function startAmbienceBed() {
@@ -1276,10 +1377,11 @@ export function createPalAudio(initialOptions = {}) {
 
   // =========================================================================
   // MODERN ZELDA (BotW / TotK) ADAPTIVE IMPRESSIONIST PIANO & ORCHESTRA BGM
-  // 100% original procedural composition & physical acoustic modeling
+  // 7 Independent Instrument Stems -> 5-Band Studio EQ -> Master Reverb Bus
   // =========================================================================
-  function createZeldaOrchestra(ctx, dest, verbTarget, ctxBanks, onStart, onEnd) {
-    const panConnect = (node, pan, target = dest) => {
+  function createZeldaOrchestra(ctx, targetBgmBus, ctxBanks, onStart, onEnd) {
+    const stems = targetBgmBus.stems;
+    const panConnect = (node, pan, target) => {
       if (typeof ctx.createStereoPanner === 'function') {
         const sp = ctx.createStereoPanner();
         sp.pan.value = clamp(pan, -0.85, 0.85);
@@ -1301,7 +1403,7 @@ export function createPalAudio(initialOptions = {}) {
       lp.Q.value = 0.65;
       lp.frequency.setValueAtTime(clamp(freq * (3.2 + vel * 5.2), 520, 6200), t);
       lp.frequency.exponentialRampToValueAtTime(clamp(freq * 1.75, 240, 2600), t + Math.max(0.25, dur * 0.62));
-      panConnect(lp, pan, dest);
+      panConnect(lp, pan, stems.piano);
 
       // Soft physical felt hammer thump transient (key mechanical warmth)
       if (ctxBanks?.impulse) {
@@ -1360,7 +1462,7 @@ export function createPalAudio(initialOptions = {}) {
       env.gain.linearRampToValueAtTime(vol, t + Math.min(attack, dur * 0.45));
       env.gain.setValueAtTime(vol * 0.92, t + Math.max(attack + 0.05, dur * 0.65));
       env.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-      lp2.connect(env); env.connect(dest);
+      lp2.connect(env); env.connect(stems.strings);
 
       midis.forEach((m, i) => {
         const f = midiHz(m);
@@ -1402,7 +1504,7 @@ export function createPalAudio(initialOptions = {}) {
       g.gain.setValueAtTime(vol * 0.88, t + dur * 0.68);
       g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
       o.connect(g); o2g.connect(g);
-      panConnect(g, pan, dest);
+      panConnect(g, pan, stems.flute);
       onStart?.(); o.onended = () => onEnd?.();
       vib.start(t); vib.stop(t + dur + 0.05);
       o.start(t); o.stop(t + dur + 0.05);
@@ -1416,7 +1518,7 @@ export function createPalAudio(initialOptions = {}) {
         ag.gain.setValueAtTime(0.0001, t);
         ag.gain.linearRampToValueAtTime(vol * 0.34, t + 0.14);
         ag.gain.exponentialRampToValueAtTime(0.0001, t + dur * 0.85);
-        air.connect(bp); bp.connect(ag); panConnect(ag, pan, dest);
+        air.connect(bp); bp.connect(ag); panConnect(ag, pan, stems.flute);
         air.start(t, 0.15, Math.min(1.9, dur));
       }
     }
@@ -1431,7 +1533,7 @@ export function createPalAudio(initialOptions = {}) {
       lp.frequency.exponentialRampToValueAtTime(clamp(f * 1.8, 550, 3200), t + dur);
       const g = ctx.createGain(); g.gain.value = vol;
       src.connect(lp); lp.connect(g);
-      panConnect(g, pan, dest);
+      panConnect(g, pan, stems.harp);
       onStart?.(); src.onended = () => onEnd?.();
       src.start(t);
     }
@@ -1445,10 +1547,10 @@ export function createPalAudio(initialOptions = {}) {
         const g = ctx.createGain();
         const pd = dur * dMul;
         g.gain.setValueAtTime(0.0001, t);
-        g.gain.linearRampToValueAtTime(vol * amp, t + Math.min(0.65, pd * 0.32));
+        g.gain.linearRampToValueAtTime(vol * amp * 1.35, t + Math.min(0.65, pd * 0.32));
         g.gain.exponentialRampToValueAtTime(0.0001, t + pd);
         o.connect(g);
-        panConnect(g, pan, verbTarget || dest);
+        panConnect(g, pan, stems.glass);
         onStart?.(); o.onended = () => onEnd?.();
         o.start(t); o.stop(t + pd + 0.05);
       });
@@ -1477,7 +1579,7 @@ export function createPalAudio(initialOptions = {}) {
       g.gain.linearRampToValueAtTime(vol * 1.55, t + Math.min(0.16, dur * 0.25));
       g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
       o.connect(bp); bp.connect(lp); lp.connect(g);
-      panConnect(g, pan, dest);
+      panConnect(g, pan, stems.violin);
       onStart?.(); o.onended = () => onEnd?.();
       vib.start(t); vib.stop(t + dur + 0.04);
       o.start(t); o.stop(t + dur + 0.04);
@@ -1492,7 +1594,7 @@ export function createPalAudio(initialOptions = {}) {
           const g = ctx.createGain();
           g.gain.setValueAtTime(vol * 0.85, t);
           g.gain.exponentialRampToValueAtTime(0.0001, t + 0.055);
-          s.connect(bp); bp.connect(g); panConnect(g, pan, dest);
+          s.connect(bp); bp.connect(g); panConnect(g, pan, stems.perc);
           s.start(t, 0, 0.045);
         }
         return;
@@ -1504,7 +1606,7 @@ export function createPalAudio(initialOptions = {}) {
       g.gain.setValueAtTime(0.0001, t);
       g.gain.linearRampToValueAtTime(vol, t + 0.006);
       g.gain.exponentialRampToValueAtTime(0.0001, t + 0.32);
-      o.connect(g); panConnect(g, pan, dest);
+      o.connect(g); panConnect(g, pan, stems.perc);
       onStart?.(); o.onended = () => onEnd?.();
       o.start(t); o.stop(t + 0.34);
       if (ctxBanks?.brown) {
@@ -1513,7 +1615,7 @@ export function createPalAudio(initialOptions = {}) {
         const sg = ctx.createGain();
         sg.gain.setValueAtTime(vol * 0.55, t);
         sg.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
-        skin.connect(lp); lp.connect(sg); panConnect(sg, pan, dest);
+        skin.connect(lp); lp.connect(sg); panConnect(sg, pan, stems.perc);
         skin.start(t, 0.05, 0.24);
       }
     }
@@ -1697,8 +1799,7 @@ export function createPalAudio(initialOptions = {}) {
     if (!ensure()) return true;
     const orch = createZeldaOrchestra(
       ac,
-      bgmGain,
-      bus.verb,
+      bgmBus,
       banks,
       () => { activeVoices++; },
       () => { activeVoices = Math.max(0, activeVoices - 1); }
@@ -1710,8 +1811,8 @@ export function createPalAudio(initialOptions = {}) {
     return true;
   }
 
-  /** Offline render & acoustic PCM audit of any Modern Zelda BGM scene (for WAV export + automated QA). */
-  async function analyzeBgmOffline(scene = 'day', phrases = 2) {
+  /** Offline render & acoustic PCM audit of any Modern Zelda BGM scene (honors active instrument layers & 5-band EQ). */
+  async function analyzeBgmOffline(scene = 'day', phrases = 2, mixOverride = null) {
     const Offline = typeof window !== 'undefined' && (window.OfflineAudioContext || window.webkitOfflineAudioContext);
     if (!Offline) return null;
     const targetScene = BGM_SCENES.some(s => s.id === scene) ? scene : 'day';
@@ -1724,15 +1825,10 @@ export function createPalAudio(initialOptions = {}) {
     const offBus = buildMasterChain(offline, { enabled: true, volume, reverbAmount: Math.max(reverbAmount, 0.32) });
     offBus.compressor.connect(offline.destination);
 
-    const offBgmGain = offline.createGain();
-    offBgmGain.gain.value = 0.56;
-    offBgmGain.connect(offBus.dry);
-    const offVerbSend = offline.createGain();
-    offVerbSend.gain.value = 1.25;
-    offBgmGain.connect(offVerbSend);
-    offVerbSend.connect(offBus.verb);
+    const activeMix = mixOverride ? normalizeBgmMix(mixOverride) : bgmMix;
+    const offBgmBus = buildBgmBus(offline, activeMix, offBus.dry, offBus.verb, 0.56);
 
-    const orch = createZeldaOrchestra(offline, offBgmGain, offBus.verb, offBanks);
+    const orch = createZeldaOrchestra(offline, offBgmBus, offBanks);
     const seeded = makeSeededRand(hashString('zelda-bgm-' + targetScene));
     let cursor = 0.04;
     let lastLabel = '';
@@ -1772,9 +1868,45 @@ export function createPalAudio(initialOptions = {}) {
     };
   }
 
-  async function renderBgmToWav(scene = 'day', phrases = 2) {
-    const res = await analyzeBgmOffline(scene, phrases);
+  async function renderBgmToWav(scene = 'day', phrases = 2, mixOverride = null) {
+    const res = await analyzeBgmOffline(scene, phrases, mixOverride);
     return res ? res.wavBlob : null;
+  }
+
+  /** Compute combined dB frequency response across the 5 BGM EQ filters (uses real Web Audio getFrequencyResponse when live). */
+  function getBgmEqCurve(freqs) {
+    const fArr = freqs instanceof Float32Array ? freqs : new Float32Array(freqs);
+    const dbOut = new Float32Array(fArr.length);
+    if (!bgmMix.eq.enabled) return dbOut;
+    if (ac && bgmBus?.eqFilters) {
+      const mag = new Float32Array(fArr.length);
+      const ph = new Float32Array(fArr.length);
+      for (const b of BGM_EQ_BANDS) {
+        const node = bgmBus.eqFilters[b.id];
+        if (node && typeof node.getFrequencyResponse === 'function') {
+          node.getFrequencyResponse(fArr, mag, ph);
+          for (let i = 0; i < fArr.length; i++) {
+            dbOut[i] += 20 * Math.log10(Math.max(1e-5, mag[i]));
+          }
+        }
+      }
+      return dbOut;
+    }
+    // Smooth analytical RBJ-like log-frequency bell/shelf approximation prior to AudioContext unlock
+    for (let i = 0; i < fArr.length; i++) {
+      const f = Math.max(20, fArr[i]);
+      let sum = 0;
+      for (const b of BGM_EQ_BANDS) {
+        const g = bgmMix.eq.bands[b.id] || 0;
+        if (!g) continue;
+        const oct = Math.log2(f / b.freq);
+        if (b.type === 'lowshelf') sum += g / (1 + Math.exp(oct * 2.4));
+        else if (b.type === 'highshelf') sum += g / (1 + Math.exp(-oct * 2.4));
+        else sum += g * Math.exp(-0.5 * Math.pow(oct * b.q * 1.65, 2));
+      }
+      dbOut[i] = sum;
+    }
+    return dbOut;
   }
 
   function update(dt, env = {}) {
@@ -1813,8 +1945,7 @@ export function createPalAudio(initialOptions = {}) {
 
     const orch = createZeldaOrchestra(
       ac,
-      bgmGain,
-      bus.verb,
+      bgmBus,
       banks,
       () => { activeVoices++; },
       () => { activeVoices = Math.max(0, activeVoices - 1); }
@@ -1822,6 +1953,41 @@ export function createPalAudio(initialOptions = {}) {
     const res = scheduleZeldaScenePhrase(orch, bgmScene, bgmStep++, ac.currentTime + 0.015, rand);
     bgmNextInterval = res.intervalSec;
     bgmNowPlaying = res.label;
+  }
+
+  function setBgmLayer(layerId, patch = {}) {
+    if (!bgmMix.layers[layerId]) return false;
+    const cur = bgmMix.layers[layerId];
+    bgmMix.layers[layerId] = {
+      enabled: patch.enabled !== undefined ? Boolean(patch.enabled) : cur.enabled,
+      solo: patch.solo !== undefined ? Boolean(patch.solo) : cur.solo,
+      gain: patch.gain !== undefined ? clamp(Number(patch.gain), 0, 1.8) : cur.gain,
+    };
+    syncBgmBus();
+    return true;
+  }
+
+  function setBgmEq(patch = {}) {
+    if (patch.enabled !== undefined) bgmMix.eq.enabled = Boolean(patch.enabled);
+    if (patch.bands && typeof patch.bands === 'object') {
+      for (const b of BGM_EQ_BANDS) {
+        if (patch.bands[b.id] !== undefined) {
+          bgmMix.eq.bands[b.id] = clamp(Number(patch.bands[b.id]), -12, 12);
+        }
+      }
+    }
+    syncBgmBus();
+    return true;
+  }
+
+  function setBgmMix(nextMix) {
+    bgmMix = normalizeBgmMix(nextMix);
+    syncBgmBus();
+    return true;
+  }
+
+  function getBgmMix() {
+    return JSON.parse(JSON.stringify(bgmMix));
   }
 
   function configure(next = {}) {
@@ -1833,6 +1999,7 @@ export function createPalAudio(initialOptions = {}) {
     if (next.power !== undefined) power = clamp(Number(next.power), 0.3, 1.5);
     if (next.random !== undefined) pitchRandom = clamp(Number(next.random), 0, 0.25);
     if (next.cues && typeof next.cues === 'object') cueOverrides = { ...next.cues };
+    if (next.bgmMix && typeof next.bgmMix === 'object') bgmMix = normalizeBgmMix(next.bgmMix);
     syncMix();
   }
 
@@ -1851,6 +2018,11 @@ export function createPalAudio(initialOptions = {}) {
     triggerNextBgmPhrase,
     analyzeBgmOffline,
     renderBgmToWav,
+    getBgmEqCurve,
+    setBgmLayer,
+    setBgmEq,
+    setBgmMix,
+    getBgmMix,
     update,
     configure,
     setCueOverride,
@@ -1867,12 +2039,16 @@ export function createPalAudio(initialOptions = {}) {
       bgmScene,
       bgmNowPlaying,
       bgmStyle: 'modern-zelda-impressionist-orchestra',
+      bgmActiveLayers: BGM_LAYERS.filter(l => computeStemGain(bgmMix, l.id) > 0.001).map(l => l.id),
+      bgmEqEnabled: bgmMix.eq.enabled,
       ready: Boolean(ac),
       cueCount: SFX_CATALOG.length,
       engineVersion: '3.0-acoustic-remaster',
     }),
     catalog: SFX_CATALOG,
     bgmScenes: BGM_SCENES,
+    bgmLayers: BGM_LAYERS,
+    bgmEqBands: BGM_EQ_BANDS,
   };
 
   if (typeof window !== 'undefined') window.PalSFX = api;

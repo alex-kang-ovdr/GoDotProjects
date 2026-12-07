@@ -1,7 +1,8 @@
-import { createPalAudio, SFX_CATALOG, BGM_SCENES } from './audio.js';
+import { createPalAudio, SFX_CATALOG, BGM_SCENES, BGM_LAYERS, BGM_EQ_BANDS } from './audio.js';
 import { PAL_CATALOG } from './pal-catalog.js';
 import {
   defaultSfxOverrides,
+  defaultBgmMix,
   loadSfxOverrides,
   saveSfxOverrides,
   clearSfxOverrides,
@@ -86,7 +87,35 @@ const SYNTH_TEMPLATES = [
   },
 ];
 
+const BGM_LAYER_PRESETS = [
+  {
+    name: '풀 오케스트라',
+    layers: { piano: [true, 1.0], strings: [true, 1.0], flute: [true, 1.0], harp: [true, 1.0], glass: [true, 1.0], violin: [true, 1.0], perc: [true, 1.0] },
+  },
+  {
+    name: '솔로 피아노 (BotW)',
+    layers: { piano: [true, 1.25], strings: [false, 0.8], flute: [false, 0.8], harp: [false, 0.8], glass: [false, 0.8], violin: [false, 0.8], perc: [false, 0.8] },
+  },
+  {
+    name: '몽환 하프·유리',
+    layers: { piano: [true, 0.75], strings: [false, 0.8], flute: [true, 1.15], harp: [true, 1.3], glass: [true, 1.35], violin: [false, 0.8], perc: [false, 0.8] },
+  },
+  {
+    name: '현악·타이코 강조',
+    layers: { piano: [true, 0.95], strings: [true, 1.35], flute: [true, 0.8], harp: [true, 0.85], glass: [true, 0.85], violin: [true, 1.3], perc: [true, 1.35] },
+  },
+];
+
+const BGM_EQ_PRESETS = [
+  { name: '플랫', bands: { sub: 0, lowMid: 0, mid: 0, presence: 0, air: 0 } },
+  { name: '젤다 에어리', bands: { sub: 1.5, lowMid: -1.5, mid: 0.5, presence: 2.0, air: 4.0 } },
+  { name: '따뜻한 펠트', bands: { sub: 2.5, lowMid: 2.0, mid: 0.5, presence: -1.5, air: -2.5 } },
+  { name: '보스 저역 강화', bands: { sub: 5.5, lowMid: 1.5, mid: -1.0, presence: 3.0, air: 1.5 } },
+  { name: '야간 로파이', bands: { sub: 2.0, lowMid: 1.5, mid: -1.0, presence: -4.0, air: -7.5 } },
+];
+
 let config = loadSfxOverrides();
+if (!config.bgmMix) config.bgmMix = defaultBgmMix();
 const audio = createPalAudio({
   sound: true,
   bgm: false,
@@ -94,9 +123,10 @@ const audio = createPalAudio({
   power: config.master.power,
   random: config.master.random,
   reverb: config.master.reverb,
+  bgmMix: config.bgmMix,
   ignoreStoredOverrides: true,
 });
-audio.configure({ cues: config.cues });
+audio.configure({ cues: config.cues, bgmMix: config.bgmMix });
 
 let selectedCue = 'capture';
 let activeCat = 'all';
@@ -261,6 +291,94 @@ function syncAudioMaster() {
     random: config.master.random,
     reverb: config.master.reverb,
     cues: config.cues,
+    bgmMix: config.bgmMix,
+  });
+}
+
+function drawBgmEqCanvas() {
+  const cv = $('bgm-eq-canvas');
+  if (!cv) return;
+  const ctx = cv.getContext('2d');
+  const w = cv.width, h = cv.height;
+  ctx.clearRect(0, 0, w, h);
+
+  // Horizontal dB reference lines (+12, +6, 0, -6, -12)
+  const dbMarks = [12, 6, 0, -6, -12];
+  dbMarks.forEach(db => {
+    const y = h / 2 - (db / 14) * (h * 0.44);
+    ctx.strokeStyle = db === 0 ? 'rgba(126, 238, 255, 0.28)' : 'rgba(126, 238, 255, 0.08)';
+    ctx.lineWidth = db === 0 ? 1.2 : 1;
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+  });
+
+  // Logarithmic frequency axis 40Hz .. 16000Hz
+  const minF = 40, maxF = 16000;
+  const logMin = Math.log10(minF), logMax = Math.log10(maxF);
+  const fToX = f => ((Math.log10(clamp(f, minF, maxF)) - logMin) / (logMax - logMin)) * w;
+
+  BGM_EQ_BANDS.forEach(b => {
+    const x = fToX(b.freq);
+    ctx.strokeStyle = 'rgba(255, 215, 120, 0.12)';
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+  });
+
+  // Compute physical combined EQ curve via Web Audio getFrequencyResponse
+  const N = 120;
+  const freqs = new Float32Array(N);
+  for (let i = 0; i < N; i++) {
+    freqs[i] = Math.pow(10, logMin + (i / (N - 1)) * (logMax - logMin));
+  }
+  const respDb = audio.getBgmEqCurve(freqs);
+  const eqOn = Boolean(config.bgmMix?.eq?.enabled);
+
+  // Filled gradient area under/over 0dB line
+  ctx.beginPath();
+  ctx.moveTo(0, h / 2);
+  for (let i = 0; i < N; i++) {
+    const x = (i / (N - 1)) * w;
+    const y = clamp(h / 2 - (respDb[i] / 14) * (h * 0.44), 4, h - 4);
+    ctx.lineTo(x, y);
+  }
+  ctx.lineTo(w, h / 2);
+  ctx.closePath();
+  const fillGrad = ctx.createLinearGradient(0, 0, 0, h);
+  fillGrad.addColorStop(0, eqOn ? 'rgba(255, 215, 120, 0.34)' : 'rgba(140, 170, 185, 0.14)');
+  fillGrad.addColorStop(0.5, eqOn ? 'rgba(126, 238, 255, 0.18)' : 'rgba(140, 170, 185, 0.08)');
+  fillGrad.addColorStop(1, eqOn ? 'rgba(84, 184, 235, 0.30)' : 'rgba(140, 170, 185, 0.12)');
+  ctx.fillStyle = fillGrad;
+  ctx.fill();
+
+  // Glowing EQ curve stroke
+  ctx.beginPath();
+  for (let i = 0; i < N; i++) {
+    const x = (i / (N - 1)) * w;
+    const y = clamp(h / 2 - (respDb[i] / 14) * (h * 0.44), 4, h - 4);
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.strokeStyle = eqOn ? '#7eeeff' : '#6c8d9e';
+  ctx.lineWidth = 2.2;
+  ctx.shadowColor = eqOn ? '#6ae8ff' : 'transparent';
+  ctx.shadowBlur = eqOn ? 8 : 0;
+  ctx.stroke();
+  ctx.shadowBlur = 0;
+
+  // Control dots + frequency labels for each of the 5 bands
+  ctx.font = '600 9.5px system-ui, sans-serif';
+  ctx.textAlign = 'center';
+  BGM_EQ_BANDS.forEach(b => {
+    const x = fToX(b.freq);
+    const val = eqOn ? (config.bgmMix.eq.bands[b.id] || 0) : 0;
+    const y = clamp(h / 2 - (val / 14) * (h * 0.44), 8, h - 14);
+    ctx.beginPath();
+    ctx.arc(x, y, 4.2, 0, Math.PI * 2);
+    ctx.fillStyle = eqOn ? '#ffd778' : '#7a98a8';
+    ctx.fill();
+    ctx.strokeStyle = '#091724';
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+    ctx.fillStyle = '#a8cad9';
+    ctx.fillText(b.label, clamp(x, 22, w - 22), h - 4);
   });
 }
 
@@ -424,45 +542,107 @@ function renderInspector() {
       if (nums.length) sp.chime.notes = nums;
     };
   } else if (activeTab === 'bgm') {
+    if (!config.bgmMix) config.bgmMix = defaultBgmMix();
+    const bm = config.bgmMix;
+    const anySolo = BGM_LAYERS.some(l => Boolean(bm.layers[l.id]?.solo));
     const activeSc = BGM_SCENES.find(s => s.id === bgmEnv.scene) || BGM_SCENES[0];
     const nowPlaying = audio.getStats().bgmNowPlaying || activeSc.name;
     root.innerHTML = `
       <div>
-        <h3 class="sec-title">최신 젤다(BotW/TotK)풍 적응형 피아노 · 오케스트라 BGM</h3>
-        <p style="font-size:12px;color:var(--muted);margin:0 0 10px">인상파 펠트 피아노·목관 플루트·하프·유리 공명·24dB 쳄버 현악·보스 격정 피아노를 시간대·구역·전투에 맞춰 실시간 생성합니다.</p>
-        <div class="chip-group" style="margin-bottom:10px">
-          <button id="btn-toggle-bgm" class="btn ${bgmLive ? 'primary' : 'cyan'} small" style="flex:1">${bgmLive ? '⏹ BGM·환경음 정지' : '▶ BGM·환경음 실시간 재생'}</button>
-          <button id="btn-next-bgm-phrase" class="btn small">🎹 다음 악구 즉시 연주</button>
+        <h3 class="sec-title">최신 젤다(BotW/TotK)풍 적응형 BGM 장면</h3>
+        <div class="chip-group" style="margin-bottom:8px">
+          <button id="btn-toggle-bgm" class="btn ${bgmLive ? 'primary' : 'cyan'} small" style="flex:1">${bgmLive ? '⏹ BGM 정지' : '▶ BGM 재생'}</button>
+          <button id="btn-next-bgm-phrase" class="btn small">🎹 다음 악구</button>
+          <button id="btn-export-bgm-wav" class="btn small cyan" title="현재 레이어·EQ가 적용된 44.1kHz WAV 저장">⬇ WAV</button>
         </div>
-        <div style="padding:8px 10px;border-radius:8px;background:#0a1824;border:1px solid #7eeeff33;margin-bottom:10px;font-size:12px">
-          <div style="color:var(--muted);font-size:11px">현재 연주 악구</div>
+        <div style="padding:7px 10px;border-radius:7px;background:#0a1824;border:1px solid #7eeeff33;margin-bottom:8px;font-size:11.5px">
           <strong id="bgm-now-playing" style="color:var(--gold)">${esc(nowPlaying)}</strong>
         </div>
-        <div style="display:grid;gap:7px">
-          ${BGM_SCENES.map(sc => `
-            <button class="cue-btn ${bgmEnv.scene === sc.id ? 'selected' : ''}" data-bgm-scene="${sc.id}" style="text-align:left">
-              <div class="cue-top">
-                <strong>${sc.icon} ${esc(sc.name)}</strong>
-                <span class="cue-dot" style="background:${sc.color};box-shadow:0 0 8px ${sc.color}"></span>
-              </div>
+        <div class="bgm-scene-grid">
+          ${BGM_SCENES.map((sc, idx) => `
+            <button class="bgm-scene-btn ${bgmEnv.scene === sc.id ? 'selected' : ''} ${idx === 4 ? 'full' : ''}" data-bgm-scene="${sc.id}">
+              <strong><span>${sc.icon} ${esc(sc.name.split(' · ')[0])}</span><span class="cue-dot" style="background:${sc.color};box-shadow:0 0 8px ${sc.color}"></span></strong>
               <span>${esc(sc.subtitle)}</span>
             </button>
           `).join('')}
         </div>
-        <div class="field" style="margin-top:12px">
+      </div>
+
+      <div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:7px">
+          <h3 class="sec-title" style="margin:0">🎚 악기별 레이어 믹서 (7 Stems)</h3>
+          <button id="btn-reset-stems" class="btn small" style="padding:3px 7px;font-size:11px">↺ 초기화</button>
+        </div>
+        <div class="preset-chips" style="margin-bottom:8px">
+          ${BGM_LAYER_PRESETS.map((pr, i) => `<button class="preset-chip" data-lpreset="${i}">${pr.name}</button>`).join('')}
+        </div>
+        <div class="stem-list">
+          ${BGM_LAYERS.map(l => {
+            const st = bm.layers[l.id] || { enabled: true, solo: false, gain: 1.0 };
+            const effectivelyMuted = anySolo ? !st.solo : !st.enabled;
+            return `<div class="stem-row ${effectivelyMuted ? 'muted' : ''} ${st.solo ? 'soloed' : ''}" data-stem-row="${l.id}">
+              <div class="stem-name" title="${esc(l.desc)}"><span class="cue-dot" style="background:${l.color}"></span>${l.icon} ${esc(l.name)}</div>
+              <button class="stem-toggle ${st.enabled ? 'on' : 'mute-on'}" data-stem-mute="${l.id}" title="레이어 켜기/음소거">${st.enabled ? 'ON' : 'M'}</button>
+              <button class="stem-toggle ${st.solo ? 'solo-on' : ''}" data-stem-solo="${l.id}" title="이 악기만 솔로 청취">S</button>
+              <input type="range" min="0" max="1.8" step="0.05" value="${st.gain}" data-stem-gain="${l.id}" aria-label="${esc(l.name)} 볼륨">
+              <span class="stem-pct" id="osp-${l.id}">${Math.round(st.gain * 100)}%</span>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>
+
+      <div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:7px">
+          <h3 class="sec-title" style="margin:0">🎛 5밴드 BGM 이퀄라이저</h3>
+          <div style="display:flex;gap:5px;align-items:center">
+            <button id="btn-eq-toggle" class="btn small ${bm.eq.enabled ? 'active' : ''}" style="padding:3px 8px;font-size:11px">${bm.eq.enabled ? 'EQ ON' : 'EQ OFF'}</button>
+            <button id="btn-eq-flat" class="btn small" style="padding:3px 7px;font-size:11px">↺ 플랫</button>
+          </div>
+        </div>
+        <div class="preset-chips" style="margin-bottom:8px">
+          ${BGM_EQ_PRESETS.map((pr, i) => `<button class="preset-chip" data-eqpreset="${i}">${pr.name}</button>`).join('')}
+        </div>
+        <div class="eq-canvas-wrap">
+          <canvas id="bgm-eq-canvas" width="360" height="108" aria-label="BGM 5밴드 이퀄라이저 주파수 응답 그래프"></canvas>
+        </div>
+        <div class="eq-bands-list">
+          ${BGM_EQ_BANDS.map(b => {
+            const db = Number(bm.eq.bands[b.id] ?? 0);
+            const sign = db > 0 ? '+' : '';
+            return `<div class="eq-band-row">
+              <span class="eq-band-freq">${b.label}</span>
+              <span class="eq-band-name">${esc(b.name)}</span>
+              <input type="range" min="-12" max="12" step="0.5" value="${db}" data-eq-band="${b.id}" aria-label="${b.label} ${esc(b.name)}">
+              <span class="eq-band-val" id="oeq-${b.id}">${sign}${db.toFixed(1)}dB</span>
+            </div>`;
+          }).join('')}
+        </div>
+        <div class="field" style="margin-top:10px">
           <label>해안 파도·초원 바람결 <output id="ob-coast">${Math.round(bgmEnv.nearCoast * 100)}%</output></label>
           <input id="b-coast" type="range" min="0" max="1" step="0.05" value="${bgmEnv.nearCoast}">
         </div>
-        <button id="btn-export-bgm-wav" class="btn small cyan" style="width:100%;margin-top:10px">⬇ 현재 장면 젤다풍 BGM WAV 저장 (44.1kHz)</button>
       </div>
     `;
+    drawBgmEqCanvas();
+
     const refreshBgmStatus = () => {
       const st = audio.getStats();
       const el = $('bgm-now-playing');
       if (el) el.textContent = st.bgmNowPlaying || activeSc.name;
       $('stage-cue-title').textContent = `🎼 ${st.bgmNowPlaying || activeSc.name}`;
-      $('stage-audio-status').textContent = `젤다풍 적응형 오케스트라 · 장면: ${bgmEnv.scene} · 보이스 ${st.activeVoices}`;
+      $('stage-audio-status').textContent = `젤다풍 오케스트라 · 활성 레이어 ${st.bgmActiveLayers?.length ?? 7}/7 · EQ ${bm.eq.enabled ? 'ON' : 'OFF'}`;
     };
+    const ensureLiveBgm = () => {
+      audio.unlock();
+      if (!bgmLive) {
+        bgmLive = true;
+        syncAudioMaster();
+        audio.triggerNextBgmPhrase(bgmEnv.scene);
+      } else {
+        syncAudioMaster();
+      }
+    };
+
     $('btn-toggle-bgm').onclick = () => {
       bgmLive = !bgmLive;
       audio.unlock();
@@ -495,10 +675,99 @@ function renderInspector() {
         renderInspector();
       };
     });
+
+    // 7-Stem Layer Controls
+    root.querySelectorAll('[data-stem-mute]').forEach(btn => {
+      btn.onclick = () => {
+        const id = btn.dataset.stemMute;
+        bm.layers[id].enabled = !bm.layers[id].enabled;
+        audio.setBgmLayer(id, bm.layers[id]);
+        refreshBgmStatus();
+        renderInspector();
+      };
+    });
+    root.querySelectorAll('[data-stem-solo]').forEach(btn => {
+      btn.onclick = () => {
+        const id = btn.dataset.stemSolo;
+        bm.layers[id].solo = !bm.layers[id].solo;
+        audio.setBgmLayer(id, bm.layers[id]);
+        refreshBgmStatus();
+        renderInspector();
+      };
+    });
+    root.querySelectorAll('[data-stem-gain]').forEach(inp => {
+      inp.oninput = e => {
+        const id = inp.dataset.stemGain;
+        const val = +e.target.value;
+        bm.layers[id].gain = val;
+        const out = $('osp-' + id);
+        if (out) out.textContent = Math.round(val * 100) + '%';
+        audio.setBgmLayer(id, bm.layers[id]);
+      };
+    });
+    root.querySelectorAll('[data-lpreset]').forEach(btn => {
+      btn.onclick = () => {
+        const pr = BGM_LAYER_PRESETS[+btn.dataset.lpreset];
+        for (const l of BGM_LAYERS) {
+          const [on, g] = pr.layers[l.id] || [true, 1.0];
+          bm.layers[l.id] = { enabled: on, solo: false, gain: g };
+        }
+        ensureLiveBgm();
+        audio.setBgmMix(bm);
+        showToast(`악기 레이어 프리셋: ${pr.name}`);
+        refreshBgmStatus();
+        renderInspector();
+      };
+    });
+    $('btn-reset-stems').onclick = () => {
+      bm.layers = defaultBgmMix().layers;
+      audio.setBgmMix(bm);
+      refreshBgmStatus();
+      renderInspector();
+    };
+
+    // 5-Band Studio Equalizer Controls
+    $('btn-eq-toggle').onclick = () => {
+      bm.eq.enabled = !bm.eq.enabled;
+      audio.setBgmEq({ enabled: bm.eq.enabled });
+      refreshBgmStatus();
+      renderInspector();
+    };
+    $('btn-eq-flat').onclick = () => {
+      bm.eq.enabled = true;
+      for (const b of BGM_EQ_BANDS) bm.eq.bands[b.id] = 0;
+      audio.setBgmEq(bm.eq);
+      renderInspector();
+    };
+    root.querySelectorAll('[data-eqpreset]').forEach(btn => {
+      btn.onclick = () => {
+        const pr = BGM_EQ_PRESETS[+btn.dataset.eqpreset];
+        bm.eq.enabled = true;
+        bm.eq.bands = { ...pr.bands };
+        ensureLiveBgm();
+        audio.setBgmEq(bm.eq);
+        showToast(`BGM 이퀄라이저: ${pr.name}`);
+        refreshBgmStatus();
+        renderInspector();
+      };
+    });
+    root.querySelectorAll('[data-eq-band]').forEach(inp => {
+      inp.oninput = e => {
+        const id = inp.dataset.eqBand;
+        const db = +e.target.value;
+        bm.eq.enabled = true;
+        bm.eq.bands[id] = db;
+        const out = $('oeq-' + id);
+        if (out) out.textContent = `${db > 0 ? '+' : ''}${db.toFixed(1)}dB`;
+        audio.setBgmEq(bm.eq);
+        drawBgmEqCanvas();
+      };
+    });
+
     $('b-coast').oninput = e => { bgmEnv.nearCoast = +e.target.value; $('ob-coast').textContent = Math.round(bgmEnv.nearCoast * 100) + '%'; };
     $('btn-export-bgm-wav').onclick = async () => {
-      showToast('젤다풍 BGM WAV 렌더링 중...');
-      const blob = await audio.renderBgmToWav(bgmEnv.scene, 2);
+      showToast('현재 레이어·EQ 적용 BGM WAV 렌더링 중...');
+      const blob = await audio.renderBgmToWav(bgmEnv.scene, 2, bm);
       if (!blob) { showToast('OfflineAudioContext를 지원하지 않는 브라우저입니다.'); return; }
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
@@ -800,10 +1069,42 @@ window.soundEditor = {
   auditAllBgmScenes: async () => {
     const out = [];
     for (const sc of BGM_SCENES) {
-      const r = await audio.analyzeBgmOffline(sc.id, 2);
+      const r = await audio.analyzeBgmOffline(sc.id, 2, defaultBgmMix());
       out.push(r ? { ok: r.ok, scene: r.scene, label: r.label, rmsDb: r.rmsDb, peak: r.peak, clipped: r.clipped, stereoDiff: r.stereoDiff, duration: r.duration, wavSize: r.wavSize } : { ok: false, scene: sc.id });
     }
     return out;
+  },
+  auditBgmMixEffects: async () => {
+    // 1. All 7 stems muted must yield silence (<= -90 dBFS)
+    const mutedMix = defaultBgmMix();
+    for (const l of BGM_LAYERS) mutedMix.layers[l.id].enabled = false;
+    const mutedRes = await audio.analyzeBgmOffline('day', 1, mutedMix);
+
+    // 2. Piano solo only must render clean non-silent felt piano without clipping
+    const soloMix = defaultBgmMix();
+    soloMix.layers.piano.solo = true;
+    const soloRes = await audio.analyzeBgmOffline('day', 1, soloMix);
+
+    // 3. +9dB EQ boost vs -9dB EQ cut must measurably shift rendered RMS
+    const boostMix = defaultBgmMix();
+    boostMix.eq = { enabled: true, bands: { sub: 8, lowMid: 8, mid: 8, presence: 8, air: 8 } };
+    const cutMix = defaultBgmMix();
+    cutMix.eq = { enabled: true, bands: { sub: -9, lowMid: -9, mid: -9, presence: -9, air: -9 } };
+    const boostRes = await audio.analyzeBgmOffline('sunset', 1, boostMix);
+    const cutRes = await audio.analyzeBgmOffline('sunset', 1, cutMix);
+    const eqDeltaDb = Number((boostRes.rmsDb - cutRes.rmsDb).toFixed(2));
+    return {
+      ok: Boolean(
+        mutedRes && mutedRes.rmsDb <= -90 &&
+        soloRes && soloRes.ok && !soloRes.clipped &&
+        boostRes && cutRes && !boostRes.clipped && eqDeltaDb > 5.0
+      ),
+      mutedRmsDb: mutedRes?.rmsDb,
+      soloPiano: { rmsDb: soloRes?.rmsDb, peak: soloRes?.peak, clipped: soloRes?.clipped },
+      eqBoostRmsDb: boostRes?.rmsDb,
+      eqCutRmsDb: cutRes?.rmsDb,
+      eqDeltaDb,
+    };
   },
   getStats: () => ({
     selectedCue,
