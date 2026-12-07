@@ -34,17 +34,23 @@ function test(name, fn) {
   }
 }
 
-test('PalSFX audio engine supports all 34 cues, spatial distance culling, cooldowns, and adaptive BGM mode', () => {
-  const audio = createPalAudio({ sound: true, bgm: true, sfxVolume: 0.8, reverb: 0.25 });
-  const cues = [
-    'step', 'jump', 'land', 'dodge', 'bowDraw', 'bowFull', 'arrow', 'melee', 'hit', 'crit', 'resist', 'hurt',
-    'fire', 'breath', 'water', 'ice', 'electric', 'wind', 'air', 'leaf', 'ground', 'dark', 'dragon', 'poison',
-    'aimLock', 'captureThrow', 'capture', 'captureWobble', 'bounce', 'success', 'escape',
-    'wood', 'treeFall', 'stone', 'crystal', 'berry', 'eat', 'craft', 'build', 'pal', 'recall',
-    'palChirp', 'bossEncounter', 'bossDefeat', 'levelup', 'quest', 'work', 'ui',
-  ];
+test('PalSFX v3.0 Acoustic Remaster supports all 47 cues, spatial culling, cooldowns, 3-stage wobble, and adaptive BGM', () => {
+  const audio = createPalAudio({ sound: true, bgm: true, sfxVolume: 0.8, reverb: 0.28, ignoreStoredOverrides: true });
+  assert.equal(audio.getStats().engineVersion, '3.0-acoustic-remaster');
+  assert.equal(SFX_CATALOG.length, 47, 'SFX_CATALOG must expose all 47 remastered cues');
+  const cues = SFX_CATALOG.map(c => c.id);
   for (const cue of cues) {
-    assert.equal(audio.play(cue, { speciesId: 'dragon', stage: 1, surface: 'grass' }), true, `cue ${cue} must play cleanly`);
+    assert.equal(audio.play(cue, { speciesId: 'dragon', stage: 2, surface: 'grass', bypassCooldown: true }), true, `cue ${cue} must play cleanly`);
+  }
+  // Test all 3 surfaces, 3 wobble stages, and distinct Pal vocal archetypes
+  for (const surface of ['grass', 'path', 'sand']) {
+    assert.equal(audio.play('step', { surface, bypassCooldown: true }), true);
+  }
+  for (const stage of [0, 1, 2]) {
+    assert.equal(audio.play('captureWobble', { stage, bypassCooldown: true }), true);
+  }
+  for (const speciesId of ['wool', 'fox', 'dragon', 'frostallion']) {
+    assert.equal(audio.play('palChirp', { speciesId, bypassCooldown: true }), true);
   }
   const beforeCooldown = audio.getStats().culledCooldown;
   assert.equal(audio.play('step'), false, 'Rapid duplicate step within cooldown must be culled');
@@ -211,11 +217,20 @@ test('studio-store.js + models.js custom Pal overrides & Sound Studio per-cue/sy
   assert.equal(restoredSfx.master.reverb, 0.42);
   assert.equal(restoredSfx.cues.fire.pitch, 1.15);
 
+  // Legacy v1 square-wave customSynth must automatically sanitize to non-8-bit triangle
+  mockStorage.setItem('palworld-windrise-custom-sfx-v1', JSON.stringify({
+    version: 1,
+    customSynth: { tone1: { enabled: true, type: 'square', f1: 440, f2: 220 } },
+  }));
+  const migratedSfx = loadSfxOverrides(mockStorage);
+  assert.equal(migratedSfx.customSynth.tone1.type, 'triangle', 'Legacy square wave must migrate to triangle');
+  assert.equal(migratedSfx.customSynth.noise.bank, 'pink', 'Legacy customSynth must inherit organic noise bank');
+
   const audio = createPalAudio({ sound: true, bgm: false, ignoreStoredOverrides: true });
   audio.configure({ cues: restoredSfx.cues });
   assert.equal(audio.play('fire'), true);
   assert.equal(audio.play('ui'), false, 'Per-cue muted sound must not play');
-  assert.equal(audio.playSynthSpec(restoredSfx.customSynth), true, 'Custom 4-layer synth spec plays cleanly');
+  assert.equal(audio.playSynthSpec(restoredSfx.customSynth), true, 'Custom 4-layer acoustic synth spec plays cleanly');
 });
 
 console.log(JSON.stringify({

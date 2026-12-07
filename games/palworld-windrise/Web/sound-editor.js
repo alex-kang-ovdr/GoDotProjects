@@ -14,72 +14,75 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const SEQUENCES = {
   capture: [
     { cue: 'aimLock', ms: 0 },
-    { cue: 'captureThrow', ms: 260 },
-    { cue: 'capture', ms: 620 },
+    { cue: 'captureThrow', ms: 250 },
+    { cue: 'capture', ms: 600 },
     { cue: 'captureWobble', ms: 1320, opts: { stage: 0 } },
-    { cue: 'captureWobble', ms: 2120, opts: { stage: 1 } },
-    { cue: 'success', ms: 2920 },
+    { cue: 'captureWobble', ms: 2040, opts: { stage: 1 } },
+    { cue: 'captureWobble', ms: 2760, opts: { stage: 2 } },
+    { cue: 'success', ms: 3480 },
   ],
   boss: [
     { cue: 'bossEncounter', ms: 0 },
-    { cue: 'ice', ms: 950 },
-    { cue: 'dodge', ms: 1420 },
-    { cue: 'dragon', ms: 1850 },
-    { cue: 'crit', ms: 2520 },
-    { cue: 'bossDefeat', ms: 3050 },
+    { cue: 'ice', ms: 1050 },
+    { cue: 'dodge', ms: 1520 },
+    { cue: 'dragon', ms: 1960 },
+    { cue: 'crit', ms: 2660 },
+    { cue: 'bossDefeat', ms: 3200 },
   ],
   crit: [
     { cue: 'bowDraw', ms: 0 },
-    { cue: 'bowFull', ms: 580 },
-    { cue: 'arrow', ms: 900 },
-    { cue: 'crit', ms: 1180 },
-    { cue: 'fire', ms: 1420 },
+    { cue: 'bowFull', ms: 560 },
+    { cue: 'arrow', ms: 880 },
+    { cue: 'crit', ms: 1160 },
+    { cue: 'fire', ms: 1460 },
+    { cue: 'electric', ms: 2040 },
   ],
   base: [
     { cue: 'wood', ms: 0 },
     { cue: 'wood', ms: 260 },
     { cue: 'treeFall', ms: 540 },
-    { cue: 'crystal', ms: 1200 },
-    { cue: 'build', ms: 1750 },
-    { cue: 'levelup', ms: 2450 },
+    { cue: 'stone', ms: 1220 },
+    { cue: 'crystal', ms: 1680 },
+    { cue: 'craft', ms: 2280 },
+    { cue: 'build', ms: 2920 },
   ],
 };
 
 const MASTER_PRESETS = [
-  { name: '원작 밸런스', master: { volume: 0.75, power: 1.0, random: 0.08, reverb: 0.22, bgm: true } },
-  { name: '강렬한 타격감', master: { volume: 0.88, power: 1.32, random: 0.06, reverb: 0.14, bgm: true } },
-  { name: '몽환적 유적', master: { volume: 0.76, power: 0.96, random: 0.10, reverb: 0.50, bgm: true } },
-  { name: '클린 스튜디오', master: { volume: 0.78, power: 1.0, random: 0.0, reverb: 0.04, bgm: false } },
+  { name: '팰월드 시네마틱', master: { volume: 0.78, power: 1.0, random: 0.06, reverb: 0.28, bgm: true } },
+  { name: '내추럴 폴리 강조', master: { volume: 0.86, power: 1.18, random: 0.05, reverb: 0.16, bgm: true } },
+  { name: '웅장한 유적 리버브', master: { volume: 0.78, power: 1.0, random: 0.08, reverb: 0.48, bgm: true } },
+  { name: '클린 스튜디오', master: { volume: 0.80, power: 1.0, random: 0.0, reverb: 0.06, bgm: false } },
 ];
 
 const SYNTH_TEMPLATES = [
   {
-    name: '스피어 공명',
-    tone1: { enabled: true, type: 'sine', f1: 280, f2: 1020, delay: 0, dur: 0.24, vol: 0.18 },
-    tone2: { enabled: true, type: 'triangle', f1: 920, f2: 340, delay: 0.16, dur: 0.34, vol: 0.16 },
-    noise: { enabled: true, delay: 0.02, dur: 0.16, vol: 0.12, hp: 900, lp: 9800 },
-    chime: { enabled: true, notes: [523, 659, 784, 1046], step: 0.075, dur: 0.42, vol: 0.09 },
+    name: '팰 스피어 공명',
+    tone1: { enabled: true, type: 'sine', f1: 185, f2: 56, delay: 0, dur: 0.28, vol: 0.24, cutoff: 1400 },
+    tone2: { enabled: true, type: 'triangle', f1: 392, f2: 587.3, delay: 0.04, dur: 0.48, vol: 0.17, cutoff: 2200 },
+    noise: { enabled: true, bank: 'pink', delay: 0.01, dur: 0.28, vol: 0.22, hp: 460, lp: 2900 },
+    chime: { enabled: true, notes: [523.25, 659.25, 783.99, 1046.5], step: 0.055, dur: 0.74, vol: 0.16 },
   },
   {
-    name: '번개 폭발',
-    tone1: { enabled: true, type: 'square', f1: 1400, f2: 180, delay: 0, dur: 0.14, vol: 0.12 },
-    tone2: { enabled: true, type: 'sawtooth', f1: 220, f2: 65, delay: 0.03, dur: 0.28, vol: 0.18 },
-    noise: { enabled: true, delay: 0, dur: 0.22, vol: 0.22, hp: 1400, lp: 16500 },
-    chime: { enabled: false, notes: [880, 1320], step: 0.05, dur: 0.2, vol: 0.06 },
+    name: '플라즈마 번개 아크',
+    tone1: { enabled: true, type: 'sine', f1: 142, f2: 38, delay: 0, dur: 0.30, vol: 0.28, cutoff: 950 },
+    tone2: { enabled: true, type: 'sawtooth', f1: 240, f2: 96, delay: 0.02, dur: 0.26, vol: 0.14, cutoff: 1250 },
+    noise: { enabled: true, bank: 'crackle', delay: 0, dur: 0.28, vol: 0.30, hp: 5200, lp: 1800 },
+    chime: { enabled: false, notes: [880, 1318.5], step: 0.05, dur: 0.4, vol: 0.10 },
   },
   {
-    name: '얼음 결정',
-    tone1: { enabled: true, type: 'sine', f1: 1680, f2: 1120, delay: 0, dur: 0.36, vol: 0.11 },
-    tone2: { enabled: true, type: 'triangle', f1: 2240, f2: 1480, delay: 0.04, dur: 0.32, vol: 0.09 },
-    noise: { enabled: true, delay: 0, dur: 0.18, vol: 0.10, hp: 3200, lp: 16000 },
-    chime: { enabled: true, notes: [1174, 1568, 2093], step: 0.055, dur: 0.40, vol: 0.08 },
+    name: '팔디움 얼음 결정',
+    tone1: { enabled: true, type: 'sine', f1: 165, f2: 68, delay: 0, dur: 0.20, vol: 0.16, cutoff: 1100 },
+    tone2: { enabled: true, type: 'triangle', f1: 1174.66, f2: 880, delay: 0.03, dur: 0.44, vol: 0.14, cutoff: 3400 },
+    noise: { enabled: true, bank: 'crackle', delay: 0, dur: 0.22, vol: 0.20, hp: 5600, lp: 2600 },
+    chime: { enabled: true, notes: [1174.66, 1567.98, 2093.0], step: 0.048, dur: 0.68, vol: 0.15 },
   },
   {
-    name: '승리 팡파르',
-    tone1: { enabled: true, type: 'triangle', f1: 261.6, f2: 523.2, delay: 0, dur: 0.32, vol: 0.14 },
-    tone2: { enabled: false, type: 'sine', f1: 440, f2: 440, delay: 0, dur: 0.2, vol: 0.1 },
-    noise: { enabled: true, delay: 0.24, dur: 0.22, vol: 0.07, hp: 2400, lp: 14000 },
-    chime: { enabled: true, notes: [523.25, 659.25, 783.99, 1046.5, 1318.5], step: 0.08, dur: 0.55, vol: 0.11 },
+    name: '포획 성공 하프 팡파르',
+    tone1: { enabled: true, type: 'sine', f1: 130.81, f2: 196.0, delay: 0.02, dur: 0.48, vol: 0.18, cutoff: 900 },
+    tone2: { enabled: true, type: 'sawtooth', f1: 261.63, f2: 392.0, delay: 0.04, dur: 0.90, vol: 0.16, cutoff: 1850 },
+    noise: { enabled: true, bank: 'pink', delay: 0, dur: 0.18, vol: 0.14, hp: 2800, lp: 6400 },
+    chime: { enabled: true, notes: [523.25, 659.25, 783.99, 987.77, 1174.66, 1567.98], step: 0.042, dur: 0.95, vol: 0.17 },
   },
 ];
 
@@ -165,7 +168,7 @@ function triggerCue(id, extraOpts = {}) {
   };
   audio.play(id, opts);
   $('stage-cue-title').textContent = `${meta.icon} ${meta.name} (${meta.id})`;
-  $('stage-audio-status').textContent = `재생됨 · ${new Date().toLocaleTimeString('ko-KR')} · Pan ${spatialPan.toFixed(2)} · 보이스 ${audio.getStats().activeVoices}`;
+  $('stage-audio-status').textContent = `v3.0 어쿠스틱 재생 · ${new Date().toLocaleTimeString('ko-KR')} · Pan ${spatialPan.toFixed(2)} · 보이스 ${audio.getStats().activeVoices}`;
 
   // Pulse orb & spawn visualizer ripple
   const orb = $('spatial-orb');
@@ -271,7 +274,7 @@ function renderInspector() {
       : selectedCue === 'palChirp'
       ? `<div class="field"><label>팰 종 선택 (300종 고유 보이스)</label><select id="ex-species" class="studio-select">${PAL_CATALOG.slice(0, 60).map(p => `<option value="${p.id}" ${chirpSpecies === p.id ? 'selected' : ''}>${p.dex ? '#' + p.dex + ' ' : ''}${esc(p.name)} (${esc(p.english)})</option>`).join('')}</select></div>`
       : selectedCue === 'captureWobble'
-      ? `<div class="field"><label>흔들림 단계</label><select id="ex-stage" class="studio-select"><option value="0" ${wobbleStage === 0 ? 'selected' : ''}>1단계 흔들림</option><option value="1" ${wobbleStage === 1 ? 'selected' : ''}>2단계 흔들림 (고조)</option></select></div>`
+      ? `<div class="field"><label>흔들림 단계 (원작 3단계 피치 고조)</label><select id="ex-stage" class="studio-select"><option value="0" ${wobbleStage === 0 ? 'selected' : ''}>1단계 흔들림 (E5)</option><option value="1" ${wobbleStage === 1 ? 'selected' : ''}>2단계 흔들림 (F#5 고조)</option><option value="2" ${wobbleStage === 2 ? 'selected' : ''}>3단계 흔들림 (A5 임박)</option></select></div>`
       : '';
 
     root.innerHTML = `
@@ -326,44 +329,61 @@ function renderInspector() {
     $('ex-stage')?.addEventListener('change', e => { wobbleStage = +e.target.value; triggerCue('captureWobble'); });
   } else if (activeTab === 'synth') {
     const sp = config.customSynth;
-    const waves = ['sine', 'triangle', 'sawtooth', 'square'];
+    const waves = [
+      { id: 'sine', label: '웜 사인 (서브/바디)' },
+      { id: 'triangle', label: '소프트 트라이앵글' },
+      { id: 'sawtooth', label: '필터 오케스트라 (LPF)' },
+    ];
+    const banks = [
+      { id: 'pink', label: '핑크 노이즈 (바람·물결·공기)' },
+      { id: 'brown', label: '브라운 노이즈 (화염·천둥·지진)' },
+      { id: 'crackle', label: '크래클 (플라즈마·불티·얼음)' },
+      { id: 'gravel', label: '그래블 (자갈·목편·식감 폴리)' },
+    ];
+    const t1Cut = Number(sp.tone1.cutoff ?? 1400);
+    const t2Cut = Number(sp.tone2.cutoff ?? 2200);
+    const nBank = sp.noise.bank || 'pink';
     root.innerHTML = `
       <div>
-        <h3 class="sec-title">커스텀 4레이어 프로시저럴 신스</h3>
+        <h3 class="sec-title">v3.0 어쿠스틱 · 폴리 4레이어 신스</h3>
         <div class="preset-chips" style="margin-bottom:10px">
           ${SYNTH_TEMPLATES.map((t, i) => `<button class="preset-chip" data-tpl="${i}">${t.name}</button>`).join('')}
         </div>
-        <button id="btn-play-synth" class="btn primary small" style="width:100%;margin-bottom:10px">▶ 커스텀 신스 즉시 재생</button>
+        <button id="btn-play-synth" class="btn primary small" style="width:100%;margin-bottom:10px">▶ 어쿠스틱 커스텀 신스 즉시 재생</button>
       </div>
       <div>
-        <label class="toggle-row"><span>Tone 1 레이어</span><input id="s-t1-on" type="checkbox" ${sp.tone1.enabled ? 'checked' : ''}></label>
+        <label class="toggle-row"><span>1. 웜 서브 · 바디 레이어 (LPF)</span><input id="s-t1-on" type="checkbox" ${sp.tone1.enabled ? 'checked' : ''}></label>
         <div class="field-grid" style="margin-top:7px">
-          <div class="field"><label>파형</label><select id="s-t1-type" class="studio-select">${waves.map(w => `<option value="${w}" ${sp.tone1.type === w ? 'selected' : ''}>${w}</option>`).join('')}</select></div>
-          <div class="field"><label>길이 <output id="os-t1-d">${sp.tone1.dur}s</output></label><input id="s-t1-d" type="range" min="0.04" max="0.9" step="0.02" value="${sp.tone1.dur}"></div>
-          <div class="field"><label>시작 Hz <output id="os-t1-f1">${sp.tone1.f1}</output></label><input id="s-t1-f1" type="range" min="40" max="2400" step="10" value="${sp.tone1.f1}"></div>
-          <div class="field"><label>종료 Hz <output id="os-t1-f2">${sp.tone1.f2}</output></label><input id="s-t1-f2" type="range" min="40" max="2400" step="10" value="${sp.tone1.f2}"></div>
+          <div class="field"><label>음색</label><select id="s-t1-type" class="studio-select">${waves.map(w => `<option value="${w.id}" ${sp.tone1.type === w.id ? 'selected' : ''}>${w.label}</option>`).join('')}</select></div>
+          <div class="field"><label>LPF 컷오프 <output id="os-t1-cut">${t1Cut}Hz</output></label><input id="s-t1-cut" type="range" min="240" max="6000" step="40" value="${t1Cut}"></div>
+          <div class="field"><label>시작 Hz <output id="os-t1-f1">${sp.tone1.f1}</output></label><input id="s-t1-f1" type="range" min="36" max="2000" step="10" value="${sp.tone1.f1}"></div>
+          <div class="field"><label>종료 Hz <output id="os-t1-f2">${sp.tone1.f2}</output></label><input id="s-t1-f2" type="range" min="28" max="2000" step="10" value="${sp.tone1.f2}"></div>
         </div>
       </div>
       <div>
-        <label class="toggle-row"><span>Tone 2 레이어</span><input id="s-t2-on" type="checkbox" ${sp.tone2.enabled ? 'checked' : ''}></label>
+        <label class="toggle-row"><span>2. 스테레오 하모닉 패드 (LPF)</span><input id="s-t2-on" type="checkbox" ${sp.tone2.enabled ? 'checked' : ''}></label>
         <div class="field-grid" style="margin-top:7px">
-          <div class="field"><label>파형</label><select id="s-t2-type" class="studio-select">${waves.map(w => `<option value="${w}" ${sp.tone2.type === w ? 'selected' : ''}>${w}</option>`).join('')}</select></div>
-          <div class="field"><label>지연 <output id="os-t2-dl">${sp.tone2.delay}s</output></label><input id="s-t2-dl" type="range" min="0" max="0.5" step="0.02" value="${sp.tone2.delay}"></div>
-          <div class="field"><label>시작 Hz <output id="os-t2-f1">${sp.tone2.f1}</output></label><input id="s-t2-f1" type="range" min="40" max="2600" step="10" value="${sp.tone2.f1}"></div>
-          <div class="field"><label>종료 Hz <output id="os-t2-f2">${sp.tone2.f2}</output></label><input id="s-t2-f2" type="range" min="40" max="2600" step="10" value="${sp.tone2.f2}"></div>
+          <div class="field"><label>음색</label><select id="s-t2-type" class="studio-select">${waves.map(w => `<option value="${w.id}" ${sp.tone2.type === w.id ? 'selected' : ''}>${w.label}</option>`).join('')}</select></div>
+          <div class="field"><label>LPF 컷오프 <output id="os-t2-cut">${t2Cut}Hz</output></label><input id="s-t2-cut" type="range" min="320" max="7000" step="50" value="${t2Cut}"></div>
+          <div class="field"><label>시작 Hz <output id="os-t2-f1">${sp.tone2.f1}</output></label><input id="s-t2-f1" type="range" min="60" max="2400" step="10" value="${sp.tone2.f1}"></div>
+          <div class="field"><label>종료 Hz <output id="os-t2-f2">${sp.tone2.f2}</output></label><input id="s-t2-f2" type="range" min="60" max="2400" step="10" value="${sp.tone2.f2}"></div>
         </div>
       </div>
       <div>
-        <label class="toggle-row"><span>노이즈 버스트 레이어</span><input id="s-n-on" type="checkbox" ${sp.noise.enabled ? 'checked' : ''}></label>
-        <div class="field-grid" style="margin-top:7px">
-          <div class="field"><label>HP <output id="os-n-hp">${sp.noise.hp}Hz</output></label><input id="s-n-hp" type="range" min="50" max="6000" step="50" value="${sp.noise.hp}"></div>
-          <div class="field"><label>LP <output id="os-n-lp">${sp.noise.lp}Hz</output></label><input id="s-n-lp" type="range" min="600" max="16000" step="200" value="${sp.noise.lp}"></div>
-        </div>
-      </div>
-      <div>
-        <label class="toggle-row"><span>차임 아르페지오</span><input id="s-c-on" type="checkbox" ${sp.chime.enabled ? 'checked' : ''}></label>
+        <label class="toggle-row"><span>3. 유기적 폴리 스윕 레이어</span><input id="s-n-on" type="checkbox" ${sp.noise.enabled ? 'checked' : ''}></label>
         <div class="field" style="margin-top:7px">
-          <label>음계 Hz (쉼표 구분)</label>
+          <label>폴리 질감 뱅크</label>
+          <select id="s-n-bank" class="studio-select">${banks.map(b => `<option value="${b.id}" ${nBank === b.id ? 'selected' : ''}>${b.label}</option>`).join('')}</select>
+        </div>
+        <div class="field-grid" style="margin-top:7px">
+          <div class="field"><label>스윕 시작 <output id="os-n-hp">${sp.noise.hp}Hz</output></label><input id="s-n-hp" type="range" min="120" max="8000" step="40" value="${sp.noise.hp}"></div>
+          <div class="field"><label>스윕 종료 <output id="os-n-lp">${sp.noise.lp}Hz</output></label><input id="s-n-lp" type="range" min="180" max="12000" step="60" value="${sp.noise.lp}"></div>
+        </div>
+      </div>
+      <div>
+        <label class="toggle-row"><span>4. Karplus-Strong 어쿠스틱 하프</span><input id="s-c-on" type="checkbox" ${sp.chime.enabled ? 'checked' : ''}></label>
+        <div class="field" style="margin-top:7px">
+          <label>하프 화음 Hz (쉼표 구분)</label>
           <input id="s-c-notes" class="studio-input" value="${(sp.chime.notes || []).join(', ')}">
         </div>
       </div>
@@ -374,6 +394,7 @@ function renderInspector() {
       audio.playSynthSpec(config.customSynth, { x: spatialPan, intensity: spatialIntensity });
       ripples.push({ age: 0, life: 0.75, color: '#ffe07d' });
       $('stage-cue-title').textContent = `🎛 ${config.customSynth.name || '커스텀 신스'}`;
+      $('stage-audio-status').textContent = `v3.0 어쿠스틱 커스텀 신스 재생 · ${new Date().toLocaleTimeString('ko-KR')}`;
     };
     $('btn-play-synth').onclick = playSynth;
     root.querySelectorAll('[data-tpl]').forEach(b => {
@@ -385,15 +406,16 @@ function renderInspector() {
     });
     $('s-t1-on').onchange = e => { sp.tone1.enabled = e.target.checked; };
     $('s-t1-type').onchange = e => { sp.tone1.type = e.target.value; playSynth(); };
-    $('s-t1-d').oninput = e => { sp.tone1.dur = +e.target.value; $('os-t1-d').textContent = sp.tone1.dur + 's'; };
+    $('s-t1-cut').oninput = e => { sp.tone1.cutoff = +e.target.value; $('os-t1-cut').textContent = sp.tone1.cutoff + 'Hz'; };
     $('s-t1-f1').oninput = e => { sp.tone1.f1 = +e.target.value; $('os-t1-f1').textContent = String(sp.tone1.f1); };
     $('s-t1-f2').oninput = e => { sp.tone1.f2 = +e.target.value; $('os-t1-f2').textContent = String(sp.tone1.f2); };
     $('s-t2-on').onchange = e => { sp.tone2.enabled = e.target.checked; };
     $('s-t2-type').onchange = e => { sp.tone2.type = e.target.value; playSynth(); };
-    $('s-t2-dl').oninput = e => { sp.tone2.delay = +e.target.value; $('os-t2-dl').textContent = sp.tone2.delay + 's'; };
+    $('s-t2-cut').oninput = e => { sp.tone2.cutoff = +e.target.value; $('os-t2-cut').textContent = sp.tone2.cutoff + 'Hz'; };
     $('s-t2-f1').oninput = e => { sp.tone2.f1 = +e.target.value; $('os-t2-f1').textContent = String(sp.tone2.f1); };
     $('s-t2-f2').oninput = e => { sp.tone2.f2 = +e.target.value; $('os-t2-f2').textContent = String(sp.tone2.f2); };
     $('s-n-on').onchange = e => { sp.noise.enabled = e.target.checked; };
+    $('s-n-bank').onchange = e => { sp.noise.bank = e.target.value; playSynth(); };
     $('s-n-hp').oninput = e => { sp.noise.hp = +e.target.value; $('os-n-hp').textContent = sp.noise.hp + 'Hz'; };
     $('s-n-lp').oninput = e => { sp.noise.lp = +e.target.value; $('os-n-lp').textContent = sp.noise.lp + 'Hz'; };
     $('s-c-on').onchange = e => { sp.chime.enabled = e.target.checked; };
@@ -706,6 +728,19 @@ window.soundEditor = {
   exportWavCheck: async (cue = selectedCue) => {
     const b = await audio.renderCueToWav(cue);
     return { ok: Boolean(b && b.size > 44), size: b?.size || 0, type: b?.type || '' };
+  },
+  auditCueAudio: async (cue = selectedCue, opts = {}) => {
+    const r = await audio.analyzeCueOffline(cue, opts);
+    if (!r) return { ok: false, cue };
+    return { ok: r.ok, cue: r.cue, rmsDb: r.rmsDb, peak: r.peak, clipped: r.clipped, stereoDiff: r.stereoDiff, duration: r.duration, wavSize: r.wavSize };
+  },
+  auditAllCues: async () => {
+    const out = [];
+    for (const c of SFX_CATALOG) {
+      const r = await audio.analyzeCueOffline(c.id, { speciesId: 'dragon', stage: 2, surface: 'grass' });
+      out.push(r ? { ok: r.ok, cue: r.cue, rmsDb: r.rmsDb, peak: r.peak, clipped: r.clipped, stereoDiff: r.stereoDiff, wavSize: r.wavSize } : { ok: false, cue: c.id });
+    }
+    return out;
   },
   getStats: () => ({
     selectedCue,

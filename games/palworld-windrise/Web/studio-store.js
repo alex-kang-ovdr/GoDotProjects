@@ -152,15 +152,15 @@ export function applyPalProfileOverride(baseProfile, override) {
 
 export function defaultSfxOverrides() {
   return {
-    version: 1,
-    master: { volume: 0.75, power: 1.0, random: 0.08, reverb: 0.22, bgm: true },
+    version: 2,
+    master: { volume: 0.78, power: 1.0, random: 0.06, reverb: 0.28, bgm: true },
     cues: {},
     customSynth: {
-      name: '커스텀 팰 시그니처',
-      tone1: { enabled: true, type: 'triangle', f1: 420, f2: 880, delay: 0, dur: 0.22, vol: 0.18 },
-      tone2: { enabled: true, type: 'sine', f1: 880, f2: 1320, delay: 0.07, dur: 0.28, vol: 0.12 },
-      noise: { enabled: true, delay: 0.01, dur: 0.16, vol: 0.14, hp: 700, lp: 9500 },
-      chime: { enabled: true, notes: [523.25, 659.25, 783.99, 1046.5], step: 0.07, dur: 0.34, vol: 0.08 },
+      name: '팰 스피어 공명 (어쿠스틱)',
+      tone1: { enabled: true, type: 'sine', f1: 185, f2: 58, delay: 0, dur: 0.28, vol: 0.24, cutoff: 1400 },
+      tone2: { enabled: true, type: 'triangle', f1: 392, f2: 587.3, delay: 0.04, dur: 0.48, vol: 0.16, cutoff: 2200 },
+      noise: { enabled: true, bank: 'pink', delay: 0.01, dur: 0.26, vol: 0.20, hp: 520, lp: 2800 },
+      chime: { enabled: true, notes: [523.25, 659.25, 783.99, 1046.5], step: 0.055, dur: 0.72, vol: 0.16 },
     },
   };
 }
@@ -172,11 +172,24 @@ export function loadSfxOverrides(storage) {
   try {
     const raw = JSON.parse(s.getItem(SFX_OVERRIDES_KEY) || 'null');
     if (!raw || typeof raw !== 'object') return base;
+    const rawSynth = raw.customSynth && typeof raw.customSynth === 'object' ? raw.customSynth : {};
+    const sanitizeWave = w => (w === 'square' || !w ? 'triangle' : w);
+    const tone1 = { ...base.customSynth.tone1, ...(rawSynth.tone1 || {}) };
+    const tone2 = { ...base.customSynth.tone2, ...(rawSynth.tone2 || {}) };
+    tone1.type = sanitizeWave(tone1.type);
+    tone2.type = sanitizeWave(tone2.type);
     return {
       ...base,
       master: { ...base.master, ...(raw.master || {}) },
       cues: raw.cues && typeof raw.cues === 'object' ? { ...raw.cues } : {},
-      customSynth: raw.customSynth ? { ...base.customSynth, ...raw.customSynth } : base.customSynth,
+      customSynth: {
+        ...base.customSynth,
+        ...rawSynth,
+        tone1,
+        tone2,
+        noise: { ...base.customSynth.noise, ...(rawSynth.noise || {}) },
+        chime: { ...base.customSynth.chime, ...(rawSynth.chime || {}) },
+      },
     };
   } catch {
     return base;
@@ -187,7 +200,7 @@ export function saveSfxOverrides(cfg, storage) {
   const s = getStorage(storage);
   if (!s || !cfg) return false;
   try {
-    s.setItem(SFX_OVERRIDES_KEY, JSON.stringify({ ...cfg, version: 1, updatedAt: new Date().toISOString() }));
+    s.setItem(SFX_OVERRIDES_KEY, JSON.stringify({ ...cfg, version: 2, updatedAt: new Date().toISOString() }));
     return true;
   } catch {
     return false;
