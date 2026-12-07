@@ -19,6 +19,33 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const rand = (a, b) => a + Math.random() * (b - a);
 const midiHz = m => 440 * Math.pow(2, (m - 69) / 12);
 
+export const BGM_TRACKS = Object.freeze([
+  { id: 'zelda', icon: '🎼', name: '최신 젤다풍 (BotW/TotK)', desc: 'D-Lydian 인상파 펠트 피아노 · 목관 플루트 · 하늘 유리 공명 · 가디언 보스 피아노' },
+  { id: 'windrise-orchestra', icon: '🌿', name: '바람의 군도 오케스트라 (v3.0)', desc: '기존 v3.0 Cmaj7-Am7-Fmaj7-G6 따뜻한 스트링 · 하프 · 플루트 & Dm 타이코 보스전' },
+  { id: 'windrise-classic', icon: '🏝', name: '바람의 군도 오리지널 (v1/v2)', desc: '초기 오리지널 Cmaj7 선율 · 낮 새소리/밤 귀뚜라미 & 클래식 A단조 보스 테마' },
+]);
+
+export const BGM_INSTRUMENTS = Object.freeze([
+  // 12 Melodic / Harmonic Acoustic Voices
+  { id: 'feltPiano', kind: 'melodic', icon: '🎹', name: '펠트 그랜드 피아노' },
+  { id: 'celesta', kind: 'melodic', icon: '🔔', name: '오르골 · 첼레스타' },
+  { id: 'harp', kind: 'melodic', icon: '🎼', name: '콘서트 하프' },
+  { id: 'acousticGuitar', kind: 'melodic', icon: '🎸', name: '나일론 어쿠스틱 기타' },
+  { id: 'marimba', kind: 'melodic', icon: '🪵', name: '어쿠스틱 마림바' },
+  { id: 'strings', kind: 'melodic', icon: '🎻', name: '쳄버 현악 앙상블' },
+  { id: 'flute', kind: 'melodic', icon: '🪈', name: '대나무 목관 플루트' },
+  { id: 'ocarina', kind: 'melodic', icon: '🏺', name: '오카리나 (젤다풍)' },
+  { id: 'glass', kind: 'melodic', icon: '✨', name: '유리 하모닉 (조나우)' },
+  { id: 'violin', kind: 'melodic', icon: '🎻', name: '솔로 바이올린 · 해금' },
+  { id: 'frenchHorn', kind: 'melodic', icon: '📯', name: '프렌치 호른 (웜 브라스)' },
+  { id: 'choir', kind: 'melodic', icon: '🕊', name: '에테리얼 합창 패드' },
+  // 4 Percussion Voices
+  { id: 'taiko', kind: 'perc', icon: '🥁', name: '콘서트 타이코 · 림' },
+  { id: 'timpani', kind: 'perc', icon: '🪘', name: '오케스트라 팀파니' },
+  { id: 'handDrum', kind: 'perc', icon: '🪘', name: '우드 젬베 · 카혼' },
+  { id: 'shakerChime', kind: 'perc', icon: '🎐', name: '윈드차임 · 소프트 셰이커' },
+]);
+
 export const BGM_SCENES = Object.freeze([
   { id: 'day', icon: '☀', name: '낮 초원 · 바람의 군도', subtitle: 'BotW풍 인상파 펠트 피아노 + 목관 플루트 + 하프', color: '#8be8b8' },
   { id: 'sunset', icon: '🌅', name: '황금 노을 · 석양의 현악', subtitle: '노스탤직 첼로·현악 스웰 + 서정적 피아노 & 솔로 바이올린', color: '#ffbe78' },
@@ -28,13 +55,13 @@ export const BGM_SCENES = Object.freeze([
 ]);
 
 export const BGM_LAYERS = Object.freeze([
-  { id: 'piano', icon: '🎹', name: '펠트 피아노', desc: '인상파 멜로디 · 보스 오스티나토', color: '#ffe08a' },
-  { id: 'strings', icon: '🎻', name: '쳄버 현악', desc: '24dB 첼로 · 비올라 · 바이올린 스웰', color: '#f7a278' },
-  { id: 'flute', icon: '🪈', name: '목관 플루트', desc: '오픈월드 숨소리 대나무 플루트', color: '#8ef0c0' },
-  { id: 'harp', icon: '🎼', name: '콘서트 하프', desc: 'Karplus-Strong 물리 현악 글리산도', color: '#8ee6ff' },
-  { id: 'glass', icon: '✨', name: '유리 공명', desc: 'TotK 하늘 섬 · 조나우 하모닉', color: '#c4b8ff' },
-  { id: 'violin', icon: '🎻', name: '솔로 바이올린', desc: '노을 · 보스전 포르타멘토 선율', color: '#ff96b8' },
-  { id: 'perc', icon: '🥁', name: '타이코 · 타악', desc: '콘서트 타이코 북 · 림 클릭', color: '#ffb870' },
+  { id: 'piano', kind: 'melodic', defaultInst: 'feltPiano', icon: '🎹', name: '피아노 · 주선율', desc: '메인 선율 · 보스 오스티나토', color: '#ffe08a' },
+  { id: 'strings', kind: 'melodic', defaultInst: 'strings', icon: '🎻', name: '현악 · 코드 패드', desc: '24dB 첼로 · 비올라 · 화음 스웰', color: '#f7a278' },
+  { id: 'flute', kind: 'melodic', defaultInst: 'flute', icon: '🪈', name: '목관 · 플루트', desc: '오픈월드 숨소리 관악 선율', color: '#8ef0c0' },
+  { id: 'harp', kind: 'melodic', defaultInst: 'harp', icon: '🎼', name: '하프 · 아르페지오', desc: '물리 발현 현악 글리산도', color: '#8ee6ff' },
+  { id: 'glass', kind: 'melodic', defaultInst: 'glass', icon: '✨', name: '유리 · 쉬머', desc: '하늘 섬 · 조나우 하모닉 공명', color: '#c4b8ff' },
+  { id: 'violin', kind: 'melodic', defaultInst: 'violin', icon: '🎻', name: '솔로 · 카운터', desc: '노을 · 보스전 서정 솔로 라인', color: '#ff96b8' },
+  { id: 'perc', kind: 'perc', defaultInst: 'taiko', icon: '🥁', name: '타악 · 리듬', desc: '콘서트 타이코 · 팀파니 · 림', color: '#ffb870' },
 ]);
 
 export const BGM_EQ_BANDS = Object.freeze([
@@ -1040,12 +1067,19 @@ export function createPalAudio(initialOptions = {}) {
   function normalizeBgmMix(raw) {
     const def = defaultBgmMix();
     const layers = {};
+    const validInstByKind = {
+      melodic: new Set(BGM_INSTRUMENTS.filter(i => i.kind === 'melodic').map(i => i.id)),
+      perc: new Set(BGM_INSTRUMENTS.filter(i => i.kind === 'perc').map(i => i.id)),
+    };
     for (const l of BGM_LAYERS) {
       const ov = raw?.layers?.[l.id];
+      const allowed = validInstByKind[l.kind];
+      const inst = typeof ov?.instrument === 'string' && allowed.has(ov.instrument) ? ov.instrument : l.defaultInst;
       layers[l.id] = {
         enabled: ov?.enabled !== undefined ? Boolean(ov.enabled) : def.layers[l.id].enabled,
         solo: ov?.solo !== undefined ? Boolean(ov.solo) : false,
         gain: Number.isFinite(Number(ov?.gain)) ? clamp(Number(ov.gain), 0, 1.8) : def.layers[l.id].gain,
+        instrument: inst,
       };
     }
     const bands = {};
@@ -1054,7 +1088,10 @@ export function createPalAudio(initialOptions = {}) {
       bands[b.id] = Number.isFinite(v) ? clamp(v, -12, 12) : def.eq.bands[b.id];
     }
     const sp = raw?.space || {};
+    const validTracks = new Set(BGM_TRACKS.map(t => t.id));
     return {
+      track: validTracks.has(raw?.track) ? raw.track : def.track,
+      natureAccents: raw?.natureAccents !== undefined ? Boolean(raw.natureAccents) : def.natureAccents,
       layers,
       eq: {
         enabled: raw?.eq?.enabled !== undefined ? Boolean(raw.eq.enabled) : def.eq.enabled,
@@ -1237,6 +1274,7 @@ export function createPalAudio(initialOptions = {}) {
       stems,
       eqFilters,
       eqInput: eqHead,
+      preEq: glueComp,
       spaceNodes: { dryGain, wetGain, preDelay, echoSend, wetLpf, antiFatigue, silkLpf, widthNodes },
     };
   }
@@ -1571,11 +1609,13 @@ export function createPalAudio(initialOptions = {}) {
   }
 
   // =========================================================================
-  // MODERN ZELDA (BotW / TotK) ADAPTIVE IMPRESSIONIST PIANO & ORCHESTRA BGM
-  // 7 Independent Instrument Stems -> 5-Band Studio EQ -> Master Reverb Bus
+  // MULTI-TRACK ADAPTIVE ACOUSTIC ORCHESTRA ENGINE (3 Tracks × 16 Swappable Instruments)
+  //   Tracks: 'zelda' (BotW/TotK) | 'windrise-orchestra' (v3.0) | 'windrise-classic' (v1/v2)
+  //   Every layer dynamically dispatches its selected instrument voice into its own stem!
   // =========================================================================
-  function createZeldaOrchestra(ctx, targetBgmBus, ctxBanks, onStart, onEnd) {
+  function createZeldaOrchestra(ctx, targetBgmBus, ctxBanks, activeMix, onStart, onEnd) {
     const stems = targetBgmBus.stems;
+    const layerInst = id => activeMix?.layers?.[id]?.instrument || BGM_LAYERS.find(l => l.id === id)?.defaultInst || 'feltPiano';
     const panConnect = (node, pan, target) => {
       if (typeof ctx.createStereoPanner === 'function') {
         const sp = ctx.createStereoPanner();
@@ -1587,28 +1627,23 @@ export function createPalAudio(initialOptions = {}) {
       }
     };
 
-    /** 1. Intimate Felt / Concert Grand Piano (cushioned velvet attack, high-register mellowing, stretched strings). */
-    function pianoNote(t, midi, dur = 2.8, vel = 0.24, panOverride = null) {
+    // --- 12 Melodic Acoustic Voice Synthesizers (all target a caller-provided stem bus) ---
+    function voiceFeltPiano(dest, t, midi, dur = 2.8, vel = 0.24, panOverride = null) {
       const freq = midiHz(midi);
       const pan = panOverride !== null ? panOverride : clamp((midi - 66) / 36, -0.44, 0.44);
-      // Automatically soften high-register notes (> G5) so crystalline treble floats like silk and NEVER stabs/pokes out
       const highMellow = midi > 76 ? clamp(1 - (midi - 76) * 0.032, 0.62, 1.0) : 1.0;
       const effVel = vel * highMellow;
       const bright = clamp(0.38 + effVel * 1.15, 0.34, 1.0);
 
       const lp = ctx.createBiquadFilter();
-      lp.type = 'lowpass';
-      lp.Q.value = 0.62;
+      lp.type = 'lowpass'; lp.Q.value = 0.62;
       lp.frequency.setValueAtTime(clamp(freq * (2.5 + effVel * 3.1), 420, 3600), t);
       lp.frequency.exponentialRampToValueAtTime(clamp(freq * 1.45, 220, 1750), t + Math.max(0.32, dur * 0.65));
-      panConnect(lp, pan, stems.piano);
+      panConnect(lp, pan, dest);
 
-      // Ultra-soft cushioned felt hammer whisper (warm wood-felt touch, zero sharp click)
       if (ctxBanks?.impulse) {
-        const hSrc = ctx.createBufferSource();
-        hSrc.buffer = ctxBanks.impulse;
-        const hLp = ctx.createBiquadFilter();
-        hLp.type = 'lowpass';
+        const hSrc = ctx.createBufferSource(); hSrc.buffer = ctxBanks.impulse;
+        const hLp = ctx.createBiquadFilter(); hLp.type = 'lowpass';
         hLp.frequency.value = clamp(240 + effVel * 620, 220, 720);
         const hg = ctx.createGain();
         hg.gain.setValueAtTime(0.0001, t);
@@ -1618,23 +1653,13 @@ export function createPalAudio(initialOptions = {}) {
         hSrc.start(t, 0, 0.042);
       }
 
-      // 5 stretched inharmonic piano partials (B=0.00018) with cushioned 18-24ms felt attack
       const B = 0.00018;
       const atkSec = dur < 0.55 ? 0.014 : 0.021;
-      const partials = [
-        [1, 1.0, 1.05, -0.7],
-        [1, 0.54, 0.98, 0.8],
-        [2, 0.30 * bright, 0.54, 0.4],
-        [3, 0.11 * bright, 0.34, -0.5],
-        [4, 0.036 * bright, 0.20, 0.6],
-      ];
-      partials.forEach(([k, amp, decMul, cents]) => {
+      [[1, 1.0, 1.05, -0.7], [1, 0.54, 0.98, 0.8], [2, 0.30 * bright, 0.54, 0.4], [3, 0.11 * bright, 0.34, -0.5], [4, 0.036 * bright, 0.20, 0.6]].forEach(([k, amp, decMul, cents]) => {
         const f = freq * k * Math.sqrt(1 + B * k * k);
         if (f > 7800) return;
-        const o = ctx.createOscillator();
-        o.type = 'sine';
-        o.frequency.setValueAtTime(f, t);
-        o.detune.value = cents;
+        const o = ctx.createOscillator(); o.type = 'sine';
+        o.frequency.setValueAtTime(f, t); o.detune.value = cents;
         const g = ctx.createGain();
         const pd = Math.max(0.18, dur * decMul);
         g.gain.setValueAtTime(0.0001, t);
@@ -1647,14 +1672,86 @@ export function createPalAudio(initialOptions = {}) {
       });
     }
 
-    /** 2. Lush 24dB/oct Chamber Strings Ensemble (Cello / Viola / Violin velvet swell). */
-    function strings(t, dur, midis, cutStart, cutEnd, vol, attack = 0.95) {
+    function voiceCelesta(dest, t, midi, dur = 2.2, vel = 0.20, pan = 0) {
+      const f = midiHz(midi);
+      [[1, 1.0, 1.0], [2.002, 0.34, 0.55], [3.99, 0.10, 0.26]].forEach(([mul, amp, dMul]) => {
+        if (f * mul > 8800) return;
+        const o = ctx.createOscillator(); o.type = 'sine';
+        o.frequency.setValueAtTime(f * mul, t);
+        const g = ctx.createGain();
+        const pd = Math.max(0.22, dur * dMul);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(Math.max(0.0002, vel * amp * 0.68), t + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + pd);
+        o.connect(g); panConnect(g, pan, dest);
+        onStart?.(); o.onended = () => onEnd?.();
+        o.start(t); o.stop(t + pd + 0.04);
+      });
+    }
+
+    function voiceHarp(dest, t, midi, dur = 1.9, vel = 0.19, pan = 0) {
+      const f = midiHz(midi);
+      const pBuf = createPluckBuffer(ctx, f, dur, 0.46, midi * 31);
+      const src = ctx.createBufferSource(); src.buffer = pBuf;
+      const lp = ctx.createBiquadFilter(); lp.type = 'lowpass';
+      lp.frequency.setValueAtTime(clamp(f * 3.4, 920, 4200), t);
+      lp.frequency.exponentialRampToValueAtTime(clamp(f * 1.4, 480, 2100), t + dur);
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(vel, t + 0.016);
+      g.gain.setValueAtTime(vel, t + Math.max(0.04, dur - 0.18));
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      src.connect(lp); lp.connect(g);
+      panConnect(g, pan, dest);
+      onStart?.(); src.onended = () => onEnd?.();
+      src.start(t);
+    }
+
+    function voiceAcousticGuitar(dest, t, midi, dur = 1.9, vel = 0.21, pan = 0) {
+      const f = midiHz(midi);
+      const pBuf = createPluckBuffer(ctx, f, dur, 0.36, midi * 47 + 9);
+      const src = ctx.createBufferSource(); src.buffer = pBuf;
+      // Warm wooden classical guitar soundbox body resonance
+      const body = ctx.createBiquadFilter(); body.type = 'peaking';
+      body.frequency.value = 210; body.Q.value = 1.4; body.gain.value = 4.2;
+      const lp = ctx.createBiquadFilter(); lp.type = 'lowpass';
+      lp.frequency.setValueAtTime(clamp(f * 2.8, 720, 3100), t);
+      lp.frequency.exponentialRampToValueAtTime(clamp(f * 1.25, 360, 1450), t + dur);
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(vel * 1.05, t + 0.014);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      src.connect(body); body.connect(lp); lp.connect(g);
+      panConnect(g, pan, dest);
+      onStart?.(); src.onended = () => onEnd?.();
+      src.start(t);
+    }
+
+    function voiceMarimba(dest, t, midi, dur = 1.2, vel = 0.23, pan = 0) {
+      const f = midiHz(midi);
+      // Warm rosewood marimba bar (fundamental + 4th harmonic overtone + soft yarn mallet)
+      [[1, 1.0, 0.72], [3.98, 0.16, 0.18]].forEach(([mul, amp, dMul]) => {
+        if (f * mul > 7600) return;
+        const o = ctx.createOscillator(); o.type = 'sine';
+        o.frequency.setValueAtTime(f * mul, t);
+        const g = ctx.createGain();
+        const pd = Math.max(0.14, Math.min(1.3, dur) * dMul);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(Math.max(0.0002, vel * amp * 0.78), t + 0.010);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + pd);
+        o.connect(g); panConnect(g, pan, dest);
+        onStart?.(); o.onended = () => onEnd?.();
+        o.start(t); o.stop(t + pd + 0.03);
+      });
+    }
+
+    function voiceStringsChord(dest, t, dur, midis, cutStart = 1120, cutEnd = 520, vol = 0.22, attack = 0.95) {
       const lp1 = ctx.createBiquadFilter(); lp1.type = 'lowpass'; lp1.Q.value = 0.7;
-      lp1.frequency.setValueAtTime(clamp(cutStart, 220, 4200), t);
-      lp1.frequency.exponentialRampToValueAtTime(clamp(cutEnd, 200, 3800), t + dur);
+      lp1.frequency.setValueAtTime(clamp(cutStart, 220, 4000), t);
+      lp1.frequency.exponentialRampToValueAtTime(clamp(cutEnd, 200, 3400), t + dur);
       const lp2 = ctx.createBiquadFilter(); lp2.type = 'lowpass'; lp2.Q.value = 0.7;
-      lp2.frequency.setValueAtTime(clamp(cutStart * 1.18, 260, 4800), t);
-      lp2.frequency.exponentialRampToValueAtTime(clamp(cutEnd * 1.15, 220, 4200), t + dur);
+      lp2.frequency.setValueAtTime(clamp(cutStart * 1.18, 260, 4400), t);
+      lp2.frequency.exponentialRampToValueAtTime(clamp(cutEnd * 1.15, 220, 3800), t + dur);
       lp1.connect(lp2);
 
       const env = ctx.createGain();
@@ -1662,13 +1759,12 @@ export function createPalAudio(initialOptions = {}) {
       env.gain.linearRampToValueAtTime(vol, t + Math.min(attack, dur * 0.45));
       env.gain.setValueAtTime(vol * 0.92, t + Math.max(attack + 0.05, dur * 0.65));
       env.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-      lp2.connect(env); env.connect(stems.strings);
+      lp2.connect(env); env.connect(dest);
 
       midis.forEach((m, i) => {
         const f = midiHz(m);
         [-7.5, 7.5].forEach((cents, side) => {
-          const o = ctx.createOscillator();
-          o.type = 'sawtooth';
+          const o = ctx.createOscillator(); o.type = 'sawtooth';
           o.frequency.setValueAtTime(f, t);
           o.detune.value = cents + (i % 2 ? 2.1 : -2.1);
           const og = ctx.createGain(); og.gain.value = 0.30 / midis.length;
@@ -1680,70 +1776,67 @@ export function createPalAudio(initialOptions = {}) {
       });
     }
 
-    /** 3. Airy Open-World Bamboo Flute / Ocarina (expressive pitch scoop, delayed vibrato, soft breath chiff). */
-    function flute(t, midi, dur, vol = 0.14, pan = 0.12, scoopSemitones = -0.35) {
+    function voiceFlute(dest, t, midi, dur, vol = 0.14, pan = 0.12, scoopSemitones = -0.35) {
       const f = midiHz(midi);
       const o = ctx.createOscillator(); o.type = 'sine';
       o.frequency.setValueAtTime(f * Math.pow(2, scoopSemitones / 12), t);
-      o.frequency.exponentialRampToValueAtTime(f, t + 0.085);
-
-      const o2 = ctx.createOscillator(); o2.type = 'sine';
-      o2.frequency.setValueAtTime(f * 2, t);
-      const o2g = ctx.createGain(); o2g.gain.value = 0.11;
-      o2.connect(o2g);
-
+      o.frequency.exponentialRampToValueAtTime(f, t + 0.09);
+      const o2 = ctx.createOscillator(); o2.type = 'sine'; o2.frequency.setValueAtTime(f * 2, t);
+      const o2g = ctx.createGain(); o2g.gain.value = 0.09; o2.connect(o2g);
       const vib = ctx.createOscillator(); vib.frequency.value = 5.1;
       const vg = ctx.createGain();
       vg.gain.setValueAtTime(0.0001, t);
-      vg.gain.linearRampToValueAtTime(f * 0.012, t + Math.min(0.45, dur * 0.45));
+      vg.gain.linearRampToValueAtTime(f * 0.011, t + Math.min(0.45, dur * 0.45));
       vib.connect(vg); vg.connect(o.frequency);
-
       const g = ctx.createGain();
       g.gain.setValueAtTime(0.0001, t);
-      g.gain.linearRampToValueAtTime(vol, t + Math.min(0.22, dur * 0.25));
+      g.gain.linearRampToValueAtTime(vol, t + Math.min(0.24, dur * 0.28));
       g.gain.setValueAtTime(vol * 0.88, t + dur * 0.68);
       g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-      o.connect(g); o2g.connect(g);
-      panConnect(g, pan, stems.flute);
+      o.connect(g); o2g.connect(g); panConnect(g, pan, dest);
       onStart?.(); o.onended = () => onEnd?.();
       vib.start(t); vib.stop(t + dur + 0.05);
       o.start(t); o.stop(t + dur + 0.05);
       o2.start(t); o2.stop(t + dur + 0.05);
-
       if (ctxBanks?.pink) {
         const air = ctx.createBufferSource(); air.buffer = ctxBanks.pink;
         const bp = ctx.createBiquadFilter(); bp.type = 'bandpass';
-        bp.frequency.value = clamp(f * 2.1, 600, 6500); bp.Q.value = 5.2;
+        bp.frequency.value = clamp(f * 2.1, 600, 5800); bp.Q.value = 5.2;
         const ag = ctx.createGain();
         ag.gain.setValueAtTime(0.0001, t);
-        ag.gain.linearRampToValueAtTime(vol * 0.34, t + 0.14);
+        ag.gain.linearRampToValueAtTime(vol * 0.24, t + 0.14);
         ag.gain.exponentialRampToValueAtTime(0.0001, t + dur * 0.85);
-        air.connect(bp); bp.connect(ag); panConnect(ag, pan, stems.flute);
+        air.connect(bp); bp.connect(ag); panConnect(ag, pan, dest);
         air.start(t, 0.15, Math.min(1.9, dur));
       }
     }
 
-    /** 4. Karplus-Strong Ethereal Concert Harp (cushioned finger-pad onset + warm silk rolloff). */
-    function harp(t, midi, dur = 1.8, vol = 0.17, pan = 0) {
+    function voiceOcarina(dest, t, midi, dur = 1.6, vol = 0.16, pan = 0.1) {
+      // Classic Zelda warm hollow ceramic clay ocarina (pure spherical Helmholtz chamber + gentle breath vibrato)
       const f = midiHz(midi);
-      const pBuf = createPluckBuffer(ctx, f, dur, 0.46, midi * 31);
-      const src = ctx.createBufferSource(); src.buffer = pBuf;
-      const lp = ctx.createBiquadFilter(); lp.type = 'lowpass';
-      lp.frequency.setValueAtTime(clamp(f * 3.4, 920, 4200), t);
-      lp.frequency.exponentialRampToValueAtTime(clamp(f * 1.4, 480, 2100), t + dur);
+      const o = ctx.createOscillator(); o.type = 'sine';
+      o.frequency.setValueAtTime(f * 0.985, t);
+      o.frequency.exponentialRampToValueAtTime(f, t + 0.055);
+      const vib = ctx.createOscillator(); vib.frequency.value = 5.5;
+      const vg = ctx.createGain();
+      vg.gain.setValueAtTime(0.0001, t);
+      vg.gain.linearRampToValueAtTime(f * 0.015, t + Math.min(0.32, dur * 0.4));
+      vib.connect(vg); vg.connect(o.frequency);
+      const o3 = ctx.createOscillator(); o3.type = 'sine'; o3.frequency.setValueAtTime(f * 3, t);
+      const o3g = ctx.createGain(); o3g.gain.value = 0.03; o3.connect(o3g);
       const g = ctx.createGain();
       g.gain.setValueAtTime(0.0001, t);
-      g.gain.linearRampToValueAtTime(vol, t + 0.016);
-      g.gain.setValueAtTime(vol, t + Math.max(0.04, dur - 0.18));
+      g.gain.linearRampToValueAtTime(vol * 0.95, t + Math.min(0.12, dur * 0.22));
+      g.gain.setValueAtTime(vol * 0.85, t + dur * 0.72);
       g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-      src.connect(lp); lp.connect(g);
-      panConnect(g, pan, stems.harp);
-      onStart?.(); src.onended = () => onEnd?.();
-      src.start(t);
+      o.connect(g); o3g.connect(g); panConnect(g, pan, dest);
+      onStart?.(); o.onended = () => onEnd?.();
+      vib.start(t); vib.stop(t + dur + 0.04);
+      o.start(t); o.stop(t + dur + 0.04);
+      o3.start(t); o3.stop(t + dur + 0.04);
     }
 
-    /** 5. Tears of the Kingdom Floating Zonai / Sky-Island Bowed Glass Harmonics. */
-    function glassHarmonic(t, midi, dur = 3.4, vol = 0.10, pan = 0) {
+    function voiceGlass(dest, t, midi, dur = 3.4, vol = 0.10, pan = 0) {
       const f = midiHz(midi);
       [[1, 1.0, 1.0], [2.001, 0.20, 0.72], [3.003, 0.055, 0.45]].forEach(([mul, amp, dMul]) => {
         const o = ctx.createOscillator(); o.type = 'sine';
@@ -1753,30 +1846,25 @@ export function createPalAudio(initialOptions = {}) {
         g.gain.setValueAtTime(0.0001, t);
         g.gain.linearRampToValueAtTime(vol * amp * 1.25, t + Math.min(0.75, pd * 0.35));
         g.gain.exponentialRampToValueAtTime(0.0001, t + pd);
-        o.connect(g);
-        panConnect(g, pan, stems.glass);
+        o.connect(g); panConnect(g, pan, dest);
         onStart?.(); o.onended = () => onEnd?.();
         o.start(t); o.stop(t + pd + 0.05);
       });
     }
 
-    /** 6. Silky Film-Score Legato Solo Violin / Chamber Strings (24dB warm LPF, zero nasal buzz). */
-    function soloViolin(t, midiFrom, midiTo, dur, vol = 0.14, pan = -0.18) {
+    function voiceViolin(dest, t, midiFrom, midiTo, dur, vol = 0.14, pan = -0.18) {
       const f1 = midiHz(midiFrom), f2 = midiHz(midiTo);
       const lp1 = ctx.createBiquadFilter(); lp1.type = 'lowpass';
       lp1.frequency.value = clamp(f2 * 2.1, 950, 2600); lp1.Q.value = 0.75;
       const lp2 = ctx.createBiquadFilter(); lp2.type = 'lowpass';
       lp2.frequency.value = clamp(f2 * 2.6, 1200, 3200); lp2.Q.value = 0.7;
       lp1.connect(lp2);
-
       const g = ctx.createGain();
       g.gain.setValueAtTime(0.0001, t);
       g.gain.linearRampToValueAtTime(vol * 1.05, t + Math.min(0.28, dur * 0.32));
       g.gain.setValueAtTime(vol * 0.92, t + dur * 0.68);
       g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-      lp2.connect(g);
-      panConnect(g, pan, stems.violin);
-
+      lp2.connect(g); panConnect(g, pan, dest);
       [-5.5, 5.5].forEach(cents => {
         const o = ctx.createOscillator(); o.type = 'sawtooth';
         o.frequency.setValueAtTime(f1, t);
@@ -1795,8 +1883,138 @@ export function createPalAudio(initialOptions = {}) {
       });
     }
 
-    /** 7. Warm Concert Taiko War Drum & Rounded Wooden Rim (cinematic punch without piercing transients). */
-    function taiko(t, kind = 'boom', vol = 0.26, pan = 0) {
+    function voiceFrenchHorn(dest, t, midi, dur = 2.6, vol = 0.17, pan = 0) {
+      // Noble warm cinematic orchestral French horn (24dB brass bloom LPF)
+      const f = midiHz(midi > 74 ? midi - 12 : midi);
+      const lp1 = ctx.createBiquadFilter(); lp1.type = 'lowpass'; lp1.Q.value = 0.9;
+      lp1.frequency.setValueAtTime(340, t);
+      lp1.frequency.exponentialRampToValueAtTime(clamp(f * 3.2, 820, 1850), t + Math.min(0.45, dur * 0.35));
+      lp1.frequency.exponentialRampToValueAtTime(520, t + dur);
+      const lp2 = ctx.createBiquadFilter(); lp2.type = 'lowpass'; lp2.frequency.value = 1900;
+      lp1.connect(lp2);
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(vol * 1.1, t + Math.min(0.32, dur * 0.3));
+      g.gain.setValueAtTime(vol * 0.92, t + dur * 0.72);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      lp2.connect(g); panConnect(g, pan, dest);
+      [-4, 4].forEach(cents => {
+        const o = ctx.createOscillator(); o.type = 'sawtooth';
+        o.frequency.setValueAtTime(f, t); o.detune.value = cents;
+        const og = ctx.createGain(); og.gain.value = 0.45;
+        o.connect(og); og.connect(lp1);
+        onStart?.(); o.onended = () => onEnd?.();
+        o.start(t); o.stop(t + dur + 0.06);
+      });
+    }
+
+    function voiceChoir(dest, t, dur, midis, vol = 0.20, attack = 0.85) {
+      // Ethereal angelic vocal choir ("Ooh/Aah" dual-formant swell)
+      const mix = ctx.createGain();
+      const env = ctx.createGain();
+      env.gain.setValueAtTime(0.0001, t);
+      env.gain.linearRampToValueAtTime(vol * 1.55, t + Math.min(attack, dur * 0.42));
+      env.gain.setValueAtTime(vol * 1.35, t + dur * 0.68);
+      env.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      const f1 = ctx.createBiquadFilter(); f1.type = 'bandpass'; f1.frequency.value = 430; f1.Q.value = 3.2;
+      const f2 = ctx.createBiquadFilter(); f2.type = 'bandpass'; f2.frequency.value = 960; f2.Q.value = 4.0;
+      const g1 = ctx.createGain(); g1.gain.value = 0.9;
+      const g2 = ctx.createGain(); g2.gain.value = 0.48;
+      mix.connect(f1); f1.connect(g1); g1.connect(env);
+      mix.connect(f2); f2.connect(g2); g2.connect(env);
+      env.connect(dest);
+      midis.forEach((m, i) => {
+        const f = midiHz(m);
+        [-6, 6].forEach((cents, side) => {
+          const o = ctx.createOscillator(); o.type = 'sawtooth';
+          o.frequency.setValueAtTime(f, t); o.detune.value = cents + (i % 2 ? 1.8 : -1.8);
+          const og = ctx.createGain(); og.gain.value = 0.36 / midis.length;
+          panConnect(og, side ? 0.44 : -0.44, mix);
+          o.connect(og);
+          onStart?.(); o.onended = () => onEnd?.();
+          o.start(t); o.stop(t + dur + 0.08);
+        });
+      });
+    }
+
+    // Unified single-note & chord melodic dispatcher honoring per-layer Instrument Swap!
+    function playMelodic(voiceId, dest, t, midi, dur, vel, pan = 0, extra = {}) {
+      switch (voiceId) {
+        case 'celesta': return voiceCelesta(dest, t, midi, dur, vel, pan);
+        case 'harp': return voiceHarp(dest, t, midi, dur, vel * 0.9, pan);
+        case 'acousticGuitar': return voiceAcousticGuitar(dest, t, midi, dur, vel * 0.95, pan);
+        case 'marimba': return voiceMarimba(dest, t, midi, dur, vel, pan);
+        case 'strings': return voiceStringsChord(dest, t, Math.max(0.45, dur), [midi], 1250, 560, vel * 0.85, Math.min(0.45, dur * 0.35));
+        case 'flute': return voiceFlute(dest, t, midi, Math.max(0.35, dur), vel * 0.72, pan, extra.scoop ?? -0.25);
+        case 'ocarina': return voiceOcarina(dest, t, midi, Math.max(0.35, dur), vel * 0.78, pan);
+        case 'glass': return voiceGlass(dest, t, midi, Math.max(0.8, dur), vel * 0.58, pan);
+        case 'violin': return voiceViolin(dest, t, extra.midiFrom ?? (midi - 1), midi, Math.max(0.4, dur), vel * 0.75, pan);
+        case 'frenchHorn': return voiceFrenchHorn(dest, t, midi, Math.max(0.6, dur), vel * 0.82, pan);
+        case 'choir': return voiceChoir(dest, t, Math.max(0.7, dur), [midi], vel * 0.85, Math.min(0.5, dur * 0.35));
+        case 'feltPiano':
+        default: return voiceFeltPiano(dest, t, midi, dur, vel, pan);
+      }
+    }
+
+    function playChord(voiceId, dest, t, dur, midis, cutStart, cutEnd, vol, attack) {
+      if (voiceId === 'strings') return voiceStringsChord(dest, t, dur, midis, cutStart, cutEnd, vol, attack);
+      if (voiceId === 'choir') return voiceChoir(dest, t, dur, midis, vol, attack);
+      // Roll chord naturally across swapped instrument (harp, piano, guitar, horn, glass, celesta, etc.)
+      const stepRoll = (voiceId === 'harp' || voiceId === 'acousticGuitar' || voiceId === 'feltPiano') ? 0.085 : 0.03;
+      midis.forEach((m, i) => {
+        const p = midis.length > 1 ? ((i / (midis.length - 1)) * 0.7 - 0.35) : 0;
+        playMelodic(voiceId, dest, t + i * stepRoll, m, Math.max(0.9, dur * 0.82), (vol * 1.15) / Math.sqrt(midis.length), p);
+      });
+    }
+
+    // --- 4 Swappable Percussion Voices ---
+    function playPercVoice(voiceId, dest, t, kind = 'boom', vol = 0.26, pan = 0) {
+      if (voiceId === 'shakerChime') {
+        if (kind === 'rim') {
+          voiceCelesta(dest, t, 88 + (Math.round(t * 7) % 5) * 2, 0.9, vol * 0.38, pan);
+        } else if (ctxBanks?.pink) {
+          const s = ctx.createBufferSource(); s.buffer = ctxBanks.pink;
+          const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 3800; bp.Q.value = 1.6;
+          const g = ctx.createGain();
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.linearRampToValueAtTime(vol * 0.28, t + 0.015);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + 0.14);
+          s.connect(bp); bp.connect(g); panConnect(g, pan, dest);
+          s.start(t, 0.1, 0.16);
+        }
+        return;
+      }
+      if (voiceId === 'timpani') {
+        const baseF = kind === 'rim' ? 110.0 : 73.42; // A2 / D2 pitched orchestral kettle drum
+        const o = ctx.createOscillator(); o.type = 'sine';
+        o.frequency.setValueAtTime(baseF * 1.24, t);
+        o.frequency.exponentialRampToValueAtTime(baseF, t + 0.18);
+        const o2 = ctx.createOscillator(); o2.type = 'sine'; o2.frequency.setValueAtTime(baseF * 1.5, t);
+        const o2g = ctx.createGain(); o2g.gain.value = 0.24; o2.connect(o2g);
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(vol * (kind === 'rim' ? 0.55 : 0.92), t + 0.014);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + (kind === 'rim' ? 0.34 : 0.62));
+        o.connect(g); o2g.connect(g); panConnect(g, pan, dest);
+        onStart?.(); o.onended = () => onEnd?.();
+        o.start(t); o.stop(t + 0.65); o2.start(t); o2.stop(t + 0.65);
+        return;
+      }
+      if (voiceId === 'handDrum') {
+        const f1 = kind === 'rim' ? 320 : 148;
+        const f2 = kind === 'rim' ? 190 : 76;
+        const o = ctx.createOscillator(); o.type = 'sine';
+        o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(f2, t + 0.12);
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(vol * (kind === 'rim' ? 0.62 : 0.85), t + 0.008);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
+        o.connect(g); panConnect(g, pan, dest);
+        onStart?.(); o.onended = () => onEnd?.();
+        o.start(t); o.stop(t + 0.20);
+        return;
+      }
+      // Default: 'taiko'
       if (kind === 'rim') {
         if (ctxBanks?.impulse) {
           const s = ctx.createBufferSource(); s.buffer = ctxBanks.impulse;
@@ -1805,7 +2023,7 @@ export function createPalAudio(initialOptions = {}) {
           g.gain.setValueAtTime(0.0001, t);
           g.gain.linearRampToValueAtTime(vol * 0.55, t + 0.006);
           g.gain.exponentialRampToValueAtTime(0.0001, t + 0.065);
-          s.connect(bp); bp.connect(g); panConnect(g, pan, stems.perc);
+          s.connect(bp); bp.connect(g); panConnect(g, pan, dest);
           s.start(t, 0, 0.045);
         }
         return;
@@ -1817,7 +2035,7 @@ export function createPalAudio(initialOptions = {}) {
       g.gain.setValueAtTime(0.0001, t);
       g.gain.linearRampToValueAtTime(vol * 0.92, t + 0.012);
       g.gain.exponentialRampToValueAtTime(0.0001, t + 0.34);
-      o.connect(g); panConnect(g, pan, stems.perc);
+      o.connect(g); panConnect(g, pan, dest);
       onStart?.(); o.onended = () => onEnd?.();
       o.start(t); o.stop(t + 0.36);
       if (ctxBanks?.brown) {
@@ -1827,12 +2045,67 @@ export function createPalAudio(initialOptions = {}) {
         sg.gain.setValueAtTime(0.0001, t);
         sg.gain.linearRampToValueAtTime(vol * 0.45, t + 0.012);
         sg.gain.exponentialRampToValueAtTime(0.0001, t + 0.24);
-        skin.connect(lp); lp.connect(sg); panConnect(sg, pan, stems.perc);
+        skin.connect(lp); lp.connect(sg); panConnect(sg, pan, dest);
         skin.start(t, 0.05, 0.26);
       }
     }
 
-    return { pianoNote, strings, flute, harp, glassHarmonic, soloViolin, taiko };
+    /** Preserved v1/v2 gentle daytime songbird & nighttime cricket organic accents. */
+    function natureAccent(t, isNight, targetDest, rndFn = rand) {
+      if (!targetDest) return;
+      if (!isNight) {
+        const bf = rndFn(1680, 2250);
+        [[0, bf, bf * 1.22, 0.09], [0.12, bf * 1.16, bf * 0.94, 0.11]].forEach(([dl, f1, f2, d]) => {
+          const o = ctx.createOscillator(); o.type = 'sine';
+          o.frequency.setValueAtTime(f1, t + dl); o.frequency.exponentialRampToValueAtTime(f2, t + dl + d);
+          const g = ctx.createGain();
+          g.gain.setValueAtTime(0.0001, t + dl);
+          g.gain.linearRampToValueAtTime(0.032, t + dl + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + dl + d);
+          o.connect(g); panConnect(g, rndFn(-0.65, 0.65), targetDest);
+          o.start(t + dl); o.stop(t + dl + d + 0.03);
+        });
+      } else {
+        const cf = rndFn(3300, 3850);
+        [0, 0.075, 0.15].forEach(dl => {
+          const o = ctx.createOscillator(); o.type = 'sine';
+          o.frequency.setValueAtTime(cf, t + dl);
+          const g = ctx.createGain();
+          g.gain.setValueAtTime(0.0001, t + dl);
+          g.gain.linearRampToValueAtTime(0.016, t + dl + 0.012);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + dl + 0.05);
+          o.connect(g); panConnect(g, rndFn(-0.75, 0.75), targetDest);
+          o.start(t + dl); o.stop(t + dl + 0.06);
+        });
+      }
+    }
+
+    // Layer-bound orchestra API (each method automatically uses that layer's currently selected instrument!)
+    return {
+      pianoNote: (t, midi, dur = 2.8, vel = 0.24, panOverride = null) => {
+        const pan = panOverride !== null ? panOverride : clamp((midi - 66) / 36, -0.44, 0.44);
+        playMelodic(layerInst('piano'), stems.piano, t, midi, dur, vel, pan);
+      },
+      strings: (t, dur, midis, cutStart, cutEnd, vol, attack = 0.95) => {
+        playChord(layerInst('strings'), stems.strings, t, dur, midis, cutStart, cutEnd, vol, attack);
+      },
+      flute: (t, midi, dur, vol = 0.14, pan = 0.12, scoop = -0.35) => {
+        playMelodic(layerInst('flute'), stems.flute, t, midi, dur, vol / 0.72, pan, { scoop });
+      },
+      harp: (t, midi, dur = 1.8, vol = 0.17, pan = 0) => {
+        playMelodic(layerInst('harp'), stems.harp, t, midi, dur, vol / 0.9, pan);
+      },
+      glassHarmonic: (t, midi, dur = 3.4, vol = 0.10, pan = 0) => {
+        playMelodic(layerInst('glass'), stems.glass, t, midi, dur, vol / 0.58, pan);
+      },
+      soloViolin: (t, midiFrom, midiTo, dur, vol = 0.14, pan = -0.18) => {
+        playMelodic(layerInst('violin'), stems.violin, t, midiTo, dur, vol / 0.75, pan, { midiFrom });
+      },
+      taiko: (t, kind = 'boom', vol = 0.26, pan = 0) => {
+        playPercVoice(layerInst('perc'), stems.perc, t, kind, vol, pan);
+      },
+      natureAccent,
+    };
   }
 
   /**
@@ -1990,6 +2263,120 @@ export function createPalAudio(initialOptions = {}) {
     return { intervalSec: 4.8, label: '☀ 낮 초원 — A6/9 → Dmaj9 바람의 여백(間)' };
   }
 
+  /**
+   * Preserved v3.0 Windrise Orchestra BGM (`590c2c4f`) & v1/v2 Windrise Classic Original BGM (`d4dcbe6f`),
+   * unified through the 7-stem Swappable-Instrument Orchestra + Pro Spatial Hall Reverb Bus.
+   */
+  function scheduleWindriseOrchestraPhrase(orch, scene, phraseIdx, t, rndFn = rand) {
+    const rub = () => rndFn(-0.014, 0.014);
+    if (scene === 'boss') {
+      const p = phraseIdx % 4;
+      const chords = [
+        { name: 'Dm · 군도 수호자 오케스트라', pad: [38, 45, 50, 53], arp: [62, 65, 69, 74, 72, 69, 65, 62], solo: [74, 77] },
+        { name: 'Cm · 폭풍의 현악', pad: [36, 43, 48, 51], arp: [60, 63, 67, 72, 70, 67, 63, 60], solo: [75, 72] },
+        { name: 'Bb · 대지의 타이코', pad: [34, 41, 46, 50], arp: [58, 62, 65, 70, 69, 65, 62, 58], solo: [74, 70] },
+        { name: 'A7 · 결전의 클라이맥스', pad: [33, 40, 45, 49], arp: [57, 61, 64, 69, 67, 64, 61, 57], solo: [73, 76] },
+      ][p];
+      const step = 0.21;
+      orch.strings(t, step * 8.4, chords.pad, 1080, 520, 0.25, 0.26);
+      orch.pianoNote(t, chords.pad[0], 1.15, 0.24, -0.32);
+      orch.pianoNote(t + step * 4, chords.pad[1], 0.95, 0.20, -0.20);
+      chords.arp.forEach((m, i) => {
+        orch.harp(t + i * step, m, 0.65, i % 2 === 0 ? 0.16 : 0.12, -0.28 + (i / 7) * 0.56);
+      });
+      [0, 2, 4, 5.5, 6.5].forEach((b, i) => {
+        orch.taiko(t + b * step, 'boom', i === 0 || i === 2 ? 0.26 : 0.18, i % 2 ? 0.18 : -0.18);
+      });
+      [1, 3, 5, 7].forEach((b, i) => orch.taiko(t + b * step, 'rim', 0.17, i % 2 ? -0.3 : 0.3));
+      orch.soloViolin(t + step * 0.6, chords.solo[0] - 2, chords.solo[0], step * 3.6, 0.14, -0.18);
+      orch.soloViolin(t + step * 4.4, chords.solo[0], chords.solo[1], step * 3.4, 0.15, 0.18);
+      return { intervalSec: step * 8, label: `🌿 바람의 군도 오케스트라 (보스) — ${chords.name}` };
+    }
+    const p = phraseIdx % 4;
+    const isNight = scene === 'night';
+    const isSky = scene === 'sky';
+    const isSunset = scene === 'sunset';
+    const oct = isNight ? -12 : 0;
+    const prog = [
+      { name: 'Cmaj7 · 평온한 바람의 군도', pad: [48, 55, 59, 64], harp: [72, 74, 76, 79], flute: [79, 76], glass: 76 },
+      { name: 'Am7 · 푸른 목초지', pad: [45, 52, 55, 60], harp: [76, 74, 71, 67], flute: [76, 72], glass: 72 },
+      { name: 'Fmaj7 · 따뜻한 햇살', pad: [41, 48, 52, 57], harp: [69, 72, 74, 76], flute: [74, 72], glass: 74 },
+      { name: 'G6 · 지평선의 산들바람', pad: [43, 50, 55, 59], harp: [74, 71, 69, 67], flute: [71, 74], glass: 79 },
+    ][p];
+    orch.strings(t, 4.3, prog.pad, isNight ? 880 : 1220, 480, isNight ? 0.17 : 0.23, 1.15);
+    orch.pianoNote(t + 0.06, prog.pad[0], 3.4, 0.19, -0.32);
+    orch.pianoNote(t + 0.36 + rub(), prog.pad[2] + 12 + oct, 2.8, 0.18, 0.12);
+    prog.harp.forEach((m, i) => {
+      orch.harp(t + 0.14 + i * 0.42 + rub(), m + oct, 2.1, 0.16, -0.36 + i * 0.24);
+    });
+    orch.flute(t + 1.45, prog.flute[0] + oct, 1.35, isNight ? 0.09 : 0.13, 0.20, -0.25);
+    orch.flute(t + 2.75, prog.flute[1] + oct, 1.15, isNight ? 0.08 : 0.11, 0.28, 0.2);
+    if (isSky || isNight) orch.glassHarmonic(t + 0.85, prog.glass, 3.3, 0.095, -0.26);
+    if (isSunset) orch.soloViolin(t + 0.9, prog.flute[0] - 2, prog.flute[0], 2.4, 0.13, -0.22);
+    return { intervalSec: 4.1, label: `🌿 바람의 군도 오케스트라 (v3.0) — ${prog.name}` };
+  }
+
+  function scheduleWindriseClassicPhrase(orch, scene, phraseIdx, t, rndFn = rand) {
+    const rub = () => rndFn(-0.012, 0.012);
+    if (scene === 'boss') {
+      // Preserved original v1/v2 A-minor Boss Theme (acoustically remastered, zero 8-bit)
+      const half = phraseIdx % 2;
+      const bassSeq = half === 0 ? [45, 45, 48, 47] : [43, 43, 46, 45];
+      const leadSeq = half === 0 ? [69, 72, 74, 75] : [74, 72, 71, 69];
+      const step = 0.36;
+      const pad = half === 0 ? [45, 52, 57, 60] : [43, 50, 55, 58];
+      orch.strings(t, step * 4.5, pad, 1020, 500, 0.22, 0.22);
+      bassSeq.forEach((m, i) => {
+        orch.pianoNote(t + i * step, m, 0.42, 0.25, -0.28);
+        orch.taiko(t + i * step, i % 2 === 0 ? 'boom' : 'rim', i === 0 ? 0.26 : 0.19, i % 2 ? 0.22 : -0.22);
+      });
+      leadSeq.forEach((m, i) => {
+        orch.pianoNote(t + i * step + 0.03, m, 0.48, 0.22, 0.20);
+        if (i % 2 === 0) orch.soloViolin(t + i * step, m - 1, m, step * 1.9, 0.13, i === 0 ? -0.20 : 0.22);
+      });
+      orch.harp(t + step * 2, leadSeq[2] + 12, 0.9, 0.13, 0.30);
+      return { intervalSec: step * 4, label: `🏝 바람의 군도 오리지널 보스 — ${half === 0 ? 'Am · 클래식 전투 테마 A' : 'Gm → Am · 클래식 전투 테마 B'}` };
+    }
+    // Preserved original v1/v2 Explore Theme: Cmaj7 -> Am7 -> Fmaj7 -> G + classic 8-note melody (1 octave down at night)
+    const p = phraseIdx % 4;
+    const isNight = scene === 'night';
+    const oct = isNight ? -12 : 0;
+    const prog = [
+      { name: 'Cmaj7 · 오리지널 초원 선율', pad: [60, 64, 67, 71], mel: [72, 74], bass: 48 },
+      { name: 'Am7 · 오리지널 바람길', pad: [57, 60, 64, 67], mel: [76, 79], bass: 45 },
+      { name: 'Fmaj7 · 오리지널 숲속 쉼터', pad: [53, 57, 60, 64], mel: [76, 74], bass: 41 },
+      { name: 'G · 오리지널 해변 회귀', pad: [55, 59, 62, 67], mel: [72, 69], bass: 43 },
+    ][p];
+    orch.strings(t, 3.9, prog.pad, isNight ? 840 : 1160, 480, isNight ? 0.17 : 0.22, 0.95);
+    orch.pianoNote(t, prog.bass, 3.3, 0.20, -0.32);
+    orch.pianoNote(t + 0.15 + rub(), prog.mel[0] + oct, 2.3, 0.22, 0.08);
+    orch.pianoNote(t + 1.95 + rub(), prog.mel[1] + oct, 2.4, 0.20, 0.22);
+    orch.harp(t + 0.95, prog.pad[2], 1.9, 0.14, -0.25);
+    orch.harp(t + 2.65, prog.pad[3], 1.9, 0.13, 0.28);
+    orch.flute(t + 1.15, prog.mel[0] + oct, 1.45, isNight ? 0.09 : 0.12, -0.18, -0.2);
+    if (scene === 'sky' || isNight) orch.glassHarmonic(t + 0.6, prog.mel[1], 3.1, 0.09, 0.28);
+    if (scene === 'sunset') orch.soloViolin(t + 0.8, prog.mel[0] - 2, prog.mel[0], 2.2, 0.13, -0.2);
+    return { intervalSec: 3.8, label: `🏝 바람의 군도 오리지널 (v1/v2) — ${prog.name}` };
+  }
+
+  function scheduleBgmPhrase(orch, track, scene, phraseIdx, t, rndFn = rand, natureAccents = true, natureDest = null) {
+    let res;
+    if (track === 'windrise-orchestra') {
+      res = scheduleWindriseOrchestraPhrase(orch, scene, phraseIdx, t, rndFn);
+    } else if (track === 'windrise-classic') {
+      res = scheduleWindriseClassicPhrase(orch, scene, phraseIdx, t, rndFn);
+    } else {
+      res = scheduleZeldaScenePhrase(orch, scene, phraseIdx, t, rndFn);
+    }
+    if (natureAccents && natureDest && scene !== 'boss') {
+      const fireAccent = track === 'windrise-classic' ? true : (phraseIdx % 2 === 0);
+      if (fireAccent) {
+        orch.natureAccent(t + 1.15, scene === 'night', natureDest, rndFn);
+      }
+    }
+    return res;
+  }
+
   function resolveBgmScene(env = {}) {
     if (env.scene && BGM_SCENES.some(s => s.id === env.scene)) return env.scene;
     if (env.bossActive || bgmMode === 'boss') return 'boss';
@@ -2001,7 +2388,7 @@ export function createPalAudio(initialOptions = {}) {
     return 'day';
   }
 
-  /** Immediately schedule the next Modern Zelda BGM phrase (great for live Sound Studio auditioning!). */
+  /** Immediately schedule the next BGM phrase (supports all 3 tracks & 16 swappable instruments!). */
   function triggerNextBgmPhrase(sceneOverride = null) {
     if (!enabled) return false;
     if (sceneOverride && BGM_SCENES.some(s => s.id === sceneOverride)) {
@@ -2009,14 +2396,26 @@ export function createPalAudio(initialOptions = {}) {
       bgmMode = sceneOverride === 'boss' ? 'boss' : 'explore';
     }
     if (!ensure()) return true;
+    const anyStemActive = BGM_LAYERS.some(l => computeStemGain(bgmMix, l.id) > 0.001);
+    const anySoloActive = BGM_LAYERS.some(l => Boolean(bgmMix.layers[l.id]?.solo));
     const orch = createZeldaOrchestra(
       ac,
       bgmBus,
       banks,
+      bgmMix,
       () => { activeVoices++; },
       () => { activeVoices = Math.max(0, activeVoices - 1); }
     );
-    const res = scheduleZeldaScenePhrase(orch, bgmScene, bgmStep++, ac.currentTime + 0.02, rand);
+    const res = scheduleBgmPhrase(
+      orch,
+      bgmMix.track,
+      bgmScene,
+      bgmStep++,
+      ac.currentTime + 0.02,
+      rand,
+      bgmMix.natureAccents,
+      anyStemActive && !anySoloActive ? bgmBus?.preEq : null
+    );
     bgmNextInterval = res.intervalSec;
     bgmClock = 0;
     bgmNowPlaying = res.label;
@@ -2029,20 +2428,31 @@ export function createPalAudio(initialOptions = {}) {
     if (!Offline) return null;
     const targetScene = BGM_SCENES.some(s => s.id === scene) ? scene : 'day';
     const count = clamp(Math.round(phrases), 1, 4);
-    const estDur = targetScene === 'boss' ? (count * 1.52 + 2.6) : (count * 4.6 + 2.8);
+    const activeMix = mixOverride ? normalizeBgmMix(mixOverride) : bgmMix;
+    const estDur = targetScene === 'boss' ? (count * 1.7 + 2.6) : (count * 4.6 + 2.8);
     const sampleRate = 44100;
     const offline = new Offline(2, Math.ceil(sampleRate * estDur), sampleRate);
 
     const offBanks = createNoiseBanks(offline);
-    const activeMix = mixOverride ? normalizeBgmMix(mixOverride) : bgmMix;
     const offBgmBus = buildBgmBus(offline, activeMix, offline.destination, volume * 0.72);
+    const anyStemActive = BGM_LAYERS.some(l => computeStemGain(activeMix, l.id) > 0.001);
+    const anySoloActive = BGM_LAYERS.some(l => Boolean(activeMix.layers[l.id]?.solo));
 
-    const orch = createZeldaOrchestra(offline, offBgmBus, offBanks);
-    const seeded = makeSeededRand(hashString('zelda-bgm-' + targetScene));
+    const orch = createZeldaOrchestra(offline, offBgmBus, offBanks, activeMix);
+    const seeded = makeSeededRand(hashString(`pal-bgm-${activeMix.track}-${targetScene}`));
     let cursor = 0.04;
     let lastLabel = '';
     for (let i = 0; i < count; i++) {
-      const res = scheduleZeldaScenePhrase(orch, targetScene, i, cursor, seeded);
+      const res = scheduleBgmPhrase(
+        orch,
+        activeMix.track,
+        targetScene,
+        i,
+        cursor,
+        seeded,
+        activeMix.natureAccents,
+        anyStemActive && !anySoloActive ? offBgmBus.preEq : null
+      );
       lastLabel = res.label;
       cursor += res.intervalSec;
     }
@@ -2071,6 +2481,7 @@ export function createPalAudio(initialOptions = {}) {
     const wavBlob = encodeWavStereo(rendered);
     return {
       ok: rms > 0.004 && peak <= 0.95 && wavBlob.size > 44,
+      track: activeMix.track,
       scene: targetScene,
       label: lastLabel,
       rmsDb: Number(rmsDb.toFixed(2)),
@@ -2159,25 +2570,58 @@ export function createPalAudio(initialOptions = {}) {
     if (bgmClock < bgmNextInterval) return;
     bgmClock -= bgmNextInterval;
 
+    const anyStemActive = BGM_LAYERS.some(l => computeStemGain(bgmMix, l.id) > 0.001);
+    const anySoloActive = BGM_LAYERS.some(l => Boolean(bgmMix.layers[l.id]?.solo));
     const orch = createZeldaOrchestra(
       ac,
       bgmBus,
       banks,
+      bgmMix,
       () => { activeVoices++; },
       () => { activeVoices = Math.max(0, activeVoices - 1); }
     );
-    const res = scheduleZeldaScenePhrase(orch, bgmScene, bgmStep++, ac.currentTime + 0.015, rand);
+    const res = scheduleBgmPhrase(
+      orch,
+      bgmMix.track,
+      bgmScene,
+      bgmStep++,
+      ac.currentTime + 0.015,
+      rand,
+      bgmMix.natureAccents,
+      anyStemActive && !anySoloActive ? bgmBus?.preEq : null
+    );
     bgmNextInterval = res.intervalSec;
     bgmNowPlaying = res.label;
   }
 
+  function setBgmTrack(trackId) {
+    if (!BGM_TRACKS.some(tr => tr.id === trackId)) return false;
+    bgmMix.track = trackId;
+    bgmStep = 0;
+    bgmClock = 0;
+    bgmNextInterval = 0.05;
+    return true;
+  }
+
+  function setBgmNatureAccents(flag) {
+    bgmMix.natureAccents = Boolean(flag);
+    return true;
+  }
+
   function setBgmLayer(layerId, patch = {}) {
     if (!bgmMix.layers[layerId]) return false;
+    const meta = BGM_LAYERS.find(l => l.id === layerId);
     const cur = bgmMix.layers[layerId];
+    let nextInst = cur.instrument || meta?.defaultInst || 'feltPiano';
+    if (typeof patch.instrument === 'string' && patch.instrument) {
+      const valid = BGM_INSTRUMENTS.find(ins => ins.id === patch.instrument && (!meta || ins.kind === meta.kind));
+      if (valid) nextInst = valid.id;
+    }
     bgmMix.layers[layerId] = {
       enabled: patch.enabled !== undefined ? Boolean(patch.enabled) : cur.enabled,
       solo: patch.solo !== undefined ? Boolean(patch.solo) : cur.solo,
       gain: patch.gain !== undefined ? clamp(Number(patch.gain), 0, 1.8) : cur.gain,
+      instrument: nextInst,
     };
     syncBgmBus();
     return true;
@@ -2245,6 +2689,8 @@ export function createPalAudio(initialOptions = {}) {
     analyzeBgmOffline,
     renderBgmToWav,
     getBgmEqCurve,
+    setBgmTrack,
+    setBgmNatureAccents,
     setBgmLayer,
     setBgmEq,
     setBgmSpace,
@@ -2264,6 +2710,8 @@ export function createPalAudio(initialOptions = {}) {
       activeVoices,
       bgmMode,
       bgmScene,
+      bgmTrack: bgmMix.track,
+      bgmNatureAccents: Boolean(bgmMix.natureAccents),
       bgmNowPlaying,
       bgmStyle: 'modern-zelda-impressionist-orchestra',
       bgmActiveLayers: BGM_LAYERS.filter(l => computeStemGain(bgmMix, l.id) > 0.001).map(l => l.id),
@@ -2273,6 +2721,8 @@ export function createPalAudio(initialOptions = {}) {
       engineVersion: '3.0-acoustic-remaster',
     }),
     catalog: SFX_CATALOG,
+    bgmTracks: BGM_TRACKS,
+    bgmInstruments: BGM_INSTRUMENTS,
     bgmScenes: BGM_SCENES,
     bgmLayers: BGM_LAYERS,
     bgmEqBands: BGM_EQ_BANDS,

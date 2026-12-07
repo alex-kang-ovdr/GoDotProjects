@@ -1,4 +1,12 @@
-import { createPalAudio, SFX_CATALOG, BGM_SCENES, BGM_LAYERS, BGM_EQ_BANDS } from './audio.js';
+import {
+  createPalAudio,
+  SFX_CATALOG,
+  BGM_TRACKS,
+  BGM_INSTRUMENTS,
+  BGM_SCENES,
+  BGM_LAYERS,
+  BGM_EQ_BANDS,
+} from './audio.js';
 import { PAL_CATALOG } from './pal-catalog.js';
 import {
   defaultSfxOverrides,
@@ -6,6 +14,10 @@ import {
   loadSfxOverrides,
   saveSfxOverrides,
   clearSfxOverrides,
+  saveUserSfxDefaults,
+  hasUserSfxDefaults,
+  clearUserSfxDefaults,
+  getEffectiveSfxDefaults,
 } from './studio-store.js';
 
 const $ = id => document.getElementById(id);
@@ -52,7 +64,9 @@ const SEQUENCES = {
 const MASTER_PRESETS = [
   { name: '팰월드 시네마틱', master: { volume: 0.78, power: 1.0, random: 0.06, reverb: 0.28, bgm: true } },
   { name: '내추럴 폴리 강조', master: { volume: 0.86, power: 1.18, random: 0.05, reverb: 0.16, bgm: true } },
-  { name: '웅장한 유적 리버브', master: { volume: 0.78, power: 1.0, random: 0.08, reverb: 0.48, bgm: true } },
+  { name: '원작 밸런스 (v2)', master: { volume: 0.78, power: 1.0, random: 0.08, reverb: 0.24, bgm: true } },
+  { name: '강렬한 타격감 (v2)', master: { volume: 0.90, power: 1.32, random: 0.06, reverb: 0.18, bgm: true } },
+  { name: '몽환적 유적 리버브', master: { volume: 0.76, power: 0.95, random: 0.10, reverb: 0.48, bgm: true } },
   { name: '클린 스튜디오', master: { volume: 0.80, power: 1.0, random: 0.0, reverb: 0.06, bgm: false } },
 ];
 
@@ -103,6 +117,25 @@ const BGM_LAYER_PRESETS = [
   {
     name: '현악·타이코 강조',
     layers: { piano: [true, 0.95], strings: [true, 1.35], flute: [true, 0.8], harp: [true, 0.85], glass: [true, 0.85], violin: [true, 1.3], perc: [true, 1.35] },
+  },
+];
+
+const BGM_ENSEMBLE_PRESETS = [
+  {
+    name: '🎹 기본 오케스트라',
+    instruments: { piano: 'feltPiano', strings: 'strings', flute: 'flute', harp: 'harp', glass: 'glass', violin: 'violin', perc: 'taiko' },
+  },
+  {
+    name: '🏺 하이랄 오카리나·기타',
+    instruments: { piano: 'acousticGuitar', strings: 'strings', flute: 'ocarina', harp: 'harp', glass: 'celesta', violin: 'flute', perc: 'handDrum' },
+  },
+  {
+    name: '🕊 성소 합창·호른·팀파니',
+    instruments: { piano: 'celesta', strings: 'choir', flute: 'frenchHorn', harp: 'harp', glass: 'glass', violin: 'frenchHorn', perc: 'timpani' },
+  },
+  {
+    name: '🪵 목재 마림바·오르골',
+    instruments: { piano: 'marimba', strings: 'strings', flute: 'ocarina', harp: 'acousticGuitar', glass: 'celesta', violin: 'violin', perc: 'shakerChime' },
   },
 ];
 
@@ -303,6 +336,27 @@ function syncAudioMaster() {
   });
 }
 
+function getDefaults() {
+  return getEffectiveSfxDefaults();
+}
+
+function syncDefaultButtonUi() {
+  const btn = $('btn-save-default-sfx');
+  if (!btn) return;
+  const saved = hasUserSfxDefaults();
+  btn.classList.toggle('saved', saved);
+  btn.textContent = saved ? '⭐ 기본값 갱신' : '⭐ 기본값으로 저장';
+}
+
+function saveCurrentAsDefault() {
+  saveUserSfxDefaults(config);
+  syncAudioMaster();
+  syncDefaultButtonUi();
+  renderInspector();
+  showToast('⭐ 현재 전체 사운드·BGM·악기·EQ 설정을 내 기본값으로 저장했습니다! (개별 ↺ 리셋 기준 갱신)');
+  triggerCue('craft');
+}
+
 function drawBgmEqCanvas() {
   const cv = $('bgm-eq-canvas');
   if (!cv) return;
@@ -392,9 +446,24 @@ function drawBgmEqCanvas() {
 
 function renderInspector() {
   const root = $('sound-inspector');
+  const effDef = getDefaults();
+  const userHasDef = hasUserSfxDefaults();
+  const defCueVal = (cueId, k, fallback) => {
+    const ov = effDef.cues?.[cueId];
+    return ov && ov[k] !== undefined ? Number(ov[k]) : fallback;
+  };
   if (activeTab === 'cue') {
     const meta = cueMeta(selectedCue);
     const cv = getCueConfig(selectedCue);
+    const cueDefs = {
+      gain: defCueVal(selectedCue, 'gain', 1),
+      pitch: defCueVal(selectedCue, 'pitch', 1),
+      decay: defCueVal(selectedCue, 'decay', 1),
+      reverbSend: defCueVal(selectedCue, 'reverbSend', 1),
+      hp: defCueVal(selectedCue, 'hp', 20),
+      lp: defCueVal(selectedCue, 'lp', 18000),
+    };
+    const dirtyCls = (a, b) => (Math.abs(a - b) > 0.001 ? 'dirty' : '');
     const extraControl = selectedCue === 'step'
       ? `<div class="field"><label>표면 재질</label><select id="ex-surface" class="studio-select"><option value="grass" ${stepSurface === 'grass' ? 'selected' : ''}>초원 잔디</option><option value="path" ${stepSurface === 'path' ? 'selected' : ''}>흙길</option><option value="sand" ${stepSurface === 'sand' ? 'selected' : ''}>해변 모래</option></select></div>`
       : selectedCue === 'palChirp'
@@ -410,14 +479,14 @@ function renderInspector() {
         ${extraControl}
       </div>
       <div>
-        <h3 class="sec-title">개별 큐 사운드 튜닝 (게임 실시간 연동)</h3>
+        <h3 class="sec-title">개별 큐 사운드 튜닝 (항목별 ↺ 개별 초기화)</h3>
         <div class="field-grid">
-          <div class="field"><label>게인 (Gain) <output id="oc-gain">${Math.round(cv.gain * 100)}%</output></label><input id="c-gain" type="range" min="0.2" max="2.0" step="0.05" value="${cv.gain}"></div>
-          <div class="field"><label>피치 배율 <output id="oc-pitch">${cv.pitch.toFixed(2)}×</output></label><input id="c-pitch" type="range" min="0.5" max="2.0" step="0.02" value="${cv.pitch}"></div>
-          <div class="field"><label>길이·감쇠 <output id="oc-decay">${cv.decay.toFixed(2)}×</output></label><input id="c-decay" type="range" min="0.4" max="2.2" step="0.05" value="${cv.decay}"></div>
-          <div class="field"><label>리버브 센드 <output id="oc-rev">${Math.round(cv.reverbSend * 100)}%</output></label><input id="c-rev" type="range" min="0" max="1.5" step="0.05" value="${cv.reverbSend}"></div>
-          <div class="field"><label>하이패스 (HP) <output id="oc-hp">${cv.hp}Hz</output></label><input id="c-hp" type="range" min="20" max="4000" step="20" value="${cv.hp}"></div>
-          <div class="field"><label>로우패스 (LP) <output id="oc-lp">${cv.lp}Hz</output></label><input id="c-lp" type="range" min="800" max="18000" step="100" value="${cv.lp}"></div>
+          <div class="field"><label>게인 (Gain) <span class="field-val-wrap"><output id="oc-gain">${Math.round(cv.gain * 100)}%</output><button class="mini-reset ${dirtyCls(cv.gain, cueDefs.gain)}" data-cue-reset="gain" title="게인만 기본값으로 리셋">↺</button></span></label><input id="c-gain" type="range" min="0.2" max="2.0" step="0.05" value="${cv.gain}"></div>
+          <div class="field"><label>피치 배율 <span class="field-val-wrap"><output id="oc-pitch">${cv.pitch.toFixed(2)}×</output><button class="mini-reset ${dirtyCls(cv.pitch, cueDefs.pitch)}" data-cue-reset="pitch" title="피치만 기본값으로 리셋">↺</button></span></label><input id="c-pitch" type="range" min="0.5" max="2.0" step="0.02" value="${cv.pitch}"></div>
+          <div class="field"><label>길이·감쇠 <span class="field-val-wrap"><output id="oc-decay">${cv.decay.toFixed(2)}×</output><button class="mini-reset ${dirtyCls(cv.decay, cueDefs.decay)}" data-cue-reset="decay" title="길이·감쇠만 기본값으로 리셋">↺</button></span></label><input id="c-decay" type="range" min="0.4" max="2.2" step="0.05" value="${cv.decay}"></div>
+          <div class="field"><label>리버브 센드 <span class="field-val-wrap"><output id="oc-rev">${Math.round(cv.reverbSend * 100)}%</output><button class="mini-reset ${dirtyCls(cv.reverbSend, cueDefs.reverbSend)}" data-cue-reset="reverbSend" title="리버브 센드만 기본값으로 리셋">↺</button></span></label><input id="c-rev" type="range" min="0" max="1.5" step="0.05" value="${cv.reverbSend}"></div>
+          <div class="field"><label>하이패스 (HP) <span class="field-val-wrap"><output id="oc-hp">${cv.hp}Hz</output><button class="mini-reset ${dirtyCls(cv.hp, cueDefs.hp)}" data-cue-reset="hp" title="HP만 기본값으로 리셋">↺</button></span></label><input id="c-hp" type="range" min="20" max="4000" step="20" value="${cv.hp}"></div>
+          <div class="field"><label>로우패스 (LP) <span class="field-val-wrap"><output id="oc-lp">${cv.lp}Hz</output><button class="mini-reset ${dirtyCls(cv.lp, cueDefs.lp)}" data-cue-reset="lp" title="LP만 기본값으로 리셋">↺</button></span></label><input id="c-lp" type="range" min="800" max="18000" step="100" value="${cv.lp}"></div>
         </div>
         <label class="toggle-row" style="margin-top:9px">
           <span>이 효과음만 음소거</span>
@@ -442,19 +511,38 @@ function renderInspector() {
     $('c-hp').oninput = e => { const v = +e.target.value; $('oc-hp').textContent = v + 'Hz'; patchCue('hp', v); };
     $('c-lp').oninput = e => { const v = +e.target.value; $('oc-lp').textContent = v + 'Hz'; patchCue('lp', v); };
     $('c-muted').onchange = e => patchCue('muted', e.target.checked);
+    root.querySelectorAll('[data-cue-reset]').forEach(btn => {
+      btn.onclick = () => {
+        const k = btn.dataset.cueReset;
+        const baseOv = effDef.cues?.[selectedCue];
+        if (baseOv && baseOv[k] !== undefined) {
+          config.cues[selectedCue] = { ...(config.cues[selectedCue] || {}), [k]: baseOv[k] };
+        } else if (config.cues[selectedCue]) {
+          delete config.cues[selectedCue][k];
+          if (!Object.keys(config.cues[selectedCue]).length) delete config.cues[selectedCue];
+        }
+        audio.setCueOverride(selectedCue, config.cues[selectedCue] || null);
+        renderCueGrid();
+        renderInspector();
+        showToast(`"${meta.name}" ${k} 항목 기본값으로 복원`);
+      };
+    });
     $('btn-audition-cue').onclick = () => triggerCue(selectedCue);
     $('btn-reset-cue').onclick = () => {
-      delete config.cues[selectedCue];
-      audio.setCueOverride(selectedCue, null);
+      const baseOv = effDef.cues?.[selectedCue];
+      if (baseOv) config.cues[selectedCue] = JSON.parse(JSON.stringify(baseOv));
+      else delete config.cues[selectedCue];
+      audio.setCueOverride(selectedCue, config.cues[selectedCue] || null);
       renderCueGrid();
       renderInspector();
-      showToast(`"${meta.name}" 기본값으로 복원`);
+      showToast(`"${meta.name}" ${userHasDef ? '내 기본값' : '기본값'}으로 복원`);
     };
     $('ex-surface')?.addEventListener('change', e => { stepSurface = e.target.value; triggerCue('step'); });
     $('ex-species')?.addEventListener('change', e => { chirpSpecies = e.target.value; triggerCue('palChirp'); });
     $('ex-stage')?.addEventListener('change', e => { wobbleStage = +e.target.value; triggerCue('captureWobble'); });
   } else if (activeTab === 'synth') {
     const sp = config.customSynth;
+    const defSp = effDef.customSynth;
     const waves = [
       { id: 'sine', label: '웜 사인 (서브/바디)' },
       { id: 'triangle', label: '소프트 트라이앵글' },
@@ -467,36 +555,52 @@ function renderInspector() {
       { id: 'gravel', label: '그래블 (자갈·목편·식감 폴리)' },
     ];
     const t1Cut = Number(sp.tone1.cutoff ?? 1400);
+    const t1Dur = Number(sp.tone1.dur ?? 0.28);
     const t2Cut = Number(sp.tone2.cutoff ?? 2200);
+    const t2Delay = Number(sp.tone2.delay ?? 0.04);
     const nBank = sp.noise.bank || 'pink';
     root.innerHTML = `
       <div>
-        <h3 class="sec-title">v3.0 어쿠스틱 · 폴리 4레이어 신스</h3>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:7px">
+          <h3 class="sec-title" style="margin:0">v3.0 어쿠스틱 · 폴리 4레이어 신스</h3>
+          <button id="btn-reset-synth-all" class="btn small" style="padding:3px 7px;font-size:11px">↺ 신스 초기화</button>
+        </div>
         <div class="preset-chips" style="margin-bottom:10px">
           ${SYNTH_TEMPLATES.map((t, i) => `<button class="preset-chip" data-tpl="${i}">${t.name}</button>`).join('')}
         </div>
         <button id="btn-play-synth" class="btn primary small" style="width:100%;margin-bottom:10px">▶ 어쿠스틱 커스텀 신스 즉시 재생</button>
       </div>
       <div>
-        <label class="toggle-row"><span>1. 웜 서브 · 바디 레이어 (LPF)</span><input id="s-t1-on" type="checkbox" ${sp.tone1.enabled ? 'checked' : ''}></label>
+        <div class="toggle-row">
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;flex:1"><input id="s-t1-on" type="checkbox" ${sp.tone1.enabled ? 'checked' : ''}><span>1. 웜 서브 · 바디 레이어 (LPF)</span></label>
+          <button class="mini-reset" data-synth-reset="tone1" title="Tone 1 레이어만 기본값으로 리셋">↺</button>
+        </div>
         <div class="field-grid" style="margin-top:7px">
           <div class="field"><label>음색</label><select id="s-t1-type" class="studio-select">${waves.map(w => `<option value="${w.id}" ${sp.tone1.type === w.id ? 'selected' : ''}>${w.label}</option>`).join('')}</select></div>
+          <div class="field"><label>길이 <output id="os-t1-d">${t1Dur.toFixed(2)}s</output></label><input id="s-t1-d" type="range" min="0.06" max="1.2" step="0.02" value="${t1Dur}"></div>
           <div class="field"><label>LPF 컷오프 <output id="os-t1-cut">${t1Cut}Hz</output></label><input id="s-t1-cut" type="range" min="240" max="6000" step="40" value="${t1Cut}"></div>
           <div class="field"><label>시작 Hz <output id="os-t1-f1">${sp.tone1.f1}</output></label><input id="s-t1-f1" type="range" min="36" max="2000" step="10" value="${sp.tone1.f1}"></div>
           <div class="field"><label>종료 Hz <output id="os-t1-f2">${sp.tone1.f2}</output></label><input id="s-t1-f2" type="range" min="28" max="2000" step="10" value="${sp.tone1.f2}"></div>
         </div>
       </div>
       <div>
-        <label class="toggle-row"><span>2. 스테레오 하모닉 패드 (LPF)</span><input id="s-t2-on" type="checkbox" ${sp.tone2.enabled ? 'checked' : ''}></label>
+        <div class="toggle-row">
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;flex:1"><input id="s-t2-on" type="checkbox" ${sp.tone2.enabled ? 'checked' : ''}><span>2. 스테레오 하모닉 패드 (LPF)</span></label>
+          <button class="mini-reset" data-synth-reset="tone2" title="Tone 2 레이어만 기본값으로 리셋">↺</button>
+        </div>
         <div class="field-grid" style="margin-top:7px">
           <div class="field"><label>음색</label><select id="s-t2-type" class="studio-select">${waves.map(w => `<option value="${w.id}" ${sp.tone2.type === w.id ? 'selected' : ''}>${w.label}</option>`).join('')}</select></div>
+          <div class="field"><label>지연 <output id="os-t2-dl">${t2Delay.toFixed(2)}s</output></label><input id="s-t2-dl" type="range" min="0" max="0.4" step="0.01" value="${t2Delay}"></div>
           <div class="field"><label>LPF 컷오프 <output id="os-t2-cut">${t2Cut}Hz</output></label><input id="s-t2-cut" type="range" min="320" max="7000" step="50" value="${t2Cut}"></div>
           <div class="field"><label>시작 Hz <output id="os-t2-f1">${sp.tone2.f1}</output></label><input id="s-t2-f1" type="range" min="60" max="2400" step="10" value="${sp.tone2.f1}"></div>
           <div class="field"><label>종료 Hz <output id="os-t2-f2">${sp.tone2.f2}</output></label><input id="s-t2-f2" type="range" min="60" max="2400" step="10" value="${sp.tone2.f2}"></div>
         </div>
       </div>
       <div>
-        <label class="toggle-row"><span>3. 유기적 폴리 스윕 레이어</span><input id="s-n-on" type="checkbox" ${sp.noise.enabled ? 'checked' : ''}></label>
+        <div class="toggle-row">
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;flex:1"><input id="s-n-on" type="checkbox" ${sp.noise.enabled ? 'checked' : ''}><span>3. 유기적 폴리 스윕 레이어</span></label>
+          <button class="mini-reset" data-synth-reset="noise" title="노이즈 레이어만 기본값으로 리셋">↺</button>
+        </div>
         <div class="field" style="margin-top:7px">
           <label>폴리 질감 뱅크</label>
           <select id="s-n-bank" class="studio-select">${banks.map(b => `<option value="${b.id}" ${nBank === b.id ? 'selected' : ''}>${b.label}</option>`).join('')}</select>
@@ -507,7 +611,10 @@ function renderInspector() {
         </div>
       </div>
       <div>
-        <label class="toggle-row"><span>4. Karplus-Strong 어쿠스틱 하프</span><input id="s-c-on" type="checkbox" ${sp.chime.enabled ? 'checked' : ''}></label>
+        <div class="toggle-row">
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;flex:1"><input id="s-c-on" type="checkbox" ${sp.chime.enabled ? 'checked' : ''}><span>4. Karplus-Strong 어쿠스틱 하프</span></label>
+          <button class="mini-reset" data-synth-reset="chime" title="하프 화음 레이어만 기본값으로 리셋">↺</button>
+        </div>
         <div class="field" style="margin-top:7px">
           <label>하프 화음 Hz (쉼표 구분)</label>
           <input id="s-c-notes" class="studio-input" value="${(sp.chime.notes || []).join(', ')}">
@@ -523,6 +630,21 @@ function renderInspector() {
       $('stage-audio-status').textContent = `v3.0 어쿠스틱 커스텀 신스 재생 · ${new Date().toLocaleTimeString('ko-KR')}`;
     };
     $('btn-play-synth').onclick = playSynth;
+    $('btn-reset-synth-all').onclick = () => {
+      config.customSynth = JSON.parse(JSON.stringify(defSp));
+      renderInspector();
+      showToast('커스텀 신스 전체를 기본값으로 복원했습니다.');
+    };
+    root.querySelectorAll('[data-synth-reset]').forEach(btn => {
+      btn.onclick = () => {
+        const lk = btn.dataset.synthReset;
+        if (defSp[lk]) {
+          config.customSynth[lk] = JSON.parse(JSON.stringify(defSp[lk]));
+          renderInspector();
+          showToast(`신스 ${lk} 레이어 기본값 복원`);
+        }
+      };
+    });
     root.querySelectorAll('[data-tpl]').forEach(b => {
       b.onclick = () => {
         config.customSynth = JSON.parse(JSON.stringify(SYNTH_TEMPLATES[+b.dataset.tpl]));
@@ -532,11 +654,13 @@ function renderInspector() {
     });
     $('s-t1-on').onchange = e => { sp.tone1.enabled = e.target.checked; };
     $('s-t1-type').onchange = e => { sp.tone1.type = e.target.value; playSynth(); };
+    $('s-t1-d').oninput = e => { sp.tone1.dur = +e.target.value; $('os-t1-d').textContent = sp.tone1.dur.toFixed(2) + 's'; };
     $('s-t1-cut').oninput = e => { sp.tone1.cutoff = +e.target.value; $('os-t1-cut').textContent = sp.tone1.cutoff + 'Hz'; };
     $('s-t1-f1').oninput = e => { sp.tone1.f1 = +e.target.value; $('os-t1-f1').textContent = String(sp.tone1.f1); };
     $('s-t1-f2').oninput = e => { sp.tone1.f2 = +e.target.value; $('os-t1-f2').textContent = String(sp.tone1.f2); };
     $('s-t2-on').onchange = e => { sp.tone2.enabled = e.target.checked; };
     $('s-t2-type').onchange = e => { sp.tone2.type = e.target.value; playSynth(); };
+    $('s-t2-dl').oninput = e => { sp.tone2.delay = +e.target.value; $('os-t2-dl').textContent = sp.tone2.delay.toFixed(2) + 's'; };
     $('s-t2-cut').oninput = e => { sp.tone2.cutoff = +e.target.value; $('os-t2-cut').textContent = sp.tone2.cutoff + 'Hz'; };
     $('s-t2-f1').oninput = e => { sp.tone2.f1 = +e.target.value; $('os-t2-f1').textContent = String(sp.tone2.f1); };
     $('s-t2-f2').oninput = e => { sp.tone2.f2 = +e.target.value; $('os-t2-f2').textContent = String(sp.tone2.f2); };
@@ -552,18 +676,48 @@ function renderInspector() {
   } else if (activeTab === 'bgm') {
     if (!config.bgmMix) config.bgmMix = defaultBgmMix();
     if (!config.bgmMix.space) config.bgmMix.space = defaultBgmMix().space;
+    if (!config.bgmMix.track) config.bgmMix.track = 'zelda';
+    if (config.bgmMix.natureAccents === undefined) config.bgmMix.natureAccents = true;
     const bm = config.bgmMix;
+    const defBm = effDef.bgmMix || defaultBgmMix();
     const spc = bm.space;
+    const defSpc = defBm.space || defaultBgmMix().space;
     const anySolo = BGM_LAYERS.some(l => Boolean(bm.layers[l.id]?.solo));
     const activeSc = BGM_SCENES.find(s => s.id === bgmEnv.scene) || BGM_SCENES[0];
+    const activeTrack = BGM_TRACKS.find(tr => tr.id === bm.track) || BGM_TRACKS[0];
     const nowPlaying = audio.getStats().bgmNowPlaying || activeSc.name;
+    const melodicInsts = BGM_INSTRUMENTS.filter(ins => ins.kind === 'melodic');
+    const percInsts = BGM_INSTRUMENTS.filter(ins => ins.kind === 'perc');
+    const dirtyNum = (a, b) => (Math.abs(Number(a) - Number(b)) > 0.005 ? 'dirty' : '');
+
     root.innerHTML = `
       <div>
-        <h3 class="sec-title">최신 젤다(BotW/TotK)풍 적응형 BGM 장면</h3>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:7px">
+          <h3 class="sec-title" style="margin:0">🎵 BGM 곡 선택 (기존 곡 전부 보존)</h3>
+          <button id="btn-reset-track" class="btn small" style="padding:3px 7px;font-size:11px">↺ 곡 기본값</button>
+        </div>
+        <div class="bgm-track-list">
+          ${BGM_TRACKS.map(tr => `
+            <button class="bgm-track-btn ${bm.track === tr.id ? 'selected' : ''}" data-bgm-track="${tr.id}">
+              <strong><span>${tr.icon} ${esc(tr.name)}</span>${bm.track === tr.id ? '<span class="pill-count">선택됨</span>' : ''}</strong>
+              <span>${esc(tr.desc)}</span>
+            </button>
+          `).join('')}
+        </div>
+        <div class="toggle-row" style="margin-bottom:9px">
+          <label style="display:flex;align-items:center;gap:7px;cursor:pointer;flex:1">
+            <input id="b-nature" type="checkbox" ${bm.natureAccents ? 'checked' : ''}>
+            <span>🐦 낮 새소리 · 밤 귀뚜라미 (기존 자연음)</span>
+          </label>
+          <button class="mini-reset ${bm.natureAccents !== defBm.natureAccents ? 'dirty' : ''}" id="btn-reset-nature" title="자연음 토글만 기본값으로 리셋">↺</button>
+        </div>
+
+        <h3 class="sec-title">장면별 적응형 BGM (${esc(activeTrack.name)})</h3>
         <div class="chip-group" style="margin-bottom:8px">
           <button id="btn-toggle-bgm" class="btn ${bgmLive ? 'primary' : 'cyan'} small" style="flex:1">${bgmLive ? '⏹ BGM 정지' : '▶ BGM 재생'}</button>
           <button id="btn-next-bgm-phrase" class="btn small">🎹 다음 악구</button>
-          <button id="btn-export-bgm-wav" class="btn small cyan" title="현재 공간감·레이어·EQ가 적용된 44.1kHz WAV 저장">⬇ WAV</button>
+          <button id="btn-export-bgm-wav" class="btn small cyan" title="현재 곡·악기·공간감·EQ 적용 44.1kHz WAV 저장">⬇ WAV</button>
+          <button id="btn-save-default-bgm" class="btn small gold" title="현재 설정을 내 기본값으로 저장">⭐ 기본값 저장</button>
         </div>
         <div style="padding:7px 10px;border-radius:7px;background:#0a1824;border:1px solid #7eeeff33;margin-bottom:8px;font-size:11.5px">
           <strong id="bgm-now-playing" style="color:var(--gold)">${esc(nowPlaying)}</strong>
@@ -581,37 +735,52 @@ function renderInspector() {
       <div>
         <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:7px">
           <h3 class="sec-title" style="margin:0">🌌 공간감 · 잔향 &amp; 편안함 리마스터</h3>
-          <button id="btn-reset-space" class="btn small" style="padding:3px 7px;font-size:11px">↺ 기본값</button>
+          <button id="btn-reset-space" class="btn small" style="padding:3px 7px;font-size:11px">↺ 공간감 초기화</button>
         </div>
         <div class="preset-chips" style="margin-bottom:8px">
           ${BGM_SPACE_PRESETS.map((pr, i) => `<button class="preset-chip" data-spreset="${i}">${pr.name}</button>`).join('')}
         </div>
         <div class="field-grid">
-          <div class="field"><label>잔향감 (2.9s 홀 리버브) <output id="osp-rev">${Math.round(spc.reverb * 100)}%</output></label><input id="sp-rev" type="range" min="0" max="1" step="0.02" value="${spc.reverb}"></div>
-          <div class="field"><label>공간 깊이 (프리딜레이) <output id="osp-pre">${Math.round(spc.preDelayMs)}ms</output></label><input id="sp-pre" type="range" min="0" max="80" step="2" value="${spc.preDelayMs}"></div>
-          <div class="field"><label>스테레오 공간 폭 <output id="osp-wid">${Math.round(spc.width * 100)}%</output></label><input id="sp-wid" type="range" min="0" max="1.5" step="0.05" value="${spc.width}"></div>
-          <div class="field"><label>장시간 편안함 (스무딩) <output id="osp-wrm">${Math.round(spc.warmth * 100)}%</output></label><input id="sp-wrm" type="range" min="0" max="1" step="0.02" value="${spc.warmth}"></div>
+          <div class="field"><label>잔향감 (2.9s 홀) <span class="field-val-wrap"><output id="osp-rev">${Math.round(spc.reverb * 100)}%</output><button class="mini-reset ${dirtyNum(spc.reverb, defSpc.reverb)}" data-space-reset="reverb" title="잔향감만 리셋">↺</button></span></label><input id="sp-rev" type="range" min="0" max="1" step="0.02" value="${spc.reverb}"></div>
+          <div class="field"><label>공간 깊이 (프리딜레이) <span class="field-val-wrap"><output id="osp-pre">${Math.round(spc.preDelayMs)}ms</output><button class="mini-reset ${dirtyNum(spc.preDelayMs, defSpc.preDelayMs)}" data-space-reset="preDelayMs" title="공간 깊이만 리셋">↺</button></span></label><input id="sp-pre" type="range" min="0" max="80" step="2" value="${spc.preDelayMs}"></div>
+          <div class="field"><label>스테레오 공간 폭 <span class="field-val-wrap"><output id="osp-wid">${Math.round(spc.width * 100)}%</output><button class="mini-reset ${dirtyNum(spc.width, defSpc.width)}" data-space-reset="width" title="스테레오 폭만 리셋">↺</button></span></label><input id="sp-wid" type="range" min="0" max="1.5" step="0.05" value="${spc.width}"></div>
+          <div class="field"><label>장시간 편안함 <span class="field-val-wrap"><output id="osp-wrm">${Math.round(spc.warmth * 100)}%</output><button class="mini-reset ${dirtyNum(spc.warmth, defSpc.warmth)}" data-space-reset="warmth" title="편안함 스무딩만 리셋">↺</button></span></label><input id="sp-wrm" type="range" min="0" max="1" step="0.02" value="${spc.warmth}"></div>
         </div>
       </div>
 
       <div>
         <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:7px">
-          <h3 class="sec-title" style="margin:0">🎚 악기별 레이어 믹서 (7 Stems)</h3>
-          <button id="btn-reset-stems" class="btn small" style="padding:3px 7px;font-size:11px">↺ 초기화</button>
+          <h3 class="sec-title" style="margin:0">🎚 악기별 레이어 &amp; 악기 바꾸기 (7 Stems)</h3>
+          <button id="btn-reset-stems" class="btn small" style="padding:3px 7px;font-size:11px">↺ 7레이어 초기화</button>
+        </div>
+        <div class="preset-chips" style="margin-bottom:6px">
+          ${BGM_LAYER_PRESETS.map((pr, i) => `<button class="preset-chip" data-lpreset="${i}">${pr.name}</button>`).join('')}
         </div>
         <div class="preset-chips" style="margin-bottom:8px">
-          ${BGM_LAYER_PRESETS.map((pr, i) => `<button class="preset-chip" data-lpreset="${i}">${pr.name}</button>`).join('')}
+          ${BGM_ENSEMBLE_PRESETS.map((pr, i) => `<button class="preset-chip" data-epreset="${i}" title="7개 스템의 악기 구성을 한 번에 교체">${pr.name}</button>`).join('')}
         </div>
         <div class="stem-list">
           ${BGM_LAYERS.map(l => {
-            const st = bm.layers[l.id] || { enabled: true, solo: false, gain: 1.0 };
+            const st = bm.layers[l.id] || { enabled: true, solo: false, gain: 1.0, instrument: l.defaultInst };
+            const defSt = defBm.layers?.[l.id] || { enabled: true, solo: false, gain: 1.0, instrument: l.defaultInst };
+            const curInst = st.instrument || l.defaultInst;
+            const instList = l.kind === 'perc' ? percInsts : melodicInsts;
             const effectivelyMuted = anySolo ? !st.solo : !st.enabled;
+            const isDirty = st.enabled !== defSt.enabled || st.solo !== defSt.solo || Math.abs(st.gain - defSt.gain) > 0.005 || curInst !== defSt.instrument;
             return `<div class="stem-row ${effectivelyMuted ? 'muted' : ''} ${st.solo ? 'soloed' : ''}" data-stem-row="${l.id}">
-              <div class="stem-name" title="${esc(l.desc)}"><span class="cue-dot" style="background:${l.color}"></span>${l.icon} ${esc(l.name)}</div>
-              <button class="stem-toggle ${st.enabled ? 'on' : 'mute-on'}" data-stem-mute="${l.id}" title="레이어 켜기/음소거">${st.enabled ? 'ON' : 'M'}</button>
-              <button class="stem-toggle ${st.solo ? 'solo-on' : ''}" data-stem-solo="${l.id}" title="이 악기만 솔로 청취">S</button>
-              <input type="range" min="0" max="1.8" step="0.05" value="${st.gain}" data-stem-gain="${l.id}" aria-label="${esc(l.name)} 볼륨">
-              <span class="stem-pct" id="osp-${l.id}">${Math.round(st.gain * 100)}%</span>
+              <div class="stem-row-top">
+                <div class="stem-name" title="${esc(l.desc)}"><span class="cue-dot" style="background:${l.color}"></span>${l.icon} ${esc(l.name)}</div>
+                <button class="stem-toggle ${st.enabled ? 'on' : 'mute-on'}" data-stem-mute="${l.id}" title="레이어 켜기/음소거">${st.enabled ? 'ON' : 'M'}</button>
+                <button class="stem-toggle ${st.solo ? 'solo-on' : ''}" data-stem-solo="${l.id}" title="이 악기만 솔로 청취">S</button>
+                <button class="mini-reset ${isDirty ? 'dirty' : ''}" data-stem-reset="${l.id}" title="${esc(l.name)} 레이어(악기·볼륨·ON/M)만 개별 초기화">↺</button>
+              </div>
+              <div class="stem-row-bottom">
+                <select class="stem-inst-select" data-stem-inst="${l.id}" aria-label="${esc(l.name)} 악기 변경">
+                  ${instList.map(ins => `<option value="${ins.id}" ${curInst === ins.id ? 'selected' : ''}>${ins.icon} ${esc(ins.name)}</option>`).join('')}
+                </select>
+                <input type="range" min="0" max="1.8" step="0.05" value="${st.gain}" data-stem-gain="${l.id}" aria-label="${esc(l.name)} 볼륨">
+                <span class="stem-pct" id="osp-${l.id}">${Math.round(st.gain * 100)}%</span>
+              </div>
             </div>`;
           }).join('')}
         </div>
@@ -620,9 +789,10 @@ function renderInspector() {
       <div>
         <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:7px">
           <h3 class="sec-title" style="margin:0">🎛 5밴드 BGM 이퀄라이저</h3>
-          <div style="display:flex;gap:5px;align-items:center">
-            <button id="btn-eq-toggle" class="btn small ${bm.eq.enabled ? 'active' : ''}" style="padding:3px 8px;font-size:11px">${bm.eq.enabled ? 'EQ ON' : 'EQ OFF'}</button>
-            <button id="btn-eq-flat" class="btn small" style="padding:3px 7px;font-size:11px">↺ 플랫</button>
+          <div style="display:flex;gap:4px;align-items:center">
+            <button id="btn-eq-toggle" class="btn small ${bm.eq.enabled ? 'active' : ''}" style="padding:3px 7px;font-size:11px">${bm.eq.enabled ? 'EQ ON' : 'EQ OFF'}</button>
+            <button id="btn-eq-reset" class="btn small" style="padding:3px 7px;font-size:11px" title="EQ를 저장된 기본값으로 복원">↺ 기본</button>
+            <button id="btn-eq-flat" class="btn small" style="padding:3px 7px;font-size:11px" title="모든 밴드 0dB 플랫">0dB</button>
           </div>
         </div>
         <div class="preset-chips" style="margin-bottom:8px">
@@ -634,17 +804,19 @@ function renderInspector() {
         <div class="eq-bands-list">
           ${BGM_EQ_BANDS.map(b => {
             const db = Number(bm.eq.bands[b.id] ?? 0);
+            const defDb = Number(defBm.eq?.bands?.[b.id] ?? 0);
             const sign = db > 0 ? '+' : '';
             return `<div class="eq-band-row">
               <span class="eq-band-freq">${b.label}</span>
               <span class="eq-band-name">${esc(b.name)}</span>
               <input type="range" min="-12" max="12" step="0.5" value="${db}" data-eq-band="${b.id}" aria-label="${b.label} ${esc(b.name)}">
               <span class="eq-band-val" id="oeq-${b.id}">${sign}${db.toFixed(1)}dB</span>
+              <button class="mini-reset ${dirtyNum(db, defDb)}" data-eq-reset="${b.id}" title="${b.label} 밴드만 기본값(${defDb > 0 ? '+' : ''}${defDb.toFixed(1)}dB)으로 리셋">↺</button>
             </div>`;
           }).join('')}
         </div>
         <div class="field" style="margin-top:10px">
-          <label>해안 파도·초원 바람결 <output id="ob-coast">${Math.round(bgmEnv.nearCoast * 100)}%</output></label>
+          <label>해안 파도·초원 바람결 <span class="field-val-wrap"><output id="ob-coast">${Math.round(bgmEnv.nearCoast * 100)}%</output><button class="mini-reset ${dirtyNum(bgmEnv.nearCoast, 0.3)}" id="btn-reset-coast" title="해안 바람결만 기본값(30%)으로 리셋">↺</button></span></label>
           <input id="b-coast" type="range" min="0" max="1" step="0.05" value="${bgmEnv.nearCoast}">
         </div>
       </div>
@@ -656,7 +828,7 @@ function renderInspector() {
       const el = $('bgm-now-playing');
       if (el) el.textContent = st.bgmNowPlaying || activeSc.name;
       $('stage-cue-title').textContent = `🎼 ${st.bgmNowPlaying || activeSc.name}`;
-      $('stage-audio-status').textContent = `프로 리마스터 · 잔향 ${Math.round(spc.reverb * 100)}% · 레이어 ${st.bgmActiveLayers?.length ?? 7}/7 · EQ ${bm.eq.enabled ? 'ON' : 'OFF'}`;
+      $('stage-audio-status').textContent = `${activeTrack.icon} ${activeTrack.name} · 잔향 ${Math.round(spc.reverb * 100)}% · 레이어 ${st.bgmActiveLayers?.length ?? 7}/7 · EQ ${bm.eq.enabled ? 'ON' : 'OFF'}`;
     };
     const ensureLiveBgm = () => {
       audio.unlock();
@@ -669,6 +841,45 @@ function renderInspector() {
       }
     };
 
+    // Track selector & Nature accents
+    root.querySelectorAll('[data-bgm-track]').forEach(btn => {
+      btn.onclick = () => {
+        const tid = btn.dataset.bgmTrack;
+        bm.track = tid;
+        audio.setBgmTrack(tid);
+        bgmLive = true;
+        audio.unlock();
+        syncAudioMaster();
+        audio.triggerNextBgmPhrase(bgmEnv.scene);
+        const tr = BGM_TRACKS.find(x => x.id === tid);
+        showToast(`🎵 BGM 곡 전환: ${tr?.name || tid}`);
+        refreshBgmStatus();
+        renderInspector();
+      };
+    });
+    $('btn-reset-track').onclick = () => {
+      bm.track = defBm.track || 'zelda';
+      bm.natureAccents = defBm.natureAccents !== undefined ? defBm.natureAccents : true;
+      audio.setBgmTrack(bm.track);
+      audio.setBgmNatureAccents(bm.natureAccents);
+      if (bgmLive) audio.triggerNextBgmPhrase(bgmEnv.scene);
+      showToast('BGM 곡 및 자연음을 기본값으로 복원했습니다.');
+      refreshBgmStatus();
+      renderInspector();
+    };
+    $('b-nature').onchange = e => {
+      bm.natureAccents = e.target.checked;
+      audio.setBgmNatureAccents(bm.natureAccents);
+      showToast(bm.natureAccents ? '🐦 낮 새소리 · 밤 귀뚜라미 켜짐' : '🐦 자연 환경음 끔');
+      renderInspector();
+    };
+    $('btn-reset-nature').onclick = () => {
+      bm.natureAccents = defBm.natureAccents !== undefined ? defBm.natureAccents : true;
+      audio.setBgmNatureAccents(bm.natureAccents);
+      renderInspector();
+    };
+
+    $('btn-save-default-bgm').onclick = saveCurrentAsDefault;
     $('btn-toggle-bgm').onclick = () => {
       bgmLive = !bgmLive;
       audio.unlock();
@@ -702,7 +913,7 @@ function renderInspector() {
       };
     });
 
-    // Spatial Hall, Reverb, Stereo Width & Comfort Smoothing Controls
+    // Spatial Hall, Reverb, Stereo Width & Comfort Smoothing Controls + Individual Resets
     $('sp-rev').oninput = e => {
       spc.reverb = +e.target.value;
       $('osp-rev').textContent = Math.round(spc.reverb * 100) + '%';
@@ -724,6 +935,16 @@ function renderInspector() {
       $('osp-wrm').textContent = Math.round(spc.warmth * 100) + '%';
       audio.setBgmSpace({ warmth: spc.warmth });
     };
+    root.querySelectorAll('[data-space-reset]').forEach(btn => {
+      btn.onclick = () => {
+        const k = btn.dataset.spaceReset;
+        spc[k] = defSpc[k];
+        audio.setBgmSpace({ [k]: spc[k] });
+        refreshBgmStatus();
+        renderInspector();
+        showToast(`공간감 ${k} 항목 기본값 복원`);
+      };
+    });
     root.querySelectorAll('[data-spreset]').forEach(btn => {
       btn.onclick = () => {
         const pr = BGM_SPACE_PRESETS[+btn.dataset.spreset];
@@ -736,13 +957,14 @@ function renderInspector() {
       };
     });
     $('btn-reset-space').onclick = () => {
-      bm.space = defaultBgmMix().space;
+      bm.space = { ...defSpc };
       audio.setBgmSpace(bm.space);
       refreshBgmStatus();
       renderInspector();
+      showToast('공간감 · 잔향 전체를 기본값으로 복원했습니다.');
     };
 
-    // 7-Stem Layer Controls
+    // 7-Stem Layer Controls + Per-Layer Instrument Swap + Individual Stem Reset
     root.querySelectorAll('[data-stem-mute]').forEach(btn => {
       btn.onclick = () => {
         const id = btn.dataset.stemMute;
@@ -761,6 +983,19 @@ function renderInspector() {
         renderInspector();
       };
     });
+    root.querySelectorAll('[data-stem-inst]').forEach(sel => {
+      sel.onchange = e => {
+        const id = sel.dataset.stemInst;
+        const instId = e.target.value;
+        bm.layers[id].instrument = instId;
+        audio.setBgmLayer(id, { instrument: instId });
+        const layerMeta = BGM_LAYERS.find(x => x.id === id);
+        const instMeta = BGM_INSTRUMENTS.find(x => x.id === instId);
+        if (bgmLive) audio.triggerNextBgmPhrase(bgmEnv.scene);
+        showToast(`${layerMeta?.icon || ''} ${layerMeta?.name || id} → ${instMeta?.icon || ''} ${instMeta?.name || instId}`);
+        renderInspector();
+      };
+    });
     root.querySelectorAll('[data-stem-gain]').forEach(inp => {
       inp.oninput = e => {
         const id = inp.dataset.stemGain;
@@ -771,32 +1006,69 @@ function renderInspector() {
         audio.setBgmLayer(id, bm.layers[id]);
       };
     });
+    root.querySelectorAll('[data-stem-reset]').forEach(btn => {
+      btn.onclick = () => {
+        const id = btn.dataset.stemReset;
+        const defLayer = defBm.layers?.[id] || defaultBgmMix().layers[id];
+        bm.layers[id] = { ...defLayer };
+        audio.setBgmLayer(id, bm.layers[id]);
+        if (bgmLive) audio.triggerNextBgmPhrase(bgmEnv.scene);
+        const lm = BGM_LAYERS.find(x => x.id === id);
+        showToast(`${lm?.icon || ''} ${lm?.name || id} 레이어 기본값 복원`);
+        refreshBgmStatus();
+        renderInspector();
+      };
+    });
     root.querySelectorAll('[data-lpreset]').forEach(btn => {
       btn.onclick = () => {
         const pr = BGM_LAYER_PRESETS[+btn.dataset.lpreset];
         for (const l of BGM_LAYERS) {
           const [on, g] = pr.layers[l.id] || [true, 1.0];
-          bm.layers[l.id] = { enabled: on, solo: false, gain: g };
+          const prevInst = bm.layers[l.id]?.instrument || l.defaultInst;
+          bm.layers[l.id] = { enabled: on, solo: false, gain: g, instrument: prevInst };
         }
         ensureLiveBgm();
         audio.setBgmMix(bm);
-        showToast(`악기 레이어 프리셋: ${pr.name}`);
+        showToast(`악기 레이어 밸런스: ${pr.name}`);
+        refreshBgmStatus();
+        renderInspector();
+      };
+    });
+    root.querySelectorAll('[data-epreset]').forEach(btn => {
+      btn.onclick = () => {
+        const pr = BGM_ENSEMBLE_PRESETS[+btn.dataset.epreset];
+        for (const l of BGM_LAYERS) {
+          const instId = pr.instruments[l.id] || l.defaultInst;
+          bm.layers[l.id] = { ...(bm.layers[l.id] || { enabled: true, solo: false, gain: 1.0 }), instrument: instId };
+        }
+        ensureLiveBgm();
+        audio.setBgmMix(bm);
+        audio.triggerNextBgmPhrase(bgmEnv.scene);
+        showToast(`악기 구성 교체: ${pr.name}`);
         refreshBgmStatus();
         renderInspector();
       };
     });
     $('btn-reset-stems').onclick = () => {
-      bm.layers = defaultBgmMix().layers;
+      bm.layers = JSON.parse(JSON.stringify(defBm.layers || defaultBgmMix().layers));
       audio.setBgmMix(bm);
+      if (bgmLive) audio.triggerNextBgmPhrase(bgmEnv.scene);
+      showToast('7개 악기 레이어(악기·볼륨·ON/M)를 기본값으로 복원했습니다.');
       refreshBgmStatus();
       renderInspector();
     };
 
-    // 5-Band Studio Equalizer Controls
+    // 5-Band Studio Equalizer Controls + Per-Band Individual Reset
     $('btn-eq-toggle').onclick = () => {
       bm.eq.enabled = !bm.eq.enabled;
       audio.setBgmEq({ enabled: bm.eq.enabled });
       refreshBgmStatus();
+      renderInspector();
+    };
+    $('btn-eq-reset').onclick = () => {
+      bm.eq = JSON.parse(JSON.stringify(defBm.eq || defaultBgmMix().eq));
+      audio.setBgmEq(bm.eq);
+      showToast('이퀄라이저를 저장된 기본값으로 복원했습니다.');
       renderInspector();
     };
     $('btn-eq-flat').onclick = () => {
@@ -829,32 +1101,68 @@ function renderInspector() {
         drawBgmEqCanvas();
       };
     });
+    root.querySelectorAll('[data-eq-reset]').forEach(btn => {
+      btn.onclick = () => {
+        const id = btn.dataset.eqReset;
+        const defDb = Number(defBm.eq?.bands?.[id] ?? 0);
+        bm.eq.bands[id] = defDb;
+        audio.setBgmEq(bm.eq);
+        const bMeta = BGM_EQ_BANDS.find(x => x.id === id);
+        showToast(`EQ ${bMeta?.label || id} 밴드 기본값(${defDb > 0 ? '+' : ''}${defDb.toFixed(1)}dB) 복원`);
+        renderInspector();
+      };
+    });
 
     $('b-coast').oninput = e => { bgmEnv.nearCoast = +e.target.value; $('ob-coast').textContent = Math.round(bgmEnv.nearCoast * 100) + '%'; };
+    $('btn-reset-coast').onclick = () => {
+      bgmEnv.nearCoast = 0.3;
+      renderInspector();
+    };
     $('btn-export-bgm-wav').onclick = async () => {
-      showToast('현재 레이어·EQ 적용 BGM WAV 렌더링 중...');
+      showToast('현재 곡·악기·공간감·EQ 적용 BGM WAV 렌더링 중...');
       const blob = await audio.renderBgmToWav(bgmEnv.scene, 2, bm);
       if (!blob) { showToast('OfflineAudioContext를 지원하지 않는 브라우저입니다.'); return; }
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = `palworld-zelda-bgm-${bgmEnv.scene}.wav`;
+      a.download = `palworld-bgm-${bm.track}-${bgmEnv.scene}.wav`;
       a.click();
       URL.revokeObjectURL(a.href);
-      showToast(`palworld-zelda-bgm-${bgmEnv.scene}.wav (${Math.round(blob.size / 1024)}KB) 저장 완료`);
+      showToast(`palworld-bgm-${bm.track}-${bgmEnv.scene}.wav (${Math.round(blob.size / 1024)}KB) 저장 완료`);
     };
   } else if (activeTab === 'master') {
     const m = config.master;
+    const defM = effDef.master;
+    const dirtyNum = (a, b) => (Math.abs(Number(a) - Number(b)) > 0.005 ? 'dirty' : '');
     root.innerHTML = `
+      <div>
+        <h3 class="sec-title">⭐ 내 기본값 저장 &amp; 섹션별 개별 초기화</h3>
+        <div class="default-status-pill">
+          <span>${userHasDef ? '⭐ 사용자 저장 기본값 활성 (개별 ↺ 리셋 기준)' : '🏭 공장 기본값 사용 중 (원하는 세팅을 기본값으로 저장 가능)'}</span>
+        </div>
+        <div class="chip-group" style="margin-bottom:8px">
+          <button id="btn-save-default-master" class="btn small gold" style="flex:1">⭐ 현재 설정을 기본값으로 저장</button>
+        </div>
+        <div class="chip-group" style="margin-bottom:8px">
+          <button id="btn-reset-sec-master" class="btn small">↺ 마스터만</button>
+          <button id="btn-reset-sec-cues" class="btn small">↺ 큐만</button>
+          <button id="btn-reset-sec-bgm" class="btn small">↺ BGM만</button>
+          <button id="btn-reset-sec-synth" class="btn small">↺ 신스만</button>
+        </div>
+        <div class="chip-group">
+          <button id="btn-reset-all-sfx" class="btn small">↺ ${userHasDef ? '내 기본값으로 전체 복원' : '전체 기본값 복원'}</button>
+          <button id="btn-reset-factory-sfx" class="btn small danger" title="저장된 사용자 기본값까지 지우고 최초 공장 기본값으로 복원">🏭 공장 기본값 복원</button>
+        </div>
+      </div>
       <div>
         <h3 class="sec-title">마스터 믹스 버스 (Master Compressor + Reverb)</h3>
         <div class="preset-chips" style="margin-bottom:10px">
           ${MASTER_PRESETS.map((pr, i) => `<button class="preset-chip" data-mpreset="${i}">${pr.name}</button>`).join('')}
         </div>
         <div class="field-grid">
-          <div class="field"><label>전체 음량 <output id="om-vol">${Math.round(m.volume * 100)}%</output></label><input id="m-vol" type="range" min="0" max="1" step="0.02" value="${m.volume}"></div>
-          <div class="field"><label>효과 강도 <output id="om-pow">${Math.round(m.power * 100)}%</output></label><input id="m-pow" type="range" min="0.3" max="1.5" step="0.02" value="${m.power}"></div>
-          <div class="field"><label>피치 랜덤 <output id="om-rnd">${Math.round(m.random * 100)}%</output></label><input id="m-rnd" type="range" min="0" max="0.25" step="0.01" value="${m.random}"></div>
-          <div class="field"><label>공간 잔향 <output id="om-rev">${Math.round(m.reverb * 100)}%</output></label><input id="m-rev" type="range" min="0" max="0.60" step="0.02" value="${m.reverb}"></div>
+          <div class="field"><label>전체 음량 <span class="field-val-wrap"><output id="om-vol">${Math.round(m.volume * 100)}%</output><button class="mini-reset ${dirtyNum(m.volume, defM.volume)}" data-master-reset="volume" title="전체 음량만 리셋">↺</button></span></label><input id="m-vol" type="range" min="0" max="1" step="0.02" value="${m.volume}"></div>
+          <div class="field"><label>효과 강도 <span class="field-val-wrap"><output id="om-pow">${Math.round(m.power * 100)}%</output><button class="mini-reset ${dirtyNum(m.power, defM.power)}" data-master-reset="power" title="효과 강도만 리셋">↺</button></span></label><input id="m-pow" type="range" min="0.3" max="1.5" step="0.02" value="${m.power}"></div>
+          <div class="field"><label>피치 랜덤 <span class="field-val-wrap"><output id="om-rnd">${Math.round(m.random * 100)}%</output><button class="mini-reset ${dirtyNum(m.random, defM.random)}" data-master-reset="random" title="피치 랜덤만 리셋">↺</button></span></label><input id="m-rnd" type="range" min="0" max="0.25" step="0.01" value="${m.random}"></div>
+          <div class="field"><label>공간 잔향 <span class="field-val-wrap"><output id="om-rev">${Math.round(m.reverb * 100)}%</output><button class="mini-reset ${dirtyNum(m.reverb, defM.reverb)}" data-master-reset="reverb" title="공간 잔향만 리셋">↺</button></span></label><input id="m-rev" type="range" min="0" max="0.60" step="0.02" value="${m.reverb}"></div>
         </div>
       </div>
       <div>
@@ -864,14 +1172,47 @@ function renderInspector() {
           <button id="btn-copy-sfx" class="btn small">📋 복사</button>
           <button id="btn-dl-sfx" class="btn small">⬇ JSON 저장</button>
           <button id="btn-import-sfx" class="btn small primary">⬆ JSON 적용</button>
-          <button id="btn-reset-all-sfx" class="btn small danger">↺ 전체 초기화</button>
         </div>
       </div>
     `;
+    $('btn-save-default-master').onclick = saveCurrentAsDefault;
+    $('btn-reset-sec-master').onclick = () => {
+      config.master = { ...defM };
+      syncAudioMaster();
+      renderInspector();
+      showToast('마스터 버스 설정만 기본값으로 복원했습니다.');
+    };
+    $('btn-reset-sec-cues').onclick = () => {
+      config.cues = JSON.parse(JSON.stringify(effDef.cues || {}));
+      syncAudioMaster();
+      renderCueGrid();
+      renderInspector();
+      showToast('개별 큐 오버라이드만 기본값으로 복원했습니다.');
+    };
+    $('btn-reset-sec-bgm').onclick = () => {
+      config.bgmMix = JSON.parse(JSON.stringify(effDef.bgmMix || defaultBgmMix()));
+      syncAudioMaster();
+      renderInspector();
+      showToast('BGM 곡·악기·공간감·EQ 설정만 기본값으로 복원했습니다.');
+    };
+    $('btn-reset-sec-synth').onclick = () => {
+      config.customSynth = JSON.parse(JSON.stringify(effDef.customSynth));
+      renderInspector();
+      showToast('커스텀 신스 설정만 기본값으로 복원했습니다.');
+    };
     $('m-vol').oninput = e => { m.volume = +e.target.value; $('om-vol').textContent = Math.round(m.volume * 100) + '%'; syncAudioMaster(); };
     $('m-pow').oninput = e => { m.power = +e.target.value; $('om-pow').textContent = Math.round(m.power * 100) + '%'; syncAudioMaster(); };
     $('m-rnd').oninput = e => { m.random = +e.target.value; $('om-rnd').textContent = Math.round(m.random * 100) + '%'; syncAudioMaster(); };
     $('m-rev').oninput = e => { m.reverb = +e.target.value; $('om-rev').textContent = Math.round(m.reverb * 100) + '%'; syncAudioMaster(); };
+    root.querySelectorAll('[data-master-reset]').forEach(btn => {
+      btn.onclick = () => {
+        const k = btn.dataset.masterReset;
+        m[k] = defM[k];
+        syncAudioMaster();
+        renderInspector();
+        showToast(`마스터 ${k} 항목 기본값 복원`);
+      };
+    });
     root.querySelectorAll('[data-mpreset]').forEach(btn => {
       btn.onclick = () => {
         config.master = { ...MASTER_PRESETS[+btn.dataset.mpreset].master };
@@ -907,11 +1248,21 @@ function renderInspector() {
     };
     $('btn-reset-all-sfx').onclick = () => {
       clearSfxOverrides();
-      config = defaultSfxOverrides();
+      config = getDefaults();
       syncAudioMaster();
       renderCueGrid();
       renderInspector();
-      showToast('모든 사운드 설정을 기본값으로 초기화했습니다.');
+      showToast(userHasDef ? '내 저장 기본값으로 전체 복원했습니다.' : '모든 사운드 설정을 기본값으로 복원했습니다.');
+    };
+    $('btn-reset-factory-sfx').onclick = () => {
+      clearUserSfxDefaults();
+      clearSfxOverrides();
+      config = defaultSfxOverrides();
+      syncAudioMaster();
+      syncDefaultButtonUi();
+      renderCueGrid();
+      renderInspector();
+      showToast('🏭 저장된 사용자 기본값을 초기화하고 공장 기본값으로 복원했습니다.');
     };
   }
 }
@@ -1072,6 +1423,7 @@ $('btn-scope-mode').onclick = e => {
   scopeMode = scopeMode === 'both' ? 'wave' : scopeMode === 'wave' ? 'fft' : 'both';
   e.currentTarget.textContent = scopeMode === 'both' ? '파형+스펙트럼' : scopeMode === 'wave' ? '파형만' : '스펙트럼만';
 };
+$('btn-save-default-sfx').onclick = saveCurrentAsDefault;
 $('btn-save-sfx').onclick = () => {
   saveSfxOverrides(config);
   syncAudioMaster();
@@ -1106,6 +1458,7 @@ window.addEventListener('keydown', e => {
 });
 
 // Init
+syncDefaultButtonUi();
 renderCueGrid();
 renderSequenceBar();
 renderInspector();
@@ -1114,6 +1467,7 @@ requestAnimationFrame(drawVisualizer);
 window.soundEditor = {
   triggerCue,
   playSequence,
+  saveCurrentAsDefault,
   setTab: tab => document.querySelector(`[data-stab="${tab}"]`)?.click(),
   exportWavCheck: async (cue = selectedCue) => {
     const b = await audio.renderCueToWav(cue);
@@ -1136,7 +1490,7 @@ window.soundEditor = {
     const out = [];
     for (const sc of BGM_SCENES) {
       const r = await audio.analyzeBgmOffline(sc.id, 2, defaultBgmMix());
-      out.push(r ? { ok: r.ok, scene: r.scene, label: r.label, rmsDb: r.rmsDb, peak: r.peak, clipped: r.clipped, stereoDiff: r.stereoDiff, duration: r.duration, wavSize: r.wavSize } : { ok: false, scene: sc.id });
+      out.push(r ? { ok: r.ok, track: r.track, scene: r.scene, label: r.label, rmsDb: r.rmsDb, peak: r.peak, clipped: r.clipped, stereoDiff: r.stereoDiff, duration: r.duration, wavSize: r.wavSize } : { ok: false, scene: sc.id });
     }
     return out;
   },
@@ -1151,7 +1505,7 @@ window.soundEditor = {
     soloMix.layers.piano.solo = true;
     const soloRes = await audio.analyzeBgmOffline('day', 1, soloMix);
 
-    // 3. +9dB EQ boost vs -9dB EQ cut must measurably shift rendered RMS
+    // 3. +8dB EQ boost vs -9dB EQ cut must measurably shift rendered RMS
     const boostMix = defaultBgmMix();
     boostMix.eq = { enabled: true, bands: { sub: 8, lowMid: 8, mid: 8, presence: 8, air: 8 } };
     const cutMix = defaultBgmMix();
@@ -1159,6 +1513,7 @@ window.soundEditor = {
     const boostRes = await audio.analyzeBgmOffline('sunset', 1, boostMix);
     const cutRes = await audio.analyzeBgmOffline('sunset', 1, cutMix);
     const eqDeltaDb = Number((boostRes.rmsDb - cutRes.rmsDb).toFixed(2));
+
     // 4. Adjustable Spatial Hall Reverb tail verification (85% cathedral hall vs 0% dry)
     const hallMix = defaultBgmMix();
     hallMix.space = { reverb: 0.85, preDelayMs: 48, width: 1.35, warmth: 0.65 };
@@ -1167,12 +1522,37 @@ window.soundEditor = {
     const hallRes = await audio.analyzeBgmOffline('day', 1, hallMix);
     const dryRes = await audio.analyzeBgmOffline('day', 1, dryMix);
     const reverbTailDeltaDb = Number((hallRes.tailRmsDb - dryRes.tailRmsDb).toFixed(2));
+
+    // 5. All 3 preserved BGM tracks render cleanly with zero clipping
+    const trackAudits = [];
+    for (const tr of BGM_TRACKS) {
+      const m = defaultBgmMix();
+      m.track = tr.id;
+      const r = await audio.analyzeBgmOffline('day', 1, m);
+      trackAudits.push({ track: tr.id, ok: Boolean(r?.ok && !r?.clipped), rmsDb: r?.rmsDb, peak: r?.peak, label: r?.label });
+    }
+
+    // 6. Instrument voice swap verification (all stems swapped to alternate acoustic voices)
+    const swapMix = defaultBgmMix();
+    swapMix.layers.piano.instrument = 'ocarina';
+    swapMix.layers.strings.instrument = 'choir';
+    swapMix.layers.flute.instrument = 'frenchHorn';
+    swapMix.layers.harp.instrument = 'acousticGuitar';
+    swapMix.layers.glass.instrument = 'celesta';
+    swapMix.layers.violin.instrument = 'marimba';
+    swapMix.layers.perc.instrument = 'timpani';
+    const swapDay = await audio.analyzeBgmOffline('day', 1, swapMix);
+    const swapBoss = await audio.analyzeBgmOffline('boss', 1, swapMix);
+
     return {
       ok: Boolean(
         mutedRes && mutedRes.rmsDb <= -90 &&
         soloRes && soloRes.ok && !soloRes.clipped &&
         boostRes && cutRes && !boostRes.clipped && eqDeltaDb > 5.0 &&
-        hallRes && dryRes && !hallRes.clipped && reverbTailDeltaDb > 6.0 && hallRes.stereoDiff > dryRes.stereoDiff
+        hallRes && dryRes && !hallRes.clipped && reverbTailDeltaDb > 6.0 && hallRes.stereoDiff > dryRes.stereoDiff &&
+        trackAudits.every(t => t.ok) &&
+        swapDay && swapDay.ok && !swapDay.clipped &&
+        swapBoss && swapBoss.ok && !swapBoss.clipped
       ),
       mutedRmsDb: mutedRes?.rmsDb,
       soloPiano: { rmsDb: soloRes?.rmsDb, peak: soloRes?.peak, clipped: soloRes?.clipped },
@@ -1184,11 +1564,19 @@ window.soundEditor = {
       reverbTailDeltaDb,
       hallStereoDiff: hallRes?.stereoDiff,
       dryStereoDiff: dryRes?.stereoDiff,
+      trackAudits,
+      swappedEnsemble: {
+        day: { ok: swapDay?.ok, rmsDb: swapDay?.rmsDb, peak: swapDay?.peak, clipped: swapDay?.clipped },
+        boss: { ok: swapBoss?.ok, rmsDb: swapBoss?.rmsDb, peak: swapBoss?.peak, clipped: swapBoss?.clipped },
+      },
     };
   },
   getStats: () => ({
     selectedCue,
     cueCount: SFX_CATALOG.length,
+    bgmTrackCount: BGM_TRACKS.length,
+    bgmInstrumentCount: BGM_INSTRUMENTS.length,
+    hasUserDefaults: hasUserSfxDefaults(),
     customizedCues: Object.keys(config.cues).length,
     audioStats: audio.getStats(),
   }),

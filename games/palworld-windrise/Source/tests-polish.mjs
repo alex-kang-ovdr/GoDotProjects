@@ -4,7 +4,7 @@
  */
 import assert from 'node:assert/strict';
 import * as THREE from '../Web/vendor/three.module.js';
-import { createPalAudio, SFX_CATALOG, BGM_SCENES, BGM_LAYERS, BGM_EQ_BANDS } from '../Web/audio.js';
+import { createPalAudio, SFX_CATALOG, BGM_TRACKS, BGM_INSTRUMENTS, BGM_SCENES, BGM_LAYERS, BGM_EQ_BANDS } from '../Web/audio.js';
 import { createEffects } from '../Web/effects.js';
 import { createWorld, computeAtmosphereState } from '../Web/world.js';
 import { freshState, loadState, SAVE_KEY, zoneAt, WINDRISE_ZONES } from '../Web/game-data.js';
@@ -19,7 +19,12 @@ import {
   applyPalProfileOverride,
   saveSfxOverrides,
   loadSfxOverrides,
+  clearSfxOverrides,
   defaultSfxOverrides,
+  saveUserSfxDefaults,
+  hasUserSfxDefaults,
+  clearUserSfxDefaults,
+  getEffectiveSfxDefaults,
 } from '../Web/studio-store.js';
 
 const results = [];
@@ -105,6 +110,27 @@ test('PalSFX v3.0 Acoustic Remaster supports all 47 cues, spatial culling, coold
   assert.equal(spAfter.preDelayMs, 52);
   assert.equal(spAfter.width, 1.35);
   assert.equal(spAfter.warmth, 0.78);
+
+  // Verify all 3 preserved BGM tracks, nature accents toggle, and 16 swappable instruments (12 melodic + 4 perc)
+  assert.equal(BGM_TRACKS.length, 3, 'All 3 BGM tracks (zelda, windrise-orchestra, windrise-classic) must be preserved');
+  assert.equal(BGM_INSTRUMENTS.length, 16, '16 swappable acoustic instruments (12 melodic + 4 perc) must be exposed');
+  for (const tr of ['windrise-orchestra', 'windrise-classic', 'zelda']) {
+    assert.equal(audio.setBgmTrack(tr), true);
+    assert.equal(audio.getStats().bgmTrack, tr);
+    assert.equal(audio.triggerNextBgmPhrase('day'), true);
+    assert.equal(audio.triggerNextBgmPhrase('boss'), true);
+  }
+  assert.equal(audio.setBgmTrack('invalid-track'), false);
+  assert.equal(audio.setBgmNatureAccents(false), true);
+  assert.equal(audio.getStats().bgmNatureAccents, false);
+  assert.equal(audio.setBgmNatureAccents(true), true);
+  assert.equal(audio.setBgmLayer('piano', { instrument: 'ocarina' }), true);
+  assert.equal(audio.getBgmMix().layers.piano.instrument, 'ocarina');
+  // Mismatched kind (perc instrument on melodic layer) must be ignored cleanly
+  assert.equal(audio.setBgmLayer('piano', { instrument: 'timpani' }), true);
+  assert.equal(audio.getBgmMix().layers.piano.instrument, 'ocarina');
+  assert.equal(audio.setBgmLayer('perc', { instrument: 'timpani' }), true);
+  assert.equal(audio.getBgmMix().layers.perc.instrument, 'timpani');
 
   audio.configure({ sound: false, bgm: false, sfxVolume: 0.5, reverb: 0.1 });
   assert.equal(audio.play('success'), false, 'Muted audio must not play');
@@ -268,6 +294,26 @@ test('studio-store.js + models.js custom Pal overrides & Sound Studio per-cue/sy
   assert.equal(audio.play('fire'), true);
   assert.equal(audio.play('ui'), false, 'Per-cue muted sound must not play');
   assert.equal(audio.playSynthSpec(restoredSfx.customSynth), true, 'Custom 4-layer acoustic synth spec plays cleanly');
+
+  // User "Save as Default" baseline persistence & factory reset round-trip
+  assert.equal(hasUserSfxDefaults(mockStorage), false);
+  const myDefault = defaultSfxOverrides();
+  myDefault.bgmMix.track = 'windrise-classic';
+  myDefault.bgmMix.layers.piano.instrument = 'acousticGuitar';
+  myDefault.bgmMix.space.reverb = 0.74;
+  myDefault.bgmMix.eq.bands.sub = 4.5;
+  assert.equal(saveUserSfxDefaults(myDefault, mockStorage), true);
+  assert.equal(hasUserSfxDefaults(mockStorage), true);
+  clearSfxOverrides(mockStorage);
+  const fromUserDefault = loadSfxOverrides(mockStorage);
+  assert.equal(fromUserDefault.bgmMix.track, 'windrise-classic');
+  assert.equal(fromUserDefault.bgmMix.layers.piano.instrument, 'acousticGuitar');
+  assert.equal(fromUserDefault.bgmMix.space.reverb, 0.74);
+  assert.equal(fromUserDefault.bgmMix.eq.bands.sub, 4.5);
+  assert.equal(getEffectiveSfxDefaults(mockStorage).bgmMix.track, 'windrise-classic');
+  assert.equal(clearUserSfxDefaults(mockStorage), true);
+  assert.equal(hasUserSfxDefaults(mockStorage), false);
+  assert.equal(getEffectiveSfxDefaults(mockStorage).bgmMix.track, 'zelda');
 });
 
 console.log(JSON.stringify({
