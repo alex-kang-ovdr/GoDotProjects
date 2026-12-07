@@ -1,4 +1,4 @@
-import { createPalAudio, SFX_CATALOG } from './audio.js';
+import { createPalAudio, SFX_CATALOG, BGM_SCENES } from './audio.js';
 import { PAL_CATALOG } from './pal-catalog.js';
 import {
   defaultSfxOverrides,
@@ -105,7 +105,7 @@ let activeTab = 'cue';
 let muted = false;
 let scopeMode = 'both'; // 'both' | 'wave' | 'fft'
 let bgmLive = false;
-let bgmEnv = { worldTime: 0.45, bossActive: false, nearCoast: 0.3 };
+let bgmEnv = { scene: 'day', worldTime: 0.45, bossActive: false, nearCoast: 0.3, zone: 'meadow' };
 let stepSurface = 'grass';
 let chirpSpecies = 'dragon';
 let wobbleStage = 1;
@@ -424,41 +424,89 @@ function renderInspector() {
       if (nums.length) sp.chime.notes = nums;
     };
   } else if (activeTab === 'bgm') {
+    const activeSc = BGM_SCENES.find(s => s.id === bgmEnv.scene) || BGM_SCENES[0];
+    const nowPlaying = audio.getStats().bgmNowPlaying || activeSc.name;
     root.innerHTML = `
       <div>
-        <h3 class="sec-title">적응형 BGM &amp; 섬 환경음 미리듣기</h3>
-        <p style="font-size:12px;color:var(--muted);margin:0 0 10px">낮 새소리·밤 귀뚜라미·해안 바람결과 탐험↔알파 보스전 BGM 전환을 실시간으로 테스트합니다.</p>
-        <button id="btn-toggle-bgm" class="btn ${bgmLive ? 'primary' : 'cyan'} small" style="width:100%;margin-bottom:10px">${bgmLive ? '⏹ BGM·환경음 정지' : '▶ BGM·환경음 실시간 재생'}</button>
-        <div class="chip-group">
-          <button class="btn small ${!bgmEnv.bossActive && bgmEnv.worldTime < 0.7 ? 'active' : ''}" data-bgm-scene="day">☀ 낮 초원 + 새소리</button>
-          <button class="btn small ${!bgmEnv.bossActive && bgmEnv.worldTime >= 0.7 ? 'active' : ''}" data-bgm-scene="night">🌙 밤 초원 + 귀뚜라미</button>
-          <button class="btn small ${bgmEnv.bossActive ? 'active' : ''}" data-bgm-scene="boss">👑 알파 보스전</button>
+        <h3 class="sec-title">최신 젤다(BotW/TotK)풍 적응형 피아노 · 오케스트라 BGM</h3>
+        <p style="font-size:12px;color:var(--muted);margin:0 0 10px">인상파 펠트 피아노·목관 플루트·하프·유리 공명·24dB 쳄버 현악·보스 격정 피아노를 시간대·구역·전투에 맞춰 실시간 생성합니다.</p>
+        <div class="chip-group" style="margin-bottom:10px">
+          <button id="btn-toggle-bgm" class="btn ${bgmLive ? 'primary' : 'cyan'} small" style="flex:1">${bgmLive ? '⏹ BGM·환경음 정지' : '▶ BGM·환경음 실시간 재생'}</button>
+          <button id="btn-next-bgm-phrase" class="btn small">🎹 다음 악구 즉시 연주</button>
+        </div>
+        <div style="padding:8px 10px;border-radius:8px;background:#0a1824;border:1px solid #7eeeff33;margin-bottom:10px;font-size:12px">
+          <div style="color:var(--muted);font-size:11px">현재 연주 악구</div>
+          <strong id="bgm-now-playing" style="color:var(--gold)">${esc(nowPlaying)}</strong>
+        </div>
+        <div style="display:grid;gap:7px">
+          ${BGM_SCENES.map(sc => `
+            <button class="cue-btn ${bgmEnv.scene === sc.id ? 'selected' : ''}" data-bgm-scene="${sc.id}" style="text-align:left">
+              <div class="cue-top">
+                <strong>${sc.icon} ${esc(sc.name)}</strong>
+                <span class="cue-dot" style="background:${sc.color};box-shadow:0 0 8px ${sc.color}"></span>
+              </div>
+              <span>${esc(sc.subtitle)}</span>
+            </button>
+          `).join('')}
         </div>
         <div class="field" style="margin-top:12px">
-          <label>해안 파도·바람 근접도 <output id="ob-coast">${Math.round(bgmEnv.nearCoast * 100)}%</output></label>
+          <label>해안 파도·초원 바람결 <output id="ob-coast">${Math.round(bgmEnv.nearCoast * 100)}%</output></label>
           <input id="b-coast" type="range" min="0" max="1" step="0.05" value="${bgmEnv.nearCoast}">
         </div>
+        <button id="btn-export-bgm-wav" class="btn small cyan" style="width:100%;margin-top:10px">⬇ 현재 장면 젤다풍 BGM WAV 저장 (44.1kHz)</button>
       </div>
     `;
+    const refreshBgmStatus = () => {
+      const st = audio.getStats();
+      const el = $('bgm-now-playing');
+      if (el) el.textContent = st.bgmNowPlaying || activeSc.name;
+      $('stage-cue-title').textContent = `🎼 ${st.bgmNowPlaying || activeSc.name}`;
+      $('stage-audio-status').textContent = `젤다풍 적응형 오케스트라 · 장면: ${bgmEnv.scene} · 보이스 ${st.activeVoices}`;
+    };
     $('btn-toggle-bgm').onclick = () => {
       bgmLive = !bgmLive;
       audio.unlock();
       syncAudioMaster();
+      if (bgmLive) audio.triggerNextBgmPhrase(bgmEnv.scene);
+      refreshBgmStatus();
       renderInspector();
+    };
+    $('btn-next-bgm-phrase').onclick = () => {
+      bgmLive = true;
+      audio.unlock();
+      syncAudioMaster();
+      audio.triggerNextBgmPhrase(bgmEnv.scene);
+      ripples.push({ age: 0, life: 0.9, color: activeSc.color });
+      refreshBgmStatus();
     };
     root.querySelectorAll('[data-bgm-scene]').forEach(btn => {
       btn.onclick = () => {
         const s = btn.dataset.bgmScene;
-        if (s === 'day') { bgmEnv.bossActive = false; bgmEnv.worldTime = 0.45; }
-        else if (s === 'night') { bgmEnv.bossActive = false; bgmEnv.worldTime = 0.92; }
-        else { bgmEnv.bossActive = true; }
+        bgmEnv.scene = s;
+        bgmEnv.bossActive = s === 'boss';
+        bgmEnv.zone = s === 'sky' ? 'ruins' : 'meadow';
+        bgmEnv.worldTime = s === 'night' ? 0.92 : s === 'sunset' ? 0.72 : 0.45;
         bgmLive = true;
         audio.unlock();
         syncAudioMaster();
+        audio.triggerNextBgmPhrase(s);
+        ripples.push({ age: 0, life: 0.9, color: (BGM_SCENES.find(x => x.id === s)?.color) || '#7eeeff' });
+        refreshBgmStatus();
         renderInspector();
       };
     });
     $('b-coast').oninput = e => { bgmEnv.nearCoast = +e.target.value; $('ob-coast').textContent = Math.round(bgmEnv.nearCoast * 100) + '%'; };
+    $('btn-export-bgm-wav').onclick = async () => {
+      showToast('젤다풍 BGM WAV 렌더링 중...');
+      const blob = await audio.renderBgmToWav(bgmEnv.scene, 2);
+      if (!blob) { showToast('OfflineAudioContext를 지원하지 않는 브라우저입니다.'); return; }
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `palworld-zelda-bgm-${bgmEnv.scene}.wav`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+      showToast(`palworld-zelda-bgm-${bgmEnv.scene}.wav (${Math.round(blob.size / 1024)}KB) 저장 완료`);
+    };
   } else if (activeTab === 'master') {
     const m = config.master;
     root.innerHTML = `
@@ -566,7 +614,14 @@ function drawVisualizer(ms) {
   requestAnimationFrame(drawVisualizer);
   const dt = lastLoopMs ? Math.min(0.05, (ms - lastLoopMs) / 1000) : 1 / 60;
   lastLoopMs = ms;
-  if (bgmLive) audio.update(dt, bgmEnv);
+  if (bgmLive) {
+    audio.update(dt, bgmEnv);
+    const np = $('bgm-now-playing');
+    if (np) {
+      const txt = audio.getStats().bgmNowPlaying;
+      if (txt && np.textContent !== txt) np.textContent = txt;
+    }
+  }
 
   const w = scopeCanvas.width, h = scopeCanvas.height;
   sctx.clearRect(0, 0, w, h);
@@ -739,6 +794,14 @@ window.soundEditor = {
     for (const c of SFX_CATALOG) {
       const r = await audio.analyzeCueOffline(c.id, { speciesId: 'dragon', stage: 2, surface: 'grass' });
       out.push(r ? { ok: r.ok, cue: r.cue, rmsDb: r.rmsDb, peak: r.peak, clipped: r.clipped, stereoDiff: r.stereoDiff, wavSize: r.wavSize } : { ok: false, cue: c.id });
+    }
+    return out;
+  },
+  auditAllBgmScenes: async () => {
+    const out = [];
+    for (const sc of BGM_SCENES) {
+      const r = await audio.analyzeBgmOffline(sc.id, 2);
+      out.push(r ? { ok: r.ok, scene: r.scene, label: r.label, rmsDb: r.rmsDb, peak: r.peak, clipped: r.clipped, stereoDiff: r.stereoDiff, duration: r.duration, wavSize: r.wavSize } : { ok: false, scene: sc.id });
     }
     return out;
   },

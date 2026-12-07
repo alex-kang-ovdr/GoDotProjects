@@ -17,6 +17,15 @@ import { loadSfxOverrides } from './studio-store.js';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const rand = (a, b) => a + Math.random() * (b - a);
+const midiHz = m => 440 * Math.pow(2, (m - 69) / 12);
+
+export const BGM_SCENES = Object.freeze([
+  { id: 'day', icon: '☀', name: '낮 초원 · 바람의 군도', subtitle: 'BotW풍 인상파 펠트 피아노 + 목관 플루트 + 하프', color: '#8be8b8' },
+  { id: 'sunset', icon: '🌅', name: '황금 노을 · 석양의 현악', subtitle: '노스탤직 첼로·현악 스웰 + 서정적 피아노 & 솔로 바이올린', color: '#ffbe78' },
+  { id: 'night', icon: '🌙', name: '별빛 야간 · 고요한 야상곡', subtitle: '투명한 고음 야상곡 피아노 + 글래스 하모닉 + 별빛 하프', color: '#9ab8ff' },
+  { id: 'sky', icon: '☁', name: '하늘 섬 · 고대 유적', subtitle: 'TotK풍 E-Lydian 글래스 공명 + 몽환 하프 + 하늘 플루트', color: '#7eeeff' },
+  { id: 'boss', icon: '⚔', name: '알파 보스전 · 격정 피아노', subtitle: '가디언/보스풍 스타카토 피아노 오스티나토 + 타이코 + 격정 현악', color: '#ff8a9e' },
+]);
 
 export const SFX_CATALOG = Object.freeze([
   // 이동 · 액션
@@ -968,12 +977,16 @@ export function createPalAudio(initialOptions = {}) {
 
   let activeVoices = 0;
   let bgmMode = 'explore';
+  let bgmScene = 'day';
+  let bgmNowPlaying = '낮 초원 · 바람의 군도 — 대기 중';
   let bgmStep = 0;
   let bgmClock = 0;
+  let bgmNextInterval = 0.15;
   let ambStarted = false;
   let ambNodes = null;
   let timeOfDay = 0.36;
   let nearCoastFactor = 0.2;
+  let currentZone = 'meadow';
 
   const lastPlayed = new Map();
   const stats = { played: 0, culledCooldown: 0, culledDistance: 0, culledVoiceCap: 0, lastCue: '' };
@@ -1005,7 +1018,7 @@ export function createPalAudio(initialOptions = {}) {
       bgmGain.gain.value = 0.0001;
       bgmGain.connect(bus.dry);
       const bgmVerbSend = ac.createGain();
-      bgmVerbSend.gain.value = 0.85;
+      bgmVerbSend.gain.value = 1.25;
       bgmGain.connect(bgmVerbSend);
       bgmVerbSend.connect(bus.verb);
 
@@ -1028,8 +1041,8 @@ export function createPalAudio(initialOptions = {}) {
     bus.master.gain.setTargetAtTime(enabled ? volume : 0, t, 0.025);
     bus.dry.gain.setTargetAtTime(1, t, 0.02);
     bus.wet.gain.setTargetAtTime(reverbAmount, t, 0.02);
-    if (bgmGain) bgmGain.gain.setTargetAtTime(enabled && bgmEnabled ? 0.30 : 0.0001, t, 0.22);
-    if (ambGain) ambGain.gain.setTargetAtTime(enabled && bgmEnabled ? 0.20 : 0.0001, t, 0.28);
+    if (bgmGain) bgmGain.gain.setTargetAtTime(enabled && bgmEnabled ? 0.42 : 0.0001, t, 0.22);
+    if (ambGain) ambGain.gain.setTargetAtTime(enabled && bgmEnabled ? 0.16 : 0.0001, t, 0.28);
   }
 
   function startAmbienceBed() {
@@ -1261,162 +1274,554 @@ export function createPalAudio(initialOptions = {}) {
     return play(name, { ...opts, x: pan, intensity: (opts.intensity ?? 1) * falloff });
   }
 
-  // Modern Orchestral / Acoustic Exploration & Cinematic Boss BGM
-  const EXPLORE_CHORDS = [
-    [130.81, 196.0, 246.94, 329.63], // Cmaj7 warm low voicing
-    [110.0, 164.81, 196.0, 261.63],  // Am7
-    [87.31, 130.81, 164.81, 220.0],  // Fmaj7
-    [98.0, 146.83, 196.0, 246.94],   // G6
-  ];
-  const EXPLORE_HARP = [523.25, 587.33, 659.25, 783.99, 659.25, 587.33, 493.88, 392.0];
-  const BOSS_STRINGS = [
-    [73.42, 110.0, 146.83, 174.61],  // Dm
-    [65.41, 98.0, 130.81, 155.56],   // Cm
-    [58.27, 87.31, 116.54, 146.83],  // Bb
-    [55.0, 82.41, 110.0, 138.59],    // A7
-  ];
+  // =========================================================================
+  // MODERN ZELDA (BotW / TotK) ADAPTIVE IMPRESSIONIST PIANO & ORCHESTRA BGM
+  // 100% original procedural composition & physical acoustic modeling
+  // =========================================================================
+  function createZeldaOrchestra(ctx, dest, verbTarget, ctxBanks, onStart, onEnd) {
+    const panConnect = (node, pan, target = dest) => {
+      if (typeof ctx.createStereoPanner === 'function') {
+        const sp = ctx.createStereoPanner();
+        sp.pan.value = clamp(pan, -0.85, 0.85);
+        node.connect(sp);
+        sp.connect(target);
+      } else {
+        node.connect(target);
+      }
+    };
 
-  function bgmWarmString(t, dur, freqs, cutoff, vol) {
-    const lp1 = ac.createBiquadFilter(); lp1.type = 'lowpass'; lp1.frequency.value = cutoff; lp1.Q.value = 0.7;
-    const lp2 = ac.createBiquadFilter(); lp2.type = 'lowpass'; lp2.frequency.value = cutoff * 1.15; lp2.Q.value = 0.7;
-    lp1.connect(lp2);
-    const g = ac.createGain();
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.linearRampToValueAtTime(vol, t + Math.min(0.55, dur * 0.32));
-    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    lp2.connect(g); g.connect(bgmGain);
-    freqs.forEach((f, i) => {
-      [-6.5, 6.5].forEach((cents, side) => {
-        const o = ac.createOscillator();
-        o.type = 'sawtooth';
+    /** 1. Intimate Felt / Concert Grand Piano (inharmonic stretched strings + felt hammer thump + warm soundboard LPF). */
+    function pianoNote(t, midi, dur = 2.6, vel = 0.26, panOverride = null) {
+      const freq = midiHz(midi);
+      const pan = panOverride !== null ? panOverride : clamp((midi - 66) / 34, -0.45, 0.45);
+      const bright = clamp(0.45 + vel * 1.4, 0.4, 1.25);
+
+      const lp = ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.Q.value = 0.65;
+      lp.frequency.setValueAtTime(clamp(freq * (3.2 + vel * 5.2), 520, 6200), t);
+      lp.frequency.exponentialRampToValueAtTime(clamp(freq * 1.75, 240, 2600), t + Math.max(0.25, dur * 0.62));
+      panConnect(lp, pan, dest);
+
+      // Soft physical felt hammer thump transient (key mechanical warmth)
+      if (ctxBanks?.impulse) {
+        const hSrc = ctx.createBufferSource();
+        hSrc.buffer = ctxBanks.impulse;
+        const hLp = ctx.createBiquadFilter();
+        hLp.type = 'lowpass';
+        hLp.frequency.value = clamp(320 + vel * 1150, 280, 1800);
+        const hg = ctx.createGain();
+        hg.gain.setValueAtTime(Math.max(0.0005, vel * 0.16), t);
+        hg.gain.exponentialRampToValueAtTime(0.0001, t + 0.032);
+        hSrc.connect(hLp); hLp.connect(hg); hg.connect(lp);
+        hSrc.start(t, 0, 0.038);
+      }
+
+      // 5 stretched inharmonic piano partials (B=0.00018 stiffness) + gentle trichord detune on fundamental
+      const B = 0.00018;
+      const partials = [
+        [1, 1.0, 1.0, -0.7],
+        [1, 0.55, 0.94, 0.8],
+        [2, 0.36 * bright, 0.56, 0.4],
+        [3, 0.15 * bright, 0.36, -0.5],
+        [4, 0.055 * bright, 0.22, 0.6],
+      ];
+      partials.forEach(([k, amp, decMul, cents]) => {
+        const f = freq * k * Math.sqrt(1 + B * k * k);
+        if (f > 9800) return;
+        const o = ctx.createOscillator();
+        o.type = 'sine';
         o.frequency.setValueAtTime(f, t);
-        o.detune.value = cents + (i % 2 ? 2 : -2);
-        const og = ac.createGain(); og.gain.value = 0.22 / freqs.length;
-        if (typeof ac.createStereoPanner === 'function') {
-          const sp = ac.createStereoPanner();
-          sp.pan.value = side ? 0.42 : -0.42;
-          o.connect(og); og.connect(sp); sp.connect(lp1);
-        } else {
-          o.connect(og); og.connect(lp1);
-        }
-        activeVoices++; o.onended = () => { activeVoices = Math.max(0, activeVoices - 1); };
-        o.start(t); o.stop(t + dur + 0.06);
+        o.detune.value = cents;
+        const g = ctx.createGain();
+        const pd = Math.max(0.14, dur * decMul);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(Math.max(0.0002, vel * amp * 0.52), t + 0.009);
+        g.gain.exponentialRampToValueAtTime(Math.max(0.0001, vel * amp * 0.14), t + pd * 0.34);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + pd);
+        o.connect(g); g.connect(lp);
+        onStart?.(); o.onended = () => onEnd?.();
+        o.start(t); o.stop(t + pd + 0.04);
       });
-    });
-  }
-
-  function bgmFlute(t, freq, dur, vol, pan) {
-    const o = ac.createOscillator(); o.type = 'sine';
-    o.frequency.setValueAtTime(freq * 0.992, t);
-    o.frequency.exponentialRampToValueAtTime(freq, t + 0.08);
-    const lfo = ac.createOscillator(); lfo.frequency.value = 5.2;
-    const lg = ac.createGain(); lg.gain.value = freq * 0.011;
-    lfo.connect(lg); lg.connect(o.frequency);
-    const g = ac.createGain();
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.linearRampToValueAtTime(vol, t + 0.14);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    if (typeof ac.createStereoPanner === 'function') {
-      const sp = ac.createStereoPanner(); sp.pan.value = clamp(pan, -0.7, 0.7);
-      o.connect(sp); sp.connect(g);
-    } else o.connect(g);
-    g.connect(bgmGain);
-    activeVoices++; o.onended = () => { activeVoices = Math.max(0, activeVoices - 1); };
-    lfo.start(t); lfo.stop(t + dur + 0.04);
-    o.start(t); o.stop(t + dur + 0.04);
-    // Soft breathy woodwind air
-    if (banks?.pink) {
-      const air = ac.createBufferSource(); air.buffer = banks.pink;
-      const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = freq * 2.1; bp.Q.value = 4.5;
-      const ag = ac.createGain();
-      ag.gain.setValueAtTime(0.0001, t);
-      ag.gain.linearRampToValueAtTime(vol * 0.24, t + 0.12);
-      ag.gain.exponentialRampToValueAtTime(0.0001, t + dur * 0.85);
-      air.connect(bp); bp.connect(ag); ag.connect(bgmGain);
-      air.start(t, rand(0, 1.0), dur);
     }
+
+    /** 2. Lush 24dB/oct Chamber Strings Ensemble (Cello / Viola / Violin velvet swell). */
+    function strings(t, dur, midis, cutStart, cutEnd, vol, attack = 0.95) {
+      const lp1 = ctx.createBiquadFilter(); lp1.type = 'lowpass'; lp1.Q.value = 0.7;
+      lp1.frequency.setValueAtTime(clamp(cutStart, 220, 4200), t);
+      lp1.frequency.exponentialRampToValueAtTime(clamp(cutEnd, 200, 3800), t + dur);
+      const lp2 = ctx.createBiquadFilter(); lp2.type = 'lowpass'; lp2.Q.value = 0.7;
+      lp2.frequency.setValueAtTime(clamp(cutStart * 1.18, 260, 4800), t);
+      lp2.frequency.exponentialRampToValueAtTime(clamp(cutEnd * 1.15, 220, 4200), t + dur);
+      lp1.connect(lp2);
+
+      const env = ctx.createGain();
+      env.gain.setValueAtTime(0.0001, t);
+      env.gain.linearRampToValueAtTime(vol, t + Math.min(attack, dur * 0.45));
+      env.gain.setValueAtTime(vol * 0.92, t + Math.max(attack + 0.05, dur * 0.65));
+      env.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      lp2.connect(env); env.connect(dest);
+
+      midis.forEach((m, i) => {
+        const f = midiHz(m);
+        [-7.5, 7.5].forEach((cents, side) => {
+          const o = ctx.createOscillator();
+          o.type = 'sawtooth';
+          o.frequency.setValueAtTime(f, t);
+          o.detune.value = cents + (i % 2 ? 2.1 : -2.1);
+          const og = ctx.createGain(); og.gain.value = 0.30 / midis.length;
+          panConnect(og, side ? 0.46 : -0.46, lp1);
+          o.connect(og);
+          onStart?.(); o.onended = () => onEnd?.();
+          o.start(t); o.stop(t + dur + 0.08);
+        });
+      });
+    }
+
+    /** 3. Airy Open-World Bamboo Flute / Ocarina (expressive pitch scoop, delayed vibrato, soft breath chiff). */
+    function flute(t, midi, dur, vol = 0.14, pan = 0.12, scoopSemitones = -0.35) {
+      const f = midiHz(midi);
+      const o = ctx.createOscillator(); o.type = 'sine';
+      o.frequency.setValueAtTime(f * Math.pow(2, scoopSemitones / 12), t);
+      o.frequency.exponentialRampToValueAtTime(f, t + 0.085);
+
+      const o2 = ctx.createOscillator(); o2.type = 'sine';
+      o2.frequency.setValueAtTime(f * 2, t);
+      const o2g = ctx.createGain(); o2g.gain.value = 0.11;
+      o2.connect(o2g);
+
+      const vib = ctx.createOscillator(); vib.frequency.value = 5.1;
+      const vg = ctx.createGain();
+      vg.gain.setValueAtTime(0.0001, t);
+      vg.gain.linearRampToValueAtTime(f * 0.012, t + Math.min(0.45, dur * 0.45));
+      vib.connect(vg); vg.connect(o.frequency);
+
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(vol, t + Math.min(0.22, dur * 0.25));
+      g.gain.setValueAtTime(vol * 0.88, t + dur * 0.68);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); o2g.connect(g);
+      panConnect(g, pan, dest);
+      onStart?.(); o.onended = () => onEnd?.();
+      vib.start(t); vib.stop(t + dur + 0.05);
+      o.start(t); o.stop(t + dur + 0.05);
+      o2.start(t); o2.stop(t + dur + 0.05);
+
+      if (ctxBanks?.pink) {
+        const air = ctx.createBufferSource(); air.buffer = ctxBanks.pink;
+        const bp = ctx.createBiquadFilter(); bp.type = 'bandpass';
+        bp.frequency.value = clamp(f * 2.1, 600, 6500); bp.Q.value = 5.2;
+        const ag = ctx.createGain();
+        ag.gain.setValueAtTime(0.0001, t);
+        ag.gain.linearRampToValueAtTime(vol * 0.34, t + 0.14);
+        ag.gain.exponentialRampToValueAtTime(0.0001, t + dur * 0.85);
+        air.connect(bp); bp.connect(ag); panConnect(ag, pan, dest);
+        air.start(t, 0.15, Math.min(1.9, dur));
+      }
+    }
+
+    /** 4. Karplus-Strong Ethereal Concert Harp. */
+    function harp(t, midi, dur = 1.6, vol = 0.20, pan = 0) {
+      const f = midiHz(midi);
+      const pBuf = createPluckBuffer(ctx, f, dur, 0.56, midi * 31);
+      const src = ctx.createBufferSource(); src.buffer = pBuf;
+      const lp = ctx.createBiquadFilter(); lp.type = 'lowpass';
+      lp.frequency.setValueAtTime(clamp(f * 5.2, 1200, 7200), t);
+      lp.frequency.exponentialRampToValueAtTime(clamp(f * 1.8, 550, 3200), t + dur);
+      const g = ctx.createGain(); g.gain.value = vol;
+      src.connect(lp); lp.connect(g);
+      panConnect(g, pan, dest);
+      onStart?.(); src.onended = () => onEnd?.();
+      src.start(t);
+    }
+
+    /** 5. Tears of the Kingdom Floating Zonai / Sky-Island Bowed Glass Harmonics. */
+    function glassHarmonic(t, midi, dur = 3.2, vol = 0.11, pan = 0) {
+      const f = midiHz(midi);
+      [[1, 1.0, 1.0], [2.001, 0.24, 0.72], [3.003, 0.08, 0.45]].forEach(([mul, amp, dMul]) => {
+        const o = ctx.createOscillator(); o.type = 'sine';
+        o.frequency.setValueAtTime(f * mul, t);
+        const g = ctx.createGain();
+        const pd = dur * dMul;
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(vol * amp, t + Math.min(0.65, pd * 0.32));
+        g.gain.exponentialRampToValueAtTime(0.0001, t + pd);
+        o.connect(g);
+        panConnect(g, pan, verbTarget || dest);
+        onStart?.(); o.onended = () => onEnd?.();
+        o.start(t); o.stop(t + pd + 0.05);
+      });
+    }
+
+    /** 6. Expressive Singing Solo Violin / Erhu (portamento glide + vibrato for Sunset & Boss emotion). */
+    function soloViolin(t, midiFrom, midiTo, dur, vol = 0.16, pan = -0.15) {
+      const f1 = midiHz(midiFrom), f2 = midiHz(midiTo);
+      const o = ctx.createOscillator(); o.type = 'sawtooth';
+      o.frequency.setValueAtTime(f1, t);
+      o.frequency.exponentialRampToValueAtTime(f2, t + Math.min(0.11, dur * 0.2));
+
+      const vib = ctx.createOscillator(); vib.frequency.value = 5.7;
+      const vg = ctx.createGain();
+      vg.gain.setValueAtTime(0.0001, t);
+      vg.gain.linearRampToValueAtTime(f2 * 0.015, t + Math.min(0.32, dur * 0.4));
+      vib.connect(vg); vg.connect(o.frequency);
+
+      const bp = ctx.createBiquadFilter(); bp.type = 'bandpass';
+      bp.frequency.value = clamp(f2 * 1.45, 520, 3400); bp.Q.value = 1.6;
+      const lp = ctx.createBiquadFilter(); lp.type = 'lowpass';
+      lp.frequency.value = clamp(f2 * 3.1, 1400, 4800);
+
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(vol * 1.55, t + Math.min(0.16, dur * 0.25));
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(bp); bp.connect(lp); lp.connect(g);
+      panConnect(g, pan, dest);
+      onStart?.(); o.onended = () => onEnd?.();
+      vib.start(t); vib.stop(t + dur + 0.04);
+      o.start(t); o.stop(t + dur + 0.04);
+    }
+
+    /** 7. Concert Taiko War Drum & Crisp Wooden Rim Click (Guardian / Colgera Boss Drive). */
+    function taiko(t, kind = 'boom', vol = 0.30, pan = 0) {
+      if (kind === 'rim') {
+        if (ctxBanks?.impulse) {
+          const s = ctx.createBufferSource(); s.buffer = ctxBanks.impulse;
+          const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1950; bp.Q.value = 2.8;
+          const g = ctx.createGain();
+          g.gain.setValueAtTime(vol * 0.85, t);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + 0.055);
+          s.connect(bp); bp.connect(g); panConnect(g, pan, dest);
+          s.start(t, 0, 0.045);
+        }
+        return;
+      }
+      const o = ctx.createOscillator(); o.type = 'sine';
+      o.frequency.setValueAtTime(112, t);
+      o.frequency.exponentialRampToValueAtTime(38, t + 0.26);
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(vol, t + 0.006);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.32);
+      o.connect(g); panConnect(g, pan, dest);
+      onStart?.(); o.onended = () => onEnd?.();
+      o.start(t); o.stop(t + 0.34);
+      if (ctxBanks?.brown) {
+        const skin = ctx.createBufferSource(); skin.buffer = ctxBanks.brown;
+        const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 240;
+        const sg = ctx.createGain();
+        sg.gain.setValueAtTime(vol * 0.55, t);
+        sg.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
+        skin.connect(lp); lp.connect(sg); panConnect(sg, pan, dest);
+        skin.start(t, 0.05, 0.24);
+      }
+    }
+
+    return { pianoNote, strings, flute, harp, glassHarmonic, soloViolin, taiko };
   }
 
-  function bgmHarp(t, freq, dur, vol, pan) {
-    const pBuf = createPluckBuffer(ac, freq, dur, 0.52, Math.round(freq));
-    const src = ac.createBufferSource(); src.buffer = pBuf;
-    const g = ac.createGain(); g.gain.value = vol;
-    if (typeof ac.createStereoPanner === 'function') {
-      const sp = ac.createStereoPanner(); sp.pan.value = clamp(pan, -0.7, 0.7);
-      src.connect(sp); sp.connect(g);
-    } else src.connect(g);
-    g.connect(bgmGain);
-    activeVoices++; src.onended = () => { activeVoices = Math.max(0, activeVoices - 1); };
-    src.start(t);
+  /**
+   * Schedule one sample-accurate musical phrase for the selected Modern Zelda (BotW/TotK) scene.
+   * Returns `{ intervalSec, label }` describing when the next phrase enters (including natural BotW breathing space).
+   */
+  function scheduleZeldaScenePhrase(orch, scene, phraseIdx, t, rndFn = rand) {
+    const rub = () => rndFn(-0.018, 0.018);
+
+    if (scene === 'boss') {
+      // Modern Zelda Boss (Guardian / Colgera / Phantom Ganon): frantic staccato piano + Taiko + soaring strings & violin!
+      const bar = phraseIdx % 4;
+      const step = 0.19; // tight 158 BPM eighth-note drive (1.52s per 8-step bar)
+      const chords = [
+        { name: 'Dm · 격정 피아노 오스티나토', bass: 38, pad: [50, 57, 62, 65], ost: [74, 77, 76, 81, 82, 81, 79, 77], solo: [81, 86] },
+        { name: 'Bbmaj7 · 타이코 맹공', bass: 34, pad: [46, 53, 57, 62], ost: [74, 77, 81, 86, 84, 81, 79, 77], solo: [82, 81] },
+        { name: 'Gm7 · 현악 격류', bass: 43, pad: [43, 50, 55, 58], ost: [70, 74, 77, 79, 82, 79, 77, 74], solo: [79, 82] },
+        { name: 'A7b9 · 프리지안 클라이맥스', bass: 45, pad: [45, 52, 55, 61], ost: [73, 76, 79, 82, 81, 79, 76, 73], solo: [81, 85] },
+      ][bar];
+
+      // Driving low strings & cello surge
+      orch.strings(t, step * 8.2, chords.pad, 1350, 680, 0.24, 0.16);
+      // Thunderous left-hand piano octave strikes
+      orch.pianoNote(t, chords.bass, 0.95, 0.34, -0.35);
+      orch.pianoNote(t, chords.bass + 12, 0.95, 0.28, -0.25);
+      orch.pianoNote(t + step * 4, chords.bass, 0.72, 0.28, -0.35);
+      orch.pianoNote(t + step * 6, chords.bass + 12, 0.48, 0.24, -0.25);
+
+      // Frantic sparkling right-hand staccato piano ostinato
+      chords.ost.forEach((m, i) => {
+        const accent = (i === 0 || i === 3 || i === 4) ? 0.30 : 0.21;
+        orch.pianoNote(t + i * step, m, 0.36, accent, 0.12 + (i % 4) * 0.08);
+      });
+
+      // Syncopated Taiko war drums + sharp wooden rim clicks
+      [0, 2, 3.5, 4, 6.5].forEach((b, i) => {
+        orch.taiko(t + b * step, 'boom', i === 0 || i === 3 ? 0.32 : 0.21, i % 2 ? 0.15 : -0.15);
+      });
+      [1, 3, 5, 7].forEach((b, i) => {
+        orch.taiko(t + b * step, 'rim', 0.24, i % 2 ? -0.35 : 0.35);
+      });
+
+      // Soaring heroic solo violin melody on alternating bars
+      orch.soloViolin(t + step * 0.5, chords.solo[0] - 2, chords.solo[0], step * 3.8, 0.16, -0.18);
+      orch.soloViolin(t + step * 4.5, chords.solo[0], chords.solo[1], step * 3.4, 0.18, 0.18);
+      return { intervalSec: step * 8, label: `⚔ 알파 보스전 — ${chords.name}` };
+    }
+
+    if (scene === 'sunset') {
+      // Golden Hour Twilight: nostalgic chamber strings + rolling felt piano + tender solo violin
+      const p = phraseIdx % 4;
+      const prog = [
+        { name: 'Bm9 · 석양의 첼로와 피아노', str: [47, 54, 57, 62], arp: [59, 66, 69, 73, 74, 78], mel: [[78, 81, 0.6, 2.2], [81, 78, 2.8, 1.8]] },
+        { name: 'Gmaj9 · 황금빛 회상', str: [43, 50, 54, 59], arp: [55, 62, 66, 69, 71, 74], mel: [[76, 74, 0.5, 2.0], [74, 71, 2.6, 2.0]] },
+        { name: 'Dmaj9 · 지평선의 온기', str: [50, 57, 61, 66], arp: [50, 57, 62, 64, 66, 73], mel: [[74, 78, 0.7, 2.3], [78, 81, 3.0, 1.8]] },
+        { name: 'A6/9 · 저무는 바람', str: [45, 52, 57, 61], arp: [57, 64, 66, 69, 71, 76], mel: [[76, 73, 0.6, 2.1], [73, 74, 2.7, 2.1]] },
+      ][p];
+
+      orch.strings(t, 4.9, prog.str, 1180, 520, 0.24, 1.25);
+      prog.arp.forEach((m, i) => {
+        orch.pianoNote(t + 0.12 + i * 0.44 + rub(), m, 2.8, 0.22 - i * 0.01);
+      });
+      prog.mel.forEach(([m1, m2, dl, dur], i) => {
+        orch.soloViolin(t + dl, m1, m2, dur, 0.13, i ? 0.22 : -0.22);
+      });
+      orch.harp(t + 2.1, prog.arp[5] + 12, 2.2, 0.12, 0.35);
+      return { intervalSec: 5.0, label: `🌅 황금 노을 — ${prog.name}` };
+    }
+
+    if (scene === 'night') {
+      // BotW Starry Night Nocturne: sparse luminous high piano raindrops + soft pedal 5ths + glass shimmer
+      const p = phraseIdx % 4;
+      const phrases = [
+        { name: 'F#m11 · 별빛 피아노 물방울', bass: [42, 49], drops: [[0.15, 85, 0.21], [0.85, 83, 0.19], [1.65, 81, 0.23], [2.75, 78, 0.18]], glass: 73, harp: [78, 81, 85] },
+        { name: 'Dmaj9 · 고요한 밤하늘', bass: [38, 45], drops: [[0.10, 81, 0.20], [0.95, 78, 0.22], [1.90, 76, 0.18], [2.95, 74, 0.21]], glass: 78, harp: [74, 78, 81] },
+        { name: 'E6/9 · 반딧불 야상곡', bass: [40, 47], drops: [[0.20, 80, 0.19], [1.10, 83, 0.22], [2.15, 81, 0.18], [3.10, 76, 0.17]], glass: 76, harp: [76, 80, 83] },
+        { name: 'Aadd9 · 자정의 여백 (間)', bass: [45, 52], drops: [[0.15, 85, 0.20], [1.25, 81, 0.18], [2.50, 76, 0.16]], glass: 81, harp: [73, 76, 81] },
+      ][p];
+
+      orch.pianoNote(t, phrases.bass[0], 4.2, 0.18, -0.38);
+      orch.pianoNote(t + 0.18, phrases.bass[1], 3.9, 0.16, -0.25);
+      phrases.drops.forEach(([dl, m, v]) => {
+        orch.pianoNote(t + dl + rub(), m, 3.2, v);
+      });
+      orch.glassHarmonic(t + 0.4, phrases.glass, 3.8, 0.095, -0.28);
+      phrases.harp.forEach((m, i) => {
+        orch.harp(t + 2.2 + i * 0.28, m, 2.0, 0.11, -0.3 + i * 0.3);
+      });
+      return { intervalSec: 4.8, label: `🌙 별빛 야간 — ${phrases.name}` };
+    }
+
+    if (scene === 'sky') {
+      // Tears of the Kingdom Sky Island / Ancient Ruins: E-Lydian floating glass harmonics + harp + open-sky flute
+      const p = phraseIdx % 4;
+      const phrases = [
+        { name: 'E Lydian · 하늘 섬 유리 공명', glass: [64, 71, 78], harp: [64, 68, 71, 75, 78, 83], piano: [[0.2, 76], [1.4, 82], [2.3, 83]], flute: [[1.0, 83, 1.9], [3.0, 80, 1.5]] },
+        { name: 'F#/E · 구름 위 부유감', glass: [66, 70, 73], harp: [66, 70, 73, 78, 82, 85], piano: [[0.1, 78], [1.2, 85], [2.4, 83]], flute: [[0.8, 85, 1.7], [2.7, 83, 1.6]] },
+        { name: 'G#m9 · 고대 조나우 성소', glass: [68, 75, 78], harp: [68, 71, 75, 78, 80, 83], piano: [[0.15, 75], [1.35, 80], [2.5, 78]], flute: [[1.1, 80, 2.0]] },
+        { name: 'Badd9/E · 창공의 하프', glass: [64, 71, 75], harp: [64, 71, 76, 78, 83, 87], piano: [[0.2, 87], [1.6, 83], [2.8, 76]], flute: [[0.9, 87, 1.8], [2.9, 83, 1.7]] },
+      ][p];
+
+      phrases.glass.forEach((m, i) => orch.glassHarmonic(t + i * 0.18, m, 4.4, 0.10, (i - 1) * 0.38));
+      phrases.harp.forEach((m, i) => orch.harp(t + 0.08 + i * 0.14, m, 2.3, 0.16, -0.45 + i * 0.18));
+      phrases.piano.forEach(([dl, m]) => orch.pianoNote(t + dl + rub(), m, 3.1, 0.21));
+      phrases.flute.forEach(([dl, m, dur], i) => orch.flute(t + dl, m, dur, 0.13, i ? 0.28 : -0.28));
+      return { intervalSec: 4.9, label: `☁ 하늘 섬 · 유적 — ${phrases.name}` };
+    }
+
+    // Default 'day': Breath of the Wild Open-Air Meadow — Impressionist Felt Piano + Airy Flute + Harp + Ma (Space)
+    const p = phraseIdx % 4;
+    if (p === 0) {
+      // Phrase A: Iconic BotW descending crystalline piano motif -> open Dmaj9 bloom -> high bell sparkle
+      orch.pianoNote(t + 0.04, 81, 2.4, 0.25); // A5
+      orch.pianoNote(t + 0.42 + rub(), 78, 2.3, 0.23); // F#5
+      orch.pianoNote(t + 0.78 + rub(), 76, 2.4, 0.21); // E5
+      orch.pianoNote(t + 1.24 + rub(), 74, 3.2, 0.26); // D5
+      // Warm left-hand Dmaj9 open resonance
+      orch.pianoNote(t + 1.22, 50, 3.6, 0.21, -0.36); // D3
+      orch.pianoNote(t + 1.32, 57, 3.4, 0.18, -0.22); // A3
+      orch.pianoNote(t + 1.44, 64, 3.2, 0.17, -0.08); // E4
+      orch.pianoNote(t + 2.55, 86, 2.9, 0.16, 0.38);  // D6 distant sparkle
+      orch.harp(t + 2.1, 78, 1.9, 0.12, 0.25);
+      return { intervalSec: 4.4, label: '☀ 낮 초원 — Dmaj9 인상파 피아노 빗방울' };
+    }
+    if (p === 1) {
+      // Phrase B: Hopeful ascending quartal piano + breathy open-air bamboo flute response
+      [55, 62, 69, 71, 78].forEach((m, i) => {
+        orch.pianoNote(t + i * 0.24 + rub(), m, 2.9, 0.21 + (i === 4 ? 0.04 : 0));
+      });
+      orch.flute(t + 1.35, 81, 1.55, 0.13, 0.22, -0.3);
+      orch.flute(t + 2.75, 78, 1.35, 0.11, 0.28, 0.25);
+      orch.pianoNote(t + 3.10, 76, 2.6, 0.17);
+      return { intervalSec: 4.5, label: '☀ 낮 초원 — Gmaj7#11 목관 플루트와 피아노' };
+    }
+    if (p === 2) {
+      // Phrase C: Soft chamber string breath + Karplus-Strong harp cascade + gentle piano echo
+      orch.strings(t + 0.1, 4.4, [47, 54, 57, 62], 960, 480, 0.17, 1.35);
+      [62, 66, 69, 73, 76, 81].forEach((m, i) => {
+        orch.harp(t + 0.35 + i * 0.15, m, 2.1, 0.15, -0.35 + i * 0.14);
+      });
+      orch.pianoNote(t + 1.95 + rub(), 78, 2.5, 0.20);
+      orch.pianoNote(t + 2.55 + rub(), 76, 2.4, 0.18);
+      orch.pianoNote(t + 3.15 + rub(), 74, 2.9, 0.21);
+      return { intervalSec: 4.6, label: '☀ 낮 초원 — Bm11 하프 글리산도와 현악 숨결' };
+    }
+    // Phrase D: Signature BotW breathing stillness — delicate high cadence resolving to luminous Dmaj9
+    orch.pianoNote(t + 0.08, 45, 3.6, 0.18, -0.36); // A2
+    orch.pianoNote(t + 0.26, 52, 3.4, 0.16, -0.22); // E3
+    orch.pianoNote(t + 0.95 + rub(), 83, 2.8, 0.22); // B5
+    orch.pianoNote(t + 1.55 + rub(), 81, 2.7, 0.20); // A5
+    orch.pianoNote(t + 2.25 + rub(), 78, 3.2, 0.22); // F#5
+    orch.glassHarmonic(t + 2.1, 74, 3.2, 0.085, 0.30);
+    orch.pianoNote(t + 2.95, 50, 3.5, 0.19, -0.34); // D3 resolve
+    orch.pianoNote(t + 3.12, 66, 3.2, 0.17, 0.10);  // F#4
+    return { intervalSec: 4.8, label: '☀ 낮 초원 — A6/9 → Dmaj9 바람의 여백(間)' };
   }
 
-  function bgmTaiko(t, vol) {
-    const o = ac.createOscillator(); o.type = 'sine';
-    o.frequency.setValueAtTime(102, t); o.frequency.exponentialRampToValueAtTime(38, t + 0.24);
-    const g = ac.createGain();
-    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.006);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.28);
-    o.connect(g); g.connect(bgmGain);
-    activeVoices++; o.onended = () => { activeVoices = Math.max(0, activeVoices - 1); };
-    o.start(t); o.stop(t + 0.30);
+  function resolveBgmScene(env = {}) {
+    if (env.scene && BGM_SCENES.some(s => s.id === env.scene)) return env.scene;
+    if (env.bossActive || bgmMode === 'boss') return 'boss';
+    const z = String(env.zone || currentZone || '');
+    if (z === 'ruins' || z === 'spire') return 'sky';
+    const tod = Number.isFinite(env.worldTime) ? env.worldTime : timeOfDay;
+    if (tod < 0.20 || tod > 0.79) return 'night';
+    if ((tod >= 0.20 && tod <= 0.31) || (tod >= 0.65 && tod <= 0.79)) return 'sunset';
+    return 'day';
+  }
+
+  /** Immediately schedule the next Modern Zelda BGM phrase (great for live Sound Studio auditioning!). */
+  function triggerNextBgmPhrase(sceneOverride = null) {
+    if (!enabled) return false;
+    if (sceneOverride && BGM_SCENES.some(s => s.id === sceneOverride)) {
+      bgmScene = sceneOverride;
+      bgmMode = sceneOverride === 'boss' ? 'boss' : 'explore';
+    }
+    if (!ensure()) return true;
+    const orch = createZeldaOrchestra(
+      ac,
+      bgmGain,
+      bus.verb,
+      banks,
+      () => { activeVoices++; },
+      () => { activeVoices = Math.max(0, activeVoices - 1); }
+    );
+    const res = scheduleZeldaScenePhrase(orch, bgmScene, bgmStep++, ac.currentTime + 0.02, rand);
+    bgmNextInterval = res.intervalSec;
+    bgmClock = 0;
+    bgmNowPlaying = res.label;
+    return true;
+  }
+
+  /** Offline render & acoustic PCM audit of any Modern Zelda BGM scene (for WAV export + automated QA). */
+  async function analyzeBgmOffline(scene = 'day', phrases = 2) {
+    const Offline = typeof window !== 'undefined' && (window.OfflineAudioContext || window.webkitOfflineAudioContext);
+    if (!Offline) return null;
+    const targetScene = BGM_SCENES.some(s => s.id === scene) ? scene : 'day';
+    const count = clamp(Math.round(phrases), 1, 4);
+    const estDur = targetScene === 'boss' ? (count * 1.52 + 1.4) : (count * 4.6 + 1.6);
+    const sampleRate = 44100;
+    const offline = new Offline(2, Math.ceil(sampleRate * estDur), sampleRate);
+
+    const offBanks = createNoiseBanks(offline);
+    const offBus = buildMasterChain(offline, { enabled: true, volume, reverbAmount: Math.max(reverbAmount, 0.32) });
+    offBus.compressor.connect(offline.destination);
+
+    const offBgmGain = offline.createGain();
+    offBgmGain.gain.value = 0.56;
+    offBgmGain.connect(offBus.dry);
+    const offVerbSend = offline.createGain();
+    offVerbSend.gain.value = 1.25;
+    offBgmGain.connect(offVerbSend);
+    offVerbSend.connect(offBus.verb);
+
+    const orch = createZeldaOrchestra(offline, offBgmGain, offBus.verb, offBanks);
+    const seeded = makeSeededRand(hashString('zelda-bgm-' + targetScene));
+    let cursor = 0.04;
+    let lastLabel = '';
+    for (let i = 0; i < count; i++) {
+      const res = scheduleZeldaScenePhrase(orch, targetScene, i, cursor, seeded);
+      lastLabel = res.label;
+      cursor += res.intervalSec;
+    }
+
+    const rendered = await offline.startRendering();
+    const L = rendered.getChannelData(0);
+    const R = rendered.numberOfChannels > 1 ? rendered.getChannelData(1) : L;
+    let sumSq = 0, peak = 0, diffSq = 0;
+    for (let i = 0; i < L.length; i++) {
+      const a = L[i], b = R[i];
+      sumSq += (a * a + b * b) * 0.5;
+      const d = a - b;
+      diffSq += d * d;
+      const m = Math.max(Math.abs(a), Math.abs(b));
+      if (m > peak) peak = m;
+    }
+    const rms = Math.sqrt(sumSq / Math.max(1, L.length));
+    const rmsDb = rms > 1e-6 ? 20 * Math.log10(rms) : -120;
+    const stereoDiff = Math.sqrt(diffSq / Math.max(1, L.length));
+    const wavBlob = encodeWavStereo(rendered);
+    return {
+      ok: rms > 0.005 && peak <= 0.995 && wavBlob.size > 44,
+      scene: targetScene,
+      label: lastLabel,
+      rmsDb: Number(rmsDb.toFixed(2)),
+      peak: Number(peak.toFixed(4)),
+      clipped: peak >= 0.998,
+      stereoDiff: Number(stereoDiff.toFixed(5)),
+      duration: Number(estDur.toFixed(2)),
+      wavSize: wavBlob.size,
+      wavBlob,
+    };
+  }
+
+  async function renderBgmToWav(scene = 'day', phrases = 2) {
+    const res = await analyzeBgmOffline(scene, phrases);
+    return res ? res.wavBlob : null;
   }
 
   function update(dt, env = {}) {
     if (Number.isFinite(env.worldTime)) timeOfDay = env.worldTime;
     if (Number.isFinite(env.nearCoast)) nearCoastFactor = clamp(env.nearCoast, 0, 1);
+    if (typeof env.zone === 'string' && env.zone) currentZone = env.zone;
     if (env.bossActive !== undefined) {
       const nextMode = env.bossActive ? 'boss' : 'explore';
       if (nextMode !== bgmMode) {
         bgmMode = nextMode;
         bgmStep = 0;
         bgmClock = 0;
+        bgmNextInterval = 0.05;
       }
+    }
+    const nextScene = resolveBgmScene(env);
+    if (nextScene !== bgmScene) {
+      bgmScene = nextScene;
+      bgmMode = nextScene === 'boss' ? 'boss' : 'explore';
+      bgmStep = 0;
+      bgmClock = 0;
+      bgmNextInterval = 0.08;
     }
     if (!ac || ac.state !== 'running' || !enabled || !bgmEnabled) return;
 
     if (ambNodes) {
       const night = Math.max(0, 1 - Math.max(0, Math.sin((timeOfDay - 0.22) * Math.PI * 2) * 0.5 + 0.5) * 1.4);
-      ambNodes.bedGain.gain.setTargetAtTime(0.11 + nearCoastFactor * 0.16 + night * 0.04, ac.currentTime, 0.35);
-      ambNodes.lp.frequency.setTargetAtTime(300 + nearCoastFactor * 260 - night * 80, ac.currentTime, 0.35);
+      const skyAir = bgmScene === 'sky' ? 0.08 : 0;
+      ambNodes.bedGain.gain.setTargetAtTime(0.09 + nearCoastFactor * 0.14 + night * 0.03 + skyAir, ac.currentTime, 0.35);
+      ambNodes.lp.frequency.setTargetAtTime(280 + nearCoastFactor * 260 + skyAir * 1400 - night * 70, ac.currentTime, 0.35);
     }
 
-    const stepDur = bgmMode === 'boss' ? 0.36 : 0.88;
     bgmClock += dt;
-    if (bgmClock < stepDur) return;
-    bgmClock -= stepDur;
+    if (bgmClock < bgmNextInterval) return;
+    bgmClock -= bgmNextInterval;
 
-    const t = ac.currentTime + 0.01;
-    if (bgmMode === 'boss') {
-      const bar = Math.floor(bgmStep / 4) % BOSS_STRINGS.length;
-      const beat = bgmStep % 4;
-      if (beat === 0) bgmWarmString(t, 1.55, BOSS_STRINGS[bar], 680, 0.24);
-      if (beat === 0 || beat === 2 || beat === 3) bgmTaiko(t, beat === 0 ? 0.26 : 0.16);
-      if (beat === 0 || beat === 2) {
-        const f = BOSS_STRINGS[bar][beat === 0 ? 2 : 3] * 2;
-        bgmHarp(t, f, 0.55, 0.11, beat === 0 ? -0.35 : 0.35);
-      }
-    } else {
-      const bar = Math.floor(bgmStep / 4) % EXPLORE_CHORDS.length;
-      const beat = bgmStep % 4;
-      const night = (timeOfDay < 0.22 || timeOfDay > 0.78);
-      if (beat === 0) {
-        bgmWarmString(t, 3.6, EXPLORE_CHORDS[bar], night ? 520 : 880, 0.18);
-      }
-      if (beat === 0 || beat === 2 || (beat === 3 && Math.random() < 0.45)) {
-        const note = EXPLORE_HARP[(bgmStep + bar) % EXPLORE_HARP.length] * (night ? 0.5 : 1);
-        bgmHarp(t, note, 1.25, 0.14, rand(-0.45, 0.45));
-      }
-      // Subtle open-world flute motif & organic nature accent
-      if (beat === 1 && Math.random() < 0.38) {
-        if (!night) {
-          const flNote = EXPLORE_HARP[(bar * 2 + 1) % EXPLORE_HARP.length];
-          bgmFlute(t, flNote, 1.35, 0.075, rand(-0.35, 0.35));
-        } else {
-          bgmHarp(t, rand(1100, 1480), 0.8, 0.04, rand(-0.65, 0.65));
-        }
-      }
-    }
-    bgmStep++;
+    const orch = createZeldaOrchestra(
+      ac,
+      bgmGain,
+      bus.verb,
+      banks,
+      () => { activeVoices++; },
+      () => { activeVoices = Math.max(0, activeVoices - 1); }
+    );
+    const res = scheduleZeldaScenePhrase(orch, bgmScene, bgmStep++, ac.currentTime + 0.015, rand);
+    bgmNextInterval = res.intervalSec;
+    bgmNowPlaying = res.label;
   }
 
   function configure(next = {}) {
@@ -1443,6 +1848,9 @@ export function createPalAudio(initialOptions = {}) {
     playSynthSpec,
     renderCueToWav,
     analyzeCueOffline,
+    triggerNextBgmPhrase,
+    analyzeBgmOffline,
+    renderBgmToWav,
     update,
     configure,
     setCueOverride,
@@ -1452,8 +1860,19 @@ export function createPalAudio(initialOptions = {}) {
     stop: () => { enabled = false; syncMix(); },
     resume: () => { enabled = true; ensure(); syncMix(); },
     settings: () => ({ sound: enabled, bgm: bgmEnabled, volume, power, random: pitchRandom, reverb: reverbAmount }),
-    getStats: () => ({ ...stats, activeVoices, bgmMode, ready: Boolean(ac), cueCount: SFX_CATALOG.length, engineVersion: '3.0-acoustic-remaster' }),
+    getStats: () => ({
+      ...stats,
+      activeVoices,
+      bgmMode,
+      bgmScene,
+      bgmNowPlaying,
+      bgmStyle: 'modern-zelda-impressionist-orchestra',
+      ready: Boolean(ac),
+      cueCount: SFX_CATALOG.length,
+      engineVersion: '3.0-acoustic-remaster',
+    }),
     catalog: SFX_CATALOG,
+    bgmScenes: BGM_SCENES,
   };
 
   if (typeof window !== 'undefined') window.PalSFX = api;

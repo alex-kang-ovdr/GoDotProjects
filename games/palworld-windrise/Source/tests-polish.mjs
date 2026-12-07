@@ -4,7 +4,7 @@
  */
 import assert from 'node:assert/strict';
 import * as THREE from '../Web/vendor/three.module.js';
-import { createPalAudio, SFX_CATALOG } from '../Web/audio.js';
+import { createPalAudio, SFX_CATALOG, BGM_SCENES } from '../Web/audio.js';
 import { createEffects } from '../Web/effects.js';
 import { createWorld, computeAtmosphereState } from '../Web/world.js';
 import { freshState, loadState, SAVE_KEY, zoneAt, WINDRISE_ZONES } from '../Web/game-data.js';
@@ -64,10 +64,26 @@ test('PalSFX v3.0 Acoustic Remaster supports all 47 cues, spatial culling, coold
   assert.equal(audio.playAt('wood', new THREE.Vector3(0, 1, -90), camera), false, 'Far sound >44m must be culled');
   assert.ok(audio.getStats().culledDistance > beforeDist);
 
-  audio.update(0.1, { worldTime: 0.5, bossActive: true, nearCoast: 0.6 });
+  audio.update(0.1, { worldTime: 0.5, bossActive: true, nearCoast: 0.6, zone: 'sanctum' });
   assert.equal(audio.getStats().bgmMode, 'boss');
-  audio.update(0.1, { worldTime: 0.9, bossActive: false, nearCoast: 0.2 });
+  assert.equal(audio.getStats().bgmScene, 'boss');
+  assert.equal(audio.getStats().bgmStyle, 'modern-zelda-impressionist-orchestra');
+  assert.equal(BGM_SCENES.length, 5, 'Modern Zelda BGM exposes all 5 adaptive scenes');
+
+  audio.update(0.1, { worldTime: 0.45, bossActive: false, nearCoast: 0.2, zone: 'meadow' });
   assert.equal(audio.getStats().bgmMode, 'explore');
+  assert.equal(audio.getStats().bgmScene, 'day');
+
+  audio.update(0.1, { worldTime: 0.72, bossActive: false, nearCoast: 0.2, zone: 'meadow' });
+  assert.equal(audio.getStats().bgmScene, 'sunset');
+
+  audio.update(0.1, { worldTime: 0.45, bossActive: false, nearCoast: 0.2, zone: 'ruins' });
+  assert.equal(audio.getStats().bgmScene, 'sky');
+
+  audio.update(0.1, { worldTime: 0.9, bossActive: false, nearCoast: 0.2, zone: 'meadow' });
+  assert.equal(audio.getStats().bgmMode, 'explore');
+  assert.equal(audio.getStats().bgmScene, 'night');
+  assert.equal(audio.triggerNextBgmPhrase('day'), true);
 
   audio.configure({ sound: false, bgm: false, sfxVolume: 0.5, reverb: 0.1 });
   assert.equal(audio.play('success'), false, 'Muted audio must not play');

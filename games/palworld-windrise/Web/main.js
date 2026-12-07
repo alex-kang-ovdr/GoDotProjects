@@ -1098,7 +1098,7 @@ function simulate(dt){
       }
     }
     const nearCoast=clamp((Math.hypot(player.position.x,player.position.z)-36)/24,0,1);
-    palAudio.update(dt,{worldTime:state.worldTime,bossActive:!!activeBoss(),nearCoast});
+    palAudio.update(dt,{worldTime:state.worldTime,bossActive:!!activeBoss(),nearCoast,zone:zoneAt(player.position.x,player.position.z).id});
     saveTime+=dt;if(saveTime>=8){saveTime=0;save();}
   }
   updateSkillEffects(dt);updateEffects(dt);
