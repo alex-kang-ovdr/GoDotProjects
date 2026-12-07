@@ -1,0 +1,156 @@
+{
+  "image": "ui.png",
+  "width": 384,
+  "height": 48,
+  "pixelScale": 1,
+  "frames": {
+    "topPlaque": {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 24
+    },
+    "bottomPlaque": {
+      "x": 192,
+      "y": 0,
+      "w": 192,
+      "h": 24
+    },
+    "stonePatch": {
+      "x": 192,
+      "y": 24,
+      "w": 24,
+      "h": 16
+    },
+    "portraitMage": {
+      "x": 216,
+      "y": 24,
+      "w": 32,
+      "h": 16
+    },
+    "hpTrim": {
+      "x": 248,
+      "y": 24,
+      "w": 64,
+      "h": 8
+    }
+  },
+  "items": [
+    {
+      "x": 0,
+      "y": 24,
+      "w": 24,
+      "h": 24
+    },
+    {
+      "x": 24,
+      "y": 24,
+      "w": 24,
+      "h": 24
+    },
+    {
+      "x": 48,
+      "y": 24,
+      "w": 24,
+      "h": 24
+    },
+    {
+      "x": 72,
+      "y": 24,
+      "w": 24,
+      "h": 24
+    },
+    {
+      "x": 96,
+      "y": 24,
+      "w": 24,
+      "h": 24
+    },
+    {
+      "x": 120,
+      "y": 24,
+      "w": 24,
+      "h": 24
+    },
+    {
+      "x": 144,
+      "y": 24,
+      "w": 24,
+      "h": 24
+    },
+    {
+      "x": 168,
+      "y": 24,
+      "w": 24,
+      "h": 24
+    }
+  ],
+  "sourceRegions": {
+    "topPlaque": {
+      "x": 192,
+      "y": 0,
+      "w": 192,
+      "h": 24
+    },
+    "bottomPlaque": {
+      "x": 192,
+      "y": 200,
+      "w": 192,
+      "h": 24
+    },
+    "stonePatch": {
+      "x": 96,
+      "y": 0,
+      "w": 24,
+      "h": 16
+    },
+    "portraitMage": {
+      "x": 0,
+      "y": 0,
+      "w": 32,
+      "h": 16
+    },
+    "hpTrim": {
+      "x": 128,
+      "y": 16,
+      "w": 64,
+      "h": 8
+    }
+  },
+  "itemSource": {
+    "x": 0,
+    "y": 200,
+    "w": 24,
+    "h": 24,
+    "count": 8,
+    "stride": 24
+  },
+  "sources": [
+    {
+      "id": "gameplay",
+      "url": "https://wiki.neo-source.com/games/previews/ddsoma.png?ts=1777825492",
+      "filename": "fbneo_gameplay.png",
+      "size": {
+        "w": 384,
+        "h": 224
+      },
+      "sha256": "eb512c026c89adc514141a7b82879000a68faa70048560ce0bf2bfeb2f463e49"
+    },
+    {
+      "id": "title",
+      "url": "https://wiki.neo-source.com/games/titles/ddsoma.png?ts=1777825501",
+      "filename": "fbneo_title.png",
+      "size": {
+        "w": 384,
+        "h": 224
+      },
+      "sha256": "ddb80d2e7ad6c931c832bee2b7cbcef1dff04b75de93b1e17fdb9ecb1c265674"
+    }
+  ],
+  "notes": [
+    "Exact RGB crops; no rescaling, smoothing, recoloring, or generated imagery.",
+    "Native framebuffer384x224; cabinet display aspect4:3.",
+    "Top plaque includes original INSERT COIN text.",
+    "Bottom slots retain original equipment artwork and backgrounds."
+  ]
+}

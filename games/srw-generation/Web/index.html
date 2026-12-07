@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<!-- playhub-language:start -->
+<script src="vendor/playhub-locale.js"></script>
+<script src="vendor/playhub-dictionary.js"></script>
+<!-- playhub-language:end -->
+  <script src="/shared/sdk.js"></script>
+  <script src="playhub-bridge.js" data-game-id="srw-generation"></script>
+
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#09111d">
+<meta name="description" content="슈퍼로봇대전 V의 전술 전투를 참고한 웹 프로토타입. 네 기체와 세 미션을 브라우저에서 플레이하세요.">
+<title>슈퍼로봇대전 V · Web Battle</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M3 7 29 30 32 57 35 30 61 7 42 36 32 62 22 36Z' fill='%237af0da'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<div class="app" id="app">
+<header class="site-header">
+  <div class="brand"><svg viewBox="0 0 42 42" aria-hidden="true"><path d="M2 5 19 20 21 36 23 20 40 5 29 25 21 41 13 25Z" fill="currentColor"/></svg><div><h1>슈퍼로봇대전 <span>V</span></h1><p>WEB BATTLE</p></div></div>
+  <nav class="header-actions" aria-label="게임 도구"><button id="saveBtn" title="진행 상황 저장">저장</button><button id="loadBtn" title="수동 저장 불러오기">불러오기</button><button id="helpBtn" title="조작 및 게임 설명">도움말 <kbd>?</kbd></button><button id="fullscreenBtn" class="icon-btn" aria-label="전체 화면" title="전체 화면">⛶</button></nav>
+</header>
+<section class="top-toolbar" aria-label="개발 및 실행 설정">
+ <div class="toolbar-group"><span class="tiny-label">MISSION</span><select id="missionSelect" aria-label="미션 선택"></select><select id="difficultySelect" aria-label="난이도"><option value="normal">노멀</option><option value="easy">이지</option><option value="hard">하드</option></select><button id="restartBtn" title="현재 미션 다시 시작">재시작</button></div>
+ <div class="toolbar-group"><label class="check-label"><input id="animationToggle" type="checkbox" checked><span>전투 연출</span></label><select id="speedSelect" aria-label="전투 연출 배속"><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select><button id="audioBtn" class="muted" aria-pressed="false" title="효과음 켜기">효과음 OFF</button></div>
+</section>
+<main class="game-shell" id="gameShell">
+ <div class="mission-hud">
+  <div class="mission-heading"><div class="eyebrow" id="missionEyebrow">OPERATION 01 · EARTH</div><h2 id="missionTitle">새벽의 방어선</h2><p id="objective">승리 조건 · 적 전기 격추</p></div>
+  <div class="phase-block"><div id="phaseLabel" class="phase-label">PLAYER PHASE</div><div class="hud-numbers"><span>TURN <b id="turnCount">01</b></span><span class="ally-count">ALLY <b id="allyCount">04</b></span><span class="enemy-count">ENEMY <b id="enemyCount">06</b></span></div></div>
+ </div>
+ <div class="game-main">
+  <section class="battlefield" aria-label="전술 전장">
+   <div class="map-area" id="mapArea"><canvas id="mapCanvas" aria-label="전술 맵. 아군을 선택하고 붉은 타일로 이동한 뒤 적을 선택하세요." tabindex="0"></canvas>
+    <div class="map-top-left"><span class="map-badge" id="mapBadge">TACTICAL VIEW</span><span class="map-weather" id="weatherLabel">DAWN / CLEAR</span></div>
+    <div class="map-controls"><button id="zoomInBtn" aria-label="맵 확대">＋</button><button id="zoomOutBtn" aria-label="맵 축소">−</button><button id="fitBtn" aria-label="맵 전체 보기">FIT</button><button id="gridBtn" aria-label="그리드 표시 전환" aria-pressed="true">▦</button></div>
+    <div id="phaseBanner" class="phase-banner hidden"><small>TACTICAL COMMAND</small><strong>PLAYER PHASE</strong></div>
+    <div class="map-bottom"><div id="tileInfo">CITY SECTOR · 18 × 12</div><div class="map-legend"><span class="legend-move"></span>이동 <span class="legend-target"></span>공격</div></div>
+   </div>
+   <div class="squad-bar" id="squadBar" aria-label="아군 부대"></div>
+  </section>
+  <aside class="command-panel" id="commandPanel" aria-label="기체 정보 및 커맨드"></aside>
+ </div>
+ <div class="game-status"><span id="actionHint">아군을 선택하고 붉은 타일을 눌러 이동하세요.</span><button id="logBtn" title="전투 기록 보기">전투 기록 <span id="logCount">0</span></button></div>
+ <div id="battleOverlay" class="battle-overlay hidden" aria-label="전투 연출"><canvas id="battleCanvas"></canvas><div class="battle-hud" id="battleHud"></div><div class="battle-label" id="battleLabel"></div><button id="skipBattleBtn" class="battle-skip">연출 넘기기 <kbd>SPACE</kbd></button></div>
+ <div id="resultOverlay" class="result-overlay hidden"></div>
+</main>
+<section id="playbackBar" class="playback-bar hidden" aria-label="전투 연출 프레임 제어"><button id="pauseBattleBtn">일시정지</button><button id="prevFrameBtn" title="이전 프레임">−1F</button><input id="timelineRange" type="range" min="0" max="300" value="0" aria-label="전투 연출 프레임"><button id="nextFrameBtn" title="다음 프레임">+1F</button><output id="frameLabel">0 F</output><label class="check-label"><input id="socketToggle" type="checkbox">발사점</label></section>
+<footer class="bottom-toolbar">
+ <div class="footer-left"><span class="tiny-label">FIELD TOOLS</span><button id="hangarBtn">기체 개조</button><button id="studioBtn">연출실 · 에셋</button><button id="devBtn" aria-expanded="false">테스트 · 치트</button><span id="creditsDisplay" class="credits">CREDIT <b>0</b></span></div>
+ <span class="build-note">WEB PROTOTYPE <span>·</span> V 2017</span>
+</footer>
+<section id="devPanel" class="dev-panel hidden" aria-label="테스트 및 치트 도구">
+ <label class="check-label"><input type="checkbox" data-cheat="godMode">아군 무적</label><label class="check-label"><input type="checkbox" data-cheat="infiniteResources">EN · SP 무제한</label><label class="check-label"><input type="checkbox" data-cheat="oneHit">한 방 격추</label><button id="healBtn">전 기체 회복</button><button id="resetActionsBtn">행동 회복</button><button id="moraleBtn">기력 150</button><button id="exBoostBtn">ExC 10</button><button id="demoBtn">전투 연출 테스트</button><span class="dev-metrics" id="metrics">60 FPS</span>
+</section>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<dialog id="dialog"><div id="dialogContent"></div></dialog>
+<script type="module" src="./app.js"></script>
+</body>
+</html>

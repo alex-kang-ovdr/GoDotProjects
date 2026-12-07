@@ -6,8 +6,9 @@
   const conf=window.PLAYHUB_CONFIG||{}, hostname=location.hostname.includes(':')&&!location.hostname.startsWith('[')?'['+location.hostname+']':location.hostname;
   const sameOriginApi=conf.sameOriginApi===true||(location.protocol==='https:'&&!location.port&&!conf.apiBaseUrl);
   const API=sameOriginApi?'':(conf.apiBaseUrl||`${location.protocol==='https:'?'https:':'http:'}//${hostname}:${Number(conf.apiPort)||8090}`).replace(/\/$/,'');
-  const state={session:null,games:[],allMetadata:new Map(),trusted:new Set(),limited:false,genre:'all',query:'',active:null,route:0,events:[],flushing:false,flushAgain:false,impressions:[],observer:null,cacheScope:'',closing:null,sessionEpoch:0,authStale:false,authChanging:false,reconnecting:false,saveManager:null,preparedPlay:null};
-  const genres={strategy:'전략',simulation:'시뮬레이션',action:'액션',arcade:'아케이드',puzzle:'퍼즐',classic:'클래식',logic:'두뇌',casual:'캐주얼',memory:'기억력',numbers:'숫자',match3:'매치3',blocks:'블록',survival:'생존',building:'건설',management:'경영',shooter:'슈팅',tactics:'전술',rpg:'RPG',roguelike:'로그라이크',sports:'스포츠',racing:'레이싱',physics:'물리',godot:'Godot','tower-defense':'타워 디펜스'};
+  const state={session:null,games:[],allMetadata:new Map(),trusted:new Set(),limited:false,genre:'all',mode:'all',query:'',active:null,route:0,events:[],flushing:false,flushAgain:false,impressions:[],observer:null,cacheScope:'',closing:null,sessionEpoch:0,authStale:false,authChanging:false,reconnecting:false,saveManager:null,preparedPlay:null};
+  const genres={strategy:'전략',simulation:'시뮬레이션',action:'액션',arcade:'아케이드',singleplayer:'싱글플레이',fighting:'대전 격투',adventure:'어드벤처',puzzle:'퍼즐',classic:'클래식',logic:'두뇌',casual:'캐주얼',memory:'기억력',numbers:'숫자',match3:'매치3',blocks:'블록',survival:'생존',building:'건설',management:'경영',shooter:'슈팅',tactics:'전술',rpg:'RPG',roguelike:'로그라이크',sports:'스포츠',racing:'레이싱',physics:'물리',godot:'Godot','tower-defense':'타워 디펜스'};
+  const deployModeLabels={singleplay:'싱글플레이',mo:'멀티플레이 (MO)',mmo:'MMO'};
   const nativeGames=new Set(['match3-garden','falling-blocks','bubble-split','brick-breaker','slide-puzzle','mines-grid','memory-pairs','merge-tiles']);
   const controlLabels={keyboard:'키보드',mouse:'마우스',touch:'터치',gamepad:'게임패드'};
   const supportedLocales=new Set(['ko','en','ja','zh-CN','fr','es','pt-BR','hi']);
@@ -313,6 +314,7 @@
         <p class="card-description">${esc(game.description)}</p>
         <div class="card-footer">
           <span class="card-genre">${esc(genres[game.tags[0]]||game.tags[0]||'게임')}</span>
+          <span class="card-mode">${esc(deployModeLabels[game.deployMode]||'싱글플레이')}</span>
           ${game.controls.includes('touch')?'<span class="card-control">터치 지원</span>':''}
           ${window.PlayHubShorts?.badgeMarkup(game.id)||''}
           ${releaseBadgeMarkup('new',game.publishedOn,badge)}
@@ -392,7 +394,8 @@
     const localizedFields=['title','summary'].flatMap(field=>typeof metadata[field]==='object'?Object.values(metadata[field]):[]);
     const genreNames=game.tags.map(tag=>genres[tag]||tag);
     const translatedGenres=genreNames.map(label=>window.PlayHubLocale?.translate(label)||label);
-    const searchText=[game.title,game.englishTitle,...localizedFields,game.id.replace(/-/g,' '),game.description,...game.tags,...genreNames,...translatedGenres].join(' ').toLocaleLowerCase();
+    const modeLabel=deployModeLabels[game.deployMode]||'싱글플레이';
+    const searchText=[game.title,game.englishTitle,...localizedFields,game.id.replace(/-/g,' '),game.description,game.deployMode||'',modeLabel,...game.tags,...genreNames,...translatedGenres].join(' ').toLocaleLowerCase();
     return terms.every(term=>searchText.includes(term));
   }
   function filterOptions(options,selected){
@@ -412,17 +415,18 @@
     const rawTagOptions=[...new Set(state.games.flatMap(game=>game.tags))].map(tag=>[tag,genres[tag]||tag]);
     const match3Idx=rawTagOptions.findIndex(([tag])=>tag==='match3');
     const tagOptions=match3Idx>=0?rawTagOptions.slice(0,match3Idx):rawTagOptions;
-    const {genre,device,control,sort}=state;
+    const {genre,mode,device,control,sort}=state;
     const games=state.games.filter(game=>{
       const touch=game.controls.includes('touch');
       return (genre==='all'||game.tags.includes(genre))&&
+        (mode==='all'||(game.deployMode||'singleplay')===mode)&&
         (device==='all'||(device==='touch'?touch:game.controls.length>0&&!touch))&&
         (control==='all'||game.controls.includes(control))&&gameMatches(game,terms);
     });
     if(sort==='updated')games.sort((a,b)=>(Rules.parseGameUpdateDate(b.updatedOn)?.getTime()||0)-(Rules.parseGameUpdateDate(a.updatedOn)?.getTime()||0));
     if(sort==='title')games.sort((a,b)=>localizedGameTitle(a).localeCompare(localizedGameTitle(b),state.locale));
     const genreButtons=[['all','전체'],...tagOptions].map(([value,label])=>`<button class="filter${value===genre?' active':''}" type="button" data-genre-filter="${esc(value)}" aria-pressed="${value===genre?'true':'false'}">${esc(label)}</button>`).join('');
-    const isHomePortal=state.view==='home'&&!terms.length&&genre==='all'&&device==='all'&&control==='all'&&sort==='default';
+    const isHomePortal=state.view==='home'&&!terms.length&&genre==='all'&&mode==='all'&&device==='all'&&control==='all'&&sort==='default';
     let homeContinueHtml='';
     let homeHubsHtml='';
     let homeCreatorHubHtml='';
@@ -493,7 +497,8 @@
         <div class="section-heading-left">
           <h1 id="library-title">${terms.length?`“${esc(state.query)}” 검색 결과`:isHomePortal?'전체 게임 라이브러리':'전체 게임'}</h1>
           <div class="home-quick-pills">
-            <a class="quick-pill${device==='all'&&sort==='default'?' active':''}" href="${browsePath}" data-route>전체 (${state.games.length})</a>
+            <a class="quick-pill${mode==='all'&&genre==='all'&&device==='all'&&sort==='default'?' active':''}" href="${browsePath}" data-route>전체 (${state.games.length})</a>
+            <a class="quick-pill${mode==='singleplay'&&genre==='arcade'?' active':''}" href="/?view=browse&amp;mode=singleplay&amp;genre=arcade" data-route>싱글플레이 · 아케이드</a>
             <a class="quick-pill${device==='touch'?' active':''}" href="/?view=browse&amp;device=touch" data-route>터치 지원</a>
             <a class="quick-pill${sort==='updated'?' active':''}" href="/?view=browse&amp;sort=updated" data-route>최근 업데이트</a>
           </div>
@@ -502,6 +507,7 @@
       </div>
       <div class="filters genre-filters" role="group" aria-label="장르 필터">${genreButtons}</div>
       <form class="browse-filters" id="browse-filters" aria-label="세부 필터">
+        <label>플레이 방식<select name="mode">${filterOptions([['all','전체'],['singleplay','싱글플레이'],['mo','멀티플레이 (MO)'],['mmo','MMO']],mode)}</select></label>
         <label>모바일<select name="device">${filterOptions([['all','전체'],['touch','터치 지원'],['non-touch','터치 미지원']],device)}</select></label>
         <label>조작 방식<select name="control">${filterOptions([['all','전체'],...Object.entries(controlLabels)],control)}</select></label>
         <label>정렬<select name="sort">${filterOptions([['default','기본순'],['updated','최근 업데이트순'],['title','이름순']],sort)}</select></label>
@@ -906,6 +912,7 @@
     const explicitLocale=localeFromUrl();
     if(explicitLocale&&state.locale!==explicitLocale)applyLocale(explicitLocale,{remember:true});
     state.genre=state.games.some(game=>game.tags.includes(params.get('genre')))?params.get('genre'):'all';
+    state.mode=['singleplay','mo','mmo'].includes(params.get('mode'))?params.get('mode'):'all';
     state.device=['touch','non-touch'].includes(params.get('device'))?params.get('device'):'all';
     state.control=Object.hasOwn(controlLabels,params.get('control'))?params.get('control'):'all';
     state.sort=['updated','title'].includes(params.get('sort'))?params.get('sort'):'default';
@@ -1405,6 +1412,7 @@
       instructions:localize(manifest.instructions)||localize(game.instructions)||'게임 화면의 도움말과 조작 버튼을 확인하세요.',
       rules:localize(manifest.rules)||'게임 화면에서 달성할 목표를 확인하세요.',
       tags:Array.isArray(manifest.tags)?manifest.tags:Array.isArray(game.tags)?game.tags:game.genre?[game.genre]:[],
+      deployMode:game.deployMode||manifest.deployMode||'singleplay',
       controls:Array.isArray(game.controls)?game.controls:Array.isArray(manifest.controls)?manifest.controls:[],
       orientation:game.orientation||manifest.viewport?.orientation,
       pointerLock:manifest.capabilities?.pointerLock===true,

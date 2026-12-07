@@ -1,0 +1,96 @@
+{
+  "schemaVersion": 1,
+  "id": "palworld-windrise",
+  "slug": "palworld-windrise",
+  "deployMode": "singleplay",
+  "title": {
+    "ko": "팰월드 웹 · 바람의 군도",
+    "en": "Palworld Web — Windrise",
+    "ja": "Palworld Web — Windrise",
+    "zh-CN": "Palworld Web — Windrise",
+    "fr": "Palworld Web — Windrise",
+    "es": "Palworld Web — Windrise",
+    "pt-BR": "Palworld Web — Windrise",
+    "hi": "Palworld Web — Windrise"
+  },
+  "summary": {
+    "ko": "3D 오픈 필드에서 팰을 포획하고 거점을 건설하는 싱글플레이 아케이드 어드벤처.",
+    "en": "Single-player 3D WebGL creature-catching and base-building arcade adventure.",
+    "ja": "Single-player 3D WebGL creature-catching and base-building arcade adventure.",
+    "zh-CN": "Single-player 3D WebGL creature-catching and base-building arcade adventure.",
+    "fr": "Single-player 3D WebGL creature-catching and base-building arcade adventure.",
+    "es": "Single-player 3D WebGL creature-catching and base-building arcade adventure.",
+    "pt-BR": "Single-player 3D WebGL creature-catching and base-building arcade adventure.",
+    "hi": "Single-player 3D WebGL creature-catching and base-building arcade adventure."
+  },
+  "instructions": {
+    "ko": "WASD로 이동, 마우스로 시점·조준, 클릭으로 공격·채집, Q/E 또는 UI 버튼으로 스피어 투척 및 팰 소환을 조작합니다.",
+    "en": "Move with WASD, aim with mouse, attack/gather on click, and throw spheres or summon companions via keys/HUD.",
+    "ja": "Move with WASD, aim with mouse, attack/gather on click, and throw spheres or summon companions via keys/HUD.",
+    "zh-CN": "Move with WASD, aim with mouse, attack/gather on click, and throw spheres or summon companions via keys/HUD.",
+    "fr": "Move with WASD, aim with mouse, attack/gather on click, and throw spheres or summon companions via keys/HUD.",
+    "es": "Move with WASD, aim with mouse, attack/gather on click, and throw spheres or summon companions via keys/HUD.",
+    "pt-BR": "Move with WASD, aim with mouse, attack/gather on click, and throw spheres or summon companions via keys/HUD.",
+    "hi": "Move with WASD, aim with mouse, attack/gather on click, and throw spheres or summon companions via keys/HUD."
+  },
+  "rules": {
+    "ko": "자원을 채집하고 야생 팰을 포획해 팀과 거점을 성장시키며 섬의 보스에 도전하세요.",
+    "en": "Gather resources, catch wild pals, upgrade your base, and challenge island bosses.",
+    "ja": "Gather resources, catch wild pals, upgrade your base, and challenge island bosses.",
+    "zh-CN": "Gather resources, catch wild pals, upgrade your base, and challenge island bosses.",
+    "fr": "Gather resources, catch wild pals, upgrade your base, and challenge island bosses.",
+    "es": "Gather resources, catch wild pals, upgrade your base, and challenge island bosses.",
+    "pt-BR": "Gather resources, catch wild pals, upgrade your base, and challenge island bosses.",
+    "hi": "Gather resources, catch wild pals, upgrade your base, and challenge island bosses."
+  },
+  "entry": "index.html",
+  "version": "1.0.0",
+  "publishedOn": "2026-12-07",
+  "updatedOn": "2026-12-07",
+  "tags": [
+    "arcade",
+    "singleplayer",
+    "adventure",
+    "survival"
+  ],
+  "controls": [
+    "keyboard",
+    "mouse",
+    "touch"
+  ],
+  "viewport": {
+    "width": 1280,
+    "height": 720,
+    "orientation": "landscape",
+    "resize": "responsive"
+  },
+  "capabilities": {
+    "webgl": true,
+    "wasm": false,
+    "workers": false,
+    "fullscreen": true,
+    "pointerLock": false,
+    "externalNetwork": []
+  },
+  "save": {
+    "enabled": true,
+    "schemaVersion": 1,
+    "maxSlots": 1
+  },
+  "media": {
+    "cover": "assets/cover.png",
+    "screenshots": []
+  },
+  "integration": "native-sdk",
+  "referenceGame": "Palworld Windrise (Google Drive Arcade Archive v02-451bab95)",
+  "supportedLocales": [
+    "ko",
+    "en",
+    "ja",
+    "zh-CN",
+    "fr",
+    "es",
+    "pt-BR",
+    "hi"
+  ]
+}

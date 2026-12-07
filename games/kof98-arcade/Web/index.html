@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<!-- playhub-language:start -->
+<script src="vendor/playhub-locale.js"></script>
+<script src="vendor/playhub-dictionary.js"></script>
+<!-- playhub-language:end -->
+  <script src="/shared/sdk.js"></script>
+  <script src="playhub-bridge.js" data-game-id="kof98-arcade"></script>
+
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111314">
+  <meta name="description" content="KOF ’98 픽셀과 AIR 동작 자료를 바탕으로 복원한 웹 아케이드. 3인 팀전, CPU 대전, 모바일 조작과 프레임 트레이닝을 지원합니다.">
+  <title>THE KING OF FIGHTERS — Web Arcade</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <main class="arcade-page">
+    <header class="masthead">
+      <a class="brand" href="#" id="brand-link" aria-label="캐릭터 선택으로">
+        <span class="brand-mark">KOF<span>98</span></span>
+        <span class="brand-type">THE KING OF FIGHTERS<small>WEB ARCADE / DREAM MATCH</small></span>
+      </a>
+      <div class="header-actions">
+        <button class="icon-button" id="sound-button" type="button" title="효과음 켜기 / 끄기" aria-label="효과음 켜기" aria-pressed="false"><span class="sound-icon" aria-hidden="true">♪</span><span class="utility-label">SOUND</span></button>
+        <button class="icon-button" id="touch-button" type="button" title="터치 조작 표시" aria-label="터치 조작 표시" aria-pressed="false"><span aria-hidden="true">✥</span><span class="utility-label">TOUCH</span></button>
+        <button class="icon-button" id="help-button" type="button" title="조작법 및 기술표" aria-label="조작법 및 기술표"><span aria-hidden="true">?</span><span class="utility-label">HELP</span></button>
+        <button class="icon-button" id="fullscreen-button" type="button" title="전체 화면" aria-label="전체 화면"><span aria-hidden="true">⛶</span><span class="utility-label">FULL</span></button>
+      </div>
+    </header>
+
+    <section class="cabinet" aria-label="아케이드 게임">
+      <div class="game-toolbar">
+        <div class="session-label"><span class="live-indicator"></span><span id="mode-label">TEAM BATTLE</span><span class="divider">/</span><span id="stage-label">JAPAN STREET</span></div>
+        <div class="session-actions">
+          <button id="team-button" type="button">팀 선택</button>
+          <button id="restart-button" type="button" title="매치 다시 시작">재시작</button>
+          <button id="pause-button" type="button" title="일시정지 P" disabled><span id="pause-text">일시정지</span><kbd>P</kbd></button>
+        </div>
+      </div>
+
+      <div class="game-frame is-selecting" id="game-frame" aria-busy="true">
+        <canvas id="game" width="640" height="448" tabindex="0" aria-label="KOF 대전 게임. 방향키 또는 WASD로 이동, J K U I로 공격. 도움말에서 모든 조작을 확인할 수 있습니다."></canvas>
+        <div class="asset-overlay" id="asset-overlay" role="status" aria-live="polite" aria-atomic="true">
+          <div class="asset-card"><p class="eyebrow">KOF ’98 · PIXEL RESTORATION</p><h2 id="asset-title">LOADING PIXELS</h2><p id="asset-message">캐릭터 픽셀과 원본 동작 데이터를 불러오고 있습니다.</p><span class="asset-progress" aria-hidden="true"></span><button id="asset-retry" class="yellow-button" type="button" hidden>다시 불러오기</button></div>
+        </div>
+
+        <section class="selection" id="selection" aria-labelledby="selection-title">
+          <div class="selection-heading">
+            <div><p class="eyebrow">3 ON 3 · TEAM BATTLE</p><h1 id="selection-title">SELECT YOUR <em>TEAM</em></h1></div>
+            <div class="player-chip"><span>PLAYER</span><strong>01</strong></div>
+          </div>
+          <div class="roster" id="roster" aria-label="캐릭터 선택"></div>
+          <div class="team-strip"><span class="team-strip-label">YOUR<br><strong>LINEUP</strong></span><div id="team-slots" class="team-slots" aria-label="출전 순서"></div><button id="random-button" class="shuffle-button" type="button" title="팀 무작위 선택" aria-label="팀 무작위 선택">↻</button></div>
+          <div class="match-setup">
+            <label class="setup-field"><span>MODE</span><select id="mode-select" aria-label="게임 모드"><option value="arcade">CPU 대전</option><option value="training">트레이닝</option><option value="versus">로컬 2P</option></select></label>
+            <label class="setup-field"><span>STAGE</span><select id="stage-select" aria-label="스테이지"><option value="osaka">Japan Street</option><option value="harbor">USA Wharf</option><option value="temple">Japan Temple</option></select></label>
+            <label class="setup-field difficulty-field"><span>CPU LEVEL</span><select id="difficulty-select" aria-label="CPU 난이도"><option value="easy">EASY</option><option value="normal" selected>NORMAL</option><option value="hard">HARD</option></select></label>
+          </div>
+          <div class="selection-footer"><p id="selection-hint">픽셀과 동작 데이터를 준비하고 있습니다.</p><button id="start-button" class="start-button" type="button" disabled><span>FIGHT!</span><small>대전 시작 <kbd>ENTER</kbd></small></button></div>
+        </section>
+
+        <div class="pause-overlay" id="pause-overlay" hidden><div class="pause-card"><p class="eyebrow">TAKE A BREATHER</p><h2>PAUSED</h2><button id="resume-button" class="yellow-button" type="button">계속하기 <kbd>P</kbd></button><button id="pause-team-button" class="quiet-button" type="button">팀 선택으로</button></div></div>
+        <div class="result-actions" id="result-actions" hidden><button id="rematch-button" class="yellow-button" type="button">다시 대전 <kbd>ENTER</kbd></button><button id="result-team-button" class="quiet-button" type="button">팀 선택</button></div>
+      </div>
+
+      <section class="touch-controls" id="touch-controls" aria-label="터치 조작">
+        <div class="stick-area"><div class="stick" id="stick" role="application" aria-label="이동 조이스틱"><span class="stick-cross"></span><span class="stick-knob" id="stick-knob"></span><span class="stick-label">MOVE</span></div></div>
+        <div class="touch-actions"><div class="primary-buttons"><button data-action="lp" class="attack-a" type="button"><b>A</b><small>약손</small></button><button data-action="lk" class="attack-b" type="button"><b>B</b><small>약발</small></button><button data-action="hp" class="attack-c" type="button"><b>C</b><small>강손</small></button><button data-action="hk" class="attack-d" type="button"><b>D</b><small>강발</small></button></div><div class="secondary-buttons"><button data-action="guard" type="button">가드</button><button data-action="roll" type="button">회피</button><button data-action="special" type="button">필살기</button><button data-action="super" class="super-button" type="button">초필살</button><button data-action="max" class="max-button" type="button">MAX · 파워 1칸</button></div></div>
+      </section>
+
+      <div class="under-screen">
+        <p class="key-legend"><span><kbd>WASD</kbd> 이동</span><span><kbd>J K U I</kbd> 공격</span><span><kbd>L</kbd> 필살기</span><span><kbd>O</kbd> 초필살기</span><span><kbd>M</kbd> MAX</span></p>
+        <div class="performance"><span id="fps-value">60</span> FPS <i></i><span>60 Hz</span></div>
+      </div>
+    </section>
+
+    <section class="lab" aria-label="개발 및 테스트 도구">
+      <div class="lab-toolbar"><div class="lab-tabs" role="tablist" aria-label="개발 도구"><button role="tab" aria-selected="false" aria-controls="panel-training" data-panel="training" type="button">트레이닝</button><button role="tab" aria-selected="false" aria-controls="panel-debug" data-panel="debug" type="button">디버그</button><button role="tab" aria-selected="false" aria-controls="panel-cheats" data-panel="cheats" type="button">치트</button></div><span class="lab-caption" id="lab-caption">PRACTICE MAKES PERFECT</span></div>
+      <div class="lab-panel" id="panel-training" role="tabpanel" hidden>
+        <label class="inline-field">상대 행동 <select data-option="cpuBehavior" aria-label="CPU 행동"><option value="fight">대전</option><option value="stand">대기</option><option value="guard">가드</option><option value="jump">점프</option></select></label>
+        <label class="check"><input type="checkbox" data-option="infiniteHp"><span>체력 고정</span></label>
+        <label class="check"><input type="checkbox" data-option="infiniteTime"><span>시간 고정</span></label>
+        <button data-command="reset" type="button">위치 초기화</button><button data-command="heal" type="button">체력 회복</button>
+      </div>
+      <div class="lab-panel" id="panel-debug" role="tabpanel" hidden>
+        <label class="check"><input type="checkbox" data-option="hitboxes"><span>히트박스</span></label><label class="check"><input type="checkbox" data-option="scanlines"><span>CRT 스캔라인</span></label>
+        <label class="inline-field">속도 <select data-option="speed" aria-label="시뮬레이션 속도"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option></select></label>
+        <button data-command="step" title="일시정지 후 1프레임 진행" type="button">1프레임 진행</button><span class="frame-readout">FRAME <output id="frame-value">0</output></span>
+        <div class="motion-readouts" aria-label="원본 애니메이션 프레임 정보"><p><b>1P</b><output id="motion-0">동작 준비 중</output></p><p><b>2P</b><output id="motion-1">동작 준비 중</output></p><small>CEL: 동작의 현재 그림 · HOLD: 그림 유지 시간 · AIR 60 Hz: 변환본에 기록된 프레임 타이밍</small></div>
+      </div>
+      <div class="lab-panel" id="panel-cheats" role="tabpanel" hidden>
+        <label class="check"><input type="checkbox" data-option="invulnerable"><span>1P 무적</span></label><label class="check"><input type="checkbox" data-option="infinitePower"><span>파워 무한</span></label>
+        <button data-command="power" type="button">파워 충전</button><button data-command="finish" type="button">상대 KO</button>
+      </div>
+    </section>
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  </main>
+
+  <dialog id="help-dialog" aria-labelledby="help-title">
+    <div class="dialog-header"><div><p class="eyebrow">PLAYER'S GUIDE</p><h2 id="help-title">HOW TO PLAY</h2></div><button id="close-help-button" class="close-button" type="button" aria-label="닫기">×</button></div>
+    <div class="dialog-body">
+      <p class="help-intro">3명의 파이터가 차례로 출전합니다. 상대 팀을 모두 쓰러뜨리면 승리! A/B/C/D는 약손/약발/강손/강발입니다.</p>
+      <div class="help-columns">
+        <section><h3>기본 조작 &amp; 단축키</h3><dl class="control-list">
+          <div><dt>이동 · 점프 · 앉기</dt><dd><kbd>WASD</kbd> / 방향키</dd></div>
+          <div><dt>약손 / 약발</dt><dd><kbd>J</kbd> / <kbd>K</kbd></dd></div>
+          <div><dt>강손 / 강발</dt><dd><kbd>U</kbd> / <kbd>I</kbd></dd></div>
+          <div><dt>가드 / 회피</dt><dd><kbd>SPACE</kbd> / <kbd>SHIFT</kbd></dd></div>
+          <div><dt>필살기 1 / 2</dt><dd><kbd>L</kbd> / <kbd>H</kbd></dd></div>
+          <div><dt>대공기</dt><dd><kbd>Y</kbd></dd></div>
+          <div><dt>초필살기 1 / 2</dt><dd><kbd>O</kbd> / <kbd>N</kbd></dd></div>
+          <div><dt>MAX 발동</dt><dd><kbd>M</kbd> / B+C</dd></div>
+          <div><dt>일시정지</dt><dd><kbd>P</kbd></dd></div>
+        </dl></section>
+        <section><h3>커맨드 &amp; 2P</h3><dl class="control-list">
+          <div><dt>방향 커맨드</dt><dd>상대를 바라보는 방향 기준</dd></div>
+          <div><dt>초필살기 / MAX</dt><dd>파워 1칸 사용</dd></div>
+          <div><dt>회피 / 날리기</dt><dd>A+B / C+D</dd></div>
+          <div><dt>가드</dt><dd>상대 반대 방향 유지</dd></div>
+          <div><dt>2P 이동</dt><dd>숫자패드 <kbd>4 6 8 5</kbd></dd></div>
+          <div><dt>2P 기본기</dt><dd>숫자패드 <kbd>1 2 7 9</kbd></dd></div>
+          <div><dt>2P 필살 / 초필살</dt><dd>숫자패드 <kbd>0</kbd> / <kbd>.</kbd></dd></div>
+        </dl></section>
+      </div>
+      <h3 class="moves-title">FIGHTER COMMANDS</h3><div class="move-list" id="move-list"></div>
+      <p class="about-note">KOF ’98 스프라이트와 공개 MUGEN 변환본의 AIR 애니메이션을 바탕으로 색상·동작을 복원했습니다. 판정·대미지·AI 등 전투 로직은 웹용 재구성입니다. 마이는 Ehnyd의 ’98 기반 변환본을 사용하며 일부 UM 자료가 포함됩니다. 원작 캐릭터와 그래픽 © SNK.</p>
+      <p class="source-links"><a href="https://github.com/fabioad/kof98_port_snes/tree/2074be8fdeab811984bbb8584b5cc39b20cfa9d4/assets/characters" target="_blank" rel="noopener noreferrer">스프라이트·동작 자료</a><a href="https://web.archive.org/web/20160108182533/http://www.vrgproductions.mugenimperiolatino.com/Characters/98Mai.zip" target="_blank" rel="noopener noreferrer">Mai · Ehnyd 자료</a></p>
+    </div>
+  </dialog>
+  <script type="module" src="./ui.js"></script>
+</body>
+</html>

@@ -1,0 +1,596 @@
+{
+  "format": 1,
+  "source": "Verified CNS state headers and untrimmed AIR actions; sequences require JavaScript state transitions.",
+  "notes": [
+    "Durations are community MUGEN timings at60Hz, not a verified arcadeROM dump.",
+    "Negative AIR durations hold until a game state transition.",
+    "Special/super chains are animation selections, not a full CNS interpreter.",
+    "93200 is an explicit derived rendering adapter for Kyo3200 body helpers. Raw action3200 is retained."
+  ],
+  "characters": {
+    "kyo": {
+      "states": {
+        "idle": 0,
+        "walk": 20,
+        "walkBack": 21,
+        "run": 100,
+        "crouch": 11,
+        "jump": 41,
+        "jumpForward": 42,
+        "jumpBack": 43,
+        "jumpStart": 40,
+        "land": 47,
+        "backstep": 105,
+        "roll": 700,
+        "rollBack": 710,
+        "block": 130,
+        "blockCrouch": 131,
+        "blockAir": 132,
+        "hit": 5000,
+        "hitCrouch": 5020,
+        "airHit": 5050,
+        "down": 5110,
+        "ko": 5110,
+        "win": 181,
+        "max": 750
+      },
+      "normals": {
+        "lp": {
+          "far": 200,
+          "close": 205,
+          "crouch": 400,
+          "air": 600
+        },
+        "hp": {
+          "far": 210,
+          "close": 215,
+          "crouch": 410,
+          "air": 610
+        },
+        "lk": {
+          "far": 230,
+          "close": 235,
+          "crouch": 430,
+          "air": 630
+        },
+        "hk": {
+          "far": 240,
+          "close": 245,
+          "crouch": 440,
+          "air": 640
+        }
+      },
+      "moves": {
+        "blowback": {
+          "far": 250,
+          "close": 250,
+          "crouch": 250,
+          "air": 650
+        },
+        "throw": 810,
+        "special": 1600,
+        "specialBack": [
+          1400,
+          1405,
+          1406,
+          1407
+        ],
+        "upper": [
+          1100,
+          1105
+        ],
+        "super": [
+          3000,
+          3001,
+          3005
+        ],
+        "superAlt": 93200,
+        "kyo.aragami": 1600,
+        "kyo.dokugami": 1700,
+        "kyo.rekka1": 1605,
+        "kyo.rekka2": 1615,
+        "kyo.kototsuki": [
+          1400,
+          1405,
+          1406,
+          1407
+        ],
+        "kyo.oniyaki": [
+          1100,
+          1105
+        ],
+        "kyo.orochinagi": [
+          3000,
+          3001,
+          3005
+        ],
+        "kyo.mushiki": 93200,
+        "kyo.konokizu": 1605,
+        "kyo.yanosabi": 1610,
+        "kyo.nanase": 1615,
+        "kyo.tsumiyomi": 1710,
+        "kyo.batsuyomi": 1720
+      },
+      "projectile": 1020,
+      "hitSpark": 6000,
+      "guardSpark": 6010,
+      "heavyHitSpark": 6001,
+      "heavyGuardSpark": 6011
+    },
+    "iori": {
+      "states": {
+        "idle": 0,
+        "walk": 20,
+        "walkBack": 21,
+        "run": 100,
+        "crouch": 11,
+        "jump": 41,
+        "jumpForward": 42,
+        "jumpBack": 43,
+        "jumpStart": 40,
+        "land": 47,
+        "backstep": 105,
+        "roll": 700,
+        "rollBack": 710,
+        "block": 130,
+        "blockCrouch": 131,
+        "blockAir": 132,
+        "hit": 5000,
+        "hitCrouch": 5020,
+        "airHit": 5050,
+        "down": 5110,
+        "ko": 5110,
+        "win": 181,
+        "max": 750
+      },
+      "normals": {
+        "lp": {
+          "far": 200,
+          "close": 205,
+          "crouch": 400,
+          "air": 600
+        },
+        "hp": {
+          "far": 210,
+          "close": 215,
+          "crouch": 410,
+          "air": 610
+        },
+        "lk": {
+          "far": 230,
+          "close": 235,
+          "crouch": 430,
+          "air": 630
+        },
+        "hk": {
+          "far": 240,
+          "close": 245,
+          "crouch": 440,
+          "air": 640
+        }
+      },
+      "moves": {
+        "blowback": {
+          "far": 250,
+          "close": 250,
+          "crouch": 250,
+          "air": 650
+        },
+        "throw": 810,
+        "special": 1000,
+        "specialBack": 1200,
+        "upper": [
+          1100,
+          1105
+        ],
+        "super": [
+          3000,
+          3020,
+          3021
+        ],
+        "iori.yamiBarai": 1000,
+        "iori.aoiHana0": 1200,
+        "iori.aoiHana1": 1201,
+        "iori.aoiHana2": [
+          1202,
+          1203
+        ],
+        "iori.oniyaki": [
+          1100,
+          1105
+        ],
+        "iori.yaotome": [
+          3000,
+          3020,
+          3021
+        ]
+      },
+      "projectile": 1020,
+      "hitSpark": 6000,
+      "guardSpark": 6010,
+      "heavyHitSpark": 6001,
+      "heavyGuardSpark": 6011
+    },
+    "terry": {
+      "states": {
+        "idle": 0,
+        "walk": 20,
+        "walkBack": 21,
+        "run": 100,
+        "crouch": 11,
+        "jump": 41,
+        "jumpForward": 42,
+        "jumpBack": 43,
+        "jumpStart": 40,
+        "land": 47,
+        "backstep": 105,
+        "roll": 700,
+        "rollBack": 710,
+        "block": 130,
+        "blockCrouch": 131,
+        "blockAir": 132,
+        "hit": 5000,
+        "hitCrouch": 5020,
+        "airHit": 5050,
+        "down": 5110,
+        "ko": 5110,
+        "win": 181,
+        "max": 750
+      },
+      "normals": {
+        "lp": {
+          "far": 200,
+          "close": 205,
+          "crouch": 400,
+          "air": 600
+        },
+        "hp": {
+          "far": 210,
+          "close": 215,
+          "crouch": 410,
+          "air": 610
+        },
+        "lk": {
+          "far": 230,
+          "close": 235,
+          "crouch": 430,
+          "air": 630
+        },
+        "hk": {
+          "far": 240,
+          "close": 245,
+          "crouch": 440,
+          "air": 640
+        }
+      },
+      "moves": {
+        "blowback": {
+          "far": 250,
+          "close": 250,
+          "crouch": 250,
+          "air": 650
+        },
+        "throw": 810,
+        "special": 1000,
+        "specialBack": [
+          1100,
+          1105
+        ],
+        "upper": [
+          1200,
+          1205
+        ],
+        "super": 3000,
+        "superAlt": [
+          3100,
+          3101,
+          3102
+        ],
+        "terry.powerWave": 1000,
+        "terry.burnKnuckle": [
+          1100,
+          1105
+        ],
+        "terry.risingTackle": [
+          1200,
+          1205
+        ],
+        "terry.powerGeyser": 3000,
+        "terry.highAngleGeyser": [
+          3100,
+          3101,
+          3102
+        ]
+      },
+      "projectile": 1020,
+      "hitSpark": 6000,
+      "guardSpark": 6010,
+      "heavyHitSpark": 6001,
+      "heavyGuardSpark": 6011
+    },
+    "mai": {
+      "states": {
+        "idle": 0,
+        "walk": 20,
+        "walkBack": 21,
+        "run": 100,
+        "crouch": 11,
+        "jump": 41,
+        "jumpForward": 42,
+        "jumpBack": 43,
+        "jumpStart": 40,
+        "land": 47,
+        "backstep": 105,
+        "roll": 360,
+        "rollBack": 370,
+        "block": 130,
+        "blockCrouch": 131,
+        "blockAir": 132,
+        "hit": 5000,
+        "hitCrouch": 5020,
+        "airHit": 5050,
+        "down": 5110,
+        "ko": 5110,
+        "win": 181,
+        "max": 790
+      },
+      "normals": {
+        "lp": {
+          "far": 200,
+          "close": 205,
+          "crouch": 400,
+          "air": 600,
+          "airForward": 605
+        },
+        "hp": {
+          "far": 220,
+          "close": 225,
+          "crouch": 420,
+          "air": 620,
+          "airForward": 625
+        },
+        "lk": {
+          "far": 210,
+          "close": 215,
+          "crouch": 410,
+          "air": 610,
+          "airForward": 615
+        },
+        "hk": {
+          "far": 230,
+          "close": 235,
+          "crouch": 430,
+          "air": 630,
+          "airForward": 635
+        }
+      },
+      "moves": {
+        "blowback": {
+          "far": 240,
+          "close": 240,
+          "crouch": 240,
+          "air": 640
+        },
+        "throw": 805,
+        "special": 1000,
+        "specialBack": 1100,
+        "upper": 1400,
+        "super": [
+          3100,
+          3101,
+          3102,
+          3103
+        ],
+        "mai.kachosen": 1000,
+        "mai.ryuuenbu": 1100,
+        "mai.hakuro": 1400,
+        "mai.hououNoMai": [
+          3100,
+          3101,
+          3102,
+          3103
+        ]
+      },
+      "projectile": 1050,
+      "hitSpark": 4040,
+      "guardSpark": 4110,
+      "heavyHitSpark": 4050,
+      "heavyGuardSpark": 4120
+    },
+    "leona": {
+      "states": {
+        "idle": 0,
+        "walk": 20,
+        "walkBack": 21,
+        "run": 100,
+        "crouch": 11,
+        "jump": 41,
+        "jumpForward": 42,
+        "jumpBack": 43,
+        "jumpStart": 40,
+        "land": 47,
+        "backstep": 105,
+        "roll": 350,
+        "rollBack": 360,
+        "block": 130,
+        "blockCrouch": 131,
+        "blockAir": 132,
+        "hit": 5000,
+        "hitCrouch": 5020,
+        "airHit": 5050,
+        "down": 5110,
+        "ko": 5110,
+        "win": 181,
+        "max": 790
+      },
+      "normals": {
+        "lp": {
+          "far": 200,
+          "close": 205,
+          "crouch": 400,
+          "air": 600,
+          "airForward": 605
+        },
+        "hp": {
+          "far": 220,
+          "close": 225,
+          "crouch": 420,
+          "air": 620,
+          "airForward": 625
+        },
+        "lk": {
+          "far": 210,
+          "close": 215,
+          "crouch": 410,
+          "air": 610,
+          "airForward": 615
+        },
+        "hk": {
+          "far": 230,
+          "close": 235,
+          "crouch": 430,
+          "air": 630,
+          "airForward": 635
+        }
+      },
+      "moves": {
+        "blowback": {
+          "far": 240,
+          "close": 240,
+          "crouch": 240,
+          "air": 640
+        },
+        "throw": 805,
+        "special": [
+          1100,
+          1110
+        ],
+        "specialBack": 1300,
+        "upper": 1000,
+        "super": [
+          3000,
+          3010,
+          3011,
+          3012
+        ],
+        "leona.grandSaber": [
+          1100,
+          1110
+        ],
+        "leona.balticLauncher": 1300,
+        "leona.moonSlasher": 1000,
+        "leona.vSlasher": [
+          3000,
+          3010,
+          3011,
+          3012
+        ]
+      },
+      "projectile": 1310,
+      "hitSpark": 4040,
+      "guardSpark": 4110,
+      "heavyHitSpark": 4050,
+      "heavyGuardSpark": 4120
+    },
+    "ryo": {
+      "states": {
+        "idle": 0,
+        "walk": 20,
+        "walkBack": 21,
+        "run": 100,
+        "crouch": 11,
+        "jump": 41,
+        "jumpForward": 42,
+        "jumpBack": 43,
+        "jumpStart": 40,
+        "land": 47,
+        "backstep": 105,
+        "roll": 700,
+        "rollBack": 710,
+        "block": 130,
+        "blockCrouch": 131,
+        "blockAir": 132,
+        "hit": 5000,
+        "hitCrouch": 5020,
+        "airHit": 5050,
+        "down": 5110,
+        "ko": 5110,
+        "win": 181,
+        "max": 750
+      },
+      "normals": {
+        "lp": {
+          "far": 200,
+          "close": 205,
+          "crouch": 400,
+          "air": 600
+        },
+        "hp": {
+          "far": 210,
+          "close": 215,
+          "crouch": 410,
+          "air": 610
+        },
+        "lk": {
+          "far": 230,
+          "close": 235,
+          "crouch": 430,
+          "air": 630
+        },
+        "hk": {
+          "far": 240,
+          "close": 245,
+          "crouch": 440,
+          "air": 640
+        }
+      },
+      "moves": {
+        "blowback": {
+          "far": 250,
+          "close": 250,
+          "crouch": 250,
+          "air": 650
+        },
+        "throw": 810,
+        "special": 1000,
+        "specialBack": [
+          1200,
+          1201
+        ],
+        "upper": [
+          1100,
+          1101
+        ],
+        "super": [
+          3100,
+          3120,
+          3121,
+          3125
+        ],
+        "superAlt": 3200,
+        "ryo.koouken": 1000,
+        "ryo.hienShippukyaku": [
+          1200,
+          1201
+        ],
+        "ryo.kohou": [
+          1100,
+          1101
+        ],
+        "ryo.ryuukoRanbu": [
+          3100,
+          3120,
+          3121,
+          3125
+        ],
+        "ryo.tenchiHaouken": 3200
+      },
+      "projectile": 1002,
+      "hitSpark": 6000,
+      "guardSpark": 6010,
+      "heavyHitSpark": 6001,
+      "heavyGuardSpark": 6011
+    }
+  },
+  "validation": []
+}

@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<!-- playhub-language:start -->
+<script src="vendor/playhub-locale.js"></script>
+<script src="vendor/playhub-dictionary.js"></script>
+<!-- playhub-language:end -->
+  <script src="/shared/sdk.js"></script>
+  <script src="playhub-bridge.js" data-game-id="mystara-arcade-quest"></script>
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0d1117">
+  <meta name="description" content="원본 384×224 그래픽과 6개 직업으로 즐기는 섀도 오버 미스타라 팬 웹 게임.">
+  <title>Shadow over Mystara · Arcade Quest</title>
+  <link rel="icon" type="image/svg+xml" href="./icon.svg">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="site-wrap">
+    <header class="site-header">
+      <a class="brand" href="./" aria-label="게임 홈">
+        <svg class="brand-mark" viewBox="0 0 40 44" aria-hidden="true"><path d="M20 2 35 9v16L20 41 5 25V9Z" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="m12 29 16-16M11 13l17 16M23 9l8 8M9 27l8 8M9 17l8-8M23 35l8-8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 5v6M8 10l5 3M32 10l-5 3" stroke="currentColor"/></svg>
+        <span><strong>ARCADE QUEST</strong><small>DUNGEONS & DRAGONS</small></span>
+      </a>
+      <span class="header-title">SHADOW OVER MYSTARA</span>
+      <nav class="toolbar" aria-label="게임 설정">
+        <button id="screen-pause" class="icon-button hidden" aria-label="일시정지" title="일시정지 (Esc)">Ⅱ</button>
+        <button class="icon-button" id="help-button" title="조작 방법" aria-label="조작 방법"><span>?</span></button>
+        <button class="icon-button" id="sound-button" title="사운드 켜기" aria-label="사운드 켜기" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M11 4 5 9H2v6h3l6 5Z"/><path id="sound-waves" d="m16 9 6 6m0-6-6 6"/></svg></button>
+        <button class="icon-button" id="fullscreen-button" title="전체 화면" aria-label="전체 화면"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6"/></svg></button>
+      </nav>
+    </header>
+
+    <main>
+      <div class="game-meta"><span><i class="diamond"></i><b id="location-label">THE ADVENTURE AWAITS</b></span><span id="session-label">384 × 224 <em>·</em> 4:3</span></div>
+      <section class="play-area" id="play-area" aria-label="아케이드 게임">
+        <div class="screen" id="screen">
+          <canvas id="game-canvas" width="384" height="224" tabindex="0" aria-label="384×224 횡스크롤 액션 게임. 방향키 또는 WASD 이동, J 공격, K 점프, Q 선택, I 사용."></canvas>
+          <div id="menu-overlay" class="menu-overlay"></div>
+          <div id="loading" class="loading"><div class="loading-crest">✦</div><p>모험을 준비하는 중…</p></div>
+        </div>
+        <div id="session-controls" class="session-controls hidden"><span id="item-status"></span><button id="outside-pause" class="text-button" aria-label="게임 일시정지">일시정지</button></div>
+        <section id="character-panel" class="character-panel hidden" aria-label="직업 선택"></section>
+        <div class="touch-controls" id="touch-controls" aria-label="모바일 조작">
+          <div class="stick-wrap"><div id="joystick" class="joystick" role="group" aria-label="이동 섬스틱"><span class="stick-axis horizontal"></span><span class="stick-axis vertical"></span><div id="stick-knob" class="stick-knob"></div></div><span class="stick-label">MOVE</span></div>
+          <div class="touch-utility"><button data-action="dash" class="touch-button utility">달리기<span>→→</span></button><button data-action="backstep" class="touch-button utility">백스텝<span>B B</span></button><button data-action="guard" class="touch-button utility">가드<span>A+뒤</span></button><button data-action="desperate" class="touch-button utility">특수기<span>A+B</span></button></div>
+          <div class="action-pad">
+            <button data-action="cycle" class="touch-button cycle" aria-label="C 아이템 마법 선택">C<span>선택</span></button>
+            <button data-action="item" class="touch-button item" aria-label="D 확정 사용">D<span>사용</span></button>
+            <button data-action="jump" class="touch-button jump" aria-label="B 점프">B<span>점프</span></button>
+            <button data-action="attack" class="touch-button attack" aria-label="A 공격">A<span>공격</span></button>
+          </div>
+        </div>
+      </section>
+      <div class="keyboard-strip">
+        <span><kbd>WASD</kbd> 이동</span><span><kbd>J / Z</kbd> A 공격</span><span><kbd>K / X</kbd> B 점프</span><span><kbd>Q / C</kbd> C 선택</span><span><kbd>I / V</kbd> D 사용</span><span><kbd>Esc</kbd> 정지</span>
+      </div>
+      <div id="toast" class="toast" role="status" aria-live="polite"></div>
+      <div class="underbar"><p id="run-status">검을 들고, 당신의 모험을 시작하세요.</p><button id="debug-toggle" class="text-button" aria-expanded="false" aria-controls="debug-panel"><span class="tuning-icon">☷</span> 테스트 도구 <span id="debug-chevron">⌄</span></button></div>
+      <section id="debug-panel" class="debug-panel hidden" aria-label="테스트 및 개발 도구">
+        <div class="debug-head"><h2>TEST BENCH</h2><span id="debug-stats">60 FPS · READY</span></div>
+        <div class="debug-options">
+          <label><input type="checkbox" id="godmode"> 무적</label>
+          <label><input type="checkbox" id="infinite-magic"> 무한 주문</label>
+          <label><input type="checkbox" id="hitboxes"> 판정 표시</label>
+          <label><input type="checkbox" id="ai-enabled" checked> 적 AI</label>
+          <label class="debug-speed">속도 <select id="game-speed" aria-label="시뮬레이션 속도"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label>
+        </div>
+        <div class="motion-tools"><select id="motion-select" aria-label="확인할 모션"><option value="normal1">기본 공격 1</option></select><button id="motion-play">동작 실행</button><button id="motion-pause">정지</button><button id="motion-step" title="시뮬레이션 한 프레임 진행">1F</button><button id="motion-dummy">연습 상대</button><span id="motion-readout"></span><progress id="motion-progress" max="1" value="0" aria-label="현재 동작 진행"></progress><code id="command-history" aria-label="최근 입력"></code></div>
+        <div class="debug-actions"><button data-debug="heal">체력·주문 회복</button><button data-debug="gold">골드 +300</button><button data-debug="clear">적 모두 처치</button><button data-debug="spawn">코볼트 소환</button><button data-debug="boss">용 보스전</button><select id="stage-jump" aria-label="스테이지 이동"><option value="">스테이지 이동</option><option value="road">낮의 마을</option><option value="forest">저녁의 마을</option><option value="crypt">밤의 마을</option><option value="dragon">불타는 마을</option></select><button id="character-reset">직업 다시 선택</button></div>
+        <p class="debug-note">치트를 사용한 기록은 최고 점수에 반영되지 않습니다.</p>
+      </section>
+    </main>
+    <footer><span>SHADOW OVER MYSTARA <em>·</em> WEB FAN PROTOTYPE</span><span>원본 스프라이트 · 384×224 · 4:3</span></footer>
+  </div>
+
+  <dialog id="help-dialog" class="help-dialog">
+    <div class="dialog-head"><span class="eyebrow">ADVENTURER’S HANDBOOK</span><button id="help-close" class="icon-button" aria-label="닫기">×</button></div>
+    <h2>모험가의 안내서</h2><p>길을 따라 전진하며 적을 물리치세요. 전투 구역의 적을 모두 처치하면 다음 구역으로 갈 수 있습니다.</p>
+    <div class="help-grid"><div><h3>4버튼 조작</h3><dl><dt>A · J / Z</dt><dd>공격·줍기. 반복 입력으로 연속기, 명중 후 유지하면 마무리 공격.</dd><dt>B · K / X / Space</dt><dd>점프. ↑+B 높이 점프, ↓+B 앉기, B B 백스텝.</dd><dt>C · Q / C</dt><dd>커맨드 서클 열기·다음 항목 선택.</dd><dt>D · I / V</dt><dd>서클에서 선택 확정. 닫힌 뒤 다시 누르면 사용.</dd><dt>서클이 열렸을 때 B</dt><dd>아이템·주문 페이지 전환.</dd></dl></div><div><h3>커맨드 기술</h3><dl><dt>→→ 또는 ←← 유지</dt><dd>달리기. 달리며 A 공격, B 멀리 점프.</dd><dt>↓↘→ + A / B</dt><dd>돌진기 / 슬라이딩. 반대 방향은 좌우 반전.</dd><dt>↓↑ + A</dt><dd>대공기. 매직 유저는 돌진기·대공기 사용 불가.</dd><dt>A 유지 + 뒤</dt><dd>방패 가드. 막은 직후 앞 방향으로 반격. 시프·매직 유저는 방패 없음.</dd><dt>A + B</dt><dd>메가크러시. 명중 시 체력 소모. 클레릭은 턴 언데드, 매직 유저는 사용 불가.</dd><dt>공중 ↓ + A</dt><dd>내려찍기. 시프는 공중 B로 2단 점프.</dd></dl></div></div>
+    <p class="shortcut-note">간편 키: Shift 달리기 · E 백스텝 · L 가드 · T 슬라이딩 · G 앉기 · F 돌진기 · R 대공기 · H 특수기 · U 주문/특수기 · Esc 정지</p>
+    <div class="help-tips"><p><strong>전투</strong> 일반 공격에서 돌진기, 대공기로 연결할 수 있습니다. 공격에는 준비·판정·회수 시간이 있으며, 다운된 적에게는 다운 공격을 사용합니다.</p><p><strong>아이템과 주문</strong> 지면의 전리품 위에서 A를 누르거나 슬라이딩으로 획득합니다. 물약은 즉시 회복합니다. 주문은 레벨별 사용 횟수를 공유하며 자동으로 회복되지 않습니다.</p><p><strong>화면</strong> 384×224 · 4:3. 원본 스프라이트를 보간 없이 사용합니다.</p><p><strong>복원 범위</strong> 원본 조작표와 플레이 자료에 맞춘 동작·입력·전투 규칙입니다. 프레임 홀드와 세부 판정 수치는 웹 구현용으로 조정했으며 원본 ROM의 코드·수치를 추출한 버전은 아닙니다. 일부 장착 무기·효과와 3막 맵 구성은 재구성 상태입니다.</p><p><strong>출처</strong> <a href="https://db.hfsplay.fr/files/2018/10/06/e419426c-8d51-4c36-bb1f-dc83cf7e915b.png" target="_blank" rel="noreferrer">CAPCOM 원본 조작표</a> · <a href="https://news.capcomusa.com/lets/browse/dungeons-and-dragons-combat-for-combat-connoisseurs" target="_blank" rel="noreferrer">공식 전투 소개</a> · <a href="https://spritedatabase.net/game/605" target="_blank" rel="noreferrer">스프라이트</a> · <a href="https://www.arcadequartermaster.com/ddsom_items.html" target="_blank" rel="noreferrer">아이템</a></p></div>
+    <button id="help-done" class="primary-button">확인</button>
+  </dialog>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

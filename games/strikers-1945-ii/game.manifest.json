@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 1,
+  "id": "strikers-1945-ii",
+  "slug": "strikers-1945-ii",
+  "deployMode": "singleplay",
+  "title": {
+    "ko": "스트라이커즈 1945 II · 아케이드",
+    "en": "Strikers 1945 II — Web Arcade",
+    "ja": "Strikers 1945 II — Web Arcade",
+    "zh-CN": "Strikers 1945 II — Web Arcade",
+    "fr": "Strikers 1945 II — Web Arcade",
+    "es": "Strikers 1945 II — Web Arcade",
+    "pt-BR": "Strikers 1945 II — Web Arcade",
+    "hi": "Strikers 1945 II — Web Arcade"
+  },
+  "summary": {
+    "ko": "슈퍼 샷과 서포트 편대로 공중전을 펼치는 싱글플레이 종스크롤 탄막 슈팅 아케이드.",
+    "en": "Single-player vertical arcade bullet-hell shooter with super shots and iconic warbirds.",
+    "ja": "Single-player vertical arcade bullet-hell shooter with super shots and iconic warbirds.",
+    "zh-CN": "Single-player vertical arcade bullet-hell shooter with super shots and iconic warbirds.",
+    "fr": "Single-player vertical arcade bullet-hell shooter with super shots and iconic warbirds.",
+    "es": "Single-player vertical arcade bullet-hell shooter with super shots and iconic warbirds.",
+    "pt-BR": "Single-player vertical arcade bullet-hell shooter with super shots and iconic warbirds.",
+    "hi": "Single-player vertical arcade bullet-hell shooter with super shots and iconic warbirds."
+  },
+  "instructions": {
+    "ko": "방향키/WASD 또는 드래그로 기체 조종, Z/Space로 메인 샷·슈퍼 샷, X로 폭탄을 사용하세요.",
+    "en": "Steer with Arrow keys/WASD or drag, fire/charge super shots with Z/Space, and launch bombs with X.",
+    "ja": "Steer with Arrow keys/WASD or drag, fire/charge super shots with Z/Space, and launch bombs with X.",
+    "zh-CN": "Steer with Arrow keys/WASD or drag, fire/charge super shots with Z/Space, and launch bombs with X.",
+    "fr": "Steer with Arrow keys/WASD or drag, fire/charge super shots with Z/Space, and launch bombs with X.",
+    "es": "Steer with Arrow keys/WASD or drag, fire/charge super shots with Z/Space, and launch bombs with X.",
+    "pt-BR": "Steer with Arrow keys/WASD or drag, fire/charge super shots with Z/Space, and launch bombs with X.",
+    "hi": "Steer with Arrow keys/WASD or drag, fire/charge super shots with Z/Space, and launch bombs with X."
+  },
+  "rules": {
+    "ko": "적 편대와 거대 변형 보스를 격파하고 금괴 메달을 모아 최고 점수를 경신하세요.",
+    "en": "Destroy enemy squadrons and transforming bosses while chaining gold medals for top scores.",
+    "ja": "Destroy enemy squadrons and transforming bosses while chaining gold medals for top scores.",
+    "zh-CN": "Destroy enemy squadrons and transforming bosses while chaining gold medals for top scores.",
+    "fr": "Destroy enemy squadrons and transforming bosses while chaining gold medals for top scores.",
+    "es": "Destroy enemy squadrons and transforming bosses while chaining gold medals for top scores.",
+    "pt-BR": "Destroy enemy squadrons and transforming bosses while chaining gold medals for top scores.",
+    "hi": "Destroy enemy squadrons and transforming bosses while chaining gold medals for top scores."
+  },
+  "entry": "index.html",
+  "version": "1.0.0",
+  "publishedOn": "2026-12-07",
+  "updatedOn": "2026-12-07",
+  "tags": [
+    "arcade",
+    "singleplayer",
+    "shooter"
+  ],
+  "controls": [
+    "keyboard",
+    "mouse",
+    "touch"
+  ],
+  "viewport": {
+    "width": 1280,
+    "height": 720,
+    "orientation": "any",
+    "resize": "responsive"
+  },
+  "capabilities": {
+    "webgl": false,
+    "wasm": false,
+    "workers": false,
+    "fullscreen": true,
+    "pointerLock": false,
+    "externalNetwork": []
+  },
+  "save": {
+    "enabled": true,
+    "schemaVersion": 1,
+    "maxSlots": 1
+  },
+  "media": {
+    "cover": "assets/cover.png",
+    "screenshots": []
+  },
+  "integration": "native-sdk",
+  "referenceGame": "Strikers 1945 II (Google Drive Arcade Archive v05-74bf5438)",
+  "supportedLocales": [
+    "ko",
+    "en",
+    "ja",
+    "zh-CN",
+    "fr",
+    "es",
+    "pt-BR",
+    "hi"
+  ]
+}

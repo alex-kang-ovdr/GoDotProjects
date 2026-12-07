@@ -1,0 +1,93 @@
+{
+  "version": 2,
+  "frames": {
+    "run-a": {
+      "x": 0,
+      "y": 0,
+      "w": 128,
+      "h": 128,
+      "anchorX": 64,
+      "anchorY": 116,
+      "facing": 1,
+      "sourceTeam": "KOR",
+      "source": "native: (78, 117, 122, 194)"
+    },
+    "run-b": {
+      "x": 128,
+      "y": 0,
+      "w": 128,
+      "h": 128,
+      "anchorX": 64,
+      "anchorY": 116,
+      "facing": 1,
+      "sourceTeam": "KOR",
+      "source": "4: (99, 91, 133, 165)"
+    },
+    "guard-a": {
+      "x": 256,
+      "y": 0,
+      "w": 128,
+      "h": 128,
+      "anchorX": 64,
+      "anchorY": 116,
+      "facing": -1,
+      "sourceTeam": "KOR",
+      "source": "1: (126, 107, 161, 180)"
+    },
+    "idle": {
+      "x": 384,
+      "y": 0,
+      "w": 128,
+      "h": 128,
+      "anchorX": 64,
+      "anchorY": 116,
+      "facing": -1,
+      "sourceTeam": "KOR",
+      "source": "4: (233, 82, 265, 176)"
+    },
+    "shoot": {
+      "x": 0,
+      "y": 128,
+      "w": 128,
+      "h": 128,
+      "anchorX": 64,
+      "anchorY": 116,
+      "facing": 1,
+      "sourceTeam": "ITA",
+      "source": "native: (14, 56, 63, 167)"
+    }
+  },
+  "sourceNote": "Player poses and park scenery use original screenshot pixel cutouts. Court geometry and dithering are newly rasterized with sampled native RGB colors. This is a limited captured pose set and an assembled stage, not the complete original animation atlas or tile map.",
+  "sources": [
+    "https://data.spludlow.co.uk/mame/machine/strhoop.png",
+    "https://openretro.org/image/cea8dbe085aece181b982b895d253d2f26e2a8e7"
+  ],
+  "activePoseCount": 5,
+  "availableActions": {
+    "run": [
+      "run-a",
+      "run-b"
+    ],
+    "defensiveReady": [
+      "guard-a"
+    ],
+    "idleOrPass": [
+      "idle"
+    ],
+    "jumpShotBlock": [
+      "shoot"
+    ],
+    "dunk": [
+      "shoot",
+      "idle"
+    ]
+  },
+  "limitations": [
+    "Five clean source poses extracted from captured gameplay, not the full original animation set.",
+    "Jump shots and blocks use the captured raised-arm shooting pose; dunks switch from this pose to the captured holding pose and blend the ball from its hand anchor into the rim. These are limited pose sequences, not the complete original action frames.",
+    "Other countries use palette swaps on this captured Korean/Italian pose subset; national clothing shapes are not yet individually restored.",
+    "The park panorama is assembled from captured source patches; it is not the complete original stage tile map.",
+    "USA purple shades are inferred from official JPEG references."
+  ],
+  "visualAnchors": "Pose-specific native-pixel head and hand anchors; sprites remain unscaled. Ball flight above rim height is visually compressed to remain within the 320x224 viewport; engine physics are unchanged."
+}

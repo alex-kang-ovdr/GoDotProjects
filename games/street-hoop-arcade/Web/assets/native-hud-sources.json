@@ -1,0 +1,117 @@
+{
+  "purpose": "Street Hoop visual reconstruction from publicly visible screenshots; no ROM files used.",
+  "native_coordinates": {
+    "width": 320,
+    "height": 224,
+    "openretro_crop_left": 8,
+    "official_uniform_scale": "image height / 224",
+    "official_origin_x": "(image width - 320 * scale) / 2"
+  },
+  "country_glyphs": {
+    "I": "native PNG: exact sampled pixels and palette",
+    "T": "native PNG: exact sampled pixels and palette",
+    "A": "native PNG: exact sampled pixels and palette",
+    "L": "native PNG: exact sampled pixels and palette",
+    "Y": "native PNG: exact sampled pixels and palette",
+    "K": "native PNG: exact sampled pixels and palette",
+    "O": "native PNG: exact sampled pixels and palette",
+    "R": "native PNG: exact sampled pixels and palette",
+    "E": "native PNG: exact sampled pixels and palette",
+    "S": "native PNG: exact sampled pixels and palette",
+    "P": "native PNG: exact sampled pixels and palette",
+    "N": "native PNG: exact sampled pixels and palette",
+    "F": "official JPEG: pixel-center sampling, native palette mapping, alpha inferred",
+    "C": "official JPEG: pixel-center sampling, native palette mapping, alpha inferred",
+    "U": "official JPEG: pixel-center sampling, native palette mapping, alpha inferred",
+    "G": "official JPEG: pixel-center sampling, native palette mapping, alpha inferred",
+    "D": "official JPEG: pixel-center sampling, native palette mapping, alpha inferred",
+    "J": "official JPEG: pixel-center sampling, native palette mapping, alpha inferred",
+    "W": "official lossless scaled PNG: pixel-center sampling, native palette mapping, alpha inferred",
+    "M": "official lossless scaled PNG: pixel-center sampling, native palette mapping, alpha inferred",
+    "H": "reconstructed from original A/N strokes; not an extracted original H",
+    ".": "official JPEG, pixel-center sampling/native palette mapping"
+  },
+  "score_glyphs": {
+    "exact_native_png": "0 2 3 4 5 7 -",
+    "official_jpeg_recovered": "1",
+    "reconstructed_from_native_strokes": "6 8 9"
+  },
+  "timer_glyphs": {
+    "native_png": "1 2 3 4 5 7 :",
+    "official_pixel_center_palette_recovery": "0 6 8 9 ."
+  },
+  "native_extras": [
+    "SUPER SHOT labels and empty meter frames",
+    "orange meter fill",
+    "LEVEL-4 footer",
+    "CREDIT 00",
+    "INSERT COIN",
+    "1P marker",
+    "ball"
+  ],
+  "limitations": [
+    "H country glyph, score digits6/8/9 and small footer difficulty digits2/8 are reconstructed, not exact extracted glyphs.",
+    "JPEG sources require palette quantization; exact source RGB cannot be guaranteed.",
+    "Scaled-image glyph alpha boundaries are inferred from palette and nearby fill.",
+    "No original animation sheets or ROM data are included."
+  ],
+  "sources": [
+    {
+      "file": "native_gameplay.png",
+      "url": "https://data.spludlow.co.uk/mame/machine/strhoop.png"
+    },
+    {
+      "file": "native_software.png",
+      "url": "https://data.spludlow.co.uk/mame/software/neogeo/strhoop.png"
+    },
+    {
+      "files": "openretro_1.png through openretro_5.png",
+      "url": "https://openretro.org/arcade/strhoop"
+    },
+    {
+      "file": "hamster_2.png",
+      "url": "https://www.arcadearchives.com/wp/wp-content/uploads/2024/12/ang-i58t9ar4-ss02.png"
+    },
+    {
+      "file": "hamster_3.png",
+      "url": "https://www.arcadearchives.com/wp/wp-content/uploads/2024/12/ang-i58t9ar4-ss03.png"
+    },
+    {
+      "file": "snk_3.jpg",
+      "url": "https://www.snk-corp.co.jp/official/akeaka/wp-content/uploads/2022/06/street_hoop_ss_03.jpg"
+    },
+    {
+      "file": "snk_4.jpg",
+      "url": "https://www.snk-corp.co.jp/official/akeaka/wp-content/uploads/2022/06/street_hoop_ss_04.jpg"
+    },
+    {
+      "file": "official_ps.jpg",
+      "url": "https://image.api.playstation.com/cdn/UP0571/CUSA08849_00/FREE_CONTENTbFNQAs5QmPI8d853BFYG/PREVIEW_SCREENSHOT6_158908.jpg"
+    },
+    {
+      "file": "ps_tipoff.jpg",
+      "url": "https://image.api.playstation.com/cdn/UP0571/CUSA08849_00/FREE_CONTENTGJ7yXhaCdyZl27yVIIpl/PREVIEW_SCREENSHOT8_158908.jpg"
+    },
+    {
+      "file": "ps_france_korea.jpg",
+      "url": "https://www.arcadearchives.com/en/title/ang-054/"
+    }
+  ],
+  "player_marker": {
+    "source": "native_gameplay.png",
+    "crop": [
+      19,
+      32,
+      35,
+      48
+    ],
+    "palette": [
+      "#000000",
+      "#ff0000",
+      "#e90000",
+      "#be0000",
+      "#6d0000"
+    ],
+    "status": "Exact native 1P glyph and triangle; preserves all four red gradient shades and final black arrow-tip row."
+  }
+}

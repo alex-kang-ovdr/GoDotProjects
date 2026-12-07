@@ -1,0 +1,6074 @@
+{
+  "40000": [
+    {
+      "source": "Config.cns",
+      "label": "設定項目",
+      "attributes": {
+        "anim": "9999",
+        "ctrl": "0"
+      },
+      "numericReferences": [
+        6040,
+        6045,
+        6046,
+        6052,
+        6520,
+        6521,
+        6522,
+        6525,
+        6526,
+        6527,
+        9999
+      ]
+    }
+  ],
+  "6500": [
+    {
+      "source": "Helper.cns",
+      "label": "ここからはヘルパーのステート / カウンターヒット表示",
+      "attributes": {
+        "type": "S",
+        "movetype": "I",
+        "physics": "S",
+        "anim": "9999",
+        "velset": "0,0",
+        "poweradd": "0",
+        "ctrl": "0",
+        "sprpriority": "-5"
+      },
+      "numericReferences": [
+        6500,
+        6501,
+        9999
+      ]
+    }
+  ],
+  "6510": [
+    {
+      "source": "Helper.cns",
+      "label": "ガードクラッシュ表示",
+      "attributes": {
+        "type": "S",
+        "movetype": "I",
+        "physics": "S",
+        "anim": "9999",
+        "velset": "0,0",
+        "poweradd": "0",
+        "ctrl": "0",
+        "sprpriority": "-5"
+      },
+      "numericReferences": [
+        6510,
+        6511,
+        9999
+      ]
+    }
+  ],
+  "7000": [
+    {
+      "source": "Helper.cns",
+      "label": "超必殺技発動のエフェクト表示 / 通常版",
+      "attributes": {
+        "type": "A",
+        "movetype": "I",
+        "physics": "N",
+        "anim": "9999"
+      },
+      "numericReferences": [
+        7000,
+        7001,
+        9999
+      ]
+    }
+  ],
+  "7010": [
+    {
+      "source": "Helper.cns",
+      "label": "MAX版",
+      "attributes": {
+        "type": "A",
+        "movetype": "I",
+        "physics": "N",
+        "anim": "9999"
+      },
+      "numericReferences": [
+        7010,
+        7011,
+        9999
+      ]
+    }
+  ],
+  "7500": [
+    {
+      "source": "Helper.cns",
+      "label": "パワーゲージ / アドヴァンストモード",
+      "attributes": {
+        "type": "S",
+        "movetype": "I",
+        "physics": "N",
+        "anim": "9999",
+        "ctrl": "0"
+      },
+      "numericReferences": [
+        7500,
+        7501,
+        7502,
+        7503,
+        7504,
+        7505,
+        9999
+      ]
+    }
+  ],
+  "7510": [
+    {
+      "source": "Helper.cns",
+      "label": "エキストラモード",
+      "attributes": {
+        "type": "S",
+        "movetype": "I",
+        "physics": "N",
+        "anim": "9999",
+        "ctrl": "0"
+      },
+      "numericReferences": [
+        7510,
+        7511,
+        7512,
+        7514,
+        7515,
+        9999
+      ]
+    }
+  ],
+  "7530": [
+    {
+      "source": "Helper.cns",
+      "label": "MAXゲージ / (HELPER)MAXゲージ - アドヴァンストモード",
+      "attributes": {
+        "type": "A",
+        "ctrl": "0",
+        "anim": "9999",
+        "velset": "0,0",
+        "movetype": "I",
+        "physics": "N",
+        "sprpriority": "10"
+      },
+      "numericReferences": [
+        7530,
+        7531,
+        7532,
+        7533,
+        7537,
+        9999
+      ]
+    }
+  ],
+  "7540": [
+    {
+      "source": "Helper.cns",
+      "label": "(HELPER)MAXゲージ - エキストラモード",
+      "attributes": {
+        "type": "S",
+        "movetype": "I",
+        "physics": "N",
+        "anim": "9999",
+        "ctrl": "0"
+      },
+      "numericReferences": [
+        7540,
+        7541,
+        7545,
+        7546,
+        9999
+      ]
+    }
+  ],
+  "7600": [
+    {
+      "source": "Helper.cns",
+      "label": "モード設定ヘルパー",
+      "attributes": {
+        "type": "S",
+        "movetype": "I",
+        "physics": "N",
+        "ctrl": "0",
+        "anim": "9999"
+      },
+      "numericReferences": [
+        0,
+        7562,
+        7601,
+        9999
+      ]
+    }
+  ],
+  "7601": [
+    {
+      "source": "Helper.cns",
+      "label": "",
+      "attributes": {
+        "type": "S",
+        "movetype": "I",
+        "physics": "N",
+        "ctrl": "0",
+        "anim": "9999"
+      },
+      "numericReferences": [
+        0,
+        7700,
+        7701,
+        7702,
+        7703,
+        7704,
+        7705,
+        7706,
+        7750,
+        7751,
+        7752,
+        7753,
+        7754,
+        7755,
+        7756,
+        9999
+      ]
+    }
+  ],
+  "8100": [
+    {
+      "source": "Helper.cns",
+      "label": "KO勝利演出 / (HELPER)KO勝利演出・待機",
+      "attributes": {
+        "type": "A",
+        "movetype": "I",
+        "physics": "N",
+        "ctrl": "0",
+        "anim": "9999"
+      },
+      "numericReferences": [
+        8101,
+        9999
+      ]
+    }
+  ],
+  "8101": [
+    {
+      "source": "Helper.cns",
+      "label": "(HELPER)KO勝利演出",
+      "attributes": {
+        "type": "A",
+        "movetype": "I",
+        "physics": "N",
+        "ctrl": "0",
+        "anim": "9999"
+      },
+      "numericReferences": [
+        8102,
+        9999
+      ]
+    }
+  ],
+  "8102": [
+    {
+      "source": "Helper.cns",
+      "label": "",
+      "attributes": {
+        "type": "A",
+        "movetype": "I",
+        "physics": "N",
+        "ctrl": "0",
+        "anim": "9999"
+      },
+      "numericReferences": [
+        8100,
+        8101,
+        9999
+      ]
+    }
+  ],
+  "99999": [
+    {
+      "source": "Helper.cns",
+      "label": "コマンド認識用ヘルパー",
+      "attributes": {
+        "type": "S",
+        "movetype": "I",
+        "physics": "N",
+        "ctrl": "0",
+        "anim": "9999"
+      },
+      "numericReferences": [
+        0,
+        9999
+      ]
+    }
+  ],
+  "3000": [
+    {
+      "source": "Kyo-H.cns",
+      "label": "ここからは超必殺技のステート / 弱裏百八式・大蛇薙",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "velset": "0,0",
+        "anim": "3000",
+        "ctrl": "0",
+        "sprpriority": "2",
+        "poweradd": "0",
+        "facep2": "1"
+      },
+      "numericReferences": [
+        3000,
+        3001,
+        3005
+      ]
+    }
+  ],
+  "3001": [
+    {
+      "source": "Kyo-H.cns",
+      "label": "弱裏百八式・大蛇薙　溜め",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "velset": "0,0",
+        "anim": "3001",
+        "ctrl": "0",
+        "sprpriority": "2"
+      },
+      "numericReferences": [
+        3001,
+        3005
+      ]
+    }
+  ],
+  "3010": [
+    {
+      "source": "Kyo-H.cns",
+      "label": "強裏百八式・大蛇薙",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "velset": "0,0",
+        "anim": "3000",
+        "ctrl": "0",
+        "sprpriority": "2",
+        "poweradd": "0",
+        "facep2": "1"
+      },
+      "numericReferences": [
+        3000,
+        3005,
+        3011
+      ]
+    }
+  ],
+  "3011": [
+    {
+      "source": "Kyo-H.cns",
+      "label": "弱裏百八式・大蛇薙　溜め",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "velset": "0,0",
+        "anim": "3011",
+        "ctrl": "0",
+        "sprpriority": "2"
+      },
+      "numericReferences": [
+        3005,
+        3011
+      ]
+    }
+  ],
+  "3005": [
+    {
+      "source": "Kyo-H.cns",
+      "label": "裏百八式・大蛇薙　攻撃",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "poweradd": "0",
+        "velset": "0,0",
+        "anim": "3005",
+        "ctrl": "0",
+        "sprpriority": "2"
+      },
+      "numericReferences": [
+        0,
+        3005,
+        3015,
+        3025
+      ]
+    }
+  ],
+  "3020": [
+    {
+      "source": "Kyo-H.cns",
+      "label": "(HELPER)大蛇薙ヘルパー",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "poweradd": "0",
+        "velset": "0,0",
+        "anim": "3020",
+        "ctrl": "0",
+        "sprpriority": "10"
+      },
+      "numericReferences": [
+        3020,
+        5700
+      ]
+    }
+  ],
+  "3025": [
+    {
+      "source": "Kyo-H.cns",
+      "label": "ヘルパー消滅",
+      "attributes": {
+        "type": "S",
+        "movetype": "I",
+        "physics": "N",
+        "juggle": "0",
+        "poweradd": "0",
+        "velset": "0,0",
+        "anim": "9999",
+        "ctrl": "0",
+        "sprpriority": "0"
+      },
+      "numericReferences": [
+        9999
+      ]
+    }
+  ],
+  "3050": [
+    {
+      "source": "Kyo-H.cns",
+      "label": "MAX裏百八式・大蛇薙",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "velset": "0,0",
+        "anim": "3050",
+        "ctrl": "0",
+        "sprpriority": "2",
+        "poweradd": "-1000",
+        "facep2": "1"
+      },
+      "numericReferences": [
+        3050,
+        3051,
+        3055
+      ]
+    }
+  ],
+  "3051": [
+    {
+      "source": "Kyo-H.cns",
+      "label": "MAX裏百八式・大蛇薙　溜め",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "velset": "0,0",
+        "anim": "3051",
+        "ctrl": "0",
+        "sprpriority": "2"
+      },
+      "numericReferences": [
+        3051,
+        3055
+      ]
+    }
+  ],
+  "3055": [
+    {
+      "source": "Kyo-H.cns",
+      "label": "MAX裏百八式・大蛇薙　攻撃",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "poweradd": "0",
+        "velset": "0,0",
+        "anim": "3055",
+        "ctrl": "0",
+        "sprpriority": "2"
+      },
+      "numericReferences": [
+        0,
+        3055,
+        3060
+      ]
+    }
+  ],
+  "3060": [
+    {
+      "source": "Kyo-H.cns",
+      "label": "(HELPER)MAX大蛇薙ヘルパー",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "poweradd": "0",
+        "velset": "0,0",
+        "anim": "3020",
+        "ctrl": "0",
+        "sprpriority": "10"
+      },
+      "numericReferences": [
+        3020,
+        5700
+      ]
+    }
+  ],
+  "3100": [
+    {
+      "source": "Kyo-H.cns",
+      "label": "弱ボツ無式",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "velset": "0,0",
+        "anim": "3100",
+        "ctrl": "0",
+        "sprpriority": "2",
+        "poweradd": "0"
+      },
+      "numericReferences": [
+        166,
+        3100,
+        3101,
+        3105,
+        3206
+      ]
+    }
+  ],
+  "3110": [
+    {
+      "source": "Kyo-H.cns",
+      "label": "強ボツ無式",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "velset": "0,0",
+        "anim": "3110",
+        "ctrl": "0",
+        "sprpriority": "2",
+        "poweradd": "0"
+      },
+      "numericReferences": [
+        166,
+        3101,
+        3105,
+        3110,
+        3206
+      ]
+    }
+  ],
+  "3101": [
+    {
+      "source": "Kyo-H.cns",
+      "label": "ボツ無式　乱舞1",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "poweradd": "0",
+        "velset": "0,0",
+        "anim": "3101",
+        "ctrl": "0",
+        "sprpriority": "2"
+      },
+      "numericReferences": [
+        1326,
+        1602,
+        1607,
+        3101,
+        3102
+      ]
+    }
+  ],
+  "3102": [
+    {
+      "source": "Kyo-H.cns",
+      "label": "ボツ無式　乱舞2",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "poweradd": "0",
+        "velset": "0,0",
+        "anim": "3102",
+        "ctrl": "0",
+        "sprpriority": "2"
+      },
+      "numericReferences": [
+        1721,
+        3102
+      ]
+    }
+  ],
+  "3150": [
+    {
+      "source": "Kyo-H.cns",
+      "label": "MAXボツ無式",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "velset": "0,0",
+        "anim": "3100",
+        "ctrl": "0",
+        "sprpriority": "2",
+        "poweradd": "-1000",
+        "facep2": "1"
+      },
+      "numericReferences": [
+        166,
+        3100,
+        3105,
+        3151,
+        3206
+      ]
+    }
+  ],
+  "3151": [
+    {
+      "source": "Kyo-H.cns",
+      "label": "MAXボツ無式　乱舞1",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "poweradd": "0",
+        "velset": "0,0",
+        "anim": "3151",
+        "ctrl": "0",
+        "sprpriority": "2"
+      },
+      "numericReferences": [
+        1326,
+        1602,
+        1607,
+        3151,
+        3152
+      ]
+    }
+  ],
+  "3152": [
+    {
+      "source": "Kyo-H.cns",
+      "label": "MAXボツ無式　乱舞2",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "poweradd": "0",
+        "velset": "0,0",
+        "anim": "3152",
+        "ctrl": "0",
+        "sprpriority": "2"
+      },
+      "numericReferences": [
+        1120,
+        1121,
+        3152,
+        3251
+      ]
+    }
+  ],
+  "3200": [
+    {
+      "source": "Kyo-H.cns",
+      "label": "弱最終決戦奥義・無式",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "poweradd": "0",
+        "velset": "0,0",
+        "anim": "3200",
+        "ctrl": "0",
+        "sprpriority": "2",
+        "facep2": "1"
+      },
+      "numericReferences": [
+        0,
+        1005,
+        3200,
+        3201,
+        3205,
+        3206
+      ]
+    }
+  ],
+  "3210": [
+    {
+      "source": "Kyo-H.cns",
+      "label": "強最終決戦奥義・無式",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "poweradd": "0",
+        "velset": "0,0",
+        "anim": "3210",
+        "ctrl": "0",
+        "sprpriority": "2",
+        "facep2": "1"
+      },
+      "numericReferences": [
+        0,
+        1005,
+        3201,
+        3205,
+        3206,
+        3210
+      ]
+    }
+  ],
+  "3201": [
+    {
+      "source": "Kyo-H.cns",
+      "label": "特殊挑発",
+      "attributes": {
+        "type": "S",
+        "movetype": "I",
+        "physics": "N",
+        "anim": "3201",
+        "velset": "0,0",
+        "ctrl": "0",
+        "sprpriority": "2"
+      },
+      "numericReferences": [
+        0,
+        3201,
+        3202
+      ]
+    }
+  ],
+  "3205": [
+    {
+      "source": "Kyo-H.cns",
+      "label": "(HELPER)無式・火柱",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "ctrl": "0",
+        "anim": "3205",
+        "sprpriority": "5"
+      },
+      "numericReferences": [
+        3205,
+        5700
+      ]
+    }
+  ],
+  "3220": [
+    {
+      "source": "Kyo-H.cns",
+      "label": "(HELPER)無式ヘルパー",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "poweradd": "0",
+        "velset": "0,0",
+        "anim": "3220",
+        "ctrl": "0",
+        "sprpriority": "0"
+      },
+      "numericReferences": [
+        3220
+      ]
+    }
+  ],
+  "3250": [
+    {
+      "source": "Kyo-H.cns",
+      "label": "MAX最終決戦奥義・無式",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "poweradd": "-1000",
+        "velset": "0,0",
+        "anim": "3250",
+        "ctrl": "0",
+        "sprpriority": "2",
+        "facep2": "1"
+      },
+      "numericReferences": [
+        199,
+        1005,
+        1120,
+        1121,
+        1607,
+        3205,
+        3206,
+        3250,
+        3251
+      ]
+    }
+  ],
+  "3251": [
+    {
+      "source": "Kyo-H.cns",
+      "label": "",
+      "attributes": {
+        "type": "S",
+        "movetype": "I",
+        "physics": "N",
+        "velset": "0,0",
+        "anim": "3251",
+        "ctrl": "0",
+        "sprpriority": "2"
+      },
+      "numericReferences": [
+        0,
+        3251
+      ]
+    }
+  ],
+  "3260": [
+    {
+      "source": "Kyo-H.cns",
+      "label": "(HELPER)無式ヘルパー壱",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "poweradd": "0",
+        "velset": "0,0",
+        "anim": "3260",
+        "ctrl": "0",
+        "sprpriority": "0"
+      },
+      "numericReferences": [
+        3260
+      ]
+    }
+  ],
+  "3265": [
+    {
+      "source": "Kyo-H.cns",
+      "label": "(HELPER)無式ヘルパー弐",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "poweradd": "0",
+        "velset": "0,0",
+        "anim": "3265",
+        "ctrl": "0",
+        "sprpriority": "0"
+      },
+      "numericReferences": [
+        3265
+      ]
+    }
+  ],
+  "3270": [
+    {
+      "source": "Kyo-H.cns",
+      "label": "(HELPER)無式ヘルパー参",
+      "attributes": {
+        "type": "A",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "poweradd": "0",
+        "velset": "0,0",
+        "anim": "3270",
+        "ctrl": "0",
+        "sprpriority": "0"
+      },
+      "numericReferences": [
+        3270
+      ]
+    }
+  ],
+  "3300": [
+    {
+      "source": "Kyo-H.cns",
+      "label": "弱百八拾弐式('99)",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "poweradd": "0",
+        "velset": "0,0",
+        "anim": "3300",
+        "ctrl": "0",
+        "sprpriority": "3",
+        "facep2": "1"
+      },
+      "numericReferences": [
+        3300,
+        3301
+      ]
+    }
+  ],
+  "3310": [
+    {
+      "source": "Kyo-H.cns",
+      "label": "強百八拾弐式('99)",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "poweradd": "0",
+        "velset": "0,0",
+        "anim": "3310",
+        "ctrl": "0",
+        "sprpriority": "3",
+        "facep2": "1"
+      },
+      "numericReferences": [
+        3301,
+        3310
+      ]
+    }
+  ],
+  "3301": [
+    {
+      "source": "Kyo-H.cns",
+      "label": "百八拾弐式('99)　攻撃",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "poweradd": "0",
+        "velset": "0,0",
+        "anim": "3301",
+        "ctrl": "0",
+        "sprpriority": "3"
+      },
+      "numericReferences": [
+        3301,
+        3305
+      ]
+    }
+  ],
+  "3305": [
+    {
+      "source": "Kyo-H.cns",
+      "label": "",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "poweradd": "0",
+        "velset": "0,0",
+        "anim": "3305",
+        "ctrl": "0",
+        "sprpriority": "3"
+      },
+      "numericReferences": [
+        0,
+        3305,
+        3315
+      ]
+    }
+  ],
+  "3350": [
+    {
+      "source": "Kyo-H.cns",
+      "label": "MAX百八拾弐式('99)",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "poweradd": "-1000",
+        "velset": "0,0",
+        "anim": "ifelse(var(10) = 0,3310,3300)",
+        "ctrl": "0",
+        "sprpriority": "3",
+        "facep2": "1"
+      },
+      "numericReferences": [
+        3351
+      ]
+    }
+  ],
+  "3351": [
+    {
+      "source": "Kyo-H.cns",
+      "label": "百八拾弐式('99)　攻撃",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "poweradd": "0",
+        "velset": "0,0",
+        "anim": "3301",
+        "ctrl": "0",
+        "sprpriority": "3"
+      },
+      "numericReferences": [
+        3301,
+        3355
+      ]
+    }
+  ],
+  "3355": [
+    {
+      "source": "Kyo-H.cns",
+      "label": "",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "poweradd": "0",
+        "velset": "0,0",
+        "anim": "ifelse(var(10) = 0,3315,3355)",
+        "ctrl": "0",
+        "sprpriority": "3"
+      },
+      "numericReferences": [
+        0,
+        3356
+      ]
+    }
+  ],
+  "3400": [
+    {
+      "source": "Kyo-H.cns",
+      "label": "弱百八拾弐式(2000)",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "poweradd": "0",
+        "velset": "0,0",
+        "anim": "3400",
+        "ctrl": "0",
+        "sprpriority": "3",
+        "facep2": "1"
+      },
+      "numericReferences": [
+        3400,
+        3401,
+        3405
+      ]
+    }
+  ],
+  "3410": [
+    {
+      "source": "Kyo-H.cns",
+      "label": "強百八拾弐式(2000)",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "poweradd": "0",
+        "velset": "0,0",
+        "anim": "3410",
+        "ctrl": "0",
+        "sprpriority": "3",
+        "facep2": "1"
+      },
+      "numericReferences": [
+        3401,
+        3405,
+        3410
+      ]
+    }
+  ],
+  "3401": [
+    {
+      "source": "Kyo-H.cns",
+      "label": "百八拾弐式(2000)　攻撃",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "poweradd": "0",
+        "velset": "0,0",
+        "anim": "3401",
+        "ctrl": "0",
+        "sprpriority": "3"
+      },
+      "numericReferences": [
+        3401,
+        3402,
+        3405
+      ]
+    }
+  ],
+  "3405": [
+    {
+      "source": "Kyo-H.cns",
+      "label": "",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "poweradd": "0",
+        "velset": "0,0",
+        "anim": "3405",
+        "ctrl": "0",
+        "sprpriority": "3"
+      },
+      "numericReferences": [
+        0,
+        1602,
+        3405,
+        3406,
+        3415
+      ]
+    }
+  ],
+  "3450": [
+    {
+      "source": "Kyo-H.cns",
+      "label": "MAX百八拾弐式(2000)",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "poweradd": "-1000",
+        "velset": "0,0",
+        "anim": "3400",
+        "ctrl": "0",
+        "sprpriority": "3",
+        "facep2": "1"
+      },
+      "numericReferences": [
+        3400,
+        3451,
+        3455
+      ]
+    }
+  ],
+  "3451": [
+    {
+      "source": "Kyo-H.cns",
+      "label": "",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "poweradd": "0",
+        "velset": "0,0",
+        "anim": "3401",
+        "ctrl": "0",
+        "sprpriority": "3"
+      },
+      "numericReferences": [
+        3401,
+        3402,
+        3452,
+        3455
+      ]
+    }
+  ],
+  "3455": [
+    {
+      "source": "Kyo-H.cns",
+      "label": "",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "poweradd": "0",
+        "velset": "0,0",
+        "anim": "3415",
+        "ctrl": "0",
+        "sprpriority": "3"
+      },
+      "numericReferences": [
+        0,
+        1602,
+        3406,
+        3415,
+        3456,
+        3457,
+        3458,
+        3459
+      ]
+    }
+  ],
+  "3500": [
+    {
+      "source": "Kyo-H.cns",
+      "label": "伍百弐拾四式・神塵",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "poweradd": "0",
+        "velset": "0,0",
+        "anim": "3500",
+        "ctrl": "0",
+        "sprpriority": "3",
+        "facep2": "1"
+      },
+      "numericReferences": [
+        0,
+        3500
+      ]
+    }
+  ],
+  "3501": [
+    {
+      "source": "Kyo-H.cns",
+      "label": "",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "velset": "0,0",
+        "anim": "3501",
+        "ctrl": "0",
+        "sprpriority": "3"
+      },
+      "numericReferences": [
+        0,
+        1,
+        3356,
+        3501,
+        3502,
+        3503,
+        6021
+      ]
+    }
+  ],
+  "3502": [
+    {
+      "source": "Kyo-H.cns",
+      "label": "(ENEMY)投げ掴み",
+      "attributes": {
+        "type": "S",
+        "movetype": "H",
+        "physics": "N",
+        "velset": "0,0"
+      },
+      "numericReferences": [
+        0,
+        3502
+      ]
+    }
+  ],
+  "3503": [
+    {
+      "source": "Kyo-H.cns",
+      "label": "(ENEMY)長時間よろけ",
+      "attributes": {
+        "type": "S",
+        "movetype": "H",
+        "physics": "N",
+        "velset": "0,0"
+      },
+      "numericReferences": [
+        0,
+        3502,
+        3504,
+        5620
+      ]
+    }
+  ],
+  "3504": [
+    {
+      "source": "Kyo-H.cns",
+      "label": "",
+      "attributes": {
+        "type": "S",
+        "movetype": "H",
+        "physics": "N",
+        "velset": "0,0"
+      },
+      "numericReferences": [
+        0,
+        3503
+      ]
+    }
+  ],
+  "3550": [
+    {
+      "source": "Kyo-H.cns",
+      "label": "MAX伍百弐拾四式・神塵",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "poweradd": "-1000",
+        "velset": "0,0",
+        "anim": "3500",
+        "ctrl": "0",
+        "sprpriority": "3",
+        "facep2": "1"
+      },
+      "numericReferences": [
+        0,
+        3500
+      ]
+    }
+  ],
+  "3551": [
+    {
+      "source": "Kyo-H.cns",
+      "label": "",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "velset": "0,0",
+        "anim": "3551",
+        "ctrl": "0",
+        "sprpriority": "3"
+      },
+      "numericReferences": [
+        0,
+        1,
+        3502,
+        3503,
+        3551,
+        6021,
+        6105
+      ]
+    }
+  ],
+  "3555": [
+    {
+      "source": "Kyo-H.cns",
+      "label": "2001",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "velset": "0,0",
+        "anim": "3555",
+        "ctrl": "0",
+        "sprpriority": "3"
+      },
+      "numericReferences": [
+        0,
+        1602,
+        1607,
+        3555,
+        3556
+      ]
+    }
+  ],
+  "3556": [
+    {
+      "source": "Kyo-H.cns",
+      "label": "",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "velset": "0,0",
+        "anim": "3556",
+        "ctrl": "0",
+        "sprpriority": "5"
+      },
+      "numericReferences": [
+        0,
+        3556,
+        3557
+      ]
+    }
+  ],
+  "3557": [
+    {
+      "source": "Kyo-H.cns",
+      "label": "",
+      "attributes": {
+        "type": "S",
+        "movetype": "I",
+        "physics": "N",
+        "juggle": "0",
+        "poweradd": "0",
+        "velset": "0,0",
+        "anim": "1105",
+        "ctrl": "0",
+        "sprpriority": "2"
+      },
+      "numericReferences": [
+        0,
+        1105
+      ]
+    }
+  ],
+  "3560": [
+    {
+      "source": "Kyo-H.cns",
+      "label": "発動",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "poweradd": "0",
+        "velset": "0,0",
+        "anim": "3560",
+        "ctrl": "0",
+        "sprpriority": "5"
+      },
+      "numericReferences": [
+        0,
+        1326,
+        1602,
+        1607,
+        3560,
+        3561
+      ]
+    }
+  ],
+  "3561": [
+    {
+      "source": "Kyo-H.cns",
+      "label": "",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "poweradd": "0",
+        "velset": "0,0",
+        "anim": "3561",
+        "ctrl": "0",
+        "sprpriority": "5"
+      },
+      "numericReferences": [
+        0,
+        3561,
+        3562
+      ]
+    }
+  ],
+  "3562": [
+    {
+      "source": "Kyo-H.cns",
+      "label": "",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "poweradd": "0",
+        "velset": "0,0",
+        "anim": "3562",
+        "ctrl": "0",
+        "sprpriority": "2"
+      },
+      "numericReferences": [
+        0,
+        3025,
+        3562
+      ]
+    }
+  ],
+  "3563": [
+    {
+      "source": "Kyo-H.cns",
+      "label": "(HELPER)神塵(XI)　大蛇薙ヘルパー",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "poweradd": "0",
+        "velset": "0,0",
+        "anim": "3020",
+        "ctrl": "0",
+        "sprpriority": "10"
+      },
+      "numericReferences": [
+        3020,
+        5700
+      ]
+    }
+  ],
+  "200": [
+    {
+      "source": "Kyo-N.cns",
+      "label": "やれる事はいっぱいあるので、ステートコントローラやトリガーを覚えて / どんどん技などを作っていきましょう。 / ※Statedefのmovetypeパラメータが「A」以外になっている場合、 / HitDefのステートコントローラを設置しても攻撃判定は無効になります（攻撃が空振る）。 / 攻撃させたいならば、必ず「movetype = A」にしてください。",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "velset": "0,0",
+        "ctrl": "0",
+        "anim": "200"
+      },
+      "numericReferences": [
+        0,
+        200,
+        201,
+        202
+      ]
+    }
+  ],
+  "205": [
+    {
+      "source": "Kyo-N.cns",
+      "label": "近距離立ち弱パンチ / CNS レベル: 基本",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "velset": "0,0",
+        "ctrl": "0",
+        "anim": "205",
+        "poweradd": "0",
+        "sprpriority": "2",
+        "facep2": "1"
+      },
+      "numericReferences": [
+        0,
+        201,
+        202,
+        205
+      ]
+    }
+  ],
+  "210": [
+    {
+      "source": "Kyo-N.cns",
+      "label": "遠距離立ち強パンチ",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "poweradd": "0",
+        "ctrl": "0",
+        "velset": "0,0",
+        "anim": "210",
+        "sprpriority": "2",
+        "facep2": "1"
+      },
+      "numericReferences": [
+        0,
+        210,
+        211
+      ]
+    }
+  ],
+  "215": [
+    {
+      "source": "Kyo-N.cns",
+      "label": "近距離立ち強パンチ / CNS レベル: 基本",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "poweradd": "0",
+        "ctrl": "0",
+        "velset": "0,0",
+        "anim": "215",
+        "sprpriority": "2",
+        "facep2": "1"
+      },
+      "numericReferences": [
+        0,
+        215,
+        216,
+        217
+      ]
+    }
+  ],
+  "230": [
+    {
+      "source": "Kyo-N.cns",
+      "label": "遠距離立ち弱キック / CNS レベル: 基本",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "poweradd": "0",
+        "ctrl": "0",
+        "velset": "0,0",
+        "anim": "230",
+        "sprpriority": "2",
+        "facep2": "1"
+      },
+      "numericReferences": [
+        0,
+        230,
+        231,
+        232
+      ]
+    }
+  ],
+  "235": [
+    {
+      "source": "Kyo-N.cns",
+      "label": "近距離立ち弱キック / CNS レベル: 基本",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "poweradd": "0",
+        "ctrl": "0",
+        "velset": "0,0",
+        "anim": "235",
+        "sprpriority": "2",
+        "facep2": "1"
+      },
+      "numericReferences": [
+        0,
+        231,
+        235,
+        236
+      ]
+    }
+  ],
+  "240": [
+    {
+      "source": "Kyo-N.cns",
+      "label": "遠距離立ち強キック / CNS レベル: 基本",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "poweradd": "0",
+        "ctrl": "0",
+        "velset": "0,0",
+        "anim": "240",
+        "sprpriority": "2",
+        "facep2": "1"
+      },
+      "numericReferences": [
+        0,
+        240,
+        241,
+        242,
+        243
+      ]
+    }
+  ],
+  "245": [
+    {
+      "source": "Kyo-N.cns",
+      "label": "近距離立ち強キック / CNS レベル: 基本",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "poweradd": "0",
+        "ctrl": "0",
+        "velset": "0,0",
+        "anim": "245",
+        "sprpriority": "2",
+        "facep2": "1"
+      },
+      "numericReferences": [
+        0,
+        245,
+        246,
+        247
+      ]
+    }
+  ],
+  "400": [
+    {
+      "source": "Kyo-N.cns",
+      "label": "忘れずに設定しなければなりません。 / この場合、「attr = C, NA」は「Crouching, Normal Attack（しゃがみ通常攻撃）」を表します。 / このステートのHitDefはpriority（攻撃優先度）が3にセットされています。 / やられ判定ボックス(Clsn2)に被っている自分と相手の攻撃判定ボックス(Clsn1)が交差した時、 / 4以上ならば相手に打ち勝ち、3未満ならば相手に打ち負け、相手のpriorityも3ならば相打ちになります。",
+      "attributes": {
+        "type": "C",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "poweradd": "0",
+        "ctrl": "0",
+        "velset": "0,0",
+        "anim": "400",
+        "sprpriority": "2",
+        "facep2": "1"
+      },
+      "numericReferences": [
+        11,
+        400,
+        401,
+        402
+      ]
+    }
+  ],
+  "410": [
+    {
+      "source": "Kyo-N.cns",
+      "label": "しゃがみ強パンチ / CNS レベル: 基本",
+      "attributes": {
+        "type": "C",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "poweradd": "0",
+        "ctrl": "0",
+        "velset": "0,0",
+        "anim": "410",
+        "sprpriority": "2",
+        "facep2": "1"
+      },
+      "numericReferences": [
+        11,
+        410,
+        411,
+        412
+      ]
+    }
+  ],
+  "430": [
+    {
+      "source": "Kyo-N.cns",
+      "label": "しゃがみ弱キック / CNS レベル: 基本 / 簡単なしゃがみ攻撃です。HitDefのguardflagが「L(Low)」に設定されています。 / 相手が立ちガードと空中ガードが出来ないようになっています。",
+      "attributes": {
+        "type": "C",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "poweradd": "0",
+        "ctrl": "0",
+        "velset": "0,0",
+        "anim": "430",
+        "sprpriority": "2",
+        "facep2": "1"
+      },
+      "numericReferences": [
+        11,
+        430,
+        431,
+        432
+      ]
+    }
+  ],
+  "440": [
+    {
+      "source": "Kyo-N.cns",
+      "label": "横に倒れている相手にまで攻撃を当てる事が出来ます。 / しかし通常より与えるダメージが少なくなるので注意しましょう。 / さらに「fall = 1」の項目が追加されていますが、これは攻撃をヒットさせたら / 相手を「ダウン効果のある吹っ飛び状態」にする事が出来ます。 / 前述（★１）の通り、ジャグルポイントが溜まります。",
+      "attributes": {
+        "type": "C",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "poweradd": "0",
+        "ctrl": "0",
+        "velset": "0,0",
+        "anim": "440",
+        "sprpriority": "2",
+        "facep2": "1"
+      },
+      "numericReferences": [
+        11,
+        440,
+        441,
+        442
+      ]
+    }
+  ],
+  "600": [
+    {
+      "source": "Kyo-N.cns",
+      "label": "ジャンプ弱パンチ / CNS レベル: 基本 / これらの空中の通常攻撃にChangeStateがありません。 / physicsがAなので、地上に着地すれば（キャラのPos Yが０以上の時に） / 自動で[Statedef 52]にステートが変更されるからです。",
+      "attributes": {
+        "type": "A",
+        "movetype": "A",
+        "physics": "A",
+        "juggle": "0",
+        "poweradd": "0",
+        "ctrl": "0",
+        "anim": "600",
+        "sprpriority": "2"
+      },
+      "numericReferences": [
+        600,
+        601,
+        602
+      ]
+    }
+  ],
+  "610": [
+    {
+      "source": "Kyo-N.cns",
+      "label": "ジャンプ強パンチ / CNS レベル: 基本",
+      "attributes": {
+        "type": "A",
+        "movetype": "A",
+        "physics": "A",
+        "juggle": "0",
+        "poweradd": "0",
+        "ctrl": "0",
+        "anim": "610",
+        "sprpriority": "2"
+      },
+      "numericReferences": [
+        610,
+        611,
+        612
+      ]
+    }
+  ],
+  "630": [
+    {
+      "source": "Kyo-N.cns",
+      "label": "ジャンプ弱キック / CNS レベル: 基本",
+      "attributes": {
+        "type": "A",
+        "movetype": "A",
+        "physics": "A",
+        "juggle": "0",
+        "poweradd": "0",
+        "ctrl": "0",
+        "anim": "630",
+        "sprpriority": "2"
+      },
+      "numericReferences": [
+        630,
+        631,
+        632,
+        635
+      ]
+    }
+  ],
+  "640": [
+    {
+      "source": "Kyo-N.cns",
+      "label": "ジャンプ強キック / CNS レベル: 基本",
+      "attributes": {
+        "type": "A",
+        "movetype": "A",
+        "physics": "A",
+        "juggle": "0",
+        "poweradd": "0",
+        "ctrl": "0",
+        "anim": "640",
+        "sprpriority": "2"
+      },
+      "numericReferences": [
+        640,
+        641,
+        642,
+        645
+      ]
+    }
+  ],
+  "300": [
+    {
+      "source": "Kyo-N.cns",
+      "label": "特殊技 / 外式・轟斧　陽",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "poweradd": "0",
+        "ctrl": "0",
+        "velset": "0,0",
+        "anim": "300",
+        "sprpriority": "2",
+        "facep2": "1"
+      },
+      "numericReferences": [
+        0,
+        300,
+        301,
+        302
+      ]
+    }
+  ],
+  "305": [
+    {
+      "source": "Kyo-N.cns",
+      "label": "外式・轟斧　陽　キャンセルver",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "poweradd": "0",
+        "ctrl": "0",
+        "velset": "0,0",
+        "anim": "300",
+        "sprpriority": "2",
+        "facep2": "1"
+      },
+      "numericReferences": [
+        0,
+        300,
+        305
+      ]
+    }
+  ],
+  "310": [
+    {
+      "source": "Kyo-N.cns",
+      "label": "八拾八式",
+      "attributes": {
+        "type": "C",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "poweradd": "0",
+        "ctrl": "0",
+        "velset": "0,0",
+        "anim": "310",
+        "sprpriority": "2",
+        "facep2": "1"
+      },
+      "numericReferences": [
+        11,
+        310
+      ]
+    }
+  ],
+  "320": [
+    {
+      "source": "Kyo-N.cns",
+      "label": "外式・奈落落とし",
+      "attributes": {
+        "type": "A",
+        "movetype": "A",
+        "physics": "A",
+        "juggle": "0",
+        "poweradd": "0",
+        "ctrl": "0",
+        "anim": "320",
+        "sprpriority": "3"
+      },
+      "numericReferences": [
+        320,
+        321
+      ]
+    }
+  ],
+  "330": [
+    {
+      "source": "Kyo-N.cns",
+      "label": "黒咬み",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "poweradd": "0",
+        "ctrl": "0",
+        "velset": "0,0",
+        "anim": "330",
+        "sprpriority": "2",
+        "facep2": "1"
+      },
+      "numericReferences": [
+        0,
+        330
+      ]
+    }
+  ],
+  "340": [
+    {
+      "source": "Kyo-N.cns",
+      "label": "穂振",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "poweradd": "0",
+        "ctrl": "0",
+        "velset": "0,0",
+        "anim": "340",
+        "sprpriority": "2",
+        "facep2": "1"
+      },
+      "numericReferences": [
+        0,
+        340
+      ]
+    }
+  ],
+  "345": [
+    {
+      "source": "Kyo-N.cns",
+      "label": "穂振　キャンセルver",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "poweradd": "0",
+        "ctrl": "0",
+        "velset": "0,0",
+        "anim": "345",
+        "sprpriority": "2"
+      },
+      "numericReferences": [
+        0,
+        345
+      ]
+    }
+  ],
+  "350": [
+    {
+      "source": "Kyo-N.cns",
+      "label": "砌穿ち",
+      "attributes": {
+        "type": "C",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "poweradd": "0",
+        "ctrl": "0",
+        "velset": "0,0",
+        "anim": "350",
+        "sprpriority": "2",
+        "facep2": "1"
+      },
+      "numericReferences": [
+        11,
+        350
+      ]
+    }
+  ],
+  "800": [
+    {
+      "source": "Kyo-N.cns",
+      "label": "それぞれ専用のステートを新しく作る必要があります。 / 投げ以外の攻撃のHitDefにも付ける事が可能ですが、同じ位の注意力が必要です。 / p2statenoで相手がこちら側の制御を受けている状態を確認する事も出来ます。 / デバッグモードだと白い文字が色々出てきますが、 / 相手側の情報の時に黄色い文字に変化すれば、相手が制御を受けている事になります。",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "velset": "0,0",
+        "ctrl": "0",
+        "anim": "800",
+        "sprpriority": "2",
+        "facep2": "1"
+      },
+      "numericReferences": [
+        0,
+        215,
+        800
+      ]
+    }
+  ],
+  "805": [
+    {
+      "source": "Kyo-N.cns",
+      "label": "K投げ / CNS レベル: 中級",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "velset": "0,0",
+        "ctrl": "0",
+        "anim": "800",
+        "sprpriority": "2",
+        "facep2": "1"
+      },
+      "numericReferences": [
+        0,
+        245,
+        800
+      ]
+    }
+  ],
+  "810": [
+    {
+      "source": "Kyo-N.cns",
+      "label": "投げ１・投げている（自分）",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "anim": "810",
+        "sprpriority": "2"
+      },
+      "numericReferences": [
+        0,
+        810,
+        815,
+        5945,
+        6020
+      ]
+    }
+  ],
+  "815": [
+    {
+      "source": "Kyo-N.cns",
+      "label": "投げ１・投げられている（相手の動作）動作",
+      "attributes": {
+        "type": "S",
+        "movetype": "H",
+        "physics": "N",
+        "velset": "0,0"
+      },
+      "numericReferences": [
+        1,
+        815,
+        816
+      ]
+    }
+  ],
+  "816": [
+    {
+      "source": "Kyo-N.cns",
+      "label": "",
+      "attributes": {
+        "type": "A",
+        "movetype": "H",
+        "physics": "N",
+        "velset": "0,0"
+      },
+      "numericReferences": [
+        5030,
+        5100
+      ]
+    }
+  ],
+  "820": [
+    {
+      "source": "Kyo-N.cns",
+      "label": "投げ２・投げている（自分）",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "anim": "820",
+        "sprpriority": "2"
+      },
+      "numericReferences": [
+        0,
+        820,
+        825,
+        5945,
+        6020,
+        6040
+      ]
+    }
+  ],
+  "825": [
+    {
+      "source": "Kyo-N.cns",
+      "label": "投げ１・投げられている（相手の動作）動作",
+      "attributes": {
+        "type": "A",
+        "movetype": "H",
+        "physics": "N",
+        "velset": "0,0"
+      },
+      "numericReferences": [
+        1,
+        825,
+        826
+      ]
+    }
+  ],
+  "826": [
+    {
+      "source": "Kyo-N.cns",
+      "label": "",
+      "attributes": {
+        "type": "A",
+        "movetype": "H",
+        "physics": "N",
+        "velset": "0,0"
+      },
+      "numericReferences": [
+        5160,
+        5690
+      ]
+    }
+  ],
+  "290": [
+    {
+      "source": "Kyo-N.cns",
+      "label": "通常技空中ヒット時の相手ステート(KOF用) / HITA_SHAKE",
+      "attributes": {
+        "type": "A",
+        "movetype": "H",
+        "physics": "N",
+        "velset": "0,0"
+      },
+      "numericReferences": [
+        291,
+        5030
+      ]
+    }
+  ],
+  "291": [
+    {
+      "source": "Kyo-N.cns",
+      "label": "HITA_UP (initial going up)",
+      "attributes": {
+        "type": "A",
+        "movetype": "H",
+        "physics": "N",
+        "ctrl": "0"
+      },
+      "numericReferences": [
+        292,
+        293
+      ]
+    }
+  ],
+  "292": [
+    {
+      "source": "Kyo-N.cns",
+      "label": "HITA_UP_T (transition)",
+      "attributes": {
+        "type": "A",
+        "movetype": "H",
+        "physics": "N"
+      },
+      "numericReferences": [
+        293,
+        5035
+      ]
+    }
+  ],
+  "293": [
+    {
+      "source": "Kyo-N.cns",
+      "label": "HITA_RECOV (recovering in air, not falling)",
+      "attributes": {
+        "type": "A",
+        "movetype": "H",
+        "physics": "N"
+      },
+      "numericReferences": [
+        52,
+        5040,
+        5050
+      ]
+    }
+  ],
+  "1000": [
+    {
+      "source": "Kyo-S.cns",
+      "label": "ここからは必殺技のステート / 弱百八式・闇払い",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "poweradd": "floor(3*fvar(8))",
+        "velset": "0,0",
+        "anim": "1000",
+        "ctrl": "0",
+        "sprpriority": "3",
+        "facep2": "1"
+      },
+      "numericReferences": [
+        0,
+        1000,
+        1001,
+        1005
+      ]
+    }
+  ],
+  "1010": [
+    {
+      "source": "Kyo-S.cns",
+      "label": "強百八式・闇払い",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "poweradd": "floor(3*fvar(8))",
+        "velset": "0,0",
+        "anim": "1010",
+        "ctrl": "0",
+        "sprpriority": "3",
+        "facep2": "1"
+      },
+      "numericReferences": [
+        0,
+        1005,
+        1010,
+        1011
+      ]
+    }
+  ],
+  "1020": [
+    {
+      "source": "Kyo-S.cns",
+      "label": "(HELPER)闇払い・ヘルパー",
+      "attributes": {
+        "type": "S",
+        "movetype": "I",
+        "physics": "N",
+        "ctrl": "0",
+        "anim": "1020",
+        "sprpriority": "5"
+      },
+      "numericReferences": [
+        1020,
+        1025
+      ]
+    }
+  ],
+  "1025": [
+    {
+      "source": "Kyo-S.cns",
+      "label": "",
+      "attributes": {
+        "type": "S",
+        "movetype": "I",
+        "physics": "N",
+        "velset": "0,0",
+        "anim": "9999"
+      },
+      "numericReferences": [
+        9999
+      ]
+    }
+  ],
+  "1100": [
+    {
+      "source": "Kyo-S.cns",
+      "label": "弱百式・鬼焼き",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "poweradd": "floor(6*fvar(8))",
+        "velset": "0,0",
+        "anim": "1100",
+        "ctrl": "0",
+        "sprpriority": "3",
+        "facep2": "1"
+      },
+      "numericReferences": [
+        1100,
+        1101,
+        1102,
+        1103,
+        1105,
+        1120,
+        1121
+      ]
+    }
+  ],
+  "1105": [
+    {
+      "source": "Kyo-S.cns",
+      "label": "trigger1 = Vel Y > 0 && Pos Y >= 0",
+      "attributes": {
+        "type": "S",
+        "movetype": "I",
+        "physics": "N",
+        "juggle": "0",
+        "poweradd": "0",
+        "velset": "0,0",
+        "anim": "1105",
+        "ctrl": "0",
+        "sprpriority": "2"
+      },
+      "numericReferences": [
+        0,
+        1105
+      ]
+    }
+  ],
+  "1110": [
+    {
+      "source": "Kyo-S.cns",
+      "label": "強百式・鬼焼き",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "poweradd": "floor(6*fvar(8))",
+        "velset": "0,0",
+        "anim": "1110",
+        "ctrl": "0",
+        "sprpriority": "3",
+        "facep2": "1"
+      },
+      "numericReferences": [
+        1110,
+        1111,
+        1112,
+        1113,
+        1115,
+        1120,
+        1121
+      ]
+    }
+  ],
+  "1115": [
+    {
+      "source": "Kyo-S.cns",
+      "label": "trigger1 = Vel Y > 0 && Pos Y >= 0",
+      "attributes": {
+        "type": "S",
+        "movetype": "I",
+        "physics": "N",
+        "juggle": "0",
+        "poweradd": "0",
+        "velset": "0,0",
+        "anim": "1115",
+        "ctrl": "0",
+        "sprpriority": "2"
+      },
+      "numericReferences": [
+        0,
+        1115
+      ]
+    }
+  ],
+  "1200": [
+    {
+      "source": "Kyo-S.cns",
+      "label": "弱七拾五式・改",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "poweradd": "0",
+        "velset": "0,0",
+        "anim": "1200",
+        "ctrl": "0",
+        "sprpriority": "5",
+        "facep2": "1"
+      },
+      "numericReferences": [
+        1105,
+        1200,
+        1201
+      ]
+    }
+  ],
+  "1201": [
+    {
+      "source": "Kyo-S.cns",
+      "label": "弱七拾五式・改　二段目",
+      "attributes": {
+        "type": "A",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "poweradd": "0",
+        "anim": "1202",
+        "ctrl": "0",
+        "sprpriority": "5"
+      },
+      "numericReferences": [
+        1105,
+        1202
+      ]
+    }
+  ],
+  "1210": [
+    {
+      "source": "Kyo-S.cns",
+      "label": "強七拾五式・改",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "poweradd": "0",
+        "velset": "0,0",
+        "anim": "1210",
+        "ctrl": "0",
+        "sprpriority": "5",
+        "facep2": "1"
+      },
+      "numericReferences": [
+        1105,
+        1210,
+        1211
+      ]
+    }
+  ],
+  "1211": [
+    {
+      "source": "Kyo-S.cns",
+      "label": "強七拾五式・改　二段目",
+      "attributes": {
+        "type": "A",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "poweradd": "0",
+        "anim": "1202",
+        "ctrl": "0",
+        "sprpriority": "5"
+      },
+      "numericReferences": [
+        1105,
+        1202
+      ]
+    }
+  ],
+  "1300": [
+    {
+      "source": "Kyo-S.cns",
+      "label": "弱九百拾式・鵺摘み",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "poweradd": "floor(2*fvar(8))",
+        "velset": "0,0",
+        "anim": "1300",
+        "ctrl": "0",
+        "sprpriority": "2",
+        "facep2": "1"
+      },
+      "numericReferences": [
+        0,
+        1300
+      ]
+    }
+  ],
+  "1310": [
+    {
+      "source": "Kyo-S.cns",
+      "label": "強九百拾式・鵺摘み",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "poweradd": "floor(2*fvar(8))",
+        "velset": "0,0",
+        "anim": "1310",
+        "ctrl": "0",
+        "sprpriority": "2",
+        "facep2": "1"
+      },
+      "numericReferences": [
+        0,
+        1310
+      ]
+    }
+  ],
+  "1320": [
+    {
+      "source": "Kyo-S.cns",
+      "label": "外式・虎伏せ",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "poweradd": "floor(2*fvar(8))",
+        "velset": "0,0",
+        "anim": "1320",
+        "ctrl": "0",
+        "sprpriority": "5"
+      },
+      "numericReferences": [
+        0,
+        1320
+      ]
+    }
+  ],
+  "1325": [
+    {
+      "source": "Kyo-S.cns",
+      "label": "外式・龍射り",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "poweradd": "floor(2*fvar(8))",
+        "velset": "0,0",
+        "anim": "1325",
+        "ctrl": "0",
+        "sprpriority": "5"
+      },
+      "numericReferences": [
+        0,
+        1325
+      ]
+    }
+  ],
+  "1400": [
+    {
+      "source": "Kyo-S.cns",
+      "label": "弱弐百拾弐式・琴月　陽",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "poweradd": "floor(7*fvar(8))",
+        "velset": "0,0",
+        "anim": "1400",
+        "ctrl": "0",
+        "sprpriority": "2",
+        "facep2": "1"
+      },
+      "numericReferences": [
+        1400,
+        1401,
+        1405
+      ]
+    }
+  ],
+  "1410": [
+    {
+      "source": "Kyo-S.cns",
+      "label": "強弐百拾弐式・琴月　陽",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "poweradd": "floor(7*fvar(8))",
+        "velset": "0,0",
+        "anim": "1400",
+        "ctrl": "0",
+        "sprpriority": "2",
+        "facep2": "1"
+      },
+      "numericReferences": [
+        1400,
+        1401,
+        1405
+      ]
+    }
+  ],
+  "1401": [
+    {
+      "source": "Kyo-S.cns",
+      "label": "移動終了",
+      "attributes": {
+        "type": "S",
+        "movetype": "I",
+        "physics": "N",
+        "juggle": "0",
+        "poweradd": "0",
+        "anim": "1401",
+        "ctrl": "0",
+        "sprpriority": "2"
+      },
+      "numericReferences": [
+        0,
+        1401
+      ]
+    }
+  ],
+  "1405": [
+    {
+      "source": "Kyo-S.cns",
+      "label": "琴月　肘打ち",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "poweradd": "0",
+        "ctrl": "0",
+        "anim": "1405",
+        "sprpriority": "5"
+      },
+      "numericReferences": [
+        0,
+        1405,
+        1406
+      ]
+    }
+  ],
+  "1406": [
+    {
+      "source": "Kyo-S.cns",
+      "label": "琴月　掴み",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "poweradd": "0",
+        "ctrl": "0",
+        "velset": "0,0",
+        "anim": "1406",
+        "sprpriority": "5"
+      },
+      "numericReferences": [
+        0,
+        1406
+      ]
+    }
+  ],
+  "1407": [
+    {
+      "source": "Kyo-S.cns",
+      "label": "琴月　爆破",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "poweradd": "0",
+        "ctrl": "0",
+        "velset": "0,0",
+        "anim": "1407",
+        "sprpriority": "5"
+      },
+      "numericReferences": [
+        0,
+        1407,
+        1421,
+        6105
+      ]
+    }
+  ],
+  "1420": [
+    {
+      "source": "Kyo-S.cns",
+      "label": "投げられている相手の動作",
+      "attributes": {
+        "type": "A",
+        "movetype": "H",
+        "physics": "N",
+        "velset": "0,0"
+      },
+      "numericReferences": [
+        1,
+        1420,
+        5050
+      ]
+    }
+  ],
+  "1421": [
+    {
+      "source": "Kyo-S.cns",
+      "label": "",
+      "attributes": {
+        "type": "A",
+        "movetype": "H",
+        "physics": "N",
+        "velset": "0,0"
+      },
+      "numericReferences": [
+        5690
+      ]
+    }
+  ],
+  "1500": [
+    {
+      "source": "Kyo-S.cns",
+      "label": "弱百壱式・朧車",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "poweradd": "floor(6*fvar(8))",
+        "velset": "0,0",
+        "anim": "1500",
+        "ctrl": "0",
+        "sprpriority": "5",
+        "facep2": "1"
+      },
+      "numericReferences": [
+        1105,
+        1500,
+        1501
+      ]
+    }
+  ],
+  "1510": [
+    {
+      "source": "Kyo-S.cns",
+      "label": "trigger1 = Vel Y > 0 && Pos Y >= 0 / 強百壱式・朧車",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "poweradd": "floor(6*fvar(8))",
+        "velset": "0,0",
+        "anim": "1510",
+        "ctrl": "0",
+        "sprpriority": "5",
+        "facep2": "1"
+      },
+      "numericReferences": [
+        1105,
+        1510,
+        1511
+      ]
+    }
+  ],
+  "1600": [
+    {
+      "source": "Kyo-S.cns",
+      "label": "trigger1 = Vel Y > 0 && Pos Y >= 0 / 百拾四式・荒咬み",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "poweradd": "floor(3*fvar(8))",
+        "velset": "0,0",
+        "anim": "1600",
+        "ctrl": "0",
+        "sprpriority": "3",
+        "facep2": "1"
+      },
+      "numericReferences": [
+        0,
+        1600,
+        1601,
+        1602,
+        1605,
+        1620
+      ]
+    }
+  ],
+  "1605": [
+    {
+      "source": "Kyo-S.cns",
+      "label": "百弐拾八式・九傷",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "poweradd": "floor(2*fvar(8))",
+        "velset": "0,0",
+        "anim": "1605",
+        "ctrl": "0",
+        "sprpriority": "3"
+      },
+      "numericReferences": [
+        0,
+        1605,
+        1606,
+        1607,
+        1610,
+        1615
+      ]
+    }
+  ],
+  "1610": [
+    {
+      "source": "Kyo-S.cns",
+      "label": "百弐拾七式・八錆",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "poweradd": "floor(2*fvar(8))",
+        "velset": "0,0",
+        "anim": "1610",
+        "ctrl": "0",
+        "sprpriority": "3"
+      },
+      "numericReferences": [
+        0,
+        1326,
+        1610,
+        1611
+      ]
+    }
+  ],
+  "1615": [
+    {
+      "source": "Kyo-S.cns",
+      "label": "百弐拾五式・七瀬",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "poweradd": "floor(2*fvar(8))",
+        "velset": "0,0",
+        "anim": "1615",
+        "ctrl": "0",
+        "sprpriority": "3"
+      },
+      "numericReferences": [
+        0,
+        1615,
+        1616
+      ]
+    }
+  ],
+  "1620": [
+    {
+      "source": "Kyo-S.cns",
+      "label": "百弐拾七式・八錆",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "poweradd": "floor(2*fvar(8))",
+        "velset": "0,0",
+        "anim": "1620",
+        "ctrl": "0",
+        "sprpriority": "3"
+      },
+      "numericReferences": [
+        0,
+        1326,
+        1620,
+        1621,
+        1625,
+        1630
+      ]
+    }
+  ],
+  "1625": [
+    {
+      "source": "Kyo-S.cns",
+      "label": "外式・砌穿ち",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "poweradd": "floor(2*fvar(8))",
+        "velset": "0,0",
+        "anim": "1625",
+        "ctrl": "0",
+        "sprpriority": "3"
+      },
+      "numericReferences": [
+        0,
+        1326,
+        1625
+      ]
+    }
+  ],
+  "1630": [
+    {
+      "source": "Kyo-S.cns",
+      "label": "琴月",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "poweradd": "floor(6*fvar(8))",
+        "ctrl": "0",
+        "velset": "0,0",
+        "anim": "1630",
+        "sprpriority": "3"
+      },
+      "numericReferences": [
+        0,
+        1630,
+        1631
+      ]
+    }
+  ],
+  "1631": [
+    {
+      "source": "Kyo-S.cns",
+      "label": "琴月（荒咬み派生）　爆破",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "poweradd": "0",
+        "ctrl": "0",
+        "velset": "0,0",
+        "anim": "1631",
+        "sprpriority": "5"
+      },
+      "numericReferences": [
+        0,
+        1421,
+        1631,
+        1632,
+        6021,
+        6105
+      ]
+    }
+  ],
+  "1632": [
+    {
+      "source": "Kyo-S.cns",
+      "label": "投げられている相手の動作",
+      "attributes": {
+        "type": "A",
+        "movetype": "H",
+        "physics": "N",
+        "velset": "0,0"
+      },
+      "numericReferences": [
+        1,
+        1632,
+        5050
+      ]
+    }
+  ],
+  "1635": [
+    {
+      "source": "Kyo-S.cns",
+      "label": "鵺摘み",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "poweradd": "floor(2*fvar(8))",
+        "velset": "0,0",
+        "anim": "1635",
+        "ctrl": "0",
+        "sprpriority": "2"
+      },
+      "numericReferences": [
+        0,
+        1607,
+        1635
+      ]
+    }
+  ],
+  "1700": [
+    {
+      "source": "Kyo-S.cns",
+      "label": "百拾五式・毒咬み",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "poweradd": "floor(2*fvar(8))",
+        "velset": "0,0",
+        "anim": "1700",
+        "ctrl": "0",
+        "sprpriority": "3",
+        "facep2": "1"
+      },
+      "numericReferences": [
+        0,
+        1602,
+        1700,
+        1701,
+        1710
+      ]
+    }
+  ],
+  "1710": [
+    {
+      "source": "Kyo-S.cns",
+      "label": "四百壱式・罪詠み",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "poweradd": "floor(2*fvar(8))",
+        "velset": "0,0",
+        "anim": "1710",
+        "ctrl": "0",
+        "sprpriority": "3"
+      },
+      "numericReferences": [
+        0,
+        1607,
+        1710,
+        1720
+      ]
+    }
+  ],
+  "1720": [
+    {
+      "source": "Kyo-S.cns",
+      "label": "四百弐式・罰詠み",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "poweradd": "floor(2*fvar(8))",
+        "velset": "0,0",
+        "anim": "1720",
+        "ctrl": "0",
+        "sprpriority": "3"
+      },
+      "numericReferences": [
+        1720,
+        1721,
+        1730
+      ]
+    }
+  ],
+  "1721": [
+    {
+      "source": "Kyo-S.cns",
+      "label": "",
+      "attributes": {
+        "type": "S",
+        "movetype": "I",
+        "physics": "N",
+        "juggle": "0",
+        "poweradd": "0",
+        "velset": "0,0",
+        "anim": "1721",
+        "ctrl": "0",
+        "sprpriority": "2"
+      },
+      "numericReferences": [
+        0,
+        1721
+      ]
+    }
+  ],
+  "1730": [
+    {
+      "source": "Kyo-S.cns",
+      "label": "百式・鬼焼き",
+      "attributes": {
+        "type": "A",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "poweradd": "floor(2*fvar(8))",
+        "anim": "1730",
+        "ctrl": "0",
+        "sprpriority": "5"
+      },
+      "numericReferences": [
+        1115,
+        1120,
+        1121,
+        1730
+      ]
+    }
+  ],
+  "1800": [
+    {
+      "source": "Kyo-S.cns",
+      "label": "弱R.E.D.kick",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "poweradd": "floor(5*fvar(8))",
+        "velset": "0,0",
+        "anim": "1800",
+        "ctrl": "0",
+        "sprpriority": "5",
+        "facep2": "1"
+      },
+      "numericReferences": [
+        1800,
+        1801
+      ]
+    }
+  ],
+  "1801": [
+    {
+      "source": "Kyo-S.cns",
+      "label": "",
+      "attributes": {
+        "type": "S",
+        "movetype": "I",
+        "physics": "N",
+        "juggle": "0",
+        "poweradd": "0",
+        "velset": "0,0",
+        "anim": "1802",
+        "ctrl": "0",
+        "sprpriority": "2"
+      },
+      "numericReferences": [
+        0,
+        1802
+      ]
+    }
+  ],
+  "1810": [
+    {
+      "source": "Kyo-S.cns",
+      "label": "強R.E.D.kick",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "poweradd": "floor(5*fvar(8))",
+        "velset": "0,0",
+        "anim": "1810",
+        "ctrl": "0",
+        "sprpriority": "5",
+        "facep2": "1"
+      },
+      "numericReferences": [
+        1810,
+        1811
+      ]
+    }
+  ],
+  "1811": [
+    {
+      "source": "Kyo-S.cns",
+      "label": "",
+      "attributes": {
+        "type": "S",
+        "movetype": "I",
+        "physics": "N",
+        "juggle": "0",
+        "poweradd": "0",
+        "velset": "0,0",
+        "anim": "1812",
+        "ctrl": "0",
+        "sprpriority": "2"
+      },
+      "numericReferences": [
+        0,
+        1812
+      ]
+    }
+  ],
+  "1900": [
+    {
+      "source": "Kyo-S.cns",
+      "label": "弱蒼鬼",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "poweradd": "floor(7*fvar(8))",
+        "velset": "0,0",
+        "anim": "1900",
+        "ctrl": "0",
+        "sprpriority": "2",
+        "facep2": "1"
+      },
+      "numericReferences": [
+        0,
+        1900,
+        1901
+      ]
+    }
+  ],
+  "1901": [
+    {
+      "source": "Kyo-S.cns",
+      "label": "",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "poweradd": "0",
+        "velset": "0,0",
+        "anim": "1901",
+        "ctrl": "0",
+        "sprpriority": "2"
+      },
+      "numericReferences": [
+        1901,
+        1905
+      ]
+    }
+  ],
+  "1905": [
+    {
+      "source": "Kyo-S.cns",
+      "label": "",
+      "attributes": {
+        "type": "S",
+        "movetype": "I",
+        "physics": "N",
+        "juggle": "0",
+        "poweradd": "0",
+        "velset": "0,0",
+        "anim": "1905",
+        "ctrl": "0",
+        "sprpriority": "2"
+      },
+      "numericReferences": [
+        0,
+        1905
+      ]
+    }
+  ],
+  "1910": [
+    {
+      "source": "Kyo-S.cns",
+      "label": "強蒼鬼",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "poweradd": "floor(7*fvar(8))",
+        "velset": "0,0",
+        "anim": "1910",
+        "ctrl": "0",
+        "sprpriority": "2",
+        "facep2": "1"
+      },
+      "numericReferences": [
+        0,
+        1910,
+        1911
+      ]
+    }
+  ],
+  "1911": [
+    {
+      "source": "Kyo-S.cns",
+      "label": "",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "poweradd": "0",
+        "velset": "0,0",
+        "anim": "1911",
+        "ctrl": "0",
+        "sprpriority": "2"
+      },
+      "numericReferences": [
+        1911,
+        1915
+      ]
+    }
+  ],
+  "1915": [
+    {
+      "source": "Kyo-S.cns",
+      "label": "",
+      "attributes": {
+        "type": "S",
+        "movetype": "I",
+        "physics": "N",
+        "juggle": "0",
+        "poweradd": "0",
+        "velset": "0,0",
+        "anim": "1915",
+        "ctrl": "0",
+        "sprpriority": "2"
+      },
+      "numericReferences": [
+        0,
+        1915
+      ]
+    }
+  ],
+  "2000": [
+    {
+      "source": "Kyo-S.cns",
+      "label": "弱四百弐拾七式・轢鉄('99)",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "poweradd": "floor(7*fvar(8))",
+        "velset": "0,0",
+        "anim": "2000",
+        "ctrl": "0",
+        "sprpriority": "3",
+        "facep2": "1"
+      },
+      "numericReferences": [
+        0,
+        2000
+      ]
+    }
+  ],
+  "2010": [
+    {
+      "source": "Kyo-S.cns",
+      "label": "強四百弐拾七式・轢鉄('99)",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "poweradd": "floor(7*fvar(8))",
+        "velset": "0,0",
+        "anim": "2010",
+        "ctrl": "0",
+        "sprpriority": "3",
+        "facep2": "1"
+      },
+      "numericReferences": [
+        2010,
+        2011
+      ]
+    }
+  ],
+  "2011": [
+    {
+      "source": "Kyo-S.cns",
+      "label": "",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "poweradd": "0",
+        "velset": "0,0",
+        "anim": "2011",
+        "ctrl": "0",
+        "sprpriority": "3"
+      },
+      "numericReferences": [
+        0,
+        2011
+      ]
+    }
+  ],
+  "2100": [
+    {
+      "source": "Kyo-S.cns",
+      "label": "弱四百弐拾七式・轢鉄(2000)",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "poweradd": "floor(7*fvar(8))",
+        "velset": "0,0",
+        "anim": "2100",
+        "ctrl": "0",
+        "sprpriority": "3",
+        "facep2": "1"
+      },
+      "numericReferences": [
+        2100,
+        2101
+      ]
+    }
+  ],
+  "2101": [
+    {
+      "source": "Kyo-S.cns",
+      "label": "",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "poweradd": "0",
+        "velset": "0,0",
+        "anim": "2101",
+        "ctrl": "0",
+        "sprpriority": "3"
+      },
+      "numericReferences": [
+        0,
+        1607,
+        2101
+      ]
+    }
+  ],
+  "2110": [
+    {
+      "source": "Kyo-S.cns",
+      "label": "強四百弐拾七式・轢鉄(2000)",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "poweradd": "floor(7*fvar(8))",
+        "velset": "0,0",
+        "anim": "2110",
+        "ctrl": "0",
+        "sprpriority": "3",
+        "facep2": "1"
+      },
+      "numericReferences": [
+        0,
+        1607,
+        2110
+      ]
+    }
+  ],
+  "160": [
+    {
+      "source": "Kyo.cns",
+      "label": "基本行動のステート / 挑発 / CNS レベル: 基本",
+      "attributes": {
+        "type": "S",
+        "movetype": "I",
+        "physics": "S",
+        "anim": "160",
+        "velset": "0,0",
+        "ctrl": "0",
+        "sprpriority": "2",
+        "facep2": "1"
+      },
+      "numericReferences": [
+        0,
+        1,
+        160
+      ]
+    }
+  ],
+  "165": [
+    {
+      "source": "Kyo.cns",
+      "label": "(HELPER)炎",
+      "attributes": {
+        "type": "A",
+        "movetype": "I",
+        "physics": "N",
+        "anim": "165",
+        "velset": "0,0",
+        "ctrl": "0",
+        "sprpriority": "5"
+      },
+      "numericReferences": [
+        165,
+        166
+      ]
+    }
+  ],
+  "180": [
+    {
+      "source": "Kyo.cns",
+      "label": "勝利ポーズ分岐 / CNS レベル: 基本 / ここで勝利ポーズを選択する。　MatchOverは試合終了を判定するので、 / 一回目と二回目勝利を別のポーズにしたい時に便利。",
+      "attributes": {
+        "type": "S",
+        "ctrl": "0",
+        "velset": "0,0"
+      },
+      "numericReferences": [
+        8110,
+        8111
+      ]
+    }
+  ],
+  "181": [
+    {
+      "source": "Kyo.cns",
+      "label": "勝利ポーズ1(燃えたろ？) / CNS レベル: 基本",
+      "attributes": {
+        "type": "S",
+        "ctrl": "0",
+        "anim": "181",
+        "velset": "0,0"
+      },
+      "numericReferences": [
+        181,
+        189,
+        8000,
+        8110,
+        8111,
+        8120
+      ]
+    }
+  ],
+  "182": [
+    {
+      "source": "Kyo.cns",
+      "label": "勝利ポーズ2(燃えねえなあ) / CNS レベル: 基本",
+      "attributes": {
+        "type": "S",
+        "ctrl": "0",
+        "anim": "182",
+        "velset": "0,0"
+      },
+      "numericReferences": [
+        182,
+        189,
+        8000,
+        8110,
+        8111,
+        8120
+      ]
+    }
+  ],
+  "183": [
+    {
+      "source": "Kyo.cns",
+      "label": "勝利ポーズ3(俺の･･･勝ちだ！) / CNS レベル: 基本",
+      "attributes": {
+        "type": "S",
+        "ctrl": "0",
+        "anim": "183",
+        "velset": "0,0"
+      },
+      "numericReferences": [
+        183,
+        189,
+        8000,
+        8110,
+        8111,
+        8120
+      ]
+    }
+  ],
+  "184": [
+    {
+      "source": "Kyo.cns",
+      "label": "勝利ポーズ4 / CNS レベル: 基本",
+      "attributes": {
+        "type": "S",
+        "ctrl": "0",
+        "anim": "184",
+        "velset": "0,0"
+      },
+      "numericReferences": [
+        184,
+        189,
+        8000,
+        8110,
+        8111,
+        8120
+      ]
+    }
+  ],
+  "189": [
+    {
+      "source": "Kyo.cns",
+      "label": "勝利メッセージ / CNS レベル: 基本",
+      "attributes": {
+        "type": "S",
+        "ctrl": "0",
+        "anim": "9999",
+        "velset": "0,0"
+      },
+      "numericReferences": [
+        8205,
+        8210,
+        8240,
+        9999
+      ]
+    }
+  ],
+  "190": [
+    {
+      "source": "Kyo.cns",
+      "label": "ここでは変数(var)を使っていますが、詳しい説明は後ほど。 / VarRandomはrangeで指定された範囲からひとつを選ぶので、 / いろいろな分岐に便利です。 / イントロ選択",
+      "attributes": {
+        "type": "S",
+        "ctrl": "0",
+        "anim": "0",
+        "velset": "0,0"
+      },
+      "numericReferences": [
+        0,
+        191,
+        192,
+        193,
+        194,
+        990
+      ]
+    },
+    {
+      "source": "common_kof.cns",
+      "label": "PREINTRO",
+      "attributes": {
+        "type": "S",
+        "ctrl": "0",
+        "velset": "0,0"
+      },
+      "numericReferences": [
+        190,
+        191
+      ]
+    }
+  ],
+  "191": [
+    {
+      "source": "Kyo.cns",
+      "label": "イントロ（試合開始直前のアクション） / CNS レベル: 基本",
+      "attributes": {
+        "type": "S",
+        "ctrl": "0",
+        "anim": "191",
+        "velset": "0,0"
+      },
+      "numericReferences": [
+        0,
+        191
+      ]
+    },
+    {
+      "source": "common_kof.cns",
+      "label": "INTRO (override this state to give character an intro)",
+      "attributes": {
+        "type": "S",
+        "ctrl": "0"
+      },
+      "numericReferences": [
+        0
+      ]
+    }
+  ],
+  "192": [
+    {
+      "source": "Kyo.cns",
+      "label": "vs庵用イントロ分岐",
+      "attributes": {
+        "type": "S",
+        "ctrl": "0",
+        "anim": "9999",
+        "velset": "0,0"
+      },
+      "numericReferences": [
+        910,
+        935,
+        945,
+        9999
+      ]
+    }
+  ],
+  "193": [
+    {
+      "source": "Kyo.cns",
+      "label": "イントロ vs 紅丸('98) / CNS レベル: 基本",
+      "attributes": {
+        "type": "S",
+        "ctrl": "0",
+        "anim": "193",
+        "velset": "0,0"
+      },
+      "numericReferences": [
+        0,
+        193
+      ]
+    }
+  ],
+  "194": [
+    {
+      "source": "Kyo.cns",
+      "label": "イントロ vs 真吾('98) / CNS レベル: 基本",
+      "attributes": {
+        "type": "S",
+        "ctrl": "0",
+        "anim": "194",
+        "velset": "0,0"
+      },
+      "numericReferences": [
+        0,
+        194
+      ]
+    }
+  ],
+  "250": [
+    {
+      "source": "Kyo.cns",
+      "label": "ふっとばし攻撃",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "poweradd": "0",
+        "ctrl": "0",
+        "velset": "0,0",
+        "anim": "250",
+        "sprpriority": "3",
+        "facep2": "1"
+      },
+      "numericReferences": [
+        0,
+        250,
+        251
+      ]
+    }
+  ],
+  "255": [
+    {
+      "source": "Kyo.cns",
+      "label": "ガードキャンセルふっとばし攻撃",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "poweradd": "0",
+        "ctrl": "0",
+        "velset": "0,0",
+        "anim": "255",
+        "sprpriority": "3",
+        "facep2": "1"
+      },
+      "numericReferences": [
+        0,
+        255,
+        256,
+        6030
+      ]
+    }
+  ],
+  "650": [
+    {
+      "source": "Kyo.cns",
+      "label": "空中ふっとばし攻撃",
+      "attributes": {
+        "type": "A",
+        "movetype": "A",
+        "physics": "A",
+        "juggle": "0",
+        "poweradd": "0",
+        "ctrl": "0",
+        "anim": "650",
+        "sprpriority": "3"
+      },
+      "numericReferences": [
+        650,
+        651
+      ]
+    }
+  ],
+  "700": [
+    {
+      "source": "Kyo.cns",
+      "label": "緊急回避前",
+      "attributes": {
+        "type": "S",
+        "movetype": "I",
+        "physics": "N",
+        "anim": "700",
+        "ctrl": "0",
+        "velset": "0,0",
+        "sprpriority": "-2"
+      },
+      "numericReferences": [
+        0,
+        700,
+        701,
+        6030
+      ]
+    }
+  ],
+  "710": [
+    {
+      "source": "Kyo.cns",
+      "label": "緊急回避後",
+      "attributes": {
+        "type": "S",
+        "movetype": "I",
+        "physics": "N",
+        "anim": "710",
+        "ctrl": "0",
+        "velset": "0,0",
+        "sprpriority": "-2"
+      },
+      "numericReferences": [
+        0,
+        710,
+        711,
+        6030
+      ]
+    }
+  ],
+  "720": [
+    {
+      "source": "Kyo.cns",
+      "label": "攻撃避け",
+      "attributes": {
+        "type": "S",
+        "movetype": "I",
+        "physics": "S",
+        "anim": "720",
+        "ctrl": "0",
+        "velset": "0,0",
+        "sprpriority": "-2"
+      },
+      "numericReferences": [
+        0,
+        720,
+        721
+      ]
+    }
+  ],
+  "721": [
+    {
+      "source": "Kyo.cns",
+      "label": "カウンター攻撃",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "S",
+        "juggle": "0",
+        "velset": "0,0",
+        "ctrl": "0",
+        "anim": "721",
+        "poweradd": "0",
+        "sprpriority": "-2"
+      },
+      "numericReferences": [
+        0,
+        1,
+        721
+      ]
+    }
+  ],
+  "750": [
+    {
+      "source": "Kyo.cns",
+      "label": "MAX発動",
+      "attributes": {
+        "type": "S",
+        "movetype": "I",
+        "physics": "S",
+        "anim": "750",
+        "ctrl": "0",
+        "velset": "0,0",
+        "sprpriority": "1"
+      },
+      "numericReferences": [
+        0,
+        750,
+        751,
+        6061
+      ]
+    }
+  ],
+  "760": [
+    {
+      "source": "Kyo.cns",
+      "label": "ゲージ溜め",
+      "attributes": {
+        "type": "S",
+        "movetype": "I",
+        "physics": "S",
+        "anim": "760",
+        "ctrl": "0",
+        "velset": "0,0"
+      },
+      "numericReferences": [
+        760,
+        761,
+        762
+      ]
+    }
+  ],
+  "761": [
+    {
+      "source": "Kyo.cns",
+      "label": "",
+      "attributes": {
+        "type": "S",
+        "movetype": "I",
+        "physics": "S",
+        "anim": "761",
+        "ctrl": "0",
+        "velset": "0,0"
+      },
+      "numericReferences": [
+        761,
+        762,
+        6060
+      ]
+    }
+  ],
+  "762": [
+    {
+      "source": "Kyo.cns",
+      "label": "",
+      "attributes": {
+        "type": "S",
+        "movetype": "I",
+        "physics": "S",
+        "anim": "762",
+        "ctrl": "0",
+        "velset": "0,0"
+      },
+      "numericReferences": [
+        0,
+        762,
+        763
+      ]
+    }
+  ],
+  "900": [
+    {
+      "source": "Kyo.cns",
+      "label": "特殊イントロ / NBC",
+      "attributes": {
+        "type": "S",
+        "ctrl": "0",
+        "anim": "900",
+        "velset": "0,0"
+      },
+      "numericReferences": [
+        0,
+        900
+      ]
+    }
+  ],
+  "901": [
+    {
+      "source": "Kyo.cns",
+      "label": "",
+      "attributes": {
+        "type": "S",
+        "physics": "N",
+        "ctrl": "0",
+        "anim": "901",
+        "velset": "0,0",
+        "sprpriority": "2"
+      },
+      "numericReferences": [
+        165,
+        901,
+        905,
+        906,
+        907,
+        908,
+        7006
+      ]
+    }
+  ],
+  "910": [
+    {
+      "source": "Kyo.cns",
+      "label": "'98",
+      "attributes": {
+        "type": "S",
+        "ctrl": "0",
+        "anim": "910",
+        "velset": "0,0"
+      },
+      "numericReferences": [
+        0,
+        910,
+        911,
+        912
+      ]
+    }
+  ],
+  "935": [
+    {
+      "source": "Kyo.cns",
+      "label": "XI",
+      "attributes": {
+        "type": "S",
+        "ctrl": "0",
+        "anim": "935",
+        "velset": "0,0"
+      },
+      "numericReferences": [
+        0,
+        935
+      ]
+    }
+  ],
+  "945": [
+    {
+      "source": "Kyo.cns",
+      "label": "イントロ vs 庵(汎用)",
+      "attributes": {
+        "type": "S",
+        "ctrl": "0",
+        "anim": "945",
+        "velset": "0,0"
+      },
+      "numericReferences": [
+        0,
+        945
+      ]
+    }
+  ],
+  "960": [
+    {
+      "source": "Kyo.cns",
+      "label": "対K'",
+      "attributes": {
+        "type": "S",
+        "ctrl": "0",
+        "anim": "960",
+        "velset": "0,0"
+      },
+      "numericReferences": [
+        0,
+        960,
+        961
+      ]
+    }
+  ],
+  "990": [
+    {
+      "source": "Kyo.cns",
+      "label": "イントロ（対リュウ） / CNS レベル: 基本",
+      "attributes": {
+        "type": "S",
+        "ctrl": "0",
+        "anim": "761",
+        "velset": "0,0"
+      },
+      "numericReferences": [
+        761,
+        991
+      ]
+    }
+  ],
+  "991": [
+    {
+      "source": "Kyo.cns",
+      "label": "",
+      "attributes": {
+        "type": "S",
+        "movetype": "I",
+        "physics": "N",
+        "anim": "990"
+      },
+      "numericReferences": [
+        0,
+        990,
+        6005
+      ]
+    }
+  ],
+  "30": [
+    {
+      "source": "Kyo.cns",
+      "label": "AI用のステート / 前ジャンプ",
+      "attributes": {
+        "type": "S",
+        "physics": "S",
+        "anim": "40",
+        "ctrl": "0",
+        "sprpriority": "1"
+      },
+      "numericReferences": [
+        40,
+        50
+      ]
+    }
+  ],
+  "31": [
+    {
+      "source": "Kyo.cns",
+      "label": "後ろジャンプ",
+      "attributes": {
+        "type": "S",
+        "physics": "S",
+        "anim": "40",
+        "ctrl": "0",
+        "sprpriority": "1"
+      },
+      "numericReferences": [
+        40,
+        50
+      ]
+    }
+  ],
+  "32": [
+    {
+      "source": "Kyo.cns",
+      "label": "前小ジャンプ",
+      "attributes": {
+        "type": "S",
+        "physics": "S",
+        "anim": "40",
+        "ctrl": "0",
+        "sprpriority": "1"
+      },
+      "numericReferences": [
+        40,
+        55
+      ]
+    }
+  ],
+  "33": [
+    {
+      "source": "Kyo.cns",
+      "label": "後ろ小ジャンプ",
+      "attributes": {
+        "type": "S",
+        "physics": "S",
+        "anim": "40",
+        "ctrl": "0",
+        "sprpriority": "1"
+      },
+      "numericReferences": [
+        40,
+        55
+      ]
+    }
+  ],
+  "34": [
+    {
+      "source": "Kyo.cns",
+      "label": "前中ジャンプ",
+      "attributes": {
+        "type": "S",
+        "physics": "S",
+        "anim": "40",
+        "ctrl": "0",
+        "sprpriority": "1"
+      },
+      "numericReferences": [
+        40,
+        55
+      ]
+    }
+  ],
+  "35": [
+    {
+      "source": "Kyo.cns",
+      "label": "後ろ中ジャンプ",
+      "attributes": {
+        "type": "S",
+        "physics": "S",
+        "anim": "40",
+        "ctrl": "0",
+        "sprpriority": "1"
+      },
+      "numericReferences": [
+        40,
+        55
+      ]
+    }
+  ],
+  "36": [
+    {
+      "source": "Kyo.cns",
+      "label": "前大ジャンプ",
+      "attributes": {
+        "type": "S",
+        "physics": "S",
+        "anim": "40",
+        "ctrl": "0",
+        "sprpriority": "1"
+      },
+      "numericReferences": [
+        40,
+        50
+      ]
+    }
+  ],
+  "37": [
+    {
+      "source": "Kyo.cns",
+      "label": "後ろ大ジャンプ",
+      "attributes": {
+        "type": "S",
+        "physics": "S",
+        "anim": "40",
+        "ctrl": "0",
+        "sprpriority": "1"
+      },
+      "numericReferences": [
+        40,
+        50
+      ]
+    }
+  ],
+  "38": [
+    {
+      "source": "Kyo.cns",
+      "label": "垂直ジャンプ",
+      "attributes": {
+        "type": "S",
+        "physics": "S",
+        "anim": "40",
+        "ctrl": "0",
+        "sprpriority": "1"
+      },
+      "numericReferences": [
+        40,
+        50
+      ]
+    }
+  ],
+  "39": [
+    {
+      "source": "Kyo.cns",
+      "label": "垂直小ジャンプ",
+      "attributes": {
+        "type": "S",
+        "physics": "S",
+        "anim": "40",
+        "ctrl": "0",
+        "sprpriority": "1"
+      },
+      "numericReferences": [
+        40,
+        55
+      ]
+    }
+  ],
+  "99": [
+    {
+      "source": "Kyo.cns",
+      "label": "RUN_FWD(AI)",
+      "attributes": {
+        "type": "S",
+        "physics": "S",
+        "anim": "100",
+        "sprpriority": "1",
+        "ctrl": "0"
+      },
+      "numericReferences": [
+        100,
+        101
+      ]
+    }
+  ],
+  "30000": [
+    {
+      "source": "Kyo.cns",
+      "label": "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ / AIヘルパー / ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ / AI起動ヘルパー",
+      "attributes": {
+        "movetype": "A",
+        "ctrl": "0",
+        "anim": "0"
+      },
+      "numericReferences": [
+        0
+      ]
+    }
+  ],
+  "30100": [
+    {
+      "source": "Kyo.cns",
+      "label": "ガードチェックヘルパー",
+      "attributes": {
+        "type": "A",
+        "movetype": "I",
+        "physics": "N",
+        "anim": "0"
+      },
+      "numericReferences": [
+        0
+      ]
+    }
+  ],
+  "30200": [
+    {
+      "source": "Kyo.cns",
+      "label": "飛び道具感知ヘルパー",
+      "attributes": {
+        "anim": "0",
+        "ctrl": "0"
+      },
+      "numericReferences": [
+        0
+      ]
+    }
+  ],
+  "30250": [
+    {
+      "source": "Kyo.cns",
+      "label": "",
+      "attributes": {
+        "anim": "0",
+        "ctrl": "0"
+      },
+      "numericReferences": [
+        0
+      ]
+    }
+  ],
+  "9900": [
+    {
+      "source": "Member.cns",
+      "label": "[待機メンバーコンフィグ]--------------------------------------------------------------",
+      "attributes": {
+        "type": "S",
+        "physics": "N",
+        "anim": "9999",
+        "sprpriority": "-7"
+      },
+      "numericReferences": [
+        9901,
+        9902,
+        9999
+      ]
+    }
+  ],
+  "9901": [
+    {
+      "source": "Member.cns",
+      "label": "待機1優勢",
+      "attributes": {},
+      "numericReferences": [
+        9900,
+        9901,
+        9902
+      ]
+    }
+  ],
+  "9902": [
+    {
+      "source": "Member.cns",
+      "label": "待機1不利",
+      "attributes": {},
+      "numericReferences": [
+        9900,
+        9901,
+        9902
+      ]
+    }
+  ],
+  "0": [
+    {
+      "source": "common_kof.cns",
+      "label": "Hit_getup (5120): player's defence is restored to normal at time = 0 / Hitfall_recover (5200): player's defence is restored at time = 0 / Hitfall_airrecover (5210): player's defence is restored at time = 0 / Stand",
+      "attributes": {
+        "type": "S",
+        "physics": "S",
+        "sprpriority": "0"
+      },
+      "numericReferences": [
+        5050
+      ]
+    }
+  ],
+  "10": [
+    {
+      "source": "common_kof.cns",
+      "label": "Stand to Crouch",
+      "attributes": {
+        "type": "C",
+        "physics": "C",
+        "anim": "10"
+      },
+      "numericReferences": [
+        10,
+        11
+      ]
+    }
+  ],
+  "11": [
+    {
+      "source": "common_kof.cns",
+      "label": "Crouching",
+      "attributes": {
+        "type": "C",
+        "physics": "C",
+        "anim": "11",
+        "sprpriority": "0"
+      },
+      "numericReferences": [
+        11
+      ]
+    }
+  ],
+  "12": [
+    {
+      "source": "common_kof.cns",
+      "label": "Crouch to Stand",
+      "attributes": {
+        "type": "S",
+        "physics": "S",
+        "anim": "12"
+      },
+      "numericReferences": [
+        0,
+        12
+      ]
+    }
+  ],
+  "20": [
+    {
+      "source": "common_kof.cns",
+      "label": "Walk",
+      "attributes": {
+        "type": "S",
+        "physics": "S",
+        "sprpriority": "0"
+      },
+      "numericReferences": [
+        0,
+        20,
+        21
+      ]
+    }
+  ],
+  "21": [
+    {
+      "source": "common_kof.cns",
+      "label": "(AI)前進",
+      "attributes": {
+        "type": "S",
+        "physics": "S",
+        "sprpriority": "0",
+        "ctrl": "0"
+      },
+      "numericReferences": [
+        0,
+        20,
+        21
+      ]
+    }
+  ],
+  "22": [
+    {
+      "source": "common_kof.cns",
+      "label": "(AI)後退",
+      "attributes": {
+        "type": "S",
+        "physics": "S",
+        "sprpriority": "0",
+        "ctrl": "0"
+      },
+      "numericReferences": [
+        0,
+        20,
+        21
+      ]
+    }
+  ],
+  "40": [
+    {
+      "source": "common_kof.cns",
+      "label": "Jump Start",
+      "attributes": {
+        "type": "S",
+        "physics": "S",
+        "anim": "40",
+        "ctrl": "0",
+        "velset": "0,0",
+        "sprpriority": "1"
+      },
+      "numericReferences": [
+        0,
+        40,
+        50,
+        55
+      ]
+    }
+  ],
+  "50": [
+    {
+      "source": "common_kof.cns",
+      "label": "Jump Up",
+      "attributes": {
+        "type": "A",
+        "physics": "A"
+      },
+      "numericReferences": []
+    }
+  ],
+  "51": [
+    {
+      "source": "common_kof.cns",
+      "label": "Jump Down (empty state for compatibility)",
+      "attributes": {
+        "type": "A",
+        "physics": "A"
+      },
+      "numericReferences": []
+    }
+  ],
+  "52": [
+    {
+      "source": "common_kof.cns",
+      "label": "Jump Land",
+      "attributes": {
+        "type": "S",
+        "physics": "S",
+        "anim": "47",
+        "ctrl": "0",
+        "velset": "0,0"
+      },
+      "numericReferences": [
+        47,
+        53
+      ]
+    }
+  ],
+  "53": [
+    {
+      "source": "common_kof.cns",
+      "label": "",
+      "attributes": {
+        "type": "S",
+        "physics": "S",
+        "anim": "47",
+        "ctrl": "0",
+        "velset": "0,0"
+      },
+      "numericReferences": [
+        0,
+        1,
+        5,
+        47,
+        6052
+      ]
+    }
+  ],
+  "55": [
+    {
+      "source": "common_kof.cns",
+      "label": "小ジャンプ",
+      "attributes": {
+        "type": "A",
+        "physics": "A",
+        "ctrl": "0"
+      },
+      "numericReferences": [
+        49
+      ]
+    }
+  ],
+  "100": [
+    {
+      "source": "common_kof.cns",
+      "label": "RUN_FWD",
+      "attributes": {
+        "type": "S",
+        "physics": "S",
+        "anim": "100",
+        "ctrl": "0",
+        "velset": "0,0",
+        "sprpriority": "1",
+        "facep2": "1"
+      },
+      "numericReferences": [
+        40,
+        100,
+        101
+      ]
+    }
+  ],
+  "101": [
+    {
+      "source": "common_kof.cns",
+      "label": "",
+      "attributes": {
+        "type": "S",
+        "movetype": "I",
+        "physics": "N",
+        "ctrl": "0",
+        "velset": "0,0",
+        "anim": "101",
+        "sprpriority": "1"
+      },
+      "numericReferences": [
+        0,
+        101
+      ]
+    }
+  ],
+  "105": [
+    {
+      "source": "common_kof.cns",
+      "label": "RUN_BACK",
+      "attributes": {
+        "type": "S",
+        "physics": "N",
+        "anim": "105",
+        "ctrl": "0",
+        "velset": "0,0",
+        "sprpriority": "1",
+        "facep2": "1"
+      },
+      "numericReferences": [
+        105,
+        106
+      ]
+    }
+  ],
+  "106": [
+    {
+      "source": "common_kof.cns",
+      "label": "",
+      "attributes": {
+        "type": "S",
+        "physics": "N",
+        "anim": "106",
+        "ctrl": "0",
+        "velset": "0,0",
+        "sprpriority": "1"
+      },
+      "numericReferences": [
+        0,
+        106
+      ]
+    }
+  ],
+  "110": [
+    {
+      "source": "common_kof.cns",
+      "label": "フロントステップ",
+      "attributes": {
+        "type": "S",
+        "physics": "N",
+        "anim": "110",
+        "ctrl": "0",
+        "velset": "0,0",
+        "sprpriority": "1",
+        "facep2": "1"
+      },
+      "numericReferences": [
+        110,
+        111
+      ]
+    }
+  ],
+  "111": [
+    {
+      "source": "common_kof.cns",
+      "label": "",
+      "attributes": {
+        "type": "S",
+        "physics": "N",
+        "anim": "111",
+        "ctrl": "0",
+        "velset": "0,0",
+        "sprpriority": "1"
+      },
+      "numericReferences": [
+        0,
+        111
+      ]
+    }
+  ],
+  "120": [
+    {
+      "source": "common_kof.cns",
+      "label": "GUARD (start)",
+      "attributes": {
+        "type": "U",
+        "physics": "U"
+      },
+      "numericReferences": [
+        0,
+        140
+      ]
+    }
+  ],
+  "130": [
+    {
+      "source": "common_kof.cns",
+      "label": "STAND GUARD (guarding)",
+      "attributes": {
+        "type": "S",
+        "physics": "S"
+      },
+      "numericReferences": [
+        0,
+        130,
+        131,
+        140
+      ]
+    }
+  ],
+  "131": [
+    {
+      "source": "common_kof.cns",
+      "label": "CROUCH GUARD (guarding)",
+      "attributes": {
+        "type": "C",
+        "physics": "C"
+      },
+      "numericReferences": [
+        0,
+        130,
+        131,
+        140
+      ]
+    }
+  ],
+  "132": [
+    {
+      "source": "common_kof.cns",
+      "label": "AIR GUARD (guarding)",
+      "attributes": {
+        "type": "A",
+        "physics": "N"
+      },
+      "numericReferences": [
+        52,
+        130,
+        132,
+        140
+      ]
+    }
+  ],
+  "140": [
+    {
+      "source": "common_kof.cns",
+      "label": "GUARD (end)",
+      "attributes": {
+        "type": "U",
+        "physics": "U",
+        "ctrl": "1"
+      },
+      "numericReferences": []
+    }
+  ],
+  "150": [
+    {
+      "source": "common_kof.cns",
+      "label": "type = ChangeState / trigger1 = AnimTime = 0 / value = (statetype = C)*11 + (statetype = A)*51 / SGUARDHIT (shaking)",
+      "attributes": {
+        "type": "S",
+        "movetype": "H",
+        "physics": "N",
+        "velset": "0,0"
+      },
+      "numericReferences": [
+        150
+      ]
+    }
+  ],
+  "151": [
+    {
+      "source": "common_kof.cns",
+      "label": "SGUARDHIT2 (knocked back)",
+      "attributes": {
+        "type": "S",
+        "movetype": "H",
+        "physics": "S",
+        "anim": "150"
+      },
+      "numericReferences": [
+        1,
+        130,
+        150,
+        6051
+      ]
+    }
+  ],
+  "152": [
+    {
+      "source": "common_kof.cns",
+      "label": "CGUARDHIT (shaking)",
+      "attributes": {
+        "type": "C",
+        "movetype": "H",
+        "physics": "N",
+        "velset": "0,0"
+      },
+      "numericReferences": [
+        151
+      ]
+    }
+  ],
+  "153": [
+    {
+      "source": "common_kof.cns",
+      "label": "CGUARDHIT2 (knocked back)",
+      "attributes": {
+        "type": "C",
+        "movetype": "H",
+        "physics": "C",
+        "anim": "151"
+      },
+      "numericReferences": [
+        1,
+        131,
+        151,
+        6051
+      ]
+    }
+  ],
+  "154": [
+    {
+      "source": "common_kof.cns",
+      "label": "AGUARDHIT (shaking)",
+      "attributes": {
+        "type": "A",
+        "movetype": "H",
+        "physics": "N",
+        "velset": "0,0"
+      },
+      "numericReferences": [
+        152,
+        155
+      ]
+    }
+  ],
+  "155": [
+    {
+      "source": "common_kof.cns",
+      "label": "AGUARDHIT2 (knocked away)",
+      "attributes": {
+        "type": "A",
+        "movetype": "H",
+        "physics": "N",
+        "anim": "152"
+      },
+      "numericReferences": [
+        52,
+        130,
+        152
+      ]
+    }
+  ],
+  "170": [
+    {
+      "source": "common_kof.cns",
+      "label": "LOSE (Time over)",
+      "attributes": {
+        "type": "S",
+        "ctrl": "0",
+        "anim": "170",
+        "velset": "0,0"
+      },
+      "numericReferences": [
+        170
+      ]
+    }
+  ],
+  "175": [
+    {
+      "source": "common_kof.cns",
+      "label": "DRAWGAME (Time over)",
+      "attributes": {
+        "type": "S",
+        "ctrl": "0",
+        "velset": "0,0"
+      },
+      "numericReferences": [
+        170,
+        175
+      ]
+    }
+  ],
+  "5000": [
+    {
+      "source": "common_kof.cns",
+      "label": "HITG_SHAKE",
+      "attributes": {
+        "type": "S",
+        "movetype": "H",
+        "physics": "N",
+        "velset": "0,0"
+      },
+      "numericReferences": [
+        5001,
+        5030
+      ]
+    }
+  ],
+  "5001": [
+    {
+      "source": "common_kof.cns",
+      "label": "HITG_SLIDE",
+      "attributes": {
+        "type": "S",
+        "movetype": "H",
+        "physics": "S"
+      },
+      "numericReferences": [
+        0,
+        1,
+        6051
+      ]
+    }
+  ],
+  "5010": [
+    {
+      "source": "common_kof.cns",
+      "label": "HITC_SHAKE",
+      "attributes": {
+        "type": "C",
+        "movetype": "H",
+        "physics": "N",
+        "velset": "0,0"
+      },
+      "numericReferences": [
+        5011,
+        5030
+      ]
+    }
+  ],
+  "5011": [
+    {
+      "source": "common_kof.cns",
+      "label": "HITC_SLIDE",
+      "attributes": {
+        "type": "C",
+        "movetype": "H",
+        "physics": "C"
+      },
+      "numericReferences": [
+        1,
+        11,
+        6051
+      ]
+    }
+  ],
+  "5020": [
+    {
+      "source": "common_kof.cns",
+      "label": "HITA_SHAKE",
+      "attributes": {
+        "type": "A",
+        "movetype": "H",
+        "physics": "N",
+        "velset": "0,0"
+      },
+      "numericReferences": [
+        5030
+      ]
+    }
+  ],
+  "5030": [
+    {
+      "source": "common_kof.cns",
+      "label": "HITA_UP (initial going up)",
+      "attributes": {
+        "type": "A",
+        "movetype": "H",
+        "physics": "N",
+        "ctrl": "0"
+      },
+      "numericReferences": [
+        5035,
+        5040,
+        5050
+      ]
+    }
+  ],
+  "5035": [
+    {
+      "source": "common_kof.cns",
+      "label": "HITA_UP_T (transition)",
+      "attributes": {
+        "type": "A",
+        "movetype": "H",
+        "physics": "N"
+      },
+      "numericReferences": [
+        5035,
+        5040,
+        5050
+      ]
+    }
+  ],
+  "5040": [
+    {
+      "source": "common_kof.cns",
+      "label": "HITA_RECOV (recovering in air, not falling)",
+      "attributes": {
+        "type": "A",
+        "movetype": "H",
+        "physics": "N"
+      },
+      "numericReferences": [
+        1,
+        52,
+        5040,
+        5050
+      ]
+    }
+  ],
+  "5050": [
+    {
+      "source": "common_kof.cns",
+      "label": "HITA_FALL (knocked up, falling)",
+      "attributes": {
+        "type": "A",
+        "movetype": "H",
+        "physics": "N"
+      },
+      "numericReferences": [
+        5050,
+        5100,
+        5200,
+        5210
+      ]
+    }
+  ],
+  "5070": [
+    {
+      "source": "common_kof.cns",
+      "label": "HIT_TRIP (shaking)",
+      "attributes": {
+        "type": "A",
+        "movetype": "H",
+        "physics": "N",
+        "velset": "0,0"
+      },
+      "numericReferences": [
+        5070,
+        5071
+      ]
+    }
+  ],
+  "5071": [
+    {
+      "source": "common_kof.cns",
+      "label": "HIT_TRIP2 (fall through air)",
+      "attributes": {
+        "type": "A",
+        "movetype": "H",
+        "physics": "N"
+      },
+      "numericReferences": [
+        5100
+      ]
+    }
+  ],
+  "5080": [
+    {
+      "source": "common_kof.cns",
+      "label": "HITL_SHAKE",
+      "attributes": {
+        "type": "L",
+        "movetype": "H",
+        "physics": "N",
+        "velset": "0,0"
+      },
+      "numericReferences": [
+        5030,
+        5081
+      ]
+    }
+  ],
+  "5081": [
+    {
+      "source": "common_kof.cns",
+      "label": "HITL_SLIDE",
+      "attributes": {
+        "type": "L",
+        "movetype": "H",
+        "physics": "C"
+      },
+      "numericReferences": [
+        5110
+      ]
+    }
+  ],
+  "5100": [
+    {
+      "source": "common_kof.cns",
+      "label": "HIT_BOUNCE (hit ground)",
+      "attributes": {
+        "type": "L",
+        "movetype": "H",
+        "physics": "N"
+      },
+      "numericReferences": [
+        5100,
+        5101,
+        5110,
+        5201
+      ]
+    }
+  ],
+  "5101": [
+    {
+      "source": "common_kof.cns",
+      "label": "HIT_BOUNCE (bounce into air)",
+      "attributes": {
+        "type": "L",
+        "movetype": "H",
+        "physics": "N"
+      },
+      "numericReferences": [
+        5110,
+        5160
+      ]
+    }
+  ],
+  "5110": [
+    {
+      "source": "common_kof.cns",
+      "label": "HIT_LIEDOWN",
+      "attributes": {
+        "type": "L",
+        "movetype": "H",
+        "physics": "N"
+      },
+      "numericReferences": [
+        5110,
+        5111,
+        5120,
+        5150,
+        5170,
+        6052
+      ]
+    }
+  ],
+  "5120": [
+    {
+      "source": "common_kof.cns",
+      "label": "HIT_GETUP",
+      "attributes": {
+        "type": "L",
+        "movetype": "I",
+        "physics": "N"
+      },
+      "numericReferences": [
+        0,
+        1,
+        5110,
+        5120
+      ]
+    }
+  ],
+  "5150": [
+    {
+      "source": "common_kof.cns",
+      "label": "HIT_LIEDEAD",
+      "attributes": {
+        "type": "L",
+        "movetype": "H",
+        "physics": "N",
+        "sprpriority": "-3",
+        "ctrl": "0"
+      },
+      "numericReferences": [
+        5110,
+        5111,
+        5140
+      ]
+    }
+  ],
+  "5200": [
+    {
+      "source": "common_kof.cns",
+      "label": "HIT_FALLRECOVER (still falling)",
+      "attributes": {
+        "type": "A",
+        "movetype": "H",
+        "physics": "N"
+      },
+      "numericReferences": [
+        5050,
+        5201
+      ]
+    }
+  ],
+  "5201": [
+    {
+      "source": "common_kof.cns",
+      "label": "HIT_FALLRECOVER (on the ground)",
+      "attributes": {
+        "type": "S",
+        "movetype": "I",
+        "physics": "N",
+        "velset": "0,0",
+        "anim": "5200",
+        "ctrl": "0",
+        "sprpriority": "1",
+        "facep2": "1"
+      },
+      "numericReferences": [
+        0,
+        5200
+      ]
+    }
+  ],
+  "5210": [
+    {
+      "source": "common_kof.cns",
+      "label": "HIT_AIRFALLRECOVER",
+      "attributes": {
+        "type": "A",
+        "movetype": "I",
+        "physics": "N",
+        "anim": "5210",
+        "ctrl": "0"
+      },
+      "numericReferences": [
+        4,
+        52,
+        5210
+      ]
+    }
+  ],
+  "5500": [
+    {
+      "source": "common_kof.cns",
+      "label": "Continue?",
+      "attributes": {
+        "type": "S",
+        "ctrl": "0",
+        "anim": "5300",
+        "velset": "0,0"
+      },
+      "numericReferences": [
+        5300,
+        5500
+      ]
+    }
+  ],
+  "5600": [
+    {
+      "source": "common_kof.cns",
+      "label": "壁バウンド",
+      "attributes": {
+        "type": "A",
+        "movetype": "H",
+        "physics": "N",
+        "velset": "0,0"
+      },
+      "numericReferences": [
+        0,
+        5600,
+        5601,
+        5900
+      ]
+    }
+  ],
+  "5601": [
+    {
+      "source": "common_kof.cns",
+      "label": "",
+      "attributes": {
+        "type": "A",
+        "movetype": "H",
+        "physics": "N",
+        "velset": "0,0"
+      },
+      "numericReferences": [
+        0,
+        1,
+        5100,
+        5602
+      ]
+    }
+  ],
+  "5602": [
+    {
+      "source": "common_kof.cns",
+      "label": "",
+      "attributes": {
+        "type": "A",
+        "movetype": "H",
+        "physics": "N",
+        "velset": "0,0"
+      },
+      "numericReferences": [
+        5601,
+        5603,
+        5901
+      ]
+    }
+  ],
+  "5603": [
+    {
+      "source": "common_kof.cns",
+      "label": "",
+      "attributes": {
+        "type": "A",
+        "movetype": "H",
+        "physics": "N"
+      },
+      "numericReferences": [
+        5050,
+        5100,
+        5902
+      ]
+    }
+  ],
+  "5605": [
+    {
+      "source": "common_kof.cns",
+      "label": "ワイヤーダメージ",
+      "attributes": {
+        "type": "A",
+        "movetype": "H",
+        "physics": "N",
+        "velset": "0,0"
+      },
+      "numericReferences": [
+        0,
+        5600,
+        5606,
+        5900
+      ]
+    }
+  ],
+  "5606": [
+    {
+      "source": "common_kof.cns",
+      "label": "",
+      "attributes": {
+        "type": "A",
+        "movetype": "H",
+        "physics": "N",
+        "velset": "0,0"
+      },
+      "numericReferences": [
+        0,
+        1,
+        5100,
+        5607
+      ]
+    }
+  ],
+  "5607": [
+    {
+      "source": "common_kof.cns",
+      "label": "",
+      "attributes": {
+        "type": "A",
+        "movetype": "H",
+        "physics": "N",
+        "velset": "0,0"
+      },
+      "numericReferences": [
+        5601,
+        5608,
+        5901
+      ]
+    }
+  ],
+  "5608": [
+    {
+      "source": "common_kof.cns",
+      "label": "",
+      "attributes": {
+        "type": "A",
+        "movetype": "H",
+        "physics": "N"
+      },
+      "numericReferences": [
+        5050,
+        5100,
+        5903
+      ]
+    }
+  ],
+  "5610": [
+    {
+      "source": "common_kof.cns",
+      "label": "叩き付けダウン",
+      "attributes": {
+        "type": "U",
+        "movetype": "H",
+        "physics": "N",
+        "velset": "0,0"
+      },
+      "numericReferences": [
+        5610,
+        5611,
+        5613,
+        5615,
+        5616
+      ]
+    }
+  ],
+  "5611": [
+    {
+      "source": "common_kof.cns",
+      "label": "地上",
+      "attributes": {
+        "type": "L",
+        "movetype": "H",
+        "physics": "N",
+        "velset": "0,0"
+      },
+      "numericReferences": [
+        5612,
+        5620
+      ]
+    }
+  ],
+  "5612": [
+    {
+      "source": "common_kof.cns",
+      "label": "",
+      "attributes": {
+        "type": "L",
+        "movetype": "H",
+        "physics": "N"
+      },
+      "numericReferences": [
+        5162,
+        5692
+      ]
+    }
+  ],
+  "5613": [
+    {
+      "source": "common_kof.cns",
+      "label": "空中",
+      "attributes": {
+        "type": "A",
+        "movetype": "H",
+        "physics": "N"
+      },
+      "numericReferences": [
+        5614
+      ]
+    }
+  ],
+  "5614": [
+    {
+      "source": "common_kof.cns",
+      "label": "",
+      "attributes": {
+        "type": "L",
+        "movetype": "H",
+        "physics": "N",
+        "velset": "0,0"
+      },
+      "numericReferences": [
+        5613,
+        5615,
+        5618
+      ]
+    }
+  ],
+  "5615": [
+    {
+      "source": "common_kof.cns",
+      "label": "",
+      "attributes": {
+        "type": "L",
+        "movetype": "H",
+        "physics": "N"
+      },
+      "numericReferences": [
+        5614,
+        5619,
+        5692
+      ]
+    }
+  ],
+  "5616": [
+    {
+      "source": "common_kof.cns",
+      "label": "追い討ち",
+      "attributes": {
+        "type": "L",
+        "movetype": "H",
+        "physics": "N",
+        "velset": "0,0"
+      },
+      "numericReferences": [
+        5692
+      ]
+    }
+  ],
+  "5620": [
+    {
+      "source": "common_kof.cns",
+      "label": "スライドダウン",
+      "attributes": {
+        "type": "A",
+        "movetype": "H",
+        "physics": "N",
+        "velset": "0,0"
+      },
+      "numericReferences": [
+        5620,
+        5621
+      ]
+    }
+  ],
+  "5621": [
+    {
+      "source": "common_kof.cns",
+      "label": "",
+      "attributes": {
+        "type": "A",
+        "movetype": "H",
+        "physics": "N",
+        "velset": "0,0"
+      },
+      "numericReferences": [
+        5622
+      ]
+    }
+  ],
+  "5622": [
+    {
+      "source": "common_kof.cns",
+      "label": "",
+      "attributes": {
+        "type": "L",
+        "movetype": "H",
+        "physics": "N",
+        "velset": "ifelse(Vel X < 0,-1,1)*6.5,0"
+      },
+      "numericReferences": [
+        5110,
+        5621
+      ]
+    }
+  ],
+  "5630": [
+    {
+      "source": "common_kof.cns",
+      "label": "きりもみ吹っ飛び",
+      "attributes": {
+        "type": "A",
+        "movetype": "H",
+        "physics": "N",
+        "velset": "0,0"
+      },
+      "numericReferences": [
+        5630,
+        5631
+      ]
+    }
+  ],
+  "5631": [
+    {
+      "source": "common_kof.cns",
+      "label": "",
+      "attributes": {
+        "type": "A",
+        "movetype": "H",
+        "physics": "N",
+        "velset": "0,0"
+      },
+      "numericReferences": [
+        5061,
+        5631,
+        5632
+      ]
+    }
+  ],
+  "5632": [
+    {
+      "source": "common_kof.cns",
+      "label": "",
+      "attributes": {
+        "type": "L",
+        "movetype": "H",
+        "physics": "N"
+      },
+      "numericReferences": [
+        5100,
+        5691
+      ]
+    }
+  ],
+  "5650": [
+    {
+      "source": "common_kof.cns",
+      "label": "ロック(上段やられ)",
+      "attributes": {
+        "type": "S",
+        "movetype": "H",
+        "physics": "N",
+        "velset": "0,0"
+      },
+      "numericReferences": [
+        0,
+        5002,
+        5651
+      ]
+    }
+  ],
+  "5651": [
+    {
+      "source": "common_kof.cns",
+      "label": "",
+      "attributes": {
+        "type": "S",
+        "movetype": "H",
+        "physics": "N",
+        "velset": "0,0"
+      },
+      "numericReferences": [
+        0,
+        5007
+      ]
+    }
+  ],
+  "5655": [
+    {
+      "source": "common_kof.cns",
+      "label": "ロック(下段やられ)",
+      "attributes": {
+        "type": "S",
+        "movetype": "H",
+        "physics": "N",
+        "velset": "0,0"
+      },
+      "numericReferences": [
+        0,
+        5012,
+        5656
+      ]
+    }
+  ],
+  "5656": [
+    {
+      "source": "common_kof.cns",
+      "label": "",
+      "attributes": {
+        "type": "S",
+        "movetype": "H",
+        "physics": "N",
+        "velset": "0,0"
+      },
+      "numericReferences": [
+        0,
+        5017
+      ]
+    }
+  ],
+  "5660": [
+    {
+      "source": "common_kof.cns",
+      "label": "崩れ落ちダウン",
+      "attributes": {
+        "type": "A",
+        "movetype": "H",
+        "physics": "N",
+        "velset": "0,0"
+      },
+      "numericReferences": [
+        0,
+        5660,
+        5661
+      ]
+    }
+  ],
+  "5661": [
+    {
+      "source": "common_kof.cns",
+      "label": "",
+      "attributes": {
+        "type": "A",
+        "movetype": "H",
+        "physics": "N",
+        "velset": "0,0"
+      },
+      "numericReferences": [
+        5110,
+        5661
+      ]
+    }
+  ],
+  "5690": [
+    {
+      "source": "common_kof.cns",
+      "label": "HIT_BOUNCE (hit ground)",
+      "attributes": {
+        "type": "L",
+        "movetype": "H",
+        "physics": "N"
+      },
+      "numericReferences": [
+        5100,
+        5691
+      ]
+    }
+  ],
+  "5691": [
+    {
+      "source": "common_kof.cns",
+      "label": "HIT_BOUNCE (bounce into air)",
+      "attributes": {
+        "type": "L",
+        "movetype": "H",
+        "physics": "N"
+      },
+      "numericReferences": [
+        5160,
+        5692
+      ]
+    }
+  ],
+  "5692": [
+    {
+      "source": "common_kof.cns",
+      "label": "HIT_LIEDOWN",
+      "attributes": {
+        "type": "L",
+        "movetype": "H",
+        "physics": "N"
+      },
+      "numericReferences": [
+        5110,
+        5150,
+        5170,
+        5693
+      ]
+    }
+  ],
+  "5693": [
+    {
+      "source": "common_kof.cns",
+      "label": "HIT_GETUP",
+      "attributes": {
+        "type": "L",
+        "movetype": "I",
+        "physics": "N"
+      },
+      "numericReferences": [
+        0,
+        1,
+        5120
+      ]
+    }
+  ],
+  "5700": [
+    {
+      "source": "common_kof.cns",
+      "label": "ガードクラッシュ",
+      "attributes": {
+        "type": "S",
+        "movetype": "H",
+        "physics": "N",
+        "sprpriority": "-1",
+        "facep2": "1"
+      },
+      "numericReferences": [
+        0,
+        5700,
+        5910,
+        5911
+      ]
+    }
+  ],
+  "5710": [
+    {
+      "source": "common_kof.cns",
+      "label": "気絶(吹っ飛び～起き上がり)",
+      "attributes": {
+        "type": "A",
+        "movetype": "H",
+        "physics": "N",
+        "velset": "0,0"
+      },
+      "numericReferences": [
+        5620,
+        5711
+      ]
+    }
+  ],
+  "5711": [
+    {
+      "source": "common_kof.cns",
+      "label": "",
+      "attributes": {
+        "type": "A",
+        "movetype": "H",
+        "physics": "N",
+        "velset": "0,0"
+      },
+      "numericReferences": [
+        5712
+      ]
+    }
+  ],
+  "5712": [
+    {
+      "source": "common_kof.cns",
+      "label": "",
+      "attributes": {
+        "type": "L",
+        "movetype": "H",
+        "physics": "N",
+        "velset": "ifelse(Vel X < 0,-1,1)*6.5,0"
+      },
+      "numericReferences": [
+        5110,
+        5150,
+        5621,
+        5713
+      ]
+    }
+  ],
+  "5713": [
+    {
+      "source": "common_kof.cns",
+      "label": "",
+      "attributes": {
+        "type": "L",
+        "movetype": "I",
+        "physics": "N"
+      },
+      "numericReferences": [
+        1,
+        5120,
+        5715
+      ]
+    }
+  ],
+  "5715": [
+    {
+      "source": "common_kof.cns",
+      "label": "気絶",
+      "attributes": {
+        "type": "S",
+        "movetype": "I",
+        "physics": "N"
+      },
+      "numericReferences": [
+        0,
+        5300
+      ]
+    }
+  ],
+  "5900": [
+    {
+      "source": "common_kof.cns",
+      "label": "Initialize (at the start of the round)",
+      "attributes": {
+        "type": "S"
+      },
+      "numericReferences": [
+        0,
+        190,
+        5903,
+        8001
+      ]
+    }
+  ],
+  "5901": [
+    {
+      "source": "common_kof.cns",
+      "label": "チーム戦イントロ",
+      "attributes": {
+        "movetype": "I",
+        "physics": "N",
+        "anim": "42",
+        "velset": "0,0",
+        "ctrl": "0"
+      },
+      "numericReferences": [
+        0,
+        42,
+        5902
+      ]
+    }
+  ],
+  "5902": [
+    {
+      "source": "common_kof.cns",
+      "label": "Jump Land",
+      "attributes": {
+        "type": "S",
+        "physics": "S",
+        "ctrl": "0",
+        "anim": "47"
+      },
+      "numericReferences": [
+        47,
+        190
+      ]
+    }
+  ],
+  "5903": [
+    {
+      "source": "common_kof.cns",
+      "label": "ジャンプ準備",
+      "attributes": {
+        "type": "S",
+        "ctrl": "0",
+        "anim": "9999",
+        "velset": "0,0"
+      },
+      "numericReferences": [
+        5901,
+        8001,
+        9999
+      ]
+    }
+  ],
+  "5940": [
+    {
+      "source": "common_kof.cns",
+      "label": "投げ抜け(相手)",
+      "attributes": {
+        "type": "S",
+        "movetype": "I",
+        "physics": "N",
+        "velset": "0,0",
+        "ctrl": "0",
+        "sprpriority": "1",
+        "facep2": "1"
+      },
+      "numericReferences": [
+        0,
+        120,
+        130,
+        140,
+        200,
+        5940
+      ]
+    }
+  ],
+  "5945": [
+    {
+      "source": "common_kof.cns",
+      "label": "投げ抜け(自分)",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "velset": "0,0",
+        "anim": "5945",
+        "ctrl": "0",
+        "sprpriority": "1",
+        "facep2": "1"
+      },
+      "numericReferences": [
+        0,
+        5940,
+        5945
+      ]
+    }
+  ],
+  "5950": [
+    {
+      "source": "common_kof.cns",
+      "label": "削りKO",
+      "attributes": {
+        "movetype": "I",
+        "physics": "N",
+        "ctrl": "0",
+        "velset": "0,0"
+      },
+      "numericReferences": [
+        5150,
+        5950
+      ]
+    }
+  ]
+}

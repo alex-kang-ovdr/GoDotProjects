@@ -1,0 +1,809 @@
+{
+  "schemaVersion": 1,
+  "title": "Tecmo World Cup '98 restoration reference",
+  "scope": "Visual and command reference for an independently implemented browser reconstruction; not original game data or a declaration of frame-exact restoration.",
+  "assetsPolicy": "Only this metadata and prose are shipped. Reference captures, GIF, ROM, original textures, models and audio are not included.",
+  "evidenceLevels": {
+    "observed": "Directly read from an original-game screenshot or visible in a sampled recorded-gameplay frame.",
+    "documented": "Reported by a named source; not measured on original hardware in this project.",
+    "estimated": "A reconstruction choice or approximate image measurement; not recovered original parameters.",
+    "unverified": "Unavailable or insufficient evidence; do not present as exact."
+  },
+  "sources": [
+    {
+      "id": "commands",
+      "url": "https://keyboardgame.tistory.com/642",
+      "kind": "player-recorded original screenshots",
+      "supports": "16 starting command mappings; team-select models; links to original recorded gameplay"
+    },
+    {
+      "id": "video",
+      "url": "https://www.youtube.com/watch?v=iVDT1eMoW5U",
+      "kind": "player-recorded original gameplay, sampled preview stills",
+      "supports": "qualitative poses, effects, camera and HUD",
+      "sampling": {
+        "previewIntervalSeconds": 2,
+        "fullContinuousVideoReviewed": false
+      }
+    },
+    {
+      "id": "scissors_gif",
+      "url": "https://tenor.com/view/tecmo-tecmo-world-cup98-tecmo-world-cup-singa-arcade-gif-27073011",
+      "mediaUrl": "https://media1.tenor.com/m/VyP8naf2SgIAAAAd/tecmo-tecmo-world-cup98.gif",
+      "kind": "short transformed original gameplay GIF",
+      "sampling": {
+        "frames": 47,
+        "frameDelayMs": 100,
+        "width": 638,
+        "height": 484
+      },
+      "warning": "GIF cadence is not evidence for original game frame timing."
+    },
+    {
+      "id": "match_a",
+      "url": "https://t1.daumcdn.net/cfile/tistory/23401B45594C695706",
+      "parentUrl": "https://oldgameheaven.com/341",
+      "kind": "original gameplay screenshot",
+      "width": 360,
+      "height": 269,
+      "supports": "side perspective, dribble afterimages, grass and HUD"
+    },
+    {
+      "id": "match_b",
+      "url": "https://t1.daumcdn.net/cfile/tistory/23707D45594C695835",
+      "parentUrl": "https://oldgameheaven.com/341",
+      "kind": "original gameplay screenshot",
+      "width": 360,
+      "height": 269,
+      "supports": "Brazil scissors flames, player limbs and dithered shadows"
+    },
+    {
+      "id": "match_c",
+      "url": "https://t1.daumcdn.net/cfile/tistory/21339045594C69592F",
+      "parentUrl": "https://oldgameheaven.com/341",
+      "kind": "original gameplay screenshot",
+      "width": 360,
+      "height": 269,
+      "supports": "glowing ball trail, penalty-area perspective"
+    },
+    {
+      "id": "team_select",
+      "url": "https://t1.daumcdn.net/cfile/tistory/2411C63654A5F1E70D",
+      "parentUrl": "https://keyboardgame.tistory.com/642",
+      "kind": "original team-select screenshot",
+      "width": 683,
+      "height": 513,
+      "supports": "Brazil model proportions, shirt and shorts colours"
+    },
+    {
+      "id": "mame_metadata",
+      "url": "https://data.spludlow.co.uk/mame/machine/twcup98",
+      "kind": "published MAME machine metadata",
+      "supports": "display 352 by 224; 59.764802 Hz; published snapshot 704 by 448"
+    },
+    {
+      "id": "mame_driver",
+      "url": "https://github.com/mamedev/mame/blob/master/src/mame/sega/stv.cpp",
+      "kind": "emulator source",
+      "supports": "ST-V driver identification; not original game source"
+    },
+    {
+      "id": "flyer",
+      "url": "https://gamesdb.launchbox-app.com/games/images/102557-tecmo-world-cup-98",
+      "imageUrl": "https://images.launchbox-app.com/6bac3dbe-7b89-4091-828a-db27d0856ddb.jpg",
+      "kind": "archived original promotional flyer",
+      "supports": "original 3D presentation, 16 nations and viewpoint selection"
+    },
+    {
+      "id": "control_description",
+      "url": "https://oldgameheaven.com/341",
+      "kind": "secondary player control description",
+      "supports": "A/B/C actions, double-direction dash, one-two, slide/airborne actions"
+    }
+  ],
+  "resolution": {
+    "nativeReference": {
+      "width": 352,
+      "height": 224,
+      "status": "documented",
+      "source": "mame_metadata"
+    },
+    "reportedRefreshHz": 59.764802,
+    "publishedSnapshot": {
+      "width": 704,
+      "height": 448,
+      "status": "documented",
+      "source": "mame_metadata"
+    },
+    "note": "352×224 is the published emulator display metadata reference. 704×448 is a 2× reference raster, not an independently established native hardware mode. Some old listings report a different width. Captures were resized or aspect-corrected; they do not settle original CRT pixel geometry.",
+    "crtPresentationAspect": "4:3",
+    "crtAspectStatus": "presentation choice; distinct from square-pixel raster ratio",
+    "notVerified": [
+      "original board output measured on hardware",
+      "original internal render resolution in every mode",
+      "exact game animation frame rate"
+    ]
+  },
+  "teams": [
+    {
+      "id": "brazil",
+      "originalCode": "BRA",
+      "nameKo": "브라질",
+      "commands": {
+        "AB": "BANANA SHOOT",
+        "BC": "SCISSORS",
+        "AC": "SUPER LIFTING",
+        "ABC": null
+      },
+      "status": "observed",
+      "sourceUrl": "https://t1.daumcdn.net/cfile/tistory/25720A3B54A5F2CC1C",
+      "note": "Starting skills in the captured region/version. Null means not shown as an initially assigned skill; later skill acquisition is outside this table.",
+      "normalizedCommands": {
+        "AB": "BANANA SHOOT",
+        "BC": "SCISSORS",
+        "AC": "SUPER LIFTING",
+        "ABC": null
+      }
+    },
+    {
+      "id": "japan",
+      "originalCode": "JPN",
+      "nameKo": "일본",
+      "commands": {
+        "AB": "SUPER THRU PASS",
+        "BC": "SUPER SAVE",
+        "AC": null,
+        "ABC": null
+      },
+      "status": "observed",
+      "sourceUrl": "https://t1.daumcdn.net/cfile/tistory/2301993B54A5F33F11",
+      "note": "Starting skills in the captured region/version. Null means not shown as an initially assigned skill; later skill acquisition is outside this table.",
+      "normalizedCommands": {
+        "AB": "SUPER THRU PASS",
+        "BC": "SUPER SAVE",
+        "AC": null,
+        "ABC": null
+      }
+    },
+    {
+      "id": "england",
+      "originalCode": "ENG",
+      "nameKo": "잉글랜드",
+      "commands": {
+        "AB": "SUPER COUNTER PASS",
+        "BC": "SUPER DIRECT",
+        "AC": null,
+        "ABC": null
+      },
+      "status": "observed",
+      "sourceUrl": "https://t1.daumcdn.net/cfile/tistory/222CC43754A5F3BD27",
+      "note": "Starting skills in the captured region/version. Null means not shown as an initially assigned skill; later skill acquisition is outside this table.",
+      "normalizedCommands": {
+        "AB": "SUPER COUNTER PASS",
+        "BC": "SUPER DIRECT",
+        "AC": null,
+        "ABC": null
+      }
+    },
+    {
+      "id": "argentina",
+      "originalCode": "ARG",
+      "nameKo": "아르헨티나",
+      "commands": {
+        "AB": "HIGH SPEED DRIBLE",
+        "BC": "DRIVE SHOOT",
+        "AC": null,
+        "ABC": null
+      },
+      "status": "observed",
+      "sourceUrl": "https://t1.daumcdn.net/cfile/tistory/2157C63954A5F45B33",
+      "note": "Starting skills in the captured region/version. Null means not shown as an initially assigned skill; later skill acquisition is outside this table.",
+      "normalizedCommands": {
+        "AB": "HIGH SPEED DRIBBLE",
+        "BC": "DRIVE SHOOT",
+        "AC": null,
+        "ABC": null
+      }
+    },
+    {
+      "id": "italy",
+      "originalCode": "ITA",
+      "nameKo": "이탈리아",
+      "commands": {
+        "AB": "SUPER THRU PASS",
+        "BC": "SUPER SLIDING",
+        "AC": null,
+        "ABC": null
+      },
+      "status": "observed",
+      "sourceUrl": "https://t1.daumcdn.net/cfile/tistory/277E4D3354A5F51B33",
+      "note": "Starting skills in the captured region/version. Null means not shown as an initially assigned skill; later skill acquisition is outside this table.",
+      "normalizedCommands": {
+        "AB": "SUPER THRU PASS",
+        "BC": "SUPER SLIDING",
+        "AC": null,
+        "ABC": null
+      }
+    },
+    {
+      "id": "france",
+      "originalCode": "FRA",
+      "nameKo": "프랑스",
+      "commands": {
+        "AB": "SUPER COMBINATION",
+        "BC": "HEEL LIFT",
+        "AC": null,
+        "ABC": null
+      },
+      "status": "observed",
+      "sourceUrl": "https://t1.daumcdn.net/cfile/tistory/24723A3554A5F5DF08",
+      "note": "Starting skills in the captured region/version. Null means not shown as an initially assigned skill; later skill acquisition is outside this table.",
+      "normalizedCommands": {
+        "AB": "SUPER COMBINATION",
+        "BC": "HEEL LIFT",
+        "AC": null,
+        "ABC": null
+      }
+    },
+    {
+      "id": "spain",
+      "originalCode": "ESP",
+      "nameKo": "스페인",
+      "commands": {
+        "AB": "HIGH SPEED DRIBLE",
+        "BC": "POWER TACKLE",
+        "AC": null,
+        "ABC": null
+      },
+      "status": "observed",
+      "sourceUrl": "https://t1.daumcdn.net/cfile/tistory/212ED23854A5F6A719",
+      "note": "Starting skills in the captured region/version. Null means not shown as an initially assigned skill; later skill acquisition is outside this table.",
+      "normalizedCommands": {
+        "AB": "HIGH SPEED DRIBBLE",
+        "BC": "POWER TACKLE",
+        "AC": null,
+        "ABC": null
+      }
+    },
+    {
+      "id": "korea",
+      "originalCode": "KOR",
+      "nameKo": "대한민국",
+      "commands": {
+        "AB": "HIGH SPEED DRIBLE",
+        "BC": "SUPER SLIDING",
+        "AC": null,
+        "ABC": null
+      },
+      "status": "observed",
+      "sourceUrl": "https://t1.daumcdn.net/cfile/tistory/2637DE3354A5F7BB01",
+      "note": "Starting skills in the captured region/version. Null means not shown as an initially assigned skill; later skill acquisition is outside this table.",
+      "normalizedCommands": {
+        "AB": "HIGH SPEED DRIBBLE",
+        "BC": "SUPER SLIDING",
+        "AC": null,
+        "ABC": null
+      }
+    },
+    {
+      "id": "netherlands",
+      "originalCode": "HOL",
+      "nameKo": "네덜란드",
+      "commands": {
+        "AB": "SUPER DIRECT",
+        "BC": "SUPER OVERHEAD",
+        "AC": null,
+        "ABC": null
+      },
+      "status": "observed",
+      "sourceUrl": "https://t1.daumcdn.net/cfile/tistory/2708533954A5F82F0E",
+      "note": "Starting skills in the captured region/version. Null means not shown as an initially assigned skill; later skill acquisition is outside this table.",
+      "normalizedCommands": {
+        "AB": "SUPER DIRECT",
+        "BC": "SUPER OVERHEAD",
+        "AC": null,
+        "ABC": null
+      }
+    },
+    {
+      "id": "nigeria",
+      "originalCode": "NGR",
+      "nameKo": "나이지리아",
+      "commands": {
+        "AB": "HIGH SPEED DRIBLE",
+        "BC": "SUPER OVERHEAD",
+        "AC": null,
+        "ABC": null
+      },
+      "status": "observed",
+      "sourceUrl": "https://t1.daumcdn.net/cfile/tistory/214EC13C54A5F8EA0B",
+      "note": "Starting skills in the captured region/version. Null means not shown as an initially assigned skill; later skill acquisition is outside this table.",
+      "normalizedCommands": {
+        "AB": "HIGH SPEED DRIBBLE",
+        "BC": "SUPER OVERHEAD",
+        "AC": null,
+        "ABC": null
+      }
+    },
+    {
+      "id": "mexico",
+      "originalCode": "MEX",
+      "nameKo": "멕시코",
+      "commands": {
+        "AB": "SUPER COMBINATION",
+        "BC": "SUPER SAVE",
+        "AC": null,
+        "ABC": null
+      },
+      "status": "observed",
+      "sourceUrl": "https://t1.daumcdn.net/cfile/tistory/251A963B54A5F9440F",
+      "note": "Starting skills in the captured region/version. Null means not shown as an initially assigned skill; later skill acquisition is outside this table.",
+      "normalizedCommands": {
+        "AB": "SUPER COMBINATION",
+        "BC": "SUPER SAVE",
+        "AC": null,
+        "ABC": null
+      }
+    },
+    {
+      "id": "germany",
+      "originalCode": "GER",
+      "nameKo": "독일",
+      "commands": {
+        "AB": "POWER SHOOT",
+        "BC": "POWER TACKLE",
+        "AC": null,
+        "ABC": null
+      },
+      "status": "observed",
+      "sourceUrl": "https://t1.daumcdn.net/cfile/tistory/224B503454A5F9B017",
+      "note": "Starting skills in the captured region/version. Null means not shown as an initially assigned skill; later skill acquisition is outside this table.",
+      "normalizedCommands": {
+        "AB": "POWER SHOOT",
+        "BC": "POWER TACKLE",
+        "AC": null,
+        "ABC": null
+      }
+    },
+    {
+      "id": "colombia",
+      "originalCode": "COL",
+      "nameKo": "콜롬비아",
+      "commands": {
+        "AB": "SUPER THRU PASS",
+        "BC": "SCISSORS",
+        "AC": null,
+        "ABC": null
+      },
+      "status": "observed",
+      "sourceUrl": "https://t1.daumcdn.net/cfile/tistory/257AF23954A5FA2322",
+      "note": "Starting skills in the captured region/version. Null means not shown as an initially assigned skill; later skill acquisition is outside this table.",
+      "normalizedCommands": {
+        "AB": "SUPER THRU PASS",
+        "BC": "SCISSORS",
+        "AC": null,
+        "ABC": null
+      }
+    },
+    {
+      "id": "cameroon",
+      "originalCode": "CMR",
+      "nameKo": "카메룬",
+      "commands": {
+        "AB": "SUPER LIFTING",
+        "BC": "SUPER SAVE",
+        "AC": null,
+        "ABC": null
+      },
+      "status": "observed",
+      "sourceUrl": "https://t1.daumcdn.net/cfile/tistory/2159093A54A5FA791C",
+      "note": "Starting skills in the captured region/version. Null means not shown as an initially assigned skill; later skill acquisition is outside this table.",
+      "normalizedCommands": {
+        "AB": "SUPER LIFTING",
+        "BC": "SUPER SAVE",
+        "AC": null,
+        "ABC": null
+      }
+    },
+    {
+      "id": "yugoslavia",
+      "originalCode": "YUG",
+      "nameKo": "유고슬라비아",
+      "commands": {
+        "AB": "DRIVE SHOOT",
+        "BC": "HEEL LIFT",
+        "AC": null,
+        "ABC": null
+      },
+      "status": "observed",
+      "sourceUrl": "https://t1.daumcdn.net/cfile/tistory/27627F3A54A5FADD11",
+      "note": "Starting skills in the captured region/version. Null means not shown as an initially assigned skill; later skill acquisition is outside this table.",
+      "normalizedCommands": {
+        "AB": "DRIVE SHOOT",
+        "BC": "HEEL LIFT",
+        "AC": null,
+        "ABC": null
+      }
+    },
+    {
+      "id": "usa",
+      "originalCode": "USA",
+      "nameKo": "미국",
+      "commands": {
+        "AB": "SUPER COUNTER PASS",
+        "BC": "POWER TACKLE",
+        "AC": null,
+        "ABC": null
+      },
+      "status": "observed",
+      "sourceUrl": "https://t1.daumcdn.net/cfile/tistory/2770963B54A5FB6743",
+      "note": "Starting skills in the captured region/version. Null means not shown as an initially assigned skill; later skill acquisition is outside this table.",
+      "normalizedCommands": {
+        "AB": "SUPER COUNTER PASS",
+        "BC": "POWER TACKLE",
+        "AC": null,
+        "ABC": null
+      }
+    }
+  ],
+  "controls": {
+    "status": "documented",
+    "source": "control_description",
+    "attack": {
+      "A": "shoot; hold affects power",
+      "B": "short pass",
+      "C": "long pass"
+    },
+    "defense": {
+      "A": "slide",
+      "B": "body/shoulder tackle",
+      "C": "switch controlled player"
+    },
+    "additional": {
+      "double direction": "dash with pushed-ahead ball",
+      "B then B": "one-two pass",
+      "A or B near ball while dashing": "sliding shot/pass",
+      "A or B on aerial ball": "first-time aerial shot/pass"
+    },
+    "timingWindows": "unverified"
+  },
+  "visual": {
+    "camera": {
+      "status": "observed",
+      "projection": "perspective",
+      "composition": "low oblique sideline view, cropped scrolling field; clear foreground/background player scale change",
+      "sources": [
+        "match_a",
+        "match_c",
+        "video"
+      ],
+      "estimated": {
+        "farTouchlineScreenYFraction": [
+          0.19,
+          0.25
+        ],
+        "modelHeightInHeads": [
+          6.5,
+          7
+        ],
+        "cameraAngleDegrees": null,
+        "fieldOfViewDegrees": null
+      }
+    },
+    "hud": {
+      "status": "observed",
+      "layout": "country/flag and score at top corners; TIME label and orange timer at top centre; red 1 with white outline over selected player; credit text at lower right",
+      "sources": [
+        "match_a",
+        "match_c"
+      ],
+      "absenceNote": "No modern stamina/special meter or minimap appears in the inspected frames; this is not exhaustive proof for all game modes."
+    },
+    "models": {
+      "status": "observed",
+      "features": [
+        "angular textured head and hair",
+        "short sleeved jerseys, collar/shoulder detail",
+        "separate upper/lower arms and legs",
+        "knee socks and black boots",
+        "small dithered dark ground shadows"
+      ],
+      "source": "team_select"
+    },
+    "field": {
+      "status": "observed",
+      "features": [
+        "warm yellow/olive green",
+        "alternating long grass bands",
+        "fine mottled grass texture",
+        "white pitch markings"
+      ],
+      "sources": [
+        "match_a",
+        "match_c"
+      ]
+    },
+    "paletteSamples": [
+      {
+        "role": "grass light",
+        "hex": "#63a327",
+        "source": "match_a",
+        "rectangle": [
+          8,
+          206,
+          24,
+          222
+        ],
+        "status": "measured capture RGB",
+        "method": "median per RGB channel over [left,top,right,bottom) crop of downloaded source image",
+        "warning": "Resized/emulated/captured colour; not a ROM palette or calibrated original CRT measurement."
+      },
+      {
+        "role": "grass dark",
+        "hex": "#5a8a07",
+        "source": "match_a",
+        "rectangle": [
+          250,
+          218,
+          266,
+          234
+        ],
+        "status": "measured capture RGB",
+        "method": "median per RGB channel over [left,top,right,bottom) crop of downloaded source image",
+        "warning": "Resized/emulated/captured colour; not a ROM palette or calibrated original CRT measurement."
+      },
+      {
+        "role": "Brazil shirt",
+        "hex": "#ecdc2e",
+        "source": "team_select",
+        "rectangle": [
+          120,
+          210,
+          142,
+          232
+        ],
+        "status": "measured capture RGB",
+        "method": "median per RGB channel over [left,top,right,bottom) crop of downloaded source image",
+        "warning": "Resized/emulated/captured colour; not a ROM palette or calibrated original CRT measurement."
+      },
+      {
+        "role": "Brazil shorts",
+        "hex": "#324cac",
+        "source": "team_select",
+        "rectangle": [
+          118,
+          276,
+          138,
+          299
+        ],
+        "status": "measured capture RGB",
+        "method": "median per RGB channel over [left,top,right,bottom) crop of downloaded source image",
+        "warning": "Resized/emulated/captured colour; not a ROM palette or calibrated original CRT measurement."
+      },
+      {
+        "role": "skin shaded patch",
+        "hex": "#b38a60",
+        "source": "team_select",
+        "rectangle": [
+          114,
+          322,
+          124,
+          340
+        ],
+        "status": "measured capture RGB",
+        "method": "median per RGB channel over [left,top,right,bottom) crop of downloaded source image",
+        "warning": "Resized/emulated/captured colour; not a ROM palette or calibrated original CRT measurement."
+      }
+    ]
+  },
+  "motionReference": [
+    {
+      "id": "run_dribble",
+      "observed": "alternating long leg poses, bent arms, separate ball; visible afterimages during high speed special",
+      "suggestedPhases": [
+        "support",
+        "swing",
+        "opposite support",
+        "opposite swing"
+      ],
+      "phaseStatus": "estimated reconstruction",
+      "timingMs": null,
+      "sources": [
+        "match_a",
+        "video"
+      ]
+    },
+    {
+      "id": "shoot",
+      "observed": "planted stance and extended kicking leg; special shots can darken pitch before projectile",
+      "suggestedPhases": [
+        "plant",
+        "backswing",
+        "contact",
+        "follow-through",
+        "recover"
+      ],
+      "phaseStatus": "estimated reconstruction",
+      "timingMs": null,
+      "sources": [
+        "video"
+      ]
+    },
+    {
+      "id": "slide",
+      "observed": "low extended-leg/grounded poses and prone recovery aftermath",
+      "suggestedPhases": [
+        "lower centre",
+        "extend lead leg",
+        "travel",
+        "recover"
+      ],
+      "phaseStatus": "estimated reconstruction",
+      "timingMs": null,
+      "sources": [
+        "video"
+      ]
+    },
+    {
+      "id": "header",
+      "observed": "SUPER DIRECT is documented as a lofted-ball header; sampled frames show loft and shot trail",
+      "suggestedPhases": [
+        "anticipate",
+        "jump",
+        "head contact",
+        "land"
+      ],
+      "phaseStatus": "estimated reconstruction; exact head-contact frame unverified",
+      "timingMs": null,
+      "sources": [
+        "commands",
+        "video"
+      ]
+    },
+    {
+      "id": "overhead",
+      "observed": "airborne near-horizontal/inverted body with one leg extended above/forward and other leg bent; vertical energy cylinder",
+      "suggestedPhases": [
+        "self lift",
+        "lean back",
+        "bicycle contact",
+        "fall",
+        "recover"
+      ],
+      "phaseStatus": "estimated reconstruction",
+      "videoTimestampSeconds": 80,
+      "timingMs": null,
+      "sources": [
+        "video"
+      ]
+    },
+    {
+      "id": "keeper",
+      "observed": "prone saves; CMR SUPER SAVE rush has a cone of repeated white rings",
+      "suggestedPhases": [
+        "set",
+        "push off",
+        "extend arms/body",
+        "contact",
+        "land",
+        "recover"
+      ],
+      "phaseStatus": "estimated reconstruction; exact normal dive trajectory/hand contact unverified",
+      "videoTimestampSeconds": 246,
+      "timingMs": null,
+      "sources": [
+        "video"
+      ]
+    }
+  ],
+  "skillEffects": [
+    {
+      "skill": "SCISSORS",
+      "variant": "BRA",
+      "observed": "very large orange/red flame curtains above head; remaining small embers",
+      "sources": [
+        "match_b",
+        "scissors_gif"
+      ],
+      "status": "observed"
+    },
+    {
+      "skill": "SCISSORS",
+      "variant": "COL",
+      "observed": "large blue/violet flame curtains",
+      "source": "video",
+      "videoTimestampSeconds": 256,
+      "status": "observed"
+    },
+    {
+      "skill": "HIGH SPEED DRIBLE",
+      "observed": "successive translucent player silhouettes behind runner",
+      "sources": [
+        "match_a",
+        "video"
+      ],
+      "status": "observed",
+      "normalizedSkill": "HIGH SPEED DRIBBLE"
+    },
+    {
+      "skill": "POWER TACKLE",
+      "observed": "country-flag billboard beside body-check action",
+      "source": "video",
+      "videoTimestampSeconds": 92,
+      "status": "observed"
+    },
+    {
+      "skill": "POWER SHOOT",
+      "variant": "GER",
+      "observed": "darkened grass, thin radial white speed marks, then orange glowing projectile",
+      "source": "video",
+      "videoTimestampSeconds": 98,
+      "status": "observed"
+    },
+    {
+      "skill": "BANANA SHOOT",
+      "variant": "BRA",
+      "observed": "two white/blue conical spiral effects around wind-up",
+      "source": "video",
+      "videoTimestampSeconds": 20,
+      "status": "observed"
+    },
+    {
+      "skill": "DRIVE SHOOT",
+      "variant": "ARG",
+      "observed": "layered white/blue horizontal swirling bands around player",
+      "source": "video",
+      "videoTimestampSeconds": 124,
+      "status": "observed"
+    },
+    {
+      "skill": "SUPER DIRECT",
+      "observed": "loft/header action then separated glowing ball discs along shot path",
+      "source": "video",
+      "videoTimestampSeconds": 74,
+      "status": "observed"
+    },
+    {
+      "skill": "SUPER OVERHEAD",
+      "variant": "HOL",
+      "observed": "darkened field and upright blue cylindrical effect around bicycle pose",
+      "source": "video",
+      "videoTimestampSeconds": 80,
+      "status": "observed"
+    },
+    {
+      "skill": "SUPER SAVE",
+      "variant": "CMR",
+      "observed": "repeated white rings form a cone along keeper rush",
+      "source": "video",
+      "videoTimestampSeconds": 246,
+      "status": "observed"
+    },
+    {
+      "skill": "HEEL LIFT",
+      "variant": "YUG",
+      "observed": "broad dark grey/blue rising flare with elevated ball",
+      "source": "video",
+      "videoTimestampSeconds": 142,
+      "status": "observed"
+    },
+    {
+      "skill": "GOAL",
+      "observed": "large italic gold GOAL! across central screen with closer goal camera",
+      "source": "video",
+      "videoTimestampSeconds": 22,
+      "status": "observed"
+    }
+  ],
+  "unverified": [
+    "original mesh topology and polygon counts",
+    "original skinning/rig and animation keyframes",
+    "action durations and frame counts",
+    "hit/contact/recovery windows",
+    "exact movement speeds, collision ranges and ball physics",
+    "exact camera FOV and tracking curves",
+    "ROM-derived textures, sprites, fonts and audio",
+    "frame-exact equivalence of the independent implementation"
+  ],
+  "originalSpellingNote": "Original command screens spell HIGH SPEED DRIBLE with one B. normalizedCommands uses DRIBBLE for internal identifiers. Original shot names use SHOOT."
+}

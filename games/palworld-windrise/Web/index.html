@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<!-- playhub-language:start -->
+<script src="vendor/playhub-locale.js"></script>
+<script src="vendor/playhub-dictionary.js"></script>
+<!-- playhub-language:end -->
+  <script src="/shared/sdk.js"></script>
+  <script src="playhub-bridge.js" data-game-id="palworld-windrise"></script>
+
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101c26">
+  <meta name="description" content="바람의 군도에서 펼쳐지는 팰월드풍 3D 생존 모험. 야생 팰을 만나고, 자원을 모으고, 나만의 거점을 세워보세요.">
+  <title>PALWORLD WEB · 바람의 군도</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <svg class="svg-defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <symbol id="i-paw" viewBox="0 0 24 24"><path d="M6.6 14.1c-2 2.4-1 5.6 1.7 5.6 1.4 0 2.2-.8 3.7-.8s2.4.8 3.7.8c2.7 0 3.7-3.2 1.7-5.6L15 11.4a4 4 0 0 0-6 0z"/><ellipse cx="4.9" cy="8.7" rx="2" ry="2.6"/><ellipse cx="9.5" cy="5.2" rx="2" ry="2.6"/><ellipse cx="14.7" cy="5.2" rx="2" ry="2.6"/><ellipse cx="19.2" cy="8.7" rx="2" ry="2.6"/></symbol>
+      <symbol id="i-build" viewBox="0 0 24 24"><path d="m3 11 9-8 9 8M5 10v11h14V10M9 21v-7h6v7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-bag" viewBox="0 0 24 24"><path d="M8 7V5a4 4 0 0 1 8 0v2M7 7h10a3 3 0 0 1 3 3v10H4V10a3 3 0 0 1 3-3ZM8 13h8v4H8z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+      <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16M8 3v6m8 0v6M10 15v6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+      <symbol id="i-expand" viewBox="0 0 24 24"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+      <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+      <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.2 4.8a5.5 5.5 0 0 0-7.8 0l-.4.5-.4-.5a5.5 5.5 0 0 0-7.8 7.8L12 21l8.2-8.4a5.5 5.5 0 0 0 0-7.8Z"/></symbol>
+      <symbol id="i-bolt" viewBox="0 0 24 24"><path d="m13 2-8 12h6l-1 8 9-13h-7z"/></symbol>
+      <symbol id="i-food" viewBox="0 0 24 24"><path d="M8 8c-6-1-7 8-3 12 2 2 5 0 7 0s5 2 7 0c4-4 3-13-3-12-2 0-2 1-4 1S10 8 8 8Z"/><path d="M12 7c0-4 3-5 6-5 0 4-2 5-6 5"/></symbol>
+      <symbol id="i-bow" viewBox="0 0 32 32"><path d="M8 4c18 4 18 20 0 24M8 4l10 12L8 28M4 16h23m-4-4 4 4-4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-axe" viewBox="0 0 32 32"><path d="m9 28 13-24M19 6c4-1 8 1 10 4l-5 8c-2-3-6-4-9-3" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-pick" viewBox="0 0 32 32"><path d="m8 28 13-21M11 4c10 1 17 5 18 14-6-6-12-9-20-9" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-sphere" viewBox="0 0 32 32"><circle cx="16" cy="16" r="11" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 16h7m8 0h7" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="16" cy="16" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M11 10a8 8 0 0 1 5-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+      <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M20 3C9 2 3 7 4 13c1 8 14 8 16-10ZM4 21 16 8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-code" viewBox="0 0 24 24"><path d="m8 7-5 5 5 5m8-10 5 5-5 5M14 4l-4 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    </defs>
+  </svg>
+
+  <header class="appbar">
+    <div class="brand"><svg class="brand-mark"><use href="#i-paw"/></svg><span>PALWORLD<span class="brand-web">WEB</span></span><span class="lab-label">PLAY LAB</span></div>
+    <span class="header-location">바람의 군도</span>
+    <nav class="app-nav" aria-label="게임 메뉴">
+      <button id="btn-deck" title="팰 도감 · P"><svg class="icon filled"><use href="#i-paw"/></svg><span>도감</span></button>
+      <button id="btn-build" title="건설 · B"><svg class="icon"><use href="#i-build"/></svg><span>건설</span></button>
+      <button id="btn-bag" title="가방 · Tab"><svg class="icon"><use href="#i-bag"/></svg><span>가방</span></button>
+      <button id="btn-settings" title="설정"><svg class="icon"><use href="#i-settings"/></svg><span>설정</span></button>
+      <span class="nav-divider"></span>
+      <button id="btn-fullscreen" class="icon-button" aria-label="전체화면" title="전체화면"><svg class="icon"><use href="#i-expand"/></svg></button>
+    </nav>
+  </header>
+
+  <main id="game-stage">
+    <div id="viewport" aria-label="3D 게임 화면"></div>
+    <div class="stage-vignette" aria-hidden="true"></div>
+
+    <div class="hud top-left">
+      <div class="location-label"><span class="location-diamond"></span><div><span class="eyebrow">WINDRISE ISLAND</span><h1>시작의 초원</h1></div></div>
+      <section id="quest-panel" class="glass quest-panel" aria-label="모험 목표">
+        <div class="quest-heading"><span class="small-eyebrow">JOURNEY</span><button id="btn-quests" class="icon-button" aria-label="모험 목표 접기"><svg class="icon"><use href="#i-chevron"/></svg></button></div>
+        <h2 id="quest-title">첫 번째 동료</h2>
+        <ul id="quest-list"><li class="quest-row"><span class="quest-check"></span><span>초원을 탐험해 보세요</span></li></ul>
+      </section>
+    </div>
+
+    <div class="hud compass-wrap"><div id="compass"><span>W</span><i></i><span>NW</span><i></i><strong>N</strong><i></i><span>NE</span><i></i><span>E</span></div><div class="time-chip"><svg class="icon"><use href="#i-sun"/></svg><span id="time-label">08:00</span><span class="time-divider"></span><span>맑음</span></div></div>
+
+    <div class="hud map-wrap"><div class="map-top"><span id="day-label">DAY 01</span><span class="map-north">N</span></div><div class="minimap-frame"><canvas id="minimap" width="180" height="180" aria-label="주변 지도"></canvas><div class="map-ring"></div></div><div id="coords">0, 12</div></div>
+
+    <section id="target-card" class="hud target-card" hidden aria-label="조준 대상"><div class="target-title"><span id="target-level">Lv. 1</span><strong id="target-name">야생 팰</strong><span id="target-chance">포획 35%</span></div><div class="target-health-track"><div id="target-health"></div></div></section>
+    <div id="reticle" class="hud" aria-hidden="true"><span></span></div>
+    <div id="interact-hint" class="hud interact-hint" hidden><kbd>E</kbd><span>상호작용</span></div>
+    <div id="capture-progress" class="hud capture-progress" hidden></div>
+    <div id="announcement" class="hud announcement" hidden role="status"></div>
+    <div id="toast-area" class="hud toast-area" aria-live="polite"></div>
+
+    <section id="welcome" class="welcome">
+      <div class="welcome-label"><span></span> 바람의 군도</div>
+      <h2>작은 만남,<br>새로운 <em>모험.</em></h2>
+      <p class="welcome-copy">탐험하고, 포획하고,<br class="mobile-break"> 함께 살아남으세요.</p>
+      <div class="welcome-tags"><span><svg class="icon"><use href="#i-leaf"/></svg>오픈 월드</span><span><svg class="icon filled"><use href="#i-paw"/></svg>팰 포획</span><span><svg class="icon"><use href="#i-build"/></svg>거점 건설</span></div>
+      <div class="welcome-actions"><button id="btn-start" class="primary-button">모험 시작</button><button id="btn-guide" class="secondary-button">조작 보기</button></div>
+      <p class="welcome-note">팰월드에서 영감을 받은 싱글 플레이 웹 프로토타입</p>
+    </section>
+
+    <section class="hud player-status" aria-label="플레이어 상태">
+      <div class="player-status-heading"><span class="player-emblem"><svg class="icon"><use href="#i-leaf"/></svg></span><strong>개척자</strong><span id="level-label">Lv. 1</span></div>
+      <div class="health-line"><svg class="icon filled"><use href="#i-heart"/></svg><div class="status-track health-track"><div id="hp-bar"></div></div><span id="hp-label">100 / 100</span></div>
+      <div class="secondary-status"><div class="status-mini"><svg class="icon filled"><use href="#i-bolt"/></svg><div class="status-track"><div id="stamina-bar"></div></div></div><div class="status-mini"><svg class="icon filled"><use href="#i-food"/></svg><div class="status-track"><div id="food-bar"></div></div></div></div>
+      <div class="exp-track"><div id="exp-bar"></div></div>
+    </section>
+    <section id="companion-card" class="hud companion-card glass" aria-label="동료 팰"><div class="companion-icon"><svg class="icon filled"><use href="#i-paw"/></svg></div><div><strong id="companion-name">새로운 만남을 기다려요</strong><span id="companion-state">팰을 포획해 동료로 데려오세요</span></div><kbd>T</kbd></section>
+
+    <div class="hud hotbar-wrap"><div id="hotbar" class="hotbar" role="toolbar" aria-label="도구 선택">
+      <button class="hotbar-slot active selected" data-slot="0" title="활 · 1" aria-label="활"><span class="slot-key">1</span><svg class="slot-icon"><use href="#i-bow"/></svg><span class="slot-name">활</span><span class="slot-count" data-count="arrows">∞</span></button>
+      <button class="hotbar-slot" data-slot="1" title="돌 도끼 · 2" aria-label="돌 도끼"><span class="slot-key">2</span><svg class="slot-icon"><use href="#i-axe"/></svg><span class="slot-name">도끼</span><span class="slot-count" data-count="axe"></span></button>
+      <button class="hotbar-slot" data-slot="2" title="돌 곡괭이 · 3" aria-label="돌 곡괭이"><span class="slot-key">3</span><svg class="slot-icon"><use href="#i-pick"/></svg><span class="slot-name">곡괭이</span><span class="slot-count" data-count="pick"></span></button>
+      <button class="hotbar-slot" data-slot="3" title="팰 스피어 · 4" aria-label="팰 스피어"><span class="slot-key">4</span><svg class="slot-icon sphere-icon"><use href="#i-sphere"/></svg><span class="slot-name">스피어</span><span class="slot-count" data-count="spheres">15</span></button>
+      <button class="hotbar-slot" data-slot="4" title="열매 먹기 · 5" aria-label="열매"><span class="slot-key">5</span><svg class="slot-icon filled food-icon"><use href="#i-food"/></svg><span class="slot-name">열매</span><span class="slot-count" data-count="berry">5</span></button>
+    </div><div class="control-hints"><span><kbd>WASD</kbd> 이동</span><span><kbd>우클릭 드래그</kbd> 시점</span><span><kbd>Q</kbd> 포획</span><span><kbd>E</kbd> 채집</span><span><kbd>Space</kbd> 점프</span></div></div>
+
+    <div id="touch-controls" class="touch-controls" aria-label="터치 조작">
+      <div id="joystick" class="joystick" aria-label="이동 조이스틱" role="application"><div class="joystick-cross"></div><div id="joystick-knob"></div></div>
+      <div class="touch-buttons"><button data-action="companion" class="touch-small">동료</button><button data-action="jump" class="touch-small">점프</button><button data-action="capture" class="touch-capture"><svg class="icon"><use href="#i-sphere"/></svg><span>포획</span></button><button data-action="dodge" class="touch-small">회피</button><button data-action="interact" class="touch-small">채집</button><button data-action="attack" class="touch-attack"><svg class="icon"><use href="#i-bow"/></svg><span>공격</span></button></div>
+      <span class="touch-look-hint">화면을 드래그하여 시점 회전</span>
+    </div>
+  </main>
+
+  <footer id="dev-panel" class="dev-panel"><div class="dev-summary"><button id="btn-dev"><svg class="icon"><use href="#i-code"/></svg><span>개발·치트</span><svg class="icon dev-chevron"><use href="#i-chevron"/></svg></button><div class="dev-metrics"><span id="fps-label">60 FPS</span><span class="metric-separator">/</span><span id="entity-label">WORLD READY</span></div><span class="save-note">자동 저장</span></div><div id="dev-controls" class="dev-controls" hidden><div class="dev-checks"><label><input type="checkbox" id="cheat-god">무적</label><label><input type="checkbox" id="cheat-capture">포획 100%</label><label><input type="checkbox" id="cheat-resources">재료 무제한</label><label><input type="checkbox" id="debug-hits">판정 표시</label></div><div class="dev-actions"><button data-cheat="resources">자원 +100</button><button data-cheat="spheres">스피어 +50</button><button data-cheat="heal">회복</button><button data-cheat="spawn">팰 소환</button><button data-cheat="boss">보스 이동</button><button data-cheat="base">거점 이동</button><label class="speed-label">속도<select id="game-speed" aria-label="시뮬레이션 속도"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></label><button id="btn-reset" class="danger-button">새 게임</button></div></div></footer>
+
+  <div id="modal" class="modal" hidden><div class="modal-backdrop" data-close-modal></div><section id="modal-dialog" class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modal-title"><header class="modal-header"><div><span class="small-eyebrow">WINDRISE ISLAND</span><h2 id="modal-title">가방</h2></div><button id="modal-close" class="icon-button" aria-label="닫기"><svg class="icon"><use href="#i-close"/></svg></button></header><div id="modal-content" class="modal-content"></div></section></div>
+  <div id="loading" class="loading-screen" role="status"><div class="loading-symbol"><svg><use href="#i-paw"/></svg></div><strong>바람의 군도</strong><span>새로운 모험을 준비하고 있어요</span><div class="loading-track"><i></i></div></div>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

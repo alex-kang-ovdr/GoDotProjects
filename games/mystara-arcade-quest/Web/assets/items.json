@@ -1,0 +1,842 @@
+{
+  "version": 1,
+  "image": "./assets/items.png",
+  "width": 512,
+  "height": 98,
+  "icons": {
+    "none": {
+      "x": 2,
+      "y": 2,
+      "w": 32,
+      "h": 16,
+      "displayW": 32,
+      "displayH": 16,
+      "placeholder": true,
+      "note": "Transparent UI empty selection, not extracted game artwork."
+    },
+    "dagger": {
+      "x": 36,
+      "y": 2,
+      "w": 32,
+      "h": 16,
+      "displayW": 32,
+      "displayH": 16,
+      "source": "dagger",
+      "kind": "item"
+    },
+    "oil": {
+      "x": 70,
+      "y": 2,
+      "w": 32,
+      "h": 16,
+      "displayW": 32,
+      "displayH": 16,
+      "source": "oil",
+      "kind": "item"
+    },
+    "hammer": {
+      "x": 104,
+      "y": 2,
+      "w": 32,
+      "h": 16,
+      "displayW": 32,
+      "displayH": 16,
+      "source": "hammer",
+      "kind": "item"
+    },
+    "arrow": {
+      "x": 138,
+      "y": 2,
+      "w": 32,
+      "h": 16,
+      "displayW": 32,
+      "displayH": 16,
+      "source": "arrow",
+      "kind": "item"
+    },
+    "sling": {
+      "x": 172,
+      "y": 2,
+      "w": 32,
+      "h": 16,
+      "displayW": 32,
+      "displayH": 16,
+      "source": "sling",
+      "kind": "item"
+    },
+    "shield": {
+      "x": 206,
+      "y": 2,
+      "w": 32,
+      "h": 16,
+      "displayW": 32,
+      "displayH": 16,
+      "source": "shield",
+      "kind": "item"
+    },
+    "potion": {
+      "x": 240,
+      "y": 2,
+      "w": 32,
+      "h": 16,
+      "displayW": 32,
+      "displayH": 16,
+      "source": "potion",
+      "kind": "item"
+    },
+    "shortSword": {
+      "x": 274,
+      "y": 2,
+      "w": 32,
+      "h": 16,
+      "displayW": 32,
+      "displayH": 16,
+      "source": "shortSword",
+      "kind": "item"
+    },
+    "sword": {
+      "x": 308,
+      "y": 2,
+      "w": 32,
+      "h": 16,
+      "displayW": 32,
+      "displayH": 16,
+      "source": "sword",
+      "kind": "item"
+    },
+    "axe": {
+      "x": 342,
+      "y": 2,
+      "w": 32,
+      "h": 16,
+      "displayW": 32,
+      "displayH": 16,
+      "source": "axe",
+      "kind": "item"
+    },
+    "mace": {
+      "x": 376,
+      "y": 2,
+      "w": 32,
+      "h": 16,
+      "displayW": 32,
+      "displayH": 16,
+      "source": "mace",
+      "kind": "item"
+    },
+    "staff": {
+      "x": 410,
+      "y": 2,
+      "w": 32,
+      "h": 16,
+      "displayW": 32,
+      "displayH": 16,
+      "source": "staff",
+      "kind": "item"
+    },
+    "magicMissile": {
+      "x": 444,
+      "y": 2,
+      "w": 32,
+      "h": 16,
+      "displayW": 32,
+      "displayH": 16,
+      "source": "magicMissile",
+      "kind": "spell"
+    },
+    "invisibility": {
+      "x": 478,
+      "y": 2,
+      "w": 32,
+      "h": 16,
+      "displayW": 32,
+      "displayH": 16,
+      "source": "invisibility",
+      "kind": "spell"
+    },
+    "fireball": {
+      "x": 2,
+      "y": 20,
+      "w": 64,
+      "h": 32,
+      "displayW": 32,
+      "displayH": 16,
+      "source": "fireball",
+      "kind": "spell",
+      "sourceScale": 2,
+      "nativeGridVerified": false
+    },
+    "lightning": {
+      "x": 68,
+      "y": 20,
+      "w": 32,
+      "h": 16,
+      "displayW": 32,
+      "displayH": 16,
+      "source": "lightning",
+      "kind": "spell"
+    },
+    "iceStorm": {
+      "x": 102,
+      "y": 20,
+      "w": 32,
+      "h": 16,
+      "displayW": 32,
+      "displayH": 16,
+      "source": "iceStorm",
+      "kind": "spell"
+    },
+    "cloudkill": {
+      "x": 136,
+      "y": 20,
+      "w": 32,
+      "h": 16,
+      "displayW": 32,
+      "displayH": 16,
+      "source": "cloudkill",
+      "kind": "spell"
+    },
+    "bless": {
+      "x": 170,
+      "y": 20,
+      "w": 32,
+      "h": 16,
+      "displayW": 32,
+      "displayH": 16,
+      "source": "bless",
+      "kind": "spell"
+    },
+    "holdPerson": {
+      "x": 204,
+      "y": 20,
+      "w": 32,
+      "h": 16,
+      "displayW": 32,
+      "displayH": 16,
+      "source": "holdPerson",
+      "kind": "spell"
+    },
+    "striking": {
+      "x": 238,
+      "y": 20,
+      "w": 32,
+      "h": 16,
+      "displayW": 32,
+      "displayH": 16,
+      "source": "striking",
+      "kind": "spell"
+    },
+    "continualLight": {
+      "x": 272,
+      "y": 20,
+      "w": 32,
+      "h": 16,
+      "displayW": 32,
+      "displayH": 16,
+      "source": "continualLight",
+      "kind": "spell"
+    },
+    "cureSerious": {
+      "x": 306,
+      "y": 20,
+      "w": 32,
+      "h": 16,
+      "displayW": 32,
+      "displayH": 16,
+      "source": "cureSerious",
+      "kind": "spell"
+    },
+    "cureCritical": {
+      "x": 340,
+      "y": 20,
+      "w": 32,
+      "h": 16,
+      "displayW": 32,
+      "displayH": 16,
+      "source": "cureCritical",
+      "kind": "spell"
+    },
+    "silver": {
+      "x": 114,
+      "y": 54,
+      "w": 10,
+      "h": 5,
+      "displayW": 10,
+      "displayH": 5,
+      "source": "silver",
+      "kind": "item"
+    },
+    "gold": {
+      "x": 126,
+      "y": 54,
+      "w": 10,
+      "h": 5,
+      "displayW": 10,
+      "displayH": 5,
+      "source": "gold",
+      "kind": "item"
+    },
+    "scroll": {
+      "x": 138,
+      "y": 54,
+      "w": 46,
+      "h": 25,
+      "displayW": 46,
+      "displayH": 25,
+      "source": "scroll",
+      "kind": "item"
+    }
+  },
+  "props": {
+    "chestWood": {
+      "x": 374,
+      "y": 20,
+      "w": 31,
+      "h": 24,
+      "displayW": 31,
+      "displayH": 24,
+      "source": "chestWood",
+      "state": "closed",
+      "ax": 15,
+      "ay": 23,
+      "anchorNote": "Estimated bottom-center ground anchor; no timing or open-state art supplied."
+    },
+    "chestSteelSmall": {
+      "x": 407,
+      "y": 20,
+      "w": 31,
+      "h": 24,
+      "displayW": 31,
+      "displayH": 24,
+      "source": "chestSteelSmall",
+      "state": "closed",
+      "ax": 15,
+      "ay": 23,
+      "anchorNote": "Estimated bottom-center ground anchor; no timing or open-state art supplied."
+    },
+    "chestWoodMedium": {
+      "x": 440,
+      "y": 20,
+      "w": 47,
+      "h": 32,
+      "displayW": 47,
+      "displayH": 32,
+      "source": "chestWoodMedium",
+      "state": "closed",
+      "ax": 23,
+      "ay": 31,
+      "anchorNote": "Estimated bottom-center ground anchor; no timing or open-state art supplied."
+    },
+    "chestMetal": {
+      "x": 2,
+      "y": 54,
+      "w": 47,
+      "h": 34,
+      "displayW": 47,
+      "displayH": 34,
+      "source": "chestMetal",
+      "state": "closed",
+      "ax": 23,
+      "ay": 33,
+      "anchorNote": "Estimated bottom-center ground anchor; no timing or open-state art supplied."
+    },
+    "chestWoodLarge": {
+      "x": 51,
+      "y": 54,
+      "w": 61,
+      "h": 42,
+      "displayW": 61,
+      "displayH": 42,
+      "source": "chestWoodLarge",
+      "state": "closed",
+      "ax": 30,
+      "ay": 41,
+      "anchorNote": "Estimated bottom-center ground anchor; no timing or open-state art supplied."
+    }
+  },
+  "sources": [
+    {
+      "id": "dagger",
+      "url": "https://www.arcadequartermaster.com/ddsom/weapon_dagger1.png",
+      "catalog": "https://www.arcadequartermaster.com/ddsom_items.html",
+      "filename": "dagger.png",
+      "sha256": "fa3c00e2dd1d6e3d4de55efc37c96eac6ed94a0bfc2b3c880a95f9d7afdfd8c8",
+      "sourceSize": [
+        96,
+        48
+      ],
+      "catalogPixelScale": 3,
+      "credit": "Original game artwork © CAPCOM / TSR (Wizards of the Coast); cataloged by Arcade Quartermaster.",
+      "replicationVerified": true,
+      "rgbaExactAfterReplicationReversal": true
+    },
+    {
+      "id": "oil",
+      "url": "https://www.arcadequartermaster.com/ddsom/weapon_oil1.png",
+      "catalog": "https://www.arcadequartermaster.com/ddsom_items.html",
+      "filename": "oil.png",
+      "sha256": "5e719d00d6e12b2a36483d9f0e1d7c53b672b53dd8f6a2628aa65ed49510d2fe",
+      "sourceSize": [
+        96,
+        48
+      ],
+      "catalogPixelScale": 3,
+      "credit": "Original game artwork © CAPCOM / TSR (Wizards of the Coast); cataloged by Arcade Quartermaster.",
+      "replicationVerified": true,
+      "rgbaExactAfterReplicationReversal": true
+    },
+    {
+      "id": "hammer",
+      "url": "https://www.arcadequartermaster.com/ddsom/weapon_hammer.png",
+      "catalog": "https://www.arcadequartermaster.com/ddsom_items.html",
+      "filename": "hammer.png",
+      "sha256": "c38bed2a627070b8755b1186dcaa6c44e9d488e92710766a1f1aa00b66479e6f",
+      "sourceSize": [
+        96,
+        48
+      ],
+      "catalogPixelScale": 3,
+      "credit": "Original game artwork © CAPCOM / TSR (Wizards of the Coast); cataloged by Arcade Quartermaster.",
+      "replicationVerified": true,
+      "rgbaExactAfterReplicationReversal": true
+    },
+    {
+      "id": "arrow",
+      "url": "https://www.arcadequartermaster.com/ddsom/weapon_arrow.png",
+      "catalog": "https://www.arcadequartermaster.com/ddsom_items.html",
+      "filename": "arrow.png",
+      "sha256": "9b815503d563a90f849f2071f6fcb1f6f83c5bf379bb0b88bbe9ab9b46ce4c2a",
+      "sourceSize": [
+        96,
+        48
+      ],
+      "catalogPixelScale": 3,
+      "credit": "Original game artwork © CAPCOM / TSR (Wizards of the Coast); cataloged by Arcade Quartermaster.",
+      "replicationVerified": true,
+      "rgbaExactAfterReplicationReversal": true
+    },
+    {
+      "id": "sling",
+      "url": "https://www.arcadequartermaster.com/ddsom/weapon_sling.png",
+      "catalog": "https://www.arcadequartermaster.com/ddsom_items.html",
+      "filename": "sling.png",
+      "sha256": "5a18a74bf8306d786d9c17f0e0241ae1d486e363caf69a0da6c4755a8567165e",
+      "sourceSize": [
+        96,
+        48
+      ],
+      "catalogPixelScale": 3,
+      "credit": "Original game artwork © CAPCOM / TSR (Wizards of the Coast); cataloged by Arcade Quartermaster.",
+      "replicationVerified": true,
+      "rgbaExactAfterReplicationReversal": true
+    },
+    {
+      "id": "shield",
+      "url": "https://www.arcadequartermaster.com/ddsom/shield_normal.png",
+      "catalog": "https://www.arcadequartermaster.com/ddsom_items.html",
+      "filename": "shield.png",
+      "sha256": "c8ecce77dd73b1deb928b35f74e71167658f643be13ad39fad710ea262f07d77",
+      "sourceSize": [
+        96,
+        48
+      ],
+      "catalogPixelScale": 3,
+      "credit": "Original game artwork © CAPCOM / TSR (Wizards of the Coast); cataloged by Arcade Quartermaster.",
+      "replicationVerified": true,
+      "rgbaExactAfterReplicationReversal": true
+    },
+    {
+      "id": "potion",
+      "url": "https://www.arcadequartermaster.com/ddsom/potion_healing1.png",
+      "catalog": "https://www.arcadequartermaster.com/ddsom_items.html",
+      "filename": "potion.png",
+      "sha256": "7133048d6b4400298ca748a91f062b210b50e592daf4af06c4de7ebc849c60d9",
+      "sourceSize": [
+        96,
+        48
+      ],
+      "catalogPixelScale": 3,
+      "credit": "Original game artwork © CAPCOM / TSR (Wizards of the Coast); cataloged by Arcade Quartermaster.",
+      "replicationVerified": true,
+      "rgbaExactAfterReplicationReversal": true
+    },
+    {
+      "id": "shortSword",
+      "url": "https://www.arcadequartermaster.com/ddsom/sword_short.png",
+      "catalog": "https://www.arcadequartermaster.com/ddsom_items.html",
+      "filename": "shortSword.png",
+      "sha256": "8bd6b31b93b7d7be3acd30990e0c0cd2be1d852224645d0402aa246eccb26da8",
+      "sourceSize": [
+        96,
+        48
+      ],
+      "catalogPixelScale": 3,
+      "credit": "Original game artwork © CAPCOM / TSR (Wizards of the Coast); cataloged by Arcade Quartermaster.",
+      "replicationVerified": true,
+      "rgbaExactAfterReplicationReversal": true
+    },
+    {
+      "id": "sword",
+      "url": "https://www.arcadequartermaster.com/ddsom/sword_normal.png",
+      "catalog": "https://www.arcadequartermaster.com/ddsom_items.html",
+      "filename": "sword.png",
+      "sha256": "40a4e3ecae0f9ad618a59eece4cd582c652e69ef13f6680c664df5fde6d7ff37",
+      "sourceSize": [
+        96,
+        48
+      ],
+      "catalogPixelScale": 3,
+      "credit": "Original game artwork © CAPCOM / TSR (Wizards of the Coast); cataloged by Arcade Quartermaster.",
+      "replicationVerified": true,
+      "rgbaExactAfterReplicationReversal": true
+    },
+    {
+      "id": "axe",
+      "url": "https://www.arcadequartermaster.com/ddsom/ax_hand.png",
+      "catalog": "https://www.arcadequartermaster.com/ddsom_items.html",
+      "filename": "axe.png",
+      "sha256": "6f8c186e38a387303862de048d6683d6a4a79fa658e153ed15e0555177a13b51",
+      "sourceSize": [
+        96,
+        48
+      ],
+      "catalogPixelScale": 3,
+      "credit": "Original game artwork © CAPCOM / TSR (Wizards of the Coast); cataloged by Arcade Quartermaster.",
+      "replicationVerified": true,
+      "rgbaExactAfterReplicationReversal": true
+    },
+    {
+      "id": "mace",
+      "url": "https://www.arcadequartermaster.com/ddsom/mace.png",
+      "catalog": "https://www.arcadequartermaster.com/ddsom_items.html",
+      "filename": "mace.png",
+      "sha256": "29bb52af03cb70530563bc9f08367e8d7d5379b90581a386057c64e6d8a41166",
+      "sourceSize": [
+        96,
+        48
+      ],
+      "catalogPixelScale": 3,
+      "credit": "Original game artwork © CAPCOM / TSR (Wizards of the Coast); cataloged by Arcade Quartermaster.",
+      "replicationVerified": true,
+      "rgbaExactAfterReplicationReversal": true
+    },
+    {
+      "id": "staff",
+      "url": "https://www.arcadequartermaster.com/ddsom/staff_striking.png",
+      "catalog": "https://www.arcadequartermaster.com/ddsom_items.html",
+      "filename": "staff.png",
+      "sha256": "55459ac452df2814c2837efbb1cda2c4310c76e75f9ab50c03cf9ee4da8de1af",
+      "sourceSize": [
+        96,
+        48
+      ],
+      "catalogPixelScale": 3,
+      "credit": "Original game artwork © CAPCOM / TSR (Wizards of the Coast); cataloged by Arcade Quartermaster.",
+      "replicationVerified": true,
+      "rgbaExactAfterReplicationReversal": true
+    },
+    {
+      "id": "magicMissile",
+      "url": "https://shrines.rpgclassics.com/arcade/ddsom/images/spells/magicmissile.gif",
+      "catalog": "https://shrines.rpgclassics.com/arcade/ddsom/spells.shtml",
+      "filename": "magicMissile.gif",
+      "sha256": "410faa6515461fe510654cfbdf6b3314d7d5d03d6f06a7039bb70060186dc605",
+      "sourceSize": [
+        64,
+        32
+      ],
+      "catalogPixelScale": 2,
+      "credit": "Original game artwork © CAPCOM / TSR (Wizards of the Coast); cataloged by RPGClassics.",
+      "replicationVerified": true,
+      "rgbaExactAfterReplicationReversal": true
+    },
+    {
+      "id": "invisibility",
+      "url": "https://shrines.rpgclassics.com/arcade/ddsom/images/spells/invisibility.gif",
+      "catalog": "https://shrines.rpgclassics.com/arcade/ddsom/spells.shtml",
+      "filename": "invisibility.gif",
+      "sha256": "1921a755d744b2a466ce8f291ebd92c1dea478629d6104f07b0366c1c55f3696",
+      "sourceSize": [
+        64,
+        32
+      ],
+      "catalogPixelScale": 2,
+      "credit": "Original game artwork © CAPCOM / TSR (Wizards of the Coast); cataloged by RPGClassics.",
+      "replicationVerified": true,
+      "rgbaExactAfterReplicationReversal": true
+    },
+    {
+      "id": "fireball",
+      "url": "https://shrines.rpgclassics.com/arcade/ddsom/images/spells/fireball.gif",
+      "catalog": "https://shrines.rpgclassics.com/arcade/ddsom/spells.shtml",
+      "filename": "fireball.gif",
+      "sha256": "1355e0f8f43cd7fc72026228e48262585e4d8279b9d6470c4b1180a384536ee4",
+      "sourceSize": [
+        64,
+        32
+      ],
+      "catalogPixelScale": 2,
+      "credit": "Original game artwork © CAPCOM / TSR (Wizards of the Coast); cataloged by RPGClassics.",
+      "replicationVerified": false,
+      "nonReplicatedPixels": 6,
+      "note": "Source GIF is not a perfectly replicated 2x tile; supplied 64x32 RGBA retained.",
+      "rgbaExact": true
+    },
+    {
+      "id": "lightning",
+      "url": "https://shrines.rpgclassics.com/arcade/ddsom/images/spells/lightningbolt.gif",
+      "catalog": "https://shrines.rpgclassics.com/arcade/ddsom/spells.shtml",
+      "filename": "lightning.gif",
+      "sha256": "1c23d98eafec7e4982a8956c3cff61b5dfbc306d71b3e64940ef7282e5354ee4",
+      "sourceSize": [
+        64,
+        32
+      ],
+      "catalogPixelScale": 2,
+      "credit": "Original game artwork © CAPCOM / TSR (Wizards of the Coast); cataloged by RPGClassics.",
+      "replicationVerified": true,
+      "rgbaExactAfterReplicationReversal": true
+    },
+    {
+      "id": "iceStorm",
+      "url": "https://shrines.rpgclassics.com/arcade/ddsom/images/spells/icestorm.gif",
+      "catalog": "https://shrines.rpgclassics.com/arcade/ddsom/spells.shtml",
+      "filename": "iceStorm.gif",
+      "sha256": "85b580efd4b90ec2b3df6339588f263ecbf8549dd72e3b6b00aab448737e777f",
+      "sourceSize": [
+        64,
+        32
+      ],
+      "catalogPixelScale": 2,
+      "credit": "Original game artwork © CAPCOM / TSR (Wizards of the Coast); cataloged by RPGClassics.",
+      "replicationVerified": true,
+      "rgbaExactAfterReplicationReversal": true
+    },
+    {
+      "id": "cloudkill",
+      "url": "https://shrines.rpgclassics.com/arcade/ddsom/images/spells/cloudkill.gif",
+      "catalog": "https://shrines.rpgclassics.com/arcade/ddsom/spells.shtml",
+      "filename": "cloudkill.gif",
+      "sha256": "e0f0a68c6b378a85608f3d9e6bb3e390efd45ca56c5a60558af81c21bb851235",
+      "sourceSize": [
+        64,
+        32
+      ],
+      "catalogPixelScale": 2,
+      "credit": "Original game artwork © CAPCOM / TSR (Wizards of the Coast); cataloged by RPGClassics.",
+      "replicationVerified": true,
+      "rgbaExactAfterReplicationReversal": true
+    },
+    {
+      "id": "bless",
+      "url": "https://shrines.rpgclassics.com/arcade/ddsom/images/spells/bless.gif",
+      "catalog": "https://shrines.rpgclassics.com/arcade/ddsom/spells.shtml",
+      "filename": "bless.gif",
+      "sha256": "4aafdb97e9a6778fdbf1632cf4c039ec0866e8a471378587c6b812b9505a4a39",
+      "sourceSize": [
+        64,
+        32
+      ],
+      "catalogPixelScale": 2,
+      "credit": "Original game artwork © CAPCOM / TSR (Wizards of the Coast); cataloged by RPGClassics.",
+      "replicationVerified": true,
+      "rgbaExactAfterReplicationReversal": true
+    },
+    {
+      "id": "holdPerson",
+      "url": "https://shrines.rpgclassics.com/arcade/ddsom/images/spells/holdperson.gif",
+      "catalog": "https://shrines.rpgclassics.com/arcade/ddsom/spells.shtml",
+      "filename": "holdPerson.gif",
+      "sha256": "9421f67c3664634f2baabf7b20bd700adb2fd5bbf1f9d070c267aa3945e2cf1d",
+      "sourceSize": [
+        64,
+        32
+      ],
+      "catalogPixelScale": 2,
+      "credit": "Original game artwork © CAPCOM / TSR (Wizards of the Coast); cataloged by RPGClassics.",
+      "replicationVerified": true,
+      "rgbaExactAfterReplicationReversal": true
+    },
+    {
+      "id": "striking",
+      "url": "https://shrines.rpgclassics.com/arcade/ddsom/images/spells/striking.gif",
+      "catalog": "https://shrines.rpgclassics.com/arcade/ddsom/spells.shtml",
+      "filename": "striking.gif",
+      "sha256": "45571d8c7e256d6709a0c933ea40b1048b10f6a2d008bd45e0cffd80602d9797",
+      "sourceSize": [
+        64,
+        32
+      ],
+      "catalogPixelScale": 2,
+      "credit": "Original game artwork © CAPCOM / TSR (Wizards of the Coast); cataloged by RPGClassics.",
+      "replicationVerified": true,
+      "rgbaExactAfterReplicationReversal": true
+    },
+    {
+      "id": "continualLight",
+      "url": "https://shrines.rpgclassics.com/arcade/ddsom/images/spells/continuallight.gif",
+      "catalog": "https://shrines.rpgclassics.com/arcade/ddsom/spells.shtml",
+      "filename": "continualLight.gif",
+      "sha256": "b61fb36cb98c360d3adeb8603b629ddd75ebc6a96303e92cb9949910e4b628f9",
+      "sourceSize": [
+        64,
+        32
+      ],
+      "catalogPixelScale": 2,
+      "credit": "Original game artwork © CAPCOM / TSR (Wizards of the Coast); cataloged by RPGClassics.",
+      "replicationVerified": true,
+      "rgbaExactAfterReplicationReversal": true
+    },
+    {
+      "id": "cureSerious",
+      "url": "https://shrines.rpgclassics.com/arcade/ddsom/images/spells/cureseriouswounds.gif",
+      "catalog": "https://shrines.rpgclassics.com/arcade/ddsom/spells.shtml",
+      "filename": "cureSerious.gif",
+      "sha256": "1ad05b8c7ea31173c1b818e70072c8e591de1c5a9f6dde98da1fe7070518684c",
+      "sourceSize": [
+        64,
+        32
+      ],
+      "catalogPixelScale": 2,
+      "credit": "Original game artwork © CAPCOM / TSR (Wizards of the Coast); cataloged by RPGClassics.",
+      "replicationVerified": true,
+      "rgbaExactAfterReplicationReversal": true
+    },
+    {
+      "id": "cureCritical",
+      "url": "https://shrines.rpgclassics.com/arcade/ddsom/images/spells/curecriticalwounds.gif",
+      "catalog": "https://shrines.rpgclassics.com/arcade/ddsom/spells.shtml",
+      "filename": "cureCritical.gif",
+      "sha256": "f37378885aa0955c2d06d5f44622d10af9c78074a038c565da5b02dfb71d607b",
+      "sourceSize": [
+        64,
+        32
+      ],
+      "catalogPixelScale": 2,
+      "credit": "Original game artwork © CAPCOM / TSR (Wizards of the Coast); cataloged by RPGClassics.",
+      "replicationVerified": true,
+      "rgbaExactAfterReplicationReversal": true
+    },
+    {
+      "id": "chestWood",
+      "url": "https://www.arcadequartermaster.com/ddsom/chest_wood1.png",
+      "catalog": "https://www.arcadequartermaster.com/ddsom_items.html",
+      "filename": "chestWood.png",
+      "sha256": "1f2ec0527807fbb27e46cdeaf71ce5182d15c09d7afce3ed14e4f05b965412b4",
+      "sourceSize": [
+        31,
+        24
+      ],
+      "catalogPixelScale": 1,
+      "credit": "Original game artwork © CAPCOM / TSR (Wizards of the Coast); cataloged by Arcade Quartermaster.",
+      "rgbaExact": true
+    },
+    {
+      "id": "chestSteelSmall",
+      "url": "https://www.arcadequartermaster.com/ddsom/chest_metal1.png",
+      "catalog": "https://www.arcadequartermaster.com/ddsom_items.html",
+      "filename": "chestSteelSmall.png",
+      "sha256": "1bc8ad7ed67da2b7083ab185d0d4220b7a342264fad0a86441272b5659a33cfa",
+      "sourceSize": [
+        31,
+        24
+      ],
+      "catalogPixelScale": 1,
+      "credit": "Original game artwork © CAPCOM / TSR (Wizards of the Coast); cataloged by Arcade Quartermaster.",
+      "rgbaExact": true
+    },
+    {
+      "id": "chestWoodMedium",
+      "url": "https://www.arcadequartermaster.com/ddsom/chest_wood2.png",
+      "catalog": "https://www.arcadequartermaster.com/ddsom_items.html",
+      "filename": "chestWoodMedium.png",
+      "sha256": "aba421a4295c9134231331240710c5956ed42442ce11f94ed904abffb7e2946f",
+      "sourceSize": [
+        47,
+        32
+      ],
+      "catalogPixelScale": 1,
+      "credit": "Original game artwork © CAPCOM / TSR (Wizards of the Coast); cataloged by Arcade Quartermaster.",
+      "rgbaExact": true
+    },
+    {
+      "id": "chestMetal",
+      "url": "https://www.arcadequartermaster.com/ddsom/chest_metal2.png",
+      "catalog": "https://www.arcadequartermaster.com/ddsom_items.html",
+      "filename": "chestMetal.png",
+      "sha256": "073fbd4377605312283a79cf01c3e9b088532ed3b579fe5ed2699b8750e4fa53",
+      "sourceSize": [
+        47,
+        34
+      ],
+      "catalogPixelScale": 1,
+      "credit": "Original game artwork © CAPCOM / TSR (Wizards of the Coast); cataloged by Arcade Quartermaster.",
+      "rgbaExact": true
+    },
+    {
+      "id": "chestWoodLarge",
+      "url": "https://www.arcadequartermaster.com/ddsom/chest_wood3.png",
+      "catalog": "https://www.arcadequartermaster.com/ddsom_items.html",
+      "filename": "chestWoodLarge.png",
+      "sha256": "a8f15af4ca0edc5fdd63c031a55f51139298ad75eb0a93aca48e6fce4c252542",
+      "sourceSize": [
+        61,
+        42
+      ],
+      "catalogPixelScale": 1,
+      "credit": "Original game artwork © CAPCOM / TSR (Wizards of the Coast); cataloged by Arcade Quartermaster.",
+      "rgbaExact": true
+    },
+    {
+      "id": "silver",
+      "url": "https://www.arcadequartermaster.com/ddsom/coin_1sp.png",
+      "catalog": "https://www.arcadequartermaster.com/ddsom_items.html",
+      "filename": "silver.png",
+      "sha256": "7e36841954b6fcba3733421e2099fedfa55263e4a5b0a2355bd8ef9afa54dd0a",
+      "sourceSize": [
+        10,
+        5
+      ],
+      "catalogPixelScale": 1,
+      "credit": "Original game artwork © CAPCOM / TSR (Wizards of the Coast); cataloged by Arcade Quartermaster.",
+      "rgbaExact": true
+    },
+    {
+      "id": "gold",
+      "url": "https://www.arcadequartermaster.com/ddsom/coin_1gp.png",
+      "catalog": "https://www.arcadequartermaster.com/ddsom_items.html",
+      "filename": "gold.png",
+      "sha256": "c8750fc29d3e7baff3df3d93988bb03191b61ccbe0a78bd730d012179012405c",
+      "sourceSize": [
+        10,
+        5
+      ],
+      "catalogPixelScale": 1,
+      "credit": "Original game artwork © CAPCOM / TSR (Wizards of the Coast); cataloged by Arcade Quartermaster.",
+      "rgbaExact": true
+    },
+    {
+      "id": "scroll",
+      "url": "https://www.arcadequartermaster.com/ddsom/magiclv1.png",
+      "catalog": "https://www.arcadequartermaster.com/ddsom_items.html",
+      "filename": "scroll.png",
+      "sha256": "4d743ba9b71144460df9e8dae573b31494b2f3bb5d273c6e7d3b335ae8bbd0d6",
+      "sourceSize": [
+        92,
+        50
+      ],
+      "catalogPixelScale": 2,
+      "credit": "Original game artwork © CAPCOM / TSR (Wizards of the Coast); cataloged by Arcade Quartermaster.",
+      "replicationVerified": true,
+      "rgbaExactAfterReplicationReversal": true
+    }
+  ],
+  "notes": [
+    "Inventory backplates, borders, palette, and source alpha are retained.",
+    "Exact 2x/3x catalog pixel replication is reversed only after byte-exact re-expansion verification.",
+    "Fireball retains supplied 64x32 source pixels because its mirror has six non-replicated pixels; intended display size is32x16.",
+    "Chest images are native, transparent, closed-state catalog sprites only; no open/breaking animation or barrels are claimed.",
+    "Weapon graphics are inventory icons, not animated character weapon overlays.",
+    "None is an empty transparent UI placeholder, not original game artwork."
+  ]
+}

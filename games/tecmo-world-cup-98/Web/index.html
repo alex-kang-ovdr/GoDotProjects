@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<!-- playhub-language:start -->
+<script src="vendor/playhub-locale.js"></script>
+<script src="vendor/playhub-dictionary.js"></script>
+<!-- playhub-language:end -->
+  <script src="/shared/sdk.js"></script>
+  <script src="playhub-bridge.js" data-game-id="tecmo-world-cup-98"></script>
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#101318">
+  <meta name="description" content="테크모 월드컵 98의 경기 구도와 아케이드 조작을 참고한 JavaScript 축구 게임. 경기 화면 위아래에 테스트, 디버그, 치트 도구를 배치한 Arcade Lab.">
+  <title>TECMO WORLD CUP '98 · Arcade Lab</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23101318'/%3E%3Ccircle cx='32' cy='32' r='23' fill='%23ecece3'/%3E%3Cpath d='m32 20 12 9-5 14H25l-5-14z' fill='%23101318'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
+    <symbol id="i-step" viewBox="0 0 24 24"><path d="m5 5 10 7-10 7zM19 5v14"/></symbol>
+    <symbol id="i-expand" viewBox="0 0 24 24"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></symbol>
+    <symbol id="i-volume" viewBox="0 0 24 24"><path d="m11 4-6 5H2v6h3l6 5zM15 8c3 2 3 6 0 8m3-11c5 4 5 10 0 14"/></symbol>
+    <symbol id="i-ball" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m12 8 4 3-1.5 4h-5L8 11zM12 3v5m9 3-5 0m2 9-3.5-5M6 20l3.5-5M3 11h5"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v4m0 14v4M1 12h4m14 0h4"/></symbol>
+    <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 22V3m0 0c5-4 9 4 15 0v10c-6 4-10-4-15 0"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="13" r="9"/><path d="M12 8v5l3 2M9 1h6"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 9a8 8 0 1 1 0 7M4 3v6h6"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M5 3v6m0 4v8M12 3v11m0 4v3M19 3v2m0 4v12M2 9h6m1 9h6m1-13h6"/></symbol>
+  </svg>
+  <main class="app">
+    <header class="masthead">
+      <a class="brand" href="./" aria-label="테크모 월드컵 98 홈"><span class="brand-kicker">THE ARCADE COLLECTION <span>/</span> 1998</span><h1>TECMO WORLD CUP <em>'98</em></h1></a>
+      <div class="edition"><span class="edition-mark">3D ARCADE</span><span>플레이 · 테스트 · 튜닝</span></div>
+    </header>
+
+    <section class="operator-top" aria-label="경기 설정 및 실행 도구">
+      <div class="match-settings">
+        <label class="team-field"><span class="field-label"><b class="p1">1P</b> 나의 팀</span><select id="home-team" aria-label="나의 팀"></select></label>
+        <span class="versus">VS</span>
+        <label class="team-field"><span class="field-label"><b class="cpu">CPU</b> 상대 팀</span><select id="away-team" aria-label="상대 팀"></select></label>
+        <span class="settings-divider"></span>
+        <label class="compact-field"><span class="field-label">경기 시간</span><select id="duration"><option value="60">60초</option><option value="99" selected>99초</option><option value="180">180초</option></select></label>
+        <label class="compact-field"><span class="field-label">난이도</span><select id="difficulty"><option value="easy">쉬움</option><option value="normal" selected>보통</option><option value="hard">어려움</option></select></label>
+      </div>
+      <div class="transport">
+        <div class="transport-main"><button class="button primary" id="start-btn"><svg><use href="#i-play"/></svg><span>경기 시작</span><kbd>Enter</kbd></button><button class="button" id="pause-btn" title="일시정지 / 계속 (P)"><svg><use href="#i-pause"/></svg><span>일시정지</span></button><button class="button step-button" id="step-btn" title="일시정지 후 1틱 진행 (59.76 Hz / .)"><svg><use href="#i-step"/></svg><span>1프레임</span></button></div>
+        <div class="transport-aux"><label class="speed-field"><span>속도</span><select id="sim-speed" aria-label="시뮬레이션 속도"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></label><button class="icon-button" id="sound-btn" aria-label="효과음 켜기" aria-pressed="false" title="효과음 켜기"><svg><use href="#i-volume"/></svg><span class="sound-slash"></span></button><button class="icon-button" id="fullscreen-btn" aria-label="전체 화면" title="전체 화면 (F)"><svg><use href="#i-expand"/></svg></button></div>
+      </div>
+    </section>
+
+    <section class="game-section" id="game-section" aria-label="아케이드 게임">
+      <div class="frame-meta"><span class="frame-label"><span class="live-light" id="live-light"></span><span id="phase-label">READY TO PLAY</span></span><div class="frame-options"><span class="render-badge" id="render-backend">3D · 352×224</span><label><span class="sr-only">화면 비율</span><select id="aspect-ratio"><option value="crt">CRT 4:3</option><option value="native">원본 픽셀비</option></select></label><span class="frame-divider"></span><span class="fps"><strong id="fps-value">—</strong> FPS</span></div></div>
+      <div class="screen-wrap" id="screen-wrap"><canvas id="game" width="704" height="448" tabindex="0" aria-label="테크모 월드컵 98 축구 게임. Enter로 시작, 방향키로 이동, Z 슛, X 패스, C 롱패스 또는 선수 교체."></canvas><div class="screen-loading" id="screen-loading"><span class="loading-ball">◉</span>경기장 준비 중</div></div>
+      <div class="game-footer"><span id="match-hint">경기 시작 버튼 또는 Enter로 킥오프</span><button class="text-button" id="touch-toggle" aria-expanded="false">터치 조작</button></div>
+      <div class="touch-controls" id="touch-controls" aria-label="터치 게임패드">
+        <div class="joystick-area"><div class="joystick" id="joystick" role="application" aria-label="방향 조이스틱"><div class="joystick-cross"></div><div class="joystick-knob" id="joystick-knob"></div><span class="joystick-label">MOVE</span></div><button class="dash-button" data-hold="sprint">DASH</button></div>
+        <div class="touch-actions"><div class="abc-buttons"><button class="arcade-button btn-a" data-action="shoot"><b>A</b><span>슛 / 슬라이딩</span></button><button class="arcade-button btn-b" data-action="pass"><b>B</b><span>패스 / 태클</span></button><button class="arcade-button btn-c" data-action="lob"><b>C</b><span>로빙 / 선수 교체</span></button></div><div class="combo-buttons"><button data-action="special"><b>A+B</b> 국가 기술</button><button data-action="special2"><b>B+C</b> 국가 기술</button><button data-action="special3" id="touch-special3" hidden><b>A+C</b> 리프팅</button></div></div>
+      </div>
+    </section>
+
+    <section class="developer-panel" aria-label="테스트 디버그 치트 도구">
+      <div class="console-heading"><span><svg><use href="#i-sliders"/></svg>DEVELOPER CONSOLE</span><span class="console-note">설정은 게임 화면 밖에서</span></div>
+      <div class="tabs" role="tablist" aria-label="개발 도구"><button class="tab active" id="tab-test" role="tab" aria-controls="panel-test" aria-selected="true" data-tab="test">테스트 시나리오</button><button class="tab" id="tab-motion" role="tab" aria-controls="panel-motion" aria-selected="false" tabindex="-1" data-tab="motion">3D 모션</button><button class="tab" id="tab-debug" role="tab" aria-controls="panel-debug" aria-selected="false" tabindex="-1" data-tab="debug">디버그</button><button class="tab" id="tab-cheat" role="tab" aria-controls="panel-cheat" aria-selected="false" tabindex="-1" data-tab="cheat">치트 · 튜닝</button><button class="tab" id="tab-guide" role="tab" aria-controls="panel-guide" aria-selected="false" tabindex="-1" data-tab="guide">조작 안내</button></div>
+      <div class="tab-panel" id="panel-test" role="tabpanel" aria-labelledby="tab-test">
+        <div class="panel-intro"><p>바로 배치하고, 플레이하며 확인하세요.</p><span>시나리오 선택 시 경기가 재개됩니다</span></div>
+        <div class="scenario-grid">
+          <button class="scenario" data-debug="shootScenario"><svg><use href="#i-target"/></svg><span><b>슈팅 연습</b><small>골문 앞에서 슛 · 특수 기술</small></span><kbd>01</kbd></button>
+          <button class="scenario" data-debug="freeKick"><svg><use href="#i-ball"/></svg><span><b>프리킥</b><small>수비벽 너머로 슈팅</small></span><kbd>02</kbd></button>
+          <button class="scenario" data-debug="corner"><svg><use href="#i-flag"/></svg><span><b>코너킥</b><small>측면 크로스와 골문 공략</small></span><kbd>03</kbd></button>
+          <button class="scenario" data-debug="penalty"><svg><use href="#i-target"/></svg><span><b>페널티킥</b><small>골키퍼와 1 대 1</small></span><kbd>04</kbd></button>
+          <button class="scenario" data-debug="lastMinute"><svg><use href="#i-clock"/></svg><span><b>종료 직전</b><small>10초 남은 경기 진행</small></span><kbd>05</kbd></button>
+          <button class="scenario" data-debug="resetBall"><svg><use href="#i-reset"/></svg><span><b>중앙 리셋</b><small>공을 센터 서클로</small></span><kbd>06</kbd></button>
+          <button class="scenario" data-debug="aerial"><svg><use href="#i-ball"/></svg><span><b>공중볼</b><small>헤딩 · 발리 타이밍</small></span><kbd>07</kbd></button>
+          <button class="scenario" data-debug="keeperSave"><svg><use href="#i-target"/></svg><span><b>골키퍼 세이브</b><small>다이빙 · 캐치 · 회복</small></span><kbd>08</kbd></button>
+          <button class="scenario" data-debug="skillScenario"><svg><use href="#i-ball"/></svg><span><b>국가 기술</b><small>아래에서 선택한 기술 배치</small></span><kbd>09</kbd></button>
+        </div>
+        <div class="scenario-options"><label for="skill-slot">국가 기술 배치</label><select id="skill-slot"><option value="1">A+B · V</option><option value="2">B+C · B</option><option value="3" id="skill-slot-third">A+C · N (브라질)</option></select><span id="skill-scenario-note"></span></div>
+      </div>
+      <div class="tab-panel" id="panel-motion" role="tabpanel" aria-labelledby="tab-motion" hidden>
+        <div class="motion-toolbar">
+          <label><span>모션</span><select id="motion-select" aria-label="3D 모션 선택"></select></label>
+          <label><span>유니폼</span><select id="model-team" aria-label="3D 모델 국가"></select></label>
+          <div class="motion-buttons"><button class="button" id="motion-play" aria-pressed="true">정지</button><button class="button" id="motion-prev" title="이전 프레임">−1F</button><button class="button" id="motion-next" title="다음 프레임">+1F</button><button class="button" id="motion-reset">처음</button></div>
+          <button class="text-button" id="motion-return">경기로 돌아가기</button>
+        </div>
+        <div class="motion-timeline"><div class="motion-readout"><b id="motion-current">달리기</b><span id="motion-phase">루프</span><strong id="motion-counter">1 / 24 F</strong></div><input type="range" id="motion-frame" min="0" max="23" step="1" value="0" aria-label="모션 프레임"><div class="motion-caption"><span id="motion-contact">접촉 이벤트 없음</span><button id="motion-contact-btn" class="text-button">접촉 프레임</button></div></div>
+        <div class="model-view-controls"><label><span>회전 <output id="motion-angle-value">35°</output></span><input type="range" id="motion-angle" aria-label="모델 회전" min="-180" max="180" value="35" step="5"></label><div class="angle-presets"><button class="button" data-model-angle="0">정면</button><button class="button" data-model-angle="90">측면</button><button class="button" data-model-angle="180">후면</button></div><label><span>확대 <output id="motion-zoom-value">1.00×</output></span><input type="range" id="motion-zoom" aria-label="모델 확대" min="0.65" max="1.5" step="0.05" value="1"></label><label class="render-quality"><span>렌더 해상도</span><select id="render-scale" aria-label="렌더 해상도"><option value="1">352×224 원작 기준</option><option value="2">704×448 모델 확인</option></select></label></div>
+        <p class="motion-source-note">모델·키프레임은 원작 화면 자료를 참고해 재구성했습니다. 접촉 시점과 후속 동작은 경기 판정에 연결됩니다.</p>
+      </div>
+      <div class="tab-panel" id="panel-debug" role="tabpanel" aria-labelledby="tab-debug" hidden>
+        <div class="debug-layout"><div class="toggle-grid">
+          <label class="switch-row"><span>선수 AI<small>팀 전술과 상대 움직임</small></span><input type="checkbox" data-setting="ai" checked><i></i></label>
+          <label class="switch-row"><span>골키퍼<small>이동 · 세이브 · 볼 처리</small></span><input type="checkbox" data-setting="keeper" checked><i></i></label>
+          <label class="switch-row"><span>충돌 범위<small>선수의 볼 접촉 반경 표시</small></span><input type="checkbox" data-view="hitboxes"><i></i></label>
+          <label class="switch-row"><span>AI 목적지<small>선수 이동 목표 시각화</small></span><input type="checkbox" data-view="aiTargets"><i></i></label>
+          <label class="switch-row"><span>공 궤적<small>공중볼 이동 경로</small></span><input type="checkbox" data-view="ballTrail" checked><i></i></label>
+          <label class="switch-row"><span>선수 번호<small>모든 선수의 등번호 표시</small></span><input type="checkbox" data-view="showNames"><i></i></label>
+          <label class="switch-row"><span>CRT 주사선<small>레트로 화면 필터</small></span><input type="checkbox" data-view="scanlines"><i></i></label>
+          <label class="switch-row"><span>와이드 카메라<small>더 넓은 경기장 시야</small></span><input type="checkbox" id="wide-camera"><i></i></label>
+        </div><div class="telemetry"><div class="telemetry-heading">LIVE TELEMETRY <span>59.76 Hz SIM</span></div><canvas id="debug-map" width="320" height="200" aria-label="개발용 전체 경기장 위치"></canvas><dl><div><dt>렌더러</dt><dd id="stat-backend">WebGL 2</dd></div><div><dt>드로우 / 삼각형</dt><dd id="stat-geometry">—</dd></div><div><dt>모션 / 프레임</dt><dd id="stat-motion">—</dd></div><div><dt>모션 단계</dt><dd id="stat-motion-phase">—</dd></div><div><dt>선택 선수</dt><dd id="stat-player">—</dd></div><div><dt>공 소유</dt><dd id="stat-owner">—</dd></div><div><dt>볼 X / Y / Z</dt><dd id="stat-ball">—</dd></div><div><dt>상태 / 틱</dt><dd id="stat-state">—</dd></div><div><dt>렌더 시간</dt><dd id="stat-render">—</dd></div><div><dt>슛 / 패스</dt><dd id="stat-actions">—</dd></div></dl></div></div>
+      </div>
+      <div class="tab-panel" id="panel-cheat" role="tabpanel" aria-labelledby="tab-cheat" hidden>
+        <div class="cheat-layout"><div><div class="toggle-grid">
+          <label class="switch-row"><span>시간 고정<small>타이머 감소 중지</small></span><input type="checkbox" data-setting="freezeClock"><i></i></label>
+          <label class="switch-row"><span>무적 드리블<small>상대에게 공을 뺏기지 않음</small></span><input type="checkbox" data-setting="invincible"><i></i></label>
+          <label class="switch-row"><span>슛 보정<small>골문 방향으로 자동 조준</small></span><input type="checkbox" data-setting="shotAssist" checked><i></i></label>
+        </div><div class="cheat-buttons"><button class="button" data-debug="possession">공 가져오기</button><button class="button" data-debug="goalHome">1P 득점 +1</button><button class="button" data-debug="goalAway">CPU 득점 +1</button><button class="button" data-debug="endMatch">경기 종료</button></div></div><div class="tuning-sliders"><label><span>선수 속도<output id="out-playerSpeed">1.00×</output></span><input type="range" data-range="playerSpeed" min="0.5" max="2" step="0.05" value="1"></label><label><span>공 속도<output id="out-ballSpeed">1.00×</output></span><input type="range" data-range="ballSpeed" min="0.5" max="2" step="0.05" value="1"></label><label><span>카메라 확대<output id="out-cameraZoom">1.00×</output></span><input type="range" data-range="cameraZoom" min="0.8" max="1.25" step="0.05" value="1"></label><button class="text-button reset-tuning" id="defaults-btn">설정 기본값 복원</button></div></div>
+      </div>
+      <div class="tab-panel" id="panel-guide" role="tabpanel" aria-labelledby="tab-guide" hidden>
+        <div class="guide-grid"><div><h2>오락실의 세 버튼, 그대로.</h2><p>공격과 수비 상황에 따라 버튼 동작이 달라집니다. 공격 방향은 오른쪽입니다.</p><table class="controls-table"><thead><tr><th>키</th><th>공격</th><th>수비</th></tr></thead><tbody><tr><td><kbd>WASD</kbd> / <kbd>방향키</kbd></td><td colspan="2">선수 이동</td></tr><tr><td><kbd>Z</kbd> A</td><td>누른 뒤 놓아 슛</td><td>슬라이딩</td></tr><tr><td><kbd>X</kbd> B</td><td>짧은 패스</td><td>태클</td></tr><tr><td><kbd>C</kbd> C</td><td>롱패스</td><td>선수 교체</td></tr><tr><td><kbd>Shift</kbd> / 방향 두 번</td><td colspan="2">대시</td></tr><tr><td><kbd>V</kbd> / <kbd>Z+X</kbd></td><td colspan="2">A+B 국가 기술</td></tr><tr><td><kbd>B</kbd> / <kbd>X+C</kbd></td><td colspan="2">B+C 국가 기술</td></tr><tr><td><kbd>N</kbd> / <kbd>Z+C</kbd></td><td colspan="2">A+C 기술 (브라질 리프팅)</td></tr><tr><td><kbd>X</kbd> 두 번</td><td colspan="2">원투 패스</td></tr><tr><td><kbd>Tab</kbd></td><td colspan="2">가까운 선수로 교체 (게임 화면 포커스)</td></tr></tbody></table></div><div class="guide-aside"><div class="skill-card"><span>YOUR TEAM · A+B</span><b id="team-skill">HIGH SPEED DRIBBLE</b><p id="team-skill-note">대한민국의 빠른 돌파로 수비를 뚫어 보세요.</p></div><h3>테스트 단축키</h3><p><kbd>Enter</kbd> 경기 시작　<kbd>P</kbd> 일시정지<br><kbd>.</kbd> 1프레임 진행　<kbd>F</kbd> 전체 화면</p><h3>구현 범위</h3><p>원작 경기 구도와 조작을 참고한 JavaScript 재현판입니다. 선수·경기장·효과음은 새로 구성했습니다. 국가별 기본 기술 배정은 원작 화면을 대조했고, 모션·물리·AI의 세부 수치는 관찰 기반 재구성입니다.</p><p class="scope-note">싱글플레이 · 11 대 11 · 친선 경기<br>원작 ROM·음원·텍스처 미포함</p></div></div>
+      </div>
+      <details class="event-log"><summary><span class="log-title">EVENT LOG</span><span id="latest-event">경기 시작을 기다리고 있습니다.</span><span class="log-expand">기록 보기</span></summary><div class="log-content"><ol id="event-list"></ol><button class="button" id="export-log">진행 상태 · 로그 JSON 저장</button></div></details>
+    </section>
+    <footer class="page-footer"><span>ARCADE LAB <b>/</b> 3D · WEBGL RECREATION</span><span>인게임은 경기만. 도구는 프레임 밖에.</span><a href="./README.md" target="_blank" rel="noopener">구현 안내</a></footer>
+  </main>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

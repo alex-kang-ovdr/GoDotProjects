@@ -1,0 +1,203 @@
+{
+  "title": "The King of Fighters '98 pixel restoration asset provenance",
+  "created": "2026-12-06",
+  "originalArt": "SNK / SNK Playmore. These assets are not claimed to be newly created or public-domain.",
+  "repository": "https://github.com/fabioad/kof98_port_snes",
+  "commit": "2074be8fdeab811984bbb8584b5cc39b20cfa9d4",
+  "conversion": "Lossless decoding of indexed SFF sprites with canonical ACT palette, alpha=0 at palette index0, transparent-margin trimming, atlas packing. No resampling or re-quantization.",
+  "timing": "Original distributed .air.orig files, before repository SNES trimming; Mai uses unmodified98Mai.air from archived creator package. Community reconstruction, not verified arcade code.",
+  "characters": {
+    "kyo": {
+      "author": "ikaruga",
+      "source": {
+        "repository": "https://github.com/fabioad/kof98_port_snes",
+        "commit": "2074be8fdeab811984bbb8584b5cc39b20cfa9d4",
+        "sff": "assets/characters/Kyo-KOF98/Kyo.sff",
+        "air": "assets/characters/Kyo-KOF98/Kyo.air.orig",
+        "canonicalPalette": "act/act01.act",
+        "author": "ikaruga"
+      },
+      "files": [
+        {
+          "path": "assets/characters/Kyo-KOF98/Kyo.sff",
+          "sha256": "15249fa66c2946c4991fd283b91b22c4241409b7ad4807c18bc2a483401b69c8"
+        },
+        {
+          "path": "assets/characters/Kyo-KOF98/Kyo.air.orig",
+          "sha256": "b49cb87929d087c67c873b0298cb8262314cfce38ab74787e1270f914cdf59dc"
+        },
+        {
+          "path": "assets/characters/Kyo-KOF98/act/act01.act",
+          "sha256": "e19794246a1d528b7f5185da1cb9b3346f7f5a91b7b967f98a58ec9fcfce067f"
+        }
+      ],
+      "originalReadme": "credits/kyo-original-readme.txt",
+      "licenseNote": "Creator readme says Open Source (Except SFF file). Do not represent the art as open-source artwork."
+    },
+    "iori": {
+      "author": "ikaruga",
+      "source": {
+        "repository": "https://github.com/fabioad/kof98_port_snes",
+        "commit": "2074be8fdeab811984bbb8584b5cc39b20cfa9d4",
+        "sff": "assets/characters/Iori-KOF98/Iori.sff",
+        "air": "assets/characters/Iori-KOF98/Iori.air.orig",
+        "canonicalPalette": "act/act01.act",
+        "author": "ikaruga"
+      },
+      "files": [
+        {
+          "path": "assets/characters/Iori-KOF98/Iori.sff",
+          "sha256": "388d7ad50de210b2c46b440ea2511d69771a6fd5b4eea8da7337dae051b72948"
+        },
+        {
+          "path": "assets/characters/Iori-KOF98/Iori.air.orig",
+          "sha256": "c596a9d0f462ba1943962041edc8f477d3325ee583cf325644f45ec06bdeae13"
+        },
+        {
+          "path": "assets/characters/Iori-KOF98/act/act01.act",
+          "sha256": "c35bafeac0233c5530fc06bd7ebd0c4eb170adf83412a4e6e536518eb634d9de"
+        }
+      ],
+      "originalReadme": "credits/iori-original-readme.txt"
+    },
+    "terry": {
+      "author": "ikaruga",
+      "source": {
+        "repository": "https://github.com/fabioad/kof98_port_snes",
+        "commit": "2074be8fdeab811984bbb8584b5cc39b20cfa9d4",
+        "sff": "assets/characters/Terry-KOF98/Terry.sff",
+        "air": "assets/characters/Terry-KOF98/Terry.air.orig",
+        "canonicalPalette": "act/act01.act",
+        "author": "ikaruga"
+      },
+      "files": [
+        {
+          "path": "assets/characters/Terry-KOF98/Terry.sff",
+          "sha256": "634df72f6208bb33770b1287171959b94c2318b23d703add7150bb30353e0c36"
+        },
+        {
+          "path": "assets/characters/Terry-KOF98/Terry.air.orig",
+          "sha256": "4ae1a668a7dd3aa9a3da92130443478bfa195c44dc1861e6d716fce9de189fcd"
+        },
+        {
+          "path": "assets/characters/Terry-KOF98/act/act01.act",
+          "sha256": "5d3d77ba5f103008f3efdb6281a398239c89ed876234e173d1f5d0d79ccf3e8d"
+        }
+      ],
+      "originalReadme": "credits/terry-original-readme.txt",
+      "licenseNote": "Creator readme says Open Source (Except SFF file). Do not represent the art as open-source artwork."
+    },
+    "mai": {
+      "author": "Ehnyd",
+      "source": {
+        "url": "https://web.archive.org/web/20160108182533if_/http://www.vrgproductions.mugenimperiolatino.com/Characters/98Mai.zip",
+        "sff": "98Mai.sff",
+        "air": "98Mai.air",
+        "canonicalPalette": "Pal/Mai01.act",
+        "author": "Ehnyd",
+        "version": "0.9, 2014-03-21",
+        "note": "Creator identifies the base as KOF '98. The package includes additional 98UM/02UM/XI actions; runtime must choose vanilla actions."
+      },
+      "files": [
+        {
+          "path": "assets/characters/Mai98-Ehnyd/98Mai.sff",
+          "sha256": "43c2c761d9f49ff4e92b4597d88f12dfe95338028a16fec8bbd8bff7d2db730f"
+        },
+        {
+          "path": "assets/characters/Mai98-Ehnyd/98Mai.air",
+          "sha256": "1db2e1d63d93d57265ef91a0216312a73858c13626ddb62bba45c5b6477e46a2"
+        },
+        {
+          "path": "assets/characters/Mai98-Ehnyd/Pal/Mai01.act",
+          "sha256": "7b28782ae5a4f789091a491bf0c4d36d580564c094755e3bd5ecede2673fde21"
+        }
+      ],
+      "originalReadme": "credits/mai-original-readme.txt",
+      "archiveSha256": "18514775b86a2bbf50a3bf8eac35ff219659479e21cb277582417f2f7435423a"
+    },
+    "leona": {
+      "author": "Ehnyd",
+      "source": {
+        "repository": "https://github.com/fabioad/kof98_port_snes",
+        "commit": "2074be8fdeab811984bbb8584b5cc39b20cfa9d4",
+        "sff": "assets/characters/Leona-KOF98/98Leona.sff",
+        "air": "assets/characters/Leona-KOF98/98Leona.air.orig",
+        "canonicalPalette": "Pal/Leona01.act",
+        "author": "Ehnyd"
+      },
+      "files": [
+        {
+          "path": "assets/characters/Leona-KOF98/98Leona.sff",
+          "sha256": "15ed1dae1c125e3785c896bb9d2a75afaea9eee91d26309c1a2fde1012a9d75a"
+        },
+        {
+          "path": "assets/characters/Leona-KOF98/98Leona.air.orig",
+          "sha256": "75dfdac9eef35f9cadfb3cf4efd7716f7e703f6fbc69a6644d382fab114062c9"
+        },
+        {
+          "path": "assets/characters/Leona-KOF98/Pal/Leona01.act",
+          "sha256": "117aebae90fb352f2c8ab02601972154fc1205452240473aee12a86cb069ced5"
+        }
+      ],
+      "originalReadme": "credits/leona-original-readme.txt"
+    },
+    "ryo": {
+      "author": "ikaruga",
+      "source": {
+        "repository": "https://github.com/fabioad/kof98_port_snes",
+        "commit": "2074be8fdeab811984bbb8584b5cc39b20cfa9d4",
+        "sff": "assets/characters/Ryo-KOF98/Ryo.sff",
+        "air": "assets/characters/Ryo-KOF98/Ryo.air.orig",
+        "canonicalPalette": "act/act01.act",
+        "author": "ikaruga"
+      },
+      "files": [
+        {
+          "path": "assets/characters/Ryo-KOF98/Ryo.sff",
+          "sha256": "26d164ec4f9eda9b909e6b98ca86bf1820ddc6b9702a9704d809402196e41164"
+        },
+        {
+          "path": "assets/characters/Ryo-KOF98/Ryo.air.orig",
+          "sha256": "366fabad314847d6d54048c5a0d7e7bd2749dd3d21980cfb2329c04a64a61f28"
+        },
+        {
+          "path": "assets/characters/Ryo-KOF98/act/act01.act",
+          "sha256": "7a4af9975d96ad4a9a7b75f11d21eec886f5db55975f529be75b085bab2c530f"
+        }
+      ],
+      "originalReadme": "credits/ryo-original-readme.txt"
+    }
+  },
+  "stages": {
+    "osaka": {
+      "author": "FRYO (source DEF credit)",
+      "file": "jpnstreet.png",
+      "sha256": "01356a68e5f606f69cdaaa20c9bc0b0cffcbc32acdf1eb5bd95b2c6a28825ad0",
+      "source": "https://github.com/fabioad/kof98_port_snes/blob/2074be8fdeab811984bbb8584b5cc39b20cfa9d4/assets/stages/stages_png/KOF98-JpnStreetStage.png"
+    },
+    "harbor": {
+      "author": "FRYO (source DEF credit)",
+      "file": "usawharf.png",
+      "sha256": "971ea7ae96273aaab0328e9663892273c63937837fa54947554dcb82dbde31dc",
+      "source": "https://github.com/fabioad/kof98_port_snes/blob/2074be8fdeab811984bbb8584b5cc39b20cfa9d4/assets/stages/stages_png/KOF98-USAWharfStage.png"
+    },
+    "temple": {
+      "author": "FRYO (source DEF credit)",
+      "file": "jpntemple.png",
+      "sha256": "dc115929540bb82f0da3bb1f3bb398ba47dda52c77d7251876b79a2f9af24ecc",
+      "source": "https://github.com/fabioad/kof98_port_snes/blob/2074be8fdeab811984bbb8584b5cc39b20cfa9d4/assets/stages/stages_png/KOF98-JpnTempleStage.png"
+    },
+    "spain": {
+      "author": "FRYO (source DEF credit)",
+      "file": "spain.png",
+      "sha256": "fa2342f8b4693694552a93b84ac7d95df364894465eb75e1e7cdf69066d13abd",
+      "source": "https://github.com/fabioad/kof98_port_snes/blob/2074be8fdeab811984bbb8584b5cc39b20cfa9d4/assets/stages/stages_png/KOF98-SpainStage.png"
+    }
+  },
+  "limitations": [
+    "Character packages contain optional moves from other KOF editions. Runtime mappings select98-oriented actions.",
+    "Ehnyd Mai and Leona include98UM and other extras; Mai palette01 is labeled98UMColor1 by the creator.",
+    "CNS gameplay, conditional helpers, damage logic, and throw binding are not fully interpreted by the web implementation.",
+    "The original art and third-party packages retain their original rights and credits. Availability is not an open-art license."
+  ]
+}

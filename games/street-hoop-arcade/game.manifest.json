@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 1,
+  "id": "street-hoop-arcade",
+  "slug": "street-hoop-arcade",
+  "deployMode": "singleplay",
+  "title": {
+    "ko": "스트리트 후프 · 3대3 아케이드",
+    "en": "Street Hoop — Arcade Lab",
+    "ja": "Street Hoop — Arcade Lab",
+    "zh-CN": "Street Hoop — Arcade Lab",
+    "fr": "Street Hoop — Arcade Lab",
+    "es": "Street Hoop — Arcade Lab",
+    "pt-BR": "Street Hoop — Arcade Lab",
+    "hi": "Street Hoop — Arcade Lab"
+  },
+  "summary": {
+    "ko": "슈퍼 덩크와 속공 패스로 펼치는 싱글플레이 3대3 길거리 농구 아케이드.",
+    "en": "Single-player 3-on-3 street basketball arcade with super dunks and fast breaks.",
+    "ja": "Single-player 3-on-3 street basketball arcade with super dunks and fast breaks.",
+    "zh-CN": "Single-player 3-on-3 street basketball arcade with super dunks and fast breaks.",
+    "fr": "Single-player 3-on-3 street basketball arcade with super dunks and fast breaks.",
+    "es": "Single-player 3-on-3 street basketball arcade with super dunks and fast breaks.",
+    "pt-BR": "Single-player 3-on-3 street basketball arcade with super dunks and fast breaks.",
+    "hi": "Single-player 3-on-3 street basketball arcade with super dunks and fast breaks."
+  },
+  "instructions": {
+    "ko": "방향키/WASD로 이동, Z/J로 슛·블록, X/K로 패스·스틸을 조작하며 슈퍼 슛 게이지를 채워 덩크를 꽂으세요.",
+    "en": "Move with Arrow keys/WASD, shoot/block with Z/J, pass/steal with X/K, and trigger super dunks when charged.",
+    "ja": "Move with Arrow keys/WASD, shoot/block with Z/J, pass/steal with X/K, and trigger super dunks when charged.",
+    "zh-CN": "Move with Arrow keys/WASD, shoot/block with Z/J, pass/steal with X/K, and trigger super dunks when charged.",
+    "fr": "Move with Arrow keys/WASD, shoot/block with Z/J, pass/steal with X/K, and trigger super dunks when charged.",
+    "es": "Move with Arrow keys/WASD, shoot/block with Z/J, pass/steal with X/K, and trigger super dunks when charged.",
+    "pt-BR": "Move with Arrow keys/WASD, shoot/block with Z/J, pass/steal with X/K, and trigger super dunks when charged.",
+    "hi": "Move with Arrow keys/WASD, shoot/block with Z/J, pass/steal with X/K, and trigger super dunks when charged."
+  },
+  "rules": {
+    "ko": "제한 시간 내에 상대 팀보다 높은 점수를 기록해 토너먼트 다음 라운드로 진출하세요.",
+    "en": "Outscore the opposing squad before the game clock expires to advance.",
+    "ja": "Outscore the opposing squad before the game clock expires to advance.",
+    "zh-CN": "Outscore the opposing squad before the game clock expires to advance.",
+    "fr": "Outscore the opposing squad before the game clock expires to advance.",
+    "es": "Outscore the opposing squad before the game clock expires to advance.",
+    "pt-BR": "Outscore the opposing squad before the game clock expires to advance.",
+    "hi": "Outscore the opposing squad before the game clock expires to advance."
+  },
+  "entry": "index.html",
+  "version": "1.0.0",
+  "publishedOn": "2026-12-07",
+  "updatedOn": "2026-12-07",
+  "tags": [
+    "arcade",
+    "singleplayer",
+    "sports"
+  ],
+  "controls": [
+    "keyboard",
+    "mouse",
+    "touch"
+  ],
+  "viewport": {
+    "width": 1280,
+    "height": 720,
+    "orientation": "landscape",
+    "resize": "responsive"
+  },
+  "capabilities": {
+    "webgl": false,
+    "wasm": false,
+    "workers": false,
+    "fullscreen": true,
+    "pointerLock": false,
+    "externalNetwork": []
+  },
+  "save": {
+    "enabled": true,
+    "schemaVersion": 1,
+    "maxSlots": 1
+  },
+  "media": {
+    "cover": "assets/cover.png",
+    "screenshots": []
+  },
+  "integration": "native-sdk",
+  "referenceGame": "Street Hoop (Google Drive Arcade Archive v03-70bc52ef)",
+  "supportedLocales": [
+    "ko",
+    "en",
+    "ja",
+    "zh-CN",
+    "fr",
+    "es",
+    "pt-BR",
+    "hi"
+  ]
+}

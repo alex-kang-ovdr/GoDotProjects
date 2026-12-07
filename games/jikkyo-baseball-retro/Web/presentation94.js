@@ -1,0 +1,64 @@
+/** Native-pixel presentation. Still-image geometry/colors are observed; effect
+ * holds, camera rules and missing animation poses are deterministic reconstructions.
+ * Source masks: OpenRetro outfield cb7231a379dadcc44e0faaa9593cbf6159a521e4
+ * and change 7d858b6549ca33bb8eae274bb0321dcea104d333 (256×224).
+ */
+import {Raster} from './pixel94.js';
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const mix=(a,b,t)=>a+(b-a)*t;
+const smooth=t=>t*t*(3-2*t);
+export const PRESENTATION_TIMING=Object.freeze({impact:3,dust:8,catchFlash:4,calloutDelay:0,fieldCallout:42});
+export const BATTING_GEOMETRY=Object.freeze({release:{x:140,y:95},pitcherFoot:{x:128,y:111},batterFootY:210,contactY:185});
+export function pitchPoint(p,t,zone){
+ const a=clamp(t,0,1.3),v=clamp(a,0,1),target=p?.target||{x:0,y:0};
+ const kind=p?.type||'fastball',start=kind==='fork'?.66:kind==='slider'?.48:kind==='curve'?.24:.55;
+ const late=smooth(clamp((v-start)/(1-start),0,1)),bend=v-late;
+ const bx=(p?.breakX||0)*(kind==='slider'?22:15),by=(p?.breakY||0)*(kind==='fork'?23:27);
+ const depth=a<=1?a:1+(a-1)*1.25;
+ return {x:Math.round(mix(140,zone.x+target.x*zone.w/2,depth)-bx*bend),y:Math.round(mix(95,zone.y+target.y*zone.h/2,depth)-Math.sin(v*Math.PI)*7-by*bend),groundY:Math.round(mix(111,207,depth)),radius:v<.68?1:2};
+}
+export function contactPoint(s,zone){
+ if(s.pitch&&s.swing?.contact)return pitchPoint(s.pitch,s.pitch.progress||0,zone);
+ const aim=s.swing?.aim||s.aim||{x:0,y:0};return{x:Math.round(zone.x+aim.x*zone.w/2),y:Math.round(zone.y+aim.y*zone.h/2)};
+}
+export function fieldCamera(s,options={}){
+ const p=s.fieldPlay;if(!p)return{x:0,y:0,target:'plate',focusX:128,focusY:185};
+ if(options.cameraFollow===false)return{x:107,y:156,target:'overview',focusX:235,focusY:268};
+ const ball=p.ball||{x:320,y:380,z:0},active=(p.runners||[]).filter(a=>!a.out&&!a.scored);
+ let target='ball',focus={x:ball.x,y:ball.y},points=[{x:ball.x,y:ball.y-(ball.z||0)}];
+ if(p.throw&&['throw','receive'].includes(p.stage)){
+  const receiver=p.fielders?.[p.throw.receiver]||p.throw.to,lead=clamp(.22+(p.throw.progress||0)*.45,.22,.67);
+  target='receiver';focus={x:ball.x+clamp((receiver.x-ball.x)*lead,-62,62),y:ball.y+clamp((receiver.y-ball.y)*lead,-42,42)};points.push(receiver);
+  const runner=active.reduce((best,r)=>!best||Math.hypot(r.x-receiver.x,r.y-receiver.y)<Math.hypot(best.x-receiver.x,best.y-receiver.y)?r:best,null);if(runner&&Math.hypot(runner.x-receiver.x,runner.y-receiver.y)<120)points.push(runner);
+ }else if(ball.visible===false||p.kind==='home_run'&&p.frame>=p.flightFrames){
+  const runner=active.find(r=>r.id===p.batterRunner?.id)||active[0];target=runner?'runner':'plate';focus=runner?{x:runner.x,y:runner.y}:{x:320,y:380};points=[focus];
+ }else if(['receive','settle','hold','gather'].includes(p.stage)){
+  const runner=active.reduce((best,r)=>!best||Math.hypot(r.x-ball.x,r.y-ball.y)<Math.hypot(best.x-ball.x,best.y-ball.y)?r:best,null);if(runner&&Math.hypot(runner.x-ball.x,runner.y-ball.y)<170){focus={x:mix(ball.x,runner.x,.33),y:mix(ball.y,runner.y,.33)};points.push(runner);}
+ }
+ if(p.fielder?.action){const f=p.fielder;target='overview';const actionPoint={x:f.x,y:f.y-(f.lift||0)-20};points.push(actionPoint);focus={x:mix(focus.x,f.x,.5),y:mix(focus.y,actionPoint.y,.5)};}
+ let x=focus.x-128,y=focus.y-105;
+ const minX=Math.min(...points.map(p=>p.x)),maxX=Math.max(...points.map(p=>p.x)),minY=Math.min(...points.map(p=>p.y)),maxY=Math.max(...points.map(p=>p.y));
+ if(maxX-minX<=208)x=clamp(x,maxX-232,minX-24);
+ if(maxY-minY<=162)y=clamp(y,maxY-196,minY-34);
+ const entry=options.reducedMotion?1:smooth(clamp((p.frame||0)/24,0,1));
+ return{x:Math.round(clamp(mix(107,x,entry),0,256)),y:Math.round(clamp(mix(156,y,entry),0,224)),target,focusX:Math.round(focus.x),focusY:Math.round(focus.y)};
+}
+export function calloutInfo(s){
+ let kind=null,frame=null;
+ const event=s.fieldPlay?.lastFieldEvent;
+ if(event&&['force_out','fly_out'].includes(event.type)){kind=event.type==='fly_out'?'fly_out':'ground_out';frame=(s.fieldPlay.frame||0)-event.frame+(s.phase==='result'?s.phaseFrame||0:0);if(frame>PRESENTATION_TIMING.fieldCallout)return null;}
+ else if(s.phase==='result'&&s.lastResult){kind=s.lastResult.kind;frame=s.phaseFrame||0;}
+ if(kind===null)return null;
+ return{kind,frame,visible:frame>=PRESENTATION_TIMING.calloutDelay,native:kind==='ground_out'||kind==='fly_out',x:124,y:99};
+}
+export function getPresentationInfo(s,options={}){
+ const camera=fieldCamera(s,options),callout=options.callouts===false?null:calloutInfo(s),contactFrame=s.phase==='contact'?s.phaseFrame||0:null,p=s.fieldPlay;
+ const effects=[];
+ if(options.effects!==false){if(contactFrame!==null&&contactFrame<PRESENTATION_TIMING.impact)effects.push('타격');if(p&&['catch','gather','receive'].includes(p.stage)&&(p.stageFrame||0)<PRESENTATION_TIMING.catchFlash)effects.push('포구');}
+ if(p?.fielder?.action)effects.push(p.fielder.action.type==='jump'?'점프':'다이빙');if((s.pitcher?.stamina??100)<60&&!p)effects.push('피로');if(options.dust!==false&&p&&(p.fielders?.some(f=>f.pose==='run'||f.pose==='dive')||p.runners?.some(r=>!r.arrived&&!r.out&&!r.scored)))effects.push('먼지');
+ return{frame:s.frame||0,phaseFrame:s.phaseFrame||0,camera,contactFrame,calloutFrame:callout?.frame??null,callout,effectLabel:effects.length?effects.join(' · '):'없음'};
+}
+function decode(spec){const r=new Raster(spec.w,spec.h),bytes=Uint8Array.from(atob(spec.data),c=>c.charCodeAt(0));for(let i=0;i<bytes.length;i++)r.pixels[i]=spec.palette[bytes[i]];return r;}
+// Small, isolated UI masks only; never an entire screenshot or background frame.
+const SOURCE_UI={"out":{"w":54,"h":20,"palette":[0,4280303816,4284516600],"data":"AQEBAQEBAQEBAQEBAQEBAQAAAAAAAAAAAAEBAQEBAQAAAAAAAAAAAAABAQEBAQEAAAAAAAAAAQICAgICAgICAgICAgICAQEAAAAAAAAAAAECAgICAQEAAAAAAAAAAAABAgICAgEBAAAAAAAAAQICAgICAgICAgICAgICAQEAAAAAAAAAAAECAgICAQEAAAAAAAAAAAABAgICAgEBAAAAAAAAAQICAgICAgICAgICAgICAQEAAAABAQEBAQECAgICAQEBAQEBAAAAAAABAgICAgEBAAAAAAAAAQICAgICAgICAgICAgICAQEAAAABAgICAgICAgICAgICAgIBAQAAAAABAgICAgEBAAAAAAAAAQEBAQEBAQEBAQECAgICAQEAAAABAgICAgICAgICAgICAgIBAQAAAAABAgICAgEBAAAAAAAAAAEBAQEBAQEBAQECAgICAQEAAAABAgICAgICAgICAgICAgIBAQAAAAABAgICAgEBAAAAAAAAAAAAAAAAAAAAAAECAgICAQEAAAABAgICAgICAgICAgICAgIBAQAAAAABAgICAgICAQEAAAAAAAAAAQEBAQEBAAECAgICAQEAAAABAgICAQEBAQEBAQICAgIBAQAAAAABAgICAgICAgIBAQAAAAAAAQICAgIBAQECAgICAQEAAAABAgICAQEBAQEBAQICAgIBAQAAAAABAgICAgICAgICAgEAAAAAAQICAgIBAQICAgICAQEAAAABAQEBAQEAAAAAAQICAgIBAQAAAAABAgICAgICAgICAgEBAAAAAQICAgICAgICAgIBAQAAAAAAAQEBAQEAAAAAAQICAgIBAQAAAAABAgICAgECAgICAgEBAAAAAQICAgICAgICAgIBAQAAAAAAAAAAAAAAAAABAgICAgIBAQAAAAABAgICAgEBAQICAQEBAAABAgICAgICAgICAgEBAAAAAAAAAAAAAAAAAQECAgICAgEBAAAAAAABAgICAgEBAQEBAQEAAAABAgICAgICAgIBAQEAAAAAAAAAAAABAQEBAgICAgICAgEBAAAAAAABAgICAgEBAQEBAQAAAAECAgICAgEBAQEBAQAAAAAAAAAAAAABAgICAgICAgICAQEAAAAAAAABAgICAgEBAAAAAAAAAAECAgICAgEBAQEAAAAAAAAAAAAAAAABAgICAgICAgIBAQAAAAAAAAABAgICAgEBAAAAAAAAAAEBAQICAQEAAAAAAAAAAAAAAAAAAAABAQICAgICAQEBAAAAAAAAAAABAgICAgEBAAAAAAAAAAABAQEBAQAAAAAAAAAAAAAAAAAAAAAAAQEBAQEBAQEAAAAAAAAAAAABAQEBAQEBAAAAAAAAAAAAAAEBAAAAAAAAAAAAAAAAAAAAAAAAAAEBAQEBAAAAAAAAAAAAAAAAAQEBAQEBAAAAAAAA"},"logo":{"w":49,"h":44,"palette":[0,4290797680,4294475920,4286636120,4286595152,4282425344,4294506744,4288198904,4279779576,4286054400,4288151656,4281897208,4281358560,4284530728],"data":"AQICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIBAwQBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBBAMEAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQQFBAEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEEBQQBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBBAUEAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQQFBAEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEEBQQBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBBAUEAQEBAQEBAQYGBgYHCAgICAYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGAQEBAQEBAQQFBAEBAQEBAQEGBgYICAYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgEBAQEBAQEEBQQBAQEBAQEBBggIBwYICAgIBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYBAQEBAQEBBAUEAQEBAQEBAQYGBgYIBwYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGAQEBAQEBAQQFBAEBAQEBAQEGCAgIBgYHCAgGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgEBAQEBAQEEBQQBAQEBAQEBBgYGBggICAYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYBAQEBAQEBBAUEAQEBAQEBAQYICAgGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGAQEBAQEBAQQFBAEBAQEBAQEGBgkGCQYJCQYJBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgEBAQEBAQEEBQQBAQEBAQEBBgkGCQYJCQYJBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYBAQEBAQEBBAUEAQEBAQEBAQYJBgkJBgkGCQYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGAQEBAQEBAQQFBAEBAQEBAQEGBgkKBgkKCQYJBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgEBAQEBAQEEBQQBAQEBAQEBBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYBAQEBAQEBBAUEAQEBAQEBAQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJAQEBAQEBAQQFBAEBAQEBAQEJCQkJCgsLCwwKDAsMCgkJCwsJDAsJCwwKCQkJCQkJCQEBAQEBAQEEBQQBAQEBAQEBCQkJCgsJCQkLDAsJCwoJCwkKCwsJCwkLCgkJCQkJCQkBAQEBAQEBBAUEAQEBAQEBAQkJCgsJCQoLCQsLCQsKCwkLCQsJCwkLDAoJCgoKCQkJAQEBAQEBAQQFBAEBAQEBAQEJCQsJCwkLCwkLCwkLCgsLCwkLCQsJCwoJCQwLDAoJCQEBAQEBAQEEBQQBAQEBAQEBCQkMCwsJCQkLCwoKCwwLCQsJCwkLCQsLCwwLCQsMCgkBAQEBAQEBBAUEAQEBAQEBAQkJCQwLCQsJCwsJCwsLCQsJCQsJCwkLCQoLCQsJCwoJAQEBAQEBAQQFBAEBAQEBAQEJCQoLCQoLCwkLCQsJCwkJCwkLCQsJCQsJCwkJCwoJCQEBAQEBAQEEBQQBAQEBAQEBCQkMCwkMCwoJCwkLCQsJCwsJCgkJCwkLCQsJCwoJCQkBAQEBAQEBBAUEAQEBAQEBAQkJCwkJCQkJCwsJCwoJCwkKCwkLCgsLCQsJCwkLCgkJAQEBAQEBAQQFBAEBAQEBAQEJCQwLCwsLCwwKCwwLCwwLCgwLCwsKCwsMCwsLDAoJCQEBAQEBAQEEBQQBAQEBAQEBCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkBAQEBAQEBBAUEAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQQFBAEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEEBQQBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBBAUEAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQQFBAEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEEBQQBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBBAUEAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQQFBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBQMFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUDBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFAwMNDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQMDDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0="},"next":{"w":65,"h":17,"palette":[0,4290797680,4294475920,4286636120,4286595152,4278221024,4281909488,4282425344],"data":"AQICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAQMEAQEBAQEBBQUBAQEBAQEFBQUBAQUFBQUFBQUFBQUFAQEFBQUBAQEBAQUFBQEBBQUFBQUFBQUFBQUBAQEBAQEEAwQBAQEBAQEFBgUBAQEBAQUGBQEBBQYGBgYGBgYGBgUBAQUGBQEBAQEBBQYFAQEFBgYGBgYGBgYGBQEBAQEBAQQHBAEBAQEBAQUGBgUBAQEBBQYFAQEFBgUFBQUFBQUFBQEBAQUGBQEBAQUGBQEBAQUFBQUFBgUFBQUFAQEBAQEBBAcEAQEBAQEBBQYFBgUBAQEFBgUBAQUGBQEBAQEBAQEBAQEBBQYFAQEBBQYFAQEBAQEBAQUGBQEBAQEBAQEBAQEEBwQBAQEBAQEFBgUGBQEBAQUGBQEBBQYFAQEBAQEBAQEBAQEBBQYFAQUGBQEBAQEBAQEBBQYFAQEBAQEBAQEBAQQHBAEBAQEBAQUGBQUGBQEBBQYFAQEFBgUFBQUFBQUFAQEBAQEBBQYFBgUBAQEBAQEBAQEFBgUBAQEBAQEBAQEBBAcEAQEBAQEBBQYFAQUGBQEFBgUBAQUGBgYGBgYGBgUBAQEBAQEBBQYFAQEBAQEBAQEBAQUGBQEBAQEBAQEBAQEEBwQBAQEBAQEFBgUBBQYFAQUGBQEBBQYFBQUFBQUFBQEBAQEBAQUGBQYFAQEBAQEBAQEBBQYFAQEBAQEBAQEBAQQHBAEBAQEBAQUGBQEBBQYFBQYFAQEFBgUBAQEBAQEBAQEBAQEFBgUBBQYFAQEBAQEBAQEFBgUBAQEBAQEBAQEBBAcEAQEBAQEBBQYFAQEBBQYFBgUBAQUGBQEBAQEBAQEBAQEBAQUGBQEFBgUBAQEBAQEBAQUGBQEBAQEBAQEBAQEEBwQBAQEBAQEFBgUBAQEFBgUGBQEBBQYFAQEBAQEBAQEBAQEFBgUBAQEFBgUBAQEBAQEBBQYFAQEBAQEBAQEBAQQHBAEBAQEBAQUGBQEBAQEFBgYFAQEFBgUFBQUFBQUFBQEBBQYFAQEBAQEFBgUBAQEBAQEFBgUBAQEBAQEBAQEBBAcEAQEBAQEBBQYFAQEBAQEFBgUBAQUGBgYGBgYGBgYFAQEFBgUBAQEBAQUGBQEBAQEBAQUGBQEBAQEBAQEBAQEEBwQBAQEBAQEFBQUBAQEBAQEFBQEBBQUFBQUFBQUFBQUBAQUFAQEBAQEBAQUFAQEBAQEBBQUFAQEBAQEBAQEBAQQHBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAcDBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBw=="}};
+export const PRESENTATION_SPRITES=Object.fromEntries(Object.entries(SOURCE_UI).map(([name,spec])=>[name,decode(spec)]));

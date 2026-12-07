@@ -1,0 +1,185 @@
+{
+  "characters": {
+    "kyo": {
+      "sprites": 1216,
+      "uniqueImages": 1180,
+      "actions": 1032,
+      "availableActions": 384,
+      "pages": [
+        [
+          2048,
+          2044
+        ],
+        [
+          2048,
+          1465
+        ]
+      ],
+      "pngBytes": 2132973,
+      "missing": [
+        "190,7",
+        "9999,0"
+      ]
+    },
+    "iori": {
+      "sprites": 1137,
+      "uniqueImages": 1116,
+      "actions": 887,
+      "availableActions": 280,
+      "pages": [
+        [
+          2048,
+          2043
+        ],
+        [
+          2048,
+          1025
+        ]
+      ],
+      "pngBytes": 1938033,
+      "missing": [
+        "189,0",
+        "189,1",
+        "189,2",
+        "189,3",
+        "189,4",
+        "189,5",
+        "189,6",
+        "189,7",
+        "189,8",
+        "189,9"
+      ]
+    },
+    "terry": {
+      "sprites": 998,
+      "uniqueImages": 970,
+      "actions": 880,
+      "availableActions": 268,
+      "pages": [
+        [
+          2048,
+          2048
+        ],
+        [
+          2048,
+          1347
+        ]
+      ],
+      "pngBytes": 1972105,
+      "missing": [
+        "198,0",
+        "198,1",
+        "198,2",
+        "198,3",
+        "198,4"
+      ]
+    },
+    "mai": {
+      "sprites": 943,
+      "uniqueImages": 921,
+      "actions": 250,
+      "availableActions": 239,
+      "pages": [
+        [
+          2048,
+          2040
+        ],
+        [
+          2048,
+          1350
+        ]
+      ],
+      "pngBytes": 2037191,
+      "missing": [
+        "122,1",
+        "1250,10",
+        "5052,4"
+      ]
+    },
+    "leona": {
+      "sprites": 1425,
+      "uniqueImages": 1396,
+      "actions": 382,
+      "availableActions": 359,
+      "pages": [
+        [
+          2048,
+          2046
+        ],
+        [
+          2048,
+          2043
+        ],
+        [
+          2048,
+          269
+        ]
+      ],
+      "pngBytes": 2014454,
+      "missing": [
+        "910,6",
+        "2010,19",
+        "3100,8",
+        "4230,13",
+        "4230,14"
+      ]
+    },
+    "ryo": {
+      "sprites": 876,
+      "uniqueImages": 845,
+      "actions": 879,
+      "availableActions": 268,
+      "pages": [
+        [
+          2048,
+          2042
+        ],
+        [
+          2048,
+          493
+        ]
+      ],
+      "pngBytes": 1508598,
+      "missing": [
+        "905,0",
+        "905,1",
+        "905,2",
+        "905,3",
+        "905,4",
+        "905,5",
+        "905,6",
+        "905,7"
+      ]
+    }
+  },
+  "stages": {
+    "jpntemple.png": {
+      "dimensions": [
+        844,
+        256
+      ],
+      "source": "assets/stages/stages_png/KOF98-JpnTempleStage.png"
+    },
+    "jpnstreet.png": {
+      "dimensions": [
+        752,
+        256
+      ],
+      "source": "assets/stages/stages_png/KOF98-JpnStreetStage.png"
+    },
+    "usawharf.png": {
+      "dimensions": [
+        902,
+        256
+      ],
+      "source": "assets/stages/stages_png/KOF98-USAWharfStage.png"
+    },
+    "spain.png": {
+      "dimensions": [
+        907,
+        256
+      ],
+      "source": "assets/stages/stages_png/KOF98-SpainStage.png"
+    }
+  }
+}

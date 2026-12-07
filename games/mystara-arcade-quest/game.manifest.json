@@ -1,0 +1,96 @@
+{
+  "schemaVersion": 1,
+  "id": "mystara-arcade-quest",
+  "slug": "mystara-arcade-quest",
+  "deployMode": "singleplay",
+  "title": {
+    "ko": "던전 앤 드래곤 · 미스타라 퀘스트",
+    "en": "Shadow over Mystara — Arcade Quest",
+    "ja": "Shadow over Mystara — Arcade Quest",
+    "zh-CN": "Shadow over Mystara — Arcade Quest",
+    "fr": "Shadow over Mystara — Arcade Quest",
+    "es": "Shadow over Mystara — Arcade Quest",
+    "pt-BR": "Shadow over Mystara — Arcade Quest",
+    "hi": "Shadow over Mystara — Arcade Quest"
+  },
+  "summary": {
+    "ko": "전사·엘프·클레릭·매직유저로 마법과 콤보를 구사하는 싱글플레이 벨트스크롤 아케이드.",
+    "en": "Single-player fantasy arcade beat-em-up with ring spells, weapons, and classic classes.",
+    "ja": "Single-player fantasy arcade beat-em-up with ring spells, weapons, and classic classes.",
+    "zh-CN": "Single-player fantasy arcade beat-em-up with ring spells, weapons, and classic classes.",
+    "fr": "Single-player fantasy arcade beat-em-up with ring spells, weapons, and classic classes.",
+    "es": "Single-player fantasy arcade beat-em-up with ring spells, weapons, and classic classes.",
+    "pt-BR": "Single-player fantasy arcade beat-em-up with ring spells, weapons, and classic classes.",
+    "hi": "Single-player fantasy arcade beat-em-up with ring spells, weapons, and classic classes."
+  },
+  "instructions": {
+    "ko": "방향키/WASD로 이동, Z/J 공격, X/K 점프, C/L 마법·아이템 사용, V/I 인벤토리 전환으로 던전을 돌파하세요.",
+    "en": "Move with Arrow keys/WASD, attack with Z/J, jump with X/K, cast spells or use items with C/L, and cycle rings with V/I.",
+    "ja": "Move with Arrow keys/WASD, attack with Z/J, jump with X/K, cast spells or use items with C/L, and cycle rings with V/I.",
+    "zh-CN": "Move with Arrow keys/WASD, attack with Z/J, jump with X/K, cast spells or use items with C/L, and cycle rings with V/I.",
+    "fr": "Move with Arrow keys/WASD, attack with Z/J, jump with X/K, cast spells or use items with C/L, and cycle rings with V/I.",
+    "es": "Move with Arrow keys/WASD, attack with Z/J, jump with X/K, cast spells or use items with C/L, and cycle rings with V/I.",
+    "pt-BR": "Move with Arrow keys/WASD, attack with Z/J, jump with X/K, cast spells or use items with C/L, and cycle rings with V/I.",
+    "hi": "Move with Arrow keys/WASD, attack with Z/J, jump with X/K, cast spells or use items with C/L, and cycle rings with V/I."
+  },
+  "rules": {
+    "ko": "각 스테이지의 몬스터와 보스를 격파하고 보물과 장비를 모아 미스타라 원정을 완수하세요.",
+    "en": "Defeat monsters and bosses across stages while collecting loot and spells to complete the quest.",
+    "ja": "Defeat monsters and bosses across stages while collecting loot and spells to complete the quest.",
+    "zh-CN": "Defeat monsters and bosses across stages while collecting loot and spells to complete the quest.",
+    "fr": "Defeat monsters and bosses across stages while collecting loot and spells to complete the quest.",
+    "es": "Defeat monsters and bosses across stages while collecting loot and spells to complete the quest.",
+    "pt-BR": "Defeat monsters and bosses across stages while collecting loot and spells to complete the quest.",
+    "hi": "Defeat monsters and bosses across stages while collecting loot and spells to complete the quest."
+  },
+  "entry": "index.html",
+  "version": "1.0.0",
+  "publishedOn": "2026-12-07",
+  "updatedOn": "2026-12-07",
+  "tags": [
+    "arcade",
+    "singleplayer",
+    "action",
+    "rpg"
+  ],
+  "controls": [
+    "keyboard",
+    "mouse",
+    "touch"
+  ],
+  "viewport": {
+    "width": 1280,
+    "height": 720,
+    "orientation": "landscape",
+    "resize": "responsive"
+  },
+  "capabilities": {
+    "webgl": false,
+    "wasm": false,
+    "workers": false,
+    "fullscreen": true,
+    "pointerLock": false,
+    "externalNetwork": []
+  },
+  "save": {
+    "enabled": true,
+    "schemaVersion": 1,
+    "maxSlots": 1
+  },
+  "media": {
+    "cover": "assets/cover.png",
+    "screenshots": []
+  },
+  "integration": "native-sdk",
+  "referenceGame": "Dungeons & Dragons: Shadow over Mystara (Google Drive Arcade Archive v03-00d4a0a2)",
+  "supportedLocales": [
+    "ko",
+    "en",
+    "ja",
+    "zh-CN",
+    "fr",
+    "es",
+    "pt-BR",
+    "hi"
+  ]
+}

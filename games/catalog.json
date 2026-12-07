@@ -491,6 +491,94 @@
       "priority": 70,
       "kind": "imported",
       "displayName": "FTL: Faster Than Light (Godot 4 Restoration) (Forge)"
+    },
+    {
+      "id": "tongki-arcade-court",
+      "path": "tongki-arcade-court",
+      "enabled": true,
+      "priority": 160,
+      "kind": "imported",
+      "displayName": "피구왕 통키 · 아케이드 코트"
+    },
+    {
+      "id": "mystara-arcade-quest",
+      "path": "mystara-arcade-quest",
+      "enabled": true,
+      "priority": 159,
+      "kind": "imported",
+      "displayName": "던전 앤 드래곤 · 미스타라 퀘스트"
+    },
+    {
+      "id": "gunbird-arcade",
+      "path": "gunbird-arcade",
+      "enabled": true,
+      "priority": 158,
+      "kind": "imported",
+      "displayName": "건버드 · 웹 아케이드"
+    },
+    {
+      "id": "jikkyo-baseball-retro",
+      "path": "jikkyo-baseball-retro",
+      "enabled": true,
+      "priority": 157,
+      "kind": "imported",
+      "displayName": "실황 야구 · 레트로 베이스볼"
+    },
+    {
+      "id": "palworld-windrise",
+      "path": "palworld-windrise",
+      "enabled": true,
+      "priority": 156,
+      "kind": "imported",
+      "displayName": "팰월드 웹 · 바람의 군도"
+    },
+    {
+      "id": "samurai-shodown-iv",
+      "path": "samurai-shodown-iv",
+      "enabled": true,
+      "priority": 155,
+      "kind": "imported",
+      "displayName": "사무라이 쇼다운 IV · 아케이드"
+    },
+    {
+      "id": "street-hoop-arcade",
+      "path": "street-hoop-arcade",
+      "enabled": true,
+      "priority": 154,
+      "kind": "imported",
+      "displayName": "스트리트 후프 · 3대3 아케이드"
+    },
+    {
+      "id": "strikers-1945-ii",
+      "path": "strikers-1945-ii",
+      "enabled": true,
+      "priority": 153,
+      "kind": "imported",
+      "displayName": "스트라이커즈 1945 II · 아케이드"
+    },
+    {
+      "id": "srw-generation",
+      "path": "srw-generation",
+      "enabled": true,
+      "priority": 152,
+      "kind": "imported",
+      "displayName": "슈퍼로봇대전 V · 웹 배틀"
+    },
+    {
+      "id": "tecmo-world-cup-98",
+      "path": "tecmo-world-cup-98",
+      "enabled": true,
+      "priority": 151,
+      "kind": "imported",
+      "displayName": "테크모 월드컵 '98 · 아케이드"
+    },
+    {
+      "id": "kof98-arcade",
+      "path": "kof98-arcade",
+      "enabled": true,
+      "priority": 150,
+      "kind": "imported",
+      "displayName": "더 킹 오브 파이터즈 '98 · 아케이드"
     }
   ]
 }

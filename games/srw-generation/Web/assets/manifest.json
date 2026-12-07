@@ -1,0 +1,322 @@
+{
+  "title": "Super Robot Wars V — restored raster asset sources",
+  "version": 1,
+  "notes": [
+    "Official sources are publicly served promotional character artwork and official screenshots, not extracted animation frame banks.",
+    "Three allied mecha and four pilot portraits use original published artwork. Huckebein is a new reconstruction based on primary reference images.",
+    "Game timing, effects, terrain geometry and UI are browser implementations; the asset provenance must not be presented as complete original-game extraction."
+  ],
+  "assets": [
+    {
+      "id": "nu",
+      "file": "official-nu.png",
+      "role": "mecha",
+      "provenance": "official",
+      "source": "https://srw-v.suparobo.jp/images/character/05/chara.png",
+      "bytes": 330839,
+      "sha256": "17750cac63887fc648310a2d9fc6c23cc2363a1e4f739df8c2c8e0384fab4f5a",
+      "transformation": "Source file unchanged; crop/mirroring during canvas rendering only."
+    },
+    {
+      "id": "mazinger",
+      "file": "official-mazinger.png",
+      "role": "mecha",
+      "provenance": "official",
+      "source": "https://srw-v.suparobo.jp/images/character/14/chara.png",
+      "bytes": 305016,
+      "sha256": "a2fde7c518d4894463e088afdbb7aab4982bc001394b361e548a0dea69f12c8c",
+      "transformation": "Source file unchanged; crop/mirroring during canvas rendering only."
+    },
+    {
+      "id": "getter",
+      "file": "official-getter.png",
+      "role": "mecha",
+      "provenance": "official",
+      "source": "https://srw-v.suparobo.jp/images/character/13/chara.png",
+      "bytes": 333500,
+      "sha256": "59df143111442c08decd6e9e50247a9a8f435fa81cdf205b69010715ebbc2219",
+      "transformation": "Source file unchanged; crop/mirroring during canvas rendering only."
+    },
+    {
+      "id": "huckebein",
+      "file": "reconstructed-huckebein.png",
+      "role": "mecha",
+      "provenance": "reconstructed",
+      "source": "Built-in ImageGen reconstruction using the official Huckebein design and Super Robot Wars V battle reference; not an extracted original animation frame.",
+      "bytes": 1273312,
+      "sha256": "a9f2e7d2076c112600078fcd1558efa51f4cd61f7e1cf87944ac5d93fb0f3a4d",
+      "transformation": "Reconstructed with built-in ImageGen; not an original game frame."
+    },
+    {
+      "id": "amuro",
+      "file": "official-amuro-battle.jpg",
+      "role": "pilot",
+      "provenance": "official",
+      "source": "https://srw-v.suparobo.jp/images/character/05/ss/ss01_01.jpg",
+      "bytes": 147724,
+      "sha256": "5aa607712015d89a183eeeb0e56a6d2052ecb60d22a73325569a852e55fa5e78",
+      "transformation": "Source file unchanged; crop/mirroring during canvas rendering only."
+    },
+    {
+      "id": "koji",
+      "file": "official-koji-battle.jpg",
+      "role": "pilot",
+      "provenance": "official",
+      "source": "https://srw-v.suparobo.jp/images/character/14/ss/ss01_01.jpg",
+      "bytes": 168277,
+      "sha256": "43f4fd03ee83680caa2dc3636c9590c1c1189b55ee8e83cd82d923d0c259098b",
+      "transformation": "Source file unchanged; crop/mirroring during canvas rendering only."
+    },
+    {
+      "id": "ryoma",
+      "file": "official-ryoma-battle.jpg",
+      "role": "pilot",
+      "provenance": "official",
+      "source": "https://srw-v.suparobo.jp/images/character/13/ss/ss01_01.jpg",
+      "bytes": 137903,
+      "sha256": "2f5157c2345ccd2b21c8125cd9eda45637c0a822977bccc5e63e938bcbf4c097",
+      "transformation": "Source file unchanged; crop/mirroring during canvas rendering only."
+    },
+    {
+      "id": "velt",
+      "file": "official-velt-battle.jpg",
+      "role": "pilot",
+      "provenance": "official",
+      "source": "https://blog.ja.playstation.com/tachyon/sites/7/2016/11/20161110-srwv-16-thum.jpg",
+      "bytes": 43189,
+      "sha256": "e05036497f5767b595d8571623a97f5e36b81f153ce6114ecdba0ff93aa24b00",
+      "transformation": "Source file unchanged; crop/mirroring during canvas rendering only."
+    },
+    {
+      "id": "ryomaCutin",
+      "file": "official-ryoma-cutin.jpg",
+      "role": "cutin",
+      "provenance": "official",
+      "source": "https://srw-v.suparobo.jp/images/character/13/ss/ss02_01.jpg",
+      "bytes": 93787,
+      "sha256": "cc407390af8d2cdea3e573bf080e64100b6e88a5b116dfb884d9766556ed5bba",
+      "transformation": "Source file unchanged; crop/mirroring during canvas rendering only."
+    },
+    {
+      "id": "bonusCharacters",
+      "file": "official-bonus-characters.png",
+      "role": "pilot",
+      "provenance": "official",
+      "source": "https://srw-v.suparobo.jp/images/special/01/img_02.png",
+      "bytes": 872180,
+      "sha256": "20c9de018dfc475bbb999d8c48d50e8ea0969cdf54a9c909ee32d052ca34707b",
+      "transformation": "Source file unchanged; crop/mirroring during canvas rendering only."
+    }
+  ],
+  "mechaRendering": {
+    "nu": {
+      "asset": "nu",
+      "crop": [
+        0,
+        0,
+        676,
+        654
+      ],
+      "anchor": [
+        410,
+        650
+      ],
+      "facing": -1,
+      "sockets": {
+        "muzzle": [
+          18,
+          492
+        ],
+        "chest": [
+          361,
+          374
+        ],
+        "hand": [
+          267,
+          412
+        ],
+        "head": [
+          342,
+          280
+        ],
+        "weapon": [
+          18,
+          492
+        ],
+        "feet": [
+          410,
+          650
+        ]
+      }
+    },
+    "mazinger": {
+      "asset": "mazinger",
+      "crop": [
+        0,
+        0,
+        814,
+        485
+      ],
+      "anchor": [
+        330,
+        480
+      ],
+      "facing": -1,
+      "sockets": {
+        "muzzle": [
+          319,
+          244
+        ],
+        "chest": [
+          319,
+          244
+        ],
+        "hand": [
+          405,
+          67
+        ],
+        "head": [
+          336,
+          169
+        ],
+        "weapon": [
+          405,
+          67
+        ],
+        "feet": [
+          330,
+          480
+        ]
+      }
+    },
+    "getter": {
+      "asset": "getter",
+      "crop": [
+        0,
+        0,
+        866,
+        536
+      ],
+      "anchor": [
+        568,
+        530
+      ],
+      "facing": -1,
+      "sockets": {
+        "muzzle": [
+          489,
+          275
+        ],
+        "chest": [
+          489,
+          275
+        ],
+        "hand": [
+          426,
+          84
+        ],
+        "head": [
+          477,
+          228
+        ],
+        "weapon": [
+          26,
+          119
+        ],
+        "feet": [
+          568,
+          530
+        ]
+      }
+    },
+    "huckebein": {
+      "asset": "huckebein",
+      "crop": [
+        61,
+        14,
+        1157,
+        1170
+      ],
+      "anchor": [
+        816,
+        1183
+      ],
+      "facing": -1,
+      "sockets": {
+        "muzzle": [
+          73,
+          695
+        ],
+        "chest": [
+          756,
+          534
+        ],
+        "hand": [
+          487,
+          668
+        ],
+        "head": [
+          744,
+          376
+        ],
+        "weapon": [
+          73,
+          695
+        ],
+        "feet": [
+          816,
+          1183
+        ]
+      }
+    }
+  },
+  "pilotRendering": {
+    "nu": {
+      "asset": "amuro",
+      "crop": [
+        38,
+        399,
+        83,
+        98
+      ]
+    },
+    "mazinger": {
+      "asset": "koji",
+      "crop": [
+        38,
+        399,
+        83,
+        98
+      ]
+    },
+    "getter": {
+      "asset": "ryoma",
+      "crop": [
+        38,
+        399,
+        83,
+        98
+      ]
+    },
+    "huckebein": {
+      "asset": "velt",
+      "crop": [
+        18,
+        187,
+        39,
+        46
+      ]
+    }
+  },
+  "reconstruction": {
+    "id": "huckebein",
+    "tool": "Built-in ImageGen",
+    "references": [
+      "https://www.famitsu.com/images/000/119/986/l_58201ba451cef.jpg",
+      "https://blog.ja.playstation.com/tachyon/sites/7/2016/11/20161110-srwv-15.jpg",
+      "https://srw-v.suparobo.jp/images/character/05/chara.png"
+    ],
+    "brief": "Faithful blue Huckebein from Super Robot Wars V in a transparent full-body left-facing SD battle pose, using the actual game screenshot for proportions, official design art for details and official Nu Gundam art for rendering finish; beam rifle included. Original armor color/design retained; no background, text, logo or watermark.",
+    "prompt": "Use case: stylized-concept. Asset type: a single transparent full-body 2D battle sprite for restoration of a Super Robot Wars V browser game. Recreate the blue Huckebein mecha faithfully. Reference image 1 is the actual Super Robot Wars V battle screenshot: use ONLY the small blue robot at the center-right as the exact SD proportion, identity, orientation, and design reference. Reference image 2 is official full-body Huckebein art: preserve its light steel-blue armor, dark navy chest and feet, tiny red chest panel and chin, yellow V-fin and yellow rectangular armor vents, green forehead sensor and eyes, thin tall shoulder/backpack fins, round knee mechanics, black arm frame. Reference image 3 is the official Nu Gundam SD illustration: use ONLY its finish and crisp detailed cel-shaded 2017 Japanese console mecha illustration quality, not its design. Deliver ONE isolated Huckebein, full body, roughly 3.5 heads tall, three-quarter side view facing LEFT, alert balanced combat stance, left-facing head, legs apart. Hold a long dark navy mechanical beam rifle across its lower front with the barrel pointing LEFT; keep the armor design and silhouette accurate to the Huckebein references. Rich controlled painted cel shading, sharp fine ink outlines, substantial mechanical surface detail, strong highlights and deep clean shadows, no thick cartoon outline, not a toy, not a flat vector icon. Fully transparent background with genuine alpha. Entire robot, feet, antennae, backpack fins, hands and rifle must be intact and inside the image, generous clear margins. Do not include any terrain, screenshot background, floor, shadow, glowing aura, explosions, lettering, logos, labels, user interface, pilot, other robots, border or watermark. This is a reconstructed high-resolution sprite based on the supplied official references."
+  }
+}

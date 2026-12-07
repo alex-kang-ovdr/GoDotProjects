@@ -1,0 +1,3826 @@
+{
+  "0": [
+    {
+      "source": "01_Main.cns",
+      "label": "BASIC ACTIONS / Stand",
+      "attributes": {
+        "type": "S",
+        "physics": "S",
+        "sprpriority": "0"
+      },
+      "numericReferences": [
+        5050
+      ]
+    }
+  ],
+  "10": [
+    {
+      "source": "01_Main.cns",
+      "label": "Stand to Crouch",
+      "attributes": {
+        "type": "C",
+        "physics": "C",
+        "anim": "IfElse((Var(50) > 0),15,10)"
+      },
+      "numericReferences": [
+        11
+      ]
+    }
+  ],
+  "11": [
+    {
+      "source": "01_Main.cns",
+      "label": "Crouching",
+      "attributes": {
+        "type": "C",
+        "physics": "C",
+        "anim": "IfElse((Var(50) > 0),16,11)",
+        "sprpriority": "0"
+      },
+      "numericReferences": []
+    }
+  ],
+  "12": [
+    {
+      "source": "01_Main.cns",
+      "label": "Crouch to Stand",
+      "attributes": {
+        "type": "S",
+        "physics": "S",
+        "anim": "IfElse((Var(50) > 0),17,12)"
+      },
+      "numericReferences": [
+        0
+      ]
+    }
+  ],
+  "20": [
+    {
+      "source": "01_Main.cns",
+      "label": "Walk",
+      "attributes": {
+        "type": "S",
+        "physics": "S",
+        "sprpriority": "0"
+      },
+      "numericReferences": [
+        20,
+        21,
+        30,
+        31
+      ]
+    }
+  ],
+  "40": [
+    {
+      "source": "01_Main.cns",
+      "label": "JUMPING SYSTEM / Jump Start",
+      "attributes": {
+        "type": "S",
+        "physics": "S",
+        "anim": "IfElse((Var(50) > 0),50,40)",
+        "ctrl": "0",
+        "sprpriority": "1"
+      },
+      "numericReferences": [
+        50
+      ]
+    }
+  ],
+  "50": [
+    {
+      "source": "01_Main.cns",
+      "label": "Jump Up",
+      "attributes": {
+        "type": "A",
+        "physics": "A"
+      },
+      "numericReferences": [
+        49
+      ]
+    }
+  ],
+  "52": [
+    {
+      "source": "01_Main.cns",
+      "label": "Jump Land",
+      "attributes": {
+        "type": "S",
+        "physics": "S",
+        "ctrl": "0",
+        "anim": "IfElse((Var(50) > 0),57,47)",
+        "veladd": "0,0"
+      },
+      "numericReferences": [
+        0,
+        1
+      ]
+    }
+  ],
+  "100": [
+    {
+      "source": "01_Main.cns",
+      "label": "PASOS DOBLES / Adelante",
+      "attributes": {
+        "type": "S",
+        "physics": "S",
+        "anim": "100",
+        "sprpriority": "1"
+      },
+      "numericReferences": [
+        0,
+        100,
+        110
+      ]
+    }
+  ],
+  "101": [
+    {
+      "source": "01_Main.cns",
+      "label": "",
+      "attributes": {
+        "type": "S",
+        "physics": "S",
+        "velset": "0,0",
+        "ctrl": "0",
+        "anim": "IfElse((Var(50) > 0),111,101)",
+        "sprpriority": "2"
+      },
+      "numericReferences": [
+        0
+      ]
+    }
+  ],
+  "105": [
+    {
+      "source": "01_Main.cns",
+      "label": "atras",
+      "attributes": {
+        "type": "A",
+        "physics": "A",
+        "ctrl": "0",
+        "anim": "IfElse((Var(50) > 0),115,105)",
+        "sprpriority": "1"
+      },
+      "numericReferences": [
+        1,
+        106
+      ]
+    }
+  ],
+  "106": [
+    {
+      "source": "01_Main.cns",
+      "label": "",
+      "attributes": {
+        "type": "S",
+        "physics": "S",
+        "ctrl": "0",
+        "anim": "IfElse((Var(50) > 0),116,106)"
+      },
+      "numericReferences": [
+        0
+      ]
+    }
+  ],
+  "110": [
+    {
+      "source": "01_Main.cns",
+      "label": "RUN_UP",
+      "attributes": {
+        "type": "S",
+        "physics": "N"
+      },
+      "numericReferences": [
+        0,
+        1,
+        118
+      ]
+    }
+  ],
+  "115": [
+    {
+      "source": "01_Main.cns",
+      "label": "RUN_DOWN",
+      "attributes": {
+        "type": "S",
+        "physics": "N"
+      },
+      "numericReferences": [
+        0,
+        1,
+        118
+      ]
+    }
+  ],
+  "170": [
+    {
+      "source": "01_Main.cns",
+      "label": "TIME OVER",
+      "attributes": {
+        "type": "S",
+        "ctrl": "0",
+        "anim": "IfElse((Var(50) > 0),171,170)",
+        "velset": "0,0"
+      },
+      "numericReferences": []
+    },
+    {
+      "source": "UM.cns",
+      "label": "TIME OVER / LOSE (Time over)",
+      "attributes": {
+        "type": "S",
+        "ctrl": "0",
+        "anim": "IfElse((Var(50) > 0),171,170)",
+        "velset": "0,0"
+      },
+      "numericReferences": []
+    }
+  ],
+  "180": [
+    {
+      "source": "01_Main.cns",
+      "label": "WINNER SETS / Win state decider",
+      "attributes": {
+        "type": "S"
+      },
+      "numericReferences": [
+        1,
+        2,
+        3,
+        4,
+        181,
+        182,
+        183,
+        184,
+        185,
+        189
+      ]
+    }
+  ],
+  "181": [
+    {
+      "source": "01_Main.cns",
+      "label": "Win pose 1 (bota)",
+      "attributes": {
+        "type": "S",
+        "ctrl": "0",
+        "anim": "182",
+        "velset": "0,0"
+      },
+      "numericReferences": [
+        0,
+        182,
+        9400,
+        9410
+      ]
+    }
+  ],
+  "182": [
+    {
+      "source": "01_Main.cns",
+      "label": "Win pose 2 (tomarse la mano, bajar mirada)",
+      "attributes": {
+        "type": "S",
+        "ctrl": "0",
+        "anim": "180",
+        "velset": "0,0"
+      },
+      "numericReferences": [
+        0,
+        180,
+        9400,
+        9410
+      ]
+    }
+  ],
+  "183": [
+    {
+      "source": "01_Main.cns",
+      "label": "WinPos 3 (arreglarse traje)",
+      "attributes": {
+        "type": "S",
+        "ctrl": "0",
+        "anim": "183",
+        "velset": "0,0"
+      },
+      "numericReferences": [
+        0,
+        183,
+        9400,
+        9410
+      ]
+    }
+  ],
+  "184": [
+    {
+      "source": "01_Main.cns",
+      "label": "Win pose 4 (hablar por comunicador, soltarse el pelo)",
+      "attributes": {
+        "type": "S",
+        "ctrl": "0",
+        "anim": "181",
+        "velset": "0,0"
+      },
+      "numericReferences": [
+        0,
+        181,
+        9400,
+        9410
+      ]
+    }
+  ],
+  "185": [
+    {
+      "source": "01_Main.cns",
+      "label": "Win pose Riot",
+      "attributes": {
+        "type": "S",
+        "ctrl": "0",
+        "anim": "184",
+        "velset": "0,0"
+      },
+      "numericReferences": [
+        0,
+        184,
+        9401,
+        9410,
+        9510,
+        18401
+      ]
+    }
+  ],
+  "189": [
+    {
+      "source": "01_Main.cns",
+      "label": "vs R",
+      "attributes": {
+        "type": "S",
+        "movetype": "I",
+        "physics": "S",
+        "anim": "0"
+      },
+      "numericReferences": [
+        0
+      ]
+    }
+  ],
+  "190": [
+    {
+      "source": "01_Main.cns",
+      "label": "INTROS",
+      "attributes": {
+        "type": "S",
+        "velset": "0,0"
+      },
+      "numericReferences": [
+        0,
+        191,
+        192,
+        193,
+        194,
+        198,
+        199
+      ]
+    }
+  ],
+  "191": [
+    {
+      "source": "01_Main.cns",
+      "label": "intro (KOF 96/98, Round 1)",
+      "attributes": {
+        "type": "S",
+        "physics": "N",
+        "ctrl": "0",
+        "anim": "190",
+        "velset": "0,0"
+      },
+      "numericReferences": [
+        190,
+        19001,
+        19002,
+        19101
+      ]
+    }
+  ],
+  "19101": [
+    {
+      "source": "01_Main.cns",
+      "label": "",
+      "attributes": {
+        "type": "S",
+        "physics": "S",
+        "ctrl": "0",
+        "anim": "47",
+        "veladd": "0,0"
+      },
+      "numericReferences": [
+        0,
+        47
+      ]
+    }
+  ],
+  "192": [
+    {
+      "source": "01_Main.cns",
+      "label": "Normal 2",
+      "attributes": {
+        "type": "S",
+        "ctrl": "0",
+        "anim": "191",
+        "velset": "0,0"
+      },
+      "numericReferences": [
+        0,
+        191
+      ]
+    }
+  ],
+  "193": [
+    {
+      "source": "01_Main.cns",
+      "label": "vs Yagami & Losers",
+      "attributes": {
+        "type": "S",
+        "ctrl": "0",
+        "anim": "192",
+        "velset": "0,0"
+      },
+      "numericReferences": [
+        0,
+        192
+      ]
+    }
+  ],
+  "194": [
+    {
+      "source": "01_Main.cns",
+      "label": "Rambo & Superman",
+      "attributes": {
+        "type": "S",
+        "ctrl": "0",
+        "anim": "193",
+        "velset": "0,0"
+      },
+      "numericReferences": [
+        0,
+        193
+      ]
+    }
+  ],
+  "198": [
+    {
+      "source": "01_Main.cns",
+      "label": "vs cyclops",
+      "attributes": {
+        "type": "S",
+        "ctrl": "0",
+        "anim": "194",
+        "velset": "0,0"
+      },
+      "numericReferences": [
+        0,
+        194
+      ]
+    }
+  ],
+  "199": [
+    {
+      "source": "01_Main.cns",
+      "label": "Riot of Blood",
+      "attributes": {
+        "type": "S",
+        "ctrl": "0",
+        "anim": "197",
+        "velset": "0,0"
+      },
+      "numericReferences": [
+        0,
+        197
+      ]
+    }
+  ],
+  "195": [
+    {
+      "source": "01_Main.cns",
+      "label": "BURLAS / Normal",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "ctrl": "0",
+        "physics": "S",
+        "anim": "195"
+      },
+      "numericReferences": [
+        0,
+        195,
+        196
+      ]
+    }
+  ],
+  "200": [
+    {
+      "source": "02_Attacks.cns",
+      "label": "Standing Attacks / WP",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "S",
+        "anim": "IfElse((Var(50)>0),201,200)",
+        "poweradd": "0",
+        "juggle": "10",
+        "velset": "0",
+        "ctrl": "0",
+        "facep2": "1"
+      },
+      "numericReferences": [
+        0
+      ]
+    }
+  ],
+  "210": [
+    {
+      "source": "02_Attacks.cns",
+      "label": "WK",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "S",
+        "anim": "IfElse((Var(50)>0),211,210)",
+        "juggle": "10",
+        "poweradd": "0",
+        "velset": "0",
+        "ctrl": "0",
+        "facep2": "1"
+      },
+      "numericReferences": [
+        0
+      ]
+    }
+  ],
+  "220": [
+    {
+      "source": "02_Attacks.cns",
+      "label": "SP",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "S",
+        "anim": "IfElse((Var(50)>0),221,220)",
+        "juggle": "10",
+        "poweradd": "0",
+        "velset": "0",
+        "ctrl": "0",
+        "facep2": "1"
+      },
+      "numericReferences": [
+        0
+      ]
+    }
+  ],
+  "230": [
+    {
+      "source": "02_Attacks.cns",
+      "label": "SK",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "S",
+        "anim": "IfElse((Var(50)>0),231,230)",
+        "poweradd": "0",
+        "juggle": "10",
+        "velset": "0",
+        "ctrl": "0",
+        "face2": "1"
+      },
+      "numericReferences": [
+        0
+      ]
+    }
+  ],
+  "205": [
+    {
+      "source": "02_Attacks.cns",
+      "label": "Close Attacks / WP",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "S",
+        "anim": "IfElse((Var(50)>0),206,205)",
+        "poweradd": "0",
+        "juggle": "10",
+        "velset": "0",
+        "ctrl": "0",
+        "facep2": "1"
+      },
+      "numericReferences": [
+        0
+      ]
+    }
+  ],
+  "215": [
+    {
+      "source": "02_Attacks.cns",
+      "label": "WK",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "S",
+        "anim": "215",
+        "poweradd": "0",
+        "juggle": "10",
+        "velset": "0",
+        "ctrl": "0",
+        "facep2": "1"
+      },
+      "numericReferences": [
+        0,
+        215
+      ]
+    }
+  ],
+  "225": [
+    {
+      "source": "02_Attacks.cns",
+      "label": "SP",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "S",
+        "anim": "IfElse((Var(50)>0),226,225)",
+        "poweradd": "0",
+        "velset": "0",
+        "juggle": "10",
+        "ctrl": "0",
+        "facep2": "1"
+      },
+      "numericReferences": [
+        0
+      ]
+    }
+  ],
+  "235": [
+    {
+      "source": "02_Attacks.cns",
+      "label": "SK",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "S",
+        "anim": "IfElse((Var(50)>0),236,235)",
+        "poweradd": "0",
+        "juggle": "10",
+        "velset": "0",
+        "ctrl": "0",
+        "facep2": "1"
+      },
+      "numericReferences": [
+        0
+      ]
+    }
+  ],
+  "300": [
+    {
+      "source": "02_Attacks.cns",
+      "label": "Direccion + Boton / F + WK (Normal)",
+      "attributes": {
+        "type": "A",
+        "movetype": "A",
+        "physics": "N",
+        "anim": "300",
+        "juggle": "10",
+        "poweradd": "30",
+        "velset": "0",
+        "ctrl": "0",
+        "facep2": "1"
+      },
+      "numericReferences": [
+        300,
+        301
+      ]
+    }
+  ],
+  "301": [
+    {
+      "source": "02_Attacks.cns",
+      "label": "",
+      "attributes": {
+        "type": "S",
+        "movetype": "I",
+        "physics": "S",
+        "velset": "0,0",
+        "ctrl": "0",
+        "anim": "301",
+        "poweradd": "20",
+        "sprpriority": "2"
+      },
+      "numericReferences": [
+        0,
+        301
+      ]
+    }
+  ],
+  "305": [
+    {
+      "source": "02_Attacks.cns",
+      "label": "F + WK (Juggle)",
+      "attributes": {
+        "type": "A",
+        "movetype": "A",
+        "physics": "N",
+        "anim": "305",
+        "juggle": "10",
+        "poweradd": "30",
+        "velset": "0",
+        "ctrl": "0",
+        "facep2": "1"
+      },
+      "numericReferences": [
+        305,
+        306
+      ]
+    }
+  ],
+  "306": [
+    {
+      "source": "02_Attacks.cns",
+      "label": "",
+      "attributes": {
+        "type": "S",
+        "movetype": "I",
+        "physics": "S",
+        "velset": "0,0",
+        "ctrl": "0",
+        "anim": "306",
+        "poweradd": "20",
+        "sprpriority": "2"
+      },
+      "numericReferences": [
+        0,
+        306
+      ]
+    }
+  ],
+  "302": [
+    {
+      "source": "02_Attacks.cns",
+      "label": "",
+      "attributes": {
+        "type": "A",
+        "movetype": "H",
+        "physics": "N",
+        "velset": "0,0",
+        "ctrl": "0",
+        "poweradd": "20",
+        "sprpriority": "-2"
+      },
+      "numericReferences": [
+        302,
+        5062,
+        5100
+      ]
+    }
+  ],
+  "400": [
+    {
+      "source": "02_Attacks.cns",
+      "label": "Crouching Attacks / WP",
+      "attributes": {
+        "type": "C",
+        "movetype": "A",
+        "physics": "C",
+        "anim": "IfElse((Var(50)>0),405,400)",
+        "poweradd": "0",
+        "juggle": "10",
+        "velset": "0",
+        "ctrl": "0",
+        "facep2": "1"
+      },
+      "numericReferences": [
+        11
+      ]
+    }
+  ],
+  "410": [
+    {
+      "source": "02_Attacks.cns",
+      "label": "WK",
+      "attributes": {
+        "type": "C",
+        "movetype": "A",
+        "physics": "C",
+        "anim": "IfElse((Var(50)>0),415,410)",
+        "juggle": "10",
+        "poweradd": "0",
+        "velset": "0",
+        "ctrl": "0",
+        "facep2": "1"
+      },
+      "numericReferences": [
+        11
+      ]
+    }
+  ],
+  "420": [
+    {
+      "source": "02_Attacks.cns",
+      "label": "SP",
+      "attributes": {
+        "type": "C",
+        "movetype": "A",
+        "physics": "C",
+        "anim": "IfElse((Var(50)>0),425,420)",
+        "poweradd": "0",
+        "juggle": "10",
+        "velset": "0",
+        "ctrl": "0",
+        "facep2": "1"
+      },
+      "numericReferences": [
+        11
+      ]
+    }
+  ],
+  "430": [
+    {
+      "source": "02_Attacks.cns",
+      "label": "SK",
+      "attributes": {
+        "type": "C",
+        "movetype": "A",
+        "physics": "C",
+        "anim": "IfElse((Var(50)>0),435,430)",
+        "poweradd": "0",
+        "juggle": "10",
+        "velset": "0",
+        "ctrl": "0",
+        "facep2": "1"
+      },
+      "numericReferences": [
+        11
+      ]
+    }
+  ],
+  "600": [
+    {
+      "source": "02_Attacks.cns",
+      "label": "Jumping Attacks / WP (N)",
+      "attributes": {
+        "type": "A",
+        "movetype": "A",
+        "physics": "A",
+        "anim": "IfElse((Var(50)>0),601,600)",
+        "poweradd": "0",
+        "juggle": "10",
+        "ctrl": "0"
+      },
+      "numericReferences": []
+    }
+  ],
+  "605": [
+    {
+      "source": "02_Attacks.cns",
+      "label": "WP (D)",
+      "attributes": {
+        "type": "A",
+        "movetype": "A",
+        "physics": "A",
+        "anim": "IfElse((Var(50)>0),606,605)",
+        "poweradd": "0",
+        "juggle": "10",
+        "ctrl": "0"
+      },
+      "numericReferences": []
+    }
+  ],
+  "610": [
+    {
+      "source": "02_Attacks.cns",
+      "label": "WK (N)",
+      "attributes": {
+        "type": "A",
+        "movetype": "A",
+        "physics": "A",
+        "juggle": "10",
+        "anim": "IfElse((Var(50)>0),611,610)",
+        "poweradd": "0",
+        "ctrl": "0"
+      },
+      "numericReferences": []
+    }
+  ],
+  "615": [
+    {
+      "source": "02_Attacks.cns",
+      "label": "WK (D)",
+      "attributes": {
+        "type": "A",
+        "movetype": "A",
+        "physics": "A",
+        "juggle": "10",
+        "anim": "IfElse((Var(50)>0),616,615)",
+        "poweradd": "0",
+        "ctrl": "0"
+      },
+      "numericReferences": []
+    }
+  ],
+  "620": [
+    {
+      "source": "02_Attacks.cns",
+      "label": "SP (N)",
+      "attributes": {
+        "type": "A",
+        "movetype": "A",
+        "physics": "A",
+        "anim": "IfElse((Var(50)>0),621,620)",
+        "poweradd": "0",
+        "juggle": "10",
+        "ctrl": "0"
+      },
+      "numericReferences": []
+    }
+  ],
+  "625": [
+    {
+      "source": "02_Attacks.cns",
+      "label": "SP (D)",
+      "attributes": {
+        "type": "A",
+        "movetype": "A",
+        "physics": "A",
+        "anim": "IfElse((Var(50)>0),626,625)",
+        "poweradd": "0",
+        "juggle": "10",
+        "ctrl": "0"
+      },
+      "numericReferences": []
+    }
+  ],
+  "630": [
+    {
+      "source": "02_Attacks.cns",
+      "label": "SK (N)",
+      "attributes": {
+        "type": "A",
+        "movetype": "A",
+        "physics": "A",
+        "anim": "IfElse((Var(50)>0),631,630)",
+        "juggle": "10",
+        "poweradd": "0",
+        "ctrl": "0"
+      },
+      "numericReferences": []
+    }
+  ],
+  "635": [
+    {
+      "source": "02_Attacks.cns",
+      "label": "SK (D)",
+      "attributes": {
+        "type": "A",
+        "movetype": "A",
+        "physics": "A",
+        "anim": "IfElse((Var(50)>0),636,635)",
+        "juggle": "10",
+        "poweradd": "0",
+        "ctrl": "0"
+      },
+      "numericReferences": []
+    }
+  ],
+  "240": [
+    {
+      "source": "02_Attacks.cns",
+      "label": "CD ATTACKS / Stand",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "S",
+        "anim": "IfElse((Var(50)>0),245,240)",
+        "poweradd": "15",
+        "juggle": "10",
+        "velset": "0",
+        "ctrl": "0"
+      },
+      "numericReferences": [
+        0
+      ]
+    }
+  ],
+  "250": [
+    {
+      "source": "02_Attacks.cns",
+      "label": "counter",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "S",
+        "anim": "IfElse((Var(50)>0),255,250)",
+        "velset": "0",
+        "ctrl": "0"
+      },
+      "numericReferences": [
+        0
+      ]
+    }
+  ],
+  "640": [
+    {
+      "source": "02_Attacks.cns",
+      "label": "Jumping",
+      "attributes": {
+        "type": "A",
+        "movetype": "A",
+        "physics": "A",
+        "anim": "IfElse((Var(50)>0),645,640)",
+        "poweradd": "15",
+        "juggle": "10",
+        "ctrl": "0"
+      },
+      "numericReferences": [
+        641
+      ]
+    }
+  ],
+  "1000": [
+    {
+      "source": "03_Specials.cns",
+      "label": "Special Attacks / Moon Slasher (W)",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "S",
+        "juggle": "10",
+        "velset": "0,0",
+        "ctrl": "0",
+        "anim": "IfElse((Var(50) > 0),1005,1000)",
+        "priority": "1",
+        "poweradd": "140",
+        "sprpriority": "2"
+      },
+      "numericReferences": [
+        0,
+        1010
+      ]
+    }
+  ],
+  "1001": [
+    {
+      "source": "03_Specials.cns",
+      "label": "Moon Slasher (S)",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "S",
+        "juggle": "10",
+        "velset": "0,0",
+        "ctrl": "0",
+        "anim": "IfElse((Var(50) > 0),1006,1001)",
+        "priority": "1",
+        "poweradd": "150",
+        "sprpriority": "2"
+      },
+      "numericReferences": [
+        0,
+        1010
+      ]
+    }
+  ],
+  "1100": [
+    {
+      "source": "03_Specials.cns",
+      "label": "Ground Saber (W, Starter)",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "velset": "0,0",
+        "ctrl": "0",
+        "anim": "IfElse((Var(50) > 0),1150,1100)",
+        "poweradd": "120",
+        "sprpriority": "2"
+      },
+      "numericReferences": [
+        1105,
+        1110
+      ]
+    }
+  ],
+  "1101": [
+    {
+      "source": "03_Specials.cns",
+      "label": "Ground Saber (S, Starter)",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "velset": "0,0",
+        "ctrl": "0",
+        "anim": "IfElse((Var(50) > 0),1151,1101)",
+        "poweradd": "130",
+        "sprpriority": "2"
+      },
+      "numericReferences": [
+        1106,
+        1111
+      ]
+    }
+  ],
+  "1105": [
+    {
+      "source": "03_Specials.cns",
+      "label": "Ground Saber (W, quedar corto)",
+      "attributes": {
+        "type": "C",
+        "movetype": "I",
+        "physics": "S",
+        "juggle": "0",
+        "ctrl": "0",
+        "poweradd": "0",
+        "sprpriority": "2",
+        "anim": "IfElse((Var(50) > 0),1155,1105)"
+      },
+      "numericReferences": [
+        0
+      ]
+    }
+  ],
+  "1106": [
+    {
+      "source": "03_Specials.cns",
+      "label": "Ground Saber (S, quedar corto)",
+      "attributes": {
+        "type": "C",
+        "movetype": "I",
+        "physics": "S",
+        "juggle": "0",
+        "ctrl": "0",
+        "poweradd": "0",
+        "sprpriority": "2",
+        "anim": "IfElse((Var(50) > 0),1156,1106)"
+      },
+      "numericReferences": [
+        0
+      ]
+    }
+  ],
+  "1110": [
+    {
+      "source": "03_Specials.cns",
+      "label": "Ground Saber (WK, acertado)",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "S",
+        "juggle": "5",
+        "priority": "1",
+        "ctrl": "0",
+        "anim": "IfElse((Var(50) > 0),1160,1110)",
+        "poweradd": "0",
+        "sprpriority": "2"
+      },
+      "numericReferences": [
+        0,
+        1115
+      ]
+    }
+  ],
+  "1111": [
+    {
+      "source": "03_Specials.cns",
+      "label": "Ground Saber (SK, acertado)",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "S",
+        "juggle": "5",
+        "priority": "1",
+        "ctrl": "0",
+        "poweradd": "0",
+        "anim": "IfElse((Var(50) > 0),1161,1111)",
+        "sprpriority": "2"
+      },
+      "numericReferences": [
+        0,
+        1115,
+        1120
+      ]
+    }
+  ],
+  "1120": [
+    {
+      "source": "03_Specials.cns",
+      "label": "Sonic Kick",
+      "attributes": {
+        "type": "A",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "priority": "1",
+        "velset": "0,0",
+        "ctrl": "0",
+        "poweradd": "20",
+        "anim": "IfElse((Var(50) > 0),1170,1120)",
+        "sprpriority": "2"
+      },
+      "numericReferences": [
+        1121,
+        1125
+      ]
+    }
+  ],
+  "1121": [
+    {
+      "source": "03_Specials.cns",
+      "label": "",
+      "attributes": {
+        "type": "S",
+        "movetype": "I",
+        "physics": "S",
+        "juggle": "0",
+        "velset": "0,0",
+        "ctrl": "0",
+        "poweradd": "0",
+        "sprpriority": "2",
+        "anim": "IfElse((Var(50) > 0),1171,1121)"
+      },
+      "numericReferences": [
+        0
+      ]
+    }
+  ],
+  "1200": [
+    {
+      "source": "03_Specials.cns",
+      "label": "X-Caliber (W, Normal)",
+      "attributes": {
+        "type": "A",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "10",
+        "velset": "0,0",
+        "ctrl": "0",
+        "anim": "1200",
+        "poweradd": "150",
+        "sprpriority": "2"
+      },
+      "numericReferences": [
+        10,
+        20,
+        52,
+        1200,
+        1205
+      ]
+    }
+  ],
+  "1201": [
+    {
+      "source": "03_Specials.cns",
+      "label": "X-Caliber (S, Normal)",
+      "attributes": {
+        "type": "A",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "10",
+        "velset": "0,0",
+        "ctrl": "0",
+        "anim": "1201",
+        "poweradd": "200",
+        "sprpriority": "2"
+      },
+      "numericReferences": [
+        10,
+        20,
+        52,
+        1201,
+        1205
+      ]
+    }
+  ],
+  "1210": [
+    {
+      "source": "03_Specials.cns",
+      "label": "X-Caliber (W, Helper)",
+      "attributes": {
+        "type": "A",
+        "movetype": "A",
+        "physics": "N",
+        "velset": "4.5,4.5",
+        "ctrl": "0",
+        "sprpriority": "2",
+        "anim": "1210"
+      },
+      "numericReferences": [
+        1210
+      ]
+    }
+  ],
+  "1211": [
+    {
+      "source": "03_Specials.cns",
+      "label": "X-Caliber (S, Helper)",
+      "attributes": {
+        "type": "A",
+        "movetype": "A",
+        "physics": "N",
+        "velset": "4.5,4.5",
+        "ctrl": "0",
+        "sprpriority": "2",
+        "anim": "1210"
+      },
+      "numericReferences": [
+        1210
+      ]
+    }
+  ],
+  "1250": [
+    {
+      "source": "03_Specials.cns",
+      "label": "X-Caliber (W, Riot)",
+      "attributes": {
+        "type": "A",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "10",
+        "velset": "0,0",
+        "ctrl": "0",
+        "anim": "1250",
+        "poweradd": "150",
+        "sprpriority": "2"
+      },
+      "numericReferences": [
+        10,
+        20,
+        1205,
+        1250,
+        1255
+      ]
+    }
+  ],
+  "1251": [
+    {
+      "source": "03_Specials.cns",
+      "label": "X-Caliber (S, Riot)",
+      "attributes": {
+        "type": "A",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "10",
+        "velset": "0,0",
+        "ctrl": "0",
+        "anim": "1251",
+        "poweradd": "200",
+        "sprpriority": "2"
+      },
+      "numericReferences": [
+        10,
+        20,
+        1205,
+        1251,
+        1255
+      ]
+    }
+  ],
+  "1255": [
+    {
+      "source": "03_Specials.cns",
+      "label": "X-caliber (en tierra, Riot)",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "7",
+        "poweradd": "0",
+        "velset": "0,0",
+        "anim": "1255",
+        "sprpriority": "1",
+        "ctrl": "0"
+      },
+      "numericReferences": [
+        0,
+        1255
+      ]
+    }
+  ],
+  "1300": [
+    {
+      "source": "03_Specials.cns",
+      "label": "Baltic Launcher (W)",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "S",
+        "juggle": "0",
+        "velset": "0,0",
+        "ctrl": "0",
+        "anim": "IfElse((Var(50) > 0),1350,1300)",
+        "poweradd": "125",
+        "sprpriority": "-1"
+      },
+      "numericReferences": [
+        0
+      ]
+    }
+  ],
+  "1305": [
+    {
+      "source": "03_Specials.cns",
+      "label": "Baltic Launcher (S, Inicio)",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "velset": "0,0",
+        "ctrl": "0",
+        "anim": "IfElse((Var(50) > 0),1355,1305)",
+        "poweradd": "140",
+        "sprpriority": "-2"
+      },
+      "numericReferences": [
+        1,
+        1306
+      ]
+    }
+  ],
+  "1306": [
+    {
+      "source": "03_Specials.cns",
+      "label": "Baltic Launcher (S, Fin)",
+      "attributes": {
+        "type": "S",
+        "movetype": "I",
+        "physics": "S",
+        "velset": "0,0",
+        "ctrl": "0",
+        "poweradd": "0",
+        "sprpriority": "2",
+        "anim": "1306"
+      },
+      "numericReferences": [
+        0,
+        1306
+      ]
+    }
+  ],
+  "1310": [
+    {
+      "source": "03_Specials.cns",
+      "label": "Baltic Launcher (Helper)",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "ctrl": "0",
+        "velset": "0, 0",
+        "ownpal": "1",
+        "anim": "1310",
+        "sprpriority": "4"
+      },
+      "numericReferences": [
+        1310
+      ]
+    }
+  ],
+  "1311": [
+    {
+      "source": "03_Specials.cns",
+      "label": "",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "ctrl": "0",
+        "velset": "0, 0",
+        "ownpal": "1",
+        "anim": "1310",
+        "sprpriority": "4"
+      },
+      "numericReferences": [
+        1310
+      ]
+    }
+  ],
+  "1312": [
+    {
+      "source": "03_Specials.cns",
+      "label": "",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "ctrl": "0",
+        "velset": "ifelse(root,var(15),2.5,0), 0",
+        "ownpal": "1",
+        "sprpriority": "4"
+      },
+      "numericReferences": [
+        1,
+        1311,
+        1312,
+        4210
+      ]
+    }
+  ],
+  "1313": [
+    {
+      "source": "03_Specials.cns",
+      "label": "trigger1 = anim = 1312",
+      "attributes": {
+        "type": "S",
+        "movetype": "I",
+        "physics": "N",
+        "ctrl": "0",
+        "velset": "0, 0",
+        "ownpal": "1",
+        "anim": "1310",
+        "sprpriority": "4"
+      },
+      "numericReferences": [
+        1310
+      ]
+    }
+  ],
+  "1314": [
+    {
+      "source": "03_Specials.cns",
+      "label": "",
+      "attributes": {
+        "type": "S",
+        "movetype": "I",
+        "physics": "N",
+        "ctrl": "0",
+        "velset": "0, 0",
+        "ownpal": "1",
+        "anim": "1310",
+        "sprpriority": "4"
+      },
+      "numericReferences": [
+        1310
+      ]
+    }
+  ],
+  "1400": [
+    {
+      "source": "03_Specials.cns",
+      "label": "Ice Slasher (W, Normal)",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "S",
+        "velset": "0,0",
+        "ctrl": "0",
+        "poweradd": "150",
+        "sprpriority": "2",
+        "anim": "1400",
+        "juggle": "5"
+      },
+      "numericReferences": [
+        0,
+        1400
+      ]
+    }
+  ],
+  "1401": [
+    {
+      "source": "03_Specials.cns",
+      "label": "Ice Slasher (S, Normal)",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "S",
+        "velset": "0,0",
+        "ctrl": "0",
+        "poweradd": "150",
+        "sprpriority": "2",
+        "anim": "1401",
+        "juggle": "5"
+      },
+      "numericReferences": [
+        0,
+        1401
+      ]
+    }
+  ],
+  "1410": [
+    {
+      "source": "03_Specials.cns",
+      "label": "Ice Slasher (W, Riot)",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "7",
+        "poweradd": "125",
+        "velset": "0,0",
+        "anim": "1410",
+        "sprpriority": "1",
+        "ctrl": "0"
+      },
+      "numericReferences": [
+        0,
+        1410
+      ]
+    }
+  ],
+  "1411": [
+    {
+      "source": "03_Specials.cns",
+      "label": "Ice Slasher (S, Riot)",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "7",
+        "poweradd": "125",
+        "velset": "0,0",
+        "anim": "1411",
+        "sprpriority": "1",
+        "ctrl": "0"
+      },
+      "numericReferences": [
+        0,
+        1411
+      ]
+    }
+  ],
+  "1450": [
+    {
+      "source": "03_Specials.cns",
+      "label": "Ice Slasher (W, Helper)",
+      "attributes": {
+        "type": "A",
+        "ctrl": "0",
+        "anim": "1450",
+        "velset": "0,0",
+        "movetype": "A",
+        "physics": "N",
+        "sprpriority": "5"
+      },
+      "numericReferences": [
+        0,
+        1,
+        2,
+        10,
+        1450
+      ]
+    }
+  ],
+  "1455": [
+    {
+      "source": "03_Specials.cns",
+      "label": "Ice Slasher (S, Helper)",
+      "attributes": {
+        "type": "A",
+        "ctrl": "0",
+        "anim": "1450",
+        "velset": "0,0",
+        "movetype": "A",
+        "physics": "N",
+        "sprpriority": "5"
+      },
+      "numericReferences": [
+        0,
+        1,
+        2,
+        10,
+        1450
+      ]
+    }
+  ],
+  "1500": [
+    {
+      "source": "03_Specials.cns",
+      "label": "Earring Bomb (Leona) / W performance",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "S",
+        "juggle": "0",
+        "velset": "0,0",
+        "ctrl": "0",
+        "anim": "1500",
+        "poweradd": "175",
+        "sprpriority": "2"
+      },
+      "numericReferences": [
+        0,
+        1500
+      ]
+    }
+  ],
+  "1510": [
+    {
+      "source": "03_Specials.cns",
+      "label": "S Performance",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "S",
+        "juggle": "0",
+        "velset": "0,0",
+        "ctrl": "0",
+        "poweradd": "180",
+        "anim": "1510",
+        "sprpriority": "2"
+      },
+      "numericReferences": [
+        0,
+        1510
+      ]
+    }
+  ],
+  "1520": [
+    {
+      "source": "03_Specials.cns",
+      "label": "Earring Bomb (Helpers) / Helper 1",
+      "attributes": {
+        "type": "A",
+        "physics": "N",
+        "movetype": "A",
+        "anim": "1550",
+        "ctrl": "0",
+        "sprpriority": "3",
+        "velset": "3.4,5"
+      },
+      "numericReferences": [
+        1525,
+        1530,
+        1550,
+        1551
+      ]
+    }
+  ],
+  "1521": [
+    {
+      "source": "03_Specials.cns",
+      "label": "Helper 2",
+      "attributes": {
+        "type": "A",
+        "physics": "N",
+        "movetype": "A",
+        "anim": "1550",
+        "ctrl": "0",
+        "sprpriority": "3",
+        "velset": "4.7,0"
+      },
+      "numericReferences": [
+        1525,
+        1530,
+        1550,
+        1551
+      ]
+    }
+  ],
+  "1525": [
+    {
+      "source": "03_Specials.cns",
+      "label": "Helper 3",
+      "attributes": {
+        "type": "A",
+        "physics": "N",
+        "movetype": "A",
+        "ctrl": "0",
+        "sprpriority": "3",
+        "velset": "2.9,-3"
+      },
+      "numericReferences": [
+        1526,
+        1530,
+        1551
+      ]
+    }
+  ],
+  "1526": [
+    {
+      "source": "03_Specials.cns",
+      "label": "Helper 4",
+      "attributes": {
+        "type": "A",
+        "physics": "N",
+        "movetype": "A",
+        "ctrl": "0",
+        "sprpriority": "3",
+        "velset": "2.9,-2.5"
+      },
+      "numericReferences": [
+        1530,
+        1540,
+        1551
+      ]
+    }
+  ],
+  "1530": [
+    {
+      "source": "03_Specials.cns",
+      "label": "Helper 5",
+      "attributes": {
+        "type": "A",
+        "physics": "N",
+        "movetype": "A",
+        "ctrl": "0",
+        "sprpriority": "3",
+        "velset": "0,0"
+      },
+      "numericReferences": [
+        2010,
+        2020
+      ]
+    }
+  ],
+  "1540": [
+    {
+      "source": "03_Specials.cns",
+      "label": "Helper 6",
+      "attributes": {
+        "type": "A",
+        "physics": "N",
+        "movetype": "A",
+        "ctrl": "0",
+        "sprpriority": "3",
+        "velset": "0,0",
+        "anim": "1552"
+      },
+      "numericReferences": [
+        1552,
+        2010,
+        2020
+      ]
+    }
+  ],
+  "3000": [
+    {
+      "source": "04_DMs.cns",
+      "label": "DM / SDM Regular Attacks / V-Slasher (DM, W)",
+      "attributes": {
+        "type": "A",
+        "movetype": "A",
+        "physics": "N",
+        "anim": "IfElse((Var(50) > 0),3030,3000)",
+        "velset": "0,0",
+        "ctrl": "0",
+        "poweradd": "-1000"
+      },
+      "numericReferences": [
+        3005,
+        4000,
+        4010
+      ]
+    }
+  ],
+  "3001": [
+    {
+      "source": "04_DMs.cns",
+      "label": "V-Slasher (DM, S)",
+      "attributes": {
+        "type": "A",
+        "movetype": "A",
+        "physics": "N",
+        "anim": "IfElse((Var(50) > 0),3030,3000)",
+        "velset": "0,0",
+        "ctrl": "0",
+        "poweradd": "-1000"
+      },
+      "numericReferences": [
+        3006,
+        4000,
+        4010
+      ]
+    }
+  ],
+  "3005": [
+    {
+      "source": "04_DMs.cns",
+      "label": "V-Slasher (DM, W, Fail)",
+      "attributes": {
+        "type": "S",
+        "movetype": "I",
+        "physics": "S",
+        "ctrl": "0",
+        "poweradd": "0",
+        "sprpriority": "2",
+        "anim": "IfElse((Var(50) > 0),3035,3005)"
+      },
+      "numericReferences": [
+        12
+      ]
+    }
+  ],
+  "3006": [
+    {
+      "source": "04_DMs.cns",
+      "label": "V-Slasher (DM, S, Fail)",
+      "attributes": {
+        "type": "S",
+        "movetype": "I",
+        "physics": "S",
+        "ctrl": "0",
+        "poweradd": "0",
+        "sprpriority": "2",
+        "anim": "IfElse((Var(50) > 0),3036,3006)"
+      },
+      "numericReferences": [
+        12
+      ]
+    }
+  ],
+  "3010": [
+    {
+      "source": "04_DMs.cns",
+      "label": "V-Slasher (DM, conecta)",
+      "attributes": {
+        "type": "A",
+        "movetype": "A",
+        "physics": "N",
+        "velset": "0,0",
+        "ctrl": "0",
+        "poweradd": "0",
+        "sprpriority": "2",
+        "anim": "IfElse((Var(50) > 0),3040,3010)"
+      },
+      "numericReferences": [
+        3011,
+        3015
+      ]
+    }
+  ],
+  "3011": [
+    {
+      "source": "04_DMs.cns",
+      "label": "",
+      "attributes": {
+        "type": "A",
+        "movetype": "A",
+        "physics": "N",
+        "ctrl": "0",
+        "velset": "4.0,-11",
+        "anim": "IfElse((Var(50) > 0),3041,3011)",
+        "poweradd": "0",
+        "sprpriority": "2"
+      },
+      "numericReferences": [
+        3012
+      ]
+    }
+  ],
+  "3012": [
+    {
+      "source": "04_DMs.cns",
+      "label": "V-Slasher (DM, End)",
+      "attributes": {
+        "type": "S",
+        "movetype": "I",
+        "physics": "S",
+        "ctrl": "0",
+        "poweradd": "0",
+        "sprpriority": "2",
+        "anim": "IfElse((Var(50) > 0),3042,3012)",
+        "velset": "0,0"
+      },
+      "numericReferences": [
+        0
+      ]
+    }
+  ],
+  "3050": [
+    {
+      "source": "04_DMs.cns",
+      "label": "SDM V-Slasher (Starter)",
+      "attributes": {
+        "type": "A",
+        "movetype": "A",
+        "physics": "N",
+        "anim": "IfElse((Var(50) > 0),3055,3050)",
+        "velset": "0,0",
+        "poweradd": "-1000",
+        "ctrl": "0"
+      },
+      "numericReferences": [
+        0,
+        3006,
+        4020,
+        4030
+      ]
+    }
+  ],
+  "3051": [
+    {
+      "source": "04_DMs.cns",
+      "label": "SDM V-Slasher (acertado)",
+      "attributes": {
+        "type": "A",
+        "movetype": "A",
+        "physics": "N",
+        "velset": "0,0",
+        "ctrl": "0",
+        "poweradd": "0",
+        "sprpriority": "2",
+        "anim": "IfElse((Var(50) > 0),3056,3051)"
+      },
+      "numericReferences": [
+        3052,
+        3060,
+        3061,
+        4210
+      ]
+    }
+  ],
+  "3052": [
+    {
+      "source": "04_DMs.cns",
+      "label": "",
+      "attributes": {
+        "type": "A",
+        "movetype": "A",
+        "physics": "N",
+        "velset": "2.0,-11",
+        "ctrl": "0",
+        "poweradd": "0",
+        "sprpriority": "2",
+        "anim": "IfElse((Var(50) > 0),3057,3052)"
+      },
+      "numericReferences": [
+        2050,
+        3012
+      ]
+    }
+  ],
+  "3200": [
+    {
+      "source": "04_DMs.cns",
+      "label": "DM Gravity Storm / DM, Starter",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "S",
+        "anim": "IfElse((Var(50) > 0),3210,3200)",
+        "poweradd": "-1000",
+        "velset": "0,0",
+        "ctrl": "0"
+      },
+      "numericReferences": [
+        0,
+        4000,
+        4010
+      ]
+    }
+  ],
+  "3201": [
+    {
+      "source": "04_DMs.cns",
+      "label": "DM, Patada final exitosa",
+      "attributes": {
+        "type": "A",
+        "movetype": "A",
+        "physics": "N",
+        "velset": "0,0",
+        "ctrl": "0",
+        "poweradd": "0",
+        "sprpriority": "2",
+        "anim": "IfElse((Var(50) > 0),3211,3201)"
+      },
+      "numericReferences": [
+        3203
+      ]
+    }
+  ],
+  "3203": [
+    {
+      "source": "04_DMs.cns",
+      "label": "DM, En Tierra",
+      "attributes": {
+        "type": "S",
+        "movetype": "I",
+        "physics": "S",
+        "velset": "0,0",
+        "ctrl": "0",
+        "poweradd": "0",
+        "sprpriority": "2",
+        "anim": "IfElse((Var(50) > 0),3213,3203)"
+      },
+      "numericReferences": [
+        0
+      ]
+    }
+  ],
+  "3202": [
+    {
+      "source": "04_DMs.cns",
+      "label": "DM exitoso",
+      "attributes": {
+        "type": "A",
+        "movetype": "A",
+        "physics": "N",
+        "velset": "0,0",
+        "ctrl": "0",
+        "poweradd": "0",
+        "sprpriority": "1",
+        "anim": "IfElse((Var(50) > 0),3212,3202)"
+      },
+      "numericReferences": [
+        1,
+        2010,
+        2020,
+        3203,
+        3206
+      ]
+    }
+  ],
+  "3205": [
+    {
+      "source": "04_DMs.cns",
+      "label": "DM, P2",
+      "attributes": {
+        "type": "A",
+        "movetype": "H",
+        "physics": "N",
+        "velset": "0,0",
+        "ctrl": "0",
+        "poweradd": "0",
+        "sprpriority": "2"
+      },
+      "numericReferences": [
+        0,
+        3205,
+        5050
+      ]
+    }
+  ],
+  "3206": [
+    {
+      "source": "04_DMs.cns",
+      "label": "",
+      "attributes": {
+        "type": "A",
+        "movetype": "H",
+        "physics": "N",
+        "velset": "-4,-8",
+        "ctrl": "0",
+        "poweradd": "0",
+        "sprpriority": "-2"
+      },
+      "numericReferences": [
+        3206,
+        5100
+      ]
+    }
+  ],
+  "3250": [
+    {
+      "source": "04_DMs.cns",
+      "label": "SDM Gravity Storm",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "S",
+        "anim": "IfElse((Var(50) > 0),3255,3250)",
+        "poweradd": "-1000",
+        "velset": "0,0",
+        "ctrl": "0"
+      },
+      "numericReferences": [
+        0,
+        4020,
+        4030
+      ]
+    }
+  ],
+  "3251": [
+    {
+      "source": "04_DMs.cns",
+      "label": "SDM, Ultima patada exitosa",
+      "attributes": {
+        "type": "A",
+        "movetype": "A",
+        "physics": "N",
+        "velset": "0,0",
+        "ctrl": "0",
+        "poweradd": "0",
+        "sprpriority": "2",
+        "anim": "IfElse((Var(50) > 0),3211,3201)"
+      },
+      "numericReferences": [
+        3203
+      ]
+    }
+  ],
+  "3252": [
+    {
+      "source": "04_DMs.cns",
+      "label": "SDM, Damage",
+      "attributes": {
+        "type": "A",
+        "movetype": "A",
+        "physics": "N",
+        "velset": "0,0",
+        "ctrl": "0",
+        "poweradd": "0",
+        "sprpriority": "1",
+        "anim": "IfElse((Var(50) > 0),3256,3251)"
+      },
+      "numericReferences": [
+        1,
+        2010,
+        2020,
+        2050,
+        3203,
+        3206,
+        3260,
+        3261
+      ]
+    }
+  ],
+  "3100": [
+    {
+      "source": "04_DMs.cns",
+      "label": "DM / SDM UNIQUE Attacks / Rebel Spark / DM, Starter",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "velset": "0,0",
+        "juggle": "8",
+        "poweradd": "-1000",
+        "anim": "3100",
+        "ctrl": "0",
+        "sprpriority": "1"
+      },
+      "numericReferences": [
+        0,
+        1,
+        3100,
+        3101,
+        3102,
+        4000,
+        4010
+      ]
+    }
+  ],
+  "3101": [
+    {
+      "source": "04_DMs.cns",
+      "label": "DM, Corto",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "velset": "0,0",
+        "juggle": "0",
+        "poweradd": "0",
+        "anim": "3101",
+        "ctrl": "0",
+        "sprpriority": "-2"
+      },
+      "numericReferences": [
+        0,
+        3101
+      ]
+    }
+  ],
+  "3102": [
+    {
+      "source": "04_DMs.cns",
+      "label": "DM, Critical",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "poweradd": "0",
+        "anim": "3102",
+        "ctrl": "0",
+        "sprpriority": "2"
+      },
+      "numericReferences": [
+        0,
+        3102
+      ]
+    }
+  ],
+  "3105": [
+    {
+      "source": "04_DMs.cns",
+      "label": "",
+      "attributes": {
+        "type": "A",
+        "movetype": "A",
+        "physics": "N",
+        "anim": "3105",
+        "juggle": "8",
+        "velset": "0,0",
+        "sprpriority": "2"
+      },
+      "numericReferences": [
+        0,
+        1,
+        20,
+        90,
+        2020,
+        2030,
+        2060,
+        3105,
+        3110
+      ]
+    }
+  ],
+  "3106": [
+    {
+      "source": "04_DMs.cns",
+      "label": "",
+      "attributes": {
+        "type": "S",
+        "movetype": "H",
+        "physics": "N",
+        "velset": "0,0",
+        "sprpriority": "-1"
+      },
+      "numericReferences": [
+        3106,
+        3107
+      ]
+    }
+  ],
+  "3107": [
+    {
+      "source": "04_DMs.cns",
+      "label": "",
+      "attributes": {
+        "type": "A",
+        "movetype": "H",
+        "physics": "N",
+        "velset": "0,0",
+        "sprpriority": "-1"
+      },
+      "numericReferences": [
+        5050,
+        5100
+      ]
+    }
+  ],
+  "3150": [
+    {
+      "source": "04_DMs.cns",
+      "label": "SDM Rebel Spark / Starter",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "S",
+        "anim": "3150",
+        "poweradd": "-1000",
+        "velset": "0,0",
+        "ctrl": "0"
+      },
+      "numericReferences": [
+        0,
+        3150,
+        3151,
+        4020,
+        4030
+      ]
+    }
+  ],
+  "3151": [
+    {
+      "source": "04_DMs.cns",
+      "label": "",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "velset": "0,0",
+        "ctrl": "0",
+        "poweradd": "0",
+        "sprpriority": "2",
+        "anim": "3151"
+      },
+      "numericReferences": [
+        3101,
+        3151,
+        3152
+      ]
+    }
+  ],
+  "3152": [
+    {
+      "source": "04_DMs.cns",
+      "label": "",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "S",
+        "ctrl": "0",
+        "poweradd": "0",
+        "sprpriority": "2",
+        "anim": "3152"
+      },
+      "numericReferences": [
+        0,
+        3152
+      ]
+    }
+  ],
+  "3153": [
+    {
+      "source": "04_DMs.cns",
+      "label": "Sucess",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "velset": "0,0",
+        "ctrl": "0",
+        "poweradd": "0",
+        "sprpriority": "2",
+        "anim": "3153"
+      },
+      "numericReferences": [
+        3110,
+        3153,
+        3154
+      ]
+    }
+  ],
+  "3154": [
+    {
+      "source": "04_DMs.cns",
+      "label": "",
+      "attributes": {
+        "type": "A",
+        "movetype": "A",
+        "physics": "N",
+        "velset": "0,0",
+        "ctrl": "0",
+        "poweradd": "0",
+        "sprpriority": "2",
+        "anim": "3154"
+      },
+      "numericReferences": [
+        3154,
+        3155
+      ]
+    }
+  ],
+  "3155": [
+    {
+      "source": "04_DMs.cns",
+      "label": "",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "velset": "0,0",
+        "ctrl": "0",
+        "poweradd": "0",
+        "sprpriority": "2",
+        "anim": "3155"
+      },
+      "numericReferences": [
+        0,
+        2020,
+        2030,
+        2060,
+        3155,
+        3161
+      ]
+    }
+  ],
+  "3160": [
+    {
+      "source": "04_DMs.cns",
+      "label": "P2",
+      "attributes": {
+        "type": "S",
+        "movetype": "H",
+        "physics": "N",
+        "velset": "0,0",
+        "ctrl": "0",
+        "poweradd": "0",
+        "sprpriority": "-2"
+      },
+      "numericReferences": [
+        0,
+        3160,
+        5100
+      ]
+    }
+  ],
+  "3161": [
+    {
+      "source": "04_DMs.cns",
+      "label": "",
+      "attributes": {
+        "type": "A",
+        "movetype": "H",
+        "physics": "N",
+        "velset": "0,0",
+        "ctrl": "0",
+        "poweradd": "0",
+        "sprpriority": "-2"
+      },
+      "numericReferences": [
+        3161,
+        5100
+      ]
+    }
+  ],
+  "3300": [
+    {
+      "source": "04_DMs.cns",
+      "label": "DM Grateful Dead / Starter",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "velset": "0,0",
+        "ctrl": "0",
+        "poweradd": "-1000",
+        "sprpriority": "2",
+        "anim": "3300"
+      },
+      "numericReferences": [
+        0,
+        3300,
+        3301,
+        3302,
+        4000,
+        4010
+      ]
+    }
+  ],
+  "3301": [
+    {
+      "source": "04_DMs.cns",
+      "label": "Corto de alcance",
+      "attributes": {
+        "type": "S",
+        "movetype": "I",
+        "physics": "S",
+        "velset": "0,0",
+        "ctrl": "0",
+        "poweradd": "0",
+        "sprpriority": "2",
+        "anim": "3301"
+      },
+      "numericReferences": [
+        0,
+        47,
+        3301
+      ]
+    }
+  ],
+  "3302": [
+    {
+      "source": "04_DMs.cns",
+      "label": "Bloqueado",
+      "attributes": {
+        "type": "A",
+        "movetype": "I",
+        "physics": "N",
+        "velset": "0,0",
+        "ctrl": "0",
+        "poweradd": "0",
+        "sprpriority": "2",
+        "anim": "3302"
+      },
+      "numericReferences": [
+        3301,
+        3302
+      ]
+    }
+  ],
+  "3305": [
+    {
+      "source": "04_DMs.cns",
+      "label": "Acertado, P1, 1",
+      "attributes": {
+        "type": "A",
+        "movetype": "A",
+        "physics": "N",
+        "velset": "0,0",
+        "ctrl": "0",
+        "poweradd": "0",
+        "sprpriority": "2",
+        "anim": "3305"
+      },
+      "numericReferences": [
+        3305,
+        3306
+      ]
+    }
+  ],
+  "3306": [
+    {
+      "source": "04_DMs.cns",
+      "label": "Acertado, P1, 2",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "velset": "0,0",
+        "ctrl": "0",
+        "poweradd": "0",
+        "sprpriority": "2",
+        "anim": "3306"
+      },
+      "numericReferences": [
+        15,
+        3306,
+        3311,
+        3354,
+        3355,
+        3357
+      ]
+    }
+  ],
+  "3307": [
+    {
+      "source": "04_DMs.cns",
+      "label": "Acertado, P1, 3",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "velset": "0,0",
+        "ctrl": "0",
+        "poweradd": "0",
+        "sprpriority": "2",
+        "anim": "3307"
+      },
+      "numericReferences": [
+        0,
+        3307,
+        3312,
+        3356
+      ]
+    }
+  ],
+  "3310": [
+    {
+      "source": "04_DMs.cns",
+      "label": "P2, 1",
+      "attributes": {
+        "type": "S",
+        "movetype": "H",
+        "physics": "N",
+        "velset": "0,0",
+        "ctrl": "0",
+        "poweradd": "0",
+        "sprpriority": "-2"
+      },
+      "numericReferences": [
+        0,
+        3310,
+        5100
+      ]
+    }
+  ],
+  "3311": [
+    {
+      "source": "04_DMs.cns",
+      "label": "P2, 2",
+      "attributes": {
+        "type": "S",
+        "movetype": "H",
+        "physics": "N",
+        "velset": "0,0",
+        "ctrl": "0",
+        "poweradd": "0",
+        "sprpriority": "-2"
+      },
+      "numericReferences": [
+        0,
+        3311
+      ]
+    }
+  ],
+  "3312": [
+    {
+      "source": "04_DMs.cns",
+      "label": "P2, 3",
+      "attributes": {
+        "type": "A",
+        "movetype": "H",
+        "physics": "N",
+        "velset": "0,0",
+        "ctrl": "0",
+        "poweradd": "0",
+        "sprpriority": "-2"
+      },
+      "numericReferences": [
+        3312,
+        5100
+      ]
+    }
+  ],
+  "3350": [
+    {
+      "source": "04_DMs.cns",
+      "label": "SDM Grateful Dead / Starter",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "velset": "0,0",
+        "ctrl": "0",
+        "poweradd": "-1000",
+        "sprpriority": "2",
+        "anim": "3300"
+      },
+      "numericReferences": [
+        0,
+        3300,
+        3301,
+        3302,
+        4020,
+        4030
+      ]
+    }
+  ],
+  "3355": [
+    {
+      "source": "04_DMs.cns",
+      "label": "Acertado, P1, 1",
+      "attributes": {
+        "type": "A",
+        "movetype": "A",
+        "physics": "N",
+        "velset": "0,0",
+        "ctrl": "0",
+        "poweradd": "0",
+        "sprpriority": "2",
+        "anim": "3305"
+      },
+      "numericReferences": [
+        3305,
+        3356
+      ]
+    }
+  ],
+  "3356": [
+    {
+      "source": "04_DMs.cns",
+      "label": "Acertado, P1, 2",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "velset": "0,0",
+        "ctrl": "0",
+        "poweradd": "0",
+        "sprpriority": "2",
+        "anim": "3306"
+      },
+      "numericReferences": [
+        20,
+        3306,
+        3311,
+        3354,
+        3355,
+        3357
+      ]
+    }
+  ],
+  "3357": [
+    {
+      "source": "04_DMs.cns",
+      "label": "Acertado, P1, 3",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "velset": "0,0",
+        "ctrl": "0",
+        "poweradd": "0",
+        "sprpriority": "2",
+        "anim": "3308"
+      },
+      "numericReferences": [
+        0,
+        3308,
+        3312,
+        3356,
+        3357
+      ]
+    }
+  ],
+  "310": [
+    {
+      "source": "05_Others.cns",
+      "label": "Dodge y similares. / Dodge",
+      "attributes": {
+        "type": "S",
+        "movetype": "I",
+        "physics": "S",
+        "anim": "IfElse((Var(50) > 0),315,310)",
+        "velset": "0",
+        "ctrl": "0",
+        "sprpriority": "-1"
+      },
+      "numericReferences": [
+        0
+      ]
+    }
+  ],
+  "320": [
+    {
+      "source": "05_Others.cns",
+      "label": "Dodge Ret",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "S",
+        "juggle": "4",
+        "velset": "0,0",
+        "ctrl": "0",
+        "anim": "IfElse((Var(50) > 0),325,320)"
+      },
+      "numericReferences": [
+        0
+      ]
+    }
+  ],
+  "350": [
+    {
+      "source": "05_Others.cns",
+      "label": "Normal Rolling adelante",
+      "attributes": {
+        "type": "S",
+        "physics": "S",
+        "anim": "IfElse((Var(50) > 0),355,350)",
+        "sprpriority": "-1",
+        "poweradd": "0",
+        "velset": "0,0",
+        "ctrl": "0"
+      },
+      "numericReferences": [
+        0
+      ]
+    }
+  ],
+  "360": [
+    {
+      "source": "05_Others.cns",
+      "label": "Normal Rolling atras",
+      "attributes": {
+        "type": "S",
+        "physics": "S",
+        "anim": "IfElse((Var(50) > 0),365,360)",
+        "poweradd": "0",
+        "sprpriority": "-1",
+        "velset": "0,0",
+        "ctrl": "0"
+      },
+      "numericReferences": [
+        0
+      ]
+    }
+  ],
+  "355": [
+    {
+      "source": "05_Others.cns",
+      "label": "DM Rolling adelante",
+      "attributes": {
+        "type": "S",
+        "physics": "S",
+        "anim": "IfElse((Var(50) > 0),355,350)",
+        "sprpriority": "-1",
+        "poweradd": "0",
+        "velset": "0,0",
+        "ctrl": "0"
+      },
+      "numericReferences": [
+        0
+      ]
+    }
+  ],
+  "365": [
+    {
+      "source": "05_Others.cns",
+      "label": "DM Rolling Atras",
+      "attributes": {
+        "type": "S",
+        "physics": "S",
+        "anim": "IfElse((Var(50) > 0),365,360)",
+        "poweradd": "0",
+        "sprpriority": "-1",
+        "velset": "0,0",
+        "ctrl": "0"
+      },
+      "numericReferences": [
+        0
+      ]
+    }
+  ],
+  "800": [
+    {
+      "source": "05_Others.cns",
+      "label": "Grapple Attacks / SP Grapple",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "S",
+        "anim": "IfElse((Var(50) > 0),801,800)",
+        "poweradd": "50",
+        "velset": "0",
+        "ctrl": "0",
+        "juggle": "15"
+      },
+      "numericReferences": [
+        225
+      ]
+    }
+  ],
+  "805": [
+    {
+      "source": "05_Others.cns",
+      "label": "",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "anim": "IfElse((Var(50) > 0),806,805)",
+        "poweradd": "60",
+        "sprpriority": "2"
+      },
+      "numericReferences": [
+        0,
+        810,
+        811,
+        4090
+      ]
+    }
+  ],
+  "810": [
+    {
+      "source": "05_Others.cns",
+      "label": "P2",
+      "attributes": {
+        "type": "A",
+        "movetype": "H",
+        "physics": "N",
+        "velset": "0,0",
+        "sprpriority": "-2"
+      },
+      "numericReferences": [
+        0,
+        811
+      ]
+    }
+  ],
+  "811": [
+    {
+      "source": "05_Others.cns",
+      "label": "P2",
+      "attributes": {
+        "type": "A",
+        "movetype": "H",
+        "physics": "N",
+        "velset": "-3.8,-6",
+        "poweradd": "0"
+      },
+      "numericReferences": [
+        0,
+        5100
+      ]
+    }
+  ],
+  "850": [
+    {
+      "source": "05_Others.cns",
+      "label": "SK Grapple",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "S",
+        "anim": "IfElse((Var(50) > 0),801,800)",
+        "poweradd": "0",
+        "velset": "0",
+        "ctrl": "0",
+        "juggle": "15"
+      },
+      "numericReferences": [
+        235
+      ]
+    }
+  ],
+  "855": [
+    {
+      "source": "05_Others.cns",
+      "label": "",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "S",
+        "anim": "IfElse((Var(50) > 0),856,855)",
+        "velset": "0, 0",
+        "poweradd": "0",
+        "sprpriority": "2"
+      },
+      "numericReferences": [
+        0,
+        861,
+        4090
+      ]
+    }
+  ],
+  "860": [
+    {
+      "source": "05_Others.cns",
+      "label": "",
+      "attributes": {
+        "type": "A",
+        "movetype": "H",
+        "physics": "N",
+        "velset": "0,0",
+        "sprpriority": "1"
+      },
+      "numericReferences": [
+        0,
+        1,
+        860,
+        861
+      ]
+    }
+  ],
+  "861": [
+    {
+      "source": "05_Others.cns",
+      "label": "",
+      "attributes": {
+        "type": "A",
+        "movetype": "H",
+        "physics": "N",
+        "velset": "3.8,-7",
+        "poweradd": "0",
+        "sprpriority": "3"
+      },
+      "numericReferences": [
+        862,
+        863,
+        5062,
+        5100
+      ]
+    }
+  ],
+  "880": [
+    {
+      "source": "05_Others.cns",
+      "label": "Air Grapple",
+      "attributes": {
+        "type": "A",
+        "movetype": "A",
+        "physics": "N",
+        "ctrl": "0",
+        "anim": "880",
+        "velset": "0, 0",
+        "juggle": "8"
+      },
+      "numericReferences": [
+        625,
+        880
+      ]
+    }
+  ],
+  "885": [
+    {
+      "source": "05_Others.cns",
+      "label": "",
+      "attributes": {
+        "type": "A",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "velset": "0,0",
+        "ctrl": "0",
+        "anim": "885",
+        "sprpriority": "2"
+      },
+      "numericReferences": [
+        52,
+        885,
+        891,
+        4090
+      ]
+    }
+  ],
+  "890": [
+    {
+      "source": "05_Others.cns",
+      "label": "",
+      "attributes": {
+        "type": "A",
+        "movetype": "H",
+        "physics": "N",
+        "juggle": "0",
+        "velset": "0,0",
+        "ctrl": "0",
+        "sprpriority": "-2"
+      },
+      "numericReferences": [
+        890,
+        5050
+      ]
+    }
+  ],
+  "891": [
+    {
+      "source": "05_Others.cns",
+      "label": "",
+      "attributes": {
+        "type": "A",
+        "movetype": "H",
+        "physics": "N",
+        "juggle": "0",
+        "velset": "-6,2",
+        "ctrl": "0",
+        "sprpriority": "1"
+      },
+      "numericReferences": [
+        891,
+        5100
+      ]
+    }
+  ],
+  "790": [
+    {
+      "source": "05_Others.cns",
+      "label": "ADV / EXTRA Motions / ADVANCE MODE (Ehnyd)",
+      "attributes": {
+        "type": "S",
+        "movetype": "I",
+        "physics": "S",
+        "anim": "IfElse((Var(50) > 0),791,790)",
+        "velset": "0,0",
+        "ctrl": "0"
+      },
+      "numericReferences": [
+        0,
+        2,
+        795,
+        1100,
+        4100,
+        4102,
+        4105,
+        4107
+      ]
+    }
+  ],
+  "910": [
+    {
+      "source": "05_Others.cns",
+      "label": "Extra Mode (Zelgadis)",
+      "attributes": {
+        "type": "S",
+        "movetype": "I",
+        "physics": "S",
+        "anim": "910",
+        "velset": "0",
+        "ctrl": "0"
+      },
+      "numericReferences": [
+        910,
+        911
+      ]
+    }
+  ],
+  "911": [
+    {
+      "source": "05_Others.cns",
+      "label": "Power up",
+      "attributes": {
+        "type": "S",
+        "movetype": "I",
+        "physics": "S",
+        "anim": "911"
+      },
+      "numericReferences": [
+        7,
+        911,
+        912,
+        913,
+        915
+      ]
+    }
+  ],
+  "912": [
+    {
+      "source": "05_Others.cns",
+      "label": "Power up (end)",
+      "attributes": {
+        "type": "S",
+        "movetype": "I",
+        "physics": "S",
+        "anim": "912"
+      },
+      "numericReferences": [
+        0,
+        912
+      ]
+    }
+  ],
+  "913": [
+    {
+      "source": "05_Others.cns",
+      "label": "Power up (maxed out)",
+      "attributes": {
+        "type": "S",
+        "movetype": "I",
+        "physics": "S",
+        "anim": "912"
+      },
+      "numericReferences": [
+        0,
+        795,
+        912
+      ]
+    }
+  ],
+  "120": [
+    {
+      "source": "UM.cns",
+      "label": "Guard System / GUARD (start)",
+      "attributes": {
+        "type": "U",
+        "physics": "U"
+      },
+      "numericReferences": [
+        140
+      ]
+    }
+  ],
+  "130": [
+    {
+      "source": "UM.cns",
+      "label": "Stand guard (guarding)",
+      "attributes": {
+        "type": "S",
+        "physics": "S"
+      },
+      "numericReferences": [
+        131,
+        140
+      ]
+    }
+  ],
+  "131": [
+    {
+      "source": "UM.cns",
+      "label": "Crouch guard (guarding)",
+      "attributes": {
+        "type": "C",
+        "physics": "C"
+      },
+      "numericReferences": [
+        130,
+        140
+      ]
+    }
+  ],
+  "132": [
+    {
+      "source": "UM.cns",
+      "label": "Air guard (guarding)",
+      "attributes": {
+        "type": "A",
+        "physics": "N"
+      },
+      "numericReferences": [
+        52,
+        130,
+        140
+      ]
+    }
+  ],
+  "140": [
+    {
+      "source": "UM.cns",
+      "label": "Guard (end)",
+      "attributes": {
+        "type": "U",
+        "physics": "U",
+        "ctrl": "1"
+      },
+      "numericReferences": []
+    }
+  ],
+  "150": [
+    {
+      "source": "UM.cns",
+      "label": "Stand guard hit (shaking)",
+      "attributes": {
+        "type": "S",
+        "movetype": "H",
+        "physics": "N",
+        "velset": "0,0"
+      },
+      "numericReferences": []
+    }
+  ],
+  "151": [
+    {
+      "source": "UM.cns",
+      "label": "Stand guard hit (knocked back)",
+      "attributes": {
+        "type": "S",
+        "movetype": "H",
+        "physics": "S",
+        "anim": "IfElse((Var(50) > 0),155,150)"
+      },
+      "numericReferences": [
+        1,
+        130
+      ]
+    }
+  ],
+  "152": [
+    {
+      "source": "UM.cns",
+      "label": "Crouch guard hit (shaking)",
+      "attributes": {
+        "type": "C",
+        "movetype": "H",
+        "physics": "N",
+        "velset": "0,0"
+      },
+      "numericReferences": []
+    }
+  ],
+  "153": [
+    {
+      "source": "UM.cns",
+      "label": "Crouch guard hit (knocked back)",
+      "attributes": {
+        "type": "C",
+        "movetype": "H",
+        "physics": "C",
+        "anim": "IfElse((Var(50) > 0),156,151)"
+      },
+      "numericReferences": [
+        1,
+        131
+      ]
+    }
+  ],
+  "154": [
+    {
+      "source": "UM.cns",
+      "label": "Air guard hit (shaking)",
+      "attributes": {
+        "type": "A",
+        "movetype": "H",
+        "physics": "N",
+        "velset": "0,0"
+      },
+      "numericReferences": [
+        155
+      ]
+    }
+  ],
+  "155": [
+    {
+      "source": "UM.cns",
+      "label": "Air guard hit (knocked away)",
+      "attributes": {
+        "type": "A",
+        "movetype": "H",
+        "physics": "N",
+        "anim": "IfElse((Var(50) > 0),157,152)"
+      },
+      "numericReferences": [
+        1,
+        52,
+        130
+      ]
+    }
+  ],
+  "175": [
+    {
+      "source": "UM.cns",
+      "label": "DRAWGAME (Time over)",
+      "attributes": {
+        "type": "S",
+        "ctrl": "0",
+        "velset": "0,0"
+      },
+      "numericReferences": []
+    }
+  ],
+  "5000": [
+    {
+      "source": "UM.cns",
+      "label": "5000 System / HITG_SHAKE",
+      "attributes": {
+        "type": "S",
+        "movetype": "H",
+        "physics": "N",
+        "velset": "0,0"
+      },
+      "numericReferences": [
+        5001,
+        5030,
+        25030
+      ]
+    }
+  ],
+  "5001": [
+    {
+      "source": "UM.cns",
+      "label": "HITG_SLIDE",
+      "attributes": {
+        "type": "S",
+        "movetype": "H",
+        "physics": "S",
+        "sprpriority": "1"
+      },
+      "numericReferences": [
+        0,
+        1
+      ]
+    }
+  ],
+  "5010": [
+    {
+      "source": "UM.cns",
+      "label": "HITC_SHAKE",
+      "attributes": {
+        "type": "C",
+        "movetype": "H",
+        "physics": "N",
+        "velset": "0,0",
+        "sprpriority": "1"
+      },
+      "numericReferences": [
+        5011,
+        5030
+      ]
+    }
+  ],
+  "5011": [
+    {
+      "source": "UM.cns",
+      "label": "HITC_SLIDE",
+      "attributes": {
+        "type": "C",
+        "movetype": "H",
+        "physics": "C",
+        "sprpriority": "1"
+      },
+      "numericReferences": [
+        1,
+        11
+      ]
+    }
+  ],
+  "5020": [
+    {
+      "source": "UM.cns",
+      "label": "HITA_SHAKE",
+      "attributes": {
+        "type": "A",
+        "movetype": "H",
+        "physics": "N",
+        "velset": "0,0"
+      },
+      "numericReferences": [
+        5030,
+        25030
+      ]
+    }
+  ],
+  "5030": [
+    {
+      "source": "UM.cns",
+      "label": "HITA_UP (initial going up)",
+      "attributes": {
+        "type": "A",
+        "movetype": "H",
+        "physics": "N",
+        "ctrl": "0"
+      },
+      "numericReferences": [
+        5035,
+        5040,
+        5050,
+        25030
+      ]
+    }
+  ],
+  "5035": [
+    {
+      "source": "UM.cns",
+      "label": "HITA_UP_T (transition)",
+      "attributes": {
+        "type": "A",
+        "movetype": "H",
+        "physics": "N"
+      },
+      "numericReferences": [
+        5035,
+        5040,
+        5050,
+        25035
+      ]
+    }
+  ],
+  "5040": [
+    {
+      "source": "UM.cns",
+      "label": "HITA_RECOV (recovering in air, not falling)",
+      "attributes": {
+        "type": "A",
+        "movetype": "H",
+        "physics": "N"
+      },
+      "numericReferences": [
+        0,
+        52,
+        5040,
+        5050
+      ]
+    }
+  ],
+  "5050": [
+    {
+      "source": "UM.cns",
+      "label": "HITA_FALL (knocked up, falling)",
+      "attributes": {
+        "type": "A",
+        "movetype": "H",
+        "physics": "N"
+      },
+      "numericReferences": [
+        5050,
+        5100,
+        5200,
+        25050
+      ]
+    }
+  ],
+  "5070": [
+    {
+      "source": "UM.cns",
+      "label": "HIT_TRIP (shaking)",
+      "attributes": {
+        "type": "A",
+        "movetype": "H",
+        "physics": "N",
+        "velset": "0,0",
+        "sprpriority": "1"
+      },
+      "numericReferences": [
+        5070,
+        5071
+      ]
+    }
+  ],
+  "5071": [
+    {
+      "source": "UM.cns",
+      "label": "HIT_TRIP2 (fall through air)",
+      "attributes": {
+        "type": "A",
+        "movetype": "H",
+        "physics": "N",
+        "sprpriority": "1"
+      },
+      "numericReferences": [
+        5100
+      ]
+    }
+  ],
+  "5080": [
+    {
+      "source": "UM.cns",
+      "label": "HITL_SHAKE",
+      "attributes": {
+        "type": "L",
+        "movetype": "H",
+        "physics": "N",
+        "velset": "0,0",
+        "sprpriority": "1"
+      },
+      "numericReferences": [
+        5030,
+        5081
+      ]
+    }
+  ],
+  "5081": [
+    {
+      "source": "UM.cns",
+      "label": "HITL_SLIDE",
+      "attributes": {
+        "type": "L",
+        "movetype": "H",
+        "physics": "C",
+        "sprpriority": "1"
+      },
+      "numericReferences": [
+        5110
+      ]
+    }
+  ],
+  "5100": [
+    {
+      "source": "UM.cns",
+      "label": "HIT_BOUNCE (hit ground)",
+      "attributes": {
+        "type": "L",
+        "movetype": "H",
+        "physics": "N"
+      },
+      "numericReferences": [
+        5100,
+        5101,
+        5110,
+        25100
+      ]
+    }
+  ],
+  "5101": [
+    {
+      "source": "UM.cns",
+      "label": "HIT_BOUNCE (bounce into air)",
+      "attributes": {
+        "type": "L",
+        "movetype": "H",
+        "physics": "N"
+      },
+      "numericReferences": [
+        5110,
+        5160,
+        25160
+      ]
+    }
+  ],
+  "5110": [
+    {
+      "source": "UM.cns",
+      "label": "HIT_LIEDOWN",
+      "attributes": {
+        "type": "L",
+        "movetype": "H",
+        "physics": "N"
+      },
+      "numericReferences": [
+        5110,
+        5150,
+        5170,
+        25170
+      ]
+    }
+  ],
+  "5111": [
+    {
+      "source": "UM.cns",
+      "label": "HIT_LIEDOWN",
+      "attributes": {
+        "type": "L",
+        "movetype": "H",
+        "physics": "N",
+        "ctrl": "0"
+      },
+      "numericReferences": [
+        5110,
+        5120,
+        5150,
+        5170
+      ]
+    }
+  ],
+  "5120": [
+    {
+      "source": "UM.cns",
+      "label": "HIT_GETUP",
+      "attributes": {
+        "type": "L",
+        "movetype": "I",
+        "physics": "N",
+        "sprpriority": "1"
+      },
+      "numericReferences": [
+        0,
+        1,
+        5120
+      ]
+    }
+  ],
+  "6010": [
+    {
+      "source": "UM.cns",
+      "label": "KO raton",
+      "attributes": {
+        "type": "S",
+        "physics": "S",
+        "poweradd": "0",
+        "sprpriority": "8",
+        "velset": "0,0",
+        "ctrl": "0",
+        "facep2": "1"
+      },
+      "numericReferences": [
+        5000,
+        5150,
+        6010
+      ]
+    }
+  ],
+  "5150": [
+    {
+      "source": "UM.cns",
+      "label": "HIT_LIEDEAD",
+      "attributes": {
+        "type": "L",
+        "movetype": "H",
+        "physics": "N",
+        "sprpriority": "-1"
+      },
+      "numericReferences": [
+        5110,
+        5140,
+        6011,
+        15110,
+        15140
+      ]
+    }
+  ],
+  "5200": [
+    {
+      "source": "UM.cns",
+      "label": "HIT_FALLRECOVER (still falling)",
+      "attributes": {
+        "type": "A",
+        "movetype": "H",
+        "physics": "N",
+        "sprpriority": "1"
+      },
+      "numericReferences": [
+        5050,
+        5201
+      ]
+    }
+  ],
+  "5201": [
+    {
+      "source": "UM.cns",
+      "label": "HIT_FALLRECOVER (on the ground)",
+      "attributes": {
+        "type": "S",
+        "movetype": "H",
+        "physics": "S",
+        "anim": "IfElse((Var(50) > 0),5201,5200)",
+        "velset": "0,0",
+        "sprpriority": "1"
+      },
+      "numericReferences": [
+        0
+      ]
+    }
+  ],
+  "5210": [
+    {
+      "source": "UM.cns",
+      "label": "HIT_AIRFALLRECOVER",
+      "attributes": {
+        "type": "A",
+        "movetype": "I",
+        "physics": "N",
+        "anim": "IfElse((Var(50) > 0),5211,5210)",
+        "ctrl": "0",
+        "sprpriority": "1"
+      },
+      "numericReferences": [
+        1,
+        4,
+        52
+      ]
+    }
+  ],
+  "5500": [
+    {
+      "source": "UM.cns",
+      "label": "Continue?",
+      "attributes": {
+        "type": "S",
+        "ctrl": "0",
+        "anim": "IfElse((Var(50) > 0),171,170)",
+        "velset": "0,0"
+      },
+      "numericReferences": []
+    }
+  ],
+  "5900": [
+    {
+      "source": "UM.cns",
+      "label": "State principal (el que manda las ordenes previas al round)",
+      "attributes": {
+        "type": "S"
+      },
+      "numericReferences": [
+        0,
+        190
+      ]
+    }
+  ]
+}

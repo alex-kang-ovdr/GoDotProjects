@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<!-- playhub-language:start -->
+<script src="vendor/playhub-locale.js"></script>
+<script src="vendor/playhub-dictionary.js"></script>
+<!-- playhub-language:end -->
+  <script src="/shared/sdk.js"></script>
+  <script src="playhub-bridge.js" data-game-id="samurai-shodown-iv"></script>
+
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#121314"><meta name="description" content="사무라이 쇼다운 IV를 바탕으로 새로 구현한 픽셀 아트 무기 대전. 4명의 검사, 3개 전장, 아케이드와 트레이닝 모드. PC·모바일 플레이.">
+<title>사무라이 쇼다운 IV · Arcade</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app" id="app">
+<header class="masthead">
+  <div class="brand"><span class="seal" aria-hidden="true">侍</span><div><h1>SAMURAI SHODOWN <em>IV</em></h1><p>AMAKUSA'S REVENGE <span>·</span> 사무라이 쇼다운</p></div></div>
+  <div class="top-actions"><span class="edition">WEB ARCADE</span><button class="icon-button" id="sound" title="소리 켜기 / 끄기" aria-label="소리 켜기 / 끄기" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zM16 8c2 2 2 6 0 8m3-11c4 4 4 10 0 14"/></svg></button><button class="icon-button" id="fullscreen" title="전체 화면" aria-label="전체 화면"><svg viewBox="0 0 24 24"><path d="M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4"/></svg></button><button class="help-btn" id="help" title="조작 방법">조작법 <span>?</span></button></div>
+</header>
+<main>
+<section class="toolbar" aria-label="게임 설정">
+  <div class="mode-tabs" role="group" aria-label="게임 모드"><button data-mode="arcade" class="selected" aria-pressed="true">아케이드</button><button data-mode="training" aria-pressed="false">트레이닝</button></div>
+  <div class="select-wrap"><label for="stage">전장</label><select id="stage"><option value="shrine">달빛 신사</option><option value="castle">불타는 성</option><option value="bamboo">대나무 숲</option></select></div>
+  <div class="select-wrap"><label for="difficulty">CPU</label><select id="difficulty"><option value="easy">쉬움</option><option value="normal" selected>보통</option><option value="hard">어려움</option></select></div>
+  <button class="subtle" id="select-toggle" aria-expanded="true">캐릭터</button><div class="toolbar-spacer"></div>
+  <button class="subtle" id="pause" title="P · 일시정지" disabled>일시정지</button><button class="subtle" id="restart" title="현재 설정으로 다시 시작">재시작</button>
+</section>
+<section class="play-area" aria-label="게임 화면과 터치 조작">
+  <div class="screen-column">
+    <div class="screen-shell" id="screen-shell">
+      <canvas id="game" width="320" height="224" tabindex="0" aria-label="사무라이 쇼다운 게임 화면. 방향키로 이동하고 Z X C V로 공격합니다."></canvas>
+      <div class="scanlines" id="scanlines"></div>
+      <div class="start-layer" id="start-layer"><button class="start-button" id="start">대전 시작 <kbd>ENTER</kbd></button><span>캐릭터를 선택하고 검을 뽑으세요</span></div>
+      <div class="pause-layer" id="pause-layer" hidden><strong>일시정지</strong><button id="resume">계속하기 <kbd>P</kbd></button></div>
+      <div class="result-layer" id="result-layer" hidden><span id="result-kicker">DUEL COMPLETE</span><h2 id="result-title">승리</h2><p id="result-detail"></p><div><button id="rematch" class="start-button">다시 대전</button><button id="return-select" class="outline-button">캐릭터 선택</button></div></div>
+      <div class="screen-label"><span>NEO·STYLE</span><span>2D WEAPON FIGHTING</span></div>
+    </div>
+    <div class="game-strip"><span id="game-status">READY TO DUEL</span><span id="match-label">覇王丸 <i>VS</i> 牙神幻十郎</span><span id="perf">60 FPS</span></div>
+  </div>
+  <section class="touch-panel" id="touch-panel" aria-label="모바일 게임 조작">
+    <div class="stick-wrap"><div class="stick" id="stick" role="group" aria-label="이동 썸스틱"><span class="stick-top">▲</span><span class="stick-bottom">▼</span><span class="stick-left">◀</span><span class="stick-right">▶</span><div class="stick-knob" id="stick-knob"></div></div><span class="stick-caption">이동 · 점프 · 가드</span></div>
+    <div class="touch-specials"><button data-action="special">필살기</button><button data-action="evade">회피</button><button data-action="rage" id="touch-rage">분노</button><button data-action="issen" id="touch-issen">일섬</button></div>
+    <div class="attack-pad"><button data-action="light" class="attack a" aria-label="A 약 베기"><b>A</b><span>약</span></button><button data-action="medium" class="attack b" aria-label="B 중 베기"><b>B</b><span>중</span></button><button data-action="heavy" class="attack c" aria-label="C 강 베기"><b>C</b><span>강</span></button><button data-action="kick" class="attack d" aria-label="D 발차기"><b>D</b><span>발차기</span></button></div>
+  </section>
+</section>
+<section class="selection" id="selection" aria-label="캐릭터 선택">
+  <div class="selection-heading"><span><b>검사 선택</b><small>SELECT YOUR SAMURAI</small></span><label>상대 <select id="opponent"><option value="genjuro">겐주로</option><option value="haohmaru">하오마루</option><option value="ukyo">우쿄</option><option value="nakoruru">나코루루</option></select></label></div>
+  <div class="roster" id="roster"></div>
+</section>
+<div class="key-strip"><span><kbd>←</kbd><kbd>↓</kbd><kbd>↑</kbd><kbd>→</kbd> 이동</span><span><kbd>Z</kbd> 약 <kbd>X</kbd> 중 <kbd>C</kbd> 강 <kbd>V</kbd> 발차기</span><span><kbd>F</kbd> 필살 <kbd>Q</kbd> 회피</span><span><kbd>R</kbd> 분노 <kbd>T</kbd> 일섬</span><button id="touch-toggle" aria-pressed="false">터치 조작</button></div>
+<details class="dev-panel" id="dev-panel"><summary><span>개발 · 테스트 · 치트</span><span class="summary-hint" id="debug-summary">판정 · 프레임 · 상태</span><svg viewBox="0 0 16 16"><path d="m4 6 4 4 4-4"/></svg></summary>
+  <div class="dev-body"><div class="dev-row"><label><input type="checkbox" id="hitboxes">판정 표시</label><label><input type="checkbox" id="input-view">입력 표시</label><label><input type="checkbox" id="scanline" checked>CRT</label><label>속도 <select id="speed"><option value="1">1×</option><option value="0.5">0.5×</option><option value="0.25">0.25×</option></select></label><button id="step" title="일시정지 상태에서 1프레임 진행">1프레임</button><button id="positions">위치 초기화</button></div>
+  <div class="dev-row"><label><input type="checkbox" id="invincible">P1 무적</label><label><input type="checkbox" id="infiniteRage">분노 최대</label><label><input type="checkbox" id="infiniteTime">시간 고정</label><label><input type="checkbox" id="oneHit">한 방 승리</label><button id="refill">체력 · 분노 회복</button><label>더미 <select id="dummy"><option value="idle">서 있기</option><option value="guard">상단 가드</option><option value="crouch">하단 가드</option><option value="jump">점프</option><option value="cpu">CPU</option></select></label></div>
+  <div class="telemetry" id="telemetry">대전을 시작하면 전투 상태가 표시됩니다.</div></div>
+</details>
+<footer><span>WEB RECREATION · 오리지널 픽셀 아트 · 4 FIGHTERS / 3 STAGES</span><button id="about">구현 범위</button></footer>
+</main>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<dialog id="help-dialog"><div class="dialog-header"><div><small>HOW TO PLAY</small><h2>한 번의 베기로 승부를.</h2></div><button data-close aria-label="닫기">✕</button></div><p>거리를 재고, 빈틈을 노리세요. 강 베기는 큰 피해를 주지만 빗나가면 회복이 느립니다.</p><div class="control-grid"><div><kbd>방향키 / WASD</kbd><span>이동 · 위로 점프 · 아래로 앉기</span></div><div><kbd>상대 반대 방향</kbd><span>상단 가드 · 아래 + 뒤로 하단 가드</span></div><div><kbd>Z / X / C / V</kbd><span>A 약 / B 중 / C 강 / D 발차기</span></div><div><kbd>F / G</kbd><span>필살기 / 대공기 단축 입력</span></div><div><kbd>↓ ↘ → + Z·X·C</kbd><span>필살기 커맨드 · 대공기는 → ↓ ↘</span></div><div><kbd>Q / E / H</kbd><span>회피 / 근접 잡기 / 중단 공격</span></div><div><kbd>B</kbd><span>연속 베기 시작 · Z X C로 후속타</span></div><div><kbd>R / T</kbd><span>분노폭발 / 폭발 중 일섬</span></div><div><kbd>P / ENTER</kbd><span>일시정지 / 시작·재대전</span></div></div><div class="tip"><b>분노폭발은 한 경기에서 한 번.</b> 사용 후 분노 게이지가 사라집니다. 체력이 적을수록 폭발 지속 시간과 일섬의 위력이 커집니다. 폭발 중 R을 다시 누르면 연속 베기를 사용합니다.</div><p class="dialog-note">모바일: 왼쪽 썸스틱으로 이동하고 오른쪽 A·B·C·D 버튼으로 공격합니다. 두 번 같은 방향을 입력하면 대시합니다.</p><button data-close class="primary">확인</button></dialog>
+<dialog id="about-dialog"><div class="dialog-header"><h2>구현 범위</h2><button data-close aria-label="닫기">✕</button></div><p>사무라이 쇼다운 IV의 무기 대전과 주요 시스템을 참고한 JavaScript 웹 재구현입니다. 원작 ROM을 실행하는 에뮬레이터가 아닙니다.</p><p>4명의 캐릭터, 새로 그린 2D 픽셀 아트, 3개 전장, CPU 대전, 트레이닝과 합성 효과음을 제공합니다. 동작 프레임·판정·피해량·AI는 이 웹 버전에서 설계한 값입니다.</p><p>원작의 전체 캐릭터, 수라·나찰 전체 기술, 14연참 전체 분기, 스토리·엔딩, 무기 떨어뜨리기와 줍기는 아직 구현하지 않았습니다.</p><p class="dialog-note">게임명과 캐릭터의 권리는 원 권리자에게 있습니다. 시스템 참고: <a href="https://samuraianiv.snk-corp.co.jp/english/title/samurai-shodown4/index.php" target="_blank" rel="noopener">SNK 공식 IV 소개</a>.</p><button data-close class="primary">확인</button></dialog>
+<script type="module" src="app.js"></script>
+</body></html>

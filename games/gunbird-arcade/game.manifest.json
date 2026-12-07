@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 1,
+  "id": "gunbird-arcade",
+  "slug": "gunbird-arcade",
+  "deployMode": "singleplay",
+  "title": {
+    "ko": "건버드 · 웹 아케이드",
+    "en": "GUNBIRD — Web Arcade",
+    "ja": "GUNBIRD — Web Arcade",
+    "zh-CN": "GUNBIRD — Web Arcade",
+    "fr": "GUNBIRD — Web Arcade",
+    "es": "GUNBIRD — Web Arcade",
+    "pt-BR": "GUNBIRD — Web Arcade",
+    "hi": "GUNBIRD — Web Arcade"
+  },
+  "summary": {
+    "ko": "차지 샷과 폭탄으로 탄막을 돌파하는 1인용 종스크롤 슈팅 아케이드.",
+    "en": "Single-player vertical shoot-em-up arcade with charge shots, bombs, and distinct pilots.",
+    "ja": "Single-player vertical shoot-em-up arcade with charge shots, bombs, and distinct pilots.",
+    "zh-CN": "Single-player vertical shoot-em-up arcade with charge shots, bombs, and distinct pilots.",
+    "fr": "Single-player vertical shoot-em-up arcade with charge shots, bombs, and distinct pilots.",
+    "es": "Single-player vertical shoot-em-up arcade with charge shots, bombs, and distinct pilots.",
+    "pt-BR": "Single-player vertical shoot-em-up arcade with charge shots, bombs, and distinct pilots.",
+    "hi": "Single-player vertical shoot-em-up arcade with charge shots, bombs, and distinct pilots."
+  },
+  "instructions": {
+    "ko": "방향키/WASD 또는 마우스·터치 드래그로 기체를 조종하고 Z/클릭으로 샷·차지 샷, X로 폭탄을 발사하세요.",
+    "en": "Move with Arrow keys/WASD or drag, fire/charge with Z or click, and deploy bombs with X.",
+    "ja": "Move with Arrow keys/WASD or drag, fire/charge with Z or click, and deploy bombs with X.",
+    "zh-CN": "Move with Arrow keys/WASD or drag, fire/charge with Z or click, and deploy bombs with X.",
+    "fr": "Move with Arrow keys/WASD or drag, fire/charge with Z or click, and deploy bombs with X.",
+    "es": "Move with Arrow keys/WASD or drag, fire/charge with Z or click, and deploy bombs with X.",
+    "pt-BR": "Move with Arrow keys/WASD or drag, fire/charge with Z or click, and deploy bombs with X.",
+    "hi": "Move with Arrow keys/WASD or drag, fire/charge with Z or click, and deploy bombs with X."
+  },
+  "rules": {
+    "ko": "파워업과 코인을 회수하며 스테이지 보스를 격파해 최고 점수에 도전하세요.",
+    "en": "Collect power-ups and coins while defeating stage bosses to set a high score.",
+    "ja": "Collect power-ups and coins while defeating stage bosses to set a high score.",
+    "zh-CN": "Collect power-ups and coins while defeating stage bosses to set a high score.",
+    "fr": "Collect power-ups and coins while defeating stage bosses to set a high score.",
+    "es": "Collect power-ups and coins while defeating stage bosses to set a high score.",
+    "pt-BR": "Collect power-ups and coins while defeating stage bosses to set a high score.",
+    "hi": "Collect power-ups and coins while defeating stage bosses to set a high score."
+  },
+  "entry": "index.html",
+  "version": "1.0.0",
+  "publishedOn": "2026-12-07",
+  "updatedOn": "2026-12-07",
+  "tags": [
+    "arcade",
+    "singleplayer",
+    "shooter"
+  ],
+  "controls": [
+    "keyboard",
+    "mouse",
+    "touch"
+  ],
+  "viewport": {
+    "width": 1280,
+    "height": 720,
+    "orientation": "any",
+    "resize": "responsive"
+  },
+  "capabilities": {
+    "webgl": false,
+    "wasm": false,
+    "workers": false,
+    "fullscreen": true,
+    "pointerLock": false,
+    "externalNetwork": []
+  },
+  "save": {
+    "enabled": true,
+    "schemaVersion": 1,
+    "maxSlots": 1
+  },
+  "media": {
+    "cover": "assets/cover.png",
+    "screenshots": []
+  },
+  "integration": "native-sdk",
+  "referenceGame": "Gunbird (Google Drive Arcade Archive v03-baf817e8)",
+  "supportedLocales": [
+    "ko",
+    "en",
+    "ja",
+    "zh-CN",
+    "fr",
+    "es",
+    "pt-BR",
+    "hi"
+  ]
+}

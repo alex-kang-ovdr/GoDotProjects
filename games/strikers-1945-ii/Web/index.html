@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<!-- playhub-language:start -->
+<script src="vendor/playhub-locale.js"></script>
+<script src="vendor/playhub-dictionary.js"></script>
+<!-- playhub-language:end -->
+  <script src="/shared/sdk.js"></script>
+  <script src="playhub-bridge.js" data-game-id="strikers-1945-ii"></script>
+
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#090b0f">
+  <meta name="description" content="스트라이커즈 1945 II에서 영감을 받은 픽셀 아케이드 슈팅 게임. 기체 6종, 슈퍼샷, 폭탄과 8개 전장을 키보드 또는 터치로 플레이하세요.">
+  <title>STRIKERS 1945 II · Web Arcade</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23090b0f'/%3E%3Cpath d='M28 7h8l2 20 22 12v8L37 40l-1 13 9 5v3H19v-3l9-5-1-13L4 47v-8l22-12z' fill='%23e8edf5'/%3E%3Cpath d='M29 17h6v13h-6z' fill='%23e87843'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <main class="arcade" id="app">
+    <header class="masthead">
+      <a class="brand" href="./" aria-label="Strikers 1945 II 홈">
+        <span class="brand-emblem" aria-hidden="true"><svg viewBox="0 0 42 36"><path d="M18 2h6l1.5 12L40 23v5l-15-5-1 7 7 4H11l7-4-1-7-15 5v-5l14.5-9z"/></svg></span>
+        <span class="brand-type"><span class="brand-kicker">VERTICAL SHOOTING</span><span class="brand-title">STRIKERS <strong>1945 <b>II</b></strong></span></span>
+      </a>
+      <span class="edition">WEB ARCADE<span>PLAYABLE EDITION</span></span>
+    </header>
+
+    <section class="machine" aria-label="아케이드 게임">
+      <div class="toolbar">
+        <span class="toolbar-label"><span class="tiny-cross" aria-hidden="true"></span> FLIGHT DECK</span>
+        <div class="toolbar-actions">
+          <button id="soundBtn" class="tool-btn" type="button" aria-label="소리 켜기" aria-pressed="false" title="소리 켜기 / 끄기"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7h3l4-4v14l-4-4H3z"/><path d="M13 6c2 2 2 6 0 8m3-11c4 4 4 10 0 14" class="stroke"/></svg><span>소리</span></button>
+          <button id="pauseBtn" class="tool-btn" type="button" aria-label="일시정지" title="일시정지 (P)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 4h3v12H5zm7 0h3v12h-3z"/></svg><span>정지</span></button>
+          <button id="fullscreenBtn" class="tool-btn icon-only" type="button" aria-label="전체 화면" title="전체 화면"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 3H3v4m10-4h4v4M3 13v4h4m10-4v4h-4" class="stroke"/></svg></button>
+          <button id="helpBtn" class="tool-btn icon-only" type="button" aria-label="조작 도움말" title="조작 도움말"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5" class="stroke"/><path d="M8 7a2.2 2.2 0 0 1 4.2.8c0 1.6-2.2 1.6-2.2 3" class="stroke"/><circle cx="10" cy="14" r=".9"/></svg></button>
+          <button id="devBtn" class="tool-btn dev-toggle" type="button" aria-controls="devPanel" aria-expanded="false">DEV <span aria-hidden="true">+</span></button>
+        </div>
+      </div>
+
+      <div class="screen-surround">
+        <div class="cabinet-mark left-mark" aria-hidden="true"><span>STRIKERS</span><b>1945</b><i>II</i></div>
+        <div class="cabinet-mark right-mark" aria-hidden="true"><span>AIR COMBAT</span><b>STAND BY</b><i>Ⅱ</i></div>
+        <div class="game-shell" id="gameShell">
+          <canvas id="game" width="224" height="320" tabindex="0" aria-label="게임 화면. 방향키 또는 WASD로 이동. Z는 샷과 홀드 후 놓는 슈퍼샷, Space는 연사, C는 별도 차지, X는 폭탄입니다."></canvas>
+          <div class="screen-glass" aria-hidden="true"></div>
+          <span id="devPauseBadge" class="dev-pause-badge" hidden>PAUSED · STEP</span>
+
+          <section class="overlay hangar-overlay" id="menu" aria-label="기체 선택">
+            <div class="hangar-heading">
+              <span class="overline">STRIKERS SPECIAL AIR FORCE</span>
+              <h1>SELECT YOUR <em>FIGHTER</em></h1>
+              <p>기체를 선택하고 전장으로 출격하세요</p>
+            </div>
+            <div class="plane-grid" role="group" aria-label="기체 6종">
+              <button type="button" class="plane-card selected" data-plane="p38" aria-pressed="true"><span class="plane-number">01</span><canvas width="96" height="60" data-plane-preview="p38" aria-hidden="true"></canvas><strong>P-38</strong><span class="plane-model">LIGHTNING</span><span class="plane-ability">유도 미사일</span></button>
+              <button type="button" class="plane-card" data-plane="f5u" aria-pressed="false"><span class="plane-number">02</span><canvas width="96" height="60" data-plane-preview="f5u" aria-hidden="true"></canvas><strong>F-5U</strong><span class="plane-model">FLYING PANCAKE</span><span class="plane-ability">추적 레이저</span></button>
+              <button type="button" class="plane-card" data-plane="ta152" aria-pressed="false"><span class="plane-number">03</span><canvas width="96" height="60" data-plane-preview="ta152" aria-hidden="true"></canvas><strong>Ta 152</strong><span class="plane-model">FOCKE-WULF</span><span class="plane-ability">대형 로켓</span></button>
+              <button type="button" class="plane-card" data-plane="ki84" aria-pressed="false"><span class="plane-number">04</span><canvas width="96" height="60" data-plane-preview="ki84" aria-hidden="true"></canvas><strong>Ki-84</strong><span class="plane-model">HAYATE</span><span class="plane-ability">돌격 편대</span></button>
+              <button type="button" class="plane-card" data-plane="j7w" aria-pressed="false"><span class="plane-number">05</span><canvas width="96" height="60" data-plane-preview="j7w" aria-hidden="true"></canvas><strong>J7W</strong><span class="plane-model">SHINDEN</span><span class="plane-ability">열추적 미사일</span></button>
+              <button type="button" class="plane-card" data-plane="mosquito" aria-pressed="false"><span class="plane-number">06</span><canvas width="96" height="60" data-plane-preview="mosquito" aria-hidden="true"></canvas><strong>DH.98</strong><span class="plane-model">MOSQUITO</span><span class="plane-ability">연속 로켓</span></button>
+            </div>
+            <div class="launch-settings"><label for="difficulty">난이도</label><div class="select-wrap"><select id="difficulty"><option value="easy">EASY · 연습 비행</option><option value="normal" selected>NORMAL · 작전 비행</option><option value="hard">HARD · 에이스</option></select></div></div>
+            <button class="primary-btn launch-btn" id="startBtn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 2 4 0 1 8 8 5v4l-8-3-1 5h-4l-1-5-8 3v-4l8-5z"/></svg><span>출격</span><kbd>ENTER</kbd></button>
+            <div class="hangar-foot"><span>6 FIGHTERS <i>·</i> 2 LOOPS</span><span>BEST <strong id="bestScore">0000000</strong></span></div>
+          </section>
+
+          <section class="overlay modal-overlay" id="pauseOverlay" hidden aria-label="게임 일시정지">
+            <div class="modal-panel"><span class="overline">FLIGHT ON HOLD</span><h2>PAUSED</h2><p>잠시 숨을 고르고, 다시 출격.</p><button class="primary-btn" id="resumeBtn" type="button">계속 플레이 <kbd>P</kbd></button><button class="secondary-btn" id="restartBtn" type="button">다시 시작</button><button class="text-btn" id="hangarBtn" type="button">기체 선택으로</button></div>
+          </section>
+
+          <section class="overlay modal-overlay" id="resultOverlay" hidden aria-label="게임 결과">
+            <div class="modal-panel"><span class="overline">MISSION REPORT</span><h2 id="resultTitle">MISSION OVER</h2><span class="score-caption">TOTAL SCORE</span><strong class="result-score" id="resultScore">0000000</strong><p id="resultDetail">다시 한번 전장에 도전하세요.</p><button class="primary-btn" id="retryBtn" type="button">다시 출격 <kbd>ENTER</kbd></button><button class="text-btn" id="resultHangarBtn" type="button">기체 선택으로</button></div>
+          </section>
+        </div>
+      </div>
+
+      <div class="flight-controls" aria-label="게임 조작">
+        <div class="movement-control">
+          <div id="joystick" class="joystick" role="application" aria-label="터치 조이스틱: 드래그하여 이동"><span class="joystick-cross" aria-hidden="true"></span><span id="joystickKnob" class="joystick-knob"></span></div>
+          <div class="movement-hint"><span>MOVE</span><kbd>WASD</kbd><small>또는 화면 드래그</small></div>
+        </div>
+        <div class="action-controls">
+          <button id="autoBtn" type="button" class="action-btn auto active" aria-pressed="true" title="자동 연사 전환. 키보드 Space로도 연사할 수 있습니다."><span class="action-icon" aria-hidden="true">≋</span><span class="action-label">AUTO</span><small>자동 사격</small></button>
+          <button id="superBtn" type="button" class="action-btn super" title="충전 표시가 뜰 때까지 누른 뒤 놓으면 보유 게이지 단계의 슈퍼샷 (C)"><span class="action-icon" aria-hidden="true">ϟ</span><span class="action-label">SUPER <kbd>C</kbd></span><small>홀드 후 놓기</small></button>
+          <button id="bombBtn" type="button" class="action-btn bomb" title="폭탄 · 적탄 제거 및 지원 공격 (X)"><span class="action-icon bomb-symbol" aria-hidden="true">✦</span><span class="action-label">BOMB <kbd>X</kbd></span><small>긴급 지원</small></button>
+        </div>
+      </div>
+      <div class="status-strip"><span id="statusText" role="status" aria-live="polite">출격 대기 · 기체를 선택하세요</span><span class="perf"><span id="fpsText">60 FPS</span><span class="status-dot" aria-hidden="true"></span></span></div>
+    </section>
+
+    <div class="keyboard-hints" aria-label="키보드 조작"><span><kbd>WASD</kbd><kbd>↑↓←→</kbd> 이동</span><span><kbd>Z</kbd> 샷 · 홀드 차지</span><span><kbd>SPACE</kbd> 연사</span><span><kbd>C</kbd> 차지</span><span><kbd>X</kbd> 폭탄</span><span><kbd>SHIFT</kbd> 정밀 보조</span><span><kbd>P</kbd> 정지</span></div>
+
+    <section id="devPanel" class="dev-panel dev-console" hidden aria-label="개발 및 테스트 도구">
+      <div class="dev-console-bar">
+        <div class="dev-console-title"><h2>개발 · 테스트</h2><span id="devMode" class="dev-mode">대기</span></div>
+        <div class="dev-transport" role="group" aria-label="시뮬레이션 재생 제어">
+          <button type="button" id="devPauseBtn" title="시뮬레이션 일시정지 / 재개 (P)" disabled>정지</button>
+          <button type="button" id="stepBtn" title="일시정지 중 속도 배율과 무관하게 60Hz 기준 1틱 진행 (.)" disabled>+1F</button>
+          <button type="button" id="step10Btn" title="일시정지 중 속도 배율과 무관하게 60Hz 기준 10틱 진행" disabled>+10F</button>
+        </div>
+      </div>
+      <p id="devStatus" class="dev-status" role="status" aria-live="polite">테스트 출격으로 연습을 시작하세요.</p>
+      <div class="dev-tabs" role="tablist" aria-label="개발 도구 종류">
+        <button type="button" id="devTabControl" data-dev-tab="control" class="active" role="tab" aria-selected="true" aria-controls="devPageControl">플레이 제어</button>
+        <button type="button" id="devTabSpawn" data-dev-tab="spawn" role="tab" aria-selected="false" aria-controls="devPageSpawn">생성 · 정리</button>
+        <button type="button" id="devTabInspect" data-dev-tab="inspect" role="tab" aria-selected="false" aria-controls="devPageInspect">상태 · 진단</button>
+      </div>
+
+      <section id="devPageControl" class="dev-page" data-dev-page="control" role="tabpanel" aria-labelledby="devTabControl">
+        <div class="dev-options dev-cheats">
+          <label class="check-label" title="기체가 피해를 입지 않게 합니다."><input type="checkbox" id="godMode"><span>무적</span></label>
+          <label class="check-label" title="기체와 적의 충돌 판정 영역을 표시합니다."><input type="checkbox" id="hitboxMode"><span>히트박스</span></label>
+          <label class="check-label" title="폭탄을 사용해도 보유 수가 줄지 않습니다."><input type="checkbox" id="unlimitedBombs"><span>무한 폭탄</span></label>
+          <label class="check-label" title="슈퍼샷을 사용해도 게이지가 줄지 않습니다."><input type="checkbox" id="infiniteGauge"><span>무한 슈퍼</span></label>
+          <label class="check-label" title="파워를 최대 4단계로 고정합니다. 피격 후에도 유지됩니다."><input type="checkbox" id="powerLock"><span>파워 고정</span></label>
+          <label class="check-label" title="스테이지 타이머와 자동 적·보스 생성을 멈춥니다. 수동 생성은 가능합니다."><input type="checkbox" id="freezeSpawns"><span>웨이브 정지</span></label>
+          <label class="check-label" title="적과 보스의 이동·공격을 멈춥니다. 피격 판정은 유지됩니다."><input type="checkbox" id="freezeEnemies"><span>적 정지</span></label>
+          <label class="check-label" title="적탄 이동과 레이저 시간을 멈춥니다. 충돌 판정은 유지됩니다."><input type="checkbox" id="freezeBullets"><span>적탄 정지</span></label>
+          <label class="check-label" title="게임 화면에 CRT 주사선 필터를 적용합니다."><input type="checkbox" id="crtMode"><span>CRT 필터</span></label>
+          <label class="speed-label" for="speedSelect" title="실시간에 대한 시뮬레이션 진행 속도입니다.">속도 <span class="select-wrap"><select id="speedSelect"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></span></label>
+        </div>
+
+        <fieldset class="dev-group"><legend>출격 · 전장</legend>
+          <div class="dev-form-row dev-launch-row">
+            <label class="dev-field" for="devPlane">기체<span class="select-wrap"><select id="devPlane" title="새 테스트 출격에 사용할 기체"><option value="p38">P-38 Lightning</option><option value="f5u">F-5U Pancake</option><option value="ta152">Ta 152</option><option value="ki84">Ki-84 Hayate</option><option value="j7w">J7W Shinden</option><option value="mosquito">DH.98 Mosquito</option></select></span></label>
+            <label class="dev-field" for="devDifficulty">난이도<span class="select-wrap"><select id="devDifficulty" title="새 테스트 출격의 난이도"><option value="easy">EASY</option><option value="normal" selected>NORMAL</option><option value="hard">HARD</option></select></span></label>
+            <label class="dev-field" for="seedInput">시드<input id="seedInput" type="number" inputmode="numeric" min="1" max="4294967295" step="1" value="19452" title="새 테스트 출격에 사용할 난수 시드"></label>
+            <button type="button" id="practiceStartBtn" class="dev-primary" title="선택한 기체·난이도·시드·스테이지로 새 테스트 플레이 시작">테스트 출격</button>
+          </div>
+          <div class="dev-form-row dev-stage-row">
+            <label class="dev-field dev-field-inline" for="stageSelect">전장<span class="select-wrap"><select id="stageSelect" title="이동하거나 새 테스트를 시작할 스테이지"><option value="0">01 · PACIFIC FRONT</option><option value="1">02 · INDUSTRIAL PORT</option><option value="2">03 · ALPINE FRONT</option><option value="3">04 · DESERT BASE</option><option value="4">05 · IRON FLEET</option><option value="5">06 · HIGH ALTITUDE</option><option value="6">07 · ARMORED FORTRESS</option><option value="7">08 · FINAL STRONGHOLD</option></select></span></label>
+            <button type="button" id="warpBtn" title="현재 기체 상태로 선택한 스테이지에 이동" disabled>이동</button>
+            <button type="button" id="bossBtn" title="현재 스테이지의 보스를 즉시 호출" disabled>보스 호출</button>
+          </div>
+        </fieldset>
+
+        <fieldset class="dev-group"><legend>보스</legend>
+          <div class="dev-form-row dev-boss-row">
+            <label class="dev-field dev-range-field" for="bossHP"><span>남은 HP <output id="bossHPValue" for="bossHP">100%</output></span><input type="range" id="bossHP" min="1" max="100" step="1" value="100" title="보스 최대 HP 대비 남은 HP 비율. HP 적용으로 반영됩니다."></label>
+            <button type="button" id="bossApplyBtn" title="등장한 보스의 HP를 선택한 비율로 설정" disabled>HP 적용</button>
+            <label class="dev-field" for="bossPhaseSelect">공격 단계<span class="select-wrap"><select id="bossPhaseSelect"><option value="0">1단계</option><option value="1">2단계</option></select></span></label>
+            <button type="button" id="bossPhaseBtn" title="등장한 보스를 선택한 공격 단계로 전환" disabled>단계 적용</button>
+            <button type="button" id="bossKillBtn" class="dev-danger" title="현재 보스를 격파하고 스테이지 완료 처리" disabled>보스 격파</button>
+          </div>
+        </fieldset>
+
+        <fieldset class="dev-group"><legend>기체 · 보급</legend>
+          <div class="dev-form-row dev-resource-row">
+            <label class="dev-field" for="resourceLives">기체<input type="number" inputmode="numeric" id="resourceLives" min="1" max="9" step="1" value="3" title="남은 기체 수: 1~9"></label>
+            <label class="dev-field" for="resourceBombs">폭탄<input type="number" inputmode="numeric" id="resourceBombs" min="0" max="9" step="1" value="2" title="지원 폭탄 수: 0~9"></label>
+            <label class="dev-field" for="resourcePower">파워<input type="number" inputmode="numeric" id="resourcePower" min="0" max="4" step="1" value="0" title="무기 파워 단계: 기본 0부터 최대 4"></label>
+            <label class="dev-field" for="resourceGauge">게이지<input type="number" inputmode="decimal" id="resourceGauge" min="0" max="3" step="0.25" value="1" title="슈퍼샷 게이지: 0~3, 0.25 단위"></label>
+            <button type="button" id="resourcesApplyBtn" title="입력한 기체·폭탄·파워·게이지를 현재 플레이에 적용" disabled>적용</button>
+          </div>
+          <div class="dev-button-row">
+            <button type="button" id="powerBtn" title="파워를 최대 단계로 강화" disabled>파워 MAX</button>
+            <button type="button" id="gaugeBtn" title="슈퍼샷 게이지를 3단계까지 충전" disabled>게이지 MAX</button>
+            <button type="button" id="healBtn" title="남은 기체 5기·폭탄 5개로 보충" disabled>기체·폭탄 보충</button>
+            <button type="button" id="fullEquipBtn" class="dev-primary" title="기체·폭탄·파워·게이지를 최대로 보급" disabled>풀 장비</button>
+            <button type="button" id="playerHitBtn" class="dev-danger" title="기체 피격 상황을 강제로 테스트" disabled>피격</button>
+            <button type="button" id="resetCheatsBtn" title="무적·무한 자원·고정·정지 치트를 해제하고 속도를 1배로 복귀">치트 해제</button>
+          </div>
+        </fieldset>
+      </section>
+
+      <section id="devPageSpawn" class="dev-page" data-dev-page="spawn" role="tabpanel" aria-labelledby="devTabSpawn" hidden>
+        <fieldset class="dev-group"><legend>적 생성</legend>
+          <div class="dev-form-row dev-spawn-row">
+            <label class="dev-field" for="spawnEnemyType">종류<span class="select-wrap"><select id="spawnEnemyType"><option value="scout">정찰기</option><option value="fighter">전투기</option><option value="heavy">중폭격기</option><option value="tank">전차</option><option value="boat">전투함</option><option value="carrier">보급기</option></select></span></label>
+            <label class="dev-field" for="spawnEnemyCount">수량<span class="select-wrap"><select id="spawnEnemyCount"><option value="1">1</option><option value="5">5</option><option value="10">10</option></select></span></label>
+            <label class="dev-field" for="spawnPosition">위치<span class="select-wrap"><select id="spawnPosition" title="일반 적을 생성할 가로 위치"><option value="left">왼쪽</option><option value="center" selected>가운데</option><option value="right">오른쪽</option></select></span></label>
+            <button type="button" id="spawnEnemyBtn" class="dev-primary" title="선택한 위치에 지정 수량의 적 생성" disabled>적 생성</button>
+          </div>
+        </fieldset>
+        <fieldset class="dev-group"><legend>아이템 · 탄막</legend>
+          <div class="dev-form-row dev-item-row">
+            <label class="dev-field" for="spawnItemType">아이템<span class="select-wrap"><select id="spawnItemType"><option value="power">P · 파워업</option><option value="bomb">B · 폭탄</option><option value="gold">G · 금괴</option></select></span></label>
+            <label class="dev-field" for="spawnItemCount">수량<span class="select-wrap"><select id="spawnItemCount"><option value="1">1</option><option value="3">3</option><option value="5">5</option></select></span></label>
+            <button type="button" id="spawnItemBtn" title="플레이어 기체 위에 보급 아이템 생성" disabled>아이템 생성</button>
+          </div>
+          <div class="dev-form-row dev-pattern-row">
+            <label class="dev-field dev-field-inline" for="patternSelect">탄막<span class="select-wrap"><select id="patternSelect"><option value="fan">부채꼴</option><option value="ring">원형</option><option value="aimed">기체 조준</option><option value="laser">레이저</option></select></span></label>
+            <button type="button" id="patternBtn" title="화면 상단에 선택한 테스트 탄막 생성" disabled>탄막 생성</button>
+          </div>
+        </fieldset>
+        <fieldset class="dev-group"><legend>화면 정리</legend>
+          <div class="dev-button-row dev-clear-row">
+            <button type="button" id="clearBulletsBtn" title="현재 화면의 적탄을 제거" disabled>적탄 제거</button>
+            <button type="button" id="clearEnemiesBtn" title="보스를 제외한 일반 적을 제거" disabled>일반 적 제거</button>
+            <button type="button" id="clearItemsBtn" title="화면에 남은 보급 아이템을 제거" disabled>아이템 제거</button>
+            <button type="button" id="clearEffectsBtn" title="현재 재생 중인 전투 효과를 정리" disabled>효과 제거</button>
+          </div>
+        </fieldset>
+      </section>
+
+      <section id="devPageInspect" class="dev-page" data-dev-page="inspect" role="tabpanel" aria-labelledby="devTabInspect" hidden>
+        <dl class="dev-stats dev-stats-expanded">
+          <div><dt title="현재 진행 스테이지">STAGE</dt><dd id="statStage">01 / 08</dd></div>
+          <div><dt title="전체 시뮬레이션 경과 시간과 프레임 번호">TIME</dt><dd id="statTime">0:00</dd></div>
+          <div><dt title="화면의 적 수">적</dt><dd id="statEnemies">0</dd></div>
+          <div><dt title="화면의 적 탄환 수">적탄</dt><dd id="statBullets">0</dd></div>
+          <div><dt title="현재 무기 파워 단계">파워</dt><dd id="statPower">0</dd></div>
+          <div><dt title="슈퍼샷 게이지">게이지</dt><dd id="statCharge">0%</dd></div>
+          <div><dt title="화면의 플레이어 탄환 수">아군 탄</dt><dd id="statPlayerShots">0</dd></div>
+          <div><dt title="활성 파티클 수 / 공격·폭발·명중·탄 소거 효과 수">파티클</dt><dd id="statParticles">0</dd></div>
+          <div><dt title="현재 보스의 남은 HP">보스 HP</dt><dd id="statBossHP">—</dd></div>
+          <div><dt title="현재 플레이에 사용한 난수 시드">시드</dt><dd id="statSeed">19452</dd></div>
+          <div><dt title="게임 시뮬레이션 갱신에 걸린 시간">갱신 ms</dt><dd id="statUpdateMs">—</dd></div>
+          <div><dt title="화면 렌더링에 걸린 시간">그리기 ms</dt><dd id="statRenderMs">—</dd></div>
+          <div><dt title="측정한 프레임 간격의 95백분위. 값이 작을수록 안정적입니다.">프레임 P95</dt><dd id="statFrameP95">—</dd></div>
+          <div><dt title="실제로 화면을 그린 초당 프레임 수">표시 FPS</dt><dd id="statDrawFps">—</dd></div>
+        </dl>
+        <p id="motionDiagnostics" class="dev-note dev-motion-note">차지 대기 · 보스 동작 — · 지원 0</p>
+        <div class="dev-button-row dev-inspect-actions">
+          <button type="button" id="checkpointSaveBtn" class="dev-primary" title="현재 전투 상태를 체크포인트로 저장" disabled>현재 상태 저장</button>
+          <button type="button" id="checkpointLoadBtn" title="저장한 전투 상태를 연습 모드로 복원하고 일시정지" disabled>저장 상태 복원</button>
+          <button type="button" id="reportBtn" title="현재 게임 상태와 성능 측정값을 JSON 파일로 다운로드">진단 JSON</button>
+          <button type="button" id="metricsResetBtn" title="누적 성능 표본과 프레임 시간 측정을 초기화">측정 초기화</button>
+        </div>
+        <p id="checkpointStatus" class="dev-note">저장된 상태 없음</p>
+        <p id="diagnosticHint" class="dev-note">현재 실행 환경의 측정값입니다.</p>
+      </section>
+    </section>
+    <footer class="page-foot"><span>STRIKERS 1945 II <i>/</i> WEB RECREATION</span><span>픽셀 그래픽 · 싱글플레이</span></footer>
+  </main>
+
+  <dialog id="helpDialog" class="help-dialog">
+    <div class="help-heading"><div><span class="overline">PILOT'S HANDBOOK</span><h2>조작 안내</h2></div><button id="closeHelpBtn" class="tool-btn" type="button" aria-label="도움말 닫기">닫기 <span aria-hidden="true">×</span></button></div>
+    <div class="help-content">
+      <h3>전투의 기본</h3>
+      <p>적에게 일반 무장을 명중시키면 슈퍼 게이지가 찹니다. 게이지를 모은 뒤 샷을 길게 누르고 놓아 기체별 슈퍼샷을 사용하세요. 슈퍼샷의 단계는 보유 게이지로 결정됩니다.</p>
+      <dl class="help-keys">
+        <div><dt>이동</dt><dd>방향키 / WASD · 모바일은 조이스틱 또는 화면 드래그. 드래그도 기체 속도에 맞춰 이동합니다.</dd></div>
+        <div><dt>샷 · 차지</dt><dd>Z / J · 짧게 누르면 샷, 길게 누른 뒤 놓으면 슈퍼샷. 차지 중에는 일반 사격이 멈춥니다.</dd></div>
+        <div><dt>연사</dt><dd>Space를 누르거나 AUTO를 켜면 일반 사격을 연사합니다. 기본 출격은 AUTO ON입니다.</dd></div>
+        <div><dt>별도 차지</dt><dd>C / L 또는 SUPER · 충전 표시가 뜰 때까지 누른 뒤 놓기. 터치에서도 같은 슈퍼샷을 사용합니다.</dd></div>
+        <div><dt>폭탄</dt><dd>X / K 또는 BOMB · 기체별 지원 공격과 적탄 방어</dd></div>
+        <div><dt>정밀 보조</dt><dd>Shift · 웹판 보조 조작. 기체 속도를 줄여 좁은 탄막을 피합니다.</dd></div>
+        <div><dt>일시정지</dt><dd>P / Esc · 창을 벗어나도 자동으로 정지합니다.</dd></div>
+        <div><dt>개발 도구</dt><dd>F2 · 아래 테스트 패널 열기 / 닫기</dd></div>
+        <div><dt>프레임 진행</dt><dd>. / Shift + . · 일시정지 중 1프레임 / 10프레임 진행</dd></div>
+      </dl>
+      <h3>보급과 작전</h3>
+      <div class="item-help"><span class="item-badge power">P</span><p><strong>파워업</strong>기본 파워 0에서 최대 4까지 강화합니다. 파워업으로 기체별 보조 무기가 추가됩니다.</p></div>
+      <div class="item-help"><span class="item-badge bomb">B</span><p><strong>폭탄 보급</strong>위기 탈출에 쓰는 지원 폭탄을 보충합니다.</p></div>
+      <div class="item-help"><span class="item-badge gold">G</span><p><strong>금괴</strong>점수를 획득하고 최고 기록에 도전하세요.</p></div>
+      <p class="help-note">처음 4개 전장은 출격마다 순서가 바뀝니다. 8개 전장을 완료하면 2주차로 이어집니다. DEV에서는 전장·시드 지정, 적과 탄막 생성, 보급, 상태 저장을 테스트할 수 있습니다.</p>
+    </div>
+  </dialog>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

@@ -1,0 +1,96 @@
+{
+  "schemaVersion": 1,
+  "id": "srw-generation",
+  "slug": "srw-generation",
+  "deployMode": "singleplay",
+  "title": {
+    "ko": "슈퍼로봇대전 V · 웹 배틀",
+    "en": "Super Robot Wars V — Web Battle",
+    "ja": "Super Robot Wars V — Web Battle",
+    "zh-CN": "Super Robot Wars V — Web Battle",
+    "fr": "Super Robot Wars V — Web Battle",
+    "es": "Super Robot Wars V — Web Battle",
+    "pt-BR": "Super Robot Wars V — Web Battle",
+    "hi": "Super Robot Wars V — Web Battle"
+  },
+  "summary": {
+    "ko": "정신 커맨드와 전투 컷인 연출을 즐기는 싱글플레이 턴제 전술 로봇 아케이드.",
+    "en": "Single-player turn-based tactical mecha arcade with spirit commands and battle cut-ins.",
+    "ja": "Single-player turn-based tactical mecha arcade with spirit commands and battle cut-ins.",
+    "zh-CN": "Single-player turn-based tactical mecha arcade with spirit commands and battle cut-ins.",
+    "fr": "Single-player turn-based tactical mecha arcade with spirit commands and battle cut-ins.",
+    "es": "Single-player turn-based tactical mecha arcade with spirit commands and battle cut-ins.",
+    "pt-BR": "Single-player turn-based tactical mecha arcade with spirit commands and battle cut-ins.",
+    "hi": "Single-player turn-based tactical mecha arcade with spirit commands and battle cut-ins."
+  },
+  "instructions": {
+    "ko": "마우스 클릭 또는 터치로 아군 기체를 선택해 이동·무장·정신 커맨드를 지시하고 턴을 진행하세요.",
+    "en": "Click or tap allied units to move, choose weapons, activate spirit commands, and resolve battle animations.",
+    "ja": "Click or tap allied units to move, choose weapons, activate spirit commands, and resolve battle animations.",
+    "zh-CN": "Click or tap allied units to move, choose weapons, activate spirit commands, and resolve battle animations.",
+    "fr": "Click or tap allied units to move, choose weapons, activate spirit commands, and resolve battle animations.",
+    "es": "Click or tap allied units to move, choose weapons, activate spirit commands, and resolve battle animations.",
+    "pt-BR": "Click or tap allied units to move, choose weapons, activate spirit commands, and resolve battle animations.",
+    "hi": "Click or tap allied units to move, choose weapons, activate spirit commands, and resolve battle animations."
+  },
+  "rules": {
+    "ko": "아군 부대를 지휘해 각 작전의 승리 조건을 달성하고 모든 적 기체를 격파하세요.",
+    "en": "Command your mecha squad to achieve mission objectives and defeat all enemy forces.",
+    "ja": "Command your mecha squad to achieve mission objectives and defeat all enemy forces.",
+    "zh-CN": "Command your mecha squad to achieve mission objectives and defeat all enemy forces.",
+    "fr": "Command your mecha squad to achieve mission objectives and defeat all enemy forces.",
+    "es": "Command your mecha squad to achieve mission objectives and defeat all enemy forces.",
+    "pt-BR": "Command your mecha squad to achieve mission objectives and defeat all enemy forces.",
+    "hi": "Command your mecha squad to achieve mission objectives and defeat all enemy forces."
+  },
+  "entry": "index.html",
+  "version": "1.0.0",
+  "publishedOn": "2026-12-07",
+  "updatedOn": "2026-12-07",
+  "tags": [
+    "arcade",
+    "singleplayer",
+    "strategy",
+    "tactics"
+  ],
+  "controls": [
+    "keyboard",
+    "mouse",
+    "touch"
+  ],
+  "viewport": {
+    "width": 1280,
+    "height": 720,
+    "orientation": "landscape",
+    "resize": "responsive"
+  },
+  "capabilities": {
+    "webgl": false,
+    "wasm": false,
+    "workers": false,
+    "fullscreen": true,
+    "pointerLock": false,
+    "externalNetwork": []
+  },
+  "save": {
+    "enabled": true,
+    "schemaVersion": 1,
+    "maxSlots": 1
+  },
+  "media": {
+    "cover": "assets/cover.png",
+    "screenshots": []
+  },
+  "integration": "native-sdk",
+  "referenceGame": "Super Robot Wars V (Google Drive Arcade Archive v02-40e1e70a)",
+  "supportedLocales": [
+    "ko",
+    "en",
+    "ja",
+    "zh-CN",
+    "fr",
+    "es",
+    "pt-BR",
+    "hi"
+  ]
+}

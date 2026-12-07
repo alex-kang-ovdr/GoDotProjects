@@ -1,0 +1,96 @@
+{
+  "schemaVersion": 1,
+  "id": "tongki-arcade-court",
+  "slug": "tongki-arcade-court",
+  "deployMode": "singleplay",
+  "title": {
+    "ko": "피구왕 통키 · 아케이드 코트",
+    "en": "Dodge Danpei — Arcade Court",
+    "ja": "Dodge Danpei — Arcade Court",
+    "zh-CN": "Dodge Danpei — Arcade Court",
+    "fr": "Dodge Danpei — Arcade Court",
+    "es": "Dodge Danpei — Arcade Court",
+    "pt-BR": "Dodge Danpei — Arcade Court",
+    "hi": "Dodge Danpei — Arcade Court"
+  },
+  "summary": {
+    "ko": "불꽃 슛과 캐치 카운터로 승부하는 1인용 고전 피구 아케이드 코트.",
+    "en": "Single-player retro arcade dodgeball court with flame shots and counter catches.",
+    "ja": "Single-player retro arcade dodgeball court with flame shots and counter catches.",
+    "zh-CN": "Single-player retro arcade dodgeball court with flame shots and counter catches.",
+    "fr": "Single-player retro arcade dodgeball court with flame shots and counter catches.",
+    "es": "Single-player retro arcade dodgeball court with flame shots and counter catches.",
+    "pt-BR": "Single-player retro arcade dodgeball court with flame shots and counter catches.",
+    "hi": "Single-player retro arcade dodgeball court with flame shots and counter catches."
+  },
+  "instructions": {
+    "ko": "방향키/WASD로 이동, Z/J로 패스·슛, X/K로 점프·필살 슛을 구사합니다. 모바일 터치 패드도 지원합니다.",
+    "en": "Move with Arrow keys/WASD, pass or shoot with Z/J, and jump or unleash flame shots with X/K. Touch controls supported.",
+    "ja": "Move with Arrow keys/WASD, pass or shoot with Z/J, and jump or unleash flame shots with X/K. Touch controls supported.",
+    "zh-CN": "Move with Arrow keys/WASD, pass or shoot with Z/J, and jump or unleash flame shots with X/K. Touch controls supported.",
+    "fr": "Move with Arrow keys/WASD, pass or shoot with Z/J, and jump or unleash flame shots with X/K. Touch controls supported.",
+    "es": "Move with Arrow keys/WASD, pass or shoot with Z/J, and jump or unleash flame shots with X/K. Touch controls supported.",
+    "pt-BR": "Move with Arrow keys/WASD, pass or shoot with Z/J, and jump or unleash flame shots with X/K. Touch controls supported.",
+    "hi": "Move with Arrow keys/WASD, pass or shoot with Z/J, and jump or unleash flame shots with X/K. Touch controls supported."
+  },
+  "rules": {
+    "ko": "상대 코트의 내야 선수를 모두 아웃시키거나 제한 시간 내 더 많은 체력을 유지해 승리하세요.",
+    "en": "Eliminate opposing infield players or hold the lead before time runs out to win the match.",
+    "ja": "Eliminate opposing infield players or hold the lead before time runs out to win the match.",
+    "zh-CN": "Eliminate opposing infield players or hold the lead before time runs out to win the match.",
+    "fr": "Eliminate opposing infield players or hold the lead before time runs out to win the match.",
+    "es": "Eliminate opposing infield players or hold the lead before time runs out to win the match.",
+    "pt-BR": "Eliminate opposing infield players or hold the lead before time runs out to win the match.",
+    "hi": "Eliminate opposing infield players or hold the lead before time runs out to win the match."
+  },
+  "entry": "index.html",
+  "version": "1.0.0",
+  "publishedOn": "2026-12-07",
+  "updatedOn": "2026-12-07",
+  "tags": [
+    "arcade",
+    "singleplayer",
+    "sports",
+    "action"
+  ],
+  "controls": [
+    "keyboard",
+    "mouse",
+    "touch"
+  ],
+  "viewport": {
+    "width": 1280,
+    "height": 720,
+    "orientation": "landscape",
+    "resize": "responsive"
+  },
+  "capabilities": {
+    "webgl": false,
+    "wasm": false,
+    "workers": false,
+    "fullscreen": true,
+    "pointerLock": false,
+    "externalNetwork": []
+  },
+  "save": {
+    "enabled": true,
+    "schemaVersion": 1,
+    "maxSlots": 1
+  },
+  "media": {
+    "cover": "assets/cover.png",
+    "screenshots": []
+  },
+  "integration": "native-sdk",
+  "referenceGame": "Dodge Danpei (Google Drive Arcade Archive v05-d781940d)",
+  "supportedLocales": [
+    "ko",
+    "en",
+    "ja",
+    "zh-CN",
+    "fr",
+    "es",
+    "pt-BR",
+    "hi"
+  ]
+}

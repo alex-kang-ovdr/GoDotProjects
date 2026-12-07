@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<!-- playhub-language:start -->
+<script src="vendor/playhub-locale.js"></script>
+<script src="vendor/playhub-dictionary.js"></script>
+<!-- playhub-language:end -->
+  <script src="/shared/sdk.js"></script>
+  <script src="playhub-bridge.js" data-game-id="gunbird-arcade"></script>
+
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1017">
+  <meta name="description" content="건버드의 마법과 스팀펑크 모험을 담은 브라우저 아케이드. 5명의 캐릭터, 차지샷과 폭탄, 3개 스테이지를 터치와 키보드로 플레이하세요.">
+  <title>GUNBIRD · 건버드 웹 아케이드</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230b1017'/%3E%3Cpath d='M10 39L25 12h15l14 27H10zm6 3h32v8H16z' fill='%23efb766'/%3E%3Cpath d='M24 31h18v6H24z' fill='%23dc5b84'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <svg class="icon-defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
+    <symbol id="i-volume" viewBox="0 0 24 24"><path d="m11 5-6 4H2v6h3l6 4V5Z"/><path d="M15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></symbol>
+    <symbol id="i-mute" viewBox="0 0 24 24"><path d="m11 5-6 4H2v6h3l6 4V5Zm5 4 6 6m0-6-6 6"/></symbol>
+    <symbol id="i-expand" viewBox="0 0 24 24"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="m8 4 12 8-12 8V4Z"/></symbol>
+    <symbol id="i-restart" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 1 8M3 4v6h6"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4 2c-1 .6-1.5 1-1.5 3m0 2v.1"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="m3 11 9-8 9 8M5 9v12h14V9M9 21v-8h6v8"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24"><path d="m14 2-10 12h7l-1 8 10-12h-7l1-8Z"/></symbol>
+    <symbol id="i-bomb" viewBox="0 0 24 24"><circle cx="10" cy="14" r="7"/><path d="m15 8 2-2m0 0c-2-3 2-5 3-2M20 1v2m1 3h2M18 3l-1-2"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></symbol>
+  </defs></svg>
+  <div class="app-shell" id="app">
+    <header class="topbar">
+      <a class="brand" href="#" id="brandHome" aria-label="건버드 타이틀로"><span class="brand-mark">G<span>✦</span></span><span class="brand-copy"><b>GUNBIRD</b><small>WEB ARCADE</small></span></a>
+      <div class="header-center"><span class="edition-label">MAGIC MEETS MACHINERY</span><span class="edition-year">1994 · PSIKYO</span></div>
+      <nav class="header-actions" aria-label="화면 및 사운드"><button class="icon-button" id="soundBtn" aria-label="사운드 끄기" title="사운드 · M"><svg><use href="#i-volume"/></svg></button><button class="icon-button" id="fullscreenBtn" aria-label="전체 화면" title="전체 화면 · F"><svg><use href="#i-expand"/></svg></button></nav>
+    </header>
+
+    <main>
+      <section class="arcade" aria-label="건버드 게임">
+        <div class="frame-top"><span><i class="live-dot"></i> <b id="sessionLabel">READY TO FLY</b></span><span id="stageLabel">1 PLAYER <em>·</em> 3 STAGES</span></div>
+        <div class="cabinet" id="cabinet">
+          <div class="screw screw-tl"></div><div class="screw screw-tr"></div><div class="screw screw-bl"></div><div class="screw screw-br"></div>
+          <div class="screen" id="screen">
+            <canvas id="gameCanvas" width="224" height="320" tabindex="0" aria-label="건버드 세로 스크롤 슈팅 게임. 방향키 또는 WASD로 이동, Z로 사격 및 차지샷, X 또는 스페이스로 폭탄."></canvas>
+            <div class="screen-glass" aria-hidden="true"></div>
+
+            <div id="homeOverlay" class="home-overlay">
+              <canvas id="titleCanvas" width="224" height="320" aria-hidden="true"></canvas>
+              <div class="title-block"><h1 class="visually-hidden">GUNBIRD · 건버드</h1></div>
+              <div class="selection-block"><div class="selection-heading"><span>SELECT PLAYER</span><b>1P</b></div><div class="hero-roster" id="heroRoster" role="group" aria-label="플레이 캐릭터 선택"></div><div class="selected-hero"><strong id="heroName">마리온</strong><span id="heroStyle">호밍 매직 · 균형형</span></div></div>
+              <div class="start-block"><button class="start-button" id="startBtn" disabled><svg><use href="#i-play"/></svg><span>그래픽 불러오는 중</span><kbd>ENTER</kbd></button><p>자동 사격 <b>ON</b> <span>·</span> 터치 / 키보드</p></div>
+            </div>
+
+            <div class="state-overlay" id="pauseOverlay" hidden><span class="overlay-kicker">TAKE A BREATH</span><h2>PAUSED</h2><p>잠깐 쉬어가도 괜찮아요.</p><button class="primary-button" id="resumeBtn">계속 플레이 <kbd>P</kbd></button><button class="text-button" id="pauseHomeBtn">캐릭터 선택으로</button></div>
+            <div class="state-overlay" id="resultOverlay" hidden><span class="overlay-kicker" id="resultKicker">ONE MORE FLIGHT?</span><h2 id="resultTitle">GAME OVER</h2><div class="result-score"><small>FINAL SCORE</small><strong id="resultScore">000000</strong></div><p id="resultNote">다시 하늘로 올라볼까요?</p><button class="primary-button" id="retryBtn">다시 도전 <kbd>ENTER</kbd></button><button class="text-button" id="resultHomeBtn">캐릭터 선택으로</button></div>
+            <div class="screen-toast" id="screenToast" aria-live="polite"></div>
+          </div>
+        </div>
+        <div class="frame-bottom"><span id="heroFooter">MARION <em>·</em> MAGIC TYPE</span><span class="credit">FREE PLAY <span>✦</span></span></div>
+      </section>
+
+      <section class="control-deck" id="controlDeck" aria-label="터치 게임 조작">
+        <div class="stick-area" id="stickArea" role="application" aria-label="가상 조이스틱. 손가락을 움직여 8방향 이동"><div class="stick-base"><span class="stick-line vertical"></span><span class="stick-line horizontal"></span><div class="stick-knob" id="stickKnob"></div></div><span class="stick-caption">MOVE</span></div>
+        <div class="touch-actions"><button class="touch-button fire-button" id="fireBtn" hidden aria-label="수동 사격. 누르고 있는 동안 발사"><svg><use href="#i-bolt"/></svg><span>SHOT</span></button><button class="touch-button charge-button" id="chargeBtn" aria-label="사격과 차지샷. 짧게 누르면 일반탄, 길게 누른 후 놓으면 차지샷"><svg><use href="#i-bolt"/></svg><span>CHARGE</span><small>누르고 놓기</small><i id="chargeRing"></i></button><button class="touch-button bomb-button" id="bombBtn" aria-label="폭탄 사용"><svg><use href="#i-bomb"/></svg><span>BOMB</span><small id="bombCount">× 2</small></button></div>
+      </section>
+
+      <section class="utility-bar" aria-label="게임 메뉴"><div class="utility-actions"><button id="pauseBtn" aria-label="일시정지" title="일시정지 · P"><svg><use href="#i-pause"/></svg><span id="pauseLabel">일시정지</span></button><button id="restartBtn" title="재시작 · R"><svg><use href="#i-restart"/></svg><span>재시작</span></button><button id="helpBtn" title="조작법"><svg><use href="#i-help"/></svg><span>조작법</span></button></div><div class="key-hints"><span><kbd>WASD</kbd> 이동</span><span><kbd>Z</kbd> 사격·차지</span><span><kbd>X</kbd> 폭탄</span></div></section>
+
+      <details class="dev-panel" id="devPanel"><summary><span class="dev-title"><svg><use href="#i-chevron"/></svg> 테스트 · 개발</span><span class="performance"><span id="fpsLabel">60</span> FPS <span class="perf-divider">/</span> <span id="bulletLabel">0</span> BULLETS</span></summary><div class="dev-content"><div class="dev-options"><label class="switch-label"><input type="checkbox" id="invincibleToggle"><span class="switch"></span>무적</label><label class="switch-label"><input type="checkbox" id="hitboxToggle"><span class="switch"></span>판정 표시</label><label class="switch-label"><input type="checkbox" id="autofireToggle" checked><span class="switch"></span>자동 사격</label><label class="switch-label"><input type="checkbox" id="crtToggle"><span class="switch"></span>스캔라인</label></div><div class="dev-settings"><label>화면 비율<select id="aspectSelect"><option value="crt">CRT · 3:4</option><option value="pixel">원본 픽셀 · 7:10</option></select></label><label>화면 확대<select id="scaleSelect"><option value="fit">화면에 맞춤</option><option value="integer">정수 배율</option></select></label><label>시작 스테이지<select id="stageSelect"><option value="0">01 · 마을</option><option value="1">02 · 광산</option><option value="2">03 · 성</option></select></label><label>난이도<select id="difficultySelect"><option value="easy">EASY</option><option value="normal" selected>NORMAL</option><option value="hard">HARD</option></select></label><label>게임 속도<select id="speedSelect"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label><button id="applyStageBtn">선택 스테이지 시작</button></div><div class="dev-buttons"><button id="stepFrameBtn" disabled title="정지 후 시뮬레이션을 한 프레임 진행 · .">1프레임 <kbd>.</kbd></button><button id="powerBtn">파워 MAX</button><button id="lifeBtn">목숨 +1</button><button id="addBombBtn">폭탄 +1</button><button id="bossBtn">보스 호출</button><button id="clearBulletsBtn">적 탄 제거</button><button id="nextStageBtn">다음 스테이지</button></div><p class="dev-readout" id="devReadout">READY · TICK 0 · IDLE 0f · POWER 1 · LIFE 3 · BOMB 2</p></div></details>
+      <footer class="page-footer"><span>건버드 팬 메이드 웹 프로토타입</span><span id="resolutionLabel">224 × 320 · CRT 3:4</span></footer>
+    </main>
+  </div>
+
+  <dialog id="helpDialog"><form method="dialog"><div class="dialog-top"><span>FLIGHT MANUAL</span><button aria-label="조작법 닫기">×</button></div><h2>플레이 방법</h2><p class="dialog-intro">적 편대를 돌파하고, 마경 조각을 지키는 세 보스를 쓰러뜨리세요.</p><dl class="manual-keys"><div><dt>이동</dt><dd><kbd>방향키</kbd> / <kbd>WASD</kbd></dd></div><div><dt>사격 / 차지샷</dt><dd><kbd>Z</kbd> 짧게 누르기 / 길게 눌렀다 놓기</dd></div><div><dt>연속 사격</dt><dd>기본 자동 사격 <small>OFF일 때 <kbd>J</kbd> 유지</small></dd></div><div><dt>폭탄</dt><dd><kbd>X</kbd> / <kbd>SPACE</kbd></dd></div><div><dt>일시정지 / 재시작</dt><dd><kbd>P</kbd> / <kbd>R</kbd></dd></div><div><dt>프레임 확인</dt><dd><kbd>.</kbd> 한 프레임 진행 <small><kbd>P</kbd>로 계속</small></dd></div></dl><div class="manual-touch"><b>모바일</b><p>아래 조이스틱으로 8방향 이동하거나 게임 화면을 드래그하세요. CHARGE를 짧게 누르면 일반탄, 충전 후 놓으면 캐릭터별 차지샷을 발사합니다. 차지 중에는 일반 사격이 멈춥니다. BOMB의 범위와 발동 속도는 캐릭터마다 다릅니다.</p></div><p class="manual-rule">공중 적과 부딪히면 경직과 파워다운이 발생하고, 적탄에 맞으면 목숨을 잃습니다. 최대 파워는 발사 횟수에 따라 소모됩니다.</p><div class="manual-items"><span><i class="item-p">P</i>샷 4단계 강화</span><span><i class="item-b">B</i>폭탄 보충</span><span><i class="item-c">✦</i>점수 획득</span></div><p class="asset-credit">GUNBIRD © Psikyo · 원작 그래픽을 사용한 팬 메이드 웹 재구현</p><button class="primary-button dialog-close">확인</button></form></dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

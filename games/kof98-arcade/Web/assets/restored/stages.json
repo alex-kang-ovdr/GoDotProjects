@@ -1,0 +1,45 @@
+{
+  "stages": {
+    "osaka": {
+      "image": "jpnstreet.png",
+      "width": 752,
+      "height": 256,
+      "x": -216,
+      "ground": 234,
+      "clear": "#14191c",
+      "source": "assets/stages/KOF98-JpnStreetStage.def",
+      "note": "Full-size unmodified source composite; background animations remain available in source SFF/DEF."
+    },
+    "harbor": {
+      "image": "usawharf.png",
+      "width": 902,
+      "height": 256,
+      "x": -291,
+      "ground": 234,
+      "clear": "#14191c",
+      "source": "assets/stages/KOF98-USAWharfStage.def",
+      "note": "Full-size unmodified source composite; background animations remain available in source SFF/DEF."
+    },
+    "temple": {
+      "image": "jpntemple.png",
+      "width": 844,
+      "height": 256,
+      "x": -262,
+      "ground": 234,
+      "clear": "#14191c",
+      "source": "assets/stages/KOF98-JpnTempleStage.def",
+      "note": "Full-size unmodified source composite; background animations remain available in source SFF/DEF."
+    },
+    "spain": {
+      "image": "spain.png",
+      "width": 907,
+      "height": 256,
+      "x": -294,
+      "ground": 234,
+      "clear": "#14191c",
+      "source": "assets/stages/KOF98-SpainStage.def",
+      "note": "Full-size unmodified source composite; background animations remain available in source SFF/DEF."
+    }
+  },
+  "baseline": "MUGEN218 in240px viewport; source full-height256 composites include16 additional rows at top, giving234."
+}

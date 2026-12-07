@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 1,
+  "id": "jikkyo-baseball-retro",
+  "slug": "jikkyo-baseball-retro",
+  "deployMode": "singleplay",
+  "title": {
+    "ko": "실황 야구 · 레트로 베이스볼",
+    "en": "Jikkyo Retro Baseball",
+    "ja": "Jikkyo Retro Baseball",
+    "zh-CN": "Jikkyo Retro Baseball",
+    "fr": "Jikkyo Retro Baseball",
+    "es": "Jikkyo Retro Baseball",
+    "pt-BR": "Jikkyo Retro Baseball",
+    "hi": "Jikkyo Retro Baseball"
+  },
+  "summary": {
+    "ko": "미트 커서 타격과 변화구 투구를 재현한 싱글플레이 레트로 야구 아케이드.",
+    "en": "Single-player retro arcade baseball featuring meet-cursor batting and breaking pitches.",
+    "ja": "Single-player retro arcade baseball featuring meet-cursor batting and breaking pitches.",
+    "zh-CN": "Single-player retro arcade baseball featuring meet-cursor batting and breaking pitches.",
+    "fr": "Single-player retro arcade baseball featuring meet-cursor batting and breaking pitches.",
+    "es": "Single-player retro arcade baseball featuring meet-cursor batting and breaking pitches.",
+    "pt-BR": "Single-player retro arcade baseball featuring meet-cursor batting and breaking pitches.",
+    "hi": "Single-player retro arcade baseball featuring meet-cursor batting and breaking pitches."
+  },
+  "instructions": {
+    "ko": "방향키/WASD로 타격 커서 및 투구 코스를 조절하고 Space/Z로 스윙·투구, X로 번트·주루를 조작합니다.",
+    "en": "Aim the batting cursor or pitch location with Arrow keys/WASD, swing/pitch with Space/Z, and bunt or run with X.",
+    "ja": "Aim the batting cursor or pitch location with Arrow keys/WASD, swing/pitch with Space/Z, and bunt or run with X.",
+    "zh-CN": "Aim the batting cursor or pitch location with Arrow keys/WASD, swing/pitch with Space/Z, and bunt or run with X.",
+    "fr": "Aim the batting cursor or pitch location with Arrow keys/WASD, swing/pitch with Space/Z, and bunt or run with X.",
+    "es": "Aim the batting cursor or pitch location with Arrow keys/WASD, swing/pitch with Space/Z, and bunt or run with X.",
+    "pt-BR": "Aim the batting cursor or pitch location with Arrow keys/WASD, swing/pitch with Space/Z, and bunt or run with X.",
+    "hi": "Aim the batting cursor or pitch location with Arrow keys/WASD, swing/pitch with Space/Z, and bunt or run with X."
+  },
+  "rules": {
+    "ko": "이닝 동안 공수 교대를 펼치며 더 많은 득점을 올려 경기를 승리로 이끄세요.",
+    "en": "Outscore the opposing team across innings through precision pitching and timed batting.",
+    "ja": "Outscore the opposing team across innings through precision pitching and timed batting.",
+    "zh-CN": "Outscore the opposing team across innings through precision pitching and timed batting.",
+    "fr": "Outscore the opposing team across innings through precision pitching and timed batting.",
+    "es": "Outscore the opposing team across innings through precision pitching and timed batting.",
+    "pt-BR": "Outscore the opposing team across innings through precision pitching and timed batting.",
+    "hi": "Outscore the opposing team across innings through precision pitching and timed batting."
+  },
+  "entry": "index.html",
+  "version": "1.0.0",
+  "publishedOn": "2026-12-07",
+  "updatedOn": "2026-12-07",
+  "tags": [
+    "arcade",
+    "singleplayer",
+    "sports"
+  ],
+  "controls": [
+    "keyboard",
+    "mouse",
+    "touch"
+  ],
+  "viewport": {
+    "width": 1280,
+    "height": 720,
+    "orientation": "landscape",
+    "resize": "responsive"
+  },
+  "capabilities": {
+    "webgl": false,
+    "wasm": false,
+    "workers": false,
+    "fullscreen": true,
+    "pointerLock": false,
+    "externalNetwork": []
+  },
+  "save": {
+    "enabled": true,
+    "schemaVersion": 1,
+    "maxSlots": 1
+  },
+  "media": {
+    "cover": "assets/cover.png",
+    "screenshots": []
+  },
+  "integration": "native-sdk",
+  "referenceGame": "Jikkyou Powerful Pro Yakyuu (Google Drive Arcade Archive v05-7cedc02d)",
+  "supportedLocales": [
+    "ko",
+    "en",
+    "ja",
+    "zh-CN",
+    "fr",
+    "es",
+    "pt-BR",
+    "hi"
+  ]
+}

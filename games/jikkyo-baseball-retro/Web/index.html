@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<!-- playhub-language:start -->
+<script src="vendor/playhub-locale.js"></script>
+<script src="vendor/playhub-dictionary.js"></script>
+<!-- playhub-language:end -->
+  <script src="/shared/sdk.js"></script>
+  <script src="playhub-bridge.js" data-game-id="jikkyo-baseball-retro"></script>
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101a24">
+  <meta name="description" content="초기 실황 야구의 4:3 경기 화면, 미트 커서 타격과 변화구 투구를 재현한 플레이 가능한 레트로 웹 야구.">
+  <title>실황 야구 · RETRO BASEBALL</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='29' fill='%23fff6df'/%3E%3Cpath d='M12 9Q39 32 12 55M52 9Q25 32 52 55' fill='none' stroke='%23dc5650' stroke-width='4' stroke-dasharray='5 3'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="masthead">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="#f7f1df"/><path d="M13 11Q40 32 13 53M51 11Q24 32 51 53" fill="none" stroke="#ca574b" stroke-width="3" stroke-dasharray="4 3"/></svg></div>
+        <div><div class="eyebrow">THE DIAMOND IS CALLING</div><h1>실황 야구 <span>RETRO BASEBALL</span></h1></div>
+      </div>
+      <div class="header-actions">
+        <span class="edition-tag">SFC ’94 STYLE</span>
+        <button id="audioBtn" class="icon-button" aria-label="효과음 켜기" title="효과음 켜기" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Zm5 4 5 6m0-6-5 6"/></svg></button>
+        <button id="fullscreenBtn" class="icon-button" aria-label="게임 전체화면" title="게임 전체화면"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg></button>
+      </div>
+    </header>
+
+    <main>
+      <section class="launch-bar" aria-label="게임 모드와 경기 제어">
+        <div class="mode-switch" aria-label="플레이 모드">
+          <button data-mode="match" class="active" aria-pressed="true">연습 경기</button>
+          <button data-mode="batting" aria-pressed="false">타격 연습</button>
+          <button data-mode="pitching" aria-pressed="false">투구 연습</button>
+          <button data-mode="watch" aria-pressed="false">관전</button>
+        </div>
+        <div class="launch-actions">
+          <button id="resumeBtn" class="button quiet" hidden>이어하기</button>
+          <button id="resetBtn" class="button quiet" title="현재 설정으로 새 경기 시작"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 7a7 7 0 1 1-1 6M3 3v5h5"/></svg><span>새 경기</span></button>
+          <button id="playBtn" class="button primary"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m6 4 9 6-9 6Z" fill="currentColor" stroke="none"/></svg><span>경기 시작</span></button>
+        </div>
+      </section>
+
+      <section class="match-settings" aria-label="경기 설정">
+        <div class="teams-select">
+          <label><span class="team-dot away"></span><span class="sr-only">원정 팀</span><select id="awayTeam" aria-label="원정 팀"></select></label>
+          <span class="versus">VS</span>
+          <label><span class="team-dot home"></span><span class="sr-only">홈 팀</span><select id="homeTeam" aria-label="홈 팀"></select></label>
+        </div>
+        <div class="rule-select">
+          <label><span>내 팀</span><select id="userSide" aria-label="내 팀"><option value="0">원정 · 선공</option><option value="1">홈 · 후공</option></select></label>
+          <label><span>이닝</span><select id="innings" aria-label="경기 이닝"><option value="3">3회</option><option value="6">6회</option><option value="9">9회</option></select></label>
+          <label><span>난이도</span><select id="difficulty" aria-label="난이도"><option value="easy">루키</option><option value="normal" selected>노멀</option><option value="hard">프로</option></select></label>
+        </div>
+      </section>
+
+      <section id="playArea" class="play-area" aria-label="야구 경기와 게임 컨트롤">
+        <div class="frame-label"><span><span class="live-dot"></span> 256 × 224 <span id="displayRatio" class="frame-ratio">4:3 TV</span></span><span id="matchLabel">COMETS vs WAVES · 3 INNINGS</span></div>
+        <div class="screen-bezel" id="gameViewport">
+          <canvas id="game" width="256" height="224" tabindex="0" aria-label="256×224 원본 해상도 야구 경기 화면. 방향키 또는 마우스로 미트 커서를 조절하고 Space로 타격합니다.">캔버스를 지원하는 브라우저가 필요합니다.</canvas>
+        </div>
+        <div class="screen-foot"><div><span id="stateDot" class="state-dot"></span><span id="gameStatus">경기 시작을 눌러 플레이하세요</span></div><div class="screen-foot-right"><span id="autoLabel">수비 · 주루 AUTO</span><span class="fps"><strong id="fps">—</strong> FPS</span></div></div>
+
+        <section class="control-deck" aria-label="게임 조작 패널">
+          <div class="aim-control">
+            <div id="aimPad" class="aim-pad" role="application" tabindex="0" aria-label="미트 커서 조절 패드. 터치 또는 방향키로 조절"><span class="pad-axis horizontal"></span><span class="pad-axis vertical"></span><span id="aimKnob" class="aim-knob"></span><span class="pad-label">AIM</span></div>
+            <div class="control-role"><span id="roleLabel" class="role-tag">BATTING</span><strong id="controlTitle">공을 끝까지 보고, 스윙!</strong><span id="controlHint">방향키 / 마우스 조준 · Space 타격</span></div>
+          </div>
+          <div id="batControls" class="action-controls">
+            <button id="powerBtn" class="button secondary toggle-button" aria-pressed="false" title="L 키: 미트 크기가 작아지고 장타력이 높아집니다"><span class="keycap">L</span><span>일반 타격</span></button>
+            <button id="buntBtn" class="button secondary" title="K 키: 번트"><span class="keycap">K</span>번트</button>
+            <button id="swingBtn" class="button swing action-button"><span class="keycap">J / SPACE</span><strong>스윙</strong></button>
+          </div>
+          <div id="pitchControls" class="pitch-controls" hidden>
+            <div id="pitchButtons" class="pitch-buttons" aria-label="구종 선택"></div>
+            <button id="pitchBtn" class="button pitch action-button" title="누르면 투구를 시작합니다. 공을 놓기 전까지 코스를 조절할 수 있습니다."><span class="keycap">J / SPACE</span><strong>투구 시작</strong></button>
+          </div>
+          <div id="fieldControls" class="field-controls" hidden>
+            <button id="fieldAutoBtn" class="button secondary small" aria-pressed="true" title="자동 수비를 끄면 왼쪽 패드로 선택 선수를 움직입니다.">수비 AUTO</button>
+            <button id="fielderLockBtn" class="button secondary small" aria-pressed="false" title="Shift 키를 누르는 동안에도 선택 선수를 고정할 수 있습니다.">선수 고정</button>
+            <button id="fieldActionBtn" class="button secondary small" title="J / Space: 정지 중 점프, 방향 입력 중 다이빙. 투수는 다이빙할 수 없습니다.">점프 / 다이빙</button>
+            <div class="base-throw-buttons" aria-label="송구할 베이스"><button data-throw="1" title="1 키 · 1루 송구">1루</button><button data-throw="2" title="2 키 · 2루 송구">2루</button><button data-throw="3" title="3 키 · 3루 송구">3루</button><button data-throw="4" title="4 키 · 홈 송구">홈</button></div>
+          </div>
+          <div id="runnerControls" class="runner-controls" hidden aria-label="주루 지시">
+            <button data-runner="advance" class="button secondary" title="Q 키 · 진루">진루</button><button data-runner="hold" class="button secondary" title="E 키 · 주자 정지">정지</button><button data-runner="retreat" class="button secondary" title="R 키 · 귀루">귀루</button>
+          </div>
+          <div id="watchControls" class="watch-controls" hidden><span class="watch-eye">◉</span><div><strong>CPU vs CPU</strong><span>두 팀의 경기를 관전합니다</span></div></div>
+        </section>
+      </section>
+
+      <section class="dugout" aria-label="게임 프레임 밖 개발 도구">
+        <div class="dugout-heading"><div><span class="eyebrow">THE DUGOUT</span><h2>개발 · 테스트</h2></div><p>게임 밖에서 조절하고, 경기 안에서 확인하세요.</p><button id="collapseTools" class="text-button" aria-expanded="true">패널 접기</button></div>
+        <div id="toolsContent">
+          <div class="metrics-row" aria-label="실시간 디버그 지표">
+            <div><span>SIMULATION</span><strong id="metricPhase">READY</strong><small id="metricTime">00:00.0</small></div>
+            <div><span>LAST PITCH</span><strong id="metricSpeed">— <small>km/h</small></strong><small id="metricPitch">아직 투구가 없습니다</small></div>
+            <div><span>CONTACT</span><strong id="metricContact">0 <small>/ 0</small></strong><small id="metricTiming">타격 / 스윙</small></div>
+            <div><span>LAST PLAY</span><strong id="metricResult">PLAY BALL</strong><small id="metricDetail">첫 번째 타석을 기다리는 중</small></div>
+          </div>
+          <nav class="console-tabs" aria-label="개발 패널">
+            <button data-tab="test" class="active" aria-selected="true" role="tab">빠른 테스트</button>
+            <button data-tab="motion" aria-selected="false" role="tab">모션 · 프레임</button>
+            <button data-tab="analysis" aria-selected="false" role="tab">투구 분석</button>
+            <button data-tab="record" aria-selected="false" role="tab">경기 기록 <span id="logCount">0</span></button>
+            <button data-tab="guide" aria-selected="false" role="tab">조작 안내</button>
+          </nav>
+
+          <div id="panel-test" class="console-panel">
+            <div class="tool-grid">
+              <section class="tool-section"><h3><span class="tool-icon">◇</span> 상황 테스트</h3><div class="scenario-row"><select id="scenario" aria-label="테스트 상황"><option value="normal">기본 타석</option><option value="bases_loaded">만루 찬스</option><option value="two_outs">2아웃 위기</option><option value="full_count">풀카운트</option><option value="walk_off">마지막 회 · 끝내기 찬스</option></select><button id="scenarioBtn" class="button small">적용</button></div><div class="mini-button-grid"><button data-command="loadBases">만루 만들기</button><button data-command="clearBases">주자 비우기</button><button data-command="resetCount">카운트 초기화</button><button data-command="nextHalf">공수 교대</button></div><div class="result-inject"><span>판정 주입</span><button data-command="homeRun" title="정상 득점·주루 처리를 통해 홈런을 발생시킵니다">홈런</button><button data-command="strikeout">삼진</button><button data-command="walk">볼넷</button></div></section>
+              <section class="tool-section"><h3><span class="tool-icon">✦</span> 치트 스위치 <span id="cheatCount" class="neutral-tag">OFF</span></h3><label class="switch-row" title="투구의 도착 지점으로 미트 커서를 자동 이동합니다"><span>자동 조준<small>공의 도착 위치 추적</small></span><input type="checkbox" data-cheat="autoAim"><span class="switch"></span></label><label class="switch-row" title="스윙 시점과 커서 오차를 보정합니다. 타격 버튼은 직접 눌러주세요."><span>완벽한 미트<small>타이밍 · 위치 판정 보정</small></span><input type="checkbox" data-cheat="perfectContact"><span class="switch"></span></label><label class="switch-row" title="투구 중 스윙하면 홈런을 만듭니다"><span>무조건 홈런<small>스윙 입력 시 홈런 판정</small></span><input type="checkbox" data-cheat="alwaysHR"><span class="switch"></span></label><label class="switch-row" title="투수의 스태미나 감소를 막습니다"><span>무한 스태미나<small>투수 체력 고정</small></span><input type="checkbox" data-cheat="infiniteStamina"><span class="switch"></span></label></section>
+              <section class="tool-section"><h3><span class="tool-icon">◷</span> 시뮬레이션</h3><div class="setting-row"><label for="simSpeed">플레이 속도</label><select id="simSpeed"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1× 정상 속도</option><option value="2">2×</option><option value="4">4×</option></select></div><div class="paired-buttons"><button id="debugPauseBtn" class="button secondary small">일시정지</button><button id="stepBtn" class="button secondary small" title="일시정지하고 시뮬레이션 1/60초를 진행합니다">1 프레임</button></div><div class="setting-row display-setting"><label for="displayMode">화면 비율</label><select id="displayMode" title="내부 256×224 픽셀은 고정하고 TV 표시 비율만 조절합니다"><option value="tv">원작 TV · 4:3</option><option value="native">원본 픽셀 · 8:7</option></select></div><label class="compact-check"><input id="crtToggle" type="checkbox"> CRT 스캔라인</label><label class="compact-check"><input id="zoneToggle" type="checkbox" checked> 스트라이크존 표시</label><label class="compact-check"><input id="trailToggle" type="checkbox" checked> 공 궤적 표시</label><div class="save-actions"><button id="exportBtn" class="text-button">상태 저장 JSON</button><button id="importBtn" class="text-button">불러오기</button><input id="importFile" type="file" accept=".json,application/json" hidden></div></section>
+            </div>
+          </div>
+
+          <div id="panel-motion" class="console-panel" hidden>
+            <div class="motion-toolbar">
+              <label for="motionScenario">동작 <select id="motionScenario"><option value="pitch">투구</option><option value="swing">일반 스윙</option><option value="power">강진 스윙</option><option value="bunt">번트</option><option value="miss">헛스윙</option><option value="ground_out">땅볼 · 송구</option><option value="fly_out">뜬공 · 포구</option><option value="jump">점프 포구</option><option value="dive">다이빙</option><option value="double">안타 · 주루</option><option value="home_run">홈런</option></select></label>
+              <button id="motionStart" class="button primary small" title="선택한 동작을 연습 상황에서 재생합니다. 경기 복귀로 이전 경기를 되돌릴 수 있습니다.">동작 재생</button>
+              <button id="motionPause" class="button secondary small">일시정지</button>
+              <div class="motion-step-buttons"><button id="motionBack" class="button secondary small" disabled title="기록된 이전 프레임">−1F</button><button id="motionNext" class="button secondary small" title="시뮬레이션을 정확히 1프레임 진행">+1F</button></div>
+              <select id="motionSpeed" aria-label="모션 재생 속도"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select>
+              <button id="motionRestore" class="text-button" hidden>경기 복귀</button>
+            </div>
+            <div class="motion-scrub"><label for="motionSeek">프레임 <output id="motionFrame">0F</output></label><input id="motionSeek" type="range" min="0" max="0" value="0" step="1" aria-label="기록된 모션 프레임 탐색"><strong id="motionStage">대기</strong></div>
+            <div id="motionTracks" class="motion-tracks" aria-label="선수별 모션 단계"></div>
+            <div class="motion-readouts"><span>공 <strong id="motionBall">—</strong></span><span>타격 <strong id="motionContact">—</strong></span><span>판정 <strong id="motionVerdict">—</strong></span></div>
+            <details id="presentationControls" class="presentation-controls">
+              <summary>연출 설정</summary>
+              <div class="presentation-options">
+                <label class="compact-check" title="타격·포구·송구의 짧은 픽셀 효과"><input id="effectsToggle" type="checkbox" checked> 타구·포구 효과</label>
+                <label class="compact-check" title="이동·다이빙·착지의 작은 먼지"><input id="dustToggle" type="checkbox" checked> 흙먼지</label>
+                <label class="compact-check" title="아웃·안타·홈런 판정 문자"><input id="calloutsToggle" type="checkbox" checked> 판정 문자</label>
+                <label class="compact-check" title="공과 송구 수신 위치를 따라 필드 카메라 이동"><input id="cameraFollowToggle" type="checkbox" checked> 카메라 추적</label>
+              </div>
+              <div class="motion-readouts"><span>카메라 <strong id="motionCamera">—</strong></span><span>연출 <strong id="motionEffects">—</strong></span></div>
+            </details>
+          </div>
+          <div id="panel-analysis" class="console-panel" hidden><div class="analysis-grid"><div class="pitch-chart"><canvas id="pitchChart" width="280" height="240" aria-label="최근 20구 투구 코스 분석"></canvas><div class="chart-legend"><span><i class="strike-dot"></i>스트라이크</span><span><i class="ball-dot"></i>볼</span><span>최근 20구</span></div></div><div class="analysis-readout"><h3>투구와 타격 데이터</h3><dl><div><dt>총 투구</dt><dd id="statPitches">0</dd></div><div><dt>컨택 비율</dt><dd id="statRate">0%</dd></div><div><dt>홈런</dt><dd id="statHomeRuns">0</dd></div><div><dt>현재 조준</dt><dd id="statAim">0.00 / 0.00</dd></div><div><dt>투수 스태미나</dt><dd id="statStamina">100%</dd></div><div><dt>최근 타구 비거리</dt><dd id="statDistance">—</dd></div></dl><p>점 위 숫자는 투구 순서입니다. 중앙 사각형은 스트라이크존, 바깥 영역은 볼 코스입니다.</p></div></div></div>
+
+          <div id="panel-record" class="console-panel" hidden><div class="record-heading"><h3>이닝 스코어</h3><button id="exportLogBtn" class="text-button">기록 내려받기</button></div><div class="score-table-wrap"><table id="scoreTable" class="score-table"></table></div><div class="record-heading"><h3>플레이 로그</h3><span>최근 100개</span></div><ol id="eventLog" class="event-log"><li class="empty-log">경기가 시작되면 플레이 기록이 표시됩니다.</li></ol></div>
+
+          <div id="panel-guide" class="console-panel" hidden><div class="guide-grid"><section><span class="guide-tag">AT BAT</span><h3>타격</h3><p>노란 미트 커서를 공의 도착 위치에 맞추고 공이 타석에 도착할 때 스윙하세요.</p><dl><div><dt>방향키 / WASD / 마우스</dt><dd>미트 커서 이동</dd></div><div><dt>Space / J / 화면 클릭</dt><dd>스윙</dd></div><div><dt>K</dt><dd>번트</dd></div><div><dt>L</dt><dd>일반 · 강진 전환</dd></div></dl></section><section><span class="guide-tag blue">ON THE MOUND</span><h3>투구</h3><p>구종을 선택하고 투구 버튼을 한 번 누르세요. 투구 모션 중 미트를 움직여 코스를 정하고, 공이 손을 떠난 뒤에는 코스가 고정됩니다.</p><dl><div><dt>1 / 2 / 3 / 4 / 5</dt><dd>직구 · 슬라이더 · 커브 · 포크 · 체인지업</dd></div><div><dt>방향키 / WASD / 패드</dt><dd>투구 코스 조준</dd></div><div><dt>Space / J / 투구 버튼</dt><dd>한 번 누르면 투구 시작</dd></div><div><dt>P / Esc</dt><dd>일시정지</dd></div></dl></section><section><span class="guide-tag green">PLAY YOUR WAY</span><h3>수비 · 주루</h3><p>수비 AUTO를 끄면 패드·방향키로 선택 선수를 움직입니다. J / Space로 점프하고, 이동 방향을 함께 누르면 다이빙합니다. 포구 후 1·2·3·4 키로 송구하거나 루를 직접 밟으세요. Shift는 선수 고정, Q·E·R은 진루·정지·귀루입니다.</p><ul><li>3·6·9이닝, 동점 시 연장 최대 12회</li><li>타격 후 주자 자동 출발 · 직접 주루 지시 가능</li><li>마지막 회 홈팀 리드 시 종료 · 끝내기 지원</li><li>설정 변경은 새 경기에 적용</li><li>모션 · 프레임 탭에서 느린 재생과 ±1F 확인</li></ul></section></div><div class="reference-note"><strong>RECREATED, FRAME BY FRAME.</strong><span>SFC ’94의 256×224 원본 픽셀과 팔레트를 기준으로 렌더링합니다. 화면 비율은 4:3 TV / 8:7 픽셀 중 선택할 수 있습니다.</span></div></div>
+        </div>
+      </section>
+    </main>
+    <footer><span class="footer-brand">RETRO BASEBALL <span>WEB EDITION</span></span><span>256 × 224 · PIXEL RENDER</span><span id="saveStatus">로컬 자동 저장</span></footer>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <div id="srStatus" class="sr-only" role="status" aria-live="polite"></div>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

@@ -1,0 +1,96 @@
+{
+  "schemaVersion": 1,
+  "id": "kof98-arcade",
+  "slug": "kof98-arcade",
+  "deployMode": "singleplay",
+  "title": {
+    "ko": "더 킹 오브 파이터즈 '98 · 아케이드",
+    "en": "The King of Fighters '98 — Web Arcade",
+    "ja": "The King of Fighters '98 — Web Arcade",
+    "zh-CN": "The King of Fighters '98 — Web Arcade",
+    "fr": "The King of Fighters '98 — Web Arcade",
+    "es": "The King of Fighters '98 — Web Arcade",
+    "pt-BR": "The King of Fighters '98 — Web Arcade",
+    "hi": "The King of Fighters '98 — Web Arcade"
+  },
+  "summary": {
+    "ko": "3대3 팀 배틀과 초필살기 콤보를 구현한 싱글플레이 대전 격투 아케이드.",
+    "en": "Single-player 3v3 arcade fighting game with classic roster, super specials, and combo system.",
+    "ja": "Single-player 3v3 arcade fighting game with classic roster, super specials, and combo system.",
+    "zh-CN": "Single-player 3v3 arcade fighting game with classic roster, super specials, and combo system.",
+    "fr": "Single-player 3v3 arcade fighting game with classic roster, super specials, and combo system.",
+    "es": "Single-player 3v3 arcade fighting game with classic roster, super specials, and combo system.",
+    "pt-BR": "Single-player 3v3 arcade fighting game with classic roster, super specials, and combo system.",
+    "hi": "Single-player 3v3 arcade fighting game with classic roster, super specials, and combo system."
+  },
+  "instructions": {
+    "ko": "방향키/WASD로 이동·가드, U/I/J/K 또는 Z/X/C/V로 약·강 펀치·킥 및 필살기·초필살기를 구사하세요.",
+    "en": "Move and block with Arrow keys/WASD, attack with U/I/J/K or Z/X/C/V, and chain special and super moves.",
+    "ja": "Move and block with Arrow keys/WASD, attack with U/I/J/K or Z/X/C/V, and chain special and super moves.",
+    "zh-CN": "Move and block with Arrow keys/WASD, attack with U/I/J/K or Z/X/C/V, and chain special and super moves.",
+    "fr": "Move and block with Arrow keys/WASD, attack with U/I/J/K or Z/X/C/V, and chain special and super moves.",
+    "es": "Move and block with Arrow keys/WASD, attack with U/I/J/K or Z/X/C/V, and chain special and super moves.",
+    "pt-BR": "Move and block with Arrow keys/WASD, attack with U/I/J/K or Z/X/C/V, and chain special and super moves.",
+    "hi": "Move and block with Arrow keys/WASD, attack with U/I/J/K or Z/X/C/V, and chain special and super moves."
+  },
+  "rules": {
+    "ko": "3인 팀을 구성해 상대 팀의 파이터를 모두 KO시키면 승리합니다.",
+    "en": "Assemble a 3-fighter team and knock out all opposing fighters to win the match.",
+    "ja": "Assemble a 3-fighter team and knock out all opposing fighters to win the match.",
+    "zh-CN": "Assemble a 3-fighter team and knock out all opposing fighters to win the match.",
+    "fr": "Assemble a 3-fighter team and knock out all opposing fighters to win the match.",
+    "es": "Assemble a 3-fighter team and knock out all opposing fighters to win the match.",
+    "pt-BR": "Assemble a 3-fighter team and knock out all opposing fighters to win the match.",
+    "hi": "Assemble a 3-fighter team and knock out all opposing fighters to win the match."
+  },
+  "entry": "index.html",
+  "version": "1.0.0",
+  "publishedOn": "2026-12-07",
+  "updatedOn": "2026-12-07",
+  "tags": [
+    "arcade",
+    "singleplayer",
+    "fighting",
+    "action"
+  ],
+  "controls": [
+    "keyboard",
+    "mouse",
+    "touch"
+  ],
+  "viewport": {
+    "width": 1280,
+    "height": 720,
+    "orientation": "landscape",
+    "resize": "responsive"
+  },
+  "capabilities": {
+    "webgl": false,
+    "wasm": false,
+    "workers": false,
+    "fullscreen": true,
+    "pointerLock": false,
+    "externalNetwork": []
+  },
+  "save": {
+    "enabled": true,
+    "schemaVersion": 1,
+    "maxSlots": 1
+  },
+  "media": {
+    "cover": "assets/cover.png",
+    "screenshots": []
+  },
+  "integration": "native-sdk",
+  "referenceGame": "The King of Fighters '98 (Google Drive Arcade Archive v03-c4627466)",
+  "supportedLocales": [
+    "ko",
+    "en",
+    "ja",
+    "zh-CN",
+    "fr",
+    "es",
+    "pt-BR",
+    "hi"
+  ]
+}

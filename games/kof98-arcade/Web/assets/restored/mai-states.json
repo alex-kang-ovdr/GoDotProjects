@@ -1,0 +1,2969 @@
+{
+  "40": [
+    {
+      "source": "01_Main.cns",
+      "label": "Sistemas de saltos / Jump Start",
+      "attributes": {
+        "type": "S",
+        "physics": "S",
+        "anim": "40",
+        "ctrl": "0",
+        "sprpriority": "1"
+      },
+      "numericReferences": [
+        40,
+        50
+      ]
+    }
+  ],
+  "50": [
+    {
+      "source": "01_Main.cns",
+      "label": "Jump Up",
+      "attributes": {
+        "type": "A",
+        "physics": "A"
+      },
+      "numericReferences": [
+        49
+      ]
+    }
+  ],
+  "52": [
+    {
+      "source": "01_Main.cns",
+      "label": "Jump Land",
+      "attributes": {
+        "type": "S",
+        "physics": "S",
+        "ctrl": "0",
+        "anim": "47",
+        "veladd": "0,0"
+      },
+      "numericReferences": [
+        0,
+        1,
+        47
+      ]
+    }
+  ],
+  "100": [
+    {
+      "source": "01_Main.cns",
+      "label": "pasos dobles / Adelante",
+      "attributes": {
+        "type": "S",
+        "movetype": "I",
+        "physics": "N",
+        "anim": "100"
+      },
+      "numericReferences": [
+        100,
+        101
+      ]
+    }
+  ],
+  "101": [
+    {
+      "source": "01_Main.cns",
+      "label": "",
+      "attributes": {
+        "type": "S",
+        "movetype": "I",
+        "physics": "S",
+        "anim": "101",
+        "velset": "0, 0"
+      },
+      "numericReferences": [
+        0,
+        101
+      ]
+    }
+  ],
+  "105": [
+    {
+      "source": "01_Main.cns",
+      "label": "Atras",
+      "attributes": {
+        "type": "S",
+        "movetype": "I",
+        "physics": "S",
+        "anim": "105",
+        "ctrl": "0",
+        "velset": "0, 0"
+      },
+      "numericReferences": [
+        105,
+        106
+      ]
+    }
+  ],
+  "106": [
+    {
+      "source": "01_Main.cns",
+      "label": "",
+      "attributes": {
+        "type": "S",
+        "movetype": "I",
+        "physics": "S",
+        "anim": "106",
+        "velset": "0, 0"
+      },
+      "numericReferences": [
+        0,
+        106
+      ]
+    }
+  ],
+  "170": [
+    {
+      "source": "01_Main.cns",
+      "label": "TIME OVER",
+      "attributes": {
+        "type": "S",
+        "ctrl": "0",
+        "anim": "170",
+        "velset": "0,0"
+      },
+      "numericReferences": [
+        170
+      ]
+    }
+  ],
+  "180": [
+    {
+      "source": "01_Main.cns",
+      "label": "WINNER POSES / State Decider",
+      "attributes": {
+        "type": "S",
+        "velset": "0"
+      },
+      "numericReferences": [
+        1,
+        2,
+        3,
+        4,
+        181,
+        182,
+        183,
+        184,
+        189
+      ]
+    }
+  ],
+  "181": [
+    {
+      "source": "01_Main.cns",
+      "label": "Win Pos 1 (con paraguas, ver.1)",
+      "attributes": {
+        "type": "S",
+        "ctrl": "0",
+        "anim": "181",
+        "velset": "0,0"
+      },
+      "numericReferences": [
+        0,
+        181,
+        9400,
+        9410
+      ]
+    }
+  ],
+  "182": [
+    {
+      "source": "01_Main.cns",
+      "label": "Win pos 2: Lanzar abanico y atajarlo",
+      "attributes": {
+        "type": "S",
+        "ctrl": "0",
+        "anim": "182",
+        "velset": "0,0"
+      },
+      "numericReferences": [
+        0,
+        182,
+        9400,
+        9410,
+        18201
+      ]
+    }
+  ],
+  "183": [
+    {
+      "source": "01_Main.cns",
+      "label": "Win Pos 3 (con paraguas, ver.2)",
+      "attributes": {
+        "type": "S",
+        "ctrl": "0",
+        "anim": "183",
+        "velset": "0,0"
+      },
+      "numericReferences": [
+        0,
+        183,
+        9400,
+        9410
+      ]
+    }
+  ],
+  "184": [
+    {
+      "source": "01_Main.cns",
+      "label": "Win pos 4: Sexy Mai",
+      "attributes": {
+        "type": "S",
+        "ctrl": "0",
+        "anim": "184",
+        "velset": "0,0"
+      },
+      "numericReferences": [
+        0,
+        184,
+        185,
+        9400,
+        9410
+      ]
+    }
+  ],
+  "189": [
+    {
+      "source": "01_Main.cns",
+      "label": "Winpos R",
+      "attributes": {
+        "type": "S",
+        "movetype": "I",
+        "physics": "S",
+        "anim": "0"
+      },
+      "numericReferences": [
+        0
+      ]
+    }
+  ],
+  "190": [
+    {
+      "source": "01_Main.cns",
+      "label": "Intros / Set varios intro",
+      "attributes": {
+        "type": "S",
+        "ctrl": "0",
+        "velset": "0,0"
+      },
+      "numericReferences": [
+        0,
+        191,
+        192,
+        193
+      ]
+    }
+  ],
+  "191": [
+    {
+      "source": "01_Main.cns",
+      "label": "98 Normal 1",
+      "attributes": {
+        "type": "S",
+        "movetype": "I",
+        "physics": "S",
+        "anim": "191",
+        "velset": "0, 0",
+        "ctrl": "0"
+      },
+      "numericReferences": [
+        0,
+        191
+      ]
+    }
+  ],
+  "192": [
+    {
+      "source": "01_Main.cns",
+      "label": "Normal 2",
+      "attributes": {
+        "type": "S",
+        "movetype": "I",
+        "physics": "S",
+        "anim": "192",
+        "velset": "0, 0",
+        "ctrl": "0"
+      },
+      "numericReferences": [
+        0,
+        192
+      ]
+    }
+  ],
+  "193": [
+    {
+      "source": "01_Main.cns",
+      "label": "98 vs Andy",
+      "attributes": {
+        "type": "S",
+        "movetype": "I",
+        "physics": "S",
+        "anim": "193",
+        "velset": "0, 0",
+        "ctrl": "0"
+      },
+      "numericReferences": [
+        0,
+        193
+      ]
+    }
+  ],
+  "195": [
+    {
+      "source": "01_Main.cns",
+      "label": "BURLA",
+      "attributes": {
+        "type": "S",
+        "movetype": "I",
+        "physics": "S",
+        "anim": "195",
+        "velset": "0, 0",
+        "ctrl": "0"
+      },
+      "numericReferences": [
+        0,
+        195
+      ]
+    }
+  ],
+  "6010": [
+    {
+      "source": "01_Main.cns",
+      "label": "KO por defensa",
+      "attributes": {
+        "type": "S",
+        "physics": "S",
+        "poweradd": "0",
+        "sprpriority": "8",
+        "velset": "0,0",
+        "ctrl": "0",
+        "facep2": "1"
+      },
+      "numericReferences": [
+        5000,
+        5150,
+        6010
+      ]
+    }
+  ],
+  "5150": [
+    {
+      "source": "01_Main.cns",
+      "label": "HIT_LIEDEAD",
+      "attributes": {
+        "type": "L",
+        "movetype": "H",
+        "physics": "N",
+        "sprpriority": "-1"
+      },
+      "numericReferences": [
+        5110,
+        5140,
+        6011,
+        15110,
+        15140
+      ]
+    }
+  ],
+  "200": [
+    {
+      "source": "02_Attacks.cns",
+      "label": "Standing Attacks / WP",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "S",
+        "juggle": "2",
+        "velset": "0,0",
+        "ctrl": "0",
+        "anim": "200",
+        "poweradd": "0"
+      },
+      "numericReferences": [
+        0,
+        200
+      ]
+    }
+  ],
+  "210": [
+    {
+      "source": "02_Attacks.cns",
+      "label": "WK",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "S",
+        "juggle": "2",
+        "poweradd": "0",
+        "ctrl": "0",
+        "velset": "0,0",
+        "anim": "210"
+      },
+      "numericReferences": [
+        0,
+        210
+      ]
+    }
+  ],
+  "220": [
+    {
+      "source": "02_Attacks.cns",
+      "label": "SP",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "S",
+        "juggle": "3",
+        "poweradd": "0",
+        "ctrl": "0",
+        "velset": "0,0",
+        "anim": "220"
+      },
+      "numericReferences": [
+        0,
+        220
+      ]
+    }
+  ],
+  "230": [
+    {
+      "source": "02_Attacks.cns",
+      "label": "SK",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "S",
+        "juggle": "3",
+        "poweradd": "0",
+        "ctrl": "0",
+        "velset": "0,0",
+        "anim": "230"
+      },
+      "numericReferences": [
+        0,
+        230
+      ]
+    }
+  ],
+  "205": [
+    {
+      "source": "02_Attacks.cns",
+      "label": "Close Attacks / WP",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "S",
+        "juggle": "2",
+        "velset": "0,0",
+        "ctrl": "0",
+        "anim": "205",
+        "poweradd": "0"
+      },
+      "numericReferences": [
+        0,
+        205
+      ]
+    }
+  ],
+  "215": [
+    {
+      "source": "02_Attacks.cns",
+      "label": "WK",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "S",
+        "juggle": "2",
+        "poweradd": "0",
+        "ctrl": "0",
+        "velset": "0,0",
+        "anim": "215"
+      },
+      "numericReferences": [
+        0,
+        215
+      ]
+    }
+  ],
+  "225": [
+    {
+      "source": "02_Attacks.cns",
+      "label": "SP",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "S",
+        "juggle": "3",
+        "poweradd": "0",
+        "ctrl": "0",
+        "velset": "0,0",
+        "anim": "225"
+      },
+      "numericReferences": [
+        0,
+        225
+      ]
+    }
+  ],
+  "235": [
+    {
+      "source": "02_Attacks.cns",
+      "label": "SK",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "S",
+        "juggle": "3",
+        "poweradd": "0",
+        "ctrl": "0",
+        "velset": "0,0",
+        "anim": "235"
+      },
+      "numericReferences": [
+        0,
+        235
+      ]
+    }
+  ],
+  "300": [
+    {
+      "source": "02_Attacks.cns",
+      "label": "Dir + Button / DF + WK (Normal)",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "S",
+        "velset": "0,0",
+        "ctrl": "0",
+        "anim": "300",
+        "poweradd": "0",
+        "juggle": "7"
+      },
+      "numericReferences": [
+        10,
+        300
+      ]
+    }
+  ],
+  "305": [
+    {
+      "source": "02_Attacks.cns",
+      "label": "DF + WK Juggle",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "S",
+        "velset": "0,0",
+        "ctrl": "0",
+        "anim": "300",
+        "poweradd": "0",
+        "juggle": "3"
+      },
+      "numericReferences": [
+        10,
+        300
+      ]
+    }
+  ],
+  "310": [
+    {
+      "source": "02_Attacks.cns",
+      "label": "F + WK (Normal)",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "S",
+        "velset": "0,0",
+        "ctrl": "0",
+        "anim": "310",
+        "poweradd": "0"
+      },
+      "numericReferences": [
+        310,
+        311
+      ]
+    }
+  ],
+  "311": [
+    {
+      "source": "02_Attacks.cns",
+      "label": "",
+      "attributes": {
+        "type": "A",
+        "movetype": "A",
+        "physics": "N",
+        "anim": "311",
+        "velset": "3.35,-3.44",
+        "juggle": "7"
+      },
+      "numericReferences": [
+        311,
+        312
+      ]
+    }
+  ],
+  "312": [
+    {
+      "source": "02_Attacks.cns",
+      "label": "",
+      "attributes": {
+        "type": "S",
+        "movetype": "I",
+        "physics": "S",
+        "velset": "0, 0",
+        "anim": "312",
+        "ctrl": "0"
+      },
+      "numericReferences": [
+        0,
+        312
+      ]
+    }
+  ],
+  "315": [
+    {
+      "source": "02_Attacks.cns",
+      "label": "F + WK type 2",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "S",
+        "velset": "0,0",
+        "ctrl": "0",
+        "anim": "310",
+        "poweradd": "0"
+      },
+      "numericReferences": [
+        310,
+        316
+      ]
+    }
+  ],
+  "316": [
+    {
+      "source": "02_Attacks.cns",
+      "label": "",
+      "attributes": {
+        "type": "A",
+        "movetype": "A",
+        "physics": "N",
+        "anim": "311",
+        "velset": "3.35,-3.44",
+        "juggle": "3"
+      },
+      "numericReferences": [
+        311,
+        312
+      ]
+    }
+  ],
+  "320": [
+    {
+      "source": "02_Attacks.cns",
+      "label": "D + P (Air)",
+      "attributes": {
+        "type": "A",
+        "movetype": "A",
+        "physics": "A",
+        "juggle": "8",
+        "ctrl": "0",
+        "anim": "320",
+        "poweradd": "0"
+      },
+      "numericReferences": [
+        320
+      ]
+    }
+  ],
+  "400": [
+    {
+      "source": "02_Attacks.cns",
+      "label": "Crouch Attacks / WP",
+      "attributes": {
+        "type": "C",
+        "movetype": "A",
+        "physics": "C",
+        "juggle": "2",
+        "poweradd": "0",
+        "ctrl": "0",
+        "anim": "400",
+        "velset": "0,0"
+      },
+      "numericReferences": [
+        11,
+        400
+      ]
+    }
+  ],
+  "410": [
+    {
+      "source": "02_Attacks.cns",
+      "label": "WK",
+      "attributes": {
+        "type": "C",
+        "movetype": "A",
+        "physics": "C",
+        "juggle": "2",
+        "poweradd": "0",
+        "ctrl": "0",
+        "anim": "410",
+        "velset": "0, 0"
+      },
+      "numericReferences": [
+        11,
+        410
+      ]
+    }
+  ],
+  "420": [
+    {
+      "source": "02_Attacks.cns",
+      "label": "SP",
+      "attributes": {
+        "type": "C",
+        "movetype": "A",
+        "physics": "C",
+        "juggle": "3",
+        "poweradd": "0",
+        "ctrl": "0",
+        "anim": "420",
+        "velset": "0,0"
+      },
+      "numericReferences": [
+        11,
+        420
+      ]
+    }
+  ],
+  "430": [
+    {
+      "source": "02_Attacks.cns",
+      "label": "SK",
+      "attributes": {
+        "type": "C",
+        "movetype": "A",
+        "physics": "C",
+        "juggle": "8",
+        "poweradd": "0",
+        "ctrl": "0",
+        "anim": "430",
+        "velset": "0,0"
+      },
+      "numericReferences": [
+        11,
+        430
+      ]
+    }
+  ],
+  "600": [
+    {
+      "source": "02_Attacks.cns",
+      "label": "Jumping attacks / WP (N)",
+      "attributes": {
+        "type": "A",
+        "movetype": "A",
+        "physics": "A",
+        "juggle": "2",
+        "poweradd": "0",
+        "ctrl": "0",
+        "anim": "600"
+      },
+      "numericReferences": [
+        600
+      ]
+    }
+  ],
+  "610": [
+    {
+      "source": "02_Attacks.cns",
+      "label": "WK (N)",
+      "attributes": {
+        "type": "A",
+        "movetype": "A",
+        "physics": "A",
+        "juggle": "2",
+        "poweradd": "0",
+        "ctrl": "0",
+        "anim": "610"
+      },
+      "numericReferences": [
+        610
+      ]
+    }
+  ],
+  "620": [
+    {
+      "source": "02_Attacks.cns",
+      "label": "SP (N)",
+      "attributes": {
+        "type": "A",
+        "movetype": "A",
+        "physics": "A",
+        "juggle": "3",
+        "poweradd": "0",
+        "ctrl": "0",
+        "anim": "620"
+      },
+      "numericReferences": [
+        620
+      ]
+    }
+  ],
+  "630": [
+    {
+      "source": "02_Attacks.cns",
+      "label": "SK (N)",
+      "attributes": {
+        "type": "A",
+        "movetype": "A",
+        "physics": "A",
+        "juggle": "3",
+        "poweradd": "0",
+        "ctrl": "0",
+        "anim": "630"
+      },
+      "numericReferences": [
+        630
+      ]
+    }
+  ],
+  "605": [
+    {
+      "source": "02_Attacks.cns",
+      "label": "WP (D)",
+      "attributes": {
+        "type": "A",
+        "movetype": "A",
+        "physics": "A",
+        "juggle": "2",
+        "poweradd": "0",
+        "ctrl": "0",
+        "anim": "605"
+      },
+      "numericReferences": [
+        605
+      ]
+    }
+  ],
+  "615": [
+    {
+      "source": "02_Attacks.cns",
+      "label": "WK (D)",
+      "attributes": {
+        "type": "A",
+        "movetype": "A",
+        "physics": "A",
+        "juggle": "2",
+        "poweradd": "0",
+        "ctrl": "0",
+        "anim": "615"
+      },
+      "numericReferences": [
+        615
+      ]
+    }
+  ],
+  "625": [
+    {
+      "source": "02_Attacks.cns",
+      "label": "SP (D)",
+      "attributes": {
+        "type": "A",
+        "movetype": "A",
+        "physics": "A",
+        "juggle": "3",
+        "poweradd": "0",
+        "ctrl": "0",
+        "anim": "625"
+      },
+      "numericReferences": [
+        625
+      ]
+    }
+  ],
+  "635": [
+    {
+      "source": "02_Attacks.cns",
+      "label": "SK (D)",
+      "attributes": {
+        "type": "A",
+        "movetype": "A",
+        "physics": "A",
+        "juggle": "3",
+        "poweradd": "0",
+        "ctrl": "0",
+        "anim": "635"
+      },
+      "numericReferences": [
+        635
+      ]
+    }
+  ],
+  "240": [
+    {
+      "source": "02_Attacks.cns",
+      "label": "CD Attacks / Standing",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "S",
+        "juggle": "8",
+        "poweradd": "0",
+        "anim": "240",
+        "ctrl": "0",
+        "velset": "0,0"
+      },
+      "numericReferences": [
+        0,
+        240
+      ]
+    }
+  ],
+  "640": [
+    {
+      "source": "02_Attacks.cns",
+      "label": "Jumping",
+      "attributes": {
+        "type": "A",
+        "movetype": "A",
+        "physics": "A",
+        "ctrl": "0",
+        "anim": "640",
+        "juggle": "8",
+        "poweradd": "0"
+      },
+      "numericReferences": [
+        640
+      ]
+    }
+  ],
+  "250": [
+    {
+      "source": "02_Attacks.cns",
+      "label": "CD counter escape",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "S",
+        "ctrl": "0",
+        "anim": "250",
+        "velset": "0, 0"
+      },
+      "numericReferences": [
+        0,
+        250
+      ]
+    }
+  ],
+  "1000": [
+    {
+      "source": "03_Specials.cns",
+      "label": "Tecnicas / Kachousen (W)",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "S",
+        "velset": "0, 0",
+        "ctrl": "0",
+        "anim": "1000",
+        "poweradd": "45",
+        "juggle": "7"
+      },
+      "numericReferences": [
+        0,
+        1000
+      ]
+    }
+  ],
+  "1010": [
+    {
+      "source": "03_Specials.cns",
+      "label": "Kachousen (S)",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "S",
+        "velset": "0, 0",
+        "ctrl": "0",
+        "anim": "1010",
+        "poweradd": "45",
+        "juggle": "7"
+      },
+      "numericReferences": [
+        0,
+        1010
+      ]
+    }
+  ],
+  "1100": [
+    {
+      "source": "03_Specials.cns",
+      "label": "Ryuu En Bu (W)",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "S",
+        "velset": "0, 0",
+        "ctrl": "0",
+        "anim": "1100",
+        "poweradd": "60",
+        "juggle": "7"
+      },
+      "numericReferences": [
+        0,
+        1100,
+        1150
+      ]
+    }
+  ],
+  "1110": [
+    {
+      "source": "03_Specials.cns",
+      "label": "Ryuu En Bu (S)",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "S",
+        "velset": "0, 0",
+        "ctrl": "0",
+        "anim": "1110",
+        "poweradd": "60",
+        "juggle": "7"
+      },
+      "numericReferences": [
+        0,
+        1110,
+        1150
+      ]
+    }
+  ],
+  "1200": [
+    {
+      "source": "03_Specials.cns",
+      "label": "Night Bird (W)",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "S",
+        "velset": "0, 0",
+        "ctrl": "0",
+        "anim": "1200",
+        "poweradd": "60",
+        "juggle": "7",
+        "sprpriority": "2"
+      },
+      "numericReferences": [
+        0,
+        1200,
+        1250
+      ]
+    }
+  ],
+  "1210": [
+    {
+      "source": "03_Specials.cns",
+      "label": "Night Bird (S)",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "S",
+        "velset": "0, 0",
+        "ctrl": "0",
+        "anim": "1210",
+        "poweradd": "60",
+        "juggle": "7",
+        "sprpriority": "2"
+      },
+      "numericReferences": [
+        0,
+        1210,
+        1250
+      ]
+    }
+  ],
+  "1300": [
+    {
+      "source": "03_Specials.cns",
+      "label": "Hissatsu Shinobi Bachi (W)",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "velset": "0, 0",
+        "ctrl": "0",
+        "anim": "1300",
+        "poweradd": "105",
+        "juggle": "7"
+      },
+      "numericReferences": [
+        1300,
+        1301,
+        1305
+      ]
+    }
+  ],
+  "1301": [
+    {
+      "source": "03_Specials.cns",
+      "label": "Frontal",
+      "attributes": {
+        "type": "A",
+        "movetype": "A",
+        "physics": "N",
+        "anim": "1320",
+        "velset": "5.0,-4.2",
+        "poweradd": "0",
+        "ctrl": "0"
+      },
+      "numericReferences": [
+        1302,
+        1320
+      ]
+    }
+  ],
+  "1302": [
+    {
+      "source": "03_Specials.cns",
+      "label": "",
+      "attributes": {
+        "type": "S",
+        "movetype": "I",
+        "physics": "S",
+        "anim": "1321",
+        "velset": "0, 0",
+        "ctrl": "0"
+      },
+      "numericReferences": [
+        0,
+        1321
+      ]
+    }
+  ],
+  "1305": [
+    {
+      "source": "03_Specials.cns",
+      "label": "Jumping",
+      "attributes": {
+        "type": "A",
+        "movetype": "A",
+        "physics": "N",
+        "anim": "1330",
+        "velset": "2,-8.2",
+        "poweradd": "0",
+        "ctrl": "0"
+      },
+      "numericReferences": [
+        1302,
+        1330
+      ]
+    }
+  ],
+  "1310": [
+    {
+      "source": "03_Specials.cns",
+      "label": "Hissatsu Shinobi Bachi (S)",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "velset": "0, 0",
+        "ctrl": "0",
+        "anim": "1310",
+        "poweradd": "105",
+        "juggle": "7"
+      },
+      "numericReferences": [
+        1310,
+        1311,
+        1315
+      ]
+    }
+  ],
+  "1311": [
+    {
+      "source": "03_Specials.cns",
+      "label": "Frontal",
+      "attributes": {
+        "type": "A",
+        "movetype": "A",
+        "physics": "N",
+        "anim": "1320",
+        "velset": "6.5,-4.2",
+        "poweradd": "0",
+        "ctrl": "0"
+      },
+      "numericReferences": [
+        1302,
+        1320
+      ]
+    }
+  ],
+  "1315": [
+    {
+      "source": "03_Specials.cns",
+      "label": "Jumping",
+      "attributes": {
+        "type": "A",
+        "movetype": "A",
+        "physics": "N",
+        "anim": "1330",
+        "velset": "4.5,-7.5",
+        "poweradd": "0",
+        "ctrl": "0"
+      },
+      "numericReferences": [
+        1302,
+        1330
+      ]
+    }
+  ],
+  "1400": [
+    {
+      "source": "03_Specials.cns",
+      "label": "Hakuru No Mai (W)",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "S",
+        "velset": "0, 0",
+        "ctrl": "0",
+        "anim": "1400",
+        "poweradd": "60",
+        "juggle": "7"
+      },
+      "numericReferences": [
+        0,
+        1400
+      ]
+    }
+  ],
+  "1450": [
+    {
+      "source": "03_Specials.cns",
+      "label": "Helper 1",
+      "attributes": {
+        "type": "S",
+        "movetype": "I",
+        "physics": "N",
+        "anim": "1450",
+        "velset": "3.5, 0",
+        "ctrl": "0"
+      },
+      "numericReferences": [
+        1450
+      ]
+    }
+  ],
+  "1410": [
+    {
+      "source": "03_Specials.cns",
+      "label": "Hakuru No Mai (S)",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "S",
+        "velset": "0, 0",
+        "ctrl": "0",
+        "anim": "1410",
+        "poweradd": "45",
+        "juggle": "7"
+      },
+      "numericReferences": [
+        0,
+        1410
+      ]
+    }
+  ],
+  "1460": [
+    {
+      "source": "03_Specials.cns",
+      "label": "Helper 2",
+      "attributes": {
+        "type": "S",
+        "movetype": "I",
+        "physics": "N",
+        "anim": "1450",
+        "velset": "3.5, 0",
+        "ctrl": "0"
+      },
+      "numericReferences": [
+        1450
+      ]
+    }
+  ],
+  "1500": [
+    {
+      "source": "03_Specials.cns",
+      "label": "Kagerou No Mai (Real Bout Special Style)",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "S",
+        "juggle": "7",
+        "velset": "0,0",
+        "ctrl": "0",
+        "anim": "1500",
+        "poweradd": "50",
+        "sprpriority": "2"
+      },
+      "numericReferences": [
+        0,
+        1500,
+        1510
+      ]
+    }
+  ],
+  "1550": [
+    {
+      "source": "03_Specials.cns",
+      "label": "Kagerou No Mai (Real Bout 1 Style)",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "S",
+        "juggle": "7",
+        "ctrl": "0",
+        "anim": "1550",
+        "poweradd": "109",
+        "velset": "0, 0",
+        "sprpriority": "2",
+        "facep2": "1"
+      },
+      "numericReferences": [
+        0,
+        1550,
+        1551
+      ]
+    }
+  ],
+  "1560": [
+    {
+      "source": "03_Specials.cns",
+      "label": "Helper 1",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "ctrl": "0",
+        "velset": "0, 0",
+        "ownpal": "1",
+        "anim": "1552",
+        "sprpriority": "4"
+      },
+      "numericReferences": [
+        1552
+      ]
+    }
+  ],
+  "1561": [
+    {
+      "source": "03_Specials.cns",
+      "label": "Helper 2",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "ctrl": "0",
+        "velset": "3, 0",
+        "ownpal": "1",
+        "anim": "1553",
+        "sprpriority": "4"
+      },
+      "numericReferences": [
+        1553
+      ]
+    }
+  ],
+  "1562": [
+    {
+      "source": "03_Specials.cns",
+      "label": "Helper 3",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "ctrl": "0",
+        "velset": "-3, 0",
+        "ownpal": "1",
+        "anim": "1553",
+        "sprpriority": "4"
+      },
+      "numericReferences": [
+        1553
+      ]
+    }
+  ],
+  "1600": [
+    {
+      "source": "03_Specials.cns",
+      "label": "Midare Kachou Ougi / Parte 1",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "7",
+        "ctrl": "0",
+        "anim": "1600",
+        "poweradd": "109",
+        "velset": "4, 0",
+        "sprpriority": "2"
+      },
+      "numericReferences": [
+        1600,
+        1601,
+        1603,
+        1610
+      ]
+    }
+  ],
+  "1601": [
+    {
+      "source": "03_Specials.cns",
+      "label": "type = ChangeState / triggerall = anim = 1600 / trigger1 = !animtime / value = 1603 / Parte 2",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "7",
+        "ctrl": "0",
+        "anim": "1601",
+        "poweradd": "0",
+        "velset": "4, 0",
+        "sprpriority": "2"
+      },
+      "numericReferences": [
+        1601,
+        1602,
+        1603,
+        1610
+      ]
+    }
+  ],
+  "1602": [
+    {
+      "source": "03_Specials.cns",
+      "label": "Parte 3",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "7",
+        "ctrl": "0",
+        "anim": "1602",
+        "poweradd": "0",
+        "velset": "4, 0",
+        "sprpriority": "2"
+      },
+      "numericReferences": [
+        0,
+        1602,
+        1620
+      ]
+    }
+  ],
+  "1603": [
+    {
+      "source": "03_Specials.cns",
+      "label": "Recovery",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "7",
+        "ctrl": "0",
+        "anim": "1603",
+        "poweradd": "0",
+        "velset": "0, 0",
+        "sprpriority": "2"
+      },
+      "numericReferences": [
+        0,
+        1603
+      ]
+    }
+  ],
+  "1700": [
+    {
+      "source": "03_Specials.cns",
+      "label": "Hisho Ryuu En Jin (W)",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "S",
+        "velset": "0, 0",
+        "ctrl": "0",
+        "anim": "1700",
+        "poweradd": "90",
+        "juggle": "7"
+      },
+      "numericReferences": [
+        1700,
+        1701
+      ]
+    }
+  ],
+  "1701": [
+    {
+      "source": "03_Specials.cns",
+      "label": "",
+      "attributes": {
+        "type": "A",
+        "movetype": "A",
+        "physics": "N",
+        "anim": "1701",
+        "velset": "1.0,-6.88"
+      },
+      "numericReferences": [
+        1701,
+        1702
+      ]
+    }
+  ],
+  "1702": [
+    {
+      "source": "03_Specials.cns",
+      "label": "",
+      "attributes": {
+        "type": "S",
+        "movetype": "I",
+        "physics": "S",
+        "anim": "1702",
+        "velset": "0, 0"
+      },
+      "numericReferences": [
+        0,
+        1702
+      ]
+    }
+  ],
+  "1710": [
+    {
+      "source": "03_Specials.cns",
+      "label": "Hisho Ryuu En Jin (S)",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "S",
+        "velset": "0, 0",
+        "ctrl": "0",
+        "anim": "1710",
+        "poweradd": "90",
+        "juggle": "7"
+      },
+      "numericReferences": [
+        1710,
+        1711
+      ]
+    }
+  ],
+  "1711": [
+    {
+      "source": "03_Specials.cns",
+      "label": "",
+      "attributes": {
+        "type": "A",
+        "movetype": "A",
+        "physics": "N",
+        "anim": "1711",
+        "velset": "2.0,-9.03"
+      },
+      "numericReferences": [
+        1702,
+        1711
+      ]
+    }
+  ],
+  "1800": [
+    {
+      "source": "03_Specials.cns",
+      "label": "Genei Shiranui",
+      "attributes": {
+        "type": "A",
+        "movetype": "A",
+        "physics": "N",
+        "ctrl": "0",
+        "anim": "1800",
+        "poweradd": "0",
+        "sprpriority": "2",
+        "velset": "0,0"
+      },
+      "numericReferences": [
+        1,
+        1800,
+        1801
+      ]
+    }
+  ],
+  "1801": [
+    {
+      "source": "03_Specials.cns",
+      "label": "",
+      "attributes": {
+        "type": "s",
+        "movetype": "I",
+        "physics": "N",
+        "velset": "3, 0",
+        "anim": "1801",
+        "sprpriority": "2",
+        "ctrl": "0"
+      },
+      "numericReferences": [
+        0,
+        1,
+        2,
+        1801,
+        1810,
+        1820
+      ]
+    }
+  ],
+  "1810": [
+    {
+      "source": "03_Specials.cns",
+      "label": "",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "0",
+        "ctrl": "0",
+        "anim": "1810",
+        "poweradd": "0",
+        "velset": "0, 0",
+        "sprpriority": "2"
+      },
+      "numericReferences": [
+        0,
+        1810
+      ]
+    }
+  ],
+  "1820": [
+    {
+      "source": "03_Specials.cns",
+      "label": "",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "juggle": "10",
+        "velset": "0,0",
+        "ctrl": "0",
+        "anim": "1820",
+        "poweradd": "0",
+        "sprpriority": "2",
+        "facep2": "1"
+      },
+      "numericReferences": [
+        1820,
+        1821
+      ]
+    }
+  ],
+  "1821": [
+    {
+      "source": "03_Specials.cns",
+      "label": "",
+      "attributes": {
+        "type": "s",
+        "movetype": "A",
+        "velset": "0, 0",
+        "anim": "1821",
+        "sprpriority": "2",
+        "ctrl": "0"
+      },
+      "numericReferences": [
+        0,
+        1821
+      ]
+    }
+  ],
+  "1900": [
+    {
+      "source": "03_Specials.cns",
+      "label": "Tenku Musasabi No Mai (W)",
+      "attributes": {
+        "type": "A",
+        "movetype": "A",
+        "physics": "N",
+        "velset": "0, 0",
+        "ctrl": "0",
+        "anim": "1900",
+        "poweradd": "60",
+        "juggle": "7"
+      },
+      "numericReferences": [
+        1900,
+        1901
+      ]
+    }
+  ],
+  "1901": [
+    {
+      "source": "03_Specials.cns",
+      "label": "",
+      "attributes": {
+        "type": "A",
+        "movetype": "A",
+        "physics": "N",
+        "anim": "1901",
+        "velset": "7.0,3.5",
+        "ctrl": "0"
+      },
+      "numericReferences": [
+        1901,
+        1902
+      ]
+    }
+  ],
+  "1902": [
+    {
+      "source": "03_Specials.cns",
+      "label": "",
+      "attributes": {
+        "type": "S",
+        "movetype": "I",
+        "physics": "S",
+        "anim": "1902",
+        "velset": "0, 0",
+        "ctrl": "0"
+      },
+      "numericReferences": [
+        0,
+        1902
+      ]
+    }
+  ],
+  "1910": [
+    {
+      "source": "03_Specials.cns",
+      "label": "Tenku Musasabi No Mai (S)",
+      "attributes": {
+        "type": "A",
+        "movetype": "A",
+        "physics": "N",
+        "velset": "0, 0",
+        "ctrl": "0",
+        "anim": "1900",
+        "poweradd": "60",
+        "juggle": "7"
+      },
+      "numericReferences": [
+        1900,
+        1911
+      ]
+    }
+  ],
+  "1911": [
+    {
+      "source": "03_Specials.cns",
+      "label": "",
+      "attributes": {
+        "type": "A",
+        "movetype": "A",
+        "physics": "N",
+        "anim": "1901",
+        "velset": "10.0,2.5",
+        "ctrl": "0"
+      },
+      "numericReferences": [
+        1901,
+        1902
+      ]
+    }
+  ],
+  "3000": [
+    {
+      "source": "04_DMs.cns",
+      "label": "Mizudori no Mai / DM",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "S",
+        "velset": "0, 0",
+        "ctrl": "0",
+        "anim": "3000",
+        "juggle": "8"
+      },
+      "numericReferences": [
+        0,
+        3000,
+        4000,
+        4010
+      ]
+    }
+  ],
+  "3050": [
+    {
+      "source": "04_DMs.cns",
+      "label": "Mizudori no Mai / SDM",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "S",
+        "velset": "0, 0",
+        "ctrl": "0",
+        "anim": "3050",
+        "juggle": "8"
+      },
+      "numericReferences": [
+        0,
+        3050,
+        4020,
+        4030
+      ]
+    }
+  ],
+  "3100": [
+    {
+      "source": "04_DMs.cns",
+      "label": "Hou No Mai / DM, W, Starter",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "S",
+        "velset": "0, 0",
+        "ctrl": "0",
+        "anim": "3100",
+        "juggle": "8"
+      },
+      "numericReferences": [
+        0,
+        3100,
+        3101,
+        4000,
+        4010
+      ]
+    }
+  ],
+  "3101": [
+    {
+      "source": "04_DMs.cns",
+      "label": "",
+      "attributes": {
+        "type": "A",
+        "movetype": "A",
+        "physics": "N",
+        "anim": "3101",
+        "velset": "2.0,-8.4",
+        "ctrl": "0"
+      },
+      "numericReferences": [
+        3101,
+        3102
+      ]
+    }
+  ],
+  "3102": [
+    {
+      "source": "04_DMs.cns",
+      "label": "",
+      "attributes": {
+        "type": "A",
+        "movetype": "A",
+        "physics": "N",
+        "anim": "3102",
+        "velset": "4.5,3.0"
+      },
+      "numericReferences": [
+        1,
+        3102,
+        3103,
+        3105
+      ]
+    }
+  ],
+  "3103": [
+    {
+      "source": "04_DMs.cns",
+      "label": "",
+      "attributes": {
+        "type": "S",
+        "movetype": "I",
+        "physics": "S",
+        "anim": "3103",
+        "velset": "0, 0"
+      },
+      "numericReferences": [
+        0,
+        3103,
+        3106
+      ]
+    }
+  ],
+  "3110": [
+    {
+      "source": "04_DMs.cns",
+      "label": "DM, S, Starter",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "S",
+        "velset": "0, 0",
+        "ctrl": "0",
+        "anim": "3100",
+        "juggle": "8"
+      },
+      "numericReferences": [
+        0,
+        3100,
+        3111,
+        4000,
+        4010
+      ]
+    }
+  ],
+  "3111": [
+    {
+      "source": "04_DMs.cns",
+      "label": "",
+      "attributes": {
+        "type": "A",
+        "movetype": "A",
+        "physics": "N",
+        "anim": "3101",
+        "velset": "2.0,-8.4",
+        "ctrl": "0"
+      },
+      "numericReferences": [
+        3101,
+        3112
+      ]
+    }
+  ],
+  "3112": [
+    {
+      "source": "04_DMs.cns",
+      "label": "",
+      "attributes": {
+        "type": "A",
+        "movetype": "A",
+        "physics": "N",
+        "anim": "3102",
+        "velset": "7.0,2.8"
+      },
+      "numericReferences": [
+        1,
+        3102,
+        3103,
+        3105
+      ]
+    }
+  ],
+  "3150": [
+    {
+      "source": "04_DMs.cns",
+      "label": "SDM, Starter",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "S",
+        "velset": "0, 0",
+        "ctrl": "0",
+        "anim": "3100",
+        "juggle": "8"
+      },
+      "numericReferences": [
+        0,
+        3100,
+        3151,
+        4020,
+        4030
+      ]
+    }
+  ],
+  "3151": [
+    {
+      "source": "04_DMs.cns",
+      "label": "",
+      "attributes": {
+        "type": "A",
+        "movetype": "A",
+        "physics": "N",
+        "anim": "3101",
+        "velset": "2.0,-8.4",
+        "ctrl": "0"
+      },
+      "numericReferences": [
+        3101,
+        3152
+      ]
+    }
+  ],
+  "3152": [
+    {
+      "source": "04_DMs.cns",
+      "label": "",
+      "attributes": {
+        "type": "A",
+        "movetype": "A",
+        "physics": "N",
+        "anim": "3102",
+        "velset": "6.0,2.8"
+      },
+      "numericReferences": [
+        1,
+        3102,
+        3105,
+        3153
+      ]
+    }
+  ],
+  "3153": [
+    {
+      "source": "04_DMs.cns",
+      "label": "",
+      "attributes": {
+        "type": "S",
+        "movetype": "I",
+        "physics": "S",
+        "anim": "3103",
+        "velset": "0, 0"
+      },
+      "numericReferences": [
+        0,
+        3103,
+        3235
+      ]
+    }
+  ],
+  "3200": [
+    {
+      "source": "04_DMs.cns",
+      "label": "Hanaarashi / DM, W",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "S",
+        "velset": "0, 0",
+        "ctrl": "0",
+        "anim": "3200",
+        "juggle": "8"
+      },
+      "numericReferences": [
+        3200,
+        3201,
+        4000,
+        4010
+      ]
+    }
+  ],
+  "3201": [
+    {
+      "source": "04_DMs.cns",
+      "label": "",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "anim": "3201",
+        "velset": "0, 0"
+      },
+      "numericReferences": [
+        3201,
+        3202
+      ]
+    }
+  ],
+  "3202": [
+    {
+      "source": "04_DMs.cns",
+      "label": "",
+      "attributes": {
+        "type": "A",
+        "movetype": "A",
+        "physics": "N",
+        "anim": "3202",
+        "velset": "0,-9.46"
+      },
+      "numericReferences": [
+        3202,
+        3203
+      ]
+    }
+  ],
+  "3203": [
+    {
+      "source": "04_DMs.cns",
+      "label": "",
+      "attributes": {
+        "type": "S",
+        "movetype": "I",
+        "physics": "S",
+        "anim": "3203",
+        "velset": "0, 0"
+      },
+      "numericReferences": [
+        0,
+        3203
+      ]
+    }
+  ],
+  "3210": [
+    {
+      "source": "04_DMs.cns",
+      "label": "DM, S",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "S",
+        "velset": "0, 0",
+        "ctrl": "0",
+        "anim": "3200",
+        "juggle": "8"
+      },
+      "numericReferences": [
+        3200,
+        3211,
+        4000,
+        4010
+      ]
+    }
+  ],
+  "3211": [
+    {
+      "source": "04_DMs.cns",
+      "label": "",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "anim": "3201",
+        "velset": "0, 0"
+      },
+      "numericReferences": [
+        3201,
+        3212
+      ]
+    }
+  ],
+  "3212": [
+    {
+      "source": "04_DMs.cns",
+      "label": "",
+      "attributes": {
+        "type": "A",
+        "movetype": "A",
+        "physics": "N",
+        "anim": "3202",
+        "velset": "0,-10.32"
+      },
+      "numericReferences": [
+        3202,
+        3203
+      ]
+    }
+  ],
+  "3250": [
+    {
+      "source": "04_DMs.cns",
+      "label": "SDM",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "S",
+        "velset": "0, 0",
+        "ctrl": "0",
+        "anim": "3200",
+        "juggle": "8"
+      },
+      "numericReferences": [
+        0,
+        3200,
+        3251,
+        4020,
+        4030
+      ]
+    }
+  ],
+  "3251": [
+    {
+      "source": "04_DMs.cns",
+      "label": "",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "N",
+        "anim": "3250",
+        "velset": "0, 0"
+      },
+      "numericReferences": [
+        3250,
+        3252
+      ]
+    }
+  ],
+  "3252": [
+    {
+      "source": "04_DMs.cns",
+      "label": "",
+      "attributes": {
+        "type": "A",
+        "movetype": "A",
+        "physics": "N",
+        "anim": "3251",
+        "velset": "0,-11.18"
+      },
+      "numericReferences": [
+        3251,
+        3253
+      ]
+    }
+  ],
+  "3253": [
+    {
+      "source": "04_DMs.cns",
+      "label": "ignorehitpause = 1",
+      "attributes": {
+        "type": "S",
+        "movetype": "I",
+        "physics": "S",
+        "anim": "3252",
+        "velset": "0, 0"
+      },
+      "numericReferences": [
+        0,
+        3252
+      ]
+    }
+  ],
+  "3300": [
+    {
+      "source": "04_DMs.cns",
+      "label": "Chou Hissatsu Shibobibachi / DM, W, Starter",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "S",
+        "velset": "0, 0",
+        "ctrl": "0",
+        "anim": "3300",
+        "juggle": "8"
+      },
+      "numericReferences": [
+        3300,
+        3301,
+        3309,
+        4000,
+        4010
+      ]
+    }
+  ],
+  "3301": [
+    {
+      "source": "04_DMs.cns",
+      "label": "",
+      "attributes": {
+        "type": "A",
+        "movetype": "A",
+        "physics": "N",
+        "anim": "3301",
+        "velset": "5.5,-4.2",
+        "poweradd": "0",
+        "ctrl": "0"
+      },
+      "numericReferences": [
+        3301,
+        3302
+      ]
+    }
+  ],
+  "3302": [
+    {
+      "source": "04_DMs.cns",
+      "label": "",
+      "attributes": {
+        "type": "S",
+        "movetype": "I",
+        "physics": "S",
+        "velset": "0, 0",
+        "ctrl": "0",
+        "anim": "3302"
+      },
+      "numericReferences": [
+        0,
+        3302,
+        3303
+      ]
+    }
+  ],
+  "3309": [
+    {
+      "source": "04_DMs.cns",
+      "label": "",
+      "attributes": {
+        "type": "S",
+        "movetype": "I",
+        "physics": "S",
+        "anim": "3309",
+        "velset": "0, 0"
+      },
+      "numericReferences": [
+        3309,
+        3310
+      ]
+    }
+  ],
+  "3310": [
+    {
+      "source": "04_DMs.cns",
+      "label": "",
+      "attributes": {
+        "type": "A",
+        "movetype": "A",
+        "physics": "N",
+        "anim": "3310",
+        "velset": "5.5,-8.2",
+        "poweradd": "0",
+        "ctrl": "0"
+      },
+      "numericReferences": [
+        3310,
+        3311
+      ]
+    }
+  ],
+  "3311": [
+    {
+      "source": "04_DMs.cns",
+      "label": "",
+      "attributes": {
+        "type": "S",
+        "movetype": "I",
+        "physics": "S",
+        "velset": "0, 0",
+        "ctrl": "0",
+        "anim": "3302"
+      },
+      "numericReferences": [
+        0,
+        3302
+      ]
+    }
+  ],
+  "3305": [
+    {
+      "source": "04_DMs.cns",
+      "label": "DM, S, Starter",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "S",
+        "velset": "0, 0",
+        "ctrl": "0",
+        "anim": "3305",
+        "juggle": "8"
+      },
+      "numericReferences": [
+        3305,
+        3306,
+        3314,
+        4000,
+        4010
+      ]
+    }
+  ],
+  "3306": [
+    {
+      "source": "04_DMs.cns",
+      "label": "",
+      "attributes": {
+        "type": "A",
+        "movetype": "A",
+        "physics": "N",
+        "anim": "3301",
+        "velset": "6.5,-4.2",
+        "poweradd": "0",
+        "ctrl": "0"
+      },
+      "numericReferences": [
+        3301,
+        3302
+      ]
+    }
+  ],
+  "3314": [
+    {
+      "source": "04_DMs.cns",
+      "label": "",
+      "attributes": {
+        "type": "S",
+        "movetype": "I",
+        "physics": "S",
+        "anim": "3309",
+        "velset": "0, 0"
+      },
+      "numericReferences": [
+        3309,
+        3315
+      ]
+    }
+  ],
+  "3315": [
+    {
+      "source": "04_DMs.cns",
+      "label": "",
+      "attributes": {
+        "type": "A",
+        "movetype": "A",
+        "physics": "N",
+        "anim": "3310",
+        "velset": "6.5,-8.2",
+        "poweradd": "0",
+        "ctrl": "0"
+      },
+      "numericReferences": [
+        3310,
+        3311
+      ]
+    }
+  ],
+  "3350": [
+    {
+      "source": "04_DMs.cns",
+      "label": "SDM, KOF Tradicional",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "S",
+        "velset": "0, 0",
+        "ctrl": "0",
+        "anim": "3350",
+        "juggle": "8"
+      },
+      "numericReferences": [
+        0,
+        3350,
+        3360,
+        4020,
+        4030
+      ]
+    }
+  ],
+  "3360": [
+    {
+      "source": "04_DMs.cns",
+      "label": "",
+      "attributes": {
+        "type": "A",
+        "movetype": "A",
+        "physics": "N",
+        "anim": "3351",
+        "velset": "9.0,-4.5",
+        "poweradd": "0",
+        "ctrl": "0"
+      },
+      "numericReferences": [
+        3351,
+        3355,
+        3370
+      ]
+    }
+  ],
+  "3370": [
+    {
+      "source": "04_DMs.cns",
+      "label": "",
+      "attributes": {
+        "type": "S",
+        "movetype": "I",
+        "physics": "S",
+        "velset": "0, 0",
+        "ctrl": "0",
+        "anim": "3352"
+      },
+      "numericReferences": [
+        0,
+        3352
+      ]
+    }
+  ],
+  "3351": [
+    {
+      "source": "04_DMs.cns",
+      "label": "SDM, Real Bout 1 style.",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "S",
+        "velset": "0, 0",
+        "ctrl": "0",
+        "anim": "3360",
+        "juggle": "8"
+      },
+      "numericReferences": [
+        0,
+        3360,
+        3361,
+        4020,
+        4030
+      ]
+    }
+  ],
+  "3361": [
+    {
+      "source": "04_DMs.cns",
+      "label": "",
+      "attributes": {
+        "type": "A",
+        "movetype": "A",
+        "physics": "N",
+        "anim": "3361",
+        "velset": "9.0,-4.5",
+        "poweradd": "0",
+        "ctrl": "0"
+      },
+      "numericReferences": [
+        3355,
+        3361,
+        3366,
+        3371
+      ]
+    }
+  ],
+  "3371": [
+    {
+      "source": "04_DMs.cns",
+      "label": "",
+      "attributes": {
+        "type": "S",
+        "movetype": "I",
+        "physics": "S",
+        "velset": "0, 0",
+        "ctrl": "0",
+        "anim": "3362"
+      },
+      "numericReferences": [
+        0,
+        3362
+      ]
+    }
+  ],
+  "350": [
+    {
+      "source": "05_Others.cns",
+      "label": "Evasiones, Rollings y esas cosas / Evasion",
+      "attributes": {
+        "type": "S",
+        "movetype": "I",
+        "physics": "S",
+        "anim": "350",
+        "velset": "0",
+        "ctrl": "0",
+        "sprpriority": "-1"
+      },
+      "numericReferences": [
+        0,
+        350
+      ]
+    }
+  ],
+  "355": [
+    {
+      "source": "05_Others.cns",
+      "label": "Dodge ret",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "S",
+        "juggle": "4",
+        "velset": "0,0",
+        "ctrl": "0",
+        "anim": "355"
+      },
+      "numericReferences": [
+        0,
+        355
+      ]
+    }
+  ],
+  "360": [
+    {
+      "source": "05_Others.cns",
+      "label": "Roll F",
+      "attributes": {
+        "type": "S",
+        "movetype": "I",
+        "physics": "N",
+        "ctrl": "0",
+        "anim": "360",
+        "velset": "0, 0"
+      },
+      "numericReferences": [
+        0,
+        10,
+        360
+      ]
+    }
+  ],
+  "370": [
+    {
+      "source": "05_Others.cns",
+      "label": "Roll B",
+      "attributes": {
+        "type": "S",
+        "movetype": "I",
+        "physics": "N",
+        "ctrl": "0",
+        "anim": "370",
+        "velset": "0, 0"
+      },
+      "numericReferences": [
+        0,
+        10,
+        370
+      ]
+    }
+  ],
+  "365": [
+    {
+      "source": "05_Others.cns",
+      "label": "Roll F escape",
+      "attributes": {
+        "type": "S",
+        "movetype": "I",
+        "physics": "N",
+        "ctrl": "0",
+        "anim": "360",
+        "velset": "0, 0"
+      },
+      "numericReferences": [
+        0,
+        10,
+        360
+      ]
+    }
+  ],
+  "375": [
+    {
+      "source": "05_Others.cns",
+      "label": "Roll B escape",
+      "attributes": {
+        "type": "S",
+        "movetype": "I",
+        "physics": "N",
+        "ctrl": "0",
+        "anim": "370",
+        "velset": "0, 0"
+      },
+      "numericReferences": [
+        0,
+        370
+      ]
+    }
+  ],
+  "790": [
+    {
+      "source": "05_Others.cns",
+      "label": "ADVANCE / EXTRA actions / ADVANVE MODE (Ehnyd)",
+      "attributes": {
+        "type": "S",
+        "movetype": "I",
+        "physics": "S",
+        "anim": "790",
+        "velset": "0,0",
+        "ctrl": "0"
+      },
+      "numericReferences": [
+        0,
+        2,
+        790,
+        791,
+        1100,
+        4100,
+        4102,
+        4105,
+        4107
+      ]
+    }
+  ],
+  "910": [
+    {
+      "source": "05_Others.cns",
+      "label": "EXTRA (Zelgadis)",
+      "attributes": {
+        "type": "S",
+        "movetype": "I",
+        "physics": "S",
+        "anim": "910",
+        "velset": "0",
+        "ctrl": "0"
+      },
+      "numericReferences": [
+        910,
+        911
+      ]
+    }
+  ],
+  "911": [
+    {
+      "source": "05_Others.cns",
+      "label": "Power up",
+      "attributes": {
+        "type": "S",
+        "movetype": "I",
+        "physics": "S",
+        "anim": "911"
+      },
+      "numericReferences": [
+        7,
+        911,
+        912,
+        913
+      ]
+    }
+  ],
+  "912": [
+    {
+      "source": "05_Others.cns",
+      "label": "Power up (end)",
+      "attributes": {
+        "type": "S",
+        "movetype": "I",
+        "physics": "S",
+        "anim": "912"
+      },
+      "numericReferences": [
+        0,
+        912
+      ]
+    }
+  ],
+  "913": [
+    {
+      "source": "05_Others.cns",
+      "label": "Power up (maxed out)",
+      "attributes": {
+        "type": "S",
+        "movetype": "I",
+        "physics": "S",
+        "anim": "912"
+      },
+      "numericReferences": [
+        0,
+        791,
+        912
+      ]
+    }
+  ],
+  "800": [
+    {
+      "source": "05_Others.cns",
+      "label": "Grapple Attacks / SP Grapple",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "S",
+        "ctrl": "0",
+        "anim": "800",
+        "velset": "0, 0"
+      },
+      "numericReferences": [
+        225,
+        800
+      ]
+    }
+  ],
+  "805": [
+    {
+      "source": "05_Others.cns",
+      "label": "",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "S",
+        "anim": "805",
+        "velset": "0, 0",
+        "poweradd": "0",
+        "sprpriority": "1"
+      },
+      "numericReferences": [
+        0,
+        805,
+        4090
+      ]
+    }
+  ],
+  "806": [
+    {
+      "source": "05_Others.cns",
+      "label": "",
+      "attributes": {
+        "type": "A",
+        "movetype": "H",
+        "physics": "N",
+        "ctrl": "0",
+        "sprpriority": "0"
+      },
+      "numericReferences": [
+        806,
+        5100
+      ]
+    }
+  ],
+  "850": [
+    {
+      "source": "05_Others.cns",
+      "label": "SK Grapple",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "S",
+        "ctrl": "0",
+        "anim": "850",
+        "velset": "0, 0"
+      },
+      "numericReferences": [
+        235,
+        850
+      ]
+    }
+  ],
+  "855": [
+    {
+      "source": "05_Others.cns",
+      "label": "",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "S",
+        "anim": "855",
+        "velset": "0, 0",
+        "poweradd": "0"
+      },
+      "numericReferences": [
+        0,
+        855,
+        2310,
+        4090
+      ]
+    }
+  ],
+  "856": [
+    {
+      "source": "05_Others.cns",
+      "label": "",
+      "attributes": {
+        "type": "A",
+        "movetype": "H",
+        "physics": "N",
+        "ctrl": "0"
+      },
+      "numericReferences": [
+        856,
+        5100
+      ]
+    }
+  ],
+  "880": [
+    {
+      "source": "05_Others.cns",
+      "label": "SP Air Grapple",
+      "attributes": {
+        "type": "A",
+        "movetype": "A",
+        "physics": "A",
+        "ctrl": "0",
+        "anim": "880"
+      },
+      "numericReferences": [
+        880
+      ]
+    }
+  ],
+  "885": [
+    {
+      "source": "05_Others.cns",
+      "label": "",
+      "attributes": {
+        "type": "A",
+        "movetype": "A",
+        "physics": "N",
+        "anim": "885",
+        "velset": "0, 0",
+        "poweradd": "0",
+        "sprpriority": "2"
+      },
+      "numericReferences": [
+        885,
+        886,
+        4090
+      ]
+    }
+  ],
+  "886": [
+    {
+      "source": "05_Others.cns",
+      "label": "",
+      "attributes": {
+        "type": "S",
+        "movetype": "A",
+        "physics": "S",
+        "velset": "0, 0",
+        "anim": "886"
+      },
+      "numericReferences": [
+        52,
+        886,
+        2310
+      ]
+    }
+  ],
+  "890": [
+    {
+      "source": "05_Others.cns",
+      "label": "",
+      "attributes": {
+        "type": "A",
+        "movetype": "H",
+        "physics": "N",
+        "velset": "0, 0",
+        "ctrl": "0",
+        "sprpriority": "0"
+      },
+      "numericReferences": [
+        890,
+        891
+      ]
+    }
+  ],
+  "891": [
+    {
+      "source": "05_Others.cns",
+      "label": "",
+      "attributes": {
+        "type": "A",
+        "movetype": "H",
+        "physics": "N",
+        "velset": "0, 0"
+      },
+      "numericReferences": [
+        5100
+      ]
+    }
+  ],
+  "330": [
+    {
+      "source": "05_Others.cns",
+      "label": "Otros / Wall Jump",
+      "attributes": {
+        "type": "A",
+        "movetype": "I",
+        "physics": "A",
+        "juggle": "8",
+        "poweradd": "0",
+        "ctrl": "0",
+        "anim": "330",
+        "velset": "-10,0",
+        "sprpriority": "2"
+      },
+      "numericReferences": [
+        1,
+        330
+      ]
+    }
+  ]
+}
