@@ -44,7 +44,7 @@
     "hi": "Eliminate opposing infield players or hold the lead before time runs out to win the match."
   },
   "entry": "index.html",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "publishedOn": "2026-12-07",
   "updatedOn": "2026-12-07",
   "tags": [
@@ -82,7 +82,7 @@
     "screenshots": []
   },
   "integration": "native-sdk",
-  "referenceGame": "Dodge Danpei (Google Drive Arcade Archive v05-d781940d)",
+  "referenceGame": "Dodge Danpei (Google Drive Arcade Archive v06-59c7cf63, 2026-12-07)",
   "supportedLocales": [
     "ko",
     "en",

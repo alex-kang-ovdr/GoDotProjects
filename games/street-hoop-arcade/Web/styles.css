@@ -46,3 +46,18 @@
 .motion-inspector>span{display:flex;min-width:0;flex-direction:column;gap:4px;color:var(--muted);font-size:12px}
 .motion-inspector b{color:var(--text);font-size:14px;font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:600px){.motion-toolbar{gap:9px}.motion-toolbar select{max-width:none;flex-basis:145px}.motion-toolbar .check-label{margin-left:0}.motion-rate{margin-left:auto}.motion-inspector{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 8px}.motion-summary{gap:9px;font-size:12px}}
+
+/* Presentation inspection stays below the native game framebuffer. */
+#fx-cycle{margin-left:auto;font-variant-numeric:tabular-nums}
+.fx-progress{height:4px;overflow:hidden;background:#26352c;margin:0 0 16px;border-radius:2px}
+.fx-progress>i,.fx-cue-bar>i{display:block;height:100%;background:var(--orange);width:0;transition:none}
+.fx-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:14px}
+.fx-summary>span{display:flex;flex-direction:column;gap:4px;color:var(--muted);font-size:12px}
+.fx-summary b{font-size:14px;color:var(--text);font-weight:600;font-variant-numeric:tabular-nums}
+.fx-cues{border-top:1px solid var(--border);padding-top:8px;min-height:45px}
+.fx-empty{font-size:13px;color:var(--muted);margin:8px 0}
+.fx-cue{display:grid;grid-template-columns:minmax(100px,1fr) minmax(70px,.7fr) 100px minmax(90px,1.5fr);gap:12px;align-items:center;min-height:32px;font-size:13px}
+.fx-cue strong{font-size:13px;font-weight:600}.fx-cue-phase{color:var(--muted)}
+.fx-cue-tick{color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fx-cue-bar{height:5px;overflow:hidden;background:#26352c;border-radius:1px}
+@media(max-width:600px){.fx-cue{grid-template-columns:minmax(80px,1fr) 70px 88px;gap:5px 8px;padding:5px 0}.fx-cue-bar{grid-column:1/-1}.fx-summary{gap:10px}.fx-summary>span{font-size:12px}.fx-summary b{font-size:13px}.console-nav .tabs{gap:13px}.console-nav .tabs button{font-size:12px}}

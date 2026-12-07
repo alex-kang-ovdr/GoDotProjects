@@ -9,10 +9,11 @@
   <script src="playhub-bridge.js" data-game-id="srw-generation"></script>
 
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#09111d">
-<meta name="description" content="슈퍼로봇대전 V의 전술 전투를 참고한 웹 프로토타입. 네 기체와 세 미션을 브라우저에서 플레이하세요.">
+<meta name="description" content="슈퍼로봇대전 V의 전술 전투를 참고한 웹 프로토타입. 전체 등록 기체·캐릭터 도감, 4기 출격 편성과 전투 연출을 브라우저에서 즐기세요.">
 <title>슈퍼로봇대전 V · Web Battle</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M3 7 29 30 32 57 35 30 61 7 42 36 32 62 22 36Z' fill='%237af0da'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M3 7 29 30 32 57 35 30 61 7 42 36 32 62 22 36Z' fill='%23dfc57c'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="./roster.css">
 </head>
 <body>
 <div class="app" id="app">
@@ -22,7 +23,7 @@
 </header>
 <section class="top-toolbar" aria-label="개발 및 실행 설정">
  <div class="toolbar-group"><span class="tiny-label">MISSION</span><select id="missionSelect" aria-label="미션 선택"></select><select id="difficultySelect" aria-label="난이도"><option value="normal">노멀</option><option value="easy">이지</option><option value="hard">하드</option></select><button id="restartBtn" title="현재 미션 다시 시작">재시작</button></div>
- <div class="toolbar-group"><label class="check-label"><input id="animationToggle" type="checkbox" checked><span>전투 연출</span></label><select id="speedSelect" aria-label="전투 연출 배속"><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select><button id="audioBtn" class="muted" aria-pressed="false" title="효과음 켜기">효과음 OFF</button></div>
+ <div class="toolbar-group"><label class="check-label"><input id="animationToggle" type="checkbox" checked><span>전투 연출</span></label><select id="speedSelect" aria-label="전투 연출 배속"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select><button id="audioBtn" class="muted" aria-pressed="false" title="효과음 켜기">효과음 OFF</button></div>
 </section>
 <main class="game-shell" id="gameShell">
  <div class="mission-hud">
@@ -45,9 +46,9 @@
  <div id="battleOverlay" class="battle-overlay hidden" aria-label="전투 연출"><canvas id="battleCanvas"></canvas><div class="battle-hud" id="battleHud"></div><div class="battle-label" id="battleLabel"></div><button id="skipBattleBtn" class="battle-skip">연출 넘기기 <kbd>SPACE</kbd></button></div>
  <div id="resultOverlay" class="result-overlay hidden"></div>
 </main>
-<section id="playbackBar" class="playback-bar hidden" aria-label="전투 연출 프레임 제어"><button id="pauseBattleBtn">일시정지</button><button id="prevFrameBtn" title="이전 프레임">−1F</button><input id="timelineRange" type="range" min="0" max="300" value="0" aria-label="전투 연출 프레임"><button id="nextFrameBtn" title="다음 프레임">+1F</button><output id="frameLabel">0 F</output><label class="check-label"><input id="socketToggle" type="checkbox">발사점</label></section>
+<section id="playbackBar" class="playback-bar hidden" aria-label="전투 연출 프레임 제어"><button id="pauseBattleBtn">일시정지</button><select id="phaseJump" aria-label="전투 연출 구간"><option value="">구간</option><option value="ready">준비</option><option value="cutin">컷인</option><option value="fire">발사</option><option value="hit">명중</option><option value="finish">마무리</option></select><button id="prevFrameBtn" title="이전 프레임">−1F</button><input id="timelineRange" type="range" min="0" max="300" value="0" aria-label="전투 연출 프레임"><button id="nextFrameBtn" title="다음 프레임">+1F</button><output id="frameLabel">0 F</output><label class="check-label"><input id="socketToggle" type="checkbox">발사점</label><label class="check-label"><input id="cameraToggle" type="checkbox" checked>카메라</label><label class="check-label" title="최종 확대 시 보간을 끄고 픽셀 경계를 확인합니다."><input id="pixelToggle" type="checkbox">픽셀</label></section>
 <footer class="bottom-toolbar">
- <div class="footer-left"><span class="tiny-label">FIELD TOOLS</span><button id="hangarBtn">기체 개조</button><button id="studioBtn">연출실 · 에셋</button><button id="devBtn" aria-expanded="false">테스트 · 치트</button><span id="creditsDisplay" class="credits">CREDIT <b>0</b></span></div>
+ <div class="footer-left"><span class="tiny-label">FIELD TOOLS</span><button id="rosterBtn" class="roster-entry">도감 · 편성</button><button id="hangarBtn">기체 개조</button><button id="studioBtn">연출실 · 에셋</button><button id="devBtn" aria-expanded="false">테스트 · 치트</button><span id="creditsDisplay" class="credits">CREDIT <b>0</b></span></div>
  <span class="build-note">WEB PROTOTYPE <span>·</span> V 2017</span>
 </footer>
 <section id="devPanel" class="dev-panel hidden" aria-label="테스트 및 치트 도구">

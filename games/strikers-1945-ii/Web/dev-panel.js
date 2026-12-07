@@ -100,7 +100,7 @@ export function mountDevPanel({game,beforeAction=()=>{},afterAction=()=>{},readM
   for(const[id,action]of [['clearBulletsBtn','clearBullets'],['clearEnemiesBtn','clearEnemies'],['clearItemsBtn','clearItems'],['clearEffectsBtn','clearEffects'],['checkpointSaveBtn','checkpointSave'],['checkpointLoadBtn','checkpointLoad']])bind(id,action);
   $('metricsResetBtn').addEventListener('click',()=>{resetMetrics();note('측정 초기화');refresh();});
   $('reportBtn').addEventListener('click',()=>{
-    const report={...dev.report(),build:'1.4.0',capturedAt:new Date().toISOString(),performance:readMetrics(),viewport:{width:innerWidth,height:innerHeight,dpr:devicePixelRatio},runtime:{visibility:document.visibilityState}};
+    const report={...dev.report(),build:'1.5.0',capturedAt:new Date().toISOString(),performance:readMetrics(),viewport:{width:innerWidth,height:innerHeight,dpr:devicePixelRatio},runtime:{visibility:document.visibilityState}};
     const blob=new Blob([JSON.stringify(report,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),link=document.createElement('a');
     link.href=url;link.download='strikers-diagnostics-'+new Date().toISOString().replace(/[:.]/g,'-')+'.json';link.hidden=true;document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);note('진단 JSON 저장');
   });

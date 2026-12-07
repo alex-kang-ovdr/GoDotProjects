@@ -1,5 +1,6 @@
 import { createPlayerSprite, createPlayerPose, PLAYER_FLIP_LIFT, createEnemySprite, createBossSprite } from './arcade-sprites.js';
 import { createTerrain, createCloudLayer } from './arcade-terrain.js';
+import { drawBossMechanisms, drawEnemyTurret } from './arcade-boss-art.js';
 
 const TILE=960;
 export const PLANE_COLORS={p38:'#a9ccff',f5u:'#3798f8',ta152:'#a0b93e',ki84:'#e2e6df',j7w:'#12b894',mosquito:'#dcbf8d'};
@@ -33,9 +34,9 @@ function rotatedSprite(source,step){
 
 export class ArcadeArt {
   constructor(){
-    this.planes={};this.enemies={};this.terrain={};this.clouds=createCloudLayer();this.planeFrames=new Map();this.enemyFrames=new Map();
+    this.planes={};this.enemies={};this.terrain={};this.clouds=createCloudLayer();this.planeFrames=new Map();this.enemyFrames=new Map();this.mechanismLayers=new Map();
     for(const id of Object.keys(PLANE_COLORS))this.planes[id]=asset(createPlayerSprite(id));
-    for(const id of ['scout','fighter','heavy','carrier','tank','boat'])this.enemies[id]=asset(createEnemySprite(id));
+    for(const id of ['scout','fighter','heavy','carrier','tank','boat'])this.enemies[id]=asset(createEnemySprite(id,{dynamicTurret:true}));
     for(let i=0;i<8;i++){this.enemies['boss'+i]=asset(createBossSprite(i));this.enemies['boss'+i+'damaged']=asset(createBossSprite(i,1));}
   }
   background(ctx,theme='ocean',scroll=0,time=0){
@@ -62,7 +63,7 @@ export class ArcadeArt {
     if(shadow){ctx.save();ctx.globalAlpha*=.68;ctx.drawImage(a.shadow,left+Math.round(7*scale),top+Math.round(12*scale));ctx.restore();}
     ctx.drawImage(a.sprite,left,top);ctx.restore();
   }
-  enemy(ctx,type,x,y,{angle=0,phase=0,time=0,flash=0}={}){
+  enemy(ctx,type,x,y,{angle=0,phase=0,time=0,flash=0,turrets,transition=0,wreck=false,turretAngle=Math.PI/2,turretRecoil=0,turretFlash=0,recoil=0,muzzle=0}={}){
     const boss=type.startsWith('boss'),kind=boss&&phase>0?type+'damaged':type,step=((Math.round(angle/(Math.PI/32))%64)+64)%64,key=`${kind}:${step}`;
     if(!this.enemyFrames.has(key))cacheAsset(this.enemyFrames,key,asset(rotatedSprite((this.enemies[kind]||this.enemies.fighter).sprite,step)),256);
     const a=this.enemyFrames.get(key),s=a.sprite,dx=-Math.floor(s.width/2),dy=-Math.floor(s.height/2);
@@ -70,12 +71,19 @@ export class ArcadeArt {
     if(type!=='tank'){ctx.save();ctx.globalAlpha*=boss?.8:.7;ctx.drawImage(a.shadow,dx+7,dy+11);ctx.restore();}
     ctx.drawImage(s,dx,dy);
     if(flash>0&&Math.floor(time*60)%3===0){ctx.save();ctx.globalAlpha*=.82;ctx.drawImage(a.flash,dx,dy);ctx.restore();}
-    if(boss){
-      const pulse=Math.floor(time*7)%2;for(const xx of [-35,35])rect(ctx,pulse?'#ffff6b':'#f33a0d',xx,-23,2,2);
-      if(phase>0){
-        for(const xx of [-39,40]){
-          if(Math.floor(time*15+xx)%3===0){rect(ctx,'#af2108',xx-3,-5,6,5);rect(ctx,'#ff4b08',xx-2,-7,4,6);rect(ctx,'#ffcc31',xx-1,-6,2,4);rect(ctx,'#fff2b4',xx,-5,1,2);}
-        }
+    if(boss||type==='tank'||type==='boat'){
+      // Guns use the same world aim as their emitted bullets. The mechanisms
+      // share the body's nearest-pixel rotation, preserving binary alpha even
+      // when a boat turns or the flying boss banks.
+      const rotation=step*Math.PI/32,drawMechanisms=c=>boss?
+        drawBossMechanisms(c,Number(type.slice(4)),{time,phase,transition,wreck,turrets:turrets?.map(t=>({...t,angle:(t.angle??Math.PI/2)-rotation}))}):
+        drawEnemyTurret(c,type,{angle:turretAngle-rotation,recoil:turretRecoil||recoil,flash:turretFlash||muzzle});
+      if(step===0)drawMechanisms(ctx);
+      else{
+        let layer=this.mechanismLayers.get(type);
+        if(!layer){const source=(this.enemies[kind]||this.enemies.fighter).sprite;layer=document.createElement('canvas');layer.width=source.width;layer.height=source.height;this.mechanismLayers.set(type,layer);}
+        const lc=layer.getContext('2d');lc.setTransform(1,0,0,1,0,0);lc.clearRect(0,0,layer.width,layer.height);lc.translate(layer.width/2,layer.height/2);drawMechanisms(lc);
+        const rotated=rotatedSprite(layer,step);ctx.drawImage(rotated,-Math.floor(rotated.width/2),-Math.floor(rotated.height/2));
       }
     }
     ctx.restore();

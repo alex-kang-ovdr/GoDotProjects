@@ -48,11 +48,19 @@
 
         <section class="selection" id="selection" aria-labelledby="selection-title">
           <div class="selection-heading">
-            <div><p class="eyebrow">3 ON 3 · TEAM BATTLE</p><h1 id="selection-title">SELECT YOUR <em>TEAM</em></h1></div>
-            <div class="player-chip"><span>PLAYER</span><strong>01</strong></div>
+            <div><p class="eyebrow">THE KING OF FIGHTERS ’98</p><h1 id="selection-title">SELECT YOUR <em>TEAM</em></h1></div>
+            <div class="player-chip"><span>FIGHTERS</span><strong id="roster-total">51</strong></div>
           </div>
-          <div class="roster" id="roster" aria-label="캐릭터 선택"></div>
-          <div class="team-strip"><span class="team-strip-label">YOUR<br><strong>LINEUP</strong></span><div id="team-slots" class="team-slots" aria-label="출전 순서"></div><button id="random-button" class="shuffle-button" type="button" title="팀 무작위 선택" aria-label="팀 무작위 선택">↻</button></div>
+          <div class="roster-toolbar">
+            <div class="roster-filters" aria-label="캐릭터 분류"><button data-roster-filter="all" type="button" aria-pressed="true">전체 <span>51</span></button><button data-roster-filter="normal" type="button" aria-pressed="false">기본 <span>38</span></button><button data-roster-filter="variant" type="button" aria-pressed="false">EX·오로치 <span>12</span></button><button data-roster-filter="boss" type="button" aria-pressed="false">보스 <span>1</span></button></div>
+            <label class="roster-search"><span aria-hidden="true">⌕</span><input id="roster-search" type="search" placeholder="이름 / 팀 검색" aria-label="캐릭터 이름 또는 팀 검색" autocomplete="off" spellcheck="false"></label>
+          </div>
+          <div class="roster-stage">
+            <aside class="fighter-focus" aria-label="살펴보는 캐릭터"><canvas id="focus-portrait" width="120" height="140" aria-hidden="true"></canvas><div class="focus-caption"><span id="focus-kind">KOF ’98</span><h2 id="focus-name">KYO</h2><p id="focus-korean">쿠사나기 쿄</p><p id="focus-team">JAPAN TEAM</p><button id="focus-commands" type="button">기술표 <span aria-hidden="true">↗</span></button></div></aside>
+            <div class="roster-board"><div class="roster" id="roster" aria-label="캐릭터 선택"></div><p id="roster-empty" class="roster-empty" hidden>검색한 캐릭터가 없습니다.</p></div>
+          </div>
+          <p class="restoration-note" id="focus-note" hidden></p>
+          <div class="team-strip"><div class="team-side" aria-label="편집할 팀"><button data-team-side="0" type="button" aria-pressed="true">1P</button><button data-team-side="1" type="button" aria-pressed="false">CPU</button></div><div id="team-slots" class="team-slots" aria-label="출전 순서"></div><button id="random-button" class="shuffle-button" type="button" title="현재 팀 무작위 선택" aria-label="현재 팀 무작위 선택">↻</button></div>
           <div class="match-setup">
             <label class="setup-field"><span>MODE</span><select id="mode-select" aria-label="게임 모드"><option value="arcade">CPU 대전</option><option value="training">트레이닝</option><option value="versus">로컬 2P</option></select></label>
             <label class="setup-field"><span>STAGE</span><select id="stage-select" aria-label="스테이지"><option value="osaka">Japan Street</option><option value="harbor">USA Wharf</option><option value="temple">Japan Temple</option></select></label>
@@ -74,6 +82,23 @@
         <p class="key-legend"><span><kbd>WASD</kbd> 이동</span><span><kbd>J K U I</kbd> 공격</span><span><kbd>L</kbd> 필살기</span><span><kbd>O</kbd> 초필살기</span><span><kbd>M</kbd> MAX</span></p>
         <div class="performance"><span id="fps-value">60</span> FPS <i></i><span>60 Hz</span></div>
       </div>
+
+      <section class="technique-panel" id="technique-panel" aria-labelledby="technique-title" hidden>
+        <div class="technique-header">
+          <div class="technique-heading"><h2 id="technique-title">전체 기술 <span id="technique-count">0 / 0</span></h2><p id="technique-fighter">1P</p></div>
+          <div class="technique-controls"><div class="technique-side" aria-label="기술을 사용할 선수"><button type="button" data-technique-side="0" aria-pressed="true">1P</button><button type="button" data-technique-side="1" aria-pressed="false" hidden>2P</button></div><button type="button" id="technique-toggle" aria-expanded="true" aria-controls="technique-body">접기</button></div>
+        </div>
+        <div id="technique-body">
+          <div class="technique-toolbar">
+            <div class="technique-filters" aria-label="기술 분류"><button type="button" data-technique-filter="all" aria-pressed="true">전체 <span>0</span></button><button type="button" data-technique-filter="normal" aria-pressed="false">기본 <span>0</span></button><button type="button" data-technique-filter="special" aria-pressed="false">필살 <span>0</span></button><button type="button" data-technique-filter="super" aria-pressed="false">초필살 <span>0</span></button><button type="button" data-technique-filter="followup" aria-pressed="false">파생 <span>0</span></button><button type="button" data-technique-filter="system" aria-pressed="false">공통 <span>0</span></button></div>
+            <input type="search" id="technique-search" aria-label="현재 선수 기술 검색" placeholder="기술 검색" autocomplete="off" spellcheck="false">
+          </div>
+          <p class="technique-hint">공중기는 점프 후 사용합니다. 초필살기는 파워 1칸이 필요합니다.</p>
+          <div class="technique-list" id="technique-list" aria-label="현재 선수의 기술 버튼"></div>
+          <p id="technique-empty" class="technique-empty" hidden>해당하는 기술이 없습니다.</p>
+          <p id="technique-feedback" class="technique-feedback" role="status" aria-live="polite" aria-atomic="true"></p>
+        </div>
+      </section>
     </section>
 
     <section class="lab" aria-label="개발 및 테스트 도구">
@@ -85,10 +110,10 @@
         <button data-command="reset" type="button">위치 초기화</button><button data-command="heal" type="button">체력 회복</button>
       </div>
       <div class="lab-panel" id="panel-debug" role="tabpanel" hidden>
-        <label class="check"><input type="checkbox" data-option="hitboxes"><span>히트박스</span></label><label class="check"><input type="checkbox" data-option="scanlines"><span>CRT 스캔라인</span></label>
+        <label class="check"><input type="checkbox" data-option="hitboxes"><span>히트박스</span></label><label class="check"><input type="checkbox" data-option="effects" checked><span>FX</span></label><label class="check"><input type="checkbox" data-option="stageMotion" checked><span>배경 모션</span></label><label class="check"><input type="checkbox" data-option="scanlines"><span>CRT 스캔라인</span></label>
         <label class="inline-field">속도 <select data-option="speed" aria-label="시뮬레이션 속도"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option></select></label>
         <button data-command="step" title="일시정지 후 1프레임 진행" type="button">1프레임 진행</button><span class="frame-readout">FRAME <output id="frame-value">0</output></span>
-        <div class="motion-readouts" aria-label="원본 애니메이션 프레임 정보"><p><b>1P</b><output id="motion-0">동작 준비 중</output></p><p><b>2P</b><output id="motion-1">동작 준비 중</output></p><small>CEL: 동작의 현재 그림 · HOLD: 그림 유지 시간 · AIR 60 Hz: 변환본에 기록된 프레임 타이밍</small></div>
+        <div class="motion-readouts" aria-label="원본 애니메이션 프레임 정보"><p><b>1P</b><output id="motion-0">동작 준비 중</output></p><p><b>2P</b><output id="motion-1">동작 준비 중</output></p><p><b>FX</b><output id="fx-readout">0</output></p><small>CEL: 동작의 현재 그림 · HOLD: 그림 유지 시간 · AIR 60 Hz: 변환본에 기록된 프레임 타이밍</small></div>
       </div>
       <div class="lab-panel" id="panel-cheats" role="tabpanel" hidden>
         <label class="check"><input type="checkbox" data-option="invulnerable"><span>1P 무적</span></label><label class="check"><input type="checkbox" data-option="infinitePower"><span>파워 무한</span></label>
@@ -101,7 +126,7 @@
   <dialog id="help-dialog" aria-labelledby="help-title">
     <div class="dialog-header"><div><p class="eyebrow">PLAYER'S GUIDE</p><h2 id="help-title">HOW TO PLAY</h2></div><button id="close-help-button" class="close-button" type="button" aria-label="닫기">×</button></div>
     <div class="dialog-body">
-      <p class="help-intro">3명의 파이터가 차례로 출전합니다. 상대 팀을 모두 쓰러뜨리면 승리! A/B/C/D는 약손/약발/강손/강발입니다.</p>
+      <p class="help-intro">3명의 파이터가 차례로 출전합니다. 상대 팀을 모두 쓰러뜨리면 승리! A/B/C/D는 약손/약발/강손/강발입니다. 게임 아래 전체 기술 패널에서 각 기술의 약·강 버전을 버튼으로 사용할 수 있습니다.</p>
       <div class="help-columns">
         <section><h3>기본 조작 &amp; 단축키</h3><dl class="control-list">
           <div><dt>이동 · 점프 · 앉기</dt><dd><kbd>WASD</kbd> / 방향키</dd></div>
@@ -111,7 +136,7 @@
           <div><dt>필살기 1 / 2</dt><dd><kbd>L</kbd> / <kbd>H</kbd></dd></div>
           <div><dt>대공기</dt><dd><kbd>Y</kbd></dd></div>
           <div><dt>초필살기 1 / 2</dt><dd><kbd>O</kbd> / <kbd>N</kbd></dd></div>
-          <div><dt>MAX 발동</dt><dd><kbd>M</kbd> / B+C</dd></div>
+          <div><dt>MAX 발동</dt><dd><kbd>M</kbd> / A+B+C</dd></div>
           <div><dt>일시정지</dt><dd><kbd>P</kbd></dd></div>
         </dl></section>
         <section><h3>커맨드 &amp; 2P</h3><dl class="control-list">
@@ -124,8 +149,8 @@
           <div><dt>2P 필살 / 초필살</dt><dd>숫자패드 <kbd>0</kbd> / <kbd>.</kbd></dd></div>
         </dl></section>
       </div>
-      <h3 class="moves-title">FIGHTER COMMANDS</h3><div class="move-list" id="move-list"></div>
-      <p class="about-note">KOF ’98 스프라이트와 공개 MUGEN 변환본의 AIR 애니메이션을 바탕으로 색상·동작을 복원했습니다. 판정·대미지·AI 등 전투 로직은 웹용 재구성입니다. 마이는 Ehnyd의 ’98 기반 변환본을 사용하며 일부 UM 자료가 포함됩니다. 원작 캐릭터와 그래픽 © SNK.</p>
+      <div class="moves-heading"><h3 class="moves-title">FIGHTER COMMANDS</h3><select id="command-fighter" aria-label="기술표 캐릭터"></select></div><div class="move-list" id="move-list"></div>
+      <p class="about-note">KOF ’98의 전체 로스터를 기준으로 SNK 스프라이트와 공개 MUGEN 변환본의 AIR·CNS 자료를 연결했습니다. 원본 픽셀과 동작 데이터를 사용하며, 전투 엔진과 AI는 웹용 재구성입니다. 유리 및 유리·마이·빌리의 EX형은 확인된 자료를 사용하는 호환 구성으로 표시합니다. 일부 초상화는 해당 캐릭터의 원본 본체 픽셀을 사용합니다. 원작 캐릭터와 그래픽 © SNK.</p>
       <p class="source-links"><a href="https://github.com/fabioad/kof98_port_snes/tree/2074be8fdeab811984bbb8584b5cc39b20cfa9d4/assets/characters" target="_blank" rel="noopener noreferrer">스프라이트·동작 자료</a><a href="https://web.archive.org/web/20160108182533/http://www.vrgproductions.mugenimperiolatino.com/Characters/98Mai.zip" target="_blank" rel="noopener noreferrer">Mai · Ehnyd 자료</a></p>
     </div>
   </dialog>

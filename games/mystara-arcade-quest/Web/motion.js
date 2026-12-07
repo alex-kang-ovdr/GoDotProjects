@@ -63,6 +63,15 @@ export const SPELLS={
  cureSerious:{id:'cureSerious',name:'큐어 시리어스',english:'CURE SERIOUS',level:4},
  cureCritical:{id:'cureCritical',name:'큐어 크리티컬',english:'CURE CRITICAL',level:5}
 };
+// Spell shapes follow the contemporary Magic User's Manual. These flight speeds,
+// visual holds and impact delays are reconstruction values, not ROM timing data.
+export const SPELL_EFFECTS={
+ magicMissile:{kind:'magicMissile',charge:'magicMissileCharge',release:'magicMissileRelease',releaseTicks:17,impact:'magicMissileImpact',speed:620,life:1.5,z:54,radius:18},
+ fireball:{kind:'fireball',charge:'fireballCharge',release:'fireballRelease',releaseTicks:12,impact:'explosion',speed:610,life:1.5,z:88,vz:-30,gravity:360,radius:45,impactRadius:140},
+ lightning:{kind:'lightning',release:'lightningRelease',life:.42,z:48,impactTick:1,activeTicks:7,depth:46},
+ iceStorm:{kind:'iceStorm',release:'iceStormRelease',life:.8,z:0,impactTick:12,activeTicks:1},
+ cloudkill:{kind:'cloudkill',life:1.15,z:0,impactTick:8,activeTicks:24}
+};
 export const CLASS_SPELLS={mage:['magicMissile','fireball','lightning','iceStorm','cloudkill'],elf:['magicMissile','invisibility','fireball','iceStorm'],cleric:['bless','holdPerson','striking','continualLight','cureSerious','cureCritical']};
 export const SPELL_BASE={mage:{1:8,3:5,4:3,5:2},elf:{1:5,2:3,3:3,4:2},cleric:{2:5,3:4,4:3,5:2}};
 export const CLASS_ITEMS={fighter:['none','dagger','hammer','oil','shield'],dwarf:['none','dagger','hammer','oil','shield'],cleric:['none','hammer','oil'],elf:['none','dagger','hammer','oil','arrow'],thief:['none','dagger','hammer','oil','sling'],mage:['none','dagger','oil']};

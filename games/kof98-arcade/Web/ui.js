@@ -1,12 +1,20 @@
 import { Game, ROSTER, COMMAND_LIST } from './engine.js';
+import {TEAMS} from './roster.js';
+import {TechniquePanel} from './technique-panel.js';
+import {getTechniques} from './technique-catalog.js';
 
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
 const setText = (selector, value) => { const element = $(selector); if (element.textContent !== value) element.textContent = value; };
-const names = { kyo: 'KYO', iori: 'IORI', terry: 'TERRY', mai: 'MAI', leona: 'LEONA', ryo: 'RYO' };
-const koreanNames = { kyo: '쿠사나기 쿄', iori: '야가미 이오리', terry: '테리 보가드', mai: '시라누이 마이', leona: '레오나', ryo: '료 사카자키' };
+const names = Object.fromEntries(ROSTER.map(character=>[character.id,character.short||character.name]));
+const koreanNames = Object.fromEntries(ROSTER.map(character=>[character.id,character.korean||character.koreanName||character.name]));
 const stageNames = { osaka: 'JAPAN STREET', harbor: 'USA WHARF', temple: 'JAPAN TEMPLE' };
 let team = ['kyo', 'terry', 'mai'];
+let opponent = ['iori', 'leona', 'ryo'];
+let teamSide = 0;
+let rosterFilter = 'all';
+let focusedFighter = 'kyo';
+let portraitRequest = 0;
 let lastPhase = 'select';
 let toastTimeout;
 let touchManual = null;
@@ -16,10 +24,13 @@ let assetsReady = false;
 let assetsLoading = true;
 let assetError = '';
 let starting = false;
+let startRequest = 0;
+let techniquePanel = null;
 
 try {
   const saved = JSON.parse(localStorage.getItem('kof98-ui') || '{}');
   if (Array.isArray(saved.team) && saved.team.length === 3 && new Set(saved.team).size === 3 && saved.team.every(id => names[id])) team = saved.team;
+  if (Array.isArray(saved.opponent) && saved.opponent.length === 3 && new Set(saved.opponent).size === 3 && saved.opponent.every(id => names[id])) opponent = saved.opponent;
   ['mode', 'stage', 'difficulty'].forEach(key => { if (saved[key] && $(`#${key}-select`).querySelector(`option[value="${saved[key]}"]`)) $(`#${key}-select`).value = saved[key]; });
 } catch {}
 
@@ -61,6 +72,7 @@ function updateState(state = {}) {
   $('#pause-text').textContent = state.paused ? '계속하기' : '일시정지';
   $('#fps-value').textContent = Math.round(state.fps || 60);
   $('#frame-value').textContent = state.frame ?? state.tick ?? 0;
+  $('#fx-readout').textContent = `${state.fx?.count??0}${state.fx?.actions?.length?' · '+state.fx.actions.join(' / '):''}`;
   $$('[data-command]').forEach(button => { button.disabled = !assetsReady || assetsLoading || Boolean(assetError) || phase === 'select' || (button.dataset.command === 'finish' && phase !== 'fight'); });
   $$('[data-action]').forEach(button => { button.disabled = !assetsReady || assetsLoading || Boolean(assetError) || phase === 'select'; });
   for (let side = 0; side < 2; side++) {
@@ -82,13 +94,15 @@ function updateState(state = {}) {
   $('#mode-label').textContent = phase === 'select' ? 'TEAM BATTLE' : ({ arcade: '1P VS CPU', training: 'TRAINING', versus: 'LOCAL 2P' }[mode] || 'TEAM BATTLE');
   if (phase === 'select') $('#stage-label').textContent = stageNames[$('#stage-select').value];
   else if (state.stage) $('#stage-label').textContent = stageNames[state.stage] || state.stage;
-  if (becameReady || (phase !== lastPhase && phase === 'select')) requestAnimationFrame(drawPortraits);
+  if (becameReady || (phase !== lastPhase && phase === 'select')) requestAnimationFrame(()=>{drawPortraits();focusFighter(focusedFighter);renderCommands($('#command-fighter').value||focusedFighter);});
+  techniquePanel?.update(state);
   lastPhase = phase;
 }
 
 const game = new Game($('#game'), {
   onUpdate: updateState,
   onEvent(event) {
+    techniquePanel?.handleEvent(event);
     if (event?.type === 'notice' && event.message) toast(event.message);
     if (event?.type === 'meter' && (event.player === undefined || event.player === 0)) toast(event.text);
     if (event?.type === 'command') {
@@ -98,9 +112,10 @@ const game = new Game($('#game'), {
   },
 });
 window.game = game;
+techniquePanel = new TechniquePanel($('#technique-panel'),game);
 
 function persist() {
-  try { localStorage.setItem('kof98-ui', JSON.stringify({team, mode: $('#mode-select').value, stage: $('#stage-select').value, difficulty: $('#difficulty-select').value})); } catch {}
+  try { localStorage.setItem('kof98-ui', JSON.stringify({team, opponent, mode: $('#mode-select').value, stage: $('#stage-select').value, difficulty: $('#difficulty-select').value})); } catch {}
 }
 
 function rosterEntry(id) { return ROSTER.find(character => character.id === id) || {id, name:names[id], korean:koreanNames[id]}; }
@@ -108,26 +123,30 @@ function rosterEntry(id) { return ROSTER.find(character => character.id === id) 
 function drawPortraits() {
   if (!assetsReady || !game.renderer?.portrait) return;
   $$('.fighter-card canvas').forEach(canvas => {
-    try { game.renderer.portrait(canvas.dataset.fighter, canvas); } catch (error) { console.warn('Portrait rendering failed:', canvas.dataset.fighter, error); }
+    try { game.renderer.portrait(canvas.dataset.fighter, canvas, {small:true}); } catch (error) { console.warn('Portrait rendering failed:', canvas.dataset.fighter, error); }
   });
 }
 
 function syncStartButton() {
-  $('#start-button').disabled = team.length !== 3 || !assetsReady || assetsLoading || Boolean(assetError) || starting;
+  $('#start-button').disabled = team.length !== 3 || opponent.length !== 3 || !assetsReady || assetsLoading || Boolean(assetError) || starting;
   $('#start-button').setAttribute('aria-busy', String(starting));
-  $('#selection-hint').textContent = assetError ? '리소스를 다시 불러온 후 시작할 수 있습니다.' : !assetsReady || assetsLoading ? '픽셀과 동작 데이터를 준비하고 있습니다.' : team.length === 3 ? '팀 준비 완료. 선수를 눌러 교체하세요.' : `${3 - team.length}명을 더 선택하세요. 선택 순서대로 출전합니다.`;
+  const current=teamSide?opponent:team;
+  $('#selection-hint').textContent = assetError ? '리소스를 다시 불러온 후 시작할 수 있습니다.' : !assetsReady || assetsLoading ? '캐릭터 선택을 준비하고 있습니다.' : current.length === 3 ? '선택 순서대로 출전합니다. 선수를 눌러 교체하세요.' : `${3 - current.length}명을 더 선택하세요. 선택 순서대로 출전합니다.`;
 }
 
 function renderTeam() {
+  const current=teamSide?opponent:team;
+  $$('[data-team-side]').forEach(button=>button.setAttribute('aria-pressed',String(Number(button.dataset.teamSide)===teamSide)));
+  $('[data-team-side="1"]').textContent=$('#mode-select').value==='versus'?'2P':'CPU';
   $$('.fighter-card').forEach(card => {
-    const index = team.indexOf(card.dataset.fighter);
+    const index = current.indexOf(card.dataset.fighter);
     card.classList.toggle('selected', index >= 0);
     card.setAttribute('aria-pressed', String(index >= 0));
     card.querySelector('.pick-order').textContent = index + 1;
   });
   $('#team-slots').replaceChildren();
   for (let i = 0; i < 3; i++) {
-    const id = team[i];
+    const id = current[i];
     const slot = document.createElement('button');
     slot.type = 'button';
     slot.className = `team-slot${id ? '' : ' empty'}`;
@@ -152,39 +171,114 @@ function renderTeam() {
 }
 
 function selectFighter(id) {
-  const index = team.indexOf(id);
-  if (index >= 0) team.splice(index, 1);
-  else if (team.length < 3) team.push(id);
-  else team[2] = id;
+  const current=teamSide?opponent:team;
+  const index = current.indexOf(id);
+  if (index >= 0) current.splice(index, 1);
+  else if (current.length < 3) current.push(id);
+  else current[2] = id;
+  focusFighter(id);
   renderTeam();
   game.unlockAudio?.();
 }
 
-for (const id of ['kyo', 'iori', 'terry', 'mai', 'leona', 'ryo']) {
+function fighterKind(character){return character.id==='omega_rugal'||character.kind==='boss'?'boss':character.variantOf||character.isVariant?'variant':'normal';}
+function teamInfo(character){const all=Array.isArray(TEAMS)?TEAMS:Object.values(TEAMS);return all.find(team=>team.id===(character.teamId||character.team))||{};}
+function filterRoster(){
+  const query=$('#roster-search').value.trim().toLowerCase();let count=0;
+  $$('.fighter-card').forEach(card=>{
+    const character=rosterEntry(card.dataset.fighter),group=teamInfo(character);
+    const text=[character.id,character.name,character.short,character.fullName,character.korean,character.koreanName,group.name,group.korean].filter(Boolean).join(' ').toLowerCase();
+    const visible=(rosterFilter==='all'||fighterKind(character)===rosterFilter)&&(!query||text.includes(query));
+    card.hidden=!visible;if(visible)count++;
+  });
+  $('#roster-empty').hidden=count!==0;
+  $$('[data-roster-filter]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.rosterFilter===rosterFilter)));
+}
+async function focusFighter(id){
+  const character=rosterEntry(id),group=teamInfo(character),request=++portraitRequest;
+  focusedFighter=id;
+  $('#focus-name').textContent=character.short||character.name;
+  $('#focus-korean').textContent=koreanNames[id];
+  $('#focus-team').textContent=group.name||character.team||'SINGLE ENTRY';
+  $('#focus-kind').textContent=(fighterKind(character)==='boss'?'BOSS · Ω':character.variantOf?(character.id.startsWith('orochi_')?'OROCHI':'EX VERSION'):'KOF ’98')+(character.restoration==='compatibility'?' · 호환':'');
+  $('#focus-note').textContent=character.restorationNote||'';$('#focus-note').hidden=!character.restorationNote;
+  $$('.fighter-card.focused').forEach(card=>card.classList.remove('focused'));
+  $(`.fighter-card[data-fighter="${id}"]`)?.classList.add('focused');
+  if(!assetsReady)return;
+  game.renderer.portrait(id,$('#focus-portrait'));
+  try{await game.renderer.spriteBank.ensurePortrait(id);if(request===portraitRequest)game.renderer.portrait(id,$('#focus-portrait'));}catch{/* The always-resident original small portrait remains visible. */}
+}
+function renderCommands(id){
+  const character=rosterEntry(id),profile=game.renderer?.spriteBank?.profiles?.[id];
+  const techniques=getTechniques(id,game.motionData);
+  const rows=techniques.length?techniques.map(move=>[[move.label,move.strength].filter(Boolean).join(' · '),[move.air?'공중':move.near?'근접':'',move.command].filter(Boolean).join(' · ')]):[...(COMMAND_LIST[id]||[])];
+  if(!rows.length&&profile){
+    for(const command of profile.commands||[]){
+      const move=profile.moves?.[command.move||command.targetMoveKey||command.key];
+      const label=move?.name||command.name||command.move||command.targetMoveKey;
+      const input=command.display||command.notation||command.input||command.command;
+      if(label&&input)rows.push([label,`${command.air?'공중 · ':''}${Array.isArray(input)?input.join(' → '):String(input)}`]);
+    }
+  }
+  $('#move-list').replaceChildren();
+  const item=document.createElement('div');item.className='move-item';
+  const label=document.createElement('b');label.textContent=`${character.short||character.name} · ${koreanNames[id]}`;
+  item.append(label);
+  if(character.restorationNote){const note=document.createElement('p');note.className='restoration-note';note.textContent=character.restorationNote;item.append(note);}
+  if(profile?.shortcuts){
+    const shortcuts=document.createElement('div');shortcuts.className='move-shortcuts';
+    for(const [action,key] of Object.entries({special:'L',specialBack:'H',upper:'Y',super:'O',superAlt:'N'})){
+      const move=profile.moves?.[profile.shortcuts[action]];if(!move)continue;
+      const row=document.createElement('p'),button=document.createElement('kbd'),name=document.createElement('span');button.textContent=key;name.textContent=`${move.air?'공중 · ':''}${move.name}`;row.append(button,name);shortcuts.append(row);
+    }
+    item.append(shortcuts);
+  }
+  const moves=document.createElement('dl');moves.className='move-commands';
+  const seen=new Set();
+  for(const [moveName,command] of rows){
+    const key=moveName+'|'+command;if(seen.has(key))continue;seen.add(key);
+    const row=document.createElement('div'),name=document.createElement('dt'),input=document.createElement('dd');
+    name.textContent=moveName;input.textContent=command;row.append(name,input);moves.append(row);
+  }
+  if(!rows.length){const note=document.createElement('p');note.textContent=assetsReady?'A/B/C/D 기본기 · L/H/Y 필살기 · O/N 초필살기':'캐릭터 기술표를 불러오고 있습니다.';moves.append(note);}
+  item.append(moves);$('#move-list').append(item);$('#command-fighter').value=id;
+}
+for (const {id} of ROSTER) {
   const fighter = rosterEntry(id);
   const card = document.createElement('button');
   card.type = 'button'; card.className = 'fighter-card'; card.dataset.fighter = id;
-  card.setAttribute('aria-label', `${koreanNames[id]} 선택`);
-  const canvas = document.createElement('canvas'); canvas.width = 180; canvas.height = 250; canvas.dataset.fighter = id; canvas.setAttribute('aria-hidden', 'true');
+  card.setAttribute('aria-label', `${koreanNames[id]} 선택`);card.title=koreanNames[id];card.dataset.kind=fighterKind(fighter);
+  const canvas = document.createElement('canvas'); canvas.width = 32; canvas.height = 28; canvas.dataset.fighter = id; canvas.setAttribute('aria-hidden', 'true');
   const order = document.createElement('span'); order.className = 'pick-order';
   const caption = document.createElement('span'); caption.className = 'fighter-name';
   const english = document.createElement('b'); english.textContent = names[id];
   const korean = document.createElement('small'); korean.textContent = fighter.korean || koreanNames[id];
   caption.append(english, korean); card.append(canvas, order, caption);
+  if(fighterKind(fighter)!=='normal'){const badge=document.createElement('span');badge.className='form-badge';badge.textContent=fighterKind(fighter)==='boss'?'Ω':id.startsWith('orochi_')?'O':'EX';card.append(badge);}
+  if(fighter.restoration==='compatibility'){const badge=document.createElement('span');badge.className='compatibility-mark';badge.textContent='호환';card.append(badge);card.title+=` · ${fighter.restorationNote}`;}
   card.addEventListener('click', () => selectFighter(id));
+  card.addEventListener('pointerenter',()=>focusFighter(id));
+  card.addEventListener('focus',()=>focusFighter(id));
   $('#roster').append(card);
-  const item = document.createElement('div'); item.className = 'move-item';
-  const label = document.createElement('b'); label.textContent = names[id];
-  const moves = document.createElement('dl'); moves.className = 'move-commands';
-  for (const [moveName, command] of COMMAND_LIST[id] || []) {
-    const row = document.createElement('div');
-    const name = document.createElement('dt'); name.textContent = moveName;
-    const input = document.createElement('dd'); input.textContent = command;
-    row.append(name, input); moves.append(row);
-  }
-  item.append(label, moves); $('#move-list').append(item);
+  const option=document.createElement('option');option.value=id;option.textContent=koreanNames[id];$('#command-fighter').append(option);
 }
+$('#roster-total').textContent=ROSTER.length;
+$$('[data-roster-filter]').forEach(button=>{button.querySelector('span').textContent=button.dataset.rosterFilter==='all'?ROSTER.length:ROSTER.filter(character=>fighterKind(character)===button.dataset.rosterFilter).length;button.addEventListener('click',()=>{rosterFilter=button.dataset.rosterFilter;filterRoster();});});
+$('#roster-search').addEventListener('input',filterRoster);
+$('#roster').addEventListener('keydown',event=>{
+  if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(event.key))return;
+  const cards=$$('.fighter-card:not([hidden])'),index=cards.indexOf(event.target.closest('.fighter-card'));
+  if(index<0)return;
+  event.preventDefault();
+  const columns=getComputedStyle($('#roster')).gridTemplateColumns.split(' ').length;
+  const next=event.key==='Home'?0:event.key==='End'?cards.length-1:index+({ArrowLeft:-1,ArrowRight:1,ArrowUp:-columns,ArrowDown:columns}[event.key]||0);
+  cards[Math.max(0,Math.min(cards.length-1,next))]?.focus({preventScroll:false});
+});
+$$('[data-team-side]').forEach(button=>button.addEventListener('click',()=>{teamSide=Number(button.dataset.teamSide);renderTeam();}));
+$('#command-fighter').addEventListener('change',event=>renderCommands(event.target.value));
+$('#focus-commands').addEventListener('click',()=>{renderCommands(focusedFighter);$('#help-button').click();$('#command-fighter').scrollIntoView({block:'center'});});
 renderTeam();
+focusFighter(focusedFighter);
 requestAnimationFrame(drawPortraits);
 
 function syncSoundButton() {
@@ -195,12 +289,13 @@ function syncSoundButton() {
 }
 
 async function startGame() {
-  if (team.length !== 3 || !assetsReady || assetsLoading || assetError || starting) return;
+  if (team.length !== 3 || opponent.length !== 3 || !assetsReady || assetsLoading || assetError || starting) return;
+  const request=++startRequest;
   starting = true;
   syncStartButton();
   frameInspecting = false;
   releaseTouch();
-  const settings = {team: [...team], stage: $('#stage-select').value, difficulty: $('#difficulty-select').value, mode: $('#mode-select').value};
+  const settings = {team: [...team], team2:[...opponent], stage: $('#stage-select').value, difficulty: $('#difficulty-select').value, mode: $('#mode-select').value};
   try {
     persist(); game.unlockAudio?.();
     if (await game.start(settings) === false) return;
@@ -209,14 +304,12 @@ async function startGame() {
     $('#game').focus({preventScroll:true});
     syncSoundButton();
   } catch (error) {
-    console.error('Match start failed:', error);
-    toast('대전을 시작하지 못했습니다. 다시 시도해 주세요.');
+    if(request===startRequest){console.error('Match start failed:', error);toast('대전을 시작하지 못했습니다. 다시 시도해 주세요.');}
   } finally {
-    starting = false;
-    updateState(game.getState());
+    if(request===startRequest){starting = false;updateState(game.getState());}
   }
 }
-function teamSelect() { frameInspecting = false; releaseTouch(); game.toSelect(); $('#selection').hidden = false; $('#pause-overlay').hidden = true; $('#result-actions').hidden = true; renderTeam(); drawPortraits(); }
+function teamSelect() { startRequest++;starting=false;frameInspecting = false; releaseTouch(); game.toSelect(); $('#selection').hidden = false; $('#pause-overlay').hidden = true; $('#result-actions').hidden = true; renderTeam(); drawPortraits(); }
 function togglePause() { if (game.getState().phase !== 'select' && game.getState().phase !== 'matchEnd') { frameInspecting = false; releaseTouch(); game.pause(); } }
 function restart() { frameInspecting = false; releaseTouch(); if (game.getState().phase === 'select') { startGame(); return; } game.restart(); $('#game').focus({preventScroll:true}); }
 
@@ -230,8 +323,8 @@ $('#restart-button').addEventListener('click', restart);
 $('#rematch-button').addEventListener('click', restart);
 $('#pause-button').addEventListener('click', togglePause);
 $('#resume-button').addEventListener('click', togglePause);
-$('#random-button').addEventListener('click', () => { team = Object.keys(names).sort(() => Math.random() - 0.5).slice(0, 3); renderTeam(); });
-['mode','stage','difficulty'].forEach(key => $(`#${key}-select`).addEventListener('change', () => { persist(); $('#difficulty-select').disabled = $('#mode-select').value === 'versus'; $('#stage-label').textContent = stageNames[$('#stage-select').value]; }));
+$('#random-button').addEventListener('click', () => { const pool=ROSTER.filter(character=>rosterFilter==='all'||fighterKind(character)===rosterFilter).map(character=>character.id);const candidates=pool.length>=3?pool:ROSTER.map(character=>character.id);for(let i=candidates.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[candidates[i],candidates[j]]=[candidates[j],candidates[i]];}if(teamSide)opponent=candidates.slice(0,3);else team=candidates.slice(0,3);renderTeam();focusFighter((teamSide?opponent:team)[0]); });
+['mode','stage','difficulty'].forEach(key => $(`#${key}-select`).addEventListener('change', () => { persist(); $('#difficulty-select').disabled = $('#mode-select').value === 'versus'; $('#stage-label').textContent = stageNames[$('#stage-select').value];renderTeam(); }));
 
 $('#sound-button').addEventListener('click', () => { game.unlockAudio?.(); game.setMuted?.(!(game.audio?.muted ?? true)); syncSoundButton(); });
 syncSoundButton();

@@ -4,7 +4,9 @@
  * Verified V rules: https://srw-v.suparobo.jp/system/04.php (ExActions / critical)
  * and the official manual /ps4/img/013.jpg (SP), /019.jpg (reactions).
  */
-export const SAVE_VERSION = 2;
+import { ROSTER_UNITS, ROSTER_PILOTS, ROSTER_SERIES } from './roster-data.js';
+
+export const SAVE_VERSION = 3;
 export const TERRAIN = Object.freeze({
   plain: { name: '평지', cost: 1, defense: 0, evade: 0 },
   road: { name: '도로', cost: 1, defense: 0, evade: 0 },
@@ -33,12 +35,23 @@ export const EX_ACTIONS = Object.freeze({
 });
 export const REACTIONS = Object.freeze({counter:{id:'counter',name:'반격',description:'사거리 안의 무기로 반격'},defend:{id:'defend',name:'방어',description:'받는 피해 50% 감소 · 반격 없음'},evade:{id:'evade',name:'회피',description:'상대 명중률 절반 · 반격 없음'}});
 const emptyEx = () => ({boostDash:false,directAttack:false,smashHit:false,multiAction:false});
-const defenseTraits = kind => ({barrier:kind==='boss'?700:0,specialEvade:0,guard:kind==='boss'?.15:0,sizePenalty:kind==='boss'?.1:0});
+const defenseTraits = kind => ({barrier:kind==='boss'?700:0,specialEvade:0,guard:kind==='boss'?.15:0,sizePenalty:kind==='boss'?.1:0,shield:kind==='nu',...(UNIT_TEMPLATES[kind]?.defenses||{})});
+// Official manual pp. 11, 23: Ace at 60 kills; Great Ace at 80 kills.
+// Personal Ace bonuses and Ace Proud are not part of this prototype's roster.
+const PILOT_RANKS = Object.freeze([
+  Object.freeze({id:'normal',name:'파일럿',threshold:0,nextThreshold:60,moraleBonus:0,spRatio:.5,initialExc:0,creditMultiplier:1}),
+  Object.freeze({id:'ace',name:'에이스',threshold:60,nextThreshold:80,moraleBonus:5,spRatio:.5,initialExc:0,creditMultiplier:1.1}),
+  Object.freeze({id:'greatAce',name:'그레이트 에이스',threshold:80,nextThreshold:null,moraleBonus:5,spRatio:.75,initialExc:1,creditMultiplier:1.1})
+]);
+export function pilotRank(unitOrKills=0) {
+  const kills=typeof unitOrKills==='object'?unitOrKills?.kills:unitOrKills;
+  return PILOT_RANKS[kills>=80?2:kills>=60?1:0];
+}
 
 const weapon = (id, name, type, power, minRange, maxRange, enCost, maxAmmo, morale, postMove = true) =>
   ({ id, name, type, power, minRange, maxRange, enCost, maxAmmo, morale, postMove });
 
-export const UNIT_TEMPLATES = Object.freeze({
+const LEGACY_TEMPLATES = {
   nu: { kind: 'nu', name: 'ν 건담', pilot: '아무로 레이', subtitle: '뉴타입의 의지', color: '#73d5ff', hp: 6500, en: 180, sp: 80, move: 5, armor: 1100, accuracy: 108, evasion: 26, moveType: 'ground',
     quote: 'ν 건담은 겉치레가 아니야!', spirits: ['focus', 'strike', 'hotblood', 'soul', 'repair'],
     weapons: [weapon('saber','빔 사벨','melee',3000,1,1,5,0,100),weapon('rifle','빔 라이플','beam',3400,1,4,10,0,100),weapon('funnel','핀 판넬','funnel',4600,2,6,35,0,110)] },
@@ -50,14 +63,180 @@ export const UNIT_TEMPLATES = Object.freeze({
     weapons: [weapon('tomahawk','겟타 토마호크','melee',3500,1,2,5,0,100),weapon('getterbeam','겟타 빔','beam',4400,1,4,30,0,105),weapon('stoner','스토너 선샤인','orb',6000,1,3,55,0,120)] },
   huckebein: { kind: 'huckebein', name: '휴케바인', pilot: '벨트', subtitle: '검은 날개의 궤적', color: '#b7a1ff', hp: 6800, en: 190, sp: 75, move: 5, armor: 1200, accuracy: 104, evasion: 23, moveType: 'ground',
     quote: '이 한 발로 끝내주지!', spirits: ['focus', 'strike', 'hotblood', 'soul', 'repair'],
-    weapons: [weapon('blade','로슈 세이버','melee',3100,1,1,5,0,100),weapon('grav','포톤 라이플','beam',3700,2,5,15,0,100),weapon('blackhole','블랙홀 캐논','blackhole',5300,3,7,45,0,115,false)] },
+    weapons: [weapon('blade','로슈 세이버','melee',3100,1,1,5,0,100),weapon('grav','리프 슬래셔','orb',3700,2,5,15,0,100),weapon('blackhole','블랙홀 캐논','blackhole',5300,3,7,45,0,115,false)] },
   zaku: { kind: 'zaku', name: '적 양산 기체', pilot: '무인 전투 AI', subtitle: '강습형', color: '#f27662', hp: 4300, en: 100, sp: 0, move: 4, armor: 850, accuracy: 87, evasion: 12, moveType: 'ground',
     quote: 'TARGET LOCKED', spirits: [], weapons: [weapon('axe','히트 액스','melee',2300,1,1,0,0,100),weapon('machine','120mm 머신건','bullet',2500,1,4,0,12,100)] },
   artillery: { kind: 'artillery', name: '중장 포격 기체', pilot: '포격 제어 AI', subtitle: '장거리 지원형', color: '#f28d61', hp: 6100, en: 150, sp: 0, move: 3, armor: 1250, accuracy: 90, evasion: 3, moveType: 'ground',
     quote: 'ARTILLERY READY', spirits: [], weapons: [weapon('vulcan','방어 기관포','bullet',2300,1,3,0,16,100),weapon('cannon','중입자 캐논','beam',3300,3,6,15,0,100,false)] },
   boss: { kind: 'boss', name: '아크 데몬', pilot: '중추 제어체', subtitle: '요새 수호 병기', color: '#f05a88', hp: 18500, en: 300, sp: 0, move: 3, armor: 1750, accuracy: 101, evasion: 13, moveType: 'ground',
     quote: '너희의 미래는 여기서 끝난다.', spirits: [], boss: true, weapons: [weapon('claw','붕괴의 발톱','melee',3300,1,2,5,0,100),weapon('doom','섬멸 광선','beam',4000,2,6,20,0,100),weapon('annihilate','제로 포인트','blackhole',4800,3,7,35,0,120,false)] }
+};
+
+const rosterById = new Map(ROSTER_UNITS.map(unit=>[unit.id,unit]));
+const pilotsById = new Map(ROSTER_PILOTS.map(pilot=>[pilot.id,pilot]));
+const seriesById = new Map(ROSTER_SERIES.map(series=>[series.id,series]));
+export const DEFAULT_FORMATION = Object.freeze(['nu','mazinger','getter','huckebein']);
+export const ALLY_KINDS = Object.freeze(ROSTER_UNITS.filter(unit=>unit.availability?.deployable!==false).map(unit=>unit.id));
+const allyKindSet = new Set(ALLY_KINDS);
+
+// These profiles are browser-playable balance values. The roster module records
+// researched identities and weapon names; it does not claim these numbers came
+// from the commercial game. Unknown equipment never grants invented abilities.
+const ROSTER_PROFILES = Object.freeze({
+  real:{hp:6200,en:180,sp:80,move:5,armor:1100,accuracy:105,evasion:24,power:3100,color:'#73d5ff'},
+  super:{hp:8800,en:210,sp:75,move:4,armor:1500,accuracy:98,evasion:12,power:3500,color:'#efa55a'},
+  battleship:{hp:15000,en:260,sp:85,move:4,armor:1550,accuracy:100,evasion:4,power:3700,color:'#90cdb9'},
+  support:{hp:5300,en:170,sp:90,move:5,armor:950,accuracy:102,evasion:22,power:2700,color:'#d9a2e8'}
 });
+const FX_TYPES = new Set(['melee','beam','bullet','rocket','flame','orb','funnel','blackhole']);
+const LEGACY_WEAPON_NAMES_JA = Object.freeze({
+  saber:'ビーム・サーベル',rifle:'ビーム・ライフル',funnel:'フィン・ファンネル',
+  punch:'ロケットパンチ',breast:'ブレストファイヤー',photon:'光子力ビーム',
+  tomahawk:'ゲッタートマホーク',getterbeam:'ゲッタービーム',stoner:'ストナーサンシャイン',
+  blade:'ロシュセイバー',grav:'リープスラッシャー',blackhole:'ブラックホール・キャノン'
+});
+const normalizedWeaponName = name => String(name||'').toLowerCase().replace(/[\s・·\-‐]/g,'');
+function rosterWeaponType(w) {
+  if(FX_TYPES.has(w.type)&&w.type!=='melee')return w.type;
+  const name=`${w.name||''} ${w.nameJa||''} ${w.nameEn||''}`;
+  if(/블랙홀|블랙 홀|ブラックホール|black.?hole/i.test(name))return 'blackhole';
+  if(/판넬|비트|ファンネル|ファング|ビット|funnel|\bbit\b|fang/i.test(name))return 'funnel';
+  if(/스토너|선샤인|리프.?슬래셔|サンシャイン|リープ.?スラッシャー|sunshine/i.test(name))return 'orb';
+  if(/파이어|화염|러스트.?허리케인|ブレスト|ファイヤ|ファイア|ルストハリケーン|fire|flame/i.test(name))return 'flame';
+  if(/미사일|로켓|바주카|아이언.?커터|ミサイル|ロケット|バズーカ|アイアンカッター|missile|rocket|bazooka/i.test(name))return 'rocket';
+  if(/ゲッターレザー/.test(name))return 'melee';
+  // The original 格闘/射撃 category controls pilot stats, not whether an
+  // animation is a beam: Getter beams are 格闘 weapons, beam sabers are blades.
+  if(w.type==='melee'&&/사벨|세이버|소드|블레이드|나이프|토마호크|サーベル|セイバー|ソード|ブレード|ナイフ|トマホーク/i.test(name))return 'melee';
+  if(/빔|광선|광자|레이저|파동포|ビーム|光線|光子|レーザー|波動砲|beam|laser/i.test(name)||String(w.sourceAttributes||'').includes('B'))return 'beam';
+  if(/발칸|발칸포|머신건|기관|산탄|マシンガン|バルカン|ガトリング|機銃|機関|散弾|ライフル|machine.?gun|vulcan|gatling|rifle/i.test(name))return 'bullet';
+  return w.type==='melee'?'melee':'beam';
+}
+function rosterTemplate(unit) {
+  const profile=ROSTER_PROFILES[unit.role]||ROSTER_PROFILES.real;
+  const primaryPilotId=Object.hasOwn(unit,'mainPilotId')?unit.mainPilotId:unit.pilotIds?.[0]||null;
+  const pilot=pilotsById.get(primaryPilotId),series=seriesById.get(unit.seriesId);
+  const sizeHp=unit.size==='S'?-800:unit.size==='L'?500:unit.size==='2L'?1000:unit.size==='3L'?1800:0;
+  // Map weapons stay in the researched catalogue. This tactical engine has a
+  // single-target selector, so it never silently turns a MAP attack into one.
+  const knownWeapons=Array.isArray(unit.weapons)?unit.weapons.filter(w=>typeof w.name==='string'&&w.name&&!w.map):[];
+  const sourceWeapons=knownWeapons.length?knownWeapons:[{name:'기본 공격 (웹 재구성)',type:unit.role==='super'?'melee':'ranged',reconstructed:true}];
+  const weapons=sourceWeapons.map((w,index)=>{
+    const type=rosterWeaponType(w),close=type==='melee',ammo=type==='bullet'||type==='rocket';
+    const finisher=index>0&&index===sourceWeapons.length-1;
+    const sourceIndex=unit.weapons?.indexOf(w)??-1;
+    const value=weapon(`roster-${unit.id}-${sourceIndex>=0?sourceIndex+1:index+1}`,w.name,type,profile.power+Math.min(index,5)*380,
+      close?1:unit.role==='battleship'?2:1,close?2:unit.role==='battleship'?7:type==='funnel'?6:5,
+      ammo?0:close?5:finisher?30:15,ammo?12:0,finisher?110:100,close||unit.role!=='battleship');
+    return {...value,nameJa:w.nameJa||'',map:Boolean(w.map),sourceType:w.type,sourceUrls:w.sourceUrls||unit.sourceUrls||[],balanceSource:'web-reconstruction',reconstructedName:Boolean(w.reconstructed)};
+  });
+  const metadata={rosterId:unit.id,seriesId:unit.seriesId,role:unit.role,size:unit.size||'M',familyId:unit.familyId||unit.parentId||unit.id,parentId:unit.parentId||null,form:unit.form||'base',
+    primaryPilotId,pilotIds:unit.pilotIds||[],subPilotIds:unit.subPilotIds||[],subPilots:(unit.subPilotIds||[]).map(id=>pilotsById.get(id)?.name||id),
+    availability:unit.availability,sourceUrls:unit.sourceUrls||[],balanceSource:'web-reconstruction',omittedMapWeaponCount:(unit.weapons||[]).filter(w=>w.map).length,code:unit.nameEn||unit.id.toUpperCase()};
+  const generated={...profile,...metadata,kind:unit.id,name:unit.name,pilot:pilot?.name||unit.pilot||'파일럿 미배정',
+    subtitle:series?.name||series?.label||unit.seriesId,hp:profile.hp+sizeHp,moveType:unit.role==='battleship'||unit.form==='transform'?'air':'ground',
+    quote:'목표 확인. 공격을 개시한다!',boss:unit.availability?.kind==='boss',spirits:unit.role==='super'?['strike','hotblood','repair','focus']:['focus','strike','hotblood','soul','repair'],weapons};
+  delete generated.power;
+  const legacy=LEGACY_TEMPLATES[unit.id];
+  if(legacy){
+    const used=new Set();
+    generated.weapons=legacy.weapons.map(original=>{
+      const found=weapons.find(candidate=>normalizedWeaponName(candidate.name)===normalizedWeaponName(original.name)||
+        normalizedWeaponName(candidate.nameJa)===normalizedWeaponName(LEGACY_WEAPON_NAMES_JA[original.id]));
+      if(found)used.add(found.id);
+      return {...(found||{}),...original,name:found?.name||original.name,balanceSource:'web-reconstruction'};
+    });
+    generated.weapons.push(...weapons.filter(candidate=>!used.has(candidate.id)));
+  }
+  return {...generated,...(legacy||{}),...metadata,name:unit.name,weapons:generated.weapons,
+    pilot:pilot?.name||legacy?.pilot||generated.pilot};
+}
+export const UNIT_TEMPLATES = Object.freeze({
+  ...Object.fromEntries(ROSTER_UNITS.map(unit=>[unit.id,rosterTemplate(unit)])),
+  zaku:LEGACY_TEMPLATES.zaku,artillery:LEGACY_TEMPLATES.artillery,boss:LEGACY_TEMPLATES.boss
+});
+
+function familyKey(kind) {
+  let unit=rosterById.get(kind),key=unit?.familyId||unit?.id||kind;
+  const seen=new Set();
+  while(unit?.parentId&&!seen.has(unit.id)){
+    seen.add(unit.id);unit=rosterById.get(unit.parentId);
+    if(unit)key=unit.familyId||unit.id;
+  }
+  return key;
+}
+function canonicalPilotId(id) {
+  const seen=new Set();
+  while(id&&!seen.has(id)&&pilotsById.get(id)?.aliasOf){seen.add(id);id=pilotsById.get(id).aliasOf;}
+  return id||null;
+}
+export function getSelectablePilots(kind) {
+  const unit=rosterById.get(kind);if(!unit)return [];
+  const main=Object.hasOwn(unit,'mainPilotId')?unit.mainPilotId:unit.pilotIds?.[0];
+  return [...new Set([main,...(unit.selectablePilotIds||unit.alternatePilotIds||[])])].filter(id=>pilotsById.has(id));
+}
+export function effectivePilot(kind,campaign={}) {
+  const unit=rosterById.get(kind);if(!unit)return null;
+  const selected=campaign?.pilotAssignments?.[kind],allowed=getSelectablePilots(kind);
+  const primary=Object.hasOwn(unit,'mainPilotId')?unit.mainPilotId:unit.pilotIds?.[0];
+  return pilotsById.get(selected&&allowed.includes(selected)?selected:primary)||null;
+}
+function seedPilotProgress(campaign) {
+  campaign.pilotProgress=campaign.pilotProgress||{};
+  for(const [kind,progress] of Object.entries(campaign.pilots||{})){
+    if(!progress||!UNIT_TEMPLATES[kind])continue;
+    const id=canonicalPilotId(progress.pilotId??UNIT_TEMPLATES[kind].primaryPilotId);
+    if(id&&pilotsById.has(id)&&!Object.hasOwn(campaign.pilotProgress,id))campaign.pilotProgress[id]={level:progress.level,xp:progress.xp,kills:progress.kills};
+  }
+}
+function formationConflict(kinds,kind,campaign={}) {
+  const pilotId=canonicalPilotId(effectivePilot(kind,campaign)?.id);
+  return kinds.find(other=>other===kind||familyKey(other)===familyKey(kind)||
+    (pilotId&&canonicalPilotId(effectivePilot(other,campaign)?.id)===pilotId));
+}
+export function formationStatus(input,campaign={}) {
+  if(!Array.isArray(input)||input.length!==4)return {ok:false,error:'출격 기체를 네 기 선택하세요.'};
+  const formation=[];
+  for(const kind of input){
+    if(typeof kind!=='string'||!allyKindSet.has(kind))return {ok:false,error:'출격할 수 없는 기체가 포함되어 있습니다.'};
+    const conflict=formationConflict(formation,kind,campaign);
+    if(conflict)return {ok:false,error:`${UNIT_TEMPLATES[kind].name}: 같은 기체의 형태 또는 같은 주 파일럿을 중복 편성할 수 없습니다.`,conflict};
+    formation.push(kind);
+  }
+  return {ok:true,formation};
+}
+export function normalizeFormation(input,campaign={}) {
+  const formation=[];
+  for(const kind of [...(Array.isArray(input)?input:[]),...DEFAULT_FORMATION,...ALLY_KINDS]){
+    if(allyKindSet.has(kind)&&!formationConflict(formation,kind,campaign))formation.push(kind);
+    if(formation.length===4)break;
+  }
+  return formation;
+}
+export function setFormation(g,input) {
+  const result=formationStatus(input,g?.campaign);if(!result.ok)return result;
+  if(!g?.campaign)return {ok:false,error:'편성을 저장할 작전이 없습니다.'};
+  g.campaign.formation=[...result.formation];
+  return {ok:true,formation:[...result.formation],appliesTo:'next-sortie'};
+}
+export function setPilotAssignment(g,kind,pilotId) {
+  if(!g?.campaign)return {ok:false,error:'파일럿 배정을 저장할 작전이 없습니다.'};
+  if(!allyKindSet.has(kind)||!getSelectablePilots(kind).includes(pilotId))return {ok:false,error:'이 기체에 배정할 수 없는 파일럿입니다.'};
+  const pilotAssignments={...(g.campaign.pilotAssignments||{})},affectedKinds=[];
+  // A protagonist choice follows the same hull's upgrades/forms, provided
+  // that each form explicitly lists that pilot as a valid selection.
+  for(const candidate of ALLY_KINDS){
+    if(familyKey(candidate)===familyKey(kind)&&getSelectablePilots(candidate).includes(pilotId)){
+      pilotAssignments[candidate]=pilotId;affectedKinds.push(candidate);
+    }
+  }
+  const candidateCampaign={...g.campaign,pilotAssignments};
+  const formation=formationStatus(g.campaign.formation||DEFAULT_FORMATION,candidateCampaign);
+  if(!formation.ok)return formation;
+  seedPilotProgress(g.campaign);
+  g.campaign.pilotAssignments=pilotAssignments;
+  return {ok:true,pilot:pilotsById.get(pilotId),pilotId,kind,affectedKinds,appliesTo:'next-sortie'};
+}
 
 export const SCENARIOS = Object.freeze([
   { id: 'city', index: 0, name: '푸른 별의 수호자', title: '푸른 별의 수호자', location: '지구 · 제7 방위 구역', subtitle: '도시 방어 작전', difficulty: 'NORMAL', reward: 18000, turnLimit: 18, environment: 'city',
@@ -111,18 +290,50 @@ function makeTerrain(index) {
   return map;
 }
 
+function pilotProgress(kind,campaign,activePilot) {
+  const pilotId=canonicalPilotId(activePilot?.id),shared=pilotId&&campaign.pilotProgress?.[pilotId];
+  if(shared)return shared;
+  const legacy=campaign.pilots?.[kind];
+  const legacyPilotId=canonicalPilotId(legacy?.pilotId??UNIT_TEMPLATES[kind]?.primaryPilotId);
+  return legacy&&legacyPilotId===pilotId?legacy:{};
+}
 function makeUnit(kind,team,x,y,id,campaign,difficulty) {
-  const t=UNIT_TEMPLATES[kind], upgrades=campaign.upgrades?.[kind]||{};
-  const pilot=team==='ally'?campaign.pilots?.[kind]||{}:{},level=pilot.level||1;
+  const t=UNIT_TEMPLATES[kind], upgrades=campaign.upgrades?.[kind]||{},activePilot=effectivePilot(kind,campaign);
+  const pilot=team==='ally'?pilotProgress(kind,campaign,activePilot):{},level=pilot.level||1;
+  const rank=pilotRank(pilot.kills||0);
   const factor=team==='enemy'?(difficulty==='easy'?.75:difficulty==='hard'?1.18:1):1;
   const maxHp=Math.round((t.hp+(upgrades.hp||0)*600)*factor);
   const maxEn=t.en+(upgrades.en||0)*15;
   const maxSp=t.sp+(team==='ally'?(level-1)*2:0);
-  return {...clone(t), id,team,x,y,maxHp,hp:maxHp,maxEn,en:maxEn,maxSp,sp:Math.floor(maxSp/2),morale:100,
+  return {...clone(t),pilot:activePilot?.name||t.pilot,pilotId:activePilot?.id||null,primaryPilotId:activePilot?.id||t.primaryPilotId||null,
+    quote:activePilot&&activePilot.id!==t.primaryPilotId?'목표 확인. 공격을 개시한다!':t.quote,
+    id,team,x,y,maxHp,hp:maxHp,maxEn,en:maxEn,maxSp,sp:Math.floor(maxSp*rank.spRatio),morale:100+rank.moraleBonus,
     armor:Math.round((t.armor+(upgrades.armor||0)*100)*factor),accuracy:t.accuracy+level-1,evasion:t.evasion+level-1,
     weapons:t.weapons.map(w=>({...w,power:Math.round((w.power+(upgrades.weapon||0)*200)*factor),ammo:w.maxAmmo||0})),
     moved:false,acted:false,moveOrigin:null,status:{focus:false,strike:false,hotblood:false,soul:false},kills:pilot.kills||0,level,xp:pilot.xp||0,
-    exc:0,ex:emptyEx(),reaction:'counter',defenses:defenseTraits(kind),supportSkill:team==='ally'?1:0,supportRemaining:team==='ally'?1:0};
+    exc:rank.initialExc,ex:emptyEx(),reaction:'counter',defenses:defenseTraits(kind),supportSkill:team==='ally'?1:0,supportRemaining:team==='ally'?1:0};
+}
+
+/** Creates an isolated unit for the catalogue / animation studio, without
+ * replacing a deployed unit or changing campaign resources. */
+export function createPreviewUnit(kind,options={}) {
+  if(!Object.hasOwn(UNIT_TEMPLATES,kind))return null;
+  const team=options.team==='enemy'?'enemy':'ally';
+  const campaign=clone(options.campaign||{upgrades:{},pilots:{}});
+  campaign.upgrades=isRecord(campaign.upgrades)?campaign.upgrades:{};
+  campaign.pilots=isRecord(campaign.pilots)?campaign.pilots:{};
+  campaign.pilotAssignments=isRecord(campaign.pilotAssignments)?campaign.pilotAssignments:{};
+  campaign.pilotProgress=isRecord(campaign.pilotProgress)?campaign.pilotProgress:{};
+  if(Number.isInteger(options.level)){
+    const active=effectivePilot(kind,campaign),saved=pilotProgress(kind,campaign,active),pilotId=canonicalPilotId(active?.id);
+    const progress={level:clamp(options.level,1,99),kills:saved.kills||0,xp:0};
+    campaign.pilots[kind]={...progress,pilotId:active?.id||null};
+    if(pilotId)campaign.pilotProgress[pilotId]=progress;
+  }
+  const unit=makeUnit(kind,team,Number.isInteger(options.x)?options.x:2,Number.isInteger(options.y)?options.y:5,
+    options.id||`preview-${kind}`,campaign,options.difficulty||'normal');
+  if(Number.isFinite(options.morale))unit.morale=clamp(options.morale,50,150);
+  return unit;
 }
 
 export function createGame(scenarioIndex=0, options={}) {
@@ -130,14 +341,18 @@ export function createGame(scenarioIndex=0, options={}) {
   campaign.credits=Number.isFinite(campaign.credits)?Math.max(0,campaign.credits):6000;
   campaign.upgrades=campaign.upgrades||{};campaign.cleared=Array.isArray(campaign.cleared)?campaign.cleared:[];
   campaign.pilots=campaign.pilots||{};
+  campaign.pilotAssignments=isRecord(campaign.pilotAssignments)?campaign.pilotAssignments:{};
+  campaign.pilotProgress=isRecord(campaign.pilotProgress)?campaign.pilotProgress:{};
+  seedPilotProgress(campaign);
+  campaign.formation=normalizeFormation(options.formation??campaign.formation,campaign);
   const g={version:SAVE_VERSION,scenarioIndex:s.index,scenarioId:s.id,title:s.name,width:18,height:12,terrain:makeTerrain(s.index),
     units:[],turn:1,phase:'player',seed:(options.seed??20261206)>>>0,initialSeed:(options.seed??20261206)>>>0,
     difficulty:['easy','normal','hard'].includes(options.difficulty)?options.difficulty:'normal',campaign,
     cheats:{godMode:false,infiniteResources:false,oneHit:false},log:[],stats:{attacks:0,damage:0,kills:0,spirits:0,exActions:0,supports:0},
     enemyQueue:[],enemyCursor:0,reinforcementsSpawned:[],rewardGranted:false};
-  ['nu','mazinger','getter','huckebein'].forEach((kind,i)=>g.units.push(makeUnit(kind,'ally',...s.allyStarts[i],`ally-${kind}`,campaign,g.difficulty)));
+  campaign.formation.forEach((kind,i)=>g.units.push(makeUnit(kind,'ally',...s.allyStarts[i],`ally-${kind}`,campaign,g.difficulty)));
   s.enemies.forEach(([kind,x,y],i)=>g.units.push(makeUnit(kind,'enemy',x,y,`enemy-${i}`,{upgrades:{}},g.difficulty)));
-  if(s.index===2)g.units.forEach(u=>u.morale=u.team==='ally'?110:100);
+  if(s.index===2)g.units.filter(u=>u.team==='ally').forEach(u=>u.morale+=10);
   log(g,`${s.name} · 작전 개시`);return g;
 }
 
@@ -152,6 +367,7 @@ export function exActionStatus(g,id,actionId) {
   if(!u||u.team!=='ally'||!living(u))return fail('아군 기체를 선택하세요.');
   if(g.phase!=='player')return fail('아군 턴에만 사용할 수 있습니다.');
   if(!Object.hasOwn(EX_ACTIONS,actionId))return fail('알 수 없는 Ex 액션입니다.');
+  if(actionId==='boostDash'&&u.moveOrigin?.boostDash)return fail('현재 이동에 이미 적용되었습니다. 이동 취소 또는 행동 완료 후 사용하세요.');
   if(u.ex[actionId])return fail('이미 적용 중입니다.');
   if(u.exc<action.cost)return fail(`ExC ${action.cost} 필요`);
   return success({unit:u,action});
@@ -175,7 +391,10 @@ function gainExperience(g,u,amount) {
     u.xp-=levelXpRequired(u.level);u.level++;u.maxSp+=2;u.accuracy++;u.evasion++;u.exc=Math.min(10,u.exc+1);levels++;
   }
   if(u.level===99)u.xp=Math.min(u.xp,levelXpRequired(99)-1);
-  g.campaign.pilots[u.kind]={level:u.level,xp:u.xp,kills:u.kills};
+  const progress={level:u.level,xp:u.xp,kills:u.kills};
+  g.campaign.pilots[u.kind]={...progress,pilotId:u.pilotId||null};
+  const pilotId=canonicalPilotId(u.pilotId);
+  if(pilotId){g.campaign.pilotProgress=g.campaign.pilotProgress||{};g.campaign.pilotProgress[pilotId]=progress;}
   if(levels)log(g,`${u.pilot} · LEVEL ${u.level} · ExC +${levels}`);return levels;
 }
 
@@ -235,20 +454,25 @@ export function availableTargets(g,id,weaponId) {
 function attackNumbers(g,a,d,w, options={}) {
   const reaction=options.reaction||'counter',support=Boolean(options.support),direct=Boolean(a.ex.directAttack&&!support),terrain=getTerrain(g,d.x,d.y);
   const baseHit=82+(a.accuracy-95)-d.evasion+(a.status.focus?30:0)-(d.status.focus?30:0)-terrain.evade+(a.morale-d.morale)*.2;
-  let hitChance=a.status.strike?100:clamp(Math.round(baseHit*(reaction==='evade'?.5:1)),0,100);
-  if(!direct&&!a.status.strike)hitChance=Math.round(hitChance*(1-(d.defenses?.specialEvade||0)));
+  const baseHitChance=a.status.strike?100:clamp(Math.round(baseHit*(reaction==='evade'?.5:1)),0,100);
+  // Manual p. 24: special evasion becomes active at morale 130.
+  const specialEvadeChance=!direct&&!a.status.strike&&d.morale>=130?(d.defenses?.specialEvade||0):0;
+  const hitChance=Math.round(baseHitChance*(1-specialEvadeChance));
   let baseDamage=Math.max(250,Math.round((w.power*(.75+a.morale/400)-d.armor*.8)*(1-terrain.defense)));
   const spiritMultiplier=support?1:a.status.soul?2.2:a.status.hotblood?2:1;
   if(!direct){baseDamage*=1-(d.defenses?.sizePenalty||0);if(d.morale>=130)baseDamage*=1-(d.defenses?.guard||0);}
   baseDamage*=spiritMultiplier;
-  if(!direct)baseDamage=Math.max(0,baseDamage-(d.defenses?.barrier||0));
-  if(reaction==='defend')baseDamage*=.5;
+  const barrierAbsorbed=direct?0:Math.min(baseDamage,d.defenses?.barrier||0);
+  baseDamage-=barrierAbsorbed;
+  // Shield defense is a physical guard: damage received is 40%, not 50%.
+  const shieldDefense=reaction==='defend'&&!direct&&Boolean(d.defenses?.shield);
+  if(reaction==='defend')baseDamage*=shieldDefense?.4:.5;
   if(support)baseDamage*=.5;
   baseDamage=Math.round(baseDamage);
   const guaranteedCritical=Boolean(a.ex.smashHit),criticalChance=guaranteedCritical?100:spiritMultiplier>1?0:clamp(8+Math.floor((a.morale-100)/3)+(a.kind==='nu'?5:0),5,30);
   if(a.team==='ally'&&g.cheats.oneHit)baseDamage=d.hp;
   if(d.team==='ally'&&g.cheats.godMode)baseDamage=0;
-  return {hitChance,baseDamage,damage:Math.round(baseDamage*(guaranteedCritical?1.25:1)),criticalChance,guaranteedCritical,directAttack:direct,reaction,spiritMultiplier,barrierIgnored:direct&&(d.defenses?.barrier||0)>0};
+  return {hitChance,baseHitChance,specialEvadeChance,shieldDefense,barrierAbsorbed,baseDamage,damage:Math.round(baseDamage*(guaranteedCritical?1.25:1)),criticalChance,guaranteedCritical,directAttack:direct,reaction,spiritMultiplier,barrierIgnored:direct&&(d.defenses?.barrier||0)>0};
 }
 
 function bestCounter(g,attacker,defender) {
@@ -257,15 +481,16 @@ function bestCounter(g,attacker,defender) {
   return choices[0]||null;
 }
 
-export function availableSupportAttacks(g,attackerId,defenderId) {
+export function availableSupportAttacks(g,attackerId,defenderId, options={}) {
   const a=getUnit(g,attackerId),d=getUnit(g,defenderId);if(!a||!d||!living(a)||!living(d)||a.team===d.team)return [];
+  const reaction=options.reaction||d.reaction||'counter';if(!Object.hasOwn(REACTIONS,reaction))return [];
   const choices=[];
   for(const u of g.units){
     if(u.id===a.id||u.team!==a.team||!living(u)||u.acted||u.supportSkill<1||u.supportRemaining<1||distance(a,u)!==1||getTerrain(g,a.x,a.y).blocked)continue;
     const range=distance(u,d);
     for(const w of u.weapons){
-      if(!weaponStatus(g,u.id,w.id,{counter:true}).ok||range<w.minRange||range>w.maxRange)continue;
-      const f=attackNumbers(g,u,d,w,{support:true});choices.push({unitId:u.id,name:u.name,weaponId:w.id,weaponName:w.name,...f});
+      if(!weaponStatus(g,u.id,w.id).ok||range<w.minRange||range>w.maxRange)continue;
+      const f=attackNumbers(g,u,d,w,{support:true,reaction});choices.push({unitId:u.id,name:u.name,weaponId:w.id,weaponName:w.name,...f});
     }
   }
   return choices.sort((a,b)=>b.damage*b.hitChance-a.damage*a.hitChance);
@@ -278,23 +503,32 @@ export function forecast(g,attackerId,defenderId,weaponId, options={}) {
   if(dist<w.minRange||dist>w.maxRange)return fail('무기 사거리 밖입니다.');
   const reaction=options.reaction||d.reaction||'counter';if(!Object.hasOwn(REACTIONS,reaction))return fail('알 수 없는 대응입니다.');
   const numbers=attackNumbers(g,a,d,w,{reaction}),cw=reaction==='counter'?bestCounter(g,a,d):null;
-  const support=options.support?availableSupportAttacks(g,a.id,d.id)[0]||null:null;
+  const support=options.support?availableSupportAttacks(g,a.id,d.id,{reaction})[0]||null:null;
   return success({...numbers,weapon:w,range:dist,counter:cw?{weaponId:cw.id,name:cw.name,type:cw.type,...attackNumbers(g,d,a,cw)}:null,support});
 }
 
 function consume(g,u,w) { if(!(g.cheats.infiniteResources&&u.team==='ally')){u.en=Math.max(0,u.en-w.enCost);if(w.maxAmmo)w.ammo--;} }
 
 function strike(g,a,d,w, options={}) {
-  const numbers=attackNumbers(g,a,d,w,options), attacker=clone(a), defender=clone(d), hpBefore=d.hp,excBefore=a.exc;
-  consume(g,a,w);const hit=random(g)*100<numbers.hitChance,critical=hit&&random(g)*100<numbers.criticalChance;
+  const numbers=attackNumbers(g,a,d,w,options), attacker=clone(a), defender=clone(d), hpBefore=d.hp;
+  consume(g,a,w);const hitRoll=random(g)*100,hit=hitRoll<numbers.hitChance,critical=hit&&random(g)*100<numbers.criticalChance;
+  const specialEvaded=!hit&&numbers.specialEvadeChance>0&&hitRoll<numbers.baseHitChance;
   const damage=hit?Math.min(d.hp,Math.round(numbers.baseDamage*(critical?1.25:1))):0;
   d.hp=Math.max(0,d.hp-damage);
   if(!options.support){a.status.hotblood=false;a.status.soul=false;a.ex.directAttack=false;}
+  return {attacker,defender,weapon:clone(w),hit,critical,damage,hitChance:numbers.hitChance,reaction:numbers.reaction,directAttack:numbers.directAttack,barrierIgnored:numbers.barrierIgnored,shieldDefense:hit&&numbers.shieldDefense,barrierAbsorbed:hit?numbers.barrierAbsorbed:0,specialEvadeChance:numbers.specialEvadeChance,specialEvaded,isSupport:Boolean(options.support),defenderHpBefore:hpBefore,defenderHpAfter:d.hp,attackerEnAfter:a.en,excGained:0,levelsGained:0,defeated:d.hp===0?[d.id]:[]};
+}
+
+/** Keep the complete exchange on the forecast's combat stats. Rewards and
+ * morale are committed after all HP/resource changes and lethal checks. */
+function awardStrike(g,event) {
+  const a=getUnit(g,event.attacker.id),d=getUnit(g,event.defender.id),excBefore=a.exc;
+  const {hit,damage}=event,killed=event.defenderHpAfter===0;
+  const creditMultiplier=pilotRank(a).creditMultiplier;
   a.morale=clamp(a.morale+(hit?3:1),50,150);d.morale=clamp(d.morale+(hit?2:1),50,150);
-  if(d.hp===0){a.kills++;a.exc=Math.min(10,a.exc+1);a.morale=clamp(a.morale+5,50,150);if(a.team==='ally'){g.stats.kills++;g.campaign.credits+=d.boss?6000:1500;}g.units.filter(u=>living(u)&&u.team===a.team).forEach(u=>u.morale=clamp(u.morale+2,50,150));}
+  if(killed){a.kills++;a.exc=Math.min(10,a.exc+1);a.morale=clamp(a.morale+5,50,150);if(a.team==='ally'){g.stats.kills++;g.campaign.credits+=Math.round((d.boss?6000:1500)*creditMultiplier);}g.units.filter(u=>living(u)&&u.team===a.team).forEach(u=>u.morale=clamp(u.morale+2,50,150));}
   if(a.team==='ally'){g.stats.attacks++;g.stats.damage+=damage;}
-  const levelsGained=gainExperience(g,a,hit?(d.hp===0?150:50):10);
-  return {attacker,defender,weapon:clone(w),hit,critical,damage,hitChance:numbers.hitChance,reaction:numbers.reaction,directAttack:numbers.directAttack,barrierIgnored:numbers.barrierIgnored,isSupport:Boolean(options.support),defenderHpBefore:hpBefore,defenderHpAfter:d.hp,attackerEnAfter:a.en,excGained:a.exc-excBefore,levelsGained,defeated:d.hp===0?[d.id]:[]};
+  event.levelsGained=gainExperience(g,a,hit?(killed?150:50):10);event.excGained=a.exc-excBefore;
 }
 
 function checkOutcome(g) {
@@ -317,11 +551,12 @@ export function resolveAttack(g,attackerId,defenderId,weaponId, options={}) {
   a.acted=true;a.moveOrigin=null;
   if(d.hp>0&&a.hp>0&&f.reaction==='counter'){const cw=bestCounter(g,a,d);if(cw){battle.counter=strike(g,d,a,cw);battle.defeated.push(...battle.counter.defeated);}}
   if(plannedSupport&&a.hp>0&&d.hp>0){
-    const eligible=availableSupportAttacks(g,a.id,d.id).find(s=>s.unitId===plannedSupport.unitId&&s.weaponId===plannedSupport.weaponId);
+    const eligible=availableSupportAttacks(g,a.id,d.id,{reaction:f.reaction}).find(s=>s.unitId===plannedSupport.unitId&&s.weaponId===plannedSupport.weaponId);
     if(eligible){const supporter=getUnit(g,eligible.unitId),sw=supporter.weapons.find(w=>w.id===eligible.weaponId);supporter.supportRemaining--;g.stats.supports++;
-      battle.support=strike(g,supporter,d,sw,{support:true});battle.defeated.push(...battle.support.defeated);
+      battle.support=strike(g,supporter,d,sw,{support:true,reaction:f.reaction});battle.defeated.push(...battle.support.defeated);
     }
   }
+  [battle,battle.counter,battle.support].filter(Boolean).forEach(event=>awardStrike(g,event));
   // Multi Action's condition is the unit's own next attack, not a supporter's kill.
   battle.actionRestored=Boolean(multi&&a.hp>0&&battle.defenderHpAfter===0);
   if(battle.actionRestored){a.acted=false;a.moved=false;a.moveOrigin=null;log(g,`${a.name} · 멀티 액션 · 행동 회복`);}
@@ -414,7 +649,7 @@ export function nextEnemyAction(g, options={}) {
 export const UPGRADE_STATS = Object.freeze({hp:{name:'최대 HP',step:600},en:{name:'최대 EN',step:15},armor:{name:'장갑',step:100},weapon:{name:'무기 위력',step:200}});
 export function upgradeCost(g,kind,stat) { const level=g.campaign.upgrades?.[kind]?.[stat]||0;return 2000+level*1000; }
 export function upgradeUnit(g,kind,stat) {
-  if(!['nu','mazinger','getter','huckebein'].includes(kind)||!UPGRADE_STATS[stat])return fail('유효한 개조 항목이 아닙니다.');
+  if(!allyKindSet.has(kind)||!Object.hasOwn(UPGRADE_STATS,stat))return fail('유효한 개조 항목이 아닙니다.');
   if(g.phase==='enemy')return fail('적 턴에는 개조할 수 없습니다.');
   const levels=g.campaign.upgrades[kind]||(g.campaign.upgrades[kind]={}),level=levels[stat]||0,cost=upgradeCost(g,kind,stat);
   if(level>=5)return fail('최대 개조 단계입니다.');if(g.campaign.credits<cost)return fail('크레딧이 부족합니다.');
@@ -457,28 +692,69 @@ function migrateLegacySave(g) {
   g.version=SAVE_VERSION;return true;
 }
 
+function migrateRosterSave(g) {
+  if(!Array.isArray(g.units)||!isRecord(g.campaign))return false;
+  if(!Object.hasOwn(g.campaign,'formation'))g.campaign.formation=normalizeFormation(g.units.filter(u=>u?.team==='ally').map(u=>u.kind));
+  for(const unit of g.units){
+    if(!isRecord(unit)||!Array.isArray(unit.weapons)||!Object.hasOwn(UNIT_TEMPLATES,unit.kind))return false;
+    if(unit.team!=='ally')continue;
+    const upgrade=g.campaign.upgrades?.[unit.kind]?.weapon||0;
+    for(const weapon of UNIT_TEMPLATES[unit.kind].weapons){
+      if(!unit.weapons.some(saved=>saved?.id===weapon.id))unit.weapons.push({...clone(weapon),power:weapon.power+upgrade*200,ammo:weapon.maxAmmo||0});
+    }
+  }
+  g.version=SAVE_VERSION;return true;
+}
+
 export function restoreGame(json) {
   try{
     const data=typeof json==='string'?JSON.parse(json):clone(json),g=data?.game;
-    if(data?.format!=='srw-generation'||![1,SAVE_VERSION].includes(data.version)||!g||g.version!==data.version)return fail('지원하지 않는 저장 데이터입니다.');
-    const migrated=data.version===1;if(migrated&&!migrateLegacySave(g))return fail('이전 저장 데이터를 변환할 수 없습니다.');
+    if(data?.format!=='srw-generation'||![1,2,SAVE_VERSION].includes(data.version)||!g||g.version!==data.version)return fail('지원하지 않는 저장 데이터입니다.');
+    const migrated=data.version!==SAVE_VERSION;
+    if(data.version===1&&!migrateLegacySave(g))return fail('이전 저장 데이터를 변환할 수 없습니다.');
+    if(migrated&&!migrateRosterSave(g))return fail('이전 편성 데이터를 변환할 수 없습니다.');
     if(!Number.isInteger(g.scenarioIndex)||!SCENARIOS[g.scenarioIndex]||g.width!==18||g.height!==12||!Array.isArray(g.units)||g.units.length<4||g.units.length>40)return fail('저장 데이터의 구성이 올바르지 않습니다.');
     if(!Array.isArray(g.terrain)||g.terrain.length!==12||g.terrain.some(r=>!Array.isArray(r)||r.length!==18||r.some(t=>!Object.hasOwn(TERRAIN,t))))return fail('지형 데이터가 올바르지 않습니다.');
-    if(!['player','enemy','victory','defeat'].includes(g.phase)||!Number.isInteger(g.turn)||g.turn<1||g.turn>100||!Number.isInteger(g.seed)||g.seed<0||g.seed>4294967295||!isRecord(g.campaign)||!Number.isFinite(g.campaign.credits)||g.campaign.credits<0)return fail('게임 상태가 올바르지 않습니다.');
+    if(!['player','enemy','victory','defeat'].includes(g.phase)||!Number.isInteger(g.turn)||g.turn<1||g.turn>100||g.scenarioId!==SCENARIOS[g.scenarioIndex].id||!['easy','normal','hard'].includes(g.difficulty)||!Number.isInteger(g.seed)||g.seed<0||g.seed>4294967295||!Number.isInteger(g.initialSeed)||g.initialSeed<0||g.initialSeed>4294967295||!isRecord(g.campaign)||!Number.isFinite(g.campaign.credits)||g.campaign.credits<0)return fail('게임 상태가 올바르지 않습니다.');
+    for(const field of ['pilotAssignments','pilotProgress']){
+      if(!Object.hasOwn(g.campaign,field))g.campaign[field]={};
+      if(!isRecord(g.campaign[field]))return fail('파일럿 배정·성장 데이터가 올바르지 않습니다.');
+    }
+    for(const [kind,id] of Object.entries(g.campaign.pilotAssignments))if(!allyKindSet.has(kind)||!getSelectablePilots(kind).includes(id))return fail('파일럿 배정이 올바르지 않습니다.');
     const ids=new Set(),positions=new Set();
     for(const u of g.units){
       if(!isRecord(u)||!Object.hasOwn(UNIT_TEMPLATES,u.kind)||typeof u.id!=='string'||ids.has(u.id)||!['ally','enemy'].includes(u.team)||!inBounds(g,u.x,u.y)||typeof u.moved!=='boolean'||typeof u.acted!=='boolean')return fail('기체 데이터가 올바르지 않습니다.');
       ids.add(u.id);if(living(u)){const key=`${u.x},${u.y}`;if(positions.has(key))return fail('기체 위치가 중복되어 있습니다.');positions.add(key);}
       if(['hp','maxHp','en','maxEn','sp','maxSp','armor','accuracy','evasion','move','morale'].some(k=>!Number.isFinite(u[k]))||u.hp<0||u.hp>u.maxHp||u.en<0||u.en>u.maxEn||u.sp<0||u.sp>u.maxSp||u.maxHp<=0||u.maxHp>100000||u.move<0||u.move>12||u.morale<50||u.morale>150)return fail('기체 능력치가 올바르지 않습니다.');
-      if(!Array.isArray(u.weapons)||u.weapons.length<1||u.weapons.length>8||u.weapons.some(w=>typeof w.id!=='string'||!Number.isFinite(w.power)||w.power<0||w.power>50000||!Number.isFinite(w.enCost)||w.enCost<0||!Number.isInteger(w.minRange)||!Number.isInteger(w.maxRange)||w.minRange<1||w.maxRange<w.minRange||w.maxRange>18||!Number.isFinite(w.ammo)||w.ammo<0||!Number.isFinite(w.maxAmmo)||w.ammo>w.maxAmmo))return fail('무기 데이터가 올바르지 않습니다.');
+      if(!Array.isArray(u.weapons)||u.weapons.length<1||u.weapons.length>64||u.weapons.some(w=>!isRecord(w)||typeof w.id!=='string'||typeof w.name!=='string'||typeof w.type!=='string'||typeof w.postMove!=='boolean'||!Number.isFinite(w.morale)||w.morale<50||w.morale>150||!Number.isFinite(w.power)||w.power<0||w.power>50000||!Number.isFinite(w.enCost)||w.enCost<0||!Number.isInteger(w.minRange)||!Number.isInteger(w.maxRange)||w.minRange<1||w.maxRange<w.minRange||w.maxRange>18||!Number.isInteger(w.ammo)||w.ammo<0||!Number.isInteger(w.maxAmmo)||w.maxAmmo<0||w.ammo>w.maxAmmo))return fail('무기 데이터가 올바르지 않습니다.');
+      if(u.kind==='huckebein'){
+        const slasher=u.weapons.find(weapon=>weapon.id==='grav'),verified=UNIT_TEMPLATES.huckebein.weapons.find(weapon=>weapon.id==='grav');
+        if(slasher&&verified){slasher.name=verified.name;slasher.type=verified.type;}
+      }
+      if(u.team==='ally'){
+        if(!Object.hasOwn(u,'pilotId'))u.pilotId=u.primaryPilotId||UNIT_TEMPLATES[u.kind].primaryPilotId||null;
+        if(u.pilotId!==null&&!getSelectablePilots(u.kind).includes(u.pilotId))return fail('배치된 파일럿이 올바르지 않습니다.');
+        u.primaryPilotId=u.pilotId;
+        u.pilot=pilotsById.get(u.pilotId)?.name||'파일럿 미배정';
+      }
       if(!isRecord(u.status)||['focus','strike','hotblood','soul'].some(k=>typeof u.status[k]!=='boolean')||!Array.isArray(u.spirits)||u.spirits.some(s=>!Object.hasOwn(SPIRITS,s)))return fail('정신 커맨드 데이터가 올바르지 않습니다.');
       if(!isRecord(u.ex)||Object.keys(EX_ACTIONS).some(k=>typeof u.ex[k]!=='boolean')||!Number.isInteger(u.exc)||u.exc<0||u.exc>10||!Object.hasOwn(REACTIONS,u.reaction)||!Number.isInteger(u.level)||u.level<1||u.level>99||!Number.isInteger(u.xp)||u.xp<0||u.xp>=levelXpRequired(u.level)||!Number.isInteger(u.kills)||u.kills<0)return fail('Ex 액션·성장 데이터가 올바르지 않습니다.');
-      if(!isRecord(u.defenses)||!Number.isFinite(u.defenses.barrier)||u.defenses.barrier<0||u.defenses.barrier>10000||['specialEvade','guard','sizePenalty'].some(k=>!Number.isFinite(u.defenses[k])||u.defenses[k]<0||u.defenses[k]>.95)||!Number.isInteger(u.supportSkill)||u.supportSkill<0||u.supportSkill>4||!Number.isInteger(u.supportRemaining)||u.supportRemaining<0||u.supportRemaining>u.supportSkill)return fail('방어·원호 데이터가 올바르지 않습니다.');
-      if(u.moveOrigin&&!inBounds(g,u.moveOrigin.x,u.moveOrigin.y))return fail('이동 기록이 올바르지 않습니다.');
+      if(!isRecord(u.defenses)||!Number.isFinite(u.defenses.barrier)||u.defenses.barrier<0||u.defenses.barrier>10000||['specialEvade','guard','sizePenalty'].some(k=>!Number.isFinite(u.defenses[k])||u.defenses[k]<0||u.defenses[k]>.95)||(Object.hasOwn(u.defenses,'shield')&&typeof u.defenses.shield!=='boolean')||!Number.isInteger(u.supportSkill)||u.supportSkill<0||u.supportSkill>4||!Number.isInteger(u.supportRemaining)||u.supportRemaining<0||u.supportRemaining>u.supportSkill)return fail('방어·원호 데이터가 올바르지 않습니다.');
+      // Older v2 saves predate the shield flag. Infer equipment without
+      // recalculating SP, morale or ExC already earned in the current map.
+      if(!Object.hasOwn(u.defenses,'shield'))u.defenses.shield=defenseTraits(u.kind).shield;
+      if(u.moveOrigin&&(!isRecord(u.moveOrigin)||!inBounds(g,u.moveOrigin.x,u.moveOrigin.y)||!u.moved||u.acted||(Object.hasOwn(u.moveOrigin,'boostDash')&&typeof u.moveOrigin.boostDash!=='boolean')))return fail('이동 기록이 올바르지 않습니다.');
     }
     if(!isRecord(g.cheats)||['godMode','infiniteResources','oneHit'].some(k=>typeof g.cheats[k]!=='boolean')||!Array.isArray(g.log)||g.log.some(l=>!isRecord(l)||typeof l.message!=='string'||!Number.isInteger(l.turn))||!Array.isArray(g.enemyQueue)||!Number.isInteger(g.enemyCursor)||g.enemyCursor<0||g.enemyCursor>g.enemyQueue.length||g.enemyQueue.some(id=>!ids.has(id))||!Array.isArray(g.reinforcementsSpawned)||!isRecord(g.stats)||['attacks','damage','kills','spirits','exActions','supports'].some(k=>!Number.isFinite(g.stats[k])||g.stats[k]<0)||!isRecord(g.campaign.upgrades)||!isRecord(g.campaign.pilots)||!Array.isArray(g.campaign.cleared)||g.campaign.cleared.some(i=>!Number.isInteger(i)||!SCENARIOS[i]))return fail('저장 상태가 불완전합니다.');
-    for(const [kind,stats] of Object.entries(g.campaign.upgrades))if(!Object.hasOwn(UNIT_TEMPLATES,kind)||!isRecord(stats)||Object.entries(stats).some(([s,n])=>!Object.hasOwn(UPGRADE_STATS,s)||!Number.isInteger(n)||n<0||n>5))return fail('개조 데이터가 올바르지 않습니다.');
-    for(const [kind,pilot] of Object.entries(g.campaign.pilots))if(!['nu','mazinger','getter','huckebein'].includes(kind)||!isRecord(pilot)||!Number.isInteger(pilot.level)||pilot.level<1||pilot.level>99||!Number.isInteger(pilot.xp)||pilot.xp<0||pilot.xp>=levelXpRequired(pilot.level)||!Number.isInteger(pilot.kills)||pilot.kills<0)return fail('파일럿 성장 데이터가 올바르지 않습니다.');
+    if(new Set(g.enemyQueue).size!==g.enemyQueue.length||g.enemyQueue.some(id=>getUnit(g,id).team!=='enemy')||new Set(g.reinforcementsSpawned).size!==g.reinforcementsSpawned.length||g.reinforcementsSpawned.some(i=>!Number.isInteger(i)||!SCENARIOS[g.scenarioIndex].reinforcements[i]||SCENARIOS[g.scenarioIndex].reinforcements[i].turn>g.turn))return fail('턴 진행 또는 증원 기록이 올바르지 않습니다.');
+    if(!formationStatus(g.campaign.formation,g.campaign).ok)return fail('출격 편성 데이터가 올바르지 않습니다.');
+    const deployed=g.units.filter(u=>u.team==='ally'),deployedAssignments=Object.fromEntries(deployed.map(u=>[u.kind,u.pilotId]));
+    if(!formationStatus(deployed.map(u=>u.kind),{pilotAssignments:deployedAssignments}).ok)return fail('배치된 아군 편성이 올바르지 않습니다.');
+    for(const [kind,stats] of Object.entries(g.campaign.upgrades))if(!allyKindSet.has(kind)||!isRecord(stats)||Object.entries(stats).some(([s,n])=>!Object.hasOwn(UPGRADE_STATS,s)||!Number.isInteger(n)||n<0||n>5))return fail('개조 데이터가 올바르지 않습니다.');
+    const validProgress=pilot=>isRecord(pilot)&&Number.isInteger(pilot.level)&&pilot.level>=1&&pilot.level<=99&&Number.isInteger(pilot.xp)&&pilot.xp>=0&&pilot.xp<levelXpRequired(pilot.level)&&Number.isInteger(pilot.kills)&&pilot.kills>=0;
+    for(const [kind,pilot] of Object.entries(g.campaign.pilots))if(!allyKindSet.has(kind)||!validProgress(pilot)||(pilot.pilotId!=null&&!getSelectablePilots(kind).includes(pilot.pilotId)))return fail('파일럿 성장 데이터가 올바르지 않습니다.');
+    for(const [id,pilot] of Object.entries(g.campaign.pilotProgress))if(!pilotsById.has(id)||!validProgress(pilot))return fail('파일럿 개인 성장 데이터가 올바르지 않습니다.');
+    seedPilotProgress(g.campaign);
     return success({game:g,migrated});
   }catch{return fail('저장 파일을 읽을 수 없습니다.');}
 }

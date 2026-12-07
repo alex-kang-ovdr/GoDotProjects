@@ -184,7 +184,22 @@ function updateMotionReadout(){
  const history=game.snapshot().commands||[];
  $('command-history').textContent=history.slice(-10).map(x=>`${x.tick}F:${x.name}`).join('  ');
  $('motion-pause').textContent=game.mode==='paused'?'재생':'정지';
+ const fx=renderer.fxPoses?.find(e=>e.preview)||renderer.fxPoses?.[0];
+ $('fx-readout').textContent=fx?`${fx.clip} · ${Math.floor(fx.tick)}F · 그림 ${fx.index+1}/${fx.frameCount}`:'';
 }
+function fillFxOptions(){
+ const names={hit:'명중',hitSpark:'명중',guard:'방패 방어',guardSpark:'방패 방어',dust:'먼지',slideDust:'슬라이딩 먼지',magicMissile:'매직 미사일',fireball:'파이어 볼',explosion:'폭발',fireballImpact:'파이어 볼 폭발',lightning:'라이트닝 볼트',iceStorm:'아이스 스톰',cloudkill:'클라우드킬',heal:'회복',turnUndead:'턴 언데드',dagger:'투척 단검',hammer:'투척 해머',arrow:'화살',oil:'오일',flame:'화염',slingStone:'슬링'};
+ $('fx-select').innerHTML=Object.entries(renderer.fx?.data.clips||{}).filter(([,clip])=>clip.frames?.length).map(([id,clip])=>`<option value="${id}">${names[id]||clip.name||id}</option>`).join('');
+}
+$('fx-play').onclick=()=>{
+ if(!renderer.loaded)return;
+ if(!['playing','paused'].includes(game.mode)){game.start(selectedClass,difficulty);fillMotionOptions();}
+ const kind=$('fx-select').value,clip=renderer.fx.data.clips[kind];if(!clip)return;
+ motionInspection=true;cheated=true;releaseInputs();game.debug('ai',false);
+ game.debug('fx',{kind,life:Math.max(.15,clip.frames.reduce((n,f)=>n+(f.holdTicks||4),0)/60),z:clip.layer==='ground'?0:60});
+ syncDebug();renderOverlay(true);canvas.focus({preventScroll:true});
+};
+$('fx-clear').onclick=()=>{game.debug('clearFx');};
 $('screen-pause').onclick=togglePause;
 $('outside-pause').onclick=togglePause;
 $('sound-button').onclick=()=>audio.toggle();
@@ -230,8 +245,8 @@ function frame(now){
   requestAnimationFrame(frame);
 }
 syncDebug();
-try{await renderer.ready;renderOverlay(true);$('loading').remove();last=performance.now();requestAnimationFrame(frame);}
+try{await renderer.ready;fillFxOptions();renderOverlay(true);$('loading').remove();last=performance.now();requestAnimationFrame(frame);}
 catch(error){console.error(error);$('loading').innerHTML='<p>게임 그래픽을 불러오지 못했습니다.</p><button class="primary-button" id="reload-button">다시 불러오기</button>';$('reload-button').onclick=()=>location.reload();}
 
 // A small documented read API helps future debugging without putting telemetry in the game frame.
-window.MystaraQuest={snapshot:()=>({...game.snapshot(),fps:Math.round(fps),cheated,selectedClass,difficulty,render:{width:384,height:224,aspect:'4:3',originalSprites:true,assetsReady:renderer.loaded,pose:renderer.playerPose}}),version:'3.0.0'};
+window.MystaraQuest={snapshot:()=>({...game.snapshot(),fps:Math.round(fps),cheated,selectedClass,difficulty,render:{width:384,height:224,aspect:'4:3',originalSprites:true,assetsReady:renderer.loaded,pose:renderer.playerPose,fx:renderer.fxPoses||[]}}),version:'4.0.0'};

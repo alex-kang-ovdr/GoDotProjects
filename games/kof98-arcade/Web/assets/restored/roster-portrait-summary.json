@@ -1,0 +1,322 @@
+{
+  "daimon": {
+    "id": "daimon",
+    "portraits": {
+      "small": "daimon-portrait-small.png",
+      "large": "daimon-portrait.png"
+    },
+    "sourceSprites": 1988
+  },
+  "benimaru": {
+    "id": "benimaru",
+    "portraits": {
+      "small": "benimaru-portrait-small.png",
+      "large": "benimaru-portrait.png"
+    },
+    "sourceSprites": 2319
+  },
+  "terry": {
+    "id": "terry",
+    "portraits": {
+      "small": "terry-portrait-small.png",
+      "large": "terry-portrait.png"
+    },
+    "sourceSprites": 2295
+  },
+  "kyo": {
+    "id": "kyo",
+    "portraits": {
+      "small": "kyo-portrait-small.png",
+      "large": "kyo-portrait.png"
+    },
+    "sourceSprites": 2643
+  },
+  "andy": {
+    "id": "andy",
+    "portraits": {
+      "small": "andy-portrait-small.png",
+      "large": "andy-portrait.png"
+    },
+    "sourceSprites": 2387
+  },
+  "ryo": {
+    "id": "ryo",
+    "portraits": {
+      "small": "ryo-portrait-small.png",
+      "large": "ryo-portrait.png"
+    },
+    "sourceSprites": 2232
+  },
+  "robert": {
+    "id": "robert",
+    "portraits": {
+      "small": "robert-portrait-small.png",
+      "large": "robert-portrait.png"
+    },
+    "sourceSprites": 2085
+  },
+  "joe": {
+    "id": "joe",
+    "portraits": {
+      "small": "joe-portrait-small.png",
+      "large": "joe-portrait.png"
+    },
+    "sourceSprites": 2395
+  },
+  "yuri": {
+    "id": "yuri",
+    "portraits": {
+      "small": "yuri-portrait-small.png",
+      "large": "yuri-portrait.png"
+    },
+    "sourceSprites": 2221
+  },
+  "leona": {
+    "id": "leona",
+    "portraits": {
+      "small": "leona-portrait-small.png",
+      "large": "leona-portrait.png"
+    },
+    "sourceSprites": 1610
+  },
+  "ralf": {
+    "id": "ralf",
+    "portraits": {
+      "small": "ralf-portrait-small.png",
+      "large": "ralf-portrait.png"
+    },
+    "sourceSprites": 2195
+  },
+  "athena": {
+    "id": "athena",
+    "portraits": {
+      "small": "athena-portrait-small.png",
+      "large": "athena-portrait.png"
+    },
+    "sourceSprites": 823
+  },
+  "kensou": {
+    "id": "kensou",
+    "portraits": {
+      "small": "kensou-portrait-small.png",
+      "large": "kensou-portrait.png"
+    },
+    "sourceSprites": 783
+  },
+  "clark": {
+    "id": "clark",
+    "portraits": {
+      "small": "clark-portrait-small.png",
+      "large": "clark-portrait.png"
+    },
+    "sourceSprites": 2119
+  },
+  "kim": {
+    "id": "kim",
+    "portraits": {
+      "small": "kim-portrait-small.png",
+      "large": "kim-portrait.png"
+    },
+    "sourceSprites": 2491
+  },
+  "chin": {
+    "id": "chin",
+    "portraits": {
+      "small": "chin-portrait-small.png",
+      "large": "chin-portrait.png"
+    },
+    "sourceSprites": 750
+  },
+  "choi": {
+    "id": "choi",
+    "portraits": {
+      "small": "choi-portrait-small.png",
+      "large": "choi-portrait.png"
+    },
+    "sourceSprites": 850
+  },
+  "yashiro": {
+    "id": "yashiro",
+    "portraits": {
+      "small": "yashiro-portrait-small.png",
+      "large": "yashiro-portrait.png"
+    },
+    "sourceSprites": 2448
+  },
+  "chang": {
+    "id": "chang",
+    "portraits": {
+      "small": "chang-portrait-small.png",
+      "large": "chang-portrait.png"
+    },
+    "sourceSprites": 667
+  },
+  "shermie": {
+    "id": "shermie",
+    "portraits": {
+      "small": "shermie-portrait-small.png",
+      "large": "shermie-portrait.png"
+    },
+    "sourceSprites": 993
+  },
+  "chris": {
+    "id": "chris",
+    "portraits": {
+      "small": "chris-portrait-small.png",
+      "large": "chris-portrait.png"
+    },
+    "sourceSprites": 1159
+  },
+  "chizuru": {
+    "id": "chizuru",
+    "portraits": {
+      "small": "chizuru-portrait-small.png",
+      "large": "chizuru-portrait.png"
+    },
+    "sourceSprites": 826
+  },
+  "mai": {
+    "id": "mai",
+    "portraits": {
+      "small": "mai-portrait-small.png",
+      "large": "mai-portrait.png"
+    },
+    "sourceSprites": 1057
+  },
+  "mature": {
+    "id": "mature",
+    "portraits": {
+      "small": "mature-portrait-small.png",
+      "large": "mature-portrait.png"
+    },
+    "sourceSprites": 1155
+  },
+  "king": {
+    "id": "king",
+    "portraits": {
+      "small": "king-portrait-small.png",
+      "large": "king-portrait.png"
+    },
+    "sourceSprites": 1104
+  },
+  "vice": {
+    "id": "vice",
+    "portraits": {
+      "small": "vice-portrait-small.png",
+      "large": "vice-portrait.png"
+    },
+    "sourceSprites": 753
+  },
+  "iori": {
+    "id": "iori",
+    "portraits": {
+      "small": "iori-portrait-small.png",
+      "large": "iori-portrait.png"
+    },
+    "sourceSprites": 2558
+  },
+  "heidern": {
+    "id": "heidern",
+    "portraits": {
+      "small": "heidern-portrait-small.png",
+      "large": "heidern-portrait.png"
+    },
+    "sourceSprites": 2496
+  },
+  "takuma": {
+    "id": "takuma",
+    "portraits": {
+      "small": "takuma-portrait-small.png",
+      "large": "takuma-portrait.png"
+    },
+    "sourceSprites": 2124
+  },
+  "saisyu": {
+    "id": "saisyu",
+    "portraits": {
+      "small": "saisyu-portrait-small.png",
+      "large": "saisyu-portrait.png"
+    },
+    "sourceSprites": 2268
+  },
+  "lucky": {
+    "id": "lucky",
+    "portraits": {
+      "small": "lucky-portrait-small.png",
+      "large": "lucky-portrait.png"
+    },
+    "sourceSprites": 761
+  },
+  "brian": {
+    "id": "brian",
+    "portraits": {
+      "small": "brian-portrait-small.png",
+      "large": "brian-portrait.png"
+    },
+    "sourceSprites": 857
+  },
+  "yamazaki": {
+    "id": "yamazaki",
+    "portraits": {
+      "small": "yamazaki-portrait-small.png",
+      "large": "yamazaki-portrait.png"
+    },
+    "sourceSprites": 2315
+  },
+  "heavyd": {
+    "id": "heavyd",
+    "portraits": {
+      "small": "heavyd-portrait-small.png",
+      "large": "heavyd-portrait.png"
+    },
+    "sourceSprites": 745
+  },
+  "shingo": {
+    "id": "shingo",
+    "portraits": {
+      "small": "shingo-portrait-small.png",
+      "large": "shingo-portrait.png"
+    },
+    "sourceSprites": 2049
+  },
+  "billy": {
+    "id": "billy",
+    "portraits": {
+      "small": "billy-portrait-small.png",
+      "large": "billy-portrait.png"
+    },
+    "sourceSprites": 1274
+  },
+  "rugal": {
+    "id": "rugal",
+    "portraits": {
+      "small": "rugal-portrait-small.png",
+      "large": "rugal-portrait.png"
+    },
+    "sourceSprites": 2682
+  },
+  "mary": {
+    "id": "mary",
+    "portraits": {
+      "small": "mary-portrait-small.png",
+      "large": "mary-portrait.png"
+    },
+    "sourceSprites": 1108
+  },
+  "omega_rugal": {
+    "id": "omega_rugal",
+    "portraits": {
+      "small": "omega_rugal-portrait-small.png",
+      "large": "omega_rugal-portrait.png"
+    },
+    "sourceSprites": 1049
+  },
+  "orochi_yashiro": {
+    "id": "orochi_yashiro",
+    "portraits": {
+      "small": "orochi_yashiro-portrait-small.png",
+      "large": "orochi_yashiro-portrait.png"
+    },
+    "sourceSprites": 2448
+  }
+}

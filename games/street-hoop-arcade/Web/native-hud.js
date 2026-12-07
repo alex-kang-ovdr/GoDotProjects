@@ -1,4 +1,6 @@
 import { HUD_DATA } from './assets/native-hud-data.js';
+import { inspectFX } from './presentation.js';
+import { drawLargeScore, drawGaugeBurst } from './native-fx.js';
 
 /** Native screenshot glyphs. Provenance/limitations: assets/native-hud-sources.json. */
 const alphabet = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-_';
@@ -63,6 +65,7 @@ function timer(ctx, time) {
 }
 
 function gauge(ctx, value, side) {
+  if(Number(value)>=4)drawGaugeBurst(ctx,side);
   draw(ctx, HUD_DATA.extras[side ? 'gaugeRight' : 'gaugeLeft'], side ? 204 : 24, 198);
   const width = Math.max(0, Math.min(48, Math.round((Number(value) || 0) * 12)));
   if (!width) return;
@@ -82,9 +85,12 @@ export class NativeHUD {
     const leftWidth = [...left].reduce((sum, c) => sum + (c === '.' ? 8 : 16), 0);
     country(ctx, left, 128 - leftWidth, 0);
     country(ctx, right, 192, 1);
-    score(ctx, state.scores?.[0], 136);
-    draw(ctx, HUD_DATA.score['-'], 152, 0);
-    score(ctx, state.scores?.[1], 168);
+    const fx=inspectFX(state);
+    if(!fx.score){
+      score(ctx, state.scores?.[0], 136);
+      draw(ctx, HUD_DATA.score['-'], 152, 0);
+      score(ctx, state.scores?.[1], 168);
+    }else drawLargeScore(ctx,fx.score);
     if (options.insertCoin !== false && Math.floor((state.elapsed || 0) * 1.5) % 3 !== 2) {
       draw(ctx, HUD_DATA.extras.insertCoin, 216, 16);
     }

@@ -24,7 +24,7 @@ const SCHEDULES = [
 function pathEnemy(game, type, x, y, points, options = {}) {
   return game.enemy(type, x, y, {
     motion: 'path', path: points, pathIndex: 0, pathClock: 0,
-    pathFromX: x, pathFromY: y, motionDelay: 0, angle: 0,
+    pathFromX: x, pathFromY: y, pathOriginX: x, pathOriginY: y, motionDelay: 0, angle: 0,
     fire: 1.0, burstRemaining: 0, burstClock: 0,
     ...options,
   });
@@ -116,16 +116,39 @@ export function spawnStageWave(game) {
   game.nextWave = schedule[index + 1]?.[0] ?? game.stage.duration + 1;
 }
 
+// A curved leg shares its velocity with its neighbours. Smoothstep on each
+// straight chord used to stop the entire formation at every waypoint.
+function pathPoint(e, vertex) {
+  if(vertex===0)return [e.pathOriginX??e.pathFromX,e.pathOriginY??e.pathFromY];
+  return e.path[vertex-1].slice(1,3);
+}
+function pathVelocity(e, vertex) {
+  const count=e.path.length,here=pathPoint(e,vertex);
+  const before=vertex>0?pathPoint(e,vertex-1):null,after=vertex<count?pathPoint(e,vertex+1):null;
+  const prev=vertex>0?e.path[vertex-1]:null,next=vertex<count?e.path[vertex]:null;
+  const stationary=(a,b)=>a&&b&&Math.hypot(a[0]-b[0],a[1]-b[1])<1e-8;
+  // Repeated coordinates are explicit attack holds, not a spline artefact.
+  if(stationary(before,here)||stationary(here,after))return [0,0];
+  if(!prev||next?.[3]==='linear')return [(after[0]-here[0])/next[0],(after[1]-here[1])/next[0]];
+  if(!next||prev[3]==='linear')return [(here[0]-before[0])/prev[0],(here[1]-before[1])/prev[0]];
+  return [(after[0]-before[0])/(prev[0]+next[0]),(after[1]-before[1])/(prev[0]+next[0])];
+}
 function followPath(e, dt) {
   let remaining = dt;
   while (remaining > 0 && e.pathIndex < e.path.length) {
     const point = e.path[e.pathIndex], duration = point[0];
     const used = Math.min(remaining, Math.max(0, duration - e.pathClock));
     e.pathClock += used; remaining -= used;
-    let t = clamp(e.pathClock / duration, 0, 1);
-    if (point[3] === 'curve') t = ease(t);
-    e.x = e.pathFromX + (point[1] - e.pathFromX) * t;
-    e.y = e.pathFromY + (point[2] - e.pathFromY) * t;
+    const t = clamp(e.pathClock / duration, 0, 1);
+    if(point[3]==='curve'){
+      const start=pathVelocity(e,e.pathIndex),end=pathVelocity(e,e.pathIndex+1),tt=t*t,ttt=tt*t;
+      const h0=2*ttt-3*tt+1,h1=ttt-2*tt+t,h2=-2*ttt+3*tt,h3=ttt-tt;
+      e.x=h0*e.pathFromX+h1*duration*start[0]+h2*point[1]+h3*duration*end[0];
+      e.y=h0*e.pathFromY+h1*duration*start[1]+h2*point[2]+h3*duration*end[1];
+    }else{
+      e.x=e.pathFromX+(point[1]-e.pathFromX)*t;
+      e.y=e.pathFromY+(point[2]-e.pathFromY)*t;
+    }
     if (e.pathClock >= duration - 1e-9) {
       e.pathIndex++; e.pathClock = 0; e.pathFromX = e.x; e.pathFromY = e.y;
     } else break;
@@ -136,20 +159,27 @@ function followPath(e, dt) {
 function enemyBurst(game, e) {
   const speed = (91 + game.stageIndex * 4) * speedFactor(game);
   const angle = e.burstAngle, heavy = e.type === 'heavy';
+  e.turretAngle=angle;e.recoil=1;
   if (heavy) {
     game.fan(e.x - 12, e.y + 13, angle, 3, .12, speed * .83, 1);
     game.fan(e.x + 12, e.y + 13, angle, 3, .12, speed * .83, 1);
+    game.muzzle?.(e.x-12,e.y+13,angle);game.muzzle?.(e.x+12,e.y+13,angle);
   } else if (e.type === 'carrier') game.fan(e.x, e.y + 12, PI / 2, 5, .2, speed * .8, 0);
-  else if (e.type === 'boat') game.fan(e.x, e.y + 6, angle, 3, .11, speed, 0);
-  else if (e.type === 'tank') game.bullet(e.x, e.y + 3, angle, speed * 1.12, 0);
+  else if (e.type === 'boat'||e.type==='tank'){
+    const x=e.x+Math.cos(angle)*7,y=e.y+(e.type==='boat'?6:3)+Math.sin(angle)*7;
+    if(e.type==='boat')game.fan(x,y,angle,3,.11,speed,0);else game.bullet(x,y,angle,speed*1.12,0);
+    game.muzzle?.(x,y,angle);
+  }
   else if (e.type === 'fighter' && game.stageIndex >= 3) game.fan(e.x, e.y + 8, angle, 3, .14, speed, 1);
   else game.bullet(e.x, e.y + 7, angle, speed, 0);
+  if(!heavy&&e.type!=='tank'&&e.type!=='boat')game.muzzle?.(e.x,e.y+(e.type==='carrier'?12:7),e.type==='carrier'?PI/2:angle);
 }
 
 export function updateEnemyMotion(game, e, dt) {
   if (e.dead || game.settings.freezeEnemies) return;
   if (e.motionDelay > 0) { e.motionDelay = Math.max(0, e.motionDelay - dt); return; }
   const oldX = e.x, oldY = e.y;
+  e.prevX=oldX;e.prevY=oldY;e.recoil=Math.max(0,(e.recoil||0)-dt*9);
   e.age += dt;
   if (e.motion === 'path') followPath(e, dt);
   else if (e.motion === 'ground') {
@@ -224,59 +254,77 @@ function startBossState(game, b, index = 0, cycle = 0) {
 }
 
 function bossAttack(game, b, spec) {
-  const ai = b.ai, x = b.x, y = b.y, n = ai.shot++, phase = b.phase ? 1 : 0;
-  const speed = (90 + game.stageIndex * 5 + phase * 12) * speedFactor(game);
-  const aim = Math.atan2(ai.aimY - y - 20, ai.aimX - x), direction = (ai.index + ai.cycle) % 2 ? -1 : 1;
-  const fan = (xx,yy,a,count,gap,s=speed,color=0) => game.fan(xx,yy,a,count,gap,s,color);
-  const bullet = (xx,yy,a,s=speed,color=0,r=2) => game.bullet(xx,yy,a,s,color,r);
-  if (spec.pattern === 'twinAim') {
-    // Three-shot bursts keep a captured angle, then take a fresh reading.
-    if (n % 3 === 0) { ai.aimX = game.player.x; ai.aimY = game.player.y; }
-    for (const side of [-1,1]) {
-      const a = Math.atan2(ai.aimY-y-22, ai.aimX-x-side*34);
-      fan(x+side*34,y+22,a,phase?3:1,.12,speed*1.15);
+  const ai=b.ai,x=b.x,y=b.y,n=ai.shot++,phase=b.phase?1:0;
+  const speed=(90+game.stageIndex*5+phase*12)*speedFactor(game);
+  const direction=(ai.index+ai.cycle)%2?-1:1;
+  const fallback=[{x:-34,y:22,barrel:0},{x:34,y:22,barrel:0},{x:0,y:18,barrel:0}];
+  const mounts=b.turrets||fallback;
+  const order=mounts.map((m,i)=>i).sort((a,b)=>mounts[a].x-mounts[b].x);
+  const central=mounts.reduce((best,m,i)=>Math.abs(m.x)<Math.abs(mounts[best].x)?i:best,0);
+  const ports=[order[0],order[order.length-1],central],center=2;
+  const aimAt=index=>{
+    const m=mounts[ports[index]];
+    return Math.atan2(ai.aimY-y-m.y,ai.aimX-x-m.x);
+  };
+  const port=(index,angle)=>{
+    const m=mounts[ports[index]];m.angle=angle;m.recoil=1;m.flash=.09;
+    const point={x:x+m.x+Math.cos(angle)*(m.barrel||0),y:y+m.y+Math.sin(angle)*(m.barrel||0)};
+    game.muzzle?.(point.x,point.y,angle);return point;
+  };
+  const salvo=(index,angle,count=1,gap=0,s=speed,color=0,r=2)=>{
+    const point=port(index,angle);
+    if(count===1)game.bullet(point.x,point.y,angle,s,color,r);
+    else game.fan(point.x,point.y,angle,count,gap,s,color);
+  };
+  if(spec.pattern==='twinAim'){
+    if(n%3===0){ai.aimX=game.player.x;ai.aimY=game.player.y;}
+    for(const index of [0,1])salvo(index,aimAt(index),phase?3:1,.12,speed*1.15);
+  }else if(spec.pattern==='crossAim'){
+    if(n%4===0){ai.aimX=game.player.x;ai.aimY=game.player.y;}
+    salvo(center,aimAt(center),3+phase*2,.13,speed*1.1);
+  }else if(spec.pattern==='wingSweep'){
+    const sweep=-.6+(n%13)*.1;
+    for(const index of [0,1])salvo(index,PI/2+sweep*direction+(index?1:-1)*.16,2+phase,.16,speed*.91,1);
+  }else if(spec.pattern==='alternating'){
+    const index=n%2;salvo(index,aimAt(index)+(index?1:-1)*.18,4+phase,.15,speed,1);
+  }else if(spec.pattern==='fixedFan'){
+    salvo(center,PI/2+(n%2?.07:-.07),9+phase*2,.14,speed*.85,1);
+  }else if(spec.pattern==='curtain'){
+    const gap=(n*2+ai.index)%9;
+    // The wall opens from real gun mounts, never from empty screen edges.
+    for(let i=0;i<9;i++)if(Math.abs(i-gap)>1)salvo(i<4?0:1,PI/2+(i-4)*.18,1,0,speed*.8,i%2);
+  }else if(spec.pattern==='ring'||spec.pattern==='spiral'){
+    const point=port(center,PI/2);
+    const bullet=(angle,s,color,r=2)=>game.bullet(point.x,point.y,angle,s,color,r);
+    if(spec.pattern==='ring'){
+      const count=14+phase*4,offset=n*.19;
+      for(let i=0;i<count;i++)bullet(TAU*i/count+offset,speed*.78,i%2,2.2);
+    }else{
+      const angle=PI/2+n*.22*direction;
+      for(let i=0;i<4;i++)bullet(angle+i*PI/2,speed*.87,i%2);
+      if(phase&&n%3===0)for(let i=0;i<4;i++)bullet(-angle+i*PI/2,speed*.7,1);
     }
-  } else if (spec.pattern === 'crossAim') {
-    if (n % 4 === 0) { ai.aimX = game.player.x; ai.aimY = game.player.y; }
-    fan(x,y+27,Math.atan2(ai.aimY-y-27,ai.aimX-x),3+phase*2,.13,speed*1.1);
-  } else if (spec.pattern === 'wingSweep') {
-    const sweep = -.6 + (n % 13) * .1;
-    for (const side of [-1,1]) fan(x+side*35,y+21,PI/2+sweep*direction+side*.16,2+phase,.16,speed*.91,1);
-  } else if (spec.pattern === 'alternating') {
-    const side = n%2 ? 1 : -1;
-    fan(x+side*43,y+17,aim+side*.18,4+phase,.15,speed,1);
-  } else if (spec.pattern === 'fixedFan') {
-    fan(x,y+24,PI/2+(n%2?.07:-.07),9+phase*2,.14,speed*.85,1);
-  } else if (spec.pattern === 'curtain') {
-    const gap = (n*2+ai.index)%9;
-    for(let i=0;i<9;i++) if(Math.abs(i-gap)>1) bullet(20+i*23,y+26,PI/2,speed*.8,i%2);
-  } else if (spec.pattern === 'ring') {
-    const count=14+phase*4, offset=n*.19;
-    for(let i=0;i<count;i++) bullet(x,y+22,TAU*i/count+offset,speed*.78,i%2,2.2);
-  } else if (spec.pattern === 'spiral') {
-    const angle = PI/2+n*.22*direction;
-    for(let i=0;i<4;i++) bullet(x,y+18,angle+i*PI/2,speed*.87,i%2);
-    if(phase&&n%3===0) for(let i=0;i<4;i++) bullet(x,y+18,-angle+i*PI/2,speed*.7,1);
-  } else if (spec.pattern === 'rail') {
-    for(const side of [-1,1]) fan(x+side*39,y+24,PI/2+(n%2?.035:-.035),phase?3:2,.11,speed*1.25);
-  } else if (spec.pattern === 'claw') {
-    for(const side of [-1,1]) fan(x+side*52,y+18,PI/2-side*(.4+(n%4)*.06),4+phase,.13,speed,1);
-  } else if (spec.pattern === 'cross') {
-    for(const side of [-1,1]) fan(x+side*28,y+18,PI/2+side*(.35+(n%5)*.07),3+phase,.14,speed*.95,1);
-  } else if (spec.pattern === 'laneLaser') {
-    const xx = clamp(game.player.x,24,200);
-    game.effects.push({type:'laser',x:xx,y:y+22,w:7+phase*2,age:0,ttl:1.7,total:1.7,level:1,tick:0});
-    if(stageId(game)===7&&n%2===1) {
-      const second=clamp(xx+(xx<112?55:-55),20,204);
-      game.effects.push({type:'laser',x:second,y:y+22,w:7,age:0,ttl:1.7,total:1.7,level:1,tick:0});
+  }else if(spec.pattern==='rail'){
+    for(const index of [0,1])salvo(index,PI/2+(n%2?.035:-.035),phase?3:2,.11,speed*1.25);
+  }else if(spec.pattern==='claw'||spec.pattern==='cross'){
+    const claw=spec.pattern==='claw';
+    for(const index of [0,1]){
+      const side=index?1:-1,angle=PI/2+(claw?-side*(.4+(n%4)*.06):side*(.35+(n%5)*.07));
+      salvo(index,angle,(claw?4:3)+phase,.13,speed*(claw?1:.95),1);
     }
-  } else if (spec.pattern === 'escort') {
-    if(game.settings.freezeSpawns) return;
-    if(stageId(game)===3) {
-      for(const side of [-1,1]) pathEnemy(game,'scout',x+side*36,y+8,[[1.0,x+side*72,y+95,'linear'],[2.0,x+side*89,352,'linear']],{fire:.55,drop:null});
-    } else {
+  }else if(spec.pattern==='laneLaser'){
+    const indices=stageId(game)===7&&n%2===1?[0,1]:[n%2];
+    for(const index of indices){
+      const point=port(index,PI/2);
+      game.effects.push({type:'laser',x:point.x,y:point.y,w:7+phase*2,age:0,ttl:1.7,total:1.7,level:1,tick:0});
+    }
+  }else if(spec.pattern==='escort'){
+    if(game.settings.freezeSpawns)return;
+    if(stageId(game)===3){
+      for(const side of[-1,1])pathEnemy(game,'scout',x+side*36,y+8,[[1,x+side*72,y+95,'linear'],[2,x+side*89,352,'linear']],{fire:.55,drop:null});
+    }else{
       const side=n%2?1:-1;
-      for(let i=0;i<3;i++) pathEnemy(game,'scout',x+side*43,y+8,[[.8,x+side*76,120,'curve'],[1.5,112-side*122,230,'curve']],{motionDelay:i*.15,fire:.9,drop:null});
+      for(let i=0;i<3;i++)pathEnemy(game,'scout',x+side*43,y+8,[[.8,x+side*76,y+50,'curve'],[1.5,112-side*122,230,'curve']],{motionDelay:i*.15,fire:.9,drop:null});
     }
   }
 }
@@ -284,11 +332,14 @@ function bossAttack(game, b, spec) {
 export function updateBossMotion(game, dt) {
   const b=game.boss;
   if(!b||b.dead||game.settings.freezeEnemies) return;
-  b.age+=dt; b.flash=Math.max(0,b.flash-dt);
+  b.prevX=b.x;b.prevY=b.y;
+  b.age+=dt;b.flash=Math.max(0,b.flash-dt);
+  for(const turret of b.turrets||[]){turret.recoil=Math.max(0,(turret.recoil||0)-dt*8);turret.flash=Math.max(0,(turret.flash||0)-dt);}
+  const entryY=b.entryY??58;
   if(!b.entered) {
     b.motionState='entry';
-    b.y=Math.min(58,b.y+Math.max(15,Math.min(55,(58-b.y)*1.8))*dt);
-    if(b.y>=58) { b.entered=true;startBossState(game,b); }
+    b.y=Math.min(entryY,b.y+Math.max(15,Math.min(55,(entryY-b.y)*1.8))*dt);
+    if(b.y>=entryY) { b.entered=true;startBossState(game,b); }
     return;
   }
   if(b.phase===0&&b.hp<b.maxHp*.52) {
@@ -308,7 +359,7 @@ export function updateBossMotion(game, dt) {
   ai.clock+=dt;
   const t=ease(clamp(ai.clock/(spec.duration*.7),0,1));
   const oldX=b.x;
-  b.x=ai.fromX+(spec.x-ai.fromX)*t; b.y=ai.fromY+(spec.y-ai.fromY)*t;
+  b.x=ai.fromX+(spec.x-ai.fromX)*t; b.y=ai.fromY+(spec.y+entryY-58-ai.fromY)*t;
   b.angle=clamp((b.x-oldX)/Math.max(dt,.001)*.0007,-.035,.035);
   // While catches up safely under DEV time scaling without dropping salvos.
   while(ai.clock>=ai.nextShot&&ai.nextShot<spec.duration&&spec.pattern!=='none') {

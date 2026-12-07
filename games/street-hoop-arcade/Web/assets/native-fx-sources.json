@@ -1,0 +1,82 @@
+{
+  "nativeResolution": [
+    320,
+    224
+  ],
+  "sources": [
+    "https://www.gamesdatabase.org/Media/SYSTEM/SNK_Neo_Geo_MVS/Video/Formated/Street_Hoop___1994___SNK.mp4",
+    "https://www.snk-corp.co.jp/official/akeaka/wp-content/uploads/2022/06/street_hoop_ss_01.jpg",
+    "https://www.snk-corp.co.jp/official/akeaka/wp-content/uploads/2022/06/street_hoop_ss_04.jpg"
+  ],
+  "sourceSha256": {
+    "native-gameplay-reference.mp4": "1a60b733c43a0cffe5322a52024f64fe34d8cf8e42272a913863414b579e203f",
+    "official-snk-score.jpg": "aea4d87e2e3528bf9a213a8d6b8ee2a4609e8ee13895b2998fa1eb89ed06f329",
+    "official-snk-super.jpg": "ba346c9ce66bb05019bd545124f415d93848972f6ff2a25dcf6155279ddf3c90"
+  },
+  "largeScore": {
+    "capturedDigits": {
+      "0": "gameplay f360",
+      "2": "gameplay f600",
+      "4": "gameplay f360",
+      "8": "official SNK score still"
+    },
+    "resampledDigit": {
+      "6": "official SNK score still, 26x48 small digit expanded to 35x65"
+    },
+    "reconstructedDigits": [
+      "1",
+      "3",
+      "5",
+      "7",
+      "9"
+    ],
+    "palette": [
+      [
+        8,
+        103,
+        65
+      ],
+      [
+        16,
+        122,
+        73
+      ],
+      [
+        24,
+        132,
+        74
+      ],
+      [
+        36,
+        145,
+        67
+      ],
+      [
+        45,
+        154,
+        63
+      ],
+      [
+        64,
+        174,
+        54
+      ],
+      [
+        82,
+        192,
+        45
+      ]
+    ],
+    "paletteBasis": "Official SNK score still face samples, retaining the teal-to-lime ramp; approximate compressed RGB, not ROM palette words.",
+    "method": "Source-traced face silhouettes and source-sampled face colors; neutral bevel recovered on the traced perimeter to exclude the green court. Missing faces reconstructed in the same condensed proportions."
+  },
+  "gaugeBurst": "Red/yellow pixels sampled from official score still at native [15,183,50,31].",
+  "superBall": "Two source-sampled orange/fire echoes from official SNK super still; count, spacing and animation timing are calibrated.",
+  "net": "Original native net pixels with neighboring backboard removed. Fold/recovery poses use discrete pixel-row mappings calibrated to f318–332; they are not ROM sprite frames.",
+  "limits": [
+    "All compressed-source RGB recovery is approximate, not exact ROM RGB.",
+    "Unseen large digits are clearly marked reconstructed.",
+    "Super timing and net mappings are calibrated; the still does not establish frame timing.",
+    "Collision stagger ring is observed but not implemented because the triggering rule is unverified."
+  ]
+}

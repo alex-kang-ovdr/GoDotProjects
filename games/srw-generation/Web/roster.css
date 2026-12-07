@@ -1,0 +1,94 @@
+/* The archive and formation editor sit outside the battle viewport. */
+.roster-dialog{width:min(1190px,96vw);max-height:94dvh;background:#0d1928;border-color:#65778b}
+.roster-dialog .dialog-head{padding:15px 22px;background:#172737;position:sticky;top:0;z-index:3}
+.roster-dialog .dialog-body{padding:19px 22px;line-height:1.6}
+.roster-intro{display:flex;align-items:center;justify-content:space-between;gap:24px;margin-bottom:20px}
+.roster-kicker{font:600 .67rem var(--display);letter-spacing:.18em;color:#7e9cb6}
+.roster-intro p{margin:5px 0 0;color:#e1e9f1;font-size:.98rem}
+.roster-totals{display:flex;gap:24px;text-align:right;flex-shrink:0}
+.roster-totals span{font-size:.66rem;color:#90a8bd;display:flex;flex-direction:column}
+.roster-totals b{font:600 1.65rem var(--display);color:#c6e4d7;line-height:1.3}
+.roster-tabs{display:flex;gap:5px;margin-bottom:13px;border-bottom:1px solid #33485c}
+.roster-tabs button{border:0;border-bottom:2px solid transparent;border-radius:0;background:transparent;min-height:42px;padding:8px 18px;color:#8fa9bd;font-size:.87rem}
+.roster-tabs button.active{border-color:var(--mint);color:#d8f8ea;background:#213b3b}
+.roster-tabs small{color:#7f9aac;font:600 .73rem var(--display);margin-left:6px}
+.roster-controls{display:grid;grid-template-columns:minmax(180px,1fr) minmax(120px,240px) minmax(120px,155px) auto;gap:8px;align-items:center;margin-bottom:16px}
+.roster-search{display:flex;align-items:center;gap:10px;border:1px solid #3c5268;background:#091521;padding:0 11px;border-radius:3px}
+.roster-search:focus-within{border-color:var(--mint)}
+.roster-search span{font-size:.71rem;color:#89a0b4;white-space:nowrap}
+.roster-search input{border:0;outline:0;background:transparent;color:#e5edf2;width:100%;min-width:0;min-height:37px;font:inherit;font-size:.83rem}
+.roster-search input::placeholder{color:#5f7c95}
+.roster-controls select{width:100%;min-width:0;font-size:.76rem;min-height:39px;padding-right:23px}
+.roster-controls output{font:500 .75rem var(--display);color:#84a0b6;min-width:64px;text-align:right}
+.roster-browser{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:start}
+.roster-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;max-height:535px;min-height:420px;overflow:auto;align-content:start;padding-right:5px;scrollbar-width:thin;scrollbar-color:#39566c #0d1928}
+.roster-card{position:relative;display:flex;flex-direction:column;align-items:stretch;text-align:left;min-width:0;min-height:190px;padding:9px 10px 10px;background:linear-gradient(140deg,#1c3041,#142334);border:1px solid #33485b;border-radius:3px;overflow:hidden}
+.roster-card:hover:not(:disabled){background:linear-gradient(140deg,#29475a,#1d3041);border-color:#789dad}
+.roster-card.selected{border-color:#9adbc5;background:linear-gradient(135deg,#294947,#172d35);box-shadow:inset 0 0 0 1px #84c8b12b}
+.roster-card-top{display:flex;justify-content:space-between;gap:5px;color:#91a6b7;font-size:.61rem;height:17px}
+.roster-card canvas{display:block;width:100%;height:112px;pointer-events:none}
+.roster-card strong{font-size:.75rem;color:#dfeaf1;line-height:1.4;word-break:keep-all}
+.roster-card>span:not(.roster-card-top){font-size:.65rem;color:#829db1;margin-top:4px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.roster-art-tag{font-size:.58rem;color:#60877e;margin-top:6px;letter-spacing:.03em}
+.roster-slot-badge{position:absolute;top:31px;right:7px;border:1px solid #8ac4af;background:#15372c;color:#c6f5d8;width:21px;height:21px;font:600 .73rem/19px var(--display);text-align:center;border-radius:2px}
+.roster-detail{border:1px solid #385367;background:linear-gradient(180deg,#1a2d40,#102030);padding:15px;max-height:535px;overflow:auto;scrollbar-width:thin;scrollbar-color:#39566c #0d1928}
+.roster-detail-eyebrow{color:#8eaabd;font-size:.68rem;line-height:1.5;letter-spacing:.02em}
+.roster-detail-mech{width:100%;height:205px;display:block}
+.roster-detail h3{font-size:1.12rem;line-height:1.4;margin:4px 0;color:#f0f2e9;word-break:keep-all}
+.roster-original-name{font-size:.68rem;color:#68869f;line-height:1.6;margin:3px 0 10px!important}
+.roster-detail-tags{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:16px}
+.roster-detail-tags span{border:1px solid #385568;color:#98b7c5;background:#122737;padding:2px 6px;font-size:.63rem;border-radius:2px}
+.roster-detail h4{font-size:.72rem;margin:15px 0 8px;color:#c2d7e5;font-weight:600}
+.roster-detail h4 small{color:#7093ac;font:600 .7rem var(--display);margin-left:5px}
+.roster-crew{display:flex;flex-direction:column;gap:5px}
+.roster-crew button{display:flex;align-items:center;text-align:left;gap:10px;padding:5px 7px;border-color:#314a5c;background:#112435;min-height:53px}
+.roster-crew canvas{width:38px;height:45px;display:block;flex-shrink:0}
+.roster-crew span{font-size:.75rem;color:#c2d8e2}
+.roster-crew small{display:block;font-size:.61rem;color:#738fa5;margin-top:3px}
+.roster-weapons{display:flex;flex-wrap:wrap;gap:5px}
+.roster-weapons span{font-size:.68rem;padding:4px 7px;border:1px solid #344b5e;color:#9db4c5;background:#0d1b2a;border-radius:2px}
+.roster-detail-note{font-size:.68rem;line-height:1.8;color:#7d9bae;margin:14px 0!important}
+.roster-detail-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:15px}
+.roster-detail-actions button{flex:1;font-size:.73rem;white-space:nowrap;min-height:33px}
+.roster-detail-actions .primary{flex-basis:100%}
+.roster-source{display:block;font-size:.65rem;margin-top:12px;opacity:.7}
+.roster-linked{display:flex;flex-direction:column;gap:5px}
+.roster-linked button{text-align:left;font-size:.73rem;display:flex;justify-content:space-between;gap:8px;padding:7px 10px;background:#142a3c;border-color:#2f4d62}
+.roster-linked button span{color:#7fa694}
+.roster-linked p{font-size:.73rem;color:#7d9bae}
+.roster-detail-portrait{display:block;width:100%;height:215px;margin:12px 0 16px}
+.pilot-card{min-height:170px;align-items:center;text-align:center}
+.pilot-card canvas{width:82px;height:104px;margin:2px auto 11px}
+.pilot-card strong{font-size:.8rem}
+.roster-empty{grid-column:1/-1;color:#708ea3;font-size:.85rem;line-height:1.9;padding:100px 20px;text-align:center}
+.roster-formation-panel{border-top:1px solid #466051;padding-top:14px;margin-top:19px}
+.roster-formation-heading{display:flex;align-items:baseline;gap:13px;margin-bottom:10px}
+.roster-formation-heading b{font-size:.83rem;color:#c6e1d3}
+.roster-formation-heading small{font-size:.7rem;color:#7f9b9c}
+.roster-formation{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.formation-slot{min-width:0;display:grid;grid-template-columns:20px 51px minmax(0,1fr);align-items:center;gap:5px;text-align:left;padding:5px 9px;border-color:#354c5a;background:#142331;min-height:66px}
+.formation-slot.active{border-color:#9fcabd;background:#24403d}
+.formation-slot>b{font:600 .8rem var(--display);color:#63867c}
+.formation-slot.active>b{color:#b0e7cf}
+.formation-slot canvas{width:51px;height:51px}
+.formation-slot span{font-size:.73rem;color:#d6e7e7;line-height:1.4;word-break:keep-all}
+.formation-slot small{display:block;font-size:.61rem;color:#809fa7;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.roster-formation-actions{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-top:12px}
+.roster-formation-actions span{margin-right:auto;color:#6e889b;font-size:.67rem}
+.roster-formation-actions button{font-size:.77rem;padding:7px 13px;min-height:36px}
+.roster-scope{font-size:.69rem;color:#6f8b9f;margin-top:16px;border-top:1px solid #253e50;padding-top:10px}
+.roster-scope summary{cursor:pointer;color:#8ba7b8}
+.roster-scope p{margin-top:12px!important;margin-bottom:7px!important;line-height:1.8}
+.roster-scope>div{display:flex;flex-wrap:wrap;gap:7px 16px;margin-top:12px}
+.hangar-select,.studio-unit-select{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.hangar-select select,.studio-unit-select select{flex:1;min-width:0;font-size:.83rem}
+.hangar-select button,.studio-unit-select button{font-size:.75rem;white-space:nowrap}
+.hangar-overview{display:grid;grid-template-columns:130px 1fr;align-items:center;gap:20px;border:1px solid #385568;background:#102536;padding:15px;margin-bottom:14px}
+.hangar-overview canvas{width:130px;height:130px}
+.hangar-overview h3{font-size:1.15rem;margin-bottom:5px}
+.hangar-overview p{font-size:.8rem;margin:0!important}
+.roster-entry{color:#c7e9d9!important;border-color:#547568!important;background:#203d35!important}
+@media(max-width:1100px){.roster-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.roster-browser{grid-template-columns:minmax(0,1fr) 270px}.roster-totals{gap:16px}.formation-slot{grid-template-columns:16px 42px minmax(0,1fr);padding:5px 6px}.formation-slot canvas{width:42px;height:48px}}
+@media(max-width:760px){.roster-dialog{width:97vw;max-height:96dvh}.roster-dialog .dialog-body{padding:13px}.roster-dialog .dialog-head{padding:12px 15px}.roster-intro{gap:12px;align-items:flex-start;margin-bottom:13px}.roster-kicker{font-size:.54rem;letter-spacing:.08em}.roster-intro p{font-size:.78rem;max-width:180px;line-height:1.6}.roster-totals{gap:10px}.roster-totals b{font-size:1.3rem}.roster-totals span{font-size:.51rem}.roster-totals span:last-child{display:none}.roster-tabs button{font-size:.76rem;min-height:36px;padding:5px 11px}.roster-controls{grid-template-columns:1fr 1fr auto;gap:6px;margin-bottom:12px}.roster-search{grid-column:1/-1}.roster-search input{min-height:34px}.roster-controls select{font-size:.65rem;min-height:34px}.roster-controls output{min-width:52px;font-size:.66rem}.roster-browser{grid-template-columns:minmax(0,1fr);gap:12px}.roster-grid{grid-template-columns:repeat(3,minmax(0,1fr));min-height:210px;max-height:340px;gap:6px;padding-right:3px}.roster-card{padding:7px;min-height:160px}.roster-card canvas{height:87px}.roster-card strong{font-size:.66rem}.roster-card>span:not(.roster-card-top){font-size:.57rem}.roster-art-tag{font-size:.5rem;margin-top:4px}.roster-card-top{font-size:.53rem}.roster-detail{max-height:410px;padding:13px}.roster-detail-mech{height:180px}.roster-detail h3{font-size:1.03rem}.roster-detail-portrait{height:165px}.roster-detail-actions button{min-height:36px}.roster-detail-actions .primary{flex-basis:auto}.roster-crew{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.roster-crew button{padding:5px;gap:5px}.roster-crew span{font-size:.66rem}.roster-crew small{font-size:.54rem}.roster-crew canvas{width:29px;height:37px}.pilot-card canvas{width:65px;height:81px}.pilot-card{min-height:135px}.roster-formation-heading{align-items:flex-start;gap:8px}.roster-formation-heading b{white-space:nowrap;font-size:.76rem}.roster-formation-heading small{font-size:.62rem}.roster-formation{grid-template-columns:1fr 1fr;gap:6px}.formation-slot{grid-template-columns:16px 37px minmax(0,1fr);padding:4px 6px;min-height:59px}.formation-slot canvas{width:37px;height:45px}.formation-slot span{font-size:.64rem}.formation-slot small{font-size:.54rem}.roster-formation-actions{flex-wrap:wrap;gap:6px}.roster-formation-actions span{flex-basis:100%;font-size:.61rem}.roster-formation-actions button{flex:1;font-size:.7rem}.roster-scope{font-size:.64rem}.hangar-overview{grid-template-columns:100px 1fr;gap:12px;padding:10px}.hangar-overview canvas{width:100px;height:100px}}
+
+.roster-pilot-choice{display:flex;flex-direction:column;gap:5px;font-size:.71rem;color:#a0c0cb;margin:12px 0}.roster-pilot-choice select{width:100%;font-size:.78rem;min-height:35px}.roster-pilot-choice small{font-size:.61rem;color:#7895a9}

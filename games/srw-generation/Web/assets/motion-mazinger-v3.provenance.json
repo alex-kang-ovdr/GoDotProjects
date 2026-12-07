@@ -1,0 +1,455 @@
+{
+  "id": "motion_mazinger",
+  "version": 3,
+  "file": "motion-mazinger-v3.png",
+  "kind": "mazinger",
+  "provenance": "reconstructed",
+  "tool": "Built-in ImageGen",
+  "generatedOn": "2026-12-06",
+  "imageSize": [
+    1024,
+    1536
+  ],
+  "transparent": true,
+  "layout": "Two columns and three rows; six separately painted whole-sprite poses. Runtime crops use measured opaque component bounds; original generated image remains unchanged.",
+  "references": [
+    "https://srw-v.suparobo.jp/images/character/14/chara.png",
+    "https://srw-v.suparobo.jp/images/character/14/ss/ss01_01.jpg"
+  ],
+  "prompt": "Use case: precise-object-edit. Asset type: transparent 2D game sprite animation pose sheet, reconstructed for Super Robot Wars V. Image 1 is the exact Mazinger Z SD artwork whose character design, black torso/forearms/boots, silver upper arms/thighs, red breast plates, red Jet Scrander wings, yellow/gold waist and wing trim, yellow eyes, crown/ear horns and small red Pilder cockpit must remain identical. Image 2 is actual game presentation/style reference only; ignore scenery, text, HUD, portrait and effects. Create ONE sprite atlas with EXACTLY SIX distinct complete full-body Mazinger Z poses in a strict 2-column by 3-row grid of six EQUAL SQUARE cells, total aspect ratio 2:3, ideally 1536x2304. Every pose faces LEFT in the same three-quarter camera view. Keep original compact SD proportions, consistent head/body scale and exact original rich black/silver/red/gold palette and painted cel shading. Wide wings, feet, arms and horns must fit entirely inside each cell, with at least 7% transparent gutters; no overlap between cells. Exact layout: TOP LEFT: ROCKET PUNCH windup, right black forearm pulled back near the shoulder and torso coiled, left fist guards. TOP RIGHT: ROCKET PUNCH firing pose, attacking right upper arm extends horizontally left and its black FOREARM HAS DETACHED, leaving a clean mechanical elbow launch socket aimed left; do not include the launched fist anywhere in the sheet, left arm remains intact. MIDDLE LEFT: BREAST FIRE charging pose, legs planted wide, shoulders draw back, both fists at hips and red breast plates exposed, small warm orange highlight only. MIDDLE RIGHT: BREAST FIRE release pose, chest pushed forward toward left, arms thrown farther backward and hips leaned into the blast, red breast plates open to view; NO external flame or beam. BOTTOM LEFT: PHOTON BEAM pose, body upright and head pitched decisively left, fists clenched low, tiny bright yellow-white eyes only; no external eye beams. BOTTOM RIGHT: hurt/guard recoil, torso rocked backward, both arms crossed defensively in front, wings tense; no damage or smoke. These six poses must be clearly different full-body drawings, not repeated idle art rotated or translated. Preserve exact source character identity, face/helmet and armor details. Genuine transparent alpha background; no opaque backdrop, floor, cast shadow, text, labels, numbers, gridlines, checkerboard, logo, particles, speedlines, explosions, muzzle flashes, external beams, extra robot or detached projectile. Only the intentional missing right forearm in TOP RIGHT is allowed.",
+  "notes": [
+    "Reconstructed variants based on original artwork; not extracted original animation frames.",
+    "Idle keeps the existing source image. Six variants cover weapon-specific action and hurt/guard poses.",
+    "Source artwork is preserved unchanged. Crop, facing, pixel sampling and alpha testing happen only at render time.",
+    "No skeletal animation, joint interpolation, limb deformation or frame crossfade."
+  ],
+  "sha256": "226b897e31a900d16e160d7101538b62f0e52ea83c14c57174da1755a0522c7c",
+  "frames": [
+    {
+      "kind": "mazinger",
+      "frameId": "mazinger.punch_windup",
+      "id": "punch_windup",
+      "frameName": "로켓 펀치 준비",
+      "label": "로켓 펀치 준비",
+      "index": 0,
+      "asset": "motion_mazinger",
+      "crop": [
+        14,
+        54,
+        485,
+        400
+      ],
+      "anchor": [
+        246,
+        454
+      ],
+      "referenceHeight": 450,
+      "facing": -1,
+      "provenance": "reconstructed",
+      "sockets": {
+        "head": [
+          223,
+          168
+        ],
+        "chest": [
+          226,
+          237
+        ],
+        "abdomen": [
+          235,
+          283
+        ],
+        "hand": [
+          310,
+          171
+        ],
+        "muzzle": [
+          310,
+          171
+        ],
+        "weapon": [
+          310,
+          171
+        ],
+        "backpack": [
+          365,
+          147
+        ],
+        "orb": [
+          310,
+          171
+        ],
+        "feet": [
+          246,
+          454
+        ]
+      }
+    },
+    {
+      "kind": "mazinger",
+      "frameId": "mazinger.punch_launch",
+      "id": "punch_launch",
+      "frameName": "로켓 펀치 사출",
+      "label": "로켓 펀치 사출",
+      "index": 1,
+      "asset": "motion_mazinger",
+      "crop": [
+        527,
+        54,
+        485,
+        400
+      ],
+      "anchor": [
+        760,
+        454
+      ],
+      "referenceHeight": 450,
+      "facing": -1,
+      "provenance": "reconstructed",
+      "sockets": {
+        "head": [
+          736,
+          165
+        ],
+        "chest": [
+          756,
+          238
+        ],
+        "abdomen": [
+          765,
+          281
+        ],
+        "hand": [
+          653,
+          224
+        ],
+        "muzzle": [
+          653,
+          224
+        ],
+        "weapon": [
+          653,
+          224
+        ],
+        "backpack": [
+          866,
+          142
+        ],
+        "orb": [
+          653,
+          224
+        ],
+        "feet": [
+          760,
+          454
+        ]
+      }
+    },
+    {
+      "kind": "mazinger",
+      "frameId": "mazinger.breast_charge",
+      "id": "breast_charge",
+      "frameName": "브레스트 파이어 준비",
+      "label": "브레스트 파이어 준비",
+      "index": 2,
+      "asset": "motion_mazinger",
+      "crop": [
+        13,
+        565,
+        484,
+        400
+      ],
+      "anchor": [
+        251,
+        965
+      ],
+      "referenceHeight": 450,
+      "facing": -1,
+      "provenance": "reconstructed",
+      "sockets": {
+        "head": [
+          225,
+          661
+        ],
+        "chest": [
+          230,
+          717
+        ],
+        "abdomen": [
+          238,
+          781
+        ],
+        "hand": [
+          123,
+          787
+        ],
+        "muzzle": [
+          230,
+          717
+        ],
+        "weapon": [
+          230,
+          717
+        ],
+        "backpack": [
+          365,
+          664
+        ],
+        "orb": [
+          230,
+          717
+        ],
+        "feet": [
+          251,
+          965
+        ]
+      }
+    },
+    {
+      "kind": "mazinger",
+      "frameId": "mazinger.breast_fire",
+      "id": "breast_fire",
+      "frameName": "브레스트 파이어 발사",
+      "label": "브레스트 파이어 발사",
+      "index": 3,
+      "asset": "motion_mazinger",
+      "crop": [
+        524,
+        565,
+        489,
+        400
+      ],
+      "anchor": [
+        776,
+        965
+      ],
+      "referenceHeight": 450,
+      "facing": -1,
+      "provenance": "reconstructed",
+      "sockets": {
+        "head": [
+          708,
+          681
+        ],
+        "chest": [
+          717,
+          743
+        ],
+        "abdomen": [
+          774,
+          808
+        ],
+        "hand": [
+          863,
+          766
+        ],
+        "muzzle": [
+          717,
+          743
+        ],
+        "weapon": [
+          717,
+          743
+        ],
+        "backpack": [
+          880,
+          664
+        ],
+        "orb": [
+          717,
+          743
+        ],
+        "feet": [
+          776,
+          965
+        ]
+      }
+    },
+    {
+      "kind": "mazinger",
+      "frameId": "mazinger.photon_fire",
+      "id": "photon_fire",
+      "frameName": "광자력 빔",
+      "label": "광자력 빔",
+      "index": 4,
+      "asset": "motion_mazinger",
+      "crop": [
+        13,
+        1079,
+        487,
+        418
+      ],
+      "anchor": [
+        270,
+        1497
+      ],
+      "referenceHeight": 450,
+      "facing": -1,
+      "provenance": "reconstructed",
+      "sockets": {
+        "head": [
+          214,
+          1167
+        ],
+        "chest": [
+          238,
+          1250
+        ],
+        "abdomen": [
+          245,
+          1310
+        ],
+        "hand": [
+          138,
+          1342
+        ],
+        "muzzle": [
+          214,
+          1167
+        ],
+        "weapon": [
+          214,
+          1167
+        ],
+        "backpack": [
+          371,
+          1178
+        ],
+        "orb": [
+          214,
+          1167
+        ],
+        "feet": [
+          270,
+          1497
+        ]
+      }
+    },
+    {
+      "kind": "mazinger",
+      "frameId": "mazinger.hurt",
+      "id": "hurt",
+      "frameName": "방어·피격",
+      "label": "방어·피격",
+      "index": 5,
+      "asset": "motion_mazinger",
+      "crop": [
+        525,
+        1095,
+        487,
+        399
+      ],
+      "anchor": [
+        779,
+        1494
+      ],
+      "referenceHeight": 450,
+      "facing": -1,
+      "provenance": "reconstructed",
+      "sockets": {
+        "head": [
+          738,
+          1201
+        ],
+        "chest": [
+          764,
+          1268
+        ],
+        "abdomen": [
+          776,
+          1326
+        ],
+        "hand": [
+          750,
+          1258
+        ],
+        "muzzle": [
+          764,
+          1268
+        ],
+        "weapon": [
+          750,
+          1258
+        ],
+        "backpack": [
+          890,
+          1201
+        ],
+        "orb": [
+          750,
+          1258
+        ],
+        "feet": [
+          779,
+          1494
+        ]
+      }
+    }
+  ],
+  "tracks": {
+    "rocket": {
+      "windup": [
+        [
+          "punch_windup",
+          14
+        ]
+      ],
+      "attack": [
+        [
+          "punch_launch",
+          10
+        ]
+      ],
+      "recoil": [
+        [
+          "punch_launch",
+          12
+        ]
+      ]
+    },
+    "breast": {
+      "windup": [
+        [
+          "breast_charge",
+          18
+        ]
+      ],
+      "attack": [
+        [
+          "breast_fire",
+          12
+        ]
+      ],
+      "recoil": [
+        [
+          "breast_fire",
+          14
+        ],
+        [
+          "breast_charge",
+          10
+        ]
+      ]
+    },
+    "photon": {
+      "windup": [
+        [
+          "photon_fire",
+          16
+        ]
+      ],
+      "attack": [
+        [
+          "photon_fire",
+          12
+        ]
+      ],
+      "recoil": [
+        [
+          "photon_fire",
+          10
+        ]
+      ]
+    }
+  }
+}

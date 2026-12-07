@@ -37,7 +37,7 @@
         <span><span class="brand-name">STREET <em>HOOP</em></span><span class="brand-caption">3 ON 3 · STREET BASKETBALL</span></span>
       </a>
       <div class="header-tools">
-        <span class="build-badge">ARCADE LAB <b>03</b></span>
+        <span class="build-badge">ARCADE LAB <b>04</b></span>
         <button class="icon-button" id="help-button" title="조작 방법" aria-label="조작 방법"><svg><use href="#i-help"/></svg></button>
         <button class="icon-button" id="sound-button" title="사운드 켜기" aria-label="사운드 켜기" aria-pressed="false"><svg><use href="#i-mute"/></svg></button>
         <button class="icon-button" id="fullscreen-button" title="전체 화면" aria-label="전체 화면"><svg><use href="#i-expand"/></svg></button>
@@ -95,7 +95,7 @@
 
     <section class="dev-console" aria-labelledby="dev-heading">
       <header class="console-heading"><div><span class="console-mark">&gt;_</span><h2 id="dev-heading">개발 콘솔</h2><span class="external-label">게임 화면 밖의 테스트 도구</span></div><div class="performance"><span id="fps-value">60</span><small>FPS</small><span class="perf-divider"></span><span id="tick-value">60</span><small>Hz</small></div></header>
-      <div class="console-nav"><div class="tabs" role="tablist" aria-label="개발 도구"><button role="tab" id="tab-test" aria-selected="true" aria-controls="panel-test" data-tab="test">테스트 / 치트</button><button role="tab" id="tab-motion" aria-selected="false" aria-controls="panel-motion" data-tab="motion">모션</button><button role="tab" id="tab-debug" aria-selected="false" aria-controls="panel-debug" data-tab="debug">디버그</button><button role="tab" id="tab-log" aria-selected="false" aria-controls="panel-log" data-tab="log">이벤트 로그 <span id="log-count">0</span></button></div><div class="time-controls"><button class="step-button" id="step-button" title="일시정지 후 시뮬레이션 1프레임 진행"><svg><use href="#i-step"/></svg>1F</button><select id="speed-select" aria-label="시뮬레이션 속도"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1× SPEED</option><option value="2">2×</option></select></div></div>
+      <div class="console-nav"><div class="tabs" role="tablist" aria-label="개발 도구"><button role="tab" id="tab-test" aria-selected="true" aria-controls="panel-test" data-tab="test">테스트 / 치트</button><button role="tab" id="tab-motion" aria-selected="false" aria-controls="panel-motion" data-tab="motion">모션</button><button role="tab" id="tab-fx" aria-selected="false" aria-controls="panel-fx" data-tab="fx">연출</button><button role="tab" id="tab-debug" aria-selected="false" aria-controls="panel-debug" data-tab="debug">디버그</button><button role="tab" id="tab-log" aria-selected="false" aria-controls="panel-log" data-tab="log">이벤트 로그 <span id="log-count">0</span></button></div><div class="time-controls"><button class="step-button" id="step-button" title="일시정지 후 시뮬레이션 1프레임 진행"><svg><use href="#i-step"/></svg>1F</button><select id="speed-select" aria-label="시뮬레이션 속도"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1× SPEED</option><option value="2">2×</option></select></div></div>
       <div role="tabpanel" id="panel-test" aria-labelledby="tab-test" class="console-panel">
         <div class="test-scenarios"><div class="row-title"><strong>상황 불러오기</strong><span>선수와 공을 해당 상황으로 배치</span></div><div class="scenario-buttons"><button class="button" data-scenario="three"><span class="scenario-number">3</span>3점 슛</button><button class="button" data-scenario="dunk"><span class="scenario-number">2</span>덩크</button><button class="button" data-scenario="block"><span class="scenario-number">B</span>블록 수비</button></div></div>
         <div class="cheat-grid">
@@ -126,6 +126,24 @@
           <span>공 <b id="motion-ball">—</b></span>
         </div>
       </div>
+      <div role="tabpanel" id="panel-fx" aria-labelledby="tab-fx" class="console-panel" hidden>
+        <div class="motion-toolbar">
+          <select id="fx-select" aria-label="재생할 연출"></select>
+          <button class="button" id="fx-play">재생</button>
+          <button class="text-button" id="fx-restart" title="선택한 연출을 처음부터 재생">처음부터</button>
+          <button class="text-button" id="fx-stop" title="연출 시연을 끝내고 일반 경기로 복귀">경기 조작</button>
+          <label class="check-label"><input type="checkbox" id="fx-loop" checked>반복</label>
+          <span class="motion-rate" id="fx-clock"></span>
+        </div>
+        <div class="motion-summary"><strong id="fx-name">경기 연출</strong><span id="fx-state">실시간</span><span id="fx-cycle"></span></div>
+        <div class="fx-progress" id="fx-progress" role="progressbar" aria-label="연출 시연 진행" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
+        <div class="fx-summary">
+          <span>득점 표시 <b id="fx-score">—</b></span>
+          <span>네트 <b id="fx-net">대기</b></span>
+          <span>임팩트 <b id="fx-flash">대기</b></span>
+        </div>
+        <div id="fx-cues" class="fx-cues" aria-label="현재 연출"></div>
+      </div>
       <div role="tabpanel" id="panel-debug" aria-labelledby="tab-debug" class="console-panel" hidden>
         <div class="debug-layout"><div class="debug-metrics" id="debug-metrics"></div><div class="minimap-panel"><span>COURT / LIVE POSITIONS</span><canvas id="debug-canvas" width="300" height="130" aria-label="선수와 공 위치 디버그 미니맵"></canvas><small><i class="mini-dot red"></i> 1P 팀 <i class="mini-dot blue"></i> CPU <i class="mini-dot orange"></i> 공</small></div></div>
         <div class="debug-footer"><span id="engine-info">고정 60Hz 시뮬레이션 · 보간 없는 픽셀 렌더링</span><button class="text-button" id="snapshot-button">상태 JSON 저장</button></div>
@@ -133,11 +151,11 @@
       <div role="tabpanel" id="panel-log" aria-labelledby="tab-log" class="console-panel" hidden><div class="log-header"><span>패스 · 득점 · 스틸 · 블록 · 경기 흐름</span><button class="text-button" id="clear-log-button">로그 지우기</button></div><ol class="event-log" id="event-log"><li class="empty-log">경기를 시작하면 이벤트가 기록됩니다.</li></ol></div>
     </section>
 
-    <footer class="footer"><span><b>STREET HOOP</b> / WEB RECONSTRUCTION</span><span>JavaScript + Canvas 2D <a class="source-download" href="./Street_Hoop_Web_v3.zip" download>소스 ZIP</a></span></footer>
+    <footer class="footer"><span><b>STREET HOOP</b> / WEB RECONSTRUCTION</span><span>JavaScript + Canvas 2D <a class="source-download" href="./Street_Hoop_Web_v4.zip" download>소스 ZIP</a></span></footer>
     <p class="build-note">320×224 고정 해상도 · 픽셀 보간 없음 · 1P vs CPU</p>
   </main>
 
-  <dialog id="help-dialog"><div class="dialog-top"><span class="eyebrow">HOW TO PLAY</span><button id="close-help" class="close-button" aria-label="닫기">×</button></div><h2>두 개의 버튼.<br>하나의 코트.</h2><p>내 팀의 공을 가진 선수가 자동으로 선택됩니다. 수비할 때는 공에 가까운 선수를 조작합니다.</p><table><thead><tr><th>입력</th><th>공격</th><th>수비</th></tr></thead><tbody><tr><td><kbd>WASD</kbd> / 방향키</td><td colspan="2">8방향 이동</td></tr><tr><td><kbd>Z</kbd> / A 버튼</td><td>짧게 페인트 · 유지 슛<br>골대 방향 + Z: 덩크</td><td>점프 · 블록<br>리바운드 캐치 후 유지: 덩크</td></tr><tr><td><kbd>X</kbd> / B 버튼</td><td>방향 패스 · 덩크 중 패스 전환</td><td>스틸 · 패스 커트</td></tr><tr><td><kbd>Z + X</kbd> / A+B</td><td>골대 근처 동료에게 앨리웁</td><td>—</td></tr><tr><td>덩크 중 <kbd>Z</kbd> / A</td><td>다시 눌러 덩크 페이크</td><td>—</td></tr><tr><td><kbd>ENTER</kbd></td><td colspan="2">새 경기 / 하프타임 계속</td></tr><tr><td><kbd>P</kbd> / <kbd>ESC</kbd></td><td colspan="2">일시정지</td></tr><tr><td><kbd>R</kbd></td><td colspan="2">다시 시작</td></tr></tbody></table><div class="help-tip"><b>SUPER SHOT</b><p>네 번 득점하면 게이지가 가득 찹니다. 가득 찬 상태에서 A를 누르면 3점선 밖에서는 슈퍼 3점 슛, 안에서는 슈퍼 덩크가 발동합니다.</p></div><p class="help-mobile">모바일에서도 A를 짧게 누르거나 유지할 수 있습니다. 방향 패드와 A·B 버튼을 함께 사용하세요. 모션 탭에서는 동작을 선택하고 0.25×와 1F로 확인할 수 있습니다.</p><button class="button primary" id="help-play">플레이하기</button></dialog>
+  <dialog id="help-dialog"><div class="dialog-top"><span class="eyebrow">HOW TO PLAY</span><button id="close-help" class="close-button" aria-label="닫기">×</button></div><h2>두 개의 버튼.<br>하나의 코트.</h2><p>내 팀의 공을 가진 선수가 자동으로 선택됩니다. 수비할 때는 공에 가까운 선수를 조작합니다.</p><table><thead><tr><th>입력</th><th>공격</th><th>수비</th></tr></thead><tbody><tr><td><kbd>WASD</kbd> / 방향키</td><td colspan="2">8방향 이동</td></tr><tr><td><kbd>Z</kbd> / A 버튼</td><td>짧게 페인트 · 유지 슛<br>골대 방향 + Z: 덩크</td><td>점프 · 블록<br>리바운드 캐치 후 유지: 덩크</td></tr><tr><td><kbd>X</kbd> / B 버튼</td><td>방향 패스 · 덩크 중 패스 전환</td><td>스틸 · 패스 커트</td></tr><tr><td><kbd>Z + X</kbd> / A+B</td><td>골대 근처 동료에게 앨리웁</td><td>—</td></tr><tr><td>덩크 중 <kbd>Z</kbd> / A</td><td>다시 눌러 덩크 페이크</td><td>—</td></tr><tr><td><kbd>ENTER</kbd></td><td colspan="2">새 경기 / 하프타임 계속</td></tr><tr><td><kbd>P</kbd> / <kbd>ESC</kbd></td><td colspan="2">일시정지</td></tr><tr><td><kbd>R</kbd></td><td colspan="2">다시 시작</td></tr></tbody></table><div class="help-tip"><b>SUPER SHOT</b><p>네 번 득점하면 게이지가 가득 찹니다. 가득 찬 상태에서 A를 누르면 3점선 밖에서는 슈퍼 3점 슛, 안에서는 슈퍼 덩크가 발동합니다.</p></div><p class="help-mobile">모바일에서도 A를 짧게 누르거나 유지할 수 있습니다. 방향 패드와 A·B 버튼을 함께 사용하세요. 모션·연출 탭에서 동작과 득점 효과를 선택하고 0.25×와 1F로 확인할 수 있습니다.</p><button class="button primary" id="help-play">플레이하기</button></dialog>
   <div class="fatal-error" id="fatal-error" role="alert" hidden></div>
   <script type="module" src="./app.js"></script>
 </body>

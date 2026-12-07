@@ -33,3 +33,19 @@
  .game-shell.cinema-active{height:min(calc((100vw - 60px)*.5625),calc(100dvh - 235px));min-height:0}
  .game-shell:fullscreen.cinema-active{height:100dvh}
 }
+
+/* Frame inspection stays outside the 1280 × 720 game render target. */
+.playback-bar output{font-variant-numeric:tabular-nums;min-width:126px}
+.playback-bar .check-label{gap:4px;white-space:nowrap}
+.studio-frame-info{display:block;margin-top:7px;color:#a7bfd4;font-size:.73rem;min-height:1.3em}
+.studio-fields>label:not(.check-label){min-width:100px}
+@media(max-width:760px){.playback-bar .check-label{margin-left:0}.playback-bar{gap:6px}.playback-bar output{min-width:107px;font-size:.69rem}.studio-fields>label:not(.check-label){min-width:100px;flex-basis:calc(50% - 8px)}}
+@media(max-width:760px){
+ .game-shell.studio-active .battle-overlay{height:calc(100dvh - var(--playback-space,150px));bottom:var(--playback-space,150px)}
+ .game-shell.studio-active .battle-skip{bottom:max(14px,env(safe-area-inset-bottom))}
+}
+
+.ace-badge{display:inline-block;font:italic 800 .7rem Arial,sans-serif;color:#f8d879;border:1px solid #ac8b47;padding:1px 4px;margin-left:3px;vertical-align:1px}.pilot-line>span{display:inline-block;max-width:calc(100% - 65px)}
+
+/* Studio information and frame controls stay outside the 16:9 game image. */
+.studio-showcase{display:flex;align-items:center;gap:12px;margin-bottom:12px;color:#b5c4d7;font-size:.78rem}.studio-showcase select{flex:1;min-width:0}.studio-track-info{display:block;margin-top:5px;color:#dbca91;font-size:.76rem}.playback-bar select{font-size:.72rem;min-height:30px;max-width:85px;padding:3px 7px}.playback-bar{flex-wrap:wrap}.playback-bar input[type=range]{min-width:100px}.studio-unit-select{display:flex;gap:8px}.studio-unit-select select{flex:1;min-width:0}

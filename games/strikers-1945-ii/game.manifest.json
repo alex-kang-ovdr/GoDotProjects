@@ -44,7 +44,7 @@
     "hi": "Destroy enemy squadrons and transforming bosses while chaining gold medals for top scores."
   },
   "entry": "index.html",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "publishedOn": "2026-12-07",
   "updatedOn": "2026-12-07",
   "tags": [
@@ -81,7 +81,7 @@
     "screenshots": []
   },
   "integration": "native-sdk",
-  "referenceGame": "Strikers 1945 II (Google Drive Arcade Archive v05-74bf5438)",
+  "referenceGame": "Strikers 1945 II (Google Drive Arcade Archive v06-0dfa399b, 2026-12-07)",
   "supportedLocales": [
     "ko",
     "en",

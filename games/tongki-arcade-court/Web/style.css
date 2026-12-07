@@ -75,3 +75,4 @@ body.focus-game{overflow:hidden}
 
 .motion-body canvas{border:0;outline:1px solid #435641}
 .motion-segment.contact,.motion-segment.burst{background:#ce864d}.motion-segment.white,.motion-segment.ready{background:#eeeac9}.motion-segment.clear,.motion-segment.settle{background:#53665d}
+.motion-toolbar #motion-character{max-width:150px}.motion-toolbar #motion-facing{max-width:112px}.motion-toolbar select,.motion-toolbar button{min-height:34px;font-size:14px}.motion-toolbar>label:first-child{font-size:14px}

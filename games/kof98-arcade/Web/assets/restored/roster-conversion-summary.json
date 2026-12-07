@@ -1,0 +1,1106 @@
+{
+  "terry": {
+    "id": "terry",
+    "addedSprites": 0,
+    "packedSprites": 2131,
+    "actions": 880,
+    "availableActions": 767,
+    "missingSourceSprites": 10,
+    "newAtlases": [],
+    "totalAtlasBytes": 3944570,
+    "atlasSizes": [
+      [
+        2048,
+        2048
+      ],
+      [
+        2048,
+        1347
+      ],
+      [
+        1024,
+        910
+      ],
+      [
+        1024,
+        154
+      ],
+      [
+        256,
+        97
+      ],
+      [
+        2048,
+        2047
+      ],
+      [
+        2048,
+        1615
+      ]
+    ]
+  },
+  "kyo": {
+    "id": "kyo",
+    "addedSprites": 0,
+    "packedSprites": 2404,
+    "actions": 1033,
+    "availableActions": 908,
+    "missingSourceSprites": 83,
+    "newAtlases": [],
+    "totalAtlasBytes": 4257072,
+    "atlasSizes": [
+      [
+        2048,
+        2044
+      ],
+      [
+        2048,
+        1465
+      ],
+      [
+        1024,
+        910
+      ],
+      [
+        1024,
+        154
+      ],
+      [
+        2048,
+        2048
+      ],
+      [
+        2048,
+        1834
+      ]
+    ]
+  },
+  "benimaru": {
+    "id": "benimaru",
+    "addedSprites": 0,
+    "packedSprites": 2106,
+    "actions": 887,
+    "availableActions": 764,
+    "missingSourceSprites": 29,
+    "newAtlases": [],
+    "totalAtlasBytes": 3414681,
+    "atlasSizes": [
+      [
+        2048,
+        2048
+      ],
+      [
+        2048,
+        2048
+      ],
+      [
+        2048,
+        2046
+      ],
+      [
+        2048,
+        212
+      ]
+    ]
+  },
+  "daimon": {
+    "id": "daimon",
+    "addedSprites": 0,
+    "packedSprites": 1829,
+    "actions": 840,
+    "availableActions": 728,
+    "missingSourceSprites": 5,
+    "newAtlases": [],
+    "totalAtlasBytes": 3502417,
+    "atlasSizes": [
+      [
+        2048,
+        2047
+      ],
+      [
+        2048,
+        2048
+      ],
+      [
+        2048,
+        2048
+      ],
+      [
+        2048,
+        374
+      ]
+    ]
+  },
+  "ryo": {
+    "id": "ryo",
+    "addedSprites": 0,
+    "packedSprites": 1989,
+    "actions": 879,
+    "availableActions": 766,
+    "missingSourceSprites": 13,
+    "newAtlases": [],
+    "totalAtlasBytes": 3418511,
+    "atlasSizes": [
+      [
+        2048,
+        2042
+      ],
+      [
+        2048,
+        493
+      ],
+      [
+        1024,
+        910
+      ],
+      [
+        1024,
+        154
+      ],
+      [
+        256,
+        88
+      ],
+      [
+        2048,
+        2046
+      ],
+      [
+        2048,
+        1575
+      ]
+    ]
+  },
+  "andy": {
+    "id": "andy",
+    "addedSprites": 0,
+    "packedSprites": 2079,
+    "actions": 863,
+    "availableActions": 750,
+    "missingSourceSprites": 25,
+    "newAtlases": [],
+    "totalAtlasBytes": 3649059,
+    "atlasSizes": [
+      [
+        2048,
+        2046
+      ],
+      [
+        2048,
+        2046
+      ],
+      [
+        2048,
+        2046
+      ],
+      [
+        2048,
+        308
+      ]
+    ]
+  },
+  "joe": {
+    "id": "joe",
+    "addedSprites": 0,
+    "packedSprites": 2246,
+    "actions": 893,
+    "availableActions": 782,
+    "missingSourceSprites": 4,
+    "newAtlases": [],
+    "totalAtlasBytes": 3868114,
+    "atlasSizes": [
+      [
+        2048,
+        2046
+      ],
+      [
+        2048,
+        2047
+      ],
+      [
+        2048,
+        2045
+      ],
+      [
+        2048,
+        1016
+      ]
+    ]
+  },
+  "robert": {
+    "id": "robert",
+    "addedSprites": 0,
+    "packedSprites": 1929,
+    "actions": 873,
+    "availableActions": 762,
+    "missingSourceSprites": 4,
+    "newAtlases": [],
+    "totalAtlasBytes": 3347977,
+    "atlasSizes": [
+      [
+        2048,
+        2048
+      ],
+      [
+        2048,
+        2048
+      ],
+      [
+        2048,
+        2046
+      ],
+      [
+        2048,
+        126
+      ]
+    ]
+  },
+  "leona": {
+    "id": "leona",
+    "addedSprites": 0,
+    "packedSprites": 1548,
+    "actions": 382,
+    "availableActions": 378,
+    "missingSourceSprites": 5,
+    "newAtlases": [],
+    "totalAtlasBytes": 2960377,
+    "atlasSizes": [
+      [
+        2048,
+        2046
+      ],
+      [
+        2048,
+        2043
+      ],
+      [
+        2048,
+        269
+      ],
+      [
+        256,
+        82
+      ],
+      [
+        2048,
+        2015
+      ],
+      [
+        2048,
+        484
+      ]
+    ]
+  },
+  "athena": {
+    "id": "athena",
+    "addedSprites": 0,
+    "packedSprites": 799,
+    "actions": 237,
+    "availableActions": 234,
+    "missingSourceSprites": 3,
+    "newAtlases": [],
+    "totalAtlasBytes": 1072905,
+    "atlasSizes": [
+      [
+        2048,
+        2029
+      ],
+      [
+        2048,
+        130
+      ]
+    ]
+  },
+  "yuri": {
+    "id": "yuri",
+    "addedSprites": 0,
+    "packedSprites": 2113,
+    "actions": 860,
+    "availableActions": 731,
+    "missingSourceSprites": 14,
+    "newAtlases": [],
+    "totalAtlasBytes": 3670135,
+    "atlasSizes": [
+      [
+        2048,
+        2047
+      ],
+      [
+        2048,
+        2046
+      ],
+      [
+        2048,
+        2037
+      ]
+    ]
+  },
+  "kensou": {
+    "id": "kensou",
+    "addedSprites": 0,
+    "packedSprites": 783,
+    "actions": 233,
+    "availableActions": 232,
+    "missingSourceSprites": 1,
+    "newAtlases": [],
+    "totalAtlasBytes": 1324618,
+    "atlasSizes": [
+      [
+        2048,
+        2043
+      ],
+      [
+        2048,
+        258
+      ]
+    ]
+  },
+  "clark": {
+    "id": "clark",
+    "addedSprites": 0,
+    "packedSprites": 1967,
+    "actions": 853,
+    "availableActions": 741,
+    "missingSourceSprites": 5,
+    "newAtlases": [],
+    "totalAtlasBytes": 3312388,
+    "atlasSizes": [
+      [
+        2048,
+        2048
+      ],
+      [
+        2048,
+        2045
+      ],
+      [
+        2048,
+        2042
+      ]
+    ]
+  },
+  "ralf": {
+    "id": "ralf",
+    "addedSprites": 0,
+    "packedSprites": 2073,
+    "actions": 799,
+    "availableActions": 679,
+    "missingSourceSprites": 10,
+    "newAtlases": [],
+    "totalAtlasBytes": 3627770,
+    "atlasSizes": [
+      [
+        2048,
+        2039
+      ],
+      [
+        2048,
+        2046
+      ],
+      [
+        2048,
+        2048
+      ],
+      [
+        2048,
+        299
+      ]
+    ]
+  },
+  "chin": {
+    "id": "chin",
+    "addedSprites": 0,
+    "packedSprites": 702,
+    "actions": 190,
+    "availableActions": 189,
+    "missingSourceSprites": 26,
+    "newAtlases": [],
+    "totalAtlasBytes": 1996237,
+    "atlasSizes": [
+      [
+        2048,
+        2035
+      ],
+      [
+        2048,
+        2038
+      ],
+      [
+        2048,
+        2046
+      ],
+      [
+        2048,
+        323
+      ]
+    ]
+  },
+  "choi": {
+    "id": "choi",
+    "addedSprites": 0,
+    "packedSprites": 814,
+    "actions": 326,
+    "availableActions": 269,
+    "missingSourceSprites": 407,
+    "newAtlases": [],
+    "totalAtlasBytes": 1931438,
+    "atlasSizes": [
+      [
+        2048,
+        2036
+      ],
+      [
+        2048,
+        2046
+      ],
+      [
+        2048,
+        2040
+      ],
+      [
+        2048,
+        628
+      ]
+    ]
+  },
+  "chang": {
+    "id": "chang",
+    "addedSprites": 0,
+    "packedSprites": 627,
+    "actions": 281,
+    "availableActions": 231,
+    "missingSourceSprites": 323,
+    "newAtlases": [],
+    "totalAtlasBytes": 2349808,
+    "atlasSizes": [
+      [
+        2048,
+        2029
+      ],
+      [
+        2048,
+        2038
+      ],
+      [
+        2048,
+        2046
+      ],
+      [
+        2048,
+        1084
+      ]
+    ]
+  },
+  "kim": {
+    "id": "kim",
+    "addedSprites": 0,
+    "packedSprites": 2310,
+    "actions": 897,
+    "availableActions": 784,
+    "missingSourceSprites": 19,
+    "newAtlases": [],
+    "totalAtlasBytes": 4242548,
+    "atlasSizes": [
+      [
+        2048,
+        2046
+      ],
+      [
+        2048,
+        2048
+      ],
+      [
+        2048,
+        2046
+      ],
+      [
+        2048,
+        1373
+      ]
+    ]
+  },
+  "shermie": {
+    "id": "shermie",
+    "addedSprites": 0,
+    "packedSprites": 993,
+    "actions": 271,
+    "availableActions": 270,
+    "missingSourceSprites": 1,
+    "newAtlases": [],
+    "totalAtlasBytes": 1471945,
+    "atlasSizes": [
+      [
+        2048,
+        2045
+      ],
+      [
+        2048,
+        830
+      ]
+    ]
+  },
+  "chris": {
+    "id": "chris",
+    "addedSprites": 0,
+    "packedSprites": 1159,
+    "actions": 322,
+    "availableActions": 321,
+    "missingSourceSprites": 1,
+    "newAtlases": [],
+    "totalAtlasBytes": 1691124,
+    "atlasSizes": [
+      [
+        2048,
+        2043
+      ],
+      [
+        2048,
+        1091
+      ]
+    ]
+  },
+  "chizuru": {
+    "id": "chizuru",
+    "addedSprites": 0,
+    "packedSprites": 802,
+    "actions": 235,
+    "availableActions": 215,
+    "missingSourceSprites": 18,
+    "newAtlases": [],
+    "totalAtlasBytes": 1729211,
+    "atlasSizes": [
+      [
+        2048,
+        2043
+      ],
+      [
+        2048,
+        1401
+      ]
+    ]
+  },
+  "yashiro": {
+    "id": "yashiro",
+    "addedSprites": 0,
+    "packedSprites": 2278,
+    "actions": 981,
+    "availableActions": 869,
+    "missingSourceSprites": 5,
+    "newAtlases": [],
+    "totalAtlasBytes": 4225161,
+    "atlasSizes": [
+      [
+        2048,
+        2048
+      ],
+      [
+        2048,
+        2048
+      ],
+      [
+        2048,
+        2048
+      ],
+      [
+        2048,
+        1509
+      ]
+    ]
+  },
+  "mai": {
+    "id": "mai",
+    "addedSprites": 0,
+    "packedSprites": 1048,
+    "actions": 250,
+    "availableActions": 247,
+    "missingSourceSprites": 3,
+    "newAtlases": [],
+    "totalAtlasBytes": 2951611,
+    "atlasSizes": [
+      [
+        2048,
+        2040
+      ],
+      [
+        2048,
+        1350
+      ],
+      [
+        256,
+        87
+      ],
+      [
+        2048,
+        1967
+      ],
+      [
+        2048,
+        484
+      ]
+    ]
+  },
+  "king": {
+    "id": "king",
+    "addedSprites": 0,
+    "packedSprites": 978,
+    "actions": 251,
+    "availableActions": 248,
+    "missingSourceSprites": 5,
+    "newAtlases": [],
+    "totalAtlasBytes": 2130229,
+    "atlasSizes": [
+      [
+        2048,
+        2046
+      ],
+      [
+        2048,
+        2044
+      ],
+      [
+        2048,
+        360
+      ],
+      [
+        2048,
+        109
+      ]
+    ]
+  },
+  "vice": {
+    "id": "vice",
+    "addedSprites": 0,
+    "packedSprites": 751,
+    "actions": 202,
+    "availableActions": 202,
+    "missingSourceSprites": 0,
+    "newAtlases": [],
+    "totalAtlasBytes": 1161526,
+    "atlasSizes": [
+      [
+        2048,
+        2046
+      ],
+      [
+        2048,
+        305
+      ]
+    ]
+  },
+  "mature": {
+    "id": "mature",
+    "addedSprites": 0,
+    "packedSprites": 1113,
+    "actions": 300,
+    "availableActions": 299,
+    "missingSourceSprites": 1,
+    "newAtlases": [],
+    "totalAtlasBytes": 2385544,
+    "atlasSizes": [
+      [
+        2048,
+        2047
+      ],
+      [
+        2048,
+        2029
+      ],
+      [
+        2048,
+        308
+      ]
+    ]
+  },
+  "iori": {
+    "id": "iori",
+    "addedSprites": 0,
+    "packedSprites": 2407,
+    "actions": 887,
+    "availableActions": 775,
+    "missingSourceSprites": 14,
+    "newAtlases": [],
+    "totalAtlasBytes": 4214778,
+    "atlasSizes": [
+      [
+        2048,
+        2043
+      ],
+      [
+        2048,
+        1025
+      ],
+      [
+        1024,
+        910
+      ],
+      [
+        1024,
+        154
+      ],
+      [
+        256,
+        90
+      ],
+      [
+        2048,
+        2048
+      ],
+      [
+        2048,
+        2000
+      ]
+    ]
+  },
+  "heavyd": {
+    "id": "heavyd",
+    "addedSprites": 0,
+    "packedSprites": 730,
+    "actions": 312,
+    "availableActions": 233,
+    "missingSourceSprites": 490,
+    "newAtlases": [],
+    "totalAtlasBytes": 2322361,
+    "atlasSizes": [
+      [
+        2048,
+        2048
+      ],
+      [
+        2048,
+        2044
+      ],
+      [
+        2048,
+        2046
+      ],
+      [
+        2048,
+        1452
+      ]
+    ]
+  },
+  "heidern": {
+    "id": "heidern",
+    "addedSprites": 0,
+    "packedSprites": 2213,
+    "actions": 883,
+    "availableActions": 764,
+    "missingSourceSprites": 58,
+    "newAtlases": [],
+    "totalAtlasBytes": 3877603,
+    "atlasSizes": [
+      [
+        2048,
+        2047
+      ],
+      [
+        2048,
+        2048
+      ],
+      [
+        2048,
+        2045
+      ],
+      [
+        2048,
+        1294
+      ]
+    ]
+  },
+  "takuma": {
+    "id": "takuma",
+    "addedSprites": 0,
+    "packedSprites": 1986,
+    "actions": 870,
+    "availableActions": 758,
+    "missingSourceSprites": 5,
+    "newAtlases": [],
+    "totalAtlasBytes": 3609410,
+    "atlasSizes": [
+      [
+        2048,
+        2046
+      ],
+      [
+        2048,
+        2047
+      ],
+      [
+        2048,
+        2042
+      ],
+      [
+        2048,
+        270
+      ]
+    ]
+  },
+  "saisyu": {
+    "id": "saisyu",
+    "addedSprites": 0,
+    "packedSprites": 2110,
+    "actions": 838,
+    "availableActions": 727,
+    "missingSourceSprites": 4,
+    "newAtlases": [],
+    "totalAtlasBytes": 3980121,
+    "atlasSizes": [
+      [
+        2048,
+        2048
+      ],
+      [
+        2048,
+        2048
+      ],
+      [
+        2048,
+        2048
+      ],
+      [
+        2048,
+        656
+      ]
+    ]
+  },
+  "lucky": {
+    "id": "lucky",
+    "addedSprites": 0,
+    "packedSprites": 739,
+    "actions": 230,
+    "availableActions": 212,
+    "missingSourceSprites": 77,
+    "newAtlases": [],
+    "totalAtlasBytes": 2165458,
+    "atlasSizes": [
+      [
+        2048,
+        2043
+      ],
+      [
+        2048,
+        2045
+      ],
+      [
+        2048,
+        1353
+      ]
+    ]
+  },
+  "brian": {
+    "id": "brian",
+    "addedSprites": 0,
+    "packedSprites": 754,
+    "actions": 328,
+    "availableActions": 324,
+    "missingSourceSprites": 3,
+    "newAtlases": [],
+    "totalAtlasBytes": 2312600,
+    "atlasSizes": [
+      [
+        2048,
+        2046
+      ],
+      [
+        2048,
+        2047
+      ],
+      [
+        2048,
+        204
+      ]
+    ]
+  },
+  "mary": {
+    "id": "mary",
+    "addedSprites": 0,
+    "packedSprites": 1097,
+    "actions": 367,
+    "availableActions": 335,
+    "missingSourceSprites": 213,
+    "newAtlases": [],
+    "totalAtlasBytes": 2101923,
+    "atlasSizes": [
+      [
+        2048,
+        2036
+      ],
+      [
+        2048,
+        2038
+      ],
+      [
+        2048,
+        2041
+      ],
+      [
+        2048,
+        1046
+      ]
+    ]
+  },
+  "yamazaki": {
+    "id": "yamazaki",
+    "addedSprites": 0,
+    "packedSprites": 2148,
+    "actions": 883,
+    "availableActions": 771,
+    "missingSourceSprites": 6,
+    "newAtlases": [],
+    "totalAtlasBytes": 3618201,
+    "atlasSizes": [
+      [
+        2048,
+        2048
+      ],
+      [
+        2048,
+        2047
+      ],
+      [
+        2048,
+        2046
+      ],
+      [
+        2048,
+        951
+      ]
+    ]
+  },
+  "shingo": {
+    "id": "shingo",
+    "addedSprites": 0,
+    "packedSprites": 1860,
+    "actions": 829,
+    "availableActions": 715,
+    "missingSourceSprites": 20,
+    "newAtlases": [],
+    "totalAtlasBytes": 3399411,
+    "atlasSizes": [
+      [
+        2048,
+        2046
+      ],
+      [
+        2048,
+        2046
+      ],
+      [
+        2048,
+        1914
+      ]
+    ]
+  },
+  "billy": {
+    "id": "billy",
+    "addedSprites": 0,
+    "packedSprites": 1143,
+    "actions": 269,
+    "availableActions": 261,
+    "missingSourceSprites": 10,
+    "newAtlases": [],
+    "totalAtlasBytes": 3738947,
+    "atlasSizes": [
+      [
+        2048,
+        2042
+      ],
+      [
+        2048,
+        2048
+      ],
+      [
+        2048,
+        2046
+      ],
+      [
+        2048,
+        1909
+      ]
+    ]
+  },
+  "omega_rugal": {
+    "id": "omega_rugal",
+    "addedSprites": 0,
+    "packedSprites": 1045,
+    "actions": 292,
+    "availableActions": 292,
+    "missingSourceSprites": 0,
+    "newAtlases": [],
+    "totalAtlasBytes": 2606925,
+    "atlasSizes": [
+      [
+        2048,
+        2048
+      ],
+      [
+        2048,
+        2045
+      ],
+      [
+        2048,
+        675
+      ]
+    ]
+  },
+  "orochi_yashiro": {
+    "id": "orochi_yashiro",
+    "addedSprites": 0,
+    "packedSprites": 2278,
+    "actions": 981,
+    "availableActions": 869,
+    "missingSourceSprites": 5,
+    "newAtlases": [],
+    "totalAtlasBytes": 4272618,
+    "atlasSizes": [
+      [
+        2048,
+        2048
+      ],
+      [
+        2048,
+        2048
+      ],
+      [
+        2048,
+        2041
+      ],
+      [
+        2048,
+        1534
+      ]
+    ]
+  },
+  "rugal": {
+    "id": "rugal",
+    "addedSprites": 0,
+    "packedSprites": 2532,
+    "actions": 997,
+    "availableActions": 884,
+    "missingSourceSprites": 44,
+    "newAtlases": [],
+    "totalAtlasBytes": 4358582,
+    "atlasSizes": [
+      [
+        2048,
+        2048
+      ],
+      [
+        2048,
+        2046
+      ],
+      [
+        2048,
+        2048
+      ],
+      [
+        2048,
+        2045
+      ],
+      [
+        2048,
+        263
+      ]
+    ]
+  }
+}

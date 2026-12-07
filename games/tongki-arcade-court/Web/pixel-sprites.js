@@ -1,4 +1,7 @@
 import {MOTIONS,sampleMotion,getHandAnchor} from './motions.js';
+import {characterProfile} from './characters.js';
+import {CHARACTER_HEADS} from './character-heads.js';
+import {NATIVE_PALETTE} from './native-art.js';
 /**
  * Native-pixel sprite atlas for the browser recreation.
  * Reference pixels: publicly displayed 320×224 Dodge Danpei school capture,
@@ -18,21 +21,17 @@ function rect(g,x,y,w,h,c){for(let j=0;j<h;j++)for(let i=0;i<w;i++)pixel(g,x+i,y
 function polygon(g,pts,c){let minx=Math.floor(Math.min(...pts.map(p=>p[0]))),maxx=Math.ceil(Math.max(...pts.map(p=>p[0]))),miny=Math.floor(Math.min(...pts.map(p=>p[1]))),maxy=Math.ceil(Math.max(...pts.map(p=>p[1])));for(let y=miny;y<=maxy;y++)for(let x=minx;x<=maxx;x++){let yes=false;for(let i=0,j=pts.length-1;i<pts.length;j=i++){let a=pts[i],b=pts[j];if((a[1]>y+.5)!==(b[1]>y+.5)&&(x+.5)<(b[0]-a[0])*(y+.5-a[1])/(b[1]-a[1])+a[0])yes=!yes;}if(yes)pixel(g,x,y,c);}}
 function shape(g,pts,c){const q=raster(g.w,g.h);polygon(q,pts,c);for(let y=0;y<q.h;y++)for(let x=0;x<q.w;x++)if(q.p[y*q.w+x])for(const [dx,dy]of[[0,-1],[0,1],[-1,0],[1,0]])pixel(g,x+dx,y+dy,C.outline);for(let y=0;y<q.h;y++)for(let x=0;x<q.w;x++)if(q.p[y*q.w+x])pixel(g,x,y,c);}
 function paintHead(g,x,y,kind,team,pose){
- const a=NATIVE[team===0?'tongki':'yellowRun'];
- const x0=team===0?3:4,y0=team===0?0:3,w=team===0?25:23,h=team===0?22:22;
- for(let yy=0;yy<h;yy++)for(let xx=0;xx<w;xx++){
-  let col=a.palette[ALPHABET.indexOf(a.rows[yy+y0]?.[xx+x0]||'0')];if(!col)continue;
-  // Only the continuous head silhouette is used, excluding captured body/line pixels.
-  if(team===0&&yy>18&&xx<10)continue;
-  if(team===0&&kind!==0&&['#b00000','#680000','#480000','#200000'].includes(col))col=kind===2?'#909090':'#202420';
-  pixel(g,x+(team===0?xx-3:w-xx-4),y+yy,col);
- }
+ const profile=characterProfile(team,kind),head=CHARACTER_HEADS[profile.headKey]||CHARACTER_HEADS.danpei;
+ // Character heads meet the same collar/chin attachment, not the same top
+ // edge. Their actual width and hair height remain integer source pixels.
+ const left=Math.round(x+8-head.anchor[0]),top=Math.round(y+20-head.anchor[1]);
+ head.rows.forEach((row,yy)=>[...row].forEach((value,xx)=>{if(value==='0')return;const col=NATIVE_PALETTE[ALPHABET.indexOf(value)];if(col&&col!=='transparent')pixel(g,left+xx,top+yy,col);}));
 }
-function uniform(team){return team===0?{shirt:C.white,shade:'#aaaaaa',shorts:C.green,shortShade:C.greenShade,shoe:'#aa0000'}:{shirt:C.yellow,shade:C.yellowShade,shorts:C.yellow,shortShade:'#aa6600',shoe:C.blue};}
+function uniform(team){return team===0?{shirt:C.white,shade:C.grey,shorts:C.green,shortShade:C.greenShade,shoe:C.red}:{shirt:C.yellow,shade:C.yellowShade,shorts:C.yellow,shortShade:C.yellowShade,shoe:C.blue};}
 function makeDownFrame(team,kind,f){
  if(f===0)return makeFrame(team,kind,'hurt',0);
  if(f===1)return makeFrame(team,kind,'duck',1);
- const g=raster(48,48),u=uniform(team),hair=team===0&&kind===0?C.red:C.dark;
+ const profile=characterProfile(team,kind),g=raster(48,48),u=uniform(team),hair=profile.headKey==='danpei'?C.red:profile.headKey==='taiga'?'#906c00':profile.headKey==='chinnen'?C.grey:C.dark;
  // A separate prone drawing, not a rotated upright sprite.
  shape(g,[[17,35],[30,35],[34,40],[29,45],[17,45],[13,41]],u.shirt);
  rect(g,18,39,12,4,u.shade);shape(g,[[28,38],[37,38],[38,45],[28,45]],u.shorts);
@@ -41,6 +40,8 @@ function makeDownFrame(team,kind,f){
  shape(g,[[4,32],[13,31],[19,35],[18,42],[12,46],[5,44],[3,38]],C.skin);
  polygon(g,[[3,33],[8,30],[14,31],[18,34],[13,36],[10,34],[5,37],[3,40]],hair);
  rect(g,5,35,9,2,C.white);rect(g,7,39,4,1,C.outline);rect(g,13,38,3,1,C.outline);rect(g,11,43,4,1,C.shade);
+ if(['kazami','hayami','mikasa','hishikata'].includes(profile.headKey)){rect(g,6,38,5,3,C.outline);rect(g,12,37,4,3,C.outline);rect(g,7,38,2,1,C.white);rect(g,13,37,2,1,C.white);}
+ if(profile.headKey==='taiga'){rect(g,7,32,5,2,C.yellow);rect(g,5,34,4,1,C.yellowShade);}
  return g;
 }
 function makeFrame(team,kind,pose,f,variant='ground'){
@@ -98,7 +99,8 @@ function makeFrame(team,kind,pose,f,variant='ground'){
 }
 const RGB_MAP={'#eeeeee':'#f8fcf8','#ee8866':'#f89068','#eeaa66':'#f8b468','#aa6644':'#902420','#662222':'#680000','#222222':'#202420','#888888':'#909090','#666666':'#686c68','#aaaaaa':'#909090','#aa0000':'#b00000','#ee0000':'#b00000','#882222':'#902420','#006600':'#206c00','#00ee00':'#00fc00','#eecc00':'#f8d800','#aa6600':'#b06c00','#0044cc':'#0048d8','#884422':'#904820'};
 function nativeFrame(team,kind,pose,f){
- const name=team===1?(kind%3===2?'yellowBack':'yellowRun'):kind===0?'tongki':['greenStep','greenRun','greenStep'][(kind-1)%3];
+ const name=characterProfile(team,kind).nativeIdleKey;
+ if(!name)return makeFrame(team,kind,pose,f);
  const a=NATIVE[name],g=raster(48,48),raw=raster(a.width,a.height);
  a.rows.forEach((r,y)=>[...r].forEach((n,x)=>raw.p[y*raw.w+x]=a.palette[ALPHABET.indexOf(n)]||null));
  // The static capture contains neighbouring players immediately above/below
@@ -118,12 +120,13 @@ function nativeFrame(team,kind,pose,f){
  for(let start=0;start<raw.p.length;start++){if(!raw.p[start]||visited.has(start))continue;let group=[],queue=[start];visited.add(start);while(queue.length){let n=queue.pop(),x=n%raw.w,y=Math.floor(n/raw.w);group.push(n);for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){let xx=x+dx,yy=y+dy,k=yy*raw.w+xx;if(xx>=0&&xx<raw.w&&yy>=0&&yy<raw.h&&raw.p[k]&&!visited.has(k)){visited.add(k);queue.push(k);}}}if(group.length>best.length)best=group;}
  const visible=new Set(best),ox=Math.floor((48-raw.w)/2),oy=47-raw.h;
  const bob=pose==='run'?[0,0,-1,-1,0,0][f]:0;
- for(let y=0;y<raw.h;y++)for(let x=0;x<raw.w;x++){let k=y*raw.w+x;if(!visible.has(k))continue;if(name==='tongki'&&((x<11&&y>18)||(x>29&&y<23)))continue;pixel(g,team===1?47-x-ox:x+ox,y+oy+bob,raw.p[k]);}
+ const sourceFacesLeft=name==='greenIdle'||name==='yellowRun'||name==='yellowBack';
+ for(let y=0;y<raw.h;y++)for(let x=0;x<raw.w;x++){let k=y*raw.w+x;if(!visible.has(k))continue;if(name==='tongki'&&((x<11&&y>18)||(x>29&&y<23)))continue;pixel(g,sourceFacesLeft?47-x-ox:x+ox,y+oy+bob,raw.p[k]);}
  return g;
 }
 function canvasFor(g,mirror,flash=false){const c=typeof OffscreenCanvas!=='undefined'?new OffscreenCanvas(g.w,g.h):document.createElement('canvas');c.width=g.w;c.height=g.h;const ctx=c.getContext('2d'),image=ctx.createImageData(g.w,g.h);for(let y=0;y<g.h;y++)for(let x=0;x<g.w;x++){const original=g.p[y*g.w+x];let col=RGB_MAP[original]||original;if(!col)continue;if(flash&&col!=='#000000'&&col!=='#200000')col=C.white;let index=(y*g.w+(mirror?g.w-1-x:x))*4;image.data[index]=parseInt(col.slice(1,3),16);image.data[index+1]=parseInt(col.slice(3,5),16);image.data[index+2]=parseInt(col.slice(5,7),16);image.data[index+3]=255;}ctx.putImageData(image,0,0);return c;}
 export class PixelSprites{
- constructor(){this.cache=new Map();this.provenance={source:'Libretro native 320×224 school screenshot',capturedFrames:['tongki','greenStep','greenRun','greenIdle','yellowRun','yellowBack'],animation:'Captured idle silhouettes and newly authored whole-frame movement/actions, driven by discrete action-local 60 Hz timelines. Full original animation sheets are not available.',palette:'Exact school capture RGB palette'};}
+ constructor(){this.cache=new Map();this.provenance={source:'Libretro school capture, OpenRetro native original-game captures and original roster menu',capturedFrames:['tongki','greenStep','greenRun','greenIdle','yellowRun','yellowBack'],characters:'Per-character head silhouettes, with Taiga from a separate native capture; missing home reserve heads reconstructed from roster portraits. Unidentified away reserves remain generic.',animation:'Captured idle silhouettes and newly authored whole-frame movement/actions, driven by discrete action-local 60 Hz timelines. Full original animation sheets are not available.',palette:'Exact school capture RGB palette'};}
  get(team,kind,pose,index,facing,variant='ground',flash=false){
   if(!MOTIONS[pose])pose='idle';index=Math.max(0,Math.min(FRAMES[pose]-1,Math.floor(index)||0));
   const key=`${team}:${kind}:${pose}:${index}:${facing}:${variant}:${flash}`;if(this.cache.has(key))return this.cache.get(key);

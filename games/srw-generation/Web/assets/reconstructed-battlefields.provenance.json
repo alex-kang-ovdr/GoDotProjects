@@ -1,0 +1,53 @@
+{
+  "id": "battlefield-atlas",
+  "version": 1,
+  "file": "reconstructed-battlefields.png",
+  "provenance": "reconstructed",
+  "tool": "Built-in ImageGen",
+  "generatedOn": "2026-12-06",
+  "sourceFile": "/workspace/scratch/269bcbdc8df6/generated_images/exec-5587c744-054e-41dd-a2b1-624f873344fe.png",
+  "imageSize": [
+    1254,
+    1254
+  ],
+  "colorMode": "RGB",
+  "transparent": false,
+  "sha256": "b6eb64a614977c5a312cf2796888e202eb926110481cce6c215f69e7d8ae43d3",
+  "layout": "One column, two equal panoramic rows, no separator. Top city, bottom space.",
+  "scenes": {
+    "city": {
+      "crop": [
+        0,
+        0,
+        1254,
+        627
+      ],
+      "description": "Muted ruined city outskirts, hills and overcast sky behind cracked open ground."
+    },
+    "space": {
+      "crop": [
+        0,
+        627,
+        1254,
+        627
+      ],
+      "description": "Dark star field with asteroids, distant wrecked colony structure and planet."
+    }
+  },
+  "referenceSources": [
+    {
+      "role": "City background painting/material/color reference, all actors and UI omitted",
+      "url": "https://srw-v.suparobo.jp/images/character/14/ss/ss01_01.jpg"
+    },
+    {
+      "role": "Space background painting/material/color reference, all actors and UI omitted",
+      "url": "https://srw-v.suparobo.jp/images/character/05/ss/ss01_01.jpg"
+    }
+  ],
+  "notes": [
+    "Generated reconstruction using primary reference screenshots; not an extracted original SRW V background.",
+    "Original generated image copied unchanged; both scenes are fully opaque.",
+    "At runtime use the whole image width and half of image height for each scene. No text, actors or HUD."
+  ],
+  "prompt": "Use case: stylized-concept.\nAsset type: ONE opaque background atlas for 2D HD anime mecha battle animation.\nCreate a square 1536 × 1536 image containing exactly TWO equal panoramic landscape scenes stacked VERTICALLY. TOP HALF is one complete 2:1 city battlefield panorama; BOTTOM HALF is one complete 2:1 outer-space panorama. No gutter, no border, no separation line, no text, no labels. Both halves fill their entire rectangular half of the image edge-to-edge. These will be cropped as full-width top half and full-width bottom half at runtime, so do not blend the two scenes across the center boundary.\nInput image1 is only a landscape color/material/style reference from an official Super Robot Wars V battle screenshot: match the realistically painted anime hills, weathered ground, muted atmospheric depth and crisp painted background finish. Remove and do not reproduce its robot, portrait, dialogue or HUD.\nInput image2 is only a space-background style reference: cold stony asteroids, star field, derelict industrial structures. Do not reproduce its robot or interface.\nTOP PANORAMA: empty ruined-city outskirts and open battlefield with a broad flat foreground suitable for two large robot sprites. Realistically painted muted gray-green and brown earth, broken asphalt with fine cracks, crushed stone, restrained scattered rubble. The actual distant horizon is 65 percent down within this TOP panorama, leaving 35 percent foreground ground. Behind it are irregular distant damaged concrete apartment silhouettes and industrial ruins, a low line of trees and layered gray-green hills under an overcast blue-gray sky with softly painted clouds. The foreground should be horizontally continuous and readable, without an obvious tiled grid, checkerboard, straight repetitive lines or clean toy buildings. Avoid large near-camera buildings, obstacles in the middle, fire and explosions.\nBOTTOM PANORAMA: empty dark outer space with violet-black depths, sparse fine stars, cold gray stone asteroids at layered distances, a faint distant blue-gray planet along the upper-right area, a subtle derelict ship or broken colony structure well in the distance toward the left. A few larger rugged asteroids may frame the far lower corners, while the broad central space remains clear for combat sprites. No ground plane, no geometric grid, no colorful nebula wall. Restrained cinematic contrast and desaturated colors, suitable for bright beam effects layered on top.\nStyle: hand-painted Japanese mecha strategy game HD battle backgrounds, detailed natural surfaces, atmospheric depth, clear 2D parallax-friendly composition. Match the background look of Super Robot Wars V, not flat vector icons, not pixel art, not 3D toy render.\nAbsolutely no robots, characters, people, vehicles in the foreground, UI, health bars, pilot portraits, captions, logos, watermark or text. This image must be fully opaque, not transparent. Exactly two equal full-width rows, top city / bottom space."
+}

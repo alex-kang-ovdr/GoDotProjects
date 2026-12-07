@@ -1,0 +1,180 @@
+{
+  "id": "enemy-atlas",
+  "version": 1,
+  "file": "reconstructed-enemies.png",
+  "provenance": "reconstructed",
+  "tool": "Built-in ImageGen",
+  "generatedOn": "2026-12-06",
+  "sourceFile": "/workspace/scratch/269bcbdc8df6/generated_images/exec-7b094588-351f-4e1c-b18c-535be29cdaad.png",
+  "imageSize": [
+    1254,
+    1254
+  ],
+  "transparent": true,
+  "referenceSources": [
+    {
+      "role": "Existing project enemy designs, rendered from code unchanged into reference atlas",
+      "file": "/workspace/scratch/269bcbdc8df6/restoration-refs/enemy-vector-design-reference.png",
+      "source": "dist/art.js enemyBody() / palettes.zaku, artillery, boss"
+    },
+    {
+      "role": "HD cel-shaded rendering style reference only",
+      "url": "https://srw-v.suparobo.jp/images/character/05/chara.png"
+    }
+  ],
+  "layout": "2 columns × 2 rows, equal 627px cells, bottom-right blank",
+  "coordinateSpace": "All crop, anchor and socket coordinates are source-image pixels, not crop-local pixels.",
+  "sprites": {
+    "zaku": {
+      "cell": [
+        0,
+        0,
+        627,
+        627
+      ],
+      "crop": [
+        37,
+        50,
+        524,
+        558
+      ],
+      "anchor": [
+        365,
+        607
+      ],
+      "facing": -1,
+      "sockets": {
+        "muzzle": [
+          43,
+          423
+        ],
+        "head": [
+          315,
+          186
+        ],
+        "chest": [
+          338,
+          292
+        ],
+        "hand": [
+          225,
+          422
+        ],
+        "weapon": [
+          43,
+          423
+        ],
+        "feet": [
+          365,
+          607
+        ]
+      }
+    },
+    "artillery": {
+      "cell": [
+        627,
+        0,
+        627,
+        627
+      ],
+      "crop": [
+        662,
+        20,
+        531,
+        587
+      ],
+      "anchor": [
+        995,
+        606
+      ],
+      "facing": -1,
+      "sockets": {
+        "muzzle": [
+          671,
+          426
+        ],
+        "head": [
+          945,
+          197
+        ],
+        "chest": [
+          963,
+          294
+        ],
+        "hand": [
+          860,
+          424
+        ],
+        "weapon": [
+          671,
+          426
+        ],
+        "shoulderLeft": [
+          813,
+          49
+        ],
+        "shoulderRight": [
+          1128,
+          44
+        ],
+        "feet": [
+          995,
+          606
+        ]
+      }
+    },
+    "boss": {
+      "cell": [
+        0,
+        627,
+        627,
+        627
+      ],
+      "crop": [
+        32,
+        652,
+        577,
+        580
+      ],
+      "anchor": [
+        365,
+        1231
+      ],
+      "facing": -1,
+      "sockets": {
+        "muzzle": [
+          39,
+          1047
+        ],
+        "head": [
+          312,
+          789
+        ],
+        "chest": [
+          322,
+          902
+        ],
+        "hand": [
+          218,
+          1045
+        ],
+        "weapon": [
+          39,
+          1047
+        ],
+        "feet": [
+          365,
+          1231
+        ]
+      }
+    }
+  },
+  "notes": [
+    "Newly generated raster reconstruction of the project's existing enemy designs; not original SRW V game art or extracted animation.",
+    "Original generated PNG copied unchanged; no background removal or retouching.",
+    "Alpha bounds measured at threshold32; anatomical anchor/socket coordinates set from visual inspection.",
+    "Sprite feet/body anchors intentionally ignore extended rifle silhouette. Artillery shoulderLeft/shoulderRight are optional cannon origins."
+  ],
+  "prompt": "Use case: stylized-concept.\nAsset type: production 2D transparent enemy sprite atlas for a Super Robot Wars V inspired browser fan game.\nCreate ONE square 1536 × 1536 PNG atlas with genuine alpha transparency and exactly a 2 × 2 layout of equal 768 × 768 cells. Three full-body robots, one per cell: top-left grunt, top-right heavy artillery, bottom-left boss. BOTTOM-RIGHT CELL MUST BE COMPLETELY EMPTY TRANSPARENT. No labels, borders, panels, grid, scenery, text, watermark or shadow.\nImage 1 is the design reference for the three existing original game enemies and their grid order. Preserve each character's identifying silhouette, colors, rifle, mono-eye, tubes, armor, shoulder details. Upgrade the artwork from simple geometric vectors into polished hand-drawn HD anime mecha battle sprites.\nImage 2 is STYLE REFERENCE ONLY: match the crisp dark ink contour, precise small mechanical detail, 3–4 tone cel shading, metallic bright edge highlights, dark joints and dense mecha rendering quality of this official SD Nu Gundam art. Do NOT draw Nu Gundam or copy its white armor.\nAll three enemies are SD super-deformed mecha in a coherent 3/4 battle-ready view facing LEFT, with head, torso, legs, rifle and feet all fully visible. Large head, compact torso, thick articulated boots. They stand ready on an invisible shared baseline inside their respective cell, with comfortably clear transparent margins all around. Rifle muzzles point left. No muzzle flashes, explosions, smoke, motion blur or cast shadow. Keep every protrusion strictly inside its own cell.\nTop-left grunt: muted olive green armor, dark charcoal green joints, pink mono-eye in black visor, rounded military helmet with small top antenna, ribbed breathing tube, waist tubes, one spiked shoulder and one box shoulder shield, stocky legs, black machine rifle with round drum magazine.\nTop-right heavy artillery: dusty brown/mauve metal armor with dark navy joints, amber mono-eye, same military lineage but heavier armor, two tall back/shoulder cannon barrels angled upward, one spiked shoulder, ribbed hose and chunky boots, dark machine rifle with drum.\nBottom-left boss: deep crimson/burgundy armor with near-black navy-purple shadows, prominent gold horn pair on helmet, pale golden mono-eye, a luminous small red chest core in a gold diamond frame, gold spiked shoulders, short angular dark demonic wing fins outlined with gold, heavier body and long black/red rifle. Preserve this boss design from image1, not an unrelated dragon or humanoid monster.\nGive each robot a readable voluminous 2D painted cel-shaded finish that will match the official ally sprite on screen. True transparent background. The output is a reconstructed sprite atlas, not a game screenshot.",
+  "sha256": "6cb689223644c36e3e7006ec23f43f26bcb8faf52f1eef7652326f13e115883d"
+}

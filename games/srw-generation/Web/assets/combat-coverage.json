@@ -1,0 +1,2203 @@
+{
+  "version": 6,
+  "updated": "2026-12-06",
+  "game": "Super Robot Wars V",
+  "counts": {
+    "newRasterFiles": 27,
+    "newGameBustFiles": 20,
+    "newOfficialBattleScreenshots": 7,
+    "newRasterBytes": 3940578,
+    "cutinPilots": 34,
+    "gameBustPilots": 32,
+    "officialCharacterArtPilots": 1,
+    "officialBattleOnlyPilots": 1,
+    "battleFrameCrops": 8,
+    "battleFramePilots": 6,
+    "reusedExistingCutinRasters": 14,
+    "socketUnits": 30,
+    "registeredSocketPoints": 238,
+    "rasterFiles": 951,
+    "weaponProfiles": 68,
+    "legacySequenceTracks": 19,
+    "fxStyles": 21,
+    "showcasePresets": 12,
+    "officialReferenceProfiles": 14,
+    "officialReferenceLegacyTracks": 2
+  },
+  "preservation": {
+    "sourceFilesUnmodified": true,
+    "pixelRepainting": false,
+    "imageGeneration": false,
+    "crossGameAssetSubstitution": false,
+    "romExtraction": false,
+    "sourceSha256Recorded": true,
+    "cropBoundsValidated": true,
+    "focusBoundsValidated": true,
+    "socketBoundsValidated": true,
+    "visibleImagesManuallyInspected": true,
+    "auditFile": "combat-original/provenance-audit.json"
+  },
+  "limitations": [
+    "Bust art is authentic V artwork but not original battle animation. All UI presentation remains reconstructed-combat-cutin.",
+    "Official battle screenshots are original still frames. Their crops exclude original dialogue/HUD and are restricted to the actually observed weapon IDs; no full motion sequence or frame-perfect timing is recovered.",
+    "Socket positions are manually measured render attachments on these exact static poses. They are not original animation bone data or recovered game weapon-origin metadata.",
+    "Only visible, specifically inspected openings/fists/body points are registered. Missing barrels, hidden thrusters, torpedo tubes, and hangar openings are intentionally unasserted.",
+    "The Yamato wave-gun opening identity has a supplemental official 2199 mechanical-design reference; V wave-gun animation remains unverified.",
+    "V bust images for Velt, Lottie, and Okita were not observed on the inspected public archive pages. Okita uses two weapon-restricted official V battle crops. Nine uses existing official V character art."
+  ],
+  "profiles": {
+    "roster-space-battleship-yamato-1": {
+      "family": "beam",
+      "kind": "rifle",
+      "style": "naval-salvo",
+      "frames": 286,
+      "fire": 88,
+      "hits": [
+        128,
+        142,
+        156,
+        172,
+        192
+      ],
+      "color": "#91ffbe",
+      "socket": "muzzle",
+      "camera": "salvo",
+      "label": "펄스 레이저",
+      "sockets": [
+        "muzzle",
+        "muzzle2",
+        "muzzle3"
+      ],
+      "id": "roster-space-battleship-yamato-1",
+      "reconstructed": true,
+      "authored": true,
+      "referenceStatus": "weapon-specific-reconstruction",
+      "sourceUrls": [],
+      "referenceNote": "",
+      "timingSource": "authored-web-60hz",
+      "poseSource": "whole-sprite"
+    },
+    "roster-space-battleship-yamato-2": {
+      "family": "rocket",
+      "kind": "missile",
+      "style": "missile-salvo",
+      "frames": 354,
+      "fire": 104,
+      "hits": [
+        174,
+        202,
+        230
+      ],
+      "color": "#ffb25d",
+      "socket": "torpedo",
+      "camera": "salvo",
+      "label": "함수 어뢰",
+      "count": 3,
+      "id": "roster-space-battleship-yamato-2",
+      "reconstructed": true,
+      "authored": true,
+      "referenceStatus": "weapon-specific-reconstruction",
+      "sourceUrls": [],
+      "referenceNote": "",
+      "timingSource": "authored-web-60hz",
+      "poseSource": "whole-sprite"
+    },
+    "roster-space-battleship-yamato-3": {
+      "family": "funnel",
+      "kind": "funnel",
+      "style": "fighter-squadron",
+      "frames": 444,
+      "fire": 104,
+      "hits": [
+        190,
+        214,
+        238,
+        262,
+        298
+      ],
+      "color": "#ffbd72",
+      "socket": "hangar",
+      "camera": "remote",
+      "label": "함재기 편대",
+      "id": "roster-space-battleship-yamato-3",
+      "reconstructed": true,
+      "authored": true,
+      "referenceStatus": "official-sequence-reference",
+      "sourceUrls": [
+        "https://srw-v.suparobo.jp/character/18.php"
+      ],
+      "referenceNote": "코스모 팔콘 편대의 출격과 미사일 사격을 참고. 전투기 그림과 경로는 웹 재구성.",
+      "timingSource": "authored-web-60hz",
+      "poseSource": "whole-sprite"
+    },
+    "roster-space-battleship-yamato-4": {
+      "family": "beam",
+      "kind": "rifle",
+      "style": "naval-salvo",
+      "frames": 378,
+      "fire": 124,
+      "hits": [
+        178,
+        202,
+        230
+      ],
+      "color": "#85f0ff",
+      "socket": "muzzle",
+      "camera": "salvo",
+      "label": "쇼크 캐논",
+      "sockets": [
+        "muzzle",
+        "muzzle2",
+        "muzzle3"
+      ],
+      "cutin": [
+        38,
+        82
+      ],
+      "id": "roster-space-battleship-yamato-4",
+      "reconstructed": true,
+      "authored": true,
+      "referenceStatus": "official-sequence-reference",
+      "sourceUrls": [
+        "https://srw-v.suparobo.jp/character/18.php"
+      ],
+      "referenceNote": "주포별 발광과 청백색 다중 포격.",
+      "timingSource": "authored-web-60hz",
+      "poseSource": "whole-sprite"
+    },
+    "roster-space-battleship-yamato-5": {
+      "family": "beam",
+      "kind": "rifle",
+      "style": "barrage",
+      "frames": 378,
+      "fire": 120,
+      "hits": [
+        176,
+        202,
+        232
+      ],
+      "color": "#ffcc81",
+      "socket": "muzzle",
+      "camera": "salvo",
+      "label": "삼식 융합탄",
+      "sockets": [
+        "muzzle",
+        "muzzle2",
+        "muzzle3"
+      ],
+      "count": 9,
+      "id": "roster-space-battleship-yamato-5",
+      "reconstructed": true,
+      "authored": true,
+      "referenceStatus": "weapon-specific-reconstruction",
+      "sourceUrls": [],
+      "referenceNote": "",
+      "timingSource": "authored-web-60hz",
+      "poseSource": "whole-sprite"
+    },
+    "roster-space-battleship-yamato-6": {
+      "family": "beam",
+      "kind": "rifle",
+      "style": "naval-salvo",
+      "frames": 450,
+      "fire": 124,
+      "hits": [
+        180,
+        204,
+        228,
+        252,
+        278,
+        310
+      ],
+      "color": "#a1f4ff",
+      "socket": "muzzle",
+      "camera": "salvo",
+      "label": "일제사격",
+      "sockets": [
+        "muzzle",
+        "muzzle2",
+        "muzzle3"
+      ],
+      "cutin": [
+        36,
+        90
+      ],
+      "finisher": true,
+      "id": "roster-space-battleship-yamato-6",
+      "reconstructed": true,
+      "authored": true,
+      "referenceStatus": "official-sequence-reference",
+      "sourceUrls": [
+        "https://srw-v.suparobo.jp/character/18.php"
+      ],
+      "referenceNote": "서로 다른 포탑에서 이어지는 사격과 집중 착탄.",
+      "timingSource": "authored-web-60hz",
+      "poseSource": "whole-sprite"
+    },
+    "roster-space-battleship-yamato-7": {
+      "family": "melee",
+      "kind": "tomahawk",
+      "style": "slash-combo",
+      "frames": 410,
+      "fire": 128,
+      "hits": [
+        220,
+        254,
+        288
+      ],
+      "color": "#9bdfff",
+      "socket": "waveGun",
+      "camera": "melee",
+      "movement": "pass",
+      "hold": 5,
+      "label": "돌격 전법",
+      "cutin": [
+        38,
+        96
+      ],
+      "id": "roster-space-battleship-yamato-7",
+      "reconstructed": true,
+      "authored": true,
+      "referenceStatus": "weapon-specific-reconstruction",
+      "sourceUrls": [],
+      "referenceNote": "",
+      "timingSource": "authored-web-60hz",
+      "poseSource": "whole-sprite"
+    },
+    "roster-space-battleship-yamato-9": {
+      "family": "beam",
+      "kind": "rifle",
+      "style": "wave-cannon",
+      "frames": 510,
+      "fire": 196,
+      "hits": [
+        272,
+        298,
+        326,
+        360
+      ],
+      "color": "#70cfff",
+      "coreColor": "#ffffff",
+      "socket": "waveGun",
+      "camera": "beam",
+      "hold": 6,
+      "chargeStart": 86,
+      "cutin": [
+        40,
+        100
+      ],
+      "finisher": true,
+      "impactWeights": [
+        1,
+        1,
+        1,
+        2
+      ],
+      "label": "파동포",
+      "id": "roster-space-battleship-yamato-9",
+      "reconstructed": true,
+      "authored": true,
+      "referenceStatus": "weapon-specific-reconstruction",
+      "sourceUrls": [],
+      "referenceNote": "",
+      "timingSource": "authored-web-60hz",
+      "poseSource": "whole-sprite"
+    },
+    "roster-vangray-1": {
+      "family": "bullet",
+      "kind": "bullet",
+      "style": "barrage",
+      "frames": 300,
+      "fire": 104,
+      "hits": [
+        152,
+        178,
+        204
+      ],
+      "color": "#ffd690",
+      "socket": "muzzle",
+      "camera": "salvo",
+      "label": "월광",
+      "id": "roster-vangray-1",
+      "reconstructed": true,
+      "authored": true,
+      "referenceStatus": "weapon-specific-reconstruction",
+      "sourceUrls": [],
+      "referenceNote": "",
+      "timingSource": "authored-web-60hz",
+      "poseSource": "whole-sprite"
+    },
+    "roster-vangray-2": {
+      "family": "beam",
+      "kind": "rifle",
+      "style": "naval-salvo",
+      "frames": 354,
+      "fire": 116,
+      "hits": [
+        160,
+        182,
+        204,
+        232
+      ],
+      "color": "#ffb83f",
+      "socket": "muzzle",
+      "camera": "salvo",
+      "label": "선풍",
+      "coreColor": "#fffdf0",
+      "cutin": [
+        34,
+        78
+      ],
+      "id": "roster-vangray-2",
+      "reconstructed": true,
+      "authored": true,
+      "referenceStatus": "official-sequence-reference",
+      "sourceUrls": [
+        "https://srw-v.suparobo.jp/character/original.php"
+      ],
+      "referenceNote": "황금·주황색 다발 광선과 백색 중심.",
+      "timingSource": "authored-web-60hz",
+      "poseSource": "whole-sprite"
+    },
+    "roster-vangray-3": {
+      "family": "beam",
+      "kind": "rifle",
+      "style": "beam-stream",
+      "frames": 438,
+      "fire": 162,
+      "hits": [
+        228,
+        256,
+        288
+      ],
+      "color": "#ff6fbd",
+      "socket": "muzzle",
+      "camera": "beam",
+      "label": "신뢰",
+      "coreColor": "#fff8fb",
+      "cutin": [
+        40,
+        102
+      ],
+      "hold": 5,
+      "finisher": true,
+      "chargeStart": 104,
+      "id": "roster-vangray-3",
+      "reconstructed": true,
+      "authored": true,
+      "referenceStatus": "official-sequence-reference",
+      "sourceUrls": [
+        "https://srw-v.suparobo.jp/character/original.php"
+      ],
+      "referenceNote": "대형 원형 총구의 암적색 충전과 흰 전기, 분홍·백색 발사광. 등과 다리의 청색은 부스터. 지속 광선의 형태·색은 웹 재구성.",
+      "timingSource": "authored-web-60hz",
+      "poseSource": "whole-sprite"
+    },
+    "roster-vangray-4": {
+      "family": "melee",
+      "kind": "saber",
+      "style": "slash-combo",
+      "frames": 438,
+      "fire": 138,
+      "hits": [
+        204,
+        238,
+        274,
+        310
+      ],
+      "color": "#ffbd70",
+      "socket": "weapon",
+      "camera": "melee",
+      "movement": "pass",
+      "label": "열화",
+      "cutin": [
+        42,
+        104
+      ],
+      "finisher": true,
+      "id": "roster-vangray-4",
+      "reconstructed": true,
+      "authored": true,
+      "referenceStatus": "weapon-specific-reconstruction",
+      "sourceUrls": [],
+      "referenceNote": "",
+      "timingSource": "authored-web-60hz",
+      "poseSource": "whole-sprite"
+    },
+    "roster-vangnex-1": {
+      "family": "bullet",
+      "kind": "bullet",
+      "style": "barrage",
+      "frames": 270,
+      "fire": 94,
+      "hits": [
+        138,
+        160,
+        186
+      ],
+      "color": "#ffd27a",
+      "socket": "muzzle",
+      "camera": "salvo",
+      "label": "금강",
+      "id": "roster-vangnex-1",
+      "reconstructed": true,
+      "authored": true,
+      "referenceStatus": "weapon-specific-reconstruction",
+      "sourceUrls": [],
+      "referenceNote": "",
+      "timingSource": "authored-web-60hz",
+      "poseSource": "whole-sprite"
+    },
+    "roster-vangnex-2": {
+      "family": "rocket",
+      "kind": "missile",
+      "style": "missile-salvo",
+      "frames": 374,
+      "fire": 104,
+      "hits": [
+        174,
+        194,
+        216,
+        242
+      ],
+      "color": "#ffb25d",
+      "socket": "muzzle",
+      "camera": "salvo",
+      "label": "무라사메",
+      "count": 12,
+      "sockets": [
+        "muzzle",
+        "muzzle2"
+      ],
+      "id": "roster-vangnex-2",
+      "reconstructed": true,
+      "authored": true,
+      "referenceStatus": "weapon-specific-reconstruction",
+      "sourceUrls": [],
+      "referenceNote": "",
+      "timingSource": "authored-web-60hz",
+      "poseSource": "whole-sprite"
+    },
+    "roster-vangnex-4": {
+      "family": "funnel",
+      "kind": "funnel",
+      "style": "remote-beams",
+      "frames": 440,
+      "fire": 116,
+      "hits": [
+        194,
+        216,
+        238,
+        260,
+        286
+      ],
+      "color": "#ffb65c",
+      "socket": "backpack",
+      "camera": "remote",
+      "label": "정람",
+      "id": "roster-vangnex-4",
+      "reconstructed": true,
+      "authored": true,
+      "referenceStatus": "weapon-specific-reconstruction",
+      "sourceUrls": [],
+      "referenceNote": "",
+      "timingSource": "authored-web-60hz",
+      "poseSource": "whole-sprite"
+    },
+    "roster-vangnex-5": {
+      "family": "beam",
+      "kind": "rifle",
+      "style": "beam-stream",
+      "frames": 420,
+      "fire": 148,
+      "hits": [
+        210,
+        240,
+        274
+      ],
+      "color": "#ff81c0",
+      "socket": "muzzle",
+      "camera": "beam",
+      "label": "순뢰",
+      "cutin": [
+        36,
+        94
+      ],
+      "finisher": true,
+      "id": "roster-vangnex-5",
+      "reconstructed": true,
+      "authored": true,
+      "referenceStatus": "weapon-specific-reconstruction",
+      "sourceUrls": [],
+      "referenceNote": "",
+      "timingSource": "authored-web-60hz",
+      "poseSource": "whole-sprite"
+    },
+    "roster-vangnex-6": {
+      "family": "melee",
+      "kind": "saber",
+      "style": "slash-combo",
+      "frames": 478,
+      "fire": 142,
+      "hits": [
+        204,
+        232,
+        260,
+        292,
+        336
+      ],
+      "color": "#ffb66b",
+      "socket": "weapon",
+      "camera": "melee",
+      "movement": "pass",
+      "label": "옥염",
+      "cutin": [
+        42,
+        108
+      ],
+      "finisher": true,
+      "id": "roster-vangnex-6",
+      "reconstructed": true,
+      "authored": true,
+      "referenceStatus": "weapon-specific-reconstruction",
+      "sourceUrls": [],
+      "referenceNote": "",
+      "timingSource": "authored-web-60hz",
+      "poseSource": "whole-sprite"
+    },
+    "roster-granvang-1": {
+      "family": "rocket",
+      "kind": "missile",
+      "style": "missile-salvo",
+      "frames": 354,
+      "fire": 108,
+      "hits": [
+        174,
+        196,
+        222
+      ],
+      "color": "#ffb25d",
+      "socket": "muzzle",
+      "camera": "salvo",
+      "label": "무라사메",
+      "count": 12,
+      "sockets": [
+        "muzzle",
+        "muzzle2"
+      ],
+      "id": "roster-granvang-1",
+      "reconstructed": true,
+      "authored": true,
+      "referenceStatus": "weapon-specific-reconstruction",
+      "sourceUrls": [],
+      "referenceNote": "",
+      "timingSource": "authored-web-60hz",
+      "poseSource": "whole-sprite"
+    },
+    "roster-granvang-2": {
+      "family": "bullet",
+      "kind": "bullet",
+      "style": "barrage",
+      "frames": 300,
+      "fire": 100,
+      "hits": [
+        142,
+        164,
+        190
+      ],
+      "color": "#ffd27a",
+      "socket": "muzzle",
+      "camera": "salvo",
+      "label": "금강",
+      "id": "roster-granvang-2",
+      "reconstructed": true,
+      "authored": true,
+      "referenceStatus": "weapon-specific-reconstruction",
+      "sourceUrls": [],
+      "referenceNote": "",
+      "timingSource": "authored-web-60hz",
+      "poseSource": "whole-sprite"
+    },
+    "roster-granvang-3": {
+      "family": "beam",
+      "kind": "rifle",
+      "style": "beam-stream",
+      "frames": 410,
+      "fire": 150,
+      "hits": [
+        210,
+        240,
+        270
+      ],
+      "color": "#ff72b5",
+      "socket": "muzzle",
+      "camera": "beam",
+      "label": "굉뢰",
+      "cutin": [
+        38,
+        94
+      ],
+      "id": "roster-granvang-3",
+      "reconstructed": true,
+      "authored": true,
+      "referenceStatus": "weapon-specific-reconstruction",
+      "sourceUrls": [],
+      "referenceNote": "",
+      "timingSource": "authored-web-60hz",
+      "poseSource": "whole-sprite"
+    },
+    "roster-granvang-4": {
+      "family": "blackhole",
+      "kind": "blackhole",
+      "style": "black-hole",
+      "frames": 492,
+      "fire": 162,
+      "hits": [
+        292,
+        316,
+        340
+      ],
+      "color": "#ad6bff",
+      "socket": "muzzle",
+      "camera": "orb",
+      "hold": 6,
+      "label": "흑양",
+      "cutin": [
+        36,
+        100
+      ],
+      "id": "roster-granvang-4",
+      "reconstructed": true,
+      "authored": true,
+      "referenceStatus": "weapon-specific-reconstruction",
+      "sourceUrls": [],
+      "referenceNote": "",
+      "timingSource": "authored-web-60hz",
+      "poseSource": "whole-sprite"
+    },
+    "roster-granvang-5": {
+      "family": "beam",
+      "kind": "rifle",
+      "style": "wave-cannon",
+      "frames": 500,
+      "fire": 184,
+      "hits": [
+        258,
+        286,
+        314,
+        348
+      ],
+      "color": "#ffad54",
+      "coreColor": "#ffffff",
+      "socket": "muzzle",
+      "camera": "beam",
+      "hold": 6,
+      "chargeStart": 86,
+      "cutin": [
+        40,
+        100
+      ],
+      "finisher": true,
+      "impactWeights": [
+        1,
+        1,
+        1,
+        2
+      ],
+      "label": "황아",
+      "id": "roster-granvang-5",
+      "reconstructed": true,
+      "authored": true,
+      "referenceStatus": "weapon-specific-reconstruction",
+      "sourceUrls": [],
+      "referenceNote": "",
+      "timingSource": "authored-web-60hz",
+      "poseSource": "whole-sprite"
+    },
+    "roster-mazinger-zero-4": {
+      "family": "rocket",
+      "kind": "rocket",
+      "style": "iron-cutter",
+      "frames": 350,
+      "fire": 116,
+      "hits": [
+        204
+      ],
+      "color": "#ffaf62",
+      "socket": "hand",
+      "camera": "projectile",
+      "hold": 6,
+      "label": "아이언 커터",
+      "count": 2,
+      "id": "roster-mazinger-zero-4",
+      "reconstructed": true,
+      "authored": true,
+      "referenceStatus": "weapon-specific-reconstruction",
+      "sourceUrls": [],
+      "referenceNote": "",
+      "timingSource": "authored-web-60hz",
+      "poseSource": "whole-sprite"
+    },
+    "roster-mazinger-zero-5": {
+      "family": "flame",
+      "kind": "breast",
+      "style": "breast-flame",
+      "frames": 420,
+      "fire": 148,
+      "hits": [
+        198,
+        226,
+        254,
+        286
+      ],
+      "color": "#ff582b",
+      "socket": "chest",
+      "camera": "beam",
+      "label": "브레스트 파이어",
+      "cutin": [
+        36,
+        90
+      ],
+      "id": "roster-mazinger-zero-5",
+      "reconstructed": true,
+      "authored": true,
+      "referenceStatus": "weapon-specific-reconstruction",
+      "sourceUrls": [],
+      "referenceNote": "",
+      "timingSource": "authored-web-60hz",
+      "poseSource": "whole-sprite"
+    },
+    "roster-mazinger-zero-6": {
+      "family": "beam",
+      "kind": "rifle",
+      "style": "beam-stream",
+      "frames": 348,
+      "fire": 118,
+      "hits": [
+        164,
+        194,
+        224
+      ],
+      "color": "#ffe86f",
+      "socket": "head",
+      "camera": "beam",
+      "label": "광자력 빔",
+      "sockets": [
+        "head",
+        "head2"
+      ],
+      "id": "roster-mazinger-zero-6",
+      "reconstructed": true,
+      "authored": true,
+      "referenceStatus": "weapon-specific-reconstruction",
+      "sourceUrls": [],
+      "referenceNote": "",
+      "timingSource": "authored-web-60hz",
+      "poseSource": "whole-sprite"
+    },
+    "roster-mazinger-zero-7": {
+      "family": "flame",
+      "kind": "breast",
+      "style": "breast-flame",
+      "frames": 514,
+      "fire": 194,
+      "hits": [
+        254,
+        282,
+        310,
+        352
+      ],
+      "color": "#ff371f",
+      "socket": "chest",
+      "camera": "beam",
+      "label": "파이널 브레스트 노바",
+      "coreColor": "#fff1b0",
+      "cutin": [
+        42,
+        116
+      ],
+      "hold": 6,
+      "finisher": true,
+      "impactWeights": [
+        1,
+        1,
+        1,
+        3
+      ],
+      "id": "roster-mazinger-zero-7",
+      "reconstructed": true,
+      "authored": true,
+      "referenceStatus": "weapon-specific-reconstruction",
+      "sourceUrls": [],
+      "referenceNote": "",
+      "timingSource": "authored-web-60hz",
+      "poseSource": "whole-sprite"
+    },
+    "roster-mazin-emperor-g-1": {
+      "family": "flame",
+      "kind": "breast",
+      "style": "breast-flame",
+      "frames": 408,
+      "fire": 120,
+      "hits": [
+        170,
+        194,
+        218
+      ],
+      "color": "#a5d7da",
+      "socket": "head",
+      "camera": "beam",
+      "label": "러스트 타이푼",
+      "id": "roster-mazin-emperor-g-1",
+      "reconstructed": true,
+      "authored": true,
+      "referenceStatus": "weapon-specific-reconstruction",
+      "sourceUrls": [],
+      "referenceNote": "",
+      "timingSource": "authored-web-60hz",
+      "poseSource": "whole-sprite"
+    },
+    "roster-mazin-emperor-g-2": {
+      "family": "rocket",
+      "kind": "rocket",
+      "style": "rocket-punch",
+      "frames": 376,
+      "fire": 124,
+      "hits": [
+        204,
+        238
+      ],
+      "color": "#ffc46b",
+      "socket": "hand",
+      "camera": "projectile",
+      "hold": 6,
+      "label": "그레이트 스매셔 펀치",
+      "count": 2,
+      "id": "roster-mazin-emperor-g-2",
+      "reconstructed": true,
+      "authored": true,
+      "referenceStatus": "weapon-specific-reconstruction",
+      "sourceUrls": [],
+      "referenceNote": "",
+      "timingSource": "authored-web-60hz",
+      "poseSource": "whole-sprite"
+    },
+    "roster-mazin-emperor-g-3": {
+      "family": "melee",
+      "kind": "saber",
+      "style": "cross-slash",
+      "frames": 410,
+      "fire": 128,
+      "hits": [
+        192,
+        242
+      ],
+      "color": "#fff4d1",
+      "socket": "weapon",
+      "camera": "melee",
+      "movement": "pass",
+      "label": "엠페러 블레이드",
+      "cutin": [
+        206,
+        232
+      ],
+      "hold": 5,
+      "id": "roster-mazin-emperor-g-3",
+      "reconstructed": true,
+      "authored": true,
+      "referenceStatus": "official-sequence-reference",
+      "sourceUrls": [
+        "https://srw-v.suparobo.jp/character/special.php"
+      ],
+      "referenceNote": "쌍검 전개·접근, 방향이 다른 베기, 파일럿 컷인, 흰 X자 검궤적과 황주황 충격.",
+      "timingSource": "authored-web-60hz",
+      "poseSource": "whole-sprite"
+    },
+    "roster-mazin-emperor-g-4": {
+      "family": "flame",
+      "kind": "breast",
+      "style": "breast-flame",
+      "frames": 438,
+      "fire": 156,
+      "hits": [
+        216,
+        242,
+        270,
+        300
+      ],
+      "color": "#ff648d",
+      "socket": "chest",
+      "camera": "beam",
+      "label": "그레이트 블래스터",
+      "coreColor": "#fff9ef",
+      "cutin": [
+        38,
+        98
+      ],
+      "finisher": true,
+      "id": "roster-mazin-emperor-g-4",
+      "reconstructed": true,
+      "authored": true,
+      "referenceStatus": "official-sequence-reference",
+      "sourceUrls": [
+        "https://srw-v.suparobo.jp/character/special.php"
+      ],
+      "referenceNote": "가슴의 붉은 V자 발광에서 백황색 충전, 붉은 가장자리의 백색·분홍 에너지 원뿔.",
+      "timingSource": "authored-web-60hz",
+      "poseSource": "whole-sprite"
+    },
+    "roster-mazin-emperor-g-5": {
+      "family": "beam",
+      "kind": "rifle",
+      "style": "beam-stream",
+      "frames": 412,
+      "fire": 146,
+      "hits": [
+        204,
+        238,
+        270
+      ],
+      "color": "#91bdff",
+      "socket": "head",
+      "camera": "beam",
+      "label": "썬더 볼트 브레이커",
+      "coreColor": "#ffffff",
+      "cutin": [
+        36,
+        92
+      ],
+      "id": "roster-mazin-emperor-g-5",
+      "reconstructed": true,
+      "authored": true,
+      "referenceStatus": "weapon-specific-reconstruction",
+      "sourceUrls": [],
+      "referenceNote": "",
+      "timingSource": "authored-web-60hz",
+      "poseSource": "whole-sprite"
+    },
+    "roster-mazin-emperor-g-6": {
+      "family": "melee",
+      "kind": "saber",
+      "style": "slash-combo",
+      "frames": 460,
+      "fire": 154,
+      "hits": [
+        240,
+        294
+      ],
+      "color": "#fff1a0",
+      "socket": "weapon",
+      "camera": "melee",
+      "movement": "pass",
+      "label": "엠페러 소드",
+      "cutin": [
+        44,
+        114
+      ],
+      "finisher": true,
+      "hold": 6,
+      "impactWeights": [
+        1,
+        3
+      ],
+      "id": "roster-mazin-emperor-g-6",
+      "reconstructed": true,
+      "authored": true,
+      "referenceStatus": "weapon-specific-reconstruction",
+      "sourceUrls": [],
+      "referenceNote": "",
+      "timingSource": "authored-web-60hz",
+      "poseSource": "whole-sprite"
+    },
+    "roster-shin-getter-2-1": {
+      "family": "rocket",
+      "kind": "missile",
+      "style": "missile-salvo",
+      "frames": 330,
+      "fire": 112,
+      "hits": [
+        190
+      ],
+      "color": "#a2dcff",
+      "socket": "weapon",
+      "camera": "salvo",
+      "label": "드릴 미사일",
+      "count": 1,
+      "id": "roster-shin-getter-2-1",
+      "reconstructed": true,
+      "authored": true,
+      "referenceStatus": "weapon-specific-reconstruction",
+      "sourceUrls": [],
+      "referenceNote": "",
+      "timingSource": "authored-web-60hz",
+      "poseSource": "whole-sprite"
+    },
+    "roster-shin-getter-2-2": {
+      "family": "melee",
+      "kind": "tomahawk",
+      "style": "drill-charge",
+      "frames": 408,
+      "fire": 128,
+      "hits": [
+        202,
+        226,
+        254,
+        282
+      ],
+      "color": "#b6a2ff",
+      "socket": "weapon",
+      "camera": "melee",
+      "movement": "rush",
+      "hold": 5,
+      "label": "플라즈마 드릴 허리케인",
+      "cutin": [
+        34,
+        90
+      ],
+      "id": "roster-shin-getter-2-2",
+      "reconstructed": true,
+      "authored": true,
+      "referenceStatus": "weapon-specific-reconstruction",
+      "sourceUrls": [],
+      "referenceNote": "",
+      "timingSource": "authored-web-60hz",
+      "poseSource": "whole-sprite"
+    },
+    "roster-shin-getter-2-3": {
+      "family": "melee",
+      "kind": "tomahawk",
+      "style": "drill-charge",
+      "frames": 370,
+      "fire": 116,
+      "hits": [
+        186,
+        214,
+        248
+      ],
+      "color": "#bce7ff",
+      "socket": "weapon",
+      "camera": "melee",
+      "movement": "rush",
+      "hold": 5,
+      "label": "드릴 허리케인",
+      "id": "roster-shin-getter-2-3",
+      "reconstructed": true,
+      "authored": true,
+      "referenceStatus": "weapon-specific-reconstruction",
+      "sourceUrls": [],
+      "referenceNote": "",
+      "timingSource": "authored-web-60hz",
+      "poseSource": "whole-sprite"
+    },
+    "roster-shin-getter-3-1": {
+      "family": "rocket",
+      "kind": "rocket",
+      "style": "rocket-punch",
+      "frames": 330,
+      "fire": 110,
+      "hits": [
+        190
+      ],
+      "color": "#ffb866",
+      "socket": "hand",
+      "camera": "projectile",
+      "hold": 6,
+      "label": "해머 펀치",
+      "id": "roster-shin-getter-3-1",
+      "reconstructed": true,
+      "authored": true,
+      "referenceStatus": "weapon-specific-reconstruction",
+      "sourceUrls": [],
+      "referenceNote": "",
+      "timingSource": "authored-web-60hz",
+      "poseSource": "whole-sprite"
+    },
+    "roster-shin-getter-3-2": {
+      "family": "rocket",
+      "kind": "missile",
+      "style": "missile-salvo",
+      "frames": 394,
+      "fire": 110,
+      "hits": [
+        180,
+        200,
+        220,
+        242,
+        266
+      ],
+      "color": "#ffb25d",
+      "socket": "muzzle",
+      "camera": "salvo",
+      "label": "미사일 스톰",
+      "count": 15,
+      "sockets": [
+        "muzzle",
+        "muzzle2"
+      ],
+      "id": "roster-shin-getter-3-2",
+      "reconstructed": true,
+      "authored": true,
+      "referenceStatus": "weapon-specific-reconstruction",
+      "sourceUrls": [],
+      "referenceNote": "",
+      "timingSource": "authored-web-60hz",
+      "poseSource": "whole-sprite"
+    },
+    "roster-shin-getter-dragon-5": {
+      "family": "beam",
+      "kind": "rifle",
+      "style": "beam-stream",
+      "frames": 410,
+      "fire": 142,
+      "hits": [
+        198,
+        226,
+        256
+      ],
+      "color": "#ff35c6",
+      "socket": "abdomen",
+      "camera": "beam",
+      "label": "겟타 빔",
+      "cutin": [
+        38,
+        96
+      ],
+      "id": "roster-shin-getter-dragon-5",
+      "reconstructed": true,
+      "authored": true,
+      "referenceStatus": "weapon-specific-reconstruction",
+      "sourceUrls": [],
+      "referenceNote": "",
+      "timingSource": "authored-web-60hz",
+      "poseSource": "whole-sprite"
+    },
+    "roster-shin-getter-dragon-6": {
+      "family": "melee",
+      "kind": "tomahawk",
+      "style": "drill-charge",
+      "frames": 488,
+      "fire": 158,
+      "hits": [
+        250,
+        290,
+        334
+      ],
+      "color": "#e5ff87",
+      "socket": "chest",
+      "camera": "melee",
+      "movement": "pass",
+      "hold": 6,
+      "label": "진 샤인 스파크",
+      "cutin": [
+        42,
+        112
+      ],
+      "finisher": true,
+      "id": "roster-shin-getter-dragon-6",
+      "reconstructed": true,
+      "authored": true,
+      "referenceStatus": "weapon-specific-reconstruction",
+      "sourceUrls": [],
+      "referenceNote": "",
+      "timingSource": "authored-web-60hz",
+      "poseSource": "whole-sprite"
+    },
+    "roster-00-qan-t-3": {
+      "family": "funnel",
+      "kind": "funnel",
+      "style": "remote-beams",
+      "frames": 468,
+      "fire": 112,
+      "hits": [
+        200,
+        222,
+        244,
+        266,
+        288,
+        318
+      ],
+      "color": "#70ffae",
+      "socket": "backpack",
+      "camera": "remote",
+      "label": "GN 소드 비트",
+      "count": 6,
+      "id": "roster-00-qan-t-3",
+      "reconstructed": true,
+      "authored": true,
+      "referenceStatus": "weapon-specific-reconstruction",
+      "sourceUrls": [],
+      "referenceNote": "",
+      "timingSource": "authored-web-60hz",
+      "poseSource": "whole-sprite"
+    },
+    "roster-00-qan-t-4": {
+      "family": "melee",
+      "kind": "saber",
+      "style": "slash-combo",
+      "frames": 372,
+      "fire": 124,
+      "hits": [
+        188,
+        234
+      ],
+      "color": "#ffeaa4",
+      "socket": "weapon",
+      "camera": "melee",
+      "movement": "pass",
+      "label": "GN 소드 V",
+      "cutin": [
+        36,
+        90
+      ],
+      "id": "roster-00-qan-t-4",
+      "reconstructed": true,
+      "authored": true,
+      "referenceStatus": "official-sequence-reference",
+      "sourceUrls": [
+        "https://srw-v.suparobo.jp/character/09.php"
+      ],
+      "referenceNote": "초록 GN 입자와 검, 접근 뒤 세로·가로 방향의 황금색 절단.",
+      "timingSource": "authored-web-60hz",
+      "poseSource": "whole-sprite"
+    },
+    "roster-00-qan-t-6": {
+      "family": "melee",
+      "kind": "saber",
+      "style": "slash-combo",
+      "frames": 444,
+      "fire": 130,
+      "hits": [
+        190,
+        218,
+        246,
+        278,
+        312
+      ],
+      "color": "#98ffbc",
+      "socket": "weapon",
+      "camera": "melee",
+      "movement": "pass",
+      "label": "세븐 소드",
+      "cutin": [
+        38,
+        96
+      ],
+      "id": "roster-00-qan-t-6",
+      "reconstructed": true,
+      "authored": true,
+      "referenceStatus": "weapon-specific-reconstruction",
+      "sourceUrls": [],
+      "referenceNote": "",
+      "timingSource": "authored-web-60hz",
+      "poseSource": "whole-sprite"
+    },
+    "roster-00-qan-t-7": {
+      "family": "melee",
+      "kind": "saber",
+      "style": "slash-combo",
+      "frames": 458,
+      "fire": 142,
+      "hits": [
+        202,
+        230,
+        258,
+        288,
+        324
+      ],
+      "color": "#ff7dc7",
+      "socket": "weapon",
+      "camera": "melee",
+      "movement": "pass",
+      "label": "트란잠",
+      "cutin": [
+        40,
+        102
+      ],
+      "finisher": true,
+      "afterimage": true,
+      "id": "roster-00-qan-t-7",
+      "reconstructed": true,
+      "authored": true,
+      "referenceStatus": "weapon-specific-reconstruction",
+      "sourceUrls": [],
+      "referenceNote": "",
+      "timingSource": "authored-web-60hz",
+      "poseSource": "whole-sprite"
+    },
+    "roster-00-qan-t-8": {
+      "family": "melee",
+      "kind": "saber",
+      "style": "slash-combo",
+      "frames": 496,
+      "fire": 166,
+      "hits": [
+        252,
+        334
+      ],
+      "color": "#9affb7",
+      "socket": "weapon",
+      "camera": "melee",
+      "movement": "pass",
+      "label": "트란잠 라이저 소드",
+      "cutin": [
+        40,
+        112
+      ],
+      "finisher": true,
+      "hold": 6,
+      "impactWeights": [
+        1,
+        3
+      ],
+      "id": "roster-00-qan-t-8",
+      "reconstructed": true,
+      "authored": true,
+      "referenceStatus": "weapon-specific-reconstruction",
+      "sourceUrls": [],
+      "referenceNote": "",
+      "timingSource": "authored-web-60hz",
+      "poseSource": "whole-sprite"
+    },
+    "roster-unicorn-gundam-ntd-2": {
+      "family": "beam",
+      "kind": "rifle",
+      "style": "naval-salvo",
+      "frames": 294,
+      "fire": 90,
+      "hits": [
+        126,
+        142,
+        158,
+        176,
+        198
+      ],
+      "color": "#aaffb6",
+      "socket": "muzzle",
+      "camera": "salvo",
+      "label": "빔 개틀링",
+      "id": "roster-unicorn-gundam-ntd-2",
+      "reconstructed": true,
+      "authored": true,
+      "referenceStatus": "weapon-specific-reconstruction",
+      "sourceUrls": [],
+      "referenceNote": "",
+      "timingSource": "authored-web-60hz",
+      "poseSource": "whole-sprite"
+    },
+    "roster-unicorn-gundam-ntd-4": {
+      "family": "beam",
+      "kind": "rifle",
+      "style": "magnum-beam",
+      "frames": 370,
+      "fire": 140,
+      "hits": [
+        206
+      ],
+      "color": "#ff6bda",
+      "socket": "muzzle",
+      "camera": "beam",
+      "label": "빔 매그넘",
+      "coreColor": "#ffffff",
+      "cutin": [
+        38,
+        96
+      ],
+      "hold": 6,
+      "scale": 1.3,
+      "id": "roster-unicorn-gundam-ntd-4",
+      "reconstructed": true,
+      "authored": true,
+      "referenceStatus": "official-sequence-reference",
+      "sourceUrls": [
+        "https://srw-v.suparobo.jp/character/10.php"
+      ],
+      "referenceNote": "총구 백색 중심·자홍빛과 청백색 전기 외곽.",
+      "timingSource": "authored-web-60hz",
+      "poseSource": "whole-sprite"
+    },
+    "roster-unicorn-gundam-ntd-5": {
+      "family": "melee",
+      "kind": "saber",
+      "style": "slash-combo",
+      "frames": 420,
+      "fire": 120,
+      "hits": [
+        182,
+        210,
+        238,
+        276
+      ],
+      "color": "#ff91c4",
+      "socket": "weapon",
+      "camera": "melee",
+      "movement": "pass",
+      "label": "NT-D 연속 공격",
+      "cutin": [
+        36,
+        90
+      ],
+      "id": "roster-unicorn-gundam-ntd-5",
+      "reconstructed": true,
+      "authored": true,
+      "referenceStatus": "weapon-specific-reconstruction",
+      "sourceUrls": [],
+      "referenceNote": "",
+      "timingSource": "authored-web-60hz",
+      "poseSource": "whole-sprite"
+    },
+    "roster-unicorn-gundam-ntd-6": {
+      "family": "funnel",
+      "kind": "funnel",
+      "style": "shield-funnels",
+      "frames": 440,
+      "fire": 118,
+      "hits": [
+        200,
+        232,
+        264,
+        298
+      ],
+      "color": "#b1ffb5",
+      "socket": "backpack",
+      "camera": "remote",
+      "label": "실드 판넬",
+      "count": 3,
+      "id": "roster-unicorn-gundam-ntd-6",
+      "reconstructed": true,
+      "authored": true,
+      "referenceStatus": "weapon-specific-reconstruction",
+      "sourceUrls": [],
+      "referenceNote": "",
+      "timingSource": "authored-web-60hz",
+      "poseSource": "whole-sprite"
+    },
+    "roster-unicorn-gundam-ntd-7": {
+      "family": "melee",
+      "kind": "saber",
+      "style": "slash-combo",
+      "frames": 470,
+      "fire": 148,
+      "hits": [
+        214,
+        248,
+        284,
+        324
+      ],
+      "color": "#abffca",
+      "socket": "weapon",
+      "camera": "melee",
+      "movement": "pass",
+      "label": "NT-D 각성",
+      "cutin": [
+        40,
+        104
+      ],
+      "finisher": true,
+      "id": "roster-unicorn-gundam-ntd-7",
+      "reconstructed": true,
+      "authored": true,
+      "referenceStatus": "weapon-specific-reconstruction",
+      "sourceUrls": [],
+      "referenceNote": "",
+      "timingSource": "authored-web-60hz",
+      "poseSource": "whole-sprite"
+    },
+    "roster-unicorn-gundam-ntd-8": {
+      "family": "beam",
+      "kind": "rifle",
+      "style": "magnum-beam",
+      "frames": 432,
+      "fire": 154,
+      "hits": [
+        218,
+        268
+      ],
+      "color": "#ff76d2",
+      "socket": "muzzle",
+      "camera": "beam",
+      "label": "트윈 빔 매그넘",
+      "sockets": [
+        "muzzle",
+        "muzzle2"
+      ],
+      "cutin": [
+        38,
+        102
+      ],
+      "hold": 6,
+      "finisher": true,
+      "scale": 1.25,
+      "id": "roster-unicorn-gundam-ntd-8",
+      "reconstructed": true,
+      "authored": true,
+      "referenceStatus": "weapon-specific-reconstruction",
+      "sourceUrls": [],
+      "referenceNote": "",
+      "timingSource": "authored-web-60hz",
+      "poseSource": "whole-sprite"
+    },
+    "roster-villkiss-2": {
+      "family": "bullet",
+      "kind": "bullet",
+      "style": "barrage",
+      "frames": 384,
+      "fire": 112,
+      "hits": [
+        156,
+        208,
+        254
+      ],
+      "color": "#ffd59a",
+      "socket": "muzzle",
+      "camera": "salvo",
+      "label": "돌격",
+      "movement": "rush",
+      "approachStart": 166,
+      "approachHit": 208,
+      "cutin": [
+        220,
+        244
+      ],
+      "id": "roster-villkiss-2",
+      "reconstructed": true,
+      "authored": true,
+      "referenceStatus": "official-sequence-reference",
+      "sourceUrls": [
+        "https://srw-v.suparobo.jp/character/19.php"
+      ],
+      "referenceNote": "원거리 사격→접근 사격→앙쥬 컷인→총구 근접 발사.",
+      "timingSource": "authored-web-60hz",
+      "poseSource": "whole-sprite"
+    },
+    "roster-villkiss-4": {
+      "family": "bullet",
+      "kind": "bullet",
+      "style": "barrage",
+      "frames": 320,
+      "fire": 112,
+      "hits": [
+        160,
+        190,
+        220
+      ],
+      "color": "#c7f3ff",
+      "socket": "muzzle",
+      "camera": "salvo",
+      "label": "동결 불릿",
+      "id": "roster-villkiss-4",
+      "reconstructed": true,
+      "authored": true,
+      "referenceStatus": "weapon-specific-reconstruction",
+      "sourceUrls": [],
+      "referenceNote": "",
+      "timingSource": "authored-web-60hz",
+      "poseSource": "whole-sprite"
+    },
+    "roster-villkiss-5": {
+      "family": "beam",
+      "kind": "rifle",
+      "style": "beam-stream",
+      "frames": 398,
+      "fire": 140,
+      "hits": [
+        200,
+        228,
+        258
+      ],
+      "color": "#c184ff",
+      "socket": "muzzle",
+      "camera": "beam",
+      "label": "세이란",
+      "sockets": [
+        "muzzle",
+        "muzzle2"
+      ],
+      "cutin": [
+        36,
+        94
+      ],
+      "id": "roster-villkiss-5",
+      "reconstructed": true,
+      "authored": true,
+      "referenceStatus": "weapon-specific-reconstruction",
+      "sourceUrls": [],
+      "referenceNote": "",
+      "timingSource": "authored-web-60hz",
+      "poseSource": "whole-sprite"
+    },
+    "roster-villkiss-7": {
+      "family": "bullet",
+      "kind": "bullet",
+      "style": "barrage",
+      "frames": 432,
+      "fire": 124,
+      "hits": [
+        172,
+        198,
+        224,
+        292
+      ],
+      "color": "#ffd8a1",
+      "socket": "muzzle",
+      "camera": "salvo",
+      "label": "고기동 공격",
+      "movement": "pass",
+      "approachStart": 230,
+      "approachHit": 292,
+      "secondaryStyle": "slash-combo",
+      "splitAt": 246,
+      "afterimage": true,
+      "cutin": [
+        36,
+        94
+      ],
+      "id": "roster-villkiss-7",
+      "reconstructed": true,
+      "authored": true,
+      "referenceStatus": "official-sequence-reference",
+      "sourceUrls": [
+        "https://srw-v.suparobo.jp/character/19.php"
+      ],
+      "referenceNote": "라이플 근접 연사와 폭발 뒤 검으로 지나가는 마지막 베기. 조종간 원화는 미복원.",
+      "timingSource": "authored-web-60hz",
+      "poseSource": "whole-sprite"
+    },
+    "roster-villkiss-9": {
+      "family": "beam",
+      "kind": "rifle",
+      "style": "beam-stream",
+      "frames": 490,
+      "fire": 186,
+      "hits": [
+        254,
+        282,
+        312,
+        344
+      ],
+      "color": "#dfb4ff",
+      "socket": "chest",
+      "camera": "beam",
+      "label": "디스코드 페이저",
+      "coreColor": "#fff9ff",
+      "cutin": [
+        40,
+        114
+      ],
+      "finisher": true,
+      "id": "roster-villkiss-9",
+      "reconstructed": true,
+      "authored": true,
+      "referenceStatus": "weapon-specific-reconstruction",
+      "sourceUrls": [],
+      "referenceNote": "",
+      "timingSource": "authored-web-60hz",
+      "poseSource": "whole-sprite"
+    },
+    "roster-arx-8-laevatein-5": {
+      "family": "bullet",
+      "kind": "bullet",
+      "style": "barrage",
+      "frames": 320,
+      "fire": 110,
+      "hits": [
+        160,
+        190,
+        220
+      ],
+      "color": "#ffc77d",
+      "socket": "muzzle",
+      "camera": "salvo",
+      "label": "복서 2",
+      "count": 9,
+      "id": "roster-arx-8-laevatein-5",
+      "reconstructed": true,
+      "authored": true,
+      "referenceStatus": "weapon-specific-reconstruction",
+      "sourceUrls": [],
+      "referenceNote": "",
+      "timingSource": "authored-web-60hz",
+      "poseSource": "whole-sprite"
+    },
+    "roster-arx-8-laevatein-6": {
+      "family": "melee",
+      "kind": "saber",
+      "style": "slash-combo",
+      "frames": 394,
+      "fire": 118,
+      "hits": [
+        180,
+        212,
+        252
+      ],
+      "color": "#ffd78a",
+      "socket": "weapon",
+      "camera": "melee",
+      "movement": "pass",
+      "label": "강습",
+      "id": "roster-arx-8-laevatein-6",
+      "reconstructed": true,
+      "authored": true,
+      "referenceStatus": "weapon-specific-reconstruction",
+      "sourceUrls": [],
+      "referenceNote": "",
+      "timingSource": "authored-web-60hz",
+      "poseSource": "whole-sprite"
+    },
+    "roster-arx-8-laevatein-7": {
+      "family": "beam",
+      "kind": "rifle",
+      "style": "beam-stream",
+      "frames": 430,
+      "fire": 158,
+      "hits": [
+        238
+      ],
+      "color": "#ffdc96",
+      "socket": "muzzle",
+      "camera": "beam",
+      "label": "데몰리션 건",
+      "cutin": [
+        38,
+        102
+      ],
+      "hold": 6,
+      "finisher": true,
+      "scale": 1.4,
+      "id": "roster-arx-8-laevatein-7",
+      "reconstructed": true,
+      "authored": true,
+      "referenceStatus": "weapon-specific-reconstruction",
+      "sourceUrls": [],
+      "referenceNote": "",
+      "timingSource": "authored-web-60hz",
+      "poseSource": "whole-sprite"
+    },
+    "roster-arx-8-laevatein-8": {
+      "family": "melee",
+      "kind": "saber",
+      "style": "slash-combo",
+      "frames": 452,
+      "fire": 144,
+      "hits": [
+        212,
+        250,
+        300
+      ],
+      "color": "#bbecff",
+      "socket": "weapon",
+      "camera": "melee",
+      "movement": "pass",
+      "label": "람다 스트라이크",
+      "cutin": [
+        38,
+        102
+      ],
+      "finisher": true,
+      "id": "roster-arx-8-laevatein-8",
+      "reconstructed": true,
+      "authored": true,
+      "referenceStatus": "weapon-specific-reconstruction",
+      "sourceUrls": [],
+      "referenceNote": "",
+      "timingSource": "authored-web-60hz",
+      "poseSource": "whole-sprite"
+    },
+    "roster-black-selena-2": {
+      "family": "bullet",
+      "kind": "bullet",
+      "style": "barrage",
+      "frames": 304,
+      "fire": 98,
+      "hits": [
+        146,
+        168,
+        194
+      ],
+      "color": "#ffbc70",
+      "socket": "muzzle",
+      "camera": "salvo",
+      "label": "핸드 캐논",
+      "sockets": [
+        "muzzle",
+        "muzzle2"
+      ],
+      "id": "roster-black-selena-2",
+      "reconstructed": true,
+      "authored": true,
+      "referenceStatus": "weapon-specific-reconstruction",
+      "sourceUrls": [],
+      "referenceNote": "",
+      "timingSource": "authored-web-60hz",
+      "poseSource": "whole-sprite"
+    },
+    "roster-black-selena-3": {
+      "family": "bullet",
+      "kind": "bullet",
+      "style": "barrage",
+      "frames": 360,
+      "fire": 112,
+      "hits": [
+        184,
+        208,
+        238
+      ],
+      "color": "#ffbd7a",
+      "socket": "muzzle",
+      "camera": "salvo",
+      "label": "근접 핸드 캐논",
+      "movement": "rush",
+      "sockets": [
+        "muzzle",
+        "muzzle2"
+      ],
+      "id": "roster-black-selena-3",
+      "reconstructed": true,
+      "authored": true,
+      "referenceStatus": "weapon-specific-reconstruction",
+      "sourceUrls": [],
+      "referenceNote": "",
+      "timingSource": "authored-web-60hz",
+      "poseSource": "whole-sprite"
+    },
+    "roster-black-selena-4": {
+      "family": "melee",
+      "kind": "tomahawk",
+      "style": "distortion-charge",
+      "frames": 412,
+      "fire": 132,
+      "hits": [
+        228,
+        266
+      ],
+      "color": "#92eaff",
+      "socket": "chest",
+      "camera": "melee",
+      "movement": "pass",
+      "hold": 5,
+      "label": "디스토션 어택",
+      "cutin": [
+        36,
+        94
+      ],
+      "id": "roster-black-selena-4",
+      "reconstructed": true,
+      "authored": true,
+      "referenceStatus": "official-sequence-reference",
+      "sourceUrls": [
+        "https://srw-v.suparobo.jp/character/12.php"
+      ],
+      "referenceNote": "투명한 원형 장벽의 청백색 전면과 주황 테두리, 기체 돌진과 전기·파편.",
+      "timingSource": "authored-web-60hz",
+      "poseSource": "whole-sprite"
+    },
+    "roster-black-selena-5": {
+      "family": "melee",
+      "kind": "tomahawk",
+      "style": "distortion-charge",
+      "frames": 456,
+      "fire": 150,
+      "hits": [
+        238,
+        294
+      ],
+      "color": "#b7a7ff",
+      "socket": "chest",
+      "camera": "melee",
+      "movement": "pass",
+      "hold": 6,
+      "label": "디스토션 어택 S",
+      "cutin": [
+        40,
+        104
+      ],
+      "finisher": true,
+      "id": "roster-black-selena-5",
+      "reconstructed": true,
+      "authored": true,
+      "referenceStatus": "weapon-specific-reconstruction",
+      "sourceUrls": [],
+      "referenceNote": "",
+      "timingSource": "authored-web-60hz",
+      "poseSource": "whole-sprite"
+    },
+    "roster-mightgaine-4": {
+      "family": "beam",
+      "kind": "rifle",
+      "style": "signal-beam",
+      "frames": 344,
+      "fire": 124,
+      "hits": [
+        178,
+        206,
+        234
+      ],
+      "color": "#65e8ff",
+      "socket": "head",
+      "camera": "beam",
+      "label": "시그널 빔",
+      "id": "roster-mightgaine-4",
+      "reconstructed": true,
+      "authored": true,
+      "referenceStatus": "official-sequence-reference",
+      "sourceUrls": [
+        "https://srw-v.suparobo.jp/character/11.php"
+      ],
+      "referenceNote": "이마에서 청록·자홍색으로 꼬이는 광선.",
+      "timingSource": "authored-web-60hz",
+      "poseSource": "whole-sprite"
+    },
+    "roster-mightgaine-3": {
+      "family": "melee",
+      "kind": "saber",
+      "style": "slash-combo",
+      "frames": 380,
+      "fire": 128,
+      "hits": [
+        194,
+        242
+      ],
+      "color": "#fff0a5",
+      "socket": "weapon",
+      "camera": "melee",
+      "movement": "pass",
+      "label": "동륜검",
+      "cutin": [
+        36,
+        92
+      ],
+      "id": "roster-mightgaine-3",
+      "reconstructed": true,
+      "authored": true,
+      "referenceStatus": "official-sequence-reference",
+      "sourceUrls": [
+        "https://srw-v.suparobo.jp/character/11.php"
+      ],
+      "referenceNote": "검 인출 뒤 내려베기, 통과하며 가로베기.",
+      "timingSource": "authored-web-60hz",
+      "poseSource": "whole-sprite"
+    },
+    "roster-mightgaine-5": {
+      "family": "melee",
+      "kind": "saber",
+      "style": "slash-combo",
+      "frames": 426,
+      "fire": 148,
+      "hits": [
+        258
+      ],
+      "color": "#fff4b0",
+      "socket": "weapon",
+      "camera": "melee",
+      "movement": "pass",
+      "label": "세로 일문자 베기",
+      "cutin": [
+        40,
+        108
+      ],
+      "finisher": true,
+      "hold": 6,
+      "id": "roster-mightgaine-5",
+      "reconstructed": true,
+      "authored": true,
+      "referenceStatus": "weapon-specific-reconstruction",
+      "sourceUrls": [],
+      "referenceNote": "",
+      "timingSource": "authored-web-60hz",
+      "poseSource": "whole-sprite"
+    },
+    "roster-great-mightgaine-6": {
+      "family": "melee",
+      "kind": "saber",
+      "style": "slash-combo",
+      "frames": 460,
+      "fire": 162,
+      "hits": [
+        288
+      ],
+      "color": "#fff5a4",
+      "socket": "weapon",
+      "camera": "melee",
+      "movement": "pass",
+      "label": "진 정면 베기",
+      "cutin": [
+        42,
+        114
+      ],
+      "finisher": true,
+      "hold": 6,
+      "id": "roster-great-mightgaine-6",
+      "reconstructed": true,
+      "authored": true,
+      "referenceStatus": "weapon-specific-reconstruction",
+      "sourceUrls": [],
+      "referenceNote": "",
+      "timingSource": "authored-web-60hz",
+      "poseSource": "whole-sprite"
+    },
+    "roster-great-mightgaine-7": {
+      "family": "beam",
+      "kind": "rifle",
+      "style": "wave-cannon",
+      "frames": 478,
+      "fire": 174,
+      "hits": [
+        246,
+        274,
+        310
+      ],
+      "color": "#ffcd62",
+      "coreColor": "#ffffff",
+      "socket": "muzzle",
+      "camera": "beam",
+      "hold": 6,
+      "chargeStart": 86,
+      "cutin": [
+        40,
+        100
+      ],
+      "finisher": true,
+      "impactWeights": [
+        1,
+        1,
+        2
+      ],
+      "label": "퍼펙트 캐논",
+      "id": "roster-great-mightgaine-7",
+      "reconstructed": true,
+      "authored": true,
+      "referenceStatus": "weapon-specific-reconstruction",
+      "sourceUrls": [],
+      "referenceNote": "",
+      "timingSource": "authored-web-60hz",
+      "poseSource": "whole-sprite"
+    }
+  },
+  "legacyPresentation": {
+    "funnel": {
+      "style": "fin-funnels",
+      "socket": "backpack",
+      "camera": "remote",
+      "label": "핀 판넬",
+      "cutin": [
+        38,
+        94
+      ],
+      "sourceUrls": [
+        "https://srw-v.suparobo.jp/character/05.php"
+      ],
+      "referenceStatus": "official-sequence-reference",
+      "referenceNote": "황금 추진 곡선, 분리 판넬의 적분홍 교차 빔과 분홍 폭발."
+    },
+    "grav": {
+      "style": "leaf-slasher",
+      "socket": "muzzle",
+      "camera": "projectile",
+      "label": "리프 슬래셔"
+    },
+    "blackhole": {
+      "style": "black-hole",
+      "socket": "muzzle",
+      "camera": "orb",
+      "label": "블랙홀 캐논",
+      "cutin": [
+        38,
+        98
+      ]
+    },
+    "getterbeam": {
+      "socket": "abdomen",
+      "camera": "beam",
+      "label": "겟타 빔",
+      "sourceUrls": [
+        "https://srw-v.suparobo.jp/character/13.php"
+      ],
+      "referenceStatus": "official-sequence-reference",
+      "referenceNote": "복부의 백색 중심과 자홍색 나선·빔. 기존 공식 료마 컷인 유지."
+    }
+  },
+  "showcase": [
+    {
+      "unit": "space-battleship-yamato",
+      "weapon": "roster-space-battleship-yamato-9",
+      "label": "야마토 · 파동포",
+      "environment": "space"
+    },
+    {
+      "unit": "space-battleship-yamato",
+      "weapon": "roster-space-battleship-yamato-6",
+      "label": "야마토 · 일제사격",
+      "environment": "space"
+    },
+    {
+      "unit": "vangray",
+      "weapon": "roster-vangray-3",
+      "label": "뱅레이 · 신뢰"
+    },
+    {
+      "unit": "mazin-emperor-g",
+      "weapon": "roster-mazin-emperor-g-3",
+      "label": "마징엠페러 G · 블레이드"
+    },
+    {
+      "unit": "mazin-emperor-g",
+      "weapon": "roster-mazin-emperor-g-4",
+      "label": "마징엠페러 G · 블래스터"
+    },
+    {
+      "unit": "nu",
+      "weapon": "funnel",
+      "label": "ν 건담 · 핀 판넬",
+      "environment": "space"
+    },
+    {
+      "unit": "getter",
+      "weapon": "getterbeam",
+      "label": "진 겟타 1 · 겟타 빔"
+    },
+    {
+      "unit": "00-qan-t",
+      "weapon": "roster-00-qan-t-4",
+      "label": "더블오 퀀터 · GN 소드 V"
+    },
+    {
+      "unit": "unicorn-gundam-ntd",
+      "weapon": "roster-unicorn-gundam-ntd-4",
+      "label": "유니콘 · 빔 매그넘"
+    },
+    {
+      "unit": "mazinger-zero",
+      "weapon": "roster-mazinger-zero-7",
+      "label": "마징가 ZERO · 브레스트 노바"
+    },
+    {
+      "unit": "black-selena",
+      "weapon": "roster-black-selena-5",
+      "label": "블랙 사레나 · 디스토션 어택 S",
+      "environment": "space"
+    },
+    {
+      "unit": "mightgaine",
+      "weapon": "roster-mightgaine-5",
+      "label": "마이트가인 · 세로 일문자 베기"
+    }
+  ],
+  "verification": {
+    "sourceHashesVerified": 951,
+    "sourceErrors": [],
+    "unitTests": 75,
+    "domIntegration": "Passed: preset selection, phase seek, exact frame replay, 1F stepping, camera/socket overlays, miss HP and campaign isolation.",
+    "browserIntegration": "Not run for v6: the managed preview was already active and startup could not acquire its lock. Native Canvas and DOM event integration were verified separately.",
+    "nativeCanvas": {
+      "decodedRasterFiles": 951,
+      "initialFrames": 216,
+      "initialReverseHashMatches": 216,
+      "postCameraVisualFrames": 84,
+      "postCameraReverseHashMatches": 36,
+      "geometryWarnings": 0,
+      "errors": 0,
+      "finalWaveFrames": 8,
+      "finalWaveReverseHashMatches": 8,
+      "finalWaveGeometryWarnings": 0
+    }
+  }
+}

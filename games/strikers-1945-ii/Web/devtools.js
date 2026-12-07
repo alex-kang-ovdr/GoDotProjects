@@ -235,7 +235,7 @@ export class DevTools {
           game.mode = 'playing';
           game.spawnBoss();
           game.bossSpawned = true;
-          game.boss.y = 58;
+          game.boss.y = game.boss.entryY ?? 58;
           game.boss.entered = true;
           this._clearInput();
         });

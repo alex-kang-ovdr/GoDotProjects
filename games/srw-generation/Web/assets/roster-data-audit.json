@@ -1,0 +1,218 @@
+{
+  "date": "2026-12-06",
+  "counts": {
+    "units": 274,
+    "pilots": 379,
+    "series": 28,
+    "deployable": 130,
+    "temporary": 4,
+    "verifiedGuideUnits": 130,
+    "verifiedWeaponUnits": 126,
+    "weaponEntries": 583,
+    "enemy": 128,
+    "boss": 55,
+    "npc": 15,
+    "unverified": 1,
+    "forms": 41,
+    "mainPilots": 88,
+    "subPilots": 31,
+    "verifiedPilots": 114,
+    "archiveBaseCards": 242,
+    "archivePilotFaces": 162,
+    "officialParticipatingWorks": 26,
+    "npcCharacters": 187,
+    "enemyCharacters": 78,
+    "aliasRecords": 10,
+    "canonicalCharacterIds": 369,
+    "observedVPortraits": 383,
+    "characterSourcePages": 60,
+    "guidePilotPages": 116,
+    "baseDeployableRecords": 88
+  },
+  "errors": [],
+  "addedPilotIds": [
+    "gauron",
+    "kaname",
+    "kalinin",
+    "kyoko",
+    "kazama",
+    "shiori",
+    "ono-d",
+    "sacks",
+    "gates",
+    "friday",
+    "wraith",
+    "alastor",
+    "hunter",
+    "louise",
+    "marina",
+    "saji",
+    "billy",
+    "shirin",
+    "ian",
+    "kati",
+    "klaus",
+    "hallelujah",
+    "marie",
+    "minerva-x-pilot",
+    "morimori",
+    "djibril"
+  ],
+  "aliasRecords": [
+    {
+      "id": "battle-bomber-pilot",
+      "aliasOf": "tri-bomber",
+      "identityRelation": "alias"
+    },
+    {
+      "id": "bonta-kun-pilot",
+      "aliasOf": "sousuke",
+      "identityRelation": "alias"
+    },
+    {
+      "id": "mineva",
+      "aliasOf": "audrey",
+      "identityRelation": "alias"
+    },
+    {
+      "id": "marie",
+      "aliasOf": "soma",
+      "identityRelation": "alternate-persona"
+    },
+    {
+      "id": "hallelujah",
+      "aliasOf": "allelujah",
+      "identityRelation": "alternate-persona"
+    },
+    {
+      "id": "ple-twelve",
+      "aliasOf": "marida",
+      "identityRelation": "alias"
+    },
+    {
+      "id": "great-mightgaine",
+      "aliasOf": "gaine-pilot",
+      "identityRelation": "alias"
+    },
+    {
+      "id": "mightgaine",
+      "aliasOf": "gaine-pilot",
+      "identityRelation": "alias"
+    },
+    {
+      "id": "black-gaine",
+      "aliasOf": "black-mightgaine-pilot",
+      "identityRelation": "alias"
+    },
+    {
+      "id": "yarb",
+      "aliasOf": "yabu",
+      "identityRelation": "alias"
+    }
+  ],
+  "portraitCoverage": {
+    "denominator": 379,
+    "mapped": 379,
+    "missingPortraitIds": [],
+    "originalVSourceCheckErrors": [],
+    "originalVMapped": 379,
+    "localFilesVerified": true
+  },
+  "notes": [
+    "기체 274개는 기본형·변형·발동·장비 상태 및 아카이브의 적/NPC 항목을 합한 레코드 수입니다. 캐릭터 수에는 조연·적·범용 병사·AI·별칭 형태가 포함됩니다. 28개 분류는 공식 참전작 26개에 반프레스토 오리지널과 다이나믹 기획 오리지널을 더한 구분입니다.",
+    "canonicalCharacterIds는 aliasOf로 연결한 별칭·변형 인격·같은 신체의 별도 인격 레코드를 제외한 ID 수입니다. 범용 병사·로봇·AI를 포함하므로 서로 다른 사람 수를 뜻하지 않습니다.",
+    "Game data complete=false: original animation frames and exhaustive game execution are outside the factual roster scope."
+  ],
+  "freeze": "Roster data frozen after final 379-record audit and 14 Korean display-name updates.",
+  "displayNameUpdates": {
+    "count": 14,
+    "onlyNameFieldsChanged": true,
+    "changes": [
+      {
+        "id": "garont",
+        "field": "name",
+        "before": "ガルント",
+        "after": "가룬트"
+      },
+      {
+        "id": "gaiderol-class",
+        "field": "name",
+        "before": "ガイデロール級",
+        "after": "가이데롤급"
+      },
+      {
+        "id": "melanca",
+        "field": "name",
+        "before": "メランカ",
+        "after": "멜란카"
+      },
+      {
+        "id": "meltoria-class",
+        "field": "name",
+        "before": "メルトリア級",
+        "after": "멜트리아급"
+      },
+      {
+        "id": "murasame-class-cruiser",
+        "field": "name",
+        "before": "ムラサメ",
+        "after": "무라사메급 순양함"
+      },
+      {
+        "id": "yukikaze",
+        "field": "name",
+        "before": "ユキカゼ",
+        "after": "유키카제"
+      },
+      {
+        "id": "zedora-ii",
+        "field": "name",
+        "before": "ゼードラーⅡ",
+        "after": "제드라 II"
+      },
+      {
+        "id": "subspace-submarine-ux-01",
+        "field": "name",
+        "before": "次元潜航艦UX-01",
+        "after": "차원 잠항함 UX-01"
+      },
+      {
+        "id": "cosmo-seagull",
+        "field": "name",
+        "before": "コスモシーガル",
+        "after": "코스모 시걸"
+      },
+      {
+        "id": "cosmo-falcon",
+        "field": "name",
+        "before": "コスモファルコン",
+        "after": "코스모 팔콘"
+      },
+      {
+        "id": "kirishima",
+        "field": "name",
+        "before": "キリシマ",
+        "after": "키리시마"
+      },
+      {
+        "id": "polmeria-class",
+        "field": "name",
+        "before": "ポルメリア級",
+        "after": "폴메리아급"
+      },
+      {
+        "id": "interstellar-ballistic-munitions",
+        "field": "name",
+        "before": "惑星間弾道弾",
+        "after": "행성 간 탄도탄"
+      },
+      {
+        "id": "arquebus-zola-custom",
+        "field": "name",
+        "before": "アーキバス ゾーラ・カスタム",
+        "after": "아키버스 졸라 커스텀"
+      }
+    ],
+    "errors": []
+  }
+}

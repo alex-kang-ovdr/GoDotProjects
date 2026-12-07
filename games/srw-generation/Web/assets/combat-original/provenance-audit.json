@@ -1,0 +1,864 @@
+{
+  "provenance": {
+    "version": 6,
+    "recordedDate": "2026-12-06",
+    "game": "Super Robot Wars V (2017)",
+    "scope": "Original V raster preservation, original V public battle-screen crops, and manually inspected source-pixel attachment points for a reconstructed web battle presentation.",
+    "stats": {
+      "newRasterFiles": 27,
+      "newGameBustFiles": 20,
+      "newOfficialBattleScreenshots": 7,
+      "newRasterBytes": 3940578,
+      "cutinPilots": 34,
+      "gameBustPilots": 32,
+      "officialCharacterArtPilots": 1,
+      "officialBattleOnlyPilots": 1,
+      "battleFrameCrops": 8,
+      "battleFramePilots": 6,
+      "reusedExistingCutinRasters": 14,
+      "socketUnits": 30,
+      "registeredSocketPoints": 238
+    },
+    "sources": [
+      {
+        "site": "https://srw.waterbeetles.dev",
+        "assetRoot": "https://srw-assets.waterbeetles.dev/srw_v/",
+        "use": "V-only original bust img URLs actually observed on individual pilot pages. V labels and pilot identity were checked; changed filename stems were resolved from page context, never by guessing URLs."
+      },
+      {
+        "site": "https://srw-v.suparobo.jp/",
+        "use": "Official V character PNG and original public battle JPGs. Existing original files reused where identical; new JPGs copied byte-for-byte from the observed official references."
+      }
+    ],
+    "coordinateContract": {
+      "crop": "[x,y,width,height], unscaled pixels in the complete source file",
+      "focus": "[x,y], unscaled pixels in the complete source file, not relative to crop",
+      "sockets": "[x,y], unscaled/unflipped pixels in the complete source file. Apply only when the active baseFrame asset equals the override asset. Transform exactly once with sprite scale/facing/camera."
+    },
+    "preservation": {
+      "sourceFilesUnmodified": true,
+      "pixelRepainting": false,
+      "imageGeneration": false,
+      "crossGameAssetSubstitution": false,
+      "romExtraction": false,
+      "sourceSha256Recorded": true,
+      "cropBoundsValidated": true,
+      "focusBoundsValidated": true,
+      "socketBoundsValidated": true,
+      "visibleImagesManuallyInspected": true,
+      "auditFile": "combat-original/provenance-audit.json"
+    },
+    "limitations": [
+      "Bust art is authentic V artwork but not original battle animation. All UI presentation remains reconstructed-combat-cutin.",
+      "Official battle screenshots are original still frames. Their crops exclude original dialogue/HUD and are restricted to the actually observed weapon IDs; no full motion sequence or frame-perfect timing is recovered.",
+      "Socket positions are manually measured render attachments on these exact static poses. They are not original animation bone data or recovered game weapon-origin metadata.",
+      "Only visible, specifically inspected openings/fists/body points are registered. Missing barrels, hidden thrusters, torpedo tubes, and hangar openings are intentionally unasserted.",
+      "The Yamato wave-gun opening identity has a supplemental official 2199 mechanical-design reference; V wave-gun animation remains unverified.",
+      "V bust images for Velt, Lottie, and Okita were not observed on the inspected public archive pages. Okita uses two weapon-restricted official V battle crops. Nine uses existing official V character art."
+    ]
+  },
+  "cutinFiles": [
+    {
+      "asset": "roster_pilots_pid_AKITO_bustup",
+      "file": "roster/pilots/pid_AKITO-bustup.webp",
+      "sha256": "314110fe6ea066cd4cc248a68b603e6f5619fa29813e6d6c10196d6a0bd28baa",
+      "bytes": 128378,
+      "width": 726,
+      "height": 1067,
+      "reused": true
+    },
+    {
+      "asset": "roster_pilots_pid_YURIKA_bustup",
+      "file": "roster/pilots/pid_YURIKA-bustup.webp",
+      "sha256": "13a1326685a5105fe69af11970abc581cc893bebe6f8c0b4f8f30561f964d501",
+      "bytes": 143234,
+      "width": 684,
+      "height": 960,
+      "reused": true
+    },
+    {
+      "asset": "roster_pilots_pid_LU_bustup",
+      "file": "roster/pilots/pid_LU-bustup.webp",
+      "sha256": "7cfd7f82f44f006c3f086fa60dc5e1874ee84e364e08b8327626fe8caeb2da73",
+      "bytes": 141216,
+      "width": 679,
+      "height": 948,
+      "reused": true
+    },
+    {
+      "asset": "roster_pilots_pid_KEY_bustup",
+      "file": "roster/pilots/pid_KEY-bustup.webp",
+      "sha256": "d995bb69c3fecba2e7997e76b657f6fde784dcc3787f381f8519468fe3d001fa",
+      "bytes": 98038,
+      "width": 700,
+      "height": 964,
+      "reused": true
+    },
+    {
+      "asset": "roster_pilots_pid_MOND_bustup",
+      "file": "roster/pilots/pid_MOND-bustup.webp",
+      "sha256": "1051c3e04bd58c61df32e3d88fd0b3813f7f1d922b681123ac6a4ed140cacca0",
+      "bytes": 83160,
+      "width": 578,
+      "height": 857,
+      "reused": true
+    },
+    {
+      "asset": "roster_pilots_pid_INO_bustup",
+      "file": "roster/pilots/pid_INO-bustup.webp",
+      "sha256": "b944c34273b22e319745a3095633c890564b691c654ea4e76980fc25b5d6a41f",
+      "bytes": 90828,
+      "width": 723,
+      "height": 960,
+      "reused": true
+    },
+    {
+      "asset": "roster_pilots_pid_UTYU_bustup",
+      "file": "roster/pilots/pid_UTYU-bustup.webp",
+      "sha256": "e26c2a2bec4bec80ccf309fa8a6757e2151d23657fd5c683897456a6637db332",
+      "bytes": 59306,
+      "width": 542,
+      "height": 878,
+      "reused": true
+    },
+    {
+      "asset": "roster_pilots_pid_MAO_bustup",
+      "file": "roster/pilots/pid_MAO-bustup.webp",
+      "sha256": "4aa77d952fa3a51433ef69401f2004d7b8c4330a0db04d5adec5a95ab8800f14",
+      "bytes": 150254,
+      "width": 913,
+      "height": 956,
+      "reused": true
+    },
+    {
+      "asset": "roster_pilots_pid_HAYATO_bustup",
+      "file": "roster/pilots/pid_HAYATO-bustup.webp",
+      "sha256": "b3782fa259f5ce519ee7051723b828e2554dd08af8ba421ab8ad00e86c8f3588",
+      "bytes": 194094,
+      "width": 1066,
+      "height": 1098,
+      "reused": true
+    },
+    {
+      "asset": "roster_pilots_pid_KEIKO_bustup",
+      "file": "roster/pilots/pid_KEIKO-bustup.webp",
+      "sha256": "20be7f7d54dc63e0cd7ee200616200e65d2324eba09e730b6b4f18a32dbd5617",
+      "bytes": 140912,
+      "width": 475,
+      "height": 1070,
+      "reused": true
+    },
+    {
+      "asset": "roster_pilots_pid_BENKEI_bustup",
+      "file": "roster/pilots/pid_BENKEI-bustup.webp",
+      "sha256": "c77b7c5be626433e1158a8177ecfb1e64929fa3862be0487985f15547b695ad2",
+      "bytes": 99168,
+      "width": 1343,
+      "height": 965,
+      "reused": true
+    },
+    {
+      "asset": "roster_pilots_pid_BALT_bustup",
+      "file": "roster/pilots/pid_BALT-bustup.webp",
+      "sha256": "694620f3c9a3f7a167517a5ac7272d4fc21d75fa36663fe9237301a33ae73d56",
+      "bytes": 197234,
+      "width": 892,
+      "height": 1067,
+      "reused": true
+    },
+    {
+      "asset": "combat_pilots_pid_MHERO_bustup",
+      "file": "combat-original/pilots/pid_MHERO-bustup.webp",
+      "sha256": "035b4b4b191d953039ba729ec1f4018940365a5649707ef26ba42987dfe62ece",
+      "bytes": 280964,
+      "width": 892,
+      "height": 1044,
+      "reused": false,
+      "sourcePageSha256": "6ee93b5d3527526b7d71ed57457f38e80a51a8e2cc327e0e346bad94b1f79f60"
+    },
+    {
+      "asset": "combat_pilots_pid_FHERO_bustup",
+      "file": "combat-original/pilots/pid_FHERO-bustup.webp",
+      "sha256": "664c0fe3704cf042d2a5bae2d9b907b495356b863c6d7225b9a58ea6e59e9540",
+      "bytes": 269570,
+      "width": 590,
+      "height": 1041,
+      "reused": false,
+      "sourcePageSha256": "b49bd63b73cec85e48ab862fc12213ffea99628b64cc8c39f1cf7bcacb4c2f0e"
+    },
+    {
+      "asset": "combat_pilots_pid_KAPPE_bustup",
+      "file": "combat-original/pilots/pid_KAPPE-bustup.webp",
+      "sha256": "c233a73955582eb0f0664393b5c9d5430a3403971b41eb3f5ff1a8bc26e4f740",
+      "bytes": 91392,
+      "width": 514,
+      "height": 830,
+      "reused": false,
+      "sourcePageSha256": "f5be37e9a512f4fca58cbcd3a5390728468433cca7aa090e377b650e15c39474"
+    },
+    {
+      "asset": "combat_pilots_pid_BANJO_bustup",
+      "file": "combat-original/pilots/pid_BANJO-bustup.webp",
+      "sha256": "4cce2e5d9091d81b909ab6889724c308703c45dac2487236ba2f971eedc9693c",
+      "bytes": 132972,
+      "width": 744,
+      "height": 1085,
+      "reused": false,
+      "sourcePageSha256": "0aa038d25a90235a66288b4ede87a10a20165c45576efaa00b0f9fc284c9fd31"
+    },
+    {
+      "asset": "combat_pilots_pid_JUDO_bustup",
+      "file": "combat-original/pilots/pid_JUDO-bustup.webp",
+      "sha256": "4af330a2d03184003991c4404509e15a269cb6bc63781e6657ee599a273a2fe9",
+      "bytes": 96078,
+      "width": 728,
+      "height": 891,
+      "reused": false,
+      "sourcePageSha256": "2ceaf5fd15bf000555158c7d90cd5c9450ff30737124342cac10eb50ff1e52b0"
+    },
+    {
+      "asset": "combat_pilots_pid_AMRO_bustup",
+      "file": "combat-original/pilots/pid_AMRO-bustup.webp",
+      "sha256": "6fbb79e7b796fad685eb7faf4be9139003bbe23879520346d039e95aa28a3434",
+      "bytes": 134556,
+      "width": 671,
+      "height": 1025,
+      "reused": false,
+      "sourcePageSha256": "7e7b41a1325702442978c0bbb92c5783f489d37c27cc183c9ff32d6e5da4054b"
+    },
+    {
+      "asset": "combat_pilots_pid_HASA_bustup",
+      "file": "combat-original/pilots/pid_HASA-bustup.webp",
+      "sha256": "1bb960b0d4cc1d9ecfdb74f1167079779d9379d4931b864300511b4b83fc9528",
+      "bytes": 88904,
+      "width": 587,
+      "height": 922,
+      "reused": false,
+      "sourcePageSha256": "8808a777a2ea762895fc4596596a158a9c089a92fdafeb83f3298cd06a1ad1f2"
+    },
+    {
+      "asset": "combat_pilots_pid_SIN_bustup",
+      "file": "combat-original/pilots/pid_SIN-bustup.webp",
+      "sha256": "00c3a452c63b91006fa77aa8e173d170c8480e653960a640a030e30b1d419219",
+      "bytes": 127388,
+      "width": 655,
+      "height": 974,
+      "reused": false,
+      "sourcePageSha256": "cd875fc7cbef91bfecd3d37f14274b8985a9e70593ca15cb2065f758dca127d7"
+    },
+    {
+      "asset": "combat_pilots_pid_KIRA_bustup",
+      "file": "combat-original/pilots/pid_KIRA-bustup.webp",
+      "sha256": "de8334821d26dc142c9763743e169e1fc2de9662842ac906ade2046e5a911b99",
+      "bytes": 151730,
+      "width": 641,
+      "height": 1008,
+      "reused": false,
+      "sourcePageSha256": "1ae39a649e81516fba85f23132f112fc634d34efb3d0a1eafe64c49bdcb3b0ef"
+    },
+    {
+      "asset": "combat_pilots_pid_SETSUNA_bustup",
+      "file": "combat-original/pilots/pid_SETSUNA-bustup.webp",
+      "sha256": "ccbbe5e5f0a08937bb9e677b06cd9fcc9cae6833346a5d89308229a98efd750b",
+      "bytes": 98632,
+      "width": 663,
+      "height": 1006,
+      "reused": false,
+      "sourcePageSha256": "98541aea18bbe23df63e57b1eb78d91daa5e2dac75195339eccfab5864b919cf"
+    },
+    {
+      "asset": "combat_pilots_pid_BANAZI_bustup",
+      "file": "combat-original/pilots/pid_BANAZI-bustup.webp",
+      "sha256": "a2c942365308cfc1a8ea5f421481600c3cb2c9b88a03814b8c12ae71f750aef0",
+      "bytes": 203920,
+      "width": 730,
+      "height": 978,
+      "reused": false,
+      "sourcePageSha256": "c446340b1f6d6576890890b05161bee9e85aed6bb1b5ef1f219dd6b518b43acb"
+    },
+    {
+      "asset": "combat_pilots_pid_MAITO_bustup",
+      "file": "combat-original/pilots/pid_MAITO-bustup.webp",
+      "sha256": "c58d434dc8083017611dfbb887a0322662f024aeaf0e858d7b1c1699befecc97",
+      "bytes": 212252,
+      "width": 753,
+      "height": 1005,
+      "reused": false,
+      "sourcePageSha256": "cbaba0b915df96345adfd85823f557bed12ff98beb46ed9f813d5a852f3e2106"
+    },
+    {
+      "asset": "combat_pilots_pid_RURI_bustup",
+      "file": "combat-original/pilots/pid_RURI-bustup.webp",
+      "sha256": "5337037e1af51a0b6fd0120d053506f60949b2d707c608f348650e14ce4ecfd6",
+      "bytes": 224952,
+      "width": 669,
+      "height": 828,
+      "reused": false,
+      "sourcePageSha256": "a00b35ef7559d2fc1038f0e0e595655e36dc23f0c2d0708bb1bbbf9342ecff3d"
+    },
+    {
+      "asset": "combat_pilots_pid_RYOUMA_bustup",
+      "file": "combat-original/pilots/pid_RYOUMA-bustup.webp",
+      "sha256": "179b7d39e55da7e3bab17f79a623b6dfc5db42ba964bb8bf0ff8f490d3baa887",
+      "bytes": 290206,
+      "width": 1052,
+      "height": 1116,
+      "reused": false,
+      "sourcePageSha256": "dc85c376d3667b8677463813f672b40952b452620fb5988e48707e9120bcddde"
+    },
+    {
+      "asset": "combat_pilots_pid_TETUYA_bustup",
+      "file": "combat-original/pilots/pid_TETUYA-bustup.webp",
+      "sha256": "096b207f01fad00c1f55982a2e677616f4d5be26e18252e8ed1b0a7dac9f69cd",
+      "bytes": 126224,
+      "width": 968,
+      "height": 1055,
+      "reused": false,
+      "sourcePageSha256": "270672b63bdefe1ba28ab1925efe1358942418491a41f4f9d47de3a01e57e0e9"
+    },
+    {
+      "asset": "combat_pilots_pid_KOUZI_bustup",
+      "file": "combat-original/pilots/pid_KOUZI-bustup.webp",
+      "sha256": "66fb3d1059f231ec255c35a256aa59278e68f4cb6ece6294ac406f73209d6702",
+      "bytes": 95934,
+      "width": 646,
+      "height": 987,
+      "reused": false,
+      "sourcePageSha256": "82e103dfac9f0881e03c98f05424661ac835925078c039d98e7a3ef2dc1b0254"
+    },
+    {
+      "asset": "combat_pilots_pid_SOSUKE_bustup",
+      "file": "combat-original/pilots/pid_SOSUKE-bustup.webp",
+      "sha256": "ac749f56244386472d4cba78037b081a02321134f87b9bf9a6cacea3c4e6f1b7",
+      "bytes": 135038,
+      "width": 714,
+      "height": 1009,
+      "reused": false,
+      "sourcePageSha256": "78be31bf16f85588d750a19ccead6246190b9bc5dddc97cb13cb1960fdd9f9f2"
+    },
+    {
+      "asset": "combat_pilots_pid_TESSA_bustup",
+      "file": "combat-original/pilots/pid_TESSA-bustup.webp",
+      "sha256": "bd8dc322c2d6ab1fef34f63555d38ac08b3a4aee5f2624c0332147b4ddad350c",
+      "bytes": 168354,
+      "width": 543,
+      "height": 913,
+      "reused": false,
+      "sourcePageSha256": "fcfbfdbdf717a7e58db97cdc34b3b06e6ad190e28305023ada4810c6d6cbaa44"
+    },
+    {
+      "asset": "combat_pilots_pid_SINZI_bustup",
+      "file": "combat-original/pilots/pid_SINZI-bustup.webp",
+      "sha256": "3d5fc5134d973c306c09c28d44168dd085e6286c797429482eef7c1e64c96e9d",
+      "bytes": 78712,
+      "width": 562,
+      "height": 877,
+      "reused": false,
+      "sourcePageSha256": "6f5ae36348c448bc2dc8ca8aee0ec0f2f28af01934b17f5d01acbfddf75f15f4"
+    },
+    {
+      "asset": "combat_pilots_pid_ANJ_bustup",
+      "file": "combat-original/pilots/pid_ANJ-bustup.webp",
+      "sha256": "b2eebab6b743627d3b2f2057ed8fd112f27436f7676296041d5b987339034d5d",
+      "bytes": 176652,
+      "width": 601,
+      "height": 1022,
+      "reused": false,
+      "sourcePageSha256": "73664968d4e7cb1582a0567292d6cfad706c54dcfd947d8922b4d91d7f30e046"
+    },
+    {
+      "asset": "roster_official_original_chara04",
+      "file": "roster/official/original-chara04.png",
+      "sha256": "a94679bf2f57f8e36aff1cab48476d0b45c52b86da156bcb1b03a5cc993d277e",
+      "bytes": 79829,
+      "width": 452,
+      "height": 603,
+      "reused": true
+    },
+    {
+      "asset": "combat_official_18_ss03_03",
+      "file": "combat-original/official/18_ss03_03.jpg",
+      "sha256": "34ace2059a5d9a8fc9792470b464f62239ee3a60df3279b976e65eaa465d9688",
+      "bytes": 40207,
+      "width": 888,
+      "height": 500,
+      "reused": false,
+      "crop": [
+        0,
+        0,
+        888,
+        394
+      ],
+      "weaponIds": [
+        "roster-space-battleship-yamato-6",
+        "space-battleship-yamato-w06"
+      ]
+    },
+    {
+      "asset": "combat_official_18_ss01_04",
+      "file": "combat-original/official/18_ss01_04.jpg",
+      "sha256": "d038a72f155ae87ea852d04ef26f096ff2681f2168d979e341e1a055880eea92",
+      "bytes": 108037,
+      "width": 888,
+      "height": 500,
+      "reused": false,
+      "crop": [
+        196,
+        18,
+        680,
+        374
+      ],
+      "weaponIds": [
+        "roster-space-battleship-yamato-4",
+        "space-battleship-yamato-w04"
+      ]
+    },
+    {
+      "asset": "combat_official_11_ss01_02",
+      "file": "combat-original/official/11_ss01_02.jpg",
+      "sha256": "9cc05ca56e591444c1e21bd7a1935ea59677d1f43e9d30da8b4c71214b87e573",
+      "bytes": 155708,
+      "width": 888,
+      "height": 500,
+      "reused": false,
+      "crop": [
+        200,
+        14,
+        490,
+        365
+      ],
+      "weaponIds": [
+        "roster-mightgaine-3",
+        "mightgaine-w03"
+      ]
+    },
+    {
+      "asset": "combat_official_12_ss01_05",
+      "file": "combat-original/official/12_ss01_05.jpg",
+      "sha256": "5aebb359b507b1e3d376d64b5fdf0536da64cebc41d3cae2932b9955056bbf18",
+      "bytes": 82763,
+      "width": 888,
+      "height": 500,
+      "reused": false,
+      "crop": [
+        190,
+        0,
+        530,
+        400
+      ],
+      "weaponIds": [
+        "roster-black-selena-3",
+        "black-selena-w03"
+      ]
+    },
+    {
+      "asset": "combat_official_12_ss01_04",
+      "file": "combat-original/official/12_ss01_04.jpg",
+      "sha256": "d431c97485358712e8f33eee44bdcf023013ff437be945706fc7e577a448d0ca",
+      "bytes": 115855,
+      "width": 888,
+      "height": 500,
+      "reused": false,
+      "crop": [
+        0,
+        0,
+        888,
+        397
+      ],
+      "weaponIds": [
+        "roster-black-selena-3",
+        "black-selena-w03"
+      ]
+    },
+    {
+      "asset": "ryomaCutin",
+      "file": "official-ryoma-cutin.jpg",
+      "sha256": "cc407390af8d2cdea3e573bf080e64100b6e88a5b116dfb884d9766556ed5bba",
+      "bytes": 93787,
+      "width": 888,
+      "height": 500,
+      "reused": true,
+      "crop": [
+        3,
+        3,
+        882,
+        395
+      ],
+      "weaponIds": [
+        "getterbeam",
+        "roster-getter-6",
+        "getter-w06"
+      ]
+    },
+    {
+      "asset": "combat_official_14_ss02_02",
+      "file": "combat-original/official/14_ss02_02.jpg",
+      "sha256": "d07742c9b2f926da9767998402f9f8a573b944af13abb673a707da304eb26898",
+      "bytes": 92423,
+      "width": 888,
+      "height": 500,
+      "reused": false,
+      "crop": [
+        210,
+        0,
+        678,
+        398
+      ],
+      "weaponIds": [
+        "roster-great-mazinger-4",
+        "great-mazinger-w04"
+      ]
+    },
+    {
+      "asset": "combat_official_19_ss01_03",
+      "file": "combat-original/official/19_ss01_03.jpg",
+      "sha256": "8e886cea92998a0cafd7a47ee76f53990db27aaba87032d9857b69ff28aae1bc",
+      "bytes": 161155,
+      "width": 888,
+      "height": 500,
+      "reused": false,
+      "crop": [
+        122,
+        0,
+        675,
+        398
+      ],
+      "weaponIds": [
+        "roster-villkiss-7",
+        "villkiss-w07"
+      ]
+    }
+  ],
+  "socketAssets": [
+    {
+      "unitId": "space-battleship-yamato",
+      "asset": "roster_units_rid_YMT_0_art",
+      "sourceFile": "roster/units/rid_YMT_0-art.webp",
+      "sourceSha256": "eaee815ff2adead748542eaad3a2f2d9788e23b6e49f0d09459637c65558da38",
+      "sourceSize": [
+        803,
+        412
+      ],
+      "registeredSocketCount": 7
+    },
+    {
+      "unitId": "vangnex",
+      "asset": "roster_units_rid_VANX_art",
+      "sourceFile": "roster/units/rid_VANX-art.webp",
+      "sourceSha256": "fc0d378ea98f7d038ad12c6d6bd0d50f1b91cf9c17a59483cca8e237779ba3a6",
+      "sourceSize": [
+        412,
+        292
+      ],
+      "registeredSocketCount": 8
+    },
+    {
+      "unitId": "vangray",
+      "asset": "roster_units_rid_VANGRI_art",
+      "sourceFile": "roster/units/rid_VANGRI-art.webp",
+      "sourceSha256": "31c7f51277f8d0acfb935265a66e2c22326ea92d39413b6940dca4a7fcc97117",
+      "sourceSize": [
+        333,
+        319
+      ],
+      "registeredSocketCount": 8
+    },
+    {
+      "unitId": "granvang",
+      "asset": "roster_units_rid_GRNVNG_art",
+      "sourceFile": "roster/units/rid_GRNVNG-art.webp",
+      "sourceSha256": "a2871e59da654c68c5df3796bdce1005b96d18c9b6e0a3e1101f41c1aefb6109",
+      "sourceSize": [
+        298,
+        350
+      ],
+      "registeredSocketCount": 7
+    },
+    {
+      "unitId": "grungust",
+      "asset": "roster_units_rid_GRGST_art",
+      "sourceFile": "roster/units/rid_GRGST-art.webp",
+      "sourceSha256": "018df4ff9ac0a374a2dea3a1300731b417c006bbefaefeca8fc6660a9c7acae0",
+      "sourceSize": [
+        388,
+        369
+      ],
+      "registeredSocketCount": 7
+    },
+    {
+      "unitId": "huckebein",
+      "asset": "roster_units_rid_HYBIN_art",
+      "sourceFile": "roster/units/rid_HYBIN-art.webp",
+      "sourceSha256": "74d53f231a018492900d5c9b92501e1732be156a8b3370e66bcb0d657d6fc6f8",
+      "sourceSize": [
+        224,
+        312
+      ],
+      "registeredSocketCount": 7
+    },
+    {
+      "unitId": "daitarn-3",
+      "asset": "roster_units_rid_DTN3_art",
+      "sourceFile": "roster/units/rid_DTN3-art.webp",
+      "sourceSha256": "fe4001a9686562876ee8a68876eeaa63a9c5040f1fb768543f6427620f7204c3",
+      "sourceSize": [
+        342,
+        472
+      ],
+      "registeredSocketCount": 7
+    },
+    {
+      "unitId": "zeta-gundam",
+      "asset": "roster_units_rid_ZGN_art",
+      "sourceFile": "roster/units/rid_ZGN-art.webp",
+      "sourceSha256": "75238b5a2b79eb8bb4a6d6759f8e605adbcfe60f8c365325570d1119f1481c26",
+      "sourceSize": [
+        360,
+        284
+      ],
+      "registeredSocketCount": 8
+    },
+    {
+      "unitId": "zz-gundam",
+      "asset": "roster_units_rid_ZZGD_art",
+      "sourceFile": "roster/units/rid_ZZGD-art.webp",
+      "sourceSha256": "43a14f8eb1028d469e5593408dcbde153adc98cecc40be10dd7efd608877e41c",
+      "sourceSize": [
+        370,
+        338
+      ],
+      "registeredSocketCount": 9
+    },
+    {
+      "unitId": "nu",
+      "asset": "roster_units_rid_NGD_art",
+      "sourceFile": "roster/units/rid_NGD-art.webp",
+      "sourceSha256": "feb85a6a4e6b25ac0796133913008b344c77d8fcb4631efca301ef30d27614cd",
+      "sourceSize": [
+        387,
+        364
+      ],
+      "registeredSocketCount": 8
+    },
+    {
+      "unitId": "destiny-gundam",
+      "asset": "roster_units_rid_DSGD_art",
+      "sourceFile": "roster/units/rid_DSGD-art.webp",
+      "sourceSha256": "139b3ec86409f2d5bae71a10f2c6d71ce0c5bf332e75907eee3a5635506bf2ff",
+      "sourceSize": [
+        431,
+        305
+      ],
+      "registeredSocketCount": 8
+    },
+    {
+      "unitId": "strike-freedom-gundam",
+      "asset": "roster_units_rid_SFRGD_art",
+      "sourceFile": "roster/units/rid_SFRGD-art.webp",
+      "sourceSha256": "9539ecccb74ad4c5813e58e3e1b347151be0c435886590b644169c4a5e3d7022",
+      "sourceSize": [
+        428,
+        303
+      ],
+      "registeredSocketCount": 9
+    },
+    {
+      "unitId": "00-qan-t",
+      "asset": "roster_units_rid_OOQT_art",
+      "sourceFile": "roster/units/rid_OOQT-art.webp",
+      "sourceSha256": "be522c16765d3dca62e9276e8187be8f09663f7a20e579d54142662549d5b210",
+      "sourceSize": [
+        443,
+        285
+      ],
+      "registeredSocketCount": 8
+    },
+    {
+      "unitId": "unicorn-gundam",
+      "asset": "roster_units_rid_UCG_0_art",
+      "sourceFile": "roster/units/rid_UCG_0-art.webp",
+      "sourceSha256": "95fc0824d46fbff2ed56594a4818aefe77880dd82af9b1bd415a6c27fd921ad8",
+      "sourceSize": [
+        340,
+        317
+      ],
+      "registeredSocketCount": 7
+    },
+    {
+      "unitId": "unicorn-gundam-ntd",
+      "asset": "roster_official_10_chara",
+      "sourceFile": "roster/official/10-chara.png",
+      "sourceSha256": "d1c60d5865a8059ea2bca20fff3cb9e7a68bc82962637f4fddaa5dd47e311c62",
+      "sourceSize": [
+        750,
+        548
+      ],
+      "registeredSocketCount": 8
+    },
+    {
+      "unitId": "great-mightgaine",
+      "asset": "roster_units_rid_GMTGN_art",
+      "sourceFile": "roster/units/rid_GMTGN-art.webp",
+      "sourceSha256": "1ffa1b354847900744efd2c4201c18173ec84f71a8db25fbdb4766e025d5625e",
+      "sourceSize": [
+        397,
+        387
+      ],
+      "registeredSocketCount": 7
+    },
+    {
+      "unitId": "mightgaine",
+      "asset": "roster_units_rid_MTGN_art",
+      "sourceFile": "roster/units/rid_MTGN-art.webp",
+      "sourceSha256": "68d68b338dee58c41e011542b6570d157fcb4b5083cdb360c8dcaf9dc36e1b21",
+      "sourceSize": [
+        297,
+        353
+      ],
+      "registeredSocketCount": 9
+    },
+    {
+      "unitId": "nadesico-c",
+      "asset": "roster_units_rid_NDSCC_art",
+      "sourceFile": "roster/units/rid_NDSCC-art.webp",
+      "sourceSha256": "32e9ef2374b50a715dfd87acfea3bf733034c40693211b0acc02e1810b85c517",
+      "sourceSize": [
+        930,
+        345
+      ],
+      "registeredSocketCount": 4
+    },
+    {
+      "unitId": "black-selena",
+      "asset": "roster_official_12_chara",
+      "sourceFile": "roster/official/12-chara.png",
+      "sourceSha256": "aaf0fb28e4f3d0cb97718622ef4a8c55311c26965075337a4f4c8b5454e9c67f",
+      "sourceSize": [
+        775,
+        585
+      ],
+      "registeredSocketCount": 10
+    },
+    {
+      "unitId": "getter",
+      "asset": "roster_units_rid_SG1_art",
+      "sourceFile": "roster/units/rid_SG1-art.webp",
+      "sourceSha256": "404a3f790d05131b6a113ba32ffe656c2f9e5b02b244f721a34c8ca33bf05a31",
+      "sourceSize": [
+        655,
+        324
+      ],
+      "registeredSocketCount": 8
+    },
+    {
+      "unitId": "shin-getter-2",
+      "asset": "roster_units_rid_SG2_art",
+      "sourceFile": "roster/units/rid_SG2-art.webp",
+      "sourceSha256": "9cee6443ada663e61f244534cf1a56bda2b675fd2d75d52f6d53919e3d4746fb",
+      "sourceSize": [
+        447,
+        302
+      ],
+      "registeredSocketCount": 9
+    },
+    {
+      "unitId": "shin-getter-3",
+      "asset": "roster_units_rid_SG3_art",
+      "sourceFile": "roster/units/rid_SG3-art.webp",
+      "sourceSha256": "74000556438072608f6a62d7c86715720c70ffa757f64926c22f23979de3962f",
+      "sourceSize": [
+        483,
+        251
+      ],
+      "registeredSocketCount": 11
+    },
+    {
+      "unitId": "shin-getter-dragon",
+      "asset": "roster_units_rid_SGD_art",
+      "sourceFile": "roster/units/rid_SGD-art.webp",
+      "sourceSha256": "149bac8529559904afc686e1e9a50e0ecb8560058678ea2d83e5097f68752496",
+      "sourceSize": [
+        996,
+        454
+      ],
+      "registeredSocketCount": 8
+    },
+    {
+      "unitId": "mazinger",
+      "asset": "roster_units_rid_MAZINGS_art",
+      "sourceFile": "roster/units/rid_MAZINGS-art.webp",
+      "sourceSha256": "732de5a5e25b8cf65360f01fc0c961d127c505b6e0f2fcd6d6e1f5880a288f6e",
+      "sourceSize": [
+        564,
+        296
+      ],
+      "registeredSocketCount": 8
+    },
+    {
+      "unitId": "mazinger-zero",
+      "asset": "roster_units_rid_MAZINZERO_art",
+      "sourceFile": "roster/units/rid_MAZINZERO-art.webp",
+      "sourceSha256": "5cce8ad1a5bae258fd77058a8c1a47631a8146529d10c6e85897629a15f93977",
+      "sourceSize": [
+        502,
+        473
+      ],
+      "registeredSocketCount": 8
+    },
+    {
+      "unitId": "mazin-emperor-g",
+      "asset": "roster_units_rid_MAZINENG_art",
+      "sourceFile": "roster/units/rid_MAZINENG-art.webp",
+      "sourceSha256": "37c2d128da9c631ea25d5c37533c5afc6b61f9cf7e80b183113995c178c04de0",
+      "sourceSize": [
+        420,
+        392
+      ],
+      "registeredSocketCount": 8
+    },
+    {
+      "unitId": "arx-7-arbalest",
+      "asset": "roster_units_rid_ARBRST_art",
+      "sourceFile": "roster/units/rid_ARBRST-art.webp",
+      "sourceSha256": "d33666da3ed5d5b8be8eb1b9bf6d0462a5d02c43b14321a8e80c428f40c7d36a",
+      "sourceSize": [
+        265,
+        232
+      ],
+      "registeredSocketCount": 8
+    },
+    {
+      "unitId": "arx-8-laevatein",
+      "asset": "roster_units_rid_RETEIN_F_art",
+      "sourceFile": "roster/units/rid_RETEIN_F-art.webp",
+      "sourceSha256": "106fdda610b4c405e1d6e2f6b72e671603ba80e4790d84096d70fb71f7ceae9b",
+      "sourceSize": [
+        344,
+        285
+      ],
+      "registeredSocketCount": 9
+    },
+    {
+      "unitId": "evangelion-unit-01",
+      "asset": "roster_units_rid_EVA1J_art",
+      "sourceFile": "roster/units/rid_EVA1J-art.webp",
+      "sourceSha256": "78653d20706e96289a6a0455ce054b77898554d00c8d2f481a75663fa33336f0",
+      "sourceSize": [
+        544,
+        338
+      ],
+      "registeredSocketCount": 7
+    },
+    {
+      "unitId": "villkiss",
+      "asset": "roster_units_rid_VRKS_art",
+      "sourceFile": "roster/units/rid_VRKS-art.webp",
+      "sourceSha256": "19d9f981b0b6de6f0fbd37dab32b16b50490379553725ee3598991c185308505",
+      "sourceSize": [
+        373,
+        258
+      ],
+      "registeredSocketCount": 8
+    }
+  ]
+}

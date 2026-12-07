@@ -2,6 +2,8 @@ import { COURT } from './engine.js';
 import { NativeHUD, drawPlayerIndicator, drawBall } from './native-hud.js';
 import { NativeArt } from './native-art.js';
 import { MOTION_HZ } from './motion.js';
+import { inspectFX } from './presentation.js';
+import { drawNativeNet, drawSuperBall, superEchoes } from './native-fx.js';
 const W=320,H=224,INK='#000000';
 const FONT = {
   A:['01110','11011','11011','11111','11011','11011','11011'],B:['11110','11011','11011','11110','11011','11011','11110'],
@@ -36,6 +38,8 @@ export class Renderer {
   this.art=new NativeArt();this.hud=new NativeHUD();this.camera=0;this.cameraPixel=0;this.vertical=-20;this.verticalPixel=-20;this.clock=0;this.lastElapsed=0;this.textCache=new Map();
   this.shadow=document.createElement('canvas');this.shadow.width=34;this.shadow.height=12;const sc=this.shadow.getContext('2d');sc.fillStyle='#000';
   for(let y=0;y<12;y++)for(let x=0;x<34;x++)if((x+y)%2===0&&((x-17)/17)**2+((y-6)/6)**2<1)sc.fillRect(x,y,1,1);
+  this.ballShadow=document.createElement('canvas');this.ballShadow.width=14;this.ballShadow.height=6;const bc=this.ballShadow.getContext('2d');bc.fillStyle='#000';
+  for(let y=0;y<6;y++)for(let x=0;x<14;x++)if((x+y)%2===0&&((x-7)/7)**2+((y-3)/3)**2<1)bc.fillRect(x,y,1,1);
  }
  project(x,y,z=0){
   // Preserve the rim's height; compress only the high arc above it to fit 224 lines.
@@ -117,13 +121,13 @@ export class Renderer {
   if(state.mode==='halftime'||state.mode==='finished'){
    c.fillStyle='#000';c.fillRect(59,91,202,36);const label=state.mode==='halftime'?(state.half>=2?'OVERTIME':'HALF TIME'):state.scores[0]>state.scores[1]?'YOU WIN!':state.scores[0]===state.scores[1]?'DRAW GAME':'GAME OVER';
    this.text(label,160,97,'#FFFFFF',2,'center');this.text(`${state.scores[0]} - ${state.scores[1]}`,160,115,'#FFD900',1,'center');
-  }else if(state.message&&state.messageTimer>0){const msg=String(state.message).toUpperCase().replace(/[^A-Z0-9 !+:.-]/g,'').slice(0,24);if(msg)this.text(msg,160,34,'#FFFFFF',msg.length<13?2:1,'center');}
+  }else if(!inspectFX(state).score&&!(state.message==='SUPER SHOT!'&&inspectFX(state).active.some(c=>c.type==='super'))&&state.message&&state.messageTimer>0){const msg=String(state.message).toUpperCase().replace(/[^A-Z0-9 !+:.-]/g,'').slice(0,24);if(msg)this.text(msg,160,34,'#FFFFFF',msg.length<13?2:1,'center');}
   if(state.paused&&!state.rehearsal?.active&&state.mode!=='halftime'&&state.mode!=='finished'){c.fillStyle='#000';c.fillRect(119,94,82,23);this.text('PAUSE',160,99,'#FFFFFF',2,'center');}
  }
- drawHoop(h,side){
+ drawHoop(h,side,cue){
   if(!this.art.ready)return;const c=this.ctx,p=this.project(h.x,h.y,h.z);c.save();c.translate(Math.round(p.x),Math.round(p.y));
   if(side===1)c.scale(-1,1);c.drawImage(this.art.images.hoop,-69,-58);c.restore();
-  c.drawImage(this.art.images.net,Math.round(p.x)-16,Math.round(p.y)-4);
+  drawNativeNet(c,p.x,p.y,side,cue);
  }
  render(state,options={}){
   const c=this.ctx,ball=state.ball||{x:480,y:200,z:0};this.clock=state.elapsed||0;
@@ -149,14 +153,22 @@ export class Renderer {
   if(state.impactFlash>0){c.fillStyle='#FFFFFF';c.fillRect(8,0,304,224);}
   else{c.drawImage(this.art.images.park,Math.round(-224-this.cameraPixel*.65),this.verticalPixel);
    c.drawImage(this.art.images.court,-352-this.cameraPixel,this.verticalPixel);}
-  for(let i=0;i<COURT.hoops.length;i++)this.drawHoop(COURT.hoops[i],i);
+  const fx=inspectFX(state),netFor=side=>fx.active.find(c=>c.type==='net'&&(state.attackDirection?.[c.team]>0?1:0)===side);
+  for(let i=0;i<COURT.hoops.length;i++)this.drawHoop(COURT.hoops[i],i,netFor(i));
   const players=[...state.players].sort((a,b)=>a.y-b.y||a.x-b.x);
   for(const p of players){const ground=this.project(p.x,p.y);c.drawImage(this.shadow,Math.round(ground.x)-17,Math.round(ground.y)-4);}
+  if(ball.mode!=='held'||!ball.attached){const ground=this.project(ball.x,ball.y);c.drawImage(this.ballShadow,Math.round(ground.x)-7,Math.round(ground.y)-2);}
   let ballDrawn=false;
-  const paintBall=()=>{const b=this.ballPosition(state);drawBall(c,b.x,b.y);};
+  const paintBall=()=>{
+   for(const echo of superEchoes(ball)){const p=this.ballPosition({...state,ball:echo});drawSuperBall(c,p.x,p.y,echo.fire);}
+   const b=this.ballPosition(state);if(ball.mode==='shot'&&ball.super&&ball.kind!=='dunk')drawSuperBall(c,b.x,b.y,true);else drawBall(c,b.x,b.y);
+  };
   for(const p of players){if(!ballDrawn&&ball.mode!=='held'&&ball.y<p.y){paintBall();ballDrawn=true;}this.art.player(c,p,state,this.playerPosition(p,state));if(ball.mode==='held'&&ball.ownerId===p.id){paintBall();ballDrawn=true;}}
   if(!ballDrawn)paintBall();
-  if(ball.mode==='dunked'){const hoop=COURT.hoops[state.attackDirection?.[ball.team]>0?1:0],rim=this.project(hoop.x,hoop.y,hoop.z);c.drawImage(this.art.images.net,Math.round(rim.x)-16,Math.round(rim.y)-4);}
+  // Repaint the foreground mesh as the ball passes the rim. The rigid board
+  // stays behind the players; a descending ball is occluded by the net strands.
+  const basket=state.attackDirection?.[ball.team]>0?1:0,hoop=COURT.hoops[basket];
+  if(ball.team!==undefined&&['shot','dunked','scored'].includes(ball.mode)&&Math.abs(ball.x-hoop.x)<26&&ball.z<=hoop.z+8){const rim=this.project(hoop.x,hoop.y,hoop.z);drawNativeNet(c,rim.x,rim.y,basket,netFor(basket));}
   const selected=state.players.find(p=>p.id===state.controlledId);if(selected){const p=this.playerPosition(selected,state),pose=this.art.pose(selected,state);drawPlayerIndicator(c,p.x+pose.headX,p.y+pose.headY-4);}
   this.announcement(state);this.hud.render(c,state,{difficulty:options.difficulty});
   c.fillStyle='#000';c.fillRect(0,0,8,224);c.fillRect(312,0,8,224);

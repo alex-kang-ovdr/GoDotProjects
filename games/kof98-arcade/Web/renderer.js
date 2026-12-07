@@ -1,4 +1,5 @@
 import {SpriteBank} from './sprite-bank.js';
+import {ROSTER} from './roster.js';
 /* Native 320 × 224 renderer. Original atlas pixels never pass through smoothing. */
 const W = 320, H = 224, FLOOR = 187;
 const TAU = Math.PI * 2;
@@ -10,6 +11,8 @@ const CHAR = {
   leona:{name:'LEONA HEIDERN',short:'LEONA',color:'#6dd6cd',skin:['#f4c5a3','#c58d78','#825366'],cloth:['#8ba778','#526f62','#344653'],pants:['#9ba47e','#687b62','#3c5350'],hair:['#65a1db','#3a61a1','#25366c'],accent:'#e3d7b0',glove:'#38414d'},
   ryo:{name:'RYO SAKAZAKI',short:'RYO',color:'#f6ae48',skin:['#f4c58e','#c38357','#844b3c'],cloth:['#f6b53d','#d07626','#86442b'],pants:['#e6a332','#ad6826','#6c3b2b'],hair:['#b67736','#74472b','#e1a354'],accent:'#26263b',glove:'#80472f'}
 };
+const ROSTER_BY_ID=Object.fromEntries(ROSTER.map(character=>[character.id,character]));
+function hudName(id){const character=ROSTER_BY_ID[id];return character?.short||character?.name||id;}
 function canvas(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c;}
 function poly(c,points,fill,stroke=null,width=1){c.beginPath();c.moveTo(Math.round(points[0][0]),Math.round(points[0][1]));for(let i=1;i<points.length;i++)c.lineTo(Math.round(points[i][0]),Math.round(points[i][1]));c.closePath();if(fill){c.fillStyle=fill;c.fill();}if(stroke){c.strokeStyle=stroke;c.lineWidth=width;c.lineJoin='miter';c.stroke();}}
 function line(c,points,col,width=1){c.beginPath();c.moveTo(points[0][0],points[0][1]);for(let i=1;i<points.length;i++)c.lineTo(points[i][0],points[i][1]);c.strokeStyle=col;c.lineWidth=width;c.stroke();}
@@ -276,22 +279,12 @@ export class Renderer {
   const key=`${f.id}:${state}:${frame}:${state==='attack'?attack:''}:${stance}`;
   if(!this.sprites.has(key))this.sprites.set(key,drawSprite(f.id,state,frame,attack,stance));return this.sprites.get(key);
  }
- drawFighter(f,c=this.c){
+ drawFighter(f,c=this.c,effects=true){
   const x=Math.round(f.x/2),y=FLOOR-Math.round((f.y||0)/2);
-  if(this.spriteBank.drawFighter(c,f,x,y))return;
-  c.save();c.translate(x,y);c.scale(f.facing===-1?-1:1,1);c.drawImage(this.sprite(f),-50,-116);c.restore();
+  this.spriteBank.drawFighter(c,f,x,y,effects);
  }
- portrait(id,target){
-  if(this.spriteBank.portrait(id,target))return;
-  const c=target.getContext('2d'),a=CHAR[id]||CHAR.kyo,w=target.width,h=target.height;c.imageSmoothingEnabled=false;
-  if(!this.portraits.has(id)){
-   const pic=canvas(90,125),p=pic.getContext('2d');p.imageSmoothingEnabled=false;
-   const g=p.createLinearGradient(0,0,90,125);g.addColorStop(0,'#29374c');g.addColorStop(.6,a.color+'88');g.addColorStop(1,'#152033');p.fillStyle=g;p.fillRect(0,0,90,125);
-   for(let i=-125;i<130;i+=13)poly(p,[[i,0],[i+4,0],[i+129,125],[i+125,125]],'#ffffff0d');
-   const s=drawSprite(id,'idle',0);p.drawImage(s,24,12,54,75,0,0,90,125);
-   rect(p,0,122,90,3,a.color);this.portraits.set(id,pic);
-  }
-  c.clearRect(0,0,w,h);c.drawImage(this.portraits.get(id),0,0,w,h);
+ portrait(id,target,options){
+  return this.spriteBank.portrait(id,target,options);
  }
  hud(g){
   const c=this.c,fs=g.fighters||[],indices=g.teamIndex||[0,0];
@@ -301,12 +294,7 @@ export class Renderer {
    const f=fs[side]||{id:side?'iori':'kyo',hp:1000,maxHp:1000,power:0},right=side===1;
    const portraitX=right?288:0,edge=right?'#ed3425':'#102ce9';
    poly(c,right?[[288,2],[317,2],[319,5],[319,33],[272,33],[267,27],[288,27]]:[[2,2],[30,2],[32,5],[32,27],[53,27],[48,33],[0,33],[0,5]],edge,'#ffffff',1);
-   if(!this.spriteBank.drawHudPortrait(c,f.id,portraitX,3,right)){
-    c.save();c.beginPath();c.rect(portraitX+1,3,30,28);c.clip();
-    const sprite=this.sprite({...f,state:'idle',animTick:0});
-    if(right){c.translate(portraitX+32,3);c.scale(-1,1);c.drawImage(sprite,38,13,28,28,0,0,32,28);}
-    else c.drawImage(sprite,38,13,28,28,portraitX,3,32,28);c.restore();
-   }
+   this.spriteBank.drawHudPortrait(c,f.id,portraitX,3,right);
    const bx=right?175:32,by=12,bw=113,hp=Math.max(0,Math.min(1,(f.hp||0)/(f.maxHp||1000)));
    if(this.healthTrail[side]<f.hp||g.phase==='intro')this.healthTrail[side]=f.hp;
    else this.healthTrail[side]=Math.max(f.hp,this.healthTrail[side]-6);
@@ -314,10 +302,10 @@ export class Renderer {
    for(let yy=by+1;yy<by+10;yy++)for(let xx=bx+1;xx<bx+bw-1;xx++)if((xx+yy)%2===0)rect(c,xx,yy,1,1,'#91a9a8');
    const lifeW=Math.round((bw-2)*hp),trailW=Math.round((bw-2)*this.healthTrail[side]/(f.maxHp||1000)),lifeX=bx+1+(right?bw-2-lifeW:0),trailX=bx+1+(right?bw-2-trailW:0);
    rect(c,trailX,by+1,trailW,9,'#dd2918');rect(c,lifeX,by+1,lifeW,9,hp<.2?'#e64816':'#63dc00');rect(c,lifeX,by+1,lifeW,1,hp<.2?'#ffc53c':'#a9ff59');rect(c,lifeX,by+9,lifeW,1,hp<.2?'#9c2200':'#2c9300');
-   const short=CHAR[f.id]?.short||f.id;
+   const short=hudName(f.id);
    pixelText(c,short,right?270:50,27,{align:right?'right':'left',color:right?'#ffc0a0':'#bdd9ff',outline:'#111723',slant:.2});
    const reserve=teams[side].filter((_,n)=>n>indices[side]);
-   reserve.forEach((id,n)=>pixelText(c,CHAR[id]?.short||id,right?304:17,38+n*8,{align:right?'right':'left',color:'#b3c2d6',outline:'#182431'}));
+   reserve.forEach((id,n)=>pixelText(c,hudName(id),right?304:17,38+n*8,{align:right?'right':'left',color:'#b3c2d6',outline:'#182431'}));
   }
   pixelText(c,'1P',34,1,{color:'#9ed7ff',outline:'#1a244d'});
   pixelText(c,String((g.stats?.damage||0)*10).padStart(6,'0'),135,1,{align:'right',color:'#bce3ff',outline:'#132a45'});
@@ -344,19 +332,21 @@ export class Renderer {
  }
 
  draw(g){
-  const c=this.c;this.tick=g.tick||this.tick+1;const stage=g.stage||'osaka';if(!this.stages[stage])this.stages[stage]=drawCity(canvas(W,H).getContext('2d'),stage);
+  const c=this.c;this.tick=Number.isFinite(g.tick)?g.tick:this.tick+1;const stage=g.stage||'osaka';if(!this.stages[stage])this.stages[stage]=drawCity(canvas(W,H).getContext('2d'),stage);
   c.save();c.clearRect(0,0,W,H);const shake=g.shake||0;if(shake)c.translate(Math.round(Math.sin(this.tick*3.7)*Math.min(3,shake)),Math.round(Math.cos(this.tick*2.2)*Math.min(2,shake*.5)));
-  const originalStage=this.spriteBank.drawStage(c,stage,this.tick);
+  if(g.sourceShake&&g.settings?.effects!==false){const s=g.sourceShake;c.translate(0,Math.round(s.amplitude*Math.sin((s.phase+s.age*s.frequency)*Math.PI/180)));}
+  const stageTick=g.settings?.stageMotion===false?0:Math.max(0,this.tick-(g.stageStartTick||0));
+  const originalStage=this.spriteBank.drawStage(c,stage,stageTick);
   if(!originalStage)c.drawImage(this.stages[stage],0,0);
   // Only the fallback stage receives procedural atmosphere.
   for(let i=0;!originalStage&&i<7;i++){const x=(i*57+this.tick*.08)%340-10,y=70+(i*17%67);rect(c,x,y,2,1,'#eec8a44a');}
   for(let i=0;!originalStage&&i<6;i++){const x=79+i*30,y=161;rect(c,x+Math.floor(Math.sin(this.tick/18+i)*2),y-2,2,3,'#b3a194');}
   const fs=g.fighters||[];
   if(g.settings?.shadows!==false){for(const f of fs){const x=Math.round(f.x/2),y=FLOOR+1,shrink=Math.max(.4,1-(f.y||0)/320);for(let row=0;row<5;row++){const half=Math.round([12,21,25,21,12][row]*shrink);rect(c,x-half,y+row-2,half*2,1,'#00000080');}}}
-  if((g.effects||[]).some(e=>e.type==='super'&&e.life>e.maxLife-16)){rect(c,0,35,320,173,Math.floor(this.tick/3)%2?'#542d7b66':'#172a6066');}
+  this.spriteBank.drawFx(c,g,'behind');
+  this.spriteBank.drawAfterimages(c,g);
   for(const f of fs){
-   if(f.state==='roll'){c.globalAlpha=.22;c.save();c.translate(-f.facing*6,0);this.drawFighter(f);c.restore();c.globalAlpha=1;}
-   this.drawFighter(f);
+   this.drawFighter(f,c,g.settings?.effects!==false);
   }
   for(const p of g.projectiles||[]){
    if(this.spriteBank.drawProjectile(c,p,this.tick))continue;
@@ -380,6 +370,7 @@ export class Renderer {
    }c.restore();
   }
   for(const e of g.effects||[]){
+   if(e.restored||g.settings?.effects===false)continue;
    const x=Math.round(e.x/2),y=Math.round(FLOOR-e.y/2),life=e.life??10,max=e.maxLife||20,t=1-life/max;
    if((e.type==='hit'||e.type==='block')&&this.spriteBank.drawEffect(c,e.type,e.spriteId||fs[e.owner??0]?.id||'kyo',x,y,Math.max(0,max-life),e.facing??e.face??fs[e.owner??0]?.facing??1))continue;
    if(e.type==='block'){
@@ -389,14 +380,20 @@ export class Renderer {
     for(let j=0;j<5;j++){const an=j*TAU/5+this.tick*.08;rect(c,Math.cos(an)*(8+t*28),Math.sin(an)*(8+t*22),2,2,col);}c.restore();
    }
   }
+  this.spriteBank.drawFx(c,g,'front');
+  if(!(g.settings?.effects!==false&&g.fxData?.active.some(e=>e.kind==='screen')))this.spriteBank.drawStage(c,stage,stageTick,{foreground:true});
   if(g.settings?.hitboxes){
-   for(const f of fs){const hurts=g.getHurtboxes?.(f)??[g.getHurtbox?.(f)],hits=g.getHitboxes?.(f)??[g.getHitbox?.(f)];for(const [boxes,col]of [[hurts,'#75edb5'],[hits,'#ff557d']])for(const box of boxes)if(box){c.strokeStyle=col;c.fillStyle=col+'15';c.lineWidth=1;const x=box.x/2,y=FLOOR-(box.y+box.h)/2;c.fillRect(x,y,box.w/2,box.h/2);c.strokeRect(Math.round(x)+.5,Math.round(y)+.5,Math.round(box.w/2),Math.round(box.h/2));}}for(const p of g.projectiles||[]){c.strokeStyle='#ffbd63';c.strokeRect((p.x-p.radius)/2,FLOOR-(p.y+p.radius)/2,p.radius,p.radius);}
+   const outlines=(boxes,color)=>{for(const box of boxes||[])if(box){c.strokeStyle=color;c.fillStyle=color+'15';c.lineWidth=1;const x=box.x/2,y=FLOOR-(box.y+box.h)/2;c.fillRect(x,y,box.w/2,box.h/2);c.strokeRect(Math.round(x)+.5,Math.round(y)+.5,Math.round(box.w/2),Math.round(box.h/2));}};
+   for(const f of fs){outlines(g.getHurtboxes?.(f)??[g.getHurtbox?.(f)],'#75edb5');outlines(g.getHitboxes?.(f)??[g.getHitbox?.(f)],'#ff557d');}
+   for(const p of g.projectiles||[])outlines(g.getProjectileHitboxes?.(p),'#ffbd63');
+   for(const e of g.fxData?.active||[])outlines(g.fxData.hitboxes(e,g),'#ffbd63');
   }
   for(let side=0;side<2;side++){const combo=Array.isArray(g.combo)?g.combo[side]:0;if(combo>=2){const x=side?304:15;pixelText(c,`RUSH ${combo} HITS`,x,60,{align:side?'right':'left',color:'#ffffff',outline:'#123ac0'});}}
   c.restore();this.hud(g);
   const phase=g.phase||'fight',pt=g.phaseTick||0;
   if(phase==='intro'){
-   const label=g.message||((pt<65)?`ROUND ${g.round||1}`:'FIGHT!');this.banner(label,phase==='intro'&&pt>=65?'#ffd08c':'#f7e5cd',phase==='intro'&&pt>=65?25:20);
+   const bannerTick=pt-(g.introFrames||0),label=g.message??(bannerTick<40?`ROUND ${g.round||1}`:bannerTick<78?'READY':'FIGHT!');
+   if(label&&bannerTick>=0)this.banner(label,bannerTick>=78?'#ffd08c':'#f7e5cd',bannerTick>=78?25:20);
   }else if(phase==='roundEnd')this.banner(g.message||'K.O.','#ffd699',30);
   else if(phase==='matchEnd'){
    rect(c,0,77,320,67,'#10182bd9');text(c,g.message||(g.winner===0?'YOU WIN!':g.winner===-1?'DRAW GAME':'GAME OVER'),160,107,(g.message||'').length>12?19:24,g.winner===0?'#ffd18a':g.winner===-1?'#d2c9e8':'#f29a9d','center');text(c,'THE KING OF FIGHTERS',160,125,7,'#b6b8cc','center');

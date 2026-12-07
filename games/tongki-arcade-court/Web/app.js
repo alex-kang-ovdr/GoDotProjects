@@ -4,6 +4,7 @@ import {Thumbstick} from './thumbstick.js';
 import {InputLatch} from './input-latch.js';
 import {MOTIONS} from './motions.js';
 import {MotionInspector} from './motion-inspector.js';
+import {characterProfile} from './characters.js';
 
 const $=id=>document.getElementById(id);
 const $$=query=>[...document.querySelectorAll(query)];
@@ -148,7 +149,7 @@ $('copy-state').addEventListener('click',async()=>{try{await navigator.clipboard
 $('clear-log').addEventListener('click',()=>{game.events.length=0;updateUI();toast('이벤트 로그를 비웠습니다.');});
 function renderRoster(team,target){
  const players=game.state.players.filter(p=>p.team===team),inner=players.filter(p=>p.role==='inner'&&p.alive).slice(0,4),fallen=players.filter(p=>!p.alive);while(inner.length<4&&fallen.length)inner.push(fallen.shift());
- const outer=players.filter(p=>p.role==='outer'&&p.alive),rows=inner.map(p=>{const row=document.createElement('div');row.className=`roster-row ${p.id===game.state.selectedId?'selected':''}`;const n=document.createElement('span');n.className='roster-number';n.textContent=p.number;const name=document.createElement('span');name.className='roster-name';name.textContent=p.name;const bar=document.createElement('span');bar.className=`roster-bar ${team?'away':''}`;const fill=document.createElement('i');fill.style.width=`${clamp(p.hp/p.maxHp*100,0,100)}%`;bar.append(fill);const hp=document.createElement('span');hp.className='roster-hp';hp.textContent=p.alive?Math.ceil(p.hp):'OUT';row.append(n,name,bar,hp);return row;});
+ const outer=players.filter(p=>p.role==='outer'&&p.alive),rows=inner.map(p=>{const row=document.createElement('div');row.className=`roster-row ${p.id===game.state.selectedId?'selected':''}`;const n=document.createElement('span');n.className='roster-number';n.textContent=p.number;const name=document.createElement('span');name.className='roster-name';name.textContent=p.name;name.title=characterProfile(p.team,p.kind).sourceName||p.name;const bar=document.createElement('span');bar.className=`roster-bar ${team?'away':''}`;const fill=document.createElement('i');fill.style.width=`${clamp(p.hp/p.maxHp*100,0,100)}%`;bar.append(fill);const hp=document.createElement('span');hp.className='roster-hp';hp.textContent=p.alive?Math.ceil(p.hp):'OUT';row.append(n,name,bar,hp);return row;});
  const bench=document.createElement('div');bench.className='roster-bench';bench.append(document.createTextNode(`외야 ${outer.length}명 `));for(let i=0;i<3;i++){const dot=document.createElement('span');dot.className=`bench-dot ${i>=outer.length?'out':''}`;bench.append(dot);}target.classList.toggle('away-roster',team===1);target.replaceChildren(...rows,bench);
 }
 function updateUI(){

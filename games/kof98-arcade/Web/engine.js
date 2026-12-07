@@ -1,6 +1,7 @@
 import {Arena,ROSTER,COMMAND_LIST,SIM_HZ} from './core.js';
 import {Renderer} from './renderer.js';
 import {AudioSystem} from './audio.js';
+import {FxSystem} from './fx-runtime.js';
 export {ROSTER,COMMAND_LIST};
 
 const KEYMAP={
@@ -20,7 +21,7 @@ export class Game extends Arena {
     window.addEventListener('blur',()=>{this.releaseAll();if(this.phase==='fight'||this.phase==='intro')this.pause(true);});
     document.addEventListener('visibilitychange',()=>{if(document.hidden){this.releaseAll();if(this.phase==='fight'||this.phase==='intro')this.pause(true);}this._last=0;});
     this.ready=this.renderer.ready.then(()=>{
-      this.motionData=this.renderer.spriteBank.motionSource;this.assetsReady=true;this.assetsLoading=false;this.publishState();return true;
+      this.motionData=this.renderer.spriteBank.motionSource;this.fxData=new FxSystem(this.motionData);this.assetsReady=true;this.assetsLoading=false;this.publishState();return true;
     }).catch(error=>{
       this.assetError='픽셀 리소스를 불러오지 못했습니다. 새로고침해 주세요.';this.assetsLoading=false;console.error('Sprite loading failed',error);this.publishState();return false;
     });
@@ -30,8 +31,10 @@ export class Game extends Arena {
     const m=KEYMAP[e.code];if(!m)return;if(m[1]===1&&this.mode!=='versus')return;
     // Key-up must always clear the held key, even if a settings control gained focus.
     if(down&&e.target instanceof HTMLElement&&e.target.closest('input,select,textarea,[contenteditable="true"],dialog[open]'))return;
+    const nativeButtonActivation=['Space','NumpadEnter'].includes(e.code)&&e.target instanceof HTMLElement&&e.target.closest('button');
+    if(down&&nativeButtonActivation)return;
     if(this.phase==='select'||this.assetsLoading)return;
-    e.preventDefault();if(down)this.unlockAudio();
+    if(!nativeButtonActivation)e.preventDefault();if(down)this.unlockAudio();
     if(down)this.keys.add(e.code);else this.keys.delete(e.code);
     const actions=new Set();for(const k of this.keys){const mapped=KEYMAP[k];if(mapped&&mapped[1]===m[1])actions.add(mapped[0]);}
     this.replaceSource('keyboard',actions,m[1]);
@@ -76,6 +79,19 @@ export class Game extends Arena {
   toSelect(){this._loadToken++;this.assetsLoading=!this.assetsReady&&!this.assetError;this.releaseAll();super.toSelect();this.audio.setScene('select');this.publishState();}
   setOption(k,v){super.setOption(k,v);this.publishState();}
   command(name){if(this.assetsLoading||this.assetError)return;super.command(name);if(name==='step'){this.releaseAll();this.audio.setScene('pause');}this.publishState();}
+  techniqueStatus(player,id){
+    if(!this.assetsReady||this.assetsLoading)return {allowed:false,reason:'동작 준비 중',queued:false};
+    if(this.assetError)return {allowed:false,reason:'리소스 로딩 실패',queued:false};
+    if(player===1&&this.mode!=='versus')return {allowed:false,reason:'로컬 2P에서 사용',queued:false};
+    return super.techniqueStatus(player,id);
+  }
+  requestTechnique(player,id){
+    const status=this.techniqueStatus(player,id);
+    if(!status.allowed)return {accepted:false,reason:status.reason,queued:false};
+    const result=super.requestTechnique(player,id);
+    if(result.accepted)this.unlockAudio();
+    this.publishState();return result;
+  }
   async unlockAudio(){try{await this.audio.unlock();}catch{/* Sound is optional on browsers without AudioContext. */}}
   setMuted(value){this.audio.setMuted(value);if(!value)this.unlockAudio();this.publishState();}
   handleEvent(e){
@@ -113,6 +129,6 @@ export class Game extends Arena {
     this._updates+=elapsed;if(this._updates>=80){this._updates=0;this.publishState();}
     requestAnimationFrame(this._loop);
   }
-  getState(){return {...super.getState(),fps:this.fps??60,muted:this.audio?.muted??true,assetsReady:this.assetsReady??false,assetsLoading:this.assetsLoading??true,assetError:this.assetError||'',motions:this.fighters.map(f=>this.motionData?.describe(f)||null)};}
+  getState(){return {...super.getState(),fps:this.fps??60,muted:this.audio?.muted??true,assetsReady:this.assetsReady??false,assetsLoading:this.assetsLoading??true,assetError:this.assetError||'',motions:this.fighters.map(f=>this.motionData?.describe(f)||null),fx:this.fxData?.describe()||{count:0,actions:[]}};}
   publishState(){if(this.externalUpdate)this.externalUpdate(this.getState());}
 }

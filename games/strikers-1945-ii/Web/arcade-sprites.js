@@ -1,3 +1,4 @@
+import { createBossArt } from './arcade-boss-art.js';
 // Arcade material sprite renderer. Independently drawn pixel geometry with
 // directional metal shading, solid occlusion, engraved seams and selected-plane colors.
 // All canvases are built once by ArcadeArt; no runtime image requests.
@@ -92,41 +93,8 @@ function planeEnemy(kind){const heavy=kind==='heavy'||kind==='carrier',sz=heavy?
   }return s;
 }
 
-function tankSprite(){const s=canvas(26,30),c=s.getContext('2d');rect(c,'#17211f',4,5,19,22);for(const x of [4,19]){rect(c,'#3b4235',x,5,4,21);for(let y=6;y<26;y+=3){rect(c,'#797d65',x,y,4,1);rect(c,'#1e2925',x,y+1,1,1);}}panel(c,8,6,11,18);rect(c,'#a5ac82',10,8,7,3);vent(c,10,17,7,2);turret(c,13,14,6,1);return s;}
-function boatSprite(){const s=canvas(30,44),c=s.getContext('2d');poly(c,'#132727',[[14,1],[19,7],[23,21],[22,38],[18,42],[9,42],[6,37],[6,18],[10,7]]);poly(c,'#899486',[[14,3],[17,8],[21,21],[20,37],[17,40],[10,40],[8,36],[8,20],[11,8]]);line(c,'#d3c9a5',14,4,9,19);line(c,'#b5b89c',9,20,9,36);panel(c,10,18,10,13);cockpit(c,12,19,6,4);rect(c,'#3f5146',12,25,5,6);rect(c,'#171f22',12,25,5,2);turret(c,14,12,4,1);turret(c,14,35,4,1);return s;}
-
-function rawBoss(i){const s=canvas(174,112),c=s.getContext('2d'),m=87;
-  const palettes=[['#182924','#526454','#91a08a','#d2ceb1'],['#232f32','#637873','#a4b6a1','#dedbbd'],['#202b29','#6e7860','#b0b492','#d7cd9e'],['#3b3228','#998568','#c8b48b','#ecdbac'],['#202e30','#5c7978','#8facaa','#ccdad1'],['#232c3a','#596d83','#9aaac3','#d1d9de'],['#282e2a','#6f7b65','#afb598','#e1d5a7'],['#27262e','#675c65','#a7928e','#e4c7a7']];
-  const p=palettes[i],dark=p[0],mid=p[1],light=p[2],hi=p[3];
-  const armor=(x,y,w,h)=>panel(c,x,y,w,h,p);
-  if(i===1||i===4){
-    for(const x of [34,116]){poly(c,dark,[[x+10,3],[x+21,3],[x+30,18],[x+30,88],[x+22,105],[x+7,105],[x,90],[x,20]]);poly(c,mid,[[x+11,5],[x+20,5],[x+28,19],[x+28,87],[x+21,102],[x+9,102],[x+2,89],[x+2,21]]);line(c,hi,x+3,23,x+3,87);line(c,light,x+10,8,x+20,8);for(let y=20;y<91;y+=18)armor(x+5,y,20,15);turret(c,x+15,28,8,1,light);turret(c,x+15,78,8,1,light);vent(c,x+7,47,16,5);}
-    armor(58,28,61,45);armor(63,34,49,30);for(const y of [37,64]){rect(c,dark,25,y,124,5);rect(c,light,27,y,120,2);}
-    armor(72,8,30,87);cockpit(c,77,18,20,12);armor(78,40,18,27);vent(c,80,42,14,6);turret(c,87,82,10,1,light);rect(c,'#b2523c',82,15,10,3);for(const x of [38,130])rect(c,'#dfb259',x,13,5,3);
-    if(i===4){for(const x of [9,150]){armor(x,41,16,42);vent(c,x+3,46,10,8);ellipse(c,'#e8b56e',x+8,83,4,5);}rect(c,'#a94233',77,54,20,6);}
-  }else if(i===2||i===3||i===6){
-    for(const x of [20,123]){rect(c,dark,x,23,31,74);rect(c,'#393e35',x+2,25,27,69);for(let y=25;y<94;y+=6){rect(c,light,x+3,y,25,2);rect(c,'#242b27',x+3,y+3,25,2);rect(c,mid,x+3,y+3,5,2);rect(c,mid,x+23,y+3,5,2);}}
-    poly(c,dark,[[42,19],[64,8],[112,8],[133,19],[139,88],[122,103],[53,103],[36,88]]);poly(c,mid,[[44,21],[65,11],[111,11],[130,21],[136,86],[121,100],[55,100],[39,86]]);line(c,hi,47,23,65,13);line(c,hi,65,13,110,13);for(const x of [46,105]){armor(x,28,24,51);vent(c,x+4,33,16,5);turret(c,x+12,68,8,1,light);}armor(70,15,35,75);armor(75,21,25,20);cockpit(c,78,24,19,10);turret(c,87,64,18,1,light);for(const x of [79,89]){rect(c,dark,x,68,7,36);rect(c,light,x+1,69,3,33);rect(c,hi,x+1,70,1,28);rect(c,dark,x-1,99,9,5);}for(const x of [56,111]){rect(c,'#ba573e',x,84,8,4);rect(c,'#e9be70',x,83,8,1);}if(i===6){armor(7,42,18,35);armor(148,42,18,35);turret(c,16,52,7,1);turret(c,157,52,7,1);rect(c,'#80d5c9',79,17,16,3);}
-  }else if(i===7){
-    poly(c,dark,[[82,3],[92,3],[104,20],[137,23],[161,45],[165,74],[146,89],[119,82],[110,104],[64,104],[55,82],[28,89],[9,74],[13,45],[37,23],[70,20]]);
-    poly(c,mid,[[83,6],[91,6],[102,24],[136,26],[157,46],[160,72],[145,84],[116,78],[107,100],[67,100],[58,78],[29,84],[14,72],[17,46],[39,26],[72,24]]);
-    for(const x of [20,119]){armor(x,39,35,36);armor(x+4,29,27,17);vent(c,x+7,49,21,7);turret(c,x+17,78,9,1,light);line(c,'#ba5548',x+3,39,x+31,39);}
-    for(let r=29;r>4;r-=4)ring(c,r%8?'#c0aa8d':'#613f44',r%8?'#6d5551':'#432d37',87,53,r);
-    ellipse(c,'#261b2d',87,53,17,22);ellipse(c,'#9c3444',87,53,14,19);ellipse(c,'#f16f54',85,50,9,12);ellipse(c,'#ffcf83',83,47,4,7);rect(c,'#ffcda4',81,43,3,5);for(const x of [62,105])armor(x,80,9,21);armor(76,81,23,19);vent(c,80,84,15,4);line(c,hi,78,11,95,11);rect(c,'#d55843',82,15,10,4);
-  }else{
-    const swept=i===5;
-    poly(c,dark,[[79,4],[95,4],[104,29],[144,40],[169,52],[169,67],[111,65],[104,85],[119,98],[117,107],[57,107],[55,98],[70,85],[63,65],[5,67],[5,52],[30,40],[70,29]]);
-    poly(c,mid,[[81,6],[93,6],[102,32],[143,43],[166,54],[166,64],[109,62],[101,86],[115,99],[114,104],[60,104],[59,99],[73,86],[65,62],[8,64],[8,54],[32,43],[72,32]]);
-    poly(c,light,[[81,8],[92,8],[99,34],[142,45],[161,54],[161,57],[104,50],[97,37],[78,37],[70,50],[13,57],[13,54],[33,45],[75,34]]);
-    line(c,hi,11,54,35,44);line(c,hi,139,44,163,54);line(c,hi,81,8,91,8);
-    for(const x of [27,53,115,141]){armor(x-6,32,13,43);rect(c,dark,x-5,72,11,8);rect(c,'#99a294',x-3,73,7,4);rect(c,'#2c3938',x-3,78,7,3);vent(c,x-3,40,7,5);line(c,'#ddd6b6',x-11,31,x+11,31);}
-    armor(75,31,24,54);cockpit(c,78,15,18,20);rect(c,hi,81,12,12,3);vent(c,78,48,18,7);turret(c,87,79,9,1,light);for(const x of [37,135])turret(c,x,58,7,1,light);rect(c,'#bc523d',79,38,16,3);for(const x of [15,151])roundel(c,x+3,59,'#c44b38');for(let x=65;x<110;x+=7)rect(c,dark,x,100,3,2);
-    if(swept){poly(c,'#6b8299',[[12,58],[70,45],[74,60],[33,78],[12,76]]);poly(c,'#6b8299',[[162,58],[104,45],[100,60],[141,78],[162,76]]);line(c,'#c9d5dd',14,59,69,47);line(c,'#c9d5dd',105,47,160,59);for(const x of [70,98]){rect(c,dark,x,75,7,20);rect(c,'#ffb674',x+2,92,3,7);}}
-  }
-  for(const [x,y] of [[73,33],[100,33],[65,94],[108,94]]){rect(c,hi,x,y,1,1);rect(c,dark,x+1,y+1,1,1);}
-  return s;
-}
-
+function tankSprite(dynamicTurret=false){const s=canvas(26,30),c=s.getContext('2d');rect(c,'#17211f',4,5,19,22);for(const x of [4,19]){rect(c,'#3b4235',x,5,4,21);for(let y=6;y<26;y+=3){rect(c,'#797d65',x,y,4,1);rect(c,'#1e2925',x,y+1,1,1);}}panel(c,8,6,11,18);rect(c,'#a5ac82',10,8,7,3);vent(c,10,17,7,2);if(!dynamicTurret)turret(c,13,14,6,1);return s;}
+function boatSprite(dynamicTurret=false){const s=canvas(30,44),c=s.getContext('2d');poly(c,'#132727',[[14,1],[19,7],[23,21],[22,38],[18,42],[9,42],[6,37],[6,18],[10,7]]);poly(c,'#899486',[[14,3],[17,8],[21,21],[20,37],[17,40],[10,40],[8,36],[8,20],[11,8]]);line(c,'#d3c9a5',14,4,9,19);line(c,'#b5b89c',9,20,9,36);panel(c,10,18,10,13);cockpit(c,12,19,6,4);rect(c,'#3f5146',12,25,5,6);rect(c,'#171f22',12,25,5,2);if(!dynamicTurret){turret(c,14,12,4,1);turret(c,14,35,4,1);}return s;}
 
 // Eight material tones reproduce the strong black-to-ivory range of the arcade
 // screenshots, while retaining deliberately distinct aircraft paint colors.
@@ -201,69 +169,12 @@ function planeMarkings(c,id){
     rect(c,navy,19,12,4,13);rect(c,'#d9e7e2',19,14,1,7);rect(c,'#fff4e7',20,27,2,7);rect(c,'#d0ae7d',16,35,10,2);
   }
 }
-function cylinder(c,x,y,w,h,p,vertical=true){
-  rect(c,p[0],x+1,y+2,w+2,h+2);
-  if(vertical){for(let k=0;k<w;k++){const u=k/Math.max(1,w-1),v=Math.pow(Math.sin(Math.PI*u),.6),ix=Math.round(1+v*4);rect(c,p[ix],x+k,y,1,h);}for(let yy=y+3;yy<y+h-1;yy+=8){line(c,p[0],x,yy,x+w-1,yy);line(c,p[3],x+1,yy+1,x+w-2,yy+1);}}
-  else{for(let k=0;k<h;k++){const u=k/Math.max(1,h-1),ix=Math.round(1+Math.pow(Math.sin(Math.PI*u),.6)*4);rect(c,p[ix],x,y+k,w,1);}for(let xx=x+4;xx<x+w-1;xx+=9)line(c,p[0],xx,y,xx,y+h-1);}
-  line(c,p[6],x+1,y+1,x+w-2,y+1);rect(c,p[0],x,y+h-1,w,1);
-}
 function gunPod(c,x,y,r,p,barrels=2){
   ellipse(c,p[0],x+2,y+3,r+2,r+1);ellipse(c,p[1],x,y,r,r);ellipse(c,p[3],x-1,y-1,r-1,r-1);ellipse(c,p[4],x-2,y-2,r-3,r-3);
   line(c,p[6],x-r+3,y-r+2,x+2,y-r+1);line(c,p[2],x-r+1,y+1,x+r-1,y+1);
   for(let k=0;k<barrels;k++){const xx=x+(k-(barrels-1)/2)*4;rect(c,p[0],xx-2,y+1,4,r+11);rect(c,p[3],xx-1,y+1,2,r+10);rect(c,p[6],xx-1,y+1,1,r+7);rect(c,p[0],xx-2,y+r+8,4,3);rect(c,p[2],xx-1,y+r+8,2,1);}
   rect(c,p[6],x-4,y-4,2,1);rect(c,p[0],x+2,y-3,2,2);
 }
-function bossDetail(s,i){
-  const c=s.getContext('2d'),p=i===3?RAMPS.sand:i===7?RAMPS.dark:i===1||i===4||i===5?RAMPS.steel:RAMPS.olive;
-  // Dense relief detail is laid over the broad armor silhouettes. Recesses and
-  // tubing are opaque pixels, with left/top light and lower/right shadows.
-  if(i===0||i===5){
-    for(const x of [27,53,115,141]){
-      cylinder(c,x-5,33,11,39,p);ellipse(c,p[0],x,74,5,4);ellipse(c,p[3],x-1,73,3,2);rect(c,p[6],x-2,71,3,1);
-      line(c,p[0],x-9,31,x+10,31);line(c,p[6],x-8,30,x+8,30);rect(c,p[0],x-1,26,3,5);
-    }
-    for(const x of [36,137])gunPod(c,x,55,7,p,2);
-    panel(c,72,35,29,38,[p[0],p[2],p[4],p[6]]);vent(c,78,43,16,7);rect(c,'#ffb126',79,37,16,2);
-    gunPod(c,87,80,9,p,2);for(const x of [15,40,126,151]){rect(c,p[6],x,56,7,1);rect(c,p[0],x,58,7,1);}
-  }else if(i===1||i===4){
-    for(const x of [49,131]){gunPod(c,x,27,8,p,2);gunPod(c,x,78,8,p,2);cylinder(c,x-7,43,14,22,p);}
-    cylinder(c,73,33,11,36,p);cylinder(c,90,33,11,36,p);panel(c,77,15,20,15,[p[0],p[2],p[5],p[7]]);cockpit(c,80,18,14,6);
-    gunPod(c,87,84,10,p,3);for(const x of [30,145]){line(c,p[1],x,27,x,83);line(c,p[6],x-1,27,x-1,83);}
-    for(const x of [65,108])for(let y=35;y<73;y+=7){rect(c,p[0],x,y,2,4);rect(c,p[4],x+2,y,1,4);}
-  }else if(i===2||i===3||i===6){
-    for(const x of [22,125]){
-      rect(c,p[0],x,25,27,71);for(let y=26;y<95;y+=5){rect(c,p[2],x+1,y,24,3);rect(c,p[5],x+2,y,23,1);rect(c,p[1],x+6,y+1,12,2);rect(c,p[0],x+6,y+2,12,1);}
-      for(const xx of [x+3,x+21])for(let y=29;y<90;y+=10){ellipse(c,p[0],xx,y,3,4);ellipse(c,p[3],xx-1,y-1,2,3);}
-    }
-    for(const x of [48,105]){panel(c,x,23,21,29,[p[0],p[3],p[5],p[6]]);vent(c,x+4,29,13,5);gunPod(c,x+10,68,9,p,2);}
-    cylinder(c,74,15,26,23,p);gunPod(c,87,60,17,p,2);
-    for(const x of [73,98]){line(c,p[0],x,83,x,101);line(c,p[5],x-1,83,x-1,100);}
-    for(let yy=83;yy<101;yy+=5){rect(c,p[0],80,yy,14,3);rect(c,p[4],81,yy,12,1);}
-  }else{
-    // Final machine: articulated charcoal/steel limbs and an inset reactor.
-    for(const side of [-1,1]){
-      const tr=(xx,yy)=>[87+side*xx,yy];
-      poly(c,p[0],[tr(33,20),tr(57,24),tr(74,48),tr(72,79),tr(55,98),tr(44,91),tr(58,70),tr(53,47),tr(32,40)]);
-      poly(c,p[3],[tr(35,21),tr(54,27),tr(68,48),tr(66,74),tr(54,89),tr(49,88),tr(61,69),tr(56,45),tr(34,36)]);
-      poly(c,p[5],[tr(35,21),tr(51,26),tr(57,42),tr(52,42),tr(47,30),tr(35,28)]);
-      line(c,p[7],87+side*37,22,87+side*51,28);line(c,p[6],87+side*64,48,87+side*62,71);
-      ellipse(c,p[0],87+side*52,42,8,8);ellipse(c,p[4],87+side*51,41,6,6);ellipse(c,p[1],87+side*51,41,3,3);rect(c,p[6],87+side*51-2,37,4,1);
-      for(let yy=51;yy<70;yy+=5){line(c,p[0],87+side*59,yy,87+side*66,yy);line(c,p[5],87+side*59,yy+1,87+side*64,yy+1);}
-      gunPod(c,87+side*32,76,7,p,2);
-    }
-    ellipse(c,p[0],87,54,23,28);ellipse(c,p[3],86,52,20,24);ellipse(c,p[5],84,49,15,20);ellipse(c,p[0],86,52,13,18);ellipse(c,'#063f39',86,52,10,15);ellipse(c,'#079c7d',84,49,7,11);ellipse(c,'#61eab8',82,46,4,7);rect(c,'#e0ffd3',80,42,3,5);
-    for(const x of [73,99])cylinder(c,x,27,4,19,p);
-    panel(c,73,81,28,20,[p[0],p[2],p[5],p[7]]);vent(c,78,86,17,4);
-  }
-  // Isolated rivets and short etched seams break uniform armor without noise.
-  const im=c.getImageData(0,0,s.width,s.height),a=im.data;
-  for(let n=0;n<85;n++){
-    const x=7+((n*37+i*13)%159),y=8+((n*29+i*17)%93),k=(y*s.width+x)*4;
-    if(a[k+3]&&a[k]+a[k+1]+a[k+2]>220){rect(c,p[0],x+1,y+1,1,1);rect(c,p[5],x,y,1,1);if(n%8===0)line(c,p[1],x,y+2,x+3,y+2);}
-  }
-  return s;
-}
-
 export function createPlayerSprite(id='p38'){
   const name=Object.hasOwn(RAMPS,id)?id:'p38',s=finishMetal(rawPlayer(name),RAMPS[name],13,false);
   planeMarkings(s.getContext('2d'),name);
@@ -339,52 +250,13 @@ export function createPlayerPose(source,id,bank=0,phase=0,flipFrame=-1){
   }
   c.putImageData(out,0,0);return s;
 }
-export function createEnemySprite(type){
-  const s=type==='tank'?tankSprite():type==='boat'?boatSprite():planeEnemy(type);
+export function createEnemySprite(type,{dynamicTurret=false}={}){
+  const s=type==='tank'?tankSprite(dynamicTurret):type==='boat'?boatSprite(dynamicTurret):planeEnemy(type);
   const ramp=type==='scout'?RAMPS.olive:type==='fighter'?RAMPS.steel:type==='boat'?RAMPS.steel:RAMPS.olive;
   finishMetal(s,ramp,31,true);
   const c=s.getContext('2d');
-  if(type==='tank'){gunPod(c,13,13,5,RAMPS.olive,1);rect(c,'#eff3b7',9,7,6,1);}
-  if(type==='boat'){gunPod(c,14,12,4,RAMPS.steel,1);gunPod(c,14,34,3,RAMPS.steel,1);}
+  if(type==='tank'){gunPod(c,13,dynamicTurret?18:13,5,RAMPS.olive,dynamicTurret?0:1);rect(c,'#eff3b7',9,7,6,1);}
+  if(type==='boat'){gunPod(c,14,12,4,RAMPS.steel,dynamicTurret?0:1);gunPod(c,dynamicTurret?15:14,dynamicTurret?28:34,3,RAMPS.steel,dynamicTurret?0:1);}
   return s;
 }
-function finishRelief(s,seed){
-  const c=s.getContext('2d'),im=c.getImageData(0,0,s.width,s.height),a=im.data,w=s.width;
-  // A local surface-normal ramp gives broad metal faces cylindrical relief.
-  // It deliberately stops at engraved seams instead of shading the silhouette
-  // as a single flat rectangle. All samples remain on the integer pixel grid.
-  for(let y=0;y<s.height;y++)for(let x=0;x<w;){
-    const k=(y*w+x)*4,base=[a[k],a[k+1],a[k+2]],l=base[0]*.27+base[1]*.62+base[2]*.11;
-    if(!a[k+3]||l<48||l>220||Math.max(...base)-Math.min(...base)>95){x++;continue;}
-    let end=x+1;
-    while(end<w){const n=(y*w+end)*4;if(!a[n+3]||Math.abs(a[n]-base[0])+Math.abs(a[n+1]-base[1])+Math.abs(a[n+2]-base[2])>19)break;end++;}
-    if(end-x>=6)for(let xx=x;xx<end;xx++){
-      const n=(y*w+xx)*4,u=(xx-x)/(end-x-1),shine=.78+.34*Math.pow(Math.sin(Math.PI*(u*.83+.08)),1.8),grain=((xx*13+y*29+seed)%11-5)*.002;
-      for(let j=0;j<3;j++)a[n+j]=clamp(Math.round(a[n+j]*(shine+grain)),0,255);
-    }
-    x=end;
-  }
-  c.putImageData(im,0,0);return s;
-}
-export function createBossSprite(index=0,phase=0){
-  const i=clamp(Math.trunc(index),0,7),ramp=i===3?RAMPS.sand:i===7?RAMPS.dark:i===1||i===4||i===5?RAMPS.steel:RAMPS.olive;
-  const s=finishRelief(bossDetail(finishMetal(rawBoss(i),ramp,79+i*17,true),i),i*17);
-  if(phase>0)exposedBossMachinery(s,i,ramp);
-  return s;
-}
-
-function exposedBossMachinery(s,index,p){
-  const c=s.getContext('2d'),points=index===7?[[56,51],[117,55],[87,87]]:index===1||index===4?[[48,46],[130,51],[87,61]]:index===2||index===3||index===6?[[57,37],[116,40],[86,88]]:[[48,49],[128,52],[87,54]];
-  for(let j=0;j<points.length;j++){
-    const [x,y]=points[j];
-    // Jagged missing plate reveals dark cavity, broken ribs and hot internals.
-    poly(c,'#100e0c',[[x-9,y-5],[x-5,y-8],[x-2,y-5],[x+5,y-7],[x+9,y-2],[x+6,y+2],[x+9,y+6],[x+1,y+8],[x-5,y+5],[x-10,y+2]]);
-    poly(c,'#423529',[[x-7,y-4],[x-2,y-6],[x+4,y-4],[x+6,y+1],[x+2,y+5],[x-6,y+3]]);
-    ellipse(c,'#090d10',x,y,6,5);
-    for(let n=0;n<3;n++){line(c,p[2],x-6+n*4,y-4,x-5+n*4,y+4);rect(c,p[5],x-6+n*4,y-4,1,2);}
-    line(c,p[7],x-8,y-5,x-5,y-7);line(c,p[4],x+5,y-6,x+8,y-2);
-    line(c,'#e57d26',x-4,y+2,x+4,y+3);rect(c,'#ffcb68',x-3,y+2,2,1);
-    line(c,p[0],x+8,y+4,x+12,y+8);line(c,p[4],x+9,y+4,x+13,y+8);
-  }
-  if(index===7){ellipse(c,'#551c10',86,52,9,14);ellipse(c,'#d44b1c',84,50,6,10);ellipse(c,'#ffa640',83,47,3,6);rect(c,'#fff2b4',82,44,2,4);}
-}
+export function createBossSprite(index=0,phase=0){return createBossArt(index,phase);}

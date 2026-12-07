@@ -1,4 +1,5 @@
 import { MOTION_HZ, MOTION_CLIPS, MOTION_SCENARIOS, FEINT_WINDOW_TICKS, sampleMotion } from './motion.js';
+import { FX_SCENARIOS, createPresentation, clearPresentation, cancelPresentation, cuePresentation, advancePresentation } from './presentation.js';
 
 /**
  * Street Hoop — deterministic, dependency-free basketball simulation.
@@ -81,6 +82,7 @@ export class GameEngine {
       ball: { x: 400, y: 235, z: 42, vx: 0, vy: 0, vz: 0, ownerId: null, mode: 'held', t: 0 },
       message: '', messageTimer: 0, events: [], stats: makeStats(),
       elapsed: 0, tick: 0, lastShot: null, lastAction: 'READY', impactFlash: 0, rehearsal: null,
+      presentation: createPresentation(),
     };
     for (let t = 0; t < 2; t++) {
       for (let i = 0; i < 3; i++) {
@@ -147,6 +149,17 @@ export class GameEngine {
     this.state.events.push({ id: ++this.eventSequence, type, text, time: this.state.elapsed, ...extra });
     if (this.state.events.length > 80) this.state.events.splice(0, this.state.events.length - 80);
     this.state.lastAction = text;
+    const s = this.state;
+    if (type === 'rim') {
+      cuePresentation(s, 'net', { team:extra.team, kind:'dunk', totalTicks:40 });
+      cuePresentation(s, 'impact', { team:extra.team, delayTicks:extra.special ? 0 : 4, totalTicks:extra.special ? 4 : 8 });
+    } else if (type === 'score') {
+      cuePresentation(s, 'score', { team:extra.team, before:[...extra.before], after:[...s.scores], points:extra.points, special:extra.special });
+      if (extra.kind !== 'dunk') cuePresentation(s, 'net', { team:extra.team, kind:'shot' });
+      if (!extra.special) cuePresentation(s, 'gauge', { team:extra.team, value:s.super[extra.team] });
+    } else if (type === 'super') {
+      cuePresentation(s, 'super', { team:extra.team, totalTicks:Math.max(1,Math.ceil((s.ball.duration || .8) * MOTION_HZ)) });
+    } else if (type === 'miss') cuePresentation(s, 'net', { team:extra.team, kind:'miss', totalTicks:18 });
   }
 
   _message(text, seconds = 1.2) {
@@ -245,6 +258,7 @@ export class GameEngine {
   }
 
   _clearBallFlight() {
+    cancelPresentation(this.state,'super');
     // These fields belong to one flight only. In particular a canceled lob must
     // never turn a later ordinary rebound into an automatic alley-oop catch.
     for(const key of ['lob','lastShotTeam','targetId','shooterId','from','to','duration',
@@ -288,10 +302,10 @@ export class GameEngine {
   _advance(dt, input) {
     const s = this.state;
     if (s.rehearsal?.active) input = this._rehearsalInput(dt);
-    if (this.config.infiniteSuper) s.super[0] = 4;
+    if (this.config.infiniteSuper && !s.rehearsal?.effectId) s.super[0] = 4;
     s.elapsed += dt; s.tick++;
     this.controlCooldown -= dt;
-    s.impactFlash = Math.max(0, (s.impactFlash || 0) - dt);
+    advancePresentation(s, dt);
     s.messageTimer = Math.max(0, s.messageTimer - dt);
     if (s.messageTimer === 0) s.message = '';
     const human = s.rehearsal?.active || (s.mode !== 'demo' && !this.config.autoPlay);
@@ -486,7 +500,7 @@ export class GameEngine {
   _shoot(p, requestedSuper = false, input = {}) {
     if (this.state.phase !== 'live' || this.owner()?.id !== p.id || p.cooldown > 0 || p.actionTimer > 0.001) return false;
     const s = this.state, hoop = this.hoop(p.team), range = distance(p, hoop);
-    const isSuper = s.super[p.team] >= 4 || (p.team === 0 && this.config.infiniteSuper);
+    const isSuper = s.super[p.team] >= 4 || (p.team === 0 && this.config.infiniteSuper && !s.rehearsal?.effectId);
     if (requestedSuper && !isSuper) this._event('info', '슈퍼샷 게이지를 먼저 채우세요.', { team: p.team });
     // Browser input supplies press/held/release edges. Legacy {a:true} and AI calls
     // commit automatically; only explicit short human taps select the documented feint.
@@ -538,8 +552,9 @@ export class GameEngine {
     if (p.team === 1) chance += (difficultyValue(this.config.difficulty)-.92)*.2;
     chance = clamp(chance,.12,dunk?.97:.94);
     if (isSuper || (p.team===0 && this.config.perfectShots)) chance=1;
-    const made=this.random()<chance;
-    if (isSuper && !(p.team===0&&this.config.infiniteSuper)) s.super[p.team]=0;
+    let made=this.random()<chance;
+    if (s.rehearsal?.effectId) made = s.rehearsal.effectId !== 'rim-miss';
+    if (isSuper && !(p.team===0&&this.config.infiniteSuper&&!s.rehearsal?.effectId)) s.super[p.team]=0;
     // A normal dunk is already at the rim in its release pose. Keep only one
     // display tick of ball travel; super travel remains a separate estimated effect.
     const duration=dunk?(isSuper?.14:1/MOTION_HZ):clamp(.72+range/710,.85,1.55);
@@ -674,10 +689,6 @@ export class GameEngine {
     const s = this.state, b = s.ball;
     if (b.mode === 'held') return;
     if (b.mode === 'dunked') {
-      if(!b.rimFlashed){
-        b.rimFlashDelay=Math.max(0,(b.rimFlashDelay||0)-dt);
-        if(b.rimFlashDelay<=0){s.impactFlash=4/MOTION_HZ;b.rimFlashed=true;}
-      }
       b.z = Math.max(0,b.z-dt*190);
       const shooter=this.player(b.shooterId);
       if(!shooter || shooter.motion?.phase==='land' || shooter.motion?.phase==='recover' || shooter.actionTimer<=0) this._score(b.team,b.points,'dunk',b.super);
@@ -733,9 +744,8 @@ export class GameEngine {
       if (u >= 1) {
         if (b.willScore) {
           if(b.kind==='dunk'){
-            b.mode='dunked';b.z=94;b.rimFlashDelay=b.super?0:4/MOTION_HZ;b.rimFlashed=!!b.super;
-            if(b.super)s.impactFlash=4/MOTION_HZ;
-            this._event('rim','림 접촉',{team:b.team});
+            b.mode='dunked';b.z=94;
+            this._event('rim','림 접촉',{team:b.team,special:b.super});
           }
           else this._score(b.team,b.points,b.kind,b.super);
         }
@@ -778,6 +788,7 @@ export class GameEngine {
 
   _score(teamIndex, points, kind = 'shot', special = false) {
     const s = this.state;
+    const before = [...s.scores];
     s.scores[teamIndex] += points;
     s.stats.made[teamIndex]++;
     if (points === 3) s.stats.threes[teamIndex]++;
@@ -786,7 +797,7 @@ export class GameEngine {
     if (s.lastShot) s.lastShot.made = true;
     const title = special ? 'SUPER SHOT!' : kind === 'dunk' ? 'SLAM DUNK!' : points === 3 ? '3 POINTS!' : 'NICE SHOT!';
     this._message(title, 1.1);
-    this._event('score', `${this.teamInfo(teamIndex).name} +${points} · ${title}`, { team: teamIndex, points, kind, special });
+    this._event('score', `${this.teamInfo(teamIndex).name} +${points} · ${title}`, { team: teamIndex, points, kind, special, before });
     s.phase = 'celebration';
     s.phaseTimer = special ? 1.15 : 0.9;
     s.possessionTeam = 1 - teamIndex;
@@ -824,6 +835,7 @@ export class GameEngine {
   _finishPeriod() {
     const s = this.state;
     this.pendingPeriodEnd = false;
+    clearPresentation(s);
     for(const p of s.players)this._cancelMotion(p);
     s.time = 0;
     if (s.mode === 'demo') {
@@ -863,6 +875,7 @@ export class GameEngine {
     const s = this.state;
     switch (name) {
       case 'setPossession': {
+        clearPresentation(s);
         const t = Number(payload) === 1 ? 1 : 0;
         this._giveBall(s.players.find(p => p.team === t && p.index === 0), true);
         s.phase = 'live';
@@ -876,6 +889,7 @@ export class GameEngine {
         break;
       }
       case 'addScore': {
+        cancelPresentation(s,'score');
         const t = Number(payload?.team) === 1 ? 1 : 0;
         s.scores[t] = Math.max(0, s.scores[t] + (Number(payload?.points) || 1));
         this._event('debug', `점수 변경: ${this.teamInfo(t).name}`, { team: t });
@@ -907,6 +921,8 @@ export class GameEngine {
       case 'scenario': s.rehearsal=null; this._scenario(payload); break;
       case 'motionScenario': this._motionScenario(payload); break;
       case 'motionStop': this._stopMotionRehearsal(); break;
+      case 'fxScenario': this._fxScenario(payload); break;
+      case 'fxStop': this._stopMotionRehearsal(); clearPresentation(s); break;
       case 'pause': s.paused = payload === undefined ? !s.paused : !!payload; break;
       case 'reset': this.reset(payload || {}); break;
       case 'start': this.start(payload); break;
@@ -919,6 +935,7 @@ export class GameEngine {
     const s=this.state;
     if(!s.rehearsal)return;
     s.rehearsal=null;s.paused=false;this.controlCooldown=0;
+    clearPresentation(s);
     // The lab isolates players while running. Its scheduling values must never
     // escape into normal play, especially when a teammate owns the ball.
     for(const p of s.players){p.aiTimer=.2+p.index*.1;p.aHeld=false;}
@@ -955,16 +972,32 @@ export class GameEngine {
     this._syncHeldBall();
   }
 
+  _fxScenario(payload) {
+    const name=typeof payload==='string'?payload:payload?.name;
+    const def=FX_SCENARIOS.find(v=>v.id===name)||FX_SCENARIOS[0];
+    this._motionScenario({name:def.motion,loop:!!payload?.loop,cycle:Number(payload?.cycle)||0});
+    const s=this.state,p=s.players[0],hoop=this.hoop(0);
+    Object.assign(s.rehearsal,{effectId:def.id,duration:def.duration});
+    if(def.id==='two-point'){p.x=hoop.x-s.attackDirection[0]*220;p.y=hoop.y;}
+    if(def.id==='gauge-full')s.super[0]=3;
+    this._syncHeldBall();
+  }
+
+  _restartRehearsal(r) {
+    const args={name:r.effectId||r.name,loop:true,cycle:r.cycle+1};
+    if(r.effectId)this._fxScenario(args);else this._motionScenario(args);
+  }
+
   _rehearsalInput(dt) {
     const r=this.state.rehearsal;
     if(!r?.active)return {};
     if(r.done){
-      if(r.loop){this._motionScenario({name:r.name,loop:true,cycle:r.cycle+1});return this._rehearsalInput(dt);}
+      if(r.loop){this._restartRehearsal(r);return this._rehearsalInput(dt);}
       return {};
     }
     const t=r.elapsed;r.elapsed+=dt;
     if(r.elapsed>=r.duration){
-      if(r.loop){this._motionScenario({name:r.name,loop:true,cycle:r.cycle+1});return this._rehearsalInput(dt);}
+      if(r.loop){this._restartRehearsal(r);return this._rehearsalInput(dt);}
       r.done=true;this.state.paused=true;return {};
     }
     const input={a:false,b:false,aHeld:false,aReleased:false,bHeld:false,bReleased:false,x:0,y:0};
@@ -987,6 +1020,7 @@ export class GameEngine {
 
   _scenario(name) {
     const s = this.state;
+    clearPresentation(s);
     s.mode = 'playing'; s.phase = 'live'; s.paused = false;
     s.time = Math.max(s.time, 30); s.shotClock = 24;
     this.pendingPeriodEnd = false;this.controlCooldown=0;

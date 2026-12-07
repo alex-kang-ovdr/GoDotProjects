@@ -1,0 +1,1768 @@
+{
+  "format": 1,
+  "sourceRoot": "asset-sources/upstream",
+  "sourceCoordinateSystem": "native pixels, x right, y down; source sprite axes retained",
+  "packages": {
+    "kyo": {
+      "id": "kyo",
+      "assetId": "kyo",
+      "directory": "assets/characters/Kyo-KOF98",
+      "def": "assets/characters/Kyo-KOF98/Kyo-KOF98.def",
+      "sff": "assets/characters/Kyo-KOF98/Kyo.sff",
+      "air": "assets/characters/Kyo-KOF98/Kyo.air.orig",
+      "declaredAir": "assets/characters/Kyo-KOF98/Kyo.air",
+      "cmd": "assets/characters/Kyo-KOF98/Kyo.cmd",
+      "cns": "assets/characters/Kyo-KOF98/Constants.cns",
+      "stateFiles": [
+        "assets/characters/Kyo-KOF98/Constants.cns",
+        "assets/characters/Kyo-KOF98/Kyo.cns",
+        "assets/characters/Kyo-KOF98/Kyo-N.cns",
+        "assets/characters/Kyo-KOF98/Kyo-S.cns",
+        "assets/characters/Kyo-KOF98/Kyo-H.cns",
+        "assets/characters/Kyo-KOF98/Kyo-2-3.cns",
+        "assets/characters/Kyo-KOF98/Helper.cns",
+        "assets/characters/Kyo-KOF98/Config.cns",
+        "assets/characters/Kyo-KOF98/Member.cns",
+        "assets/characters/Kyo-KOF98/common_kof.cns"
+      ],
+      "palette": "assets/characters/Kyo-KOF98/act/act01.act",
+      "paletteNumber": 4,
+      "author": "ikaruga",
+      "name": "Kyo Kusanagi",
+      "source": {
+        "repository": "https://github.com/fabioad/kof98_port_snes",
+        "commit": "2074be8fdeab811984bbb8584b5cc39b20cfa9d4"
+      },
+      "paletteFiles": {
+        "pal1": "assets/characters/Kyo-KOF98/act/act02.act",
+        "pal2": "assets/characters/Kyo-KOF98/act/act04.act",
+        "pal3": "assets/characters/Kyo-KOF98/act/act06.act",
+        "pal4": "assets/characters/Kyo-KOF98/act/act01.act",
+        "pal5": "assets/characters/Kyo-KOF98/act/act03.act",
+        "pal6": "assets/characters/Kyo-KOF98/act/act05.act",
+        "pal7": "assets/characters/Kyo-KOF98/act/act12.act",
+        "pal8": "assets/characters/Kyo-KOF98/act/act10.act",
+        "pal9": "assets/characters/Kyo-KOF98/act/act08.act",
+        "pal10": "assets/characters/Kyo-KOF98/act/act11.act",
+        "pal11": "assets/characters/Kyo-KOF98/act/act09.act",
+        "pal12": "assets/characters/Kyo-KOF98/act/act07.act"
+      },
+      "fidelityNote": "Community MUGEN source using original low-resolution fighter artwork. Source pixels, selected ACT palette, sprite axes and AIR holds are preserved; this is not a verified Neo Geo ROM logic dump. Extra source motions and effects remain in the asset archive, while combat profiles choose the playable subset.",
+      "paletteSelection": "Explicit source98/original ACT when identified; otherwise the DEF-selected default ACT. The source palette slot and file are recorded; PNG colors are baked, not a runtime palette number."
+    },
+    "benimaru": {
+      "id": "benimaru",
+      "assetId": "benimaru",
+      "directory": "assets/characters/Benimaru-KOF98",
+      "def": "assets/characters/Benimaru-KOF98/Benimaru-KOF98.def",
+      "sff": "assets/characters/Benimaru-KOF98/Benimaru.sff",
+      "air": "assets/characters/Benimaru-KOF98/Benimaru.air.orig",
+      "declaredAir": "assets/characters/Benimaru-KOF98/Benimaru.air",
+      "cmd": "assets/characters/Benimaru-KOF98/Benimaru.cmd",
+      "cns": "assets/characters/Benimaru-KOF98/Constants.cns",
+      "stateFiles": [
+        "assets/characters/Benimaru-KOF98/Constants.cns",
+        "assets/characters/Benimaru-KOF98/Benimaru.cns",
+        "assets/characters/Benimaru-KOF98/Benimaru-N.cns",
+        "assets/characters/Benimaru-KOF98/Benimaru-S.cns",
+        "assets/characters/Benimaru-KOF98/Benimaru-H.cns",
+        "assets/characters/Benimaru-KOF98/Benimaru-2-3.cns",
+        "assets/characters/Benimaru-KOF98/Helper.cns",
+        "assets/characters/Benimaru-KOF98/Config.cns",
+        "assets/characters/Benimaru-KOF98/Member.cns",
+        "assets/characters/Benimaru-KOF98/common_kof.cns"
+      ],
+      "palette": "assets/characters/Benimaru-KOF98/act/act01.act",
+      "paletteNumber": 4,
+      "author": "ikaruga",
+      "name": "Benimaru Nikaido",
+      "source": {
+        "repository": "https://github.com/fabioad/kof98_port_snes",
+        "commit": "2074be8fdeab811984bbb8584b5cc39b20cfa9d4"
+      },
+      "paletteFiles": {
+        "pal1": "assets/characters/Benimaru-KOF98/act/act02.act",
+        "pal2": "assets/characters/Benimaru-KOF98/act/act04.act",
+        "pal3": "assets/characters/Benimaru-KOF98/act/act06.act",
+        "pal4": "assets/characters/Benimaru-KOF98/act/act01.act",
+        "pal5": "assets/characters/Benimaru-KOF98/act/act03.act",
+        "pal6": "assets/characters/Benimaru-KOF98/act/act05.act"
+      },
+      "fidelityNote": "Community MUGEN source using original low-resolution fighter artwork. Source pixels, selected ACT palette, sprite axes and AIR holds are preserved; this is not a verified Neo Geo ROM logic dump. Extra source motions and effects remain in the asset archive, while combat profiles choose the playable subset.",
+      "paletteSelection": "Explicit source98/original ACT when identified; otherwise the DEF-selected default ACT. The source palette slot and file are recorded; PNG colors are baked, not a runtime palette number."
+    },
+    "daimon": {
+      "id": "daimon",
+      "assetId": "daimon",
+      "directory": "assets/characters/Daimon-KOF98",
+      "def": "assets/characters/Daimon-KOF98/Daimon-KOF98.def",
+      "sff": "assets/characters/Daimon-KOF98/Daimon.sff",
+      "air": "assets/characters/Daimon-KOF98/Daimon.air.orig",
+      "declaredAir": "assets/characters/Daimon-KOF98/Daimon.air",
+      "cmd": "assets/characters/Daimon-KOF98/Daimon.cmd",
+      "cns": "assets/characters/Daimon-KOF98/Constants.cns",
+      "stateFiles": [
+        "assets/characters/Daimon-KOF98/Constants.cns",
+        "assets/characters/Daimon-KOF98/Daimon.cns",
+        "assets/characters/Daimon-KOF98/Daimon-N.cns",
+        "assets/characters/Daimon-KOF98/Daimon-S.cns",
+        "assets/characters/Daimon-KOF98/Daimon-H.cns",
+        "assets/characters/Daimon-KOF98/Daimon-2-3.cns",
+        "assets/characters/Daimon-KOF98/Helper.cns",
+        "assets/characters/Daimon-KOF98/Config.cns",
+        "assets/characters/Daimon-KOF98/Member.cns",
+        "assets/characters/Daimon-KOF98/common_kof.cns"
+      ],
+      "palette": "assets/characters/Daimon-KOF98/act/act01.act",
+      "paletteNumber": 4,
+      "author": "ikaruga",
+      "name": "Goro Daimon",
+      "source": {
+        "repository": "https://github.com/fabioad/kof98_port_snes",
+        "commit": "2074be8fdeab811984bbb8584b5cc39b20cfa9d4"
+      },
+      "paletteFiles": {
+        "pal1": "assets/characters/Daimon-KOF98/act/act02.act",
+        "pal2": "assets/characters/Daimon-KOF98/act/act04.act",
+        "pal3": "assets/characters/Daimon-KOF98/act/act06.act",
+        "pal4": "assets/characters/Daimon-KOF98/act/act01.act",
+        "pal5": "assets/characters/Daimon-KOF98/act/act03.act",
+        "pal6": "assets/characters/Daimon-KOF98/act/act05.act",
+        "pal7": "assets/characters/Daimon-KOF98/act/act08.act",
+        "pal8": "assets/characters/Daimon-KOF98/act/act10.act",
+        "pal9": "assets/characters/Daimon-KOF98/act/act12.act",
+        "pal10": "assets/characters/Daimon-KOF98/act/act07.act",
+        "pal11": "assets/characters/Daimon-KOF98/act/act09.act",
+        "pal12": "assets/characters/Daimon-KOF98/act/act11.act"
+      },
+      "fidelityNote": "Community MUGEN source using original low-resolution fighter artwork. Source pixels, selected ACT palette, sprite axes and AIR holds are preserved; this is not a verified Neo Geo ROM logic dump. Extra source motions and effects remain in the asset archive, while combat profiles choose the playable subset.",
+      "paletteSelection": "Explicit source98/original ACT when identified; otherwise the DEF-selected default ACT. The source palette slot and file are recorded; PNG colors are baked, not a runtime palette number."
+    },
+    "terry": {
+      "id": "terry",
+      "assetId": "terry",
+      "directory": "assets/characters/Terry-KOF98",
+      "def": "assets/characters/Terry-KOF98/Terry-KOF98.def",
+      "sff": "assets/characters/Terry-KOF98/Terry.sff",
+      "air": "assets/characters/Terry-KOF98/Terry.air.orig",
+      "declaredAir": "assets/characters/Terry-KOF98/Terry.air",
+      "cmd": "assets/characters/Terry-KOF98/Terry.cmd",
+      "cns": "assets/characters/Terry-KOF98/Constants.cns",
+      "stateFiles": [
+        "assets/characters/Terry-KOF98/Constants.cns",
+        "assets/characters/Terry-KOF98/Terry.cns",
+        "assets/characters/Terry-KOF98/Terry-N.cns",
+        "assets/characters/Terry-KOF98/Terry-S.cns",
+        "assets/characters/Terry-KOF98/Terry-H.cns",
+        "assets/characters/Terry-KOF98/Terry-2-3.cns",
+        "assets/characters/Terry-KOF98/Helper.cns",
+        "assets/characters/Terry-KOF98/Config.cns",
+        "assets/characters/Terry-KOF98/Member.cns",
+        "assets/characters/Terry-KOF98/common_kof.cns"
+      ],
+      "palette": "assets/characters/Terry-KOF98/act/act01.act",
+      "paletteNumber": 4,
+      "author": "ikaruga",
+      "name": "Terry Bogard",
+      "source": {
+        "repository": "https://github.com/fabioad/kof98_port_snes",
+        "commit": "2074be8fdeab811984bbb8584b5cc39b20cfa9d4"
+      },
+      "paletteFiles": {
+        "pal1": "assets/characters/Terry-KOF98/act/act02.act",
+        "pal2": "assets/characters/Terry-KOF98/act/act04.act",
+        "pal3": "assets/characters/Terry-KOF98/act/act06.act",
+        "pal4": "assets/characters/Terry-KOF98/act/act01.act",
+        "pal5": "assets/characters/Terry-KOF98/act/act03.act",
+        "pal6": "assets/characters/Terry-KOF98/act/act05.act",
+        "pal7": "assets/characters/Terry-KOF98/act/act10.act",
+        "pal8": "assets/characters/Terry-KOF98/act/act12.act",
+        "pal9": "assets/characters/Terry-KOF98/act/act08.act",
+        "pal10": "assets/characters/Terry-KOF98/act/act15.act",
+        "pal11": "assets/characters/Terry-KOF98/act/act11.act",
+        "pal12": "assets/characters/Terry-KOF98/act/act07.act"
+      },
+      "fidelityNote": "Community MUGEN source using original low-resolution fighter artwork. Source pixels, selected ACT palette, sprite axes and AIR holds are preserved; this is not a verified Neo Geo ROM logic dump. Extra source motions and effects remain in the asset archive, while combat profiles choose the playable subset.",
+      "paletteSelection": "Explicit source98/original ACT when identified; otherwise the DEF-selected default ACT. The source palette slot and file are recorded; PNG colors are baked, not a runtime palette number."
+    },
+    "andy": {
+      "id": "andy",
+      "assetId": "andy",
+      "directory": "assets/characters/Andy-KOF98",
+      "def": "assets/characters/Andy-KOF98/Andy-KOF98.def",
+      "sff": "assets/characters/Andy-KOF98/Andy.sff",
+      "air": "assets/characters/Andy-KOF98/Andy.air.orig",
+      "declaredAir": "assets/characters/Andy-KOF98/Andy.air",
+      "cmd": "assets/characters/Andy-KOF98/Andy.cmd",
+      "cns": "assets/characters/Andy-KOF98/Constants.cns",
+      "stateFiles": [
+        "assets/characters/Andy-KOF98/Constants.cns",
+        "assets/characters/Andy-KOF98/Andy.cns",
+        "assets/characters/Andy-KOF98/Andy-N.cns",
+        "assets/characters/Andy-KOF98/Andy-S.cns",
+        "assets/characters/Andy-KOF98/Andy-H.cns",
+        "assets/characters/Andy-KOF98/Andy-2-3.cns",
+        "assets/characters/Andy-KOF98/Helper.cns",
+        "assets/characters/Andy-KOF98/Config.cns",
+        "assets/characters/Andy-KOF98/Member.cns",
+        "assets/characters/Andy-KOF98/common_kof.cns"
+      ],
+      "palette": "assets/characters/Andy-KOF98/act/act01.act",
+      "paletteNumber": 4,
+      "author": "ikaruga",
+      "name": "Andy Bogard",
+      "source": {
+        "repository": "https://github.com/fabioad/kof98_port_snes",
+        "commit": "2074be8fdeab811984bbb8584b5cc39b20cfa9d4"
+      },
+      "paletteFiles": {
+        "pal1": "assets/characters/Andy-KOF98/act/act02.act",
+        "pal2": "assets/characters/Andy-KOF98/act/act04.act",
+        "pal3": "assets/characters/Andy-KOF98/act/act06.act",
+        "pal4": "assets/characters/Andy-KOF98/act/act01.act",
+        "pal5": "assets/characters/Andy-KOF98/act/act03.act",
+        "pal6": "assets/characters/Andy-KOF98/act/act05.act",
+        "pal7": "assets/characters/Andy-KOF98/act/act10.act",
+        "pal8": "assets/characters/Andy-KOF98/act/act12.act",
+        "pal9": "assets/characters/Andy-KOF98/act/act08.act",
+        "pal10": "assets/characters/Andy-KOF98/act/act09.act",
+        "pal11": "assets/characters/Andy-KOF98/act/act11.act",
+        "pal12": "assets/characters/Andy-KOF98/act/act07.act"
+      },
+      "fidelityNote": "Community MUGEN source using original low-resolution fighter artwork. Source pixels, selected ACT palette, sprite axes and AIR holds are preserved; this is not a verified Neo Geo ROM logic dump. Extra source motions and effects remain in the asset archive, while combat profiles choose the playable subset.",
+      "paletteSelection": "Explicit source98/original ACT when identified; otherwise the DEF-selected default ACT. The source palette slot and file are recorded; PNG colors are baked, not a runtime palette number."
+    },
+    "joe": {
+      "id": "joe",
+      "assetId": "joe",
+      "directory": "assets/characters/Joe-KOF98",
+      "def": "assets/characters/Joe-KOF98/Joe-KOF98.def",
+      "sff": "assets/characters/Joe-KOF98/Joe.sff",
+      "air": "assets/characters/Joe-KOF98/Joe.air.orig",
+      "declaredAir": "assets/characters/Joe-KOF98/Joe.air",
+      "cmd": "assets/characters/Joe-KOF98/Joe.cmd",
+      "cns": "assets/characters/Joe-KOF98/Constants.cns",
+      "stateFiles": [
+        "assets/characters/Joe-KOF98/Constants.cns",
+        "assets/characters/Joe-KOF98/Joe.cns",
+        "assets/characters/Joe-KOF98/Joe-N.cns",
+        "assets/characters/Joe-KOF98/Joe-S.cns",
+        "assets/characters/Joe-KOF98/Joe-H.cns",
+        "assets/characters/Joe-KOF98/Joe-2-3.cns",
+        "assets/characters/Joe-KOF98/Helper.cns",
+        "assets/characters/Joe-KOF98/Config.cns",
+        "assets/characters/Joe-KOF98/Member.cns",
+        "assets/characters/Joe-KOF98/common_kof.cns"
+      ],
+      "palette": "assets/characters/Joe-KOF98/act/act01.act",
+      "paletteNumber": 4,
+      "author": "ikaruga",
+      "name": "Joe Higashi",
+      "source": {
+        "repository": "https://github.com/fabioad/kof98_port_snes",
+        "commit": "2074be8fdeab811984bbb8584b5cc39b20cfa9d4"
+      },
+      "paletteFiles": {
+        "pal1": "assets/characters/Joe-KOF98/act/act02.act",
+        "pal2": "assets/characters/Joe-KOF98/act/act04.act",
+        "pal3": "assets/characters/Joe-KOF98/act/act06.act",
+        "pal4": "assets/characters/Joe-KOF98/act/act01.act",
+        "pal5": "assets/characters/Joe-KOF98/act/act03.act",
+        "pal6": "assets/characters/Joe-KOF98/act/act05.act",
+        "pal7": "assets/characters/Joe-KOF98/act/act10.act",
+        "pal8": "assets/characters/Joe-KOF98/act/act12.act",
+        "pal9": "assets/characters/Joe-KOF98/act/act08.act",
+        "pal10": "assets/characters/Joe-KOF98/act/act09.act",
+        "pal11": "assets/characters/Joe-KOF98/act/act11.act",
+        "pal12": "assets/characters/Joe-KOF98/act/act07.act"
+      },
+      "fidelityNote": "Community MUGEN source using original low-resolution fighter artwork. Source pixels, selected ACT palette, sprite axes and AIR holds are preserved; this is not a verified Neo Geo ROM logic dump. Extra source motions and effects remain in the asset archive, while combat profiles choose the playable subset.",
+      "paletteSelection": "Explicit source98/original ACT when identified; otherwise the DEF-selected default ACT. The source palette slot and file are recorded; PNG colors are baked, not a runtime palette number."
+    },
+    "ryo": {
+      "id": "ryo",
+      "assetId": "ryo",
+      "directory": "assets/characters/Ryo-KOF98",
+      "def": "assets/characters/Ryo-KOF98/Ryo-KOF98.def",
+      "sff": "assets/characters/Ryo-KOF98/Ryo.sff",
+      "air": "assets/characters/Ryo-KOF98/Ryo.air.orig",
+      "declaredAir": "assets/characters/Ryo-KOF98/Ryo.air",
+      "cmd": "assets/characters/Ryo-KOF98/Ryo.cmd",
+      "cns": "assets/characters/Ryo-KOF98/Constants.cns",
+      "stateFiles": [
+        "assets/characters/Ryo-KOF98/Constants.cns",
+        "assets/characters/Ryo-KOF98/Ryo.cns",
+        "assets/characters/Ryo-KOF98/Ryo-N.cns",
+        "assets/characters/Ryo-KOF98/Ryo-S.cns",
+        "assets/characters/Ryo-KOF98/Ryo-H.cns",
+        "assets/characters/Ryo-KOF98/Ryo-2-3.cns",
+        "assets/characters/Ryo-KOF98/Helper.cns",
+        "assets/characters/Ryo-KOF98/Config.cns",
+        "assets/characters/Ryo-KOF98/Member.cns",
+        "assets/characters/Ryo-KOF98/common_kof.cns"
+      ],
+      "palette": "assets/characters/Ryo-KOF98/act/act01.act",
+      "paletteNumber": 4,
+      "author": "ikaruga",
+      "name": "Ryo Sakazaki",
+      "source": {
+        "repository": "https://github.com/fabioad/kof98_port_snes",
+        "commit": "2074be8fdeab811984bbb8584b5cc39b20cfa9d4"
+      },
+      "paletteFiles": {
+        "pal1": "assets/characters/Ryo-KOF98/act/act02.act",
+        "pal2": "assets/characters/Ryo-KOF98/act/act04.act",
+        "pal3": "assets/characters/Ryo-KOF98/act/act06.act",
+        "pal4": "assets/characters/Ryo-KOF98/act/act01.act",
+        "pal5": "assets/characters/Ryo-KOF98/act/act03.act",
+        "pal6": "assets/characters/Ryo-KOF98/act/act05.act",
+        "pal7": "assets/characters/Ryo-KOF98/act/act10.act",
+        "pal8": "assets/characters/Ryo-KOF98/act/act12.act",
+        "pal9": "assets/characters/Ryo-KOF98/act/act08.act",
+        "pal10": "assets/characters/Ryo-KOF98/act/act17.act",
+        "pal11": "assets/characters/Ryo-KOF98/act/act14.act",
+        "pal12": "assets/characters/Ryo-KOF98/act/act07.act"
+      },
+      "fidelityNote": "Community MUGEN source using original low-resolution fighter artwork. Source pixels, selected ACT palette, sprite axes and AIR holds are preserved; this is not a verified Neo Geo ROM logic dump. Extra source motions and effects remain in the asset archive, while combat profiles choose the playable subset.",
+      "paletteSelection": "Explicit source98/original ACT when identified; otherwise the DEF-selected default ACT. The source palette slot and file are recorded; PNG colors are baked, not a runtime palette number."
+    },
+    "robert": {
+      "id": "robert",
+      "assetId": "robert",
+      "directory": "assets/characters/Robert-KOF98",
+      "def": "assets/characters/Robert-KOF98/Robert-KOF98.def",
+      "sff": "assets/characters/Robert-KOF98/Robert.sff",
+      "air": "assets/characters/Robert-KOF98/Robert.air.orig",
+      "declaredAir": "assets/characters/Robert-KOF98/Robert.air",
+      "cmd": "assets/characters/Robert-KOF98/Robert.cmd",
+      "cns": "assets/characters/Robert-KOF98/Constants.cns",
+      "stateFiles": [
+        "assets/characters/Robert-KOF98/Constants.cns",
+        "assets/characters/Robert-KOF98/Robert.cns",
+        "assets/characters/Robert-KOF98/Robert-N.cns",
+        "assets/characters/Robert-KOF98/Robert-S.cns",
+        "assets/characters/Robert-KOF98/Robert-H.cns",
+        "assets/characters/Robert-KOF98/Robert-2-3.cns",
+        "assets/characters/Robert-KOF98/Helper.cns",
+        "assets/characters/Robert-KOF98/Config.cns",
+        "assets/characters/Robert-KOF98/Member.cns",
+        "assets/characters/Robert-KOF98/common_kof.cns"
+      ],
+      "palette": "assets/characters/Robert-KOF98/act/act01.act",
+      "paletteNumber": 4,
+      "author": "ikaruga",
+      "name": "Robert Garcia",
+      "source": {
+        "repository": "https://github.com/fabioad/kof98_port_snes",
+        "commit": "2074be8fdeab811984bbb8584b5cc39b20cfa9d4"
+      },
+      "paletteFiles": {
+        "pal1": "assets/characters/Robert-KOF98/act/act02.act",
+        "pal2": "assets/characters/Robert-KOF98/act/act04.act",
+        "pal3": "assets/characters/Robert-KOF98/act/act06.act",
+        "pal4": "assets/characters/Robert-KOF98/act/act01.act",
+        "pal5": "assets/characters/Robert-KOF98/act/act03.act",
+        "pal6": "assets/characters/Robert-KOF98/act/act05.act",
+        "pal7": "assets/characters/Robert-KOF98/act/act10.act",
+        "pal8": "assets/characters/Robert-KOF98/act/act12.act",
+        "pal9": "assets/characters/Robert-KOF98/act/act08.act",
+        "pal10": "assets/characters/Robert-KOF98/act/act09.act",
+        "pal11": "assets/characters/Robert-KOF98/act/act11.act",
+        "pal12": "assets/characters/Robert-KOF98/act/act07.act"
+      },
+      "fidelityNote": "Ikaruga KOF98Style Robert. Normal and original98Art of Fighting/EX modes share Robert.sff. RobertEX.sff/RobertEX.def in the package are the1999costume alternative and are deliberately not used for the1998EX roster form.",
+      "paletteSelection": "Explicit source98/original ACT when identified; otherwise the DEF-selected default ACT. The source palette slot and file are recorded; PNG colors are baked, not a runtime palette number."
+    },
+    "yuri": {
+      "id": "yuri",
+      "assetId": "yuri",
+      "directory": "assets/characters/Yuri",
+      "def": "assets/characters/Yuri/!yuri.def",
+      "sff": "assets/characters/Yuri/yuri.sff",
+      "air": "assets/characters/Yuri/yuri.air",
+      "declaredAir": "assets/characters/Yuri/yuri.air",
+      "cmd": "assets/characters/Yuri/yuri.cmd",
+      "cns": "assets/characters/Yuri/yuri.cns",
+      "stateFiles": [
+        "assets/characters/Yuri/yuri.cns",
+        "assets/characters/Yuri/yuri_I.cns",
+        "assets/characters/Yuri/yuri_helper.cns",
+        "assets/characters/Yuri/yuri-2.cns",
+        "assets/characters/Yuri/yarare.cns",
+        "assets/characters/Yuri/yuri_S.cns",
+        "assets/characters/Yuri/yuri_H.cns",
+        "assets/characters/Yuri/member.cns",
+        "assets/characters/Yuri/yuri_common.cns"
+      ],
+      "palette": "assets/characters/Yuri/yuri01.act",
+      "paletteNumber": 1,
+      "author": "ohgaki",
+      "name": "Yuri Sakazaki",
+      "source": {
+        "repository": "https://github.com/fabioad/kof98_port_snes",
+        "commit": "2074be8fdeab811984bbb8584b5cc39b20cfa9d4"
+      },
+      "paletteFiles": {
+        "pal1": "assets/characters/Yuri/yuri01.act",
+        "pal2": "assets/characters/Yuri/yuri02.act",
+        "pal3": "assets/characters/Yuri/yuri03.act",
+        "pal4": "assets/characters/Yuri/yuri04.act",
+        "pal5": "assets/characters/Yuri/yuri05.act",
+        "pal6": "assets/characters/Yuri/yuri06.act",
+        "pal7": "assets/characters/Yuri/yuri07.act",
+        "pal8": "assets/characters/Yuri/yuri08.act",
+        "pal9": "assets/characters/Yuri/yuri09.act",
+        "pal10": "assets/characters/Yuri/yuri10.act",
+        "pal11": "assets/characters/Yuri/yuri11.act",
+        "pal12": "assets/characters/Yuri/yuri12.act"
+      },
+      "fidelityNote": "The available ohgaki source has a 1994/EX-style command set: no 623P Chou Upper was found in its active CMD. Its body pixels are retained for both selectable Yuri forms, but this package does not establish a complete original1998 normal-Yuri moveset. The creator H's explicitly1998 replacement was identified but its public download endpoints returned403.",
+      "paletteSelection": "Explicit source98/original ACT when identified; otherwise the DEF-selected default ACT. The source palette slot and file are recorded; PNG colors are baked, not a runtime palette number."
+    },
+    "leona": {
+      "id": "leona",
+      "assetId": "leona",
+      "directory": "assets/characters/Leona-KOF98",
+      "def": "assets/characters/Leona-KOF98/98Leona.def",
+      "sff": "assets/characters/Leona-KOF98/98Leona.sff",
+      "air": "assets/characters/Leona-KOF98/98Leona.air.orig",
+      "declaredAir": "assets/characters/Leona-KOF98/98Leona.air",
+      "cmd": "assets/characters/Leona-KOF98/98Leona.cmd",
+      "cns": "assets/characters/Leona-KOF98/01_Main.cns",
+      "stateFiles": [
+        "assets/characters/Leona-KOF98/01_Main.cns",
+        "assets/characters/Leona-KOF98/02_Attacks.cns",
+        "assets/characters/Leona-KOF98/03_Specials.cns",
+        "assets/characters/Leona-KOF98/04_DMs.cns",
+        "assets/characters/Leona-KOF98/05_Others.cns",
+        "assets/characters/Leona-KOF98/UM.cns"
+      ],
+      "palette": "assets/characters/Leona-KOF98/Pal/Leona01.act",
+      "paletteNumber": 4,
+      "author": "Ehnyd",
+      "name": "Leona Heidern",
+      "source": {
+        "repository": "https://github.com/fabioad/kof98_port_snes",
+        "commit": "2074be8fdeab811984bbb8584b5cc39b20cfa9d4"
+      },
+      "paletteFiles": {
+        "pal1": "assets/characters/Leona-KOF98/Pal/Leona04.act",
+        "pal2": "assets/characters/Leona-KOF98/Pal/Leona05.act",
+        "pal3": "assets/characters/Leona-KOF98/Pal/Leona06.act",
+        "pal4": "assets/characters/Leona-KOF98/Pal/Leona01.act",
+        "pal5": "assets/characters/Leona-KOF98/Pal/Leona02.act",
+        "pal6": "assets/characters/Leona-KOF98/Pal/Leona03.act",
+        "pal7": "assets/characters/Leona-KOF98/Pal/Leona14.act",
+        "pal8": "assets/characters/Leona-KOF98/Pal/Leona15.act",
+        "pal9": "assets/characters/Leona-KOF98/Pal/Leona16.act",
+        "pal10": "assets/characters/Leona-KOF98/Pal/Leona11.act",
+        "pal11": "assets/characters/Leona-KOF98/Pal/Leona12.act",
+        "pal12": "assets/characters/Leona-KOF98/Pal/Leona13.act"
+      },
+      "fidelityNote": "Community MUGEN source using original low-resolution fighter artwork. Source pixels, selected ACT palette, sprite axes and AIR holds are preserved; this is not a verified Neo Geo ROM logic dump. Extra source motions and effects remain in the asset archive, while combat profiles choose the playable subset.",
+      "paletteSelection": "Explicit source98/original ACT when identified; otherwise the DEF-selected default ACT. The source palette slot and file are recorded; PNG colors are baked, not a runtime palette number."
+    },
+    "ralf": {
+      "id": "ralf",
+      "assetId": "ralf",
+      "directory": "assets/characters/Ralf-KOF98",
+      "def": "assets/characters/Ralf-KOF98/Ralf.def",
+      "sff": "assets/characters/Ralf-KOF98/ralf.sff",
+      "air": "assets/characters/Ralf-KOF98/ralf.air.orig",
+      "declaredAir": "assets/characters/Ralf-KOF98/ralf.air",
+      "cmd": "assets/characters/Ralf-KOF98/ralf.cmd",
+      "cns": "assets/characters/Ralf-KOF98/ralf.cns",
+      "stateFiles": [
+        "assets/characters/Ralf-KOF98/ralf.cns",
+        "assets/characters/Ralf-KOF98/ralf_I.cns",
+        "assets/characters/Ralf-KOF98/ralf_helper.cns",
+        "assets/characters/Ralf-KOF98/ralf-2.cns",
+        "assets/characters/Ralf-KOF98/yarare.cns",
+        "assets/characters/Ralf-KOF98/ralf_S.cns",
+        "assets/characters/Ralf-KOF98/ralf_H.cns",
+        "assets/characters/Ralf-KOF98/member.cns",
+        "assets/characters/Ralf-KOF98/ralf_common.cns"
+      ],
+      "palette": "assets/characters/Ralf-KOF98/ralf01.act",
+      "paletteNumber": 1,
+      "author": "ohgaki",
+      "name": "Ralf",
+      "source": {
+        "repository": "https://github.com/fabioad/kof98_port_snes",
+        "commit": "2074be8fdeab811984bbb8584b5cc39b20cfa9d4"
+      },
+      "paletteFiles": {
+        "pal1": "assets/characters/Ralf-KOF98/ralf01.act",
+        "pal2": "assets/characters/Ralf-KOF98/ralf02.act",
+        "pal3": "assets/characters/Ralf-KOF98/ralf03.act",
+        "pal4": "assets/characters/Ralf-KOF98/ralf04.act",
+        "pal5": "assets/characters/Ralf-KOF98/ralf05.act",
+        "pal6": "assets/characters/Ralf-KOF98/ralf06.act"
+      },
+      "fidelityNote": "Community MUGEN source using original low-resolution fighter artwork. Source pixels, selected ACT palette, sprite axes and AIR holds are preserved; this is not a verified Neo Geo ROM logic dump. Extra source motions and effects remain in the asset archive, while combat profiles choose the playable subset.",
+      "paletteSelection": "Explicit source98/original ACT when identified; otherwise the DEF-selected default ACT. The source palette slot and file are recorded; PNG colors are baked, not a runtime palette number."
+    },
+    "clark": {
+      "id": "clark",
+      "assetId": "clark",
+      "directory": "assets/characters/Clark-KOF98",
+      "def": "assets/characters/Clark-KOF98/Clark-KOF98.def",
+      "sff": "assets/characters/Clark-KOF98/Clark.sff",
+      "air": "assets/characters/Clark-KOF98/Clark.air.orig",
+      "declaredAir": "assets/characters/Clark-KOF98/Clark.air",
+      "cmd": "assets/characters/Clark-KOF98/Clark.cmd",
+      "cns": "assets/characters/Clark-KOF98/Constants.cns",
+      "stateFiles": [
+        "assets/characters/Clark-KOF98/Constants.cns",
+        "assets/characters/Clark-KOF98/Clark.cns",
+        "assets/characters/Clark-KOF98/Clark-N.cns",
+        "assets/characters/Clark-KOF98/Clark-S.cns",
+        "assets/characters/Clark-KOF98/Clark-H.cns",
+        "assets/characters/Clark-KOF98/Clark-2-3.cns",
+        "assets/characters/Clark-KOF98/Helper.cns",
+        "assets/characters/Clark-KOF98/Config.cns",
+        "assets/characters/Clark-KOF98/Member.cns",
+        "assets/characters/Clark-KOF98/common_kof.cns"
+      ],
+      "palette": "assets/characters/Clark-KOF98/act/act01.act",
+      "paletteNumber": 4,
+      "author": "ikaruga",
+      "name": "Clark Still",
+      "source": {
+        "repository": "https://github.com/fabioad/kof98_port_snes",
+        "commit": "2074be8fdeab811984bbb8584b5cc39b20cfa9d4"
+      },
+      "paletteFiles": {
+        "pal1": "assets/characters/Clark-KOF98/act/act02.act",
+        "pal2": "assets/characters/Clark-KOF98/act/act04.act",
+        "pal3": "assets/characters/Clark-KOF98/act/act06.act",
+        "pal4": "assets/characters/Clark-KOF98/act/act01.act",
+        "pal5": "assets/characters/Clark-KOF98/act/act03.act",
+        "pal6": "assets/characters/Clark-KOF98/act/act05.act"
+      },
+      "fidelityNote": "Community MUGEN source using original low-resolution fighter artwork. Source pixels, selected ACT palette, sprite axes and AIR holds are preserved; this is not a verified Neo Geo ROM logic dump. Extra source motions and effects remain in the asset archive, while combat profiles choose the playable subset.",
+      "paletteSelection": "Explicit source98/original ACT when identified; otherwise the DEF-selected default ACT. The source palette slot and file are recorded; PNG colors are baked, not a runtime palette number."
+    },
+    "athena": {
+      "id": "athena",
+      "assetId": "athena",
+      "directory": "assets/characters/Athena-98",
+      "def": "assets/characters/Athena-98/Athena-98.def",
+      "sff": "assets/characters/Athena-98/Athena-98.sff",
+      "air": "assets/characters/Athena-98/Athena-98.air",
+      "declaredAir": "assets/characters/Athena-98/Athena-98.air",
+      "cmd": "assets/characters/Athena-98/Athena-98.cmd",
+      "cns": "assets/characters/Athena-98/Athena-98.cns",
+      "stateFiles": [
+        "assets/characters/Athena-98/Athena-98.cns",
+        "assets/characters/Athena-98/Athena-98-N.cns",
+        "assets/characters/Athena-98/Athena-98-S.cns",
+        "assets/characters/Athena-98/Athena-98-H.cns",
+        "assets/characters/Athena-98/Athena-98-2-3.cns",
+        "assets/characters/Athena-98/common1.cns"
+      ],
+      "palette": "assets/characters/Athena-98/Paletas/Athena-98-Original.act",
+      "paletteNumber": 4,
+      "author": "Zelgadis",
+      "name": "Athena 98",
+      "source": {
+        "repository": "https://github.com/fabioad/kof98_port_snes",
+        "commit": "2074be8fdeab811984bbb8584b5cc39b20cfa9d4"
+      },
+      "paletteFiles": {
+        "pal1": "assets/characters/Athena-98/Paletas/Athena-98-1.act",
+        "pal2": "assets/characters/Athena-98/Paletas/Athena-98-2.act",
+        "pal3": "assets/characters/Athena-98/Paletas/Athena-98-3.act",
+        "pal4": "assets/characters/Athena-98/Paletas/Athena-98-Original.act",
+        "pal5": "assets/characters/Athena-98/Paletas/Athena-98-5.act",
+        "pal6": "assets/characters/Athena-98/Paletas/Athena-98-6.act"
+      },
+      "fidelityNote": "Community MUGEN source using original low-resolution fighter artwork. Source pixels, selected ACT palette, sprite axes and AIR holds are preserved; this is not a verified Neo Geo ROM logic dump. Extra source motions and effects remain in the asset archive, while combat profiles choose the playable subset.",
+      "paletteSelection": "Explicit source98/original ACT when identified; otherwise the DEF-selected default ACT. The source palette slot and file are recorded; PNG colors are baked, not a runtime palette number."
+    },
+    "kensou": {
+      "id": "kensou",
+      "assetId": "kensou",
+      "directory": "assets/characters/Kensou",
+      "def": "assets/characters/Kensou/kensou.def",
+      "sff": "assets/characters/Kensou/kensou.sff",
+      "air": "assets/characters/Kensou/kensou.air",
+      "declaredAir": "assets/characters/Kensou/kensou.air",
+      "cmd": "assets/characters/Kensou/kensou.cmd",
+      "cns": "assets/characters/Kensou/kensou.cns",
+      "stateFiles": [
+        "assets/characters/Kensou/kensou.cns",
+        "assets/characters/Kensou/common1.cns"
+      ],
+      "palette": "assets/characters/Kensou/kof98a.act",
+      "paletteNumber": 7,
+      "author": "NeoGouki",
+      "name": "Sie Kensou",
+      "source": {
+        "repository": "https://github.com/fabioad/kof98_port_snes",
+        "commit": "2074be8fdeab811984bbb8584b5cc39b20cfa9d4"
+      },
+      "paletteFiles": {
+        "pal1": "assets/characters/Kensou/kof94a.act",
+        "pal2": "assets/characters/Kensou/kof94b.act",
+        "pal3": "assets/characters/Kensou/kof95b.act",
+        "pal4": "assets/characters/Kensou/kof96a.act",
+        "pal5": "assets/characters/Kensou/kof96b.act",
+        "pal6": "assets/characters/Kensou/kof97c.act",
+        "pal7": "assets/characters/Kensou/kof98a.act",
+        "pal8": "assets/characters/Kensou/kof98b.act",
+        "pal9": "assets/characters/Kensou/kof98c.act",
+        "pal10": "assets/characters/Kensou/kof98d.act",
+        "pal11": "assets/characters/Kensou/kof99a.act",
+        "pal12": "assets/characters/Kensou/kof99b.act"
+      },
+      "fidelityNote": "Community MUGEN source using original low-resolution fighter artwork. Source pixels, selected ACT palette, sprite axes and AIR holds are preserved; this is not a verified Neo Geo ROM logic dump. Extra source motions and effects remain in the asset archive, while combat profiles choose the playable subset.",
+      "paletteSelection": "Explicit source98/original ACT when identified; otherwise the DEF-selected default ACT. The source palette slot and file are recorded; PNG colors are baked, not a runtime palette number."
+    },
+    "chin": {
+      "id": "chin",
+      "assetId": "chin",
+      "directory": "assets/characters/chin-kofa",
+      "def": "assets/characters/chin-kofa/chin-kofa.def",
+      "sff": "assets/characters/chin-kofa/Chin-KOFM.sff",
+      "air": "assets/characters/chin-kofa/Chin-KOFM.air",
+      "declaredAir": "assets/characters/chin-kofa/Chin-KOFM.air",
+      "cmd": "assets/characters/chin-kofa/Chin-KOFM.cmd",
+      "cns": "assets/characters/chin-kofa/Chin-KOFM.cns",
+      "stateFiles": [
+        "assets/characters/chin-kofa/Chin-KOFM.cns",
+        "assets/characters/chin-kofa/Chin-KOFM-N.cns",
+        "assets/characters/chin-kofa/Chin-KOFM-S.cns",
+        "assets/characters/chin-kofa/Chin-KOFM-H.cns",
+        "assets/characters/chin-kofa/Chin-KOFM-2-3.cns",
+        "assets/characters/chin-kofa/common1.cns"
+      ],
+      "palette": "assets/characters/chin-kofa/Paletas/Chin-KOFM-Original.act",
+      "paletteNumber": 4,
+      "author": "Zelgadis",
+      "name": "Chin Gentsai",
+      "source": {
+        "repository": "https://github.com/fabioad/kof98_port_snes",
+        "commit": "2074be8fdeab811984bbb8584b5cc39b20cfa9d4"
+      },
+      "paletteFiles": {
+        "pal1": "assets/characters/chin-kofa/Paletas/Chin-KOFM-1.act",
+        "pal2": "assets/characters/chin-kofa/Paletas/Chin-KOFM-2.act",
+        "pal3": "assets/characters/chin-kofa/Paletas/Chin-KOFM-3.act",
+        "pal4": "assets/characters/chin-kofa/Paletas/Chin-KOFM-Original.act",
+        "pal5": "assets/characters/chin-kofa/Paletas/Chin-KOFM-5.act",
+        "pal6": "assets/characters/chin-kofa/Paletas/Chin-KOFM-6.act"
+      },
+      "fidelityNote": "Community MUGEN source using original low-resolution fighter artwork. Source pixels, selected ACT palette, sprite axes and AIR holds are preserved; this is not a verified Neo Geo ROM logic dump. Extra source motions and effects remain in the asset archive, while combat profiles choose the playable subset. This KOFA/mixed package includes later custom UI or effects; its modern portrait replacements are replaced by exact own-body pixel extracts, not represented as original arcade HUD portraits.",
+      "paletteSelection": "Explicit source98/original ACT when identified; otherwise the DEF-selected default ACT. The source palette slot and file are recorded; PNG colors are baked, not a runtime palette number."
+    },
+    "kim": {
+      "id": "kim",
+      "assetId": "kim",
+      "directory": "assets/characters/Kim-KOF98",
+      "def": "assets/characters/Kim-KOF98/Kim-KOF98.def",
+      "sff": "assets/characters/Kim-KOF98/Kim.sff",
+      "air": "assets/characters/Kim-KOF98/Kim.air.orig",
+      "declaredAir": "assets/characters/Kim-KOF98/Kim.air",
+      "cmd": "assets/characters/Kim-KOF98/Kim.cmd",
+      "cns": "assets/characters/Kim-KOF98/Constants.cns",
+      "stateFiles": [
+        "assets/characters/Kim-KOF98/Constants.cns",
+        "assets/characters/Kim-KOF98/Kim.cns",
+        "assets/characters/Kim-KOF98/Kim-N.cns",
+        "assets/characters/Kim-KOF98/Kim-S.cns",
+        "assets/characters/Kim-KOF98/Kim-H.cns",
+        "assets/characters/Kim-KOF98/Kim-2-3.cns",
+        "assets/characters/Kim-KOF98/Helper.cns",
+        "assets/characters/Kim-KOF98/Config.cns",
+        "assets/characters/Kim-KOF98/Member.cns",
+        "assets/characters/Kim-KOF98/common_kof.cns"
+      ],
+      "palette": "assets/characters/Kim-KOF98/act/act01.act",
+      "paletteNumber": 4,
+      "author": "ikaruga",
+      "name": "Kim Kaphwan",
+      "source": {
+        "repository": "https://github.com/fabioad/kof98_port_snes",
+        "commit": "2074be8fdeab811984bbb8584b5cc39b20cfa9d4"
+      },
+      "paletteFiles": {
+        "pal1": "assets/characters/Kim-KOF98/act/act02.act",
+        "pal2": "assets/characters/Kim-KOF98/act/act04.act",
+        "pal3": "assets/characters/Kim-KOF98/act/act06.act",
+        "pal4": "assets/characters/Kim-KOF98/act/act01.act",
+        "pal5": "assets/characters/Kim-KOF98/act/act03.act",
+        "pal6": "assets/characters/Kim-KOF98/act/act05.act",
+        "pal7": "assets/characters/Kim-KOF98/act/act08.act",
+        "pal8": "assets/characters/Kim-KOF98/act/act10.act",
+        "pal9": "assets/characters/Kim-KOF98/act/act12.act",
+        "pal10": "assets/characters/Kim-KOF98/act/act07.act",
+        "pal11": "assets/characters/Kim-KOF98/act/act09.act",
+        "pal12": "assets/characters/Kim-KOF98/act/act11.act"
+      },
+      "fidelityNote": "Community MUGEN source using original low-resolution fighter artwork. Source pixels, selected ACT palette, sprite axes and AIR holds are preserved; this is not a verified Neo Geo ROM logic dump. Extra source motions and effects remain in the asset archive, while combat profiles choose the playable subset.",
+      "paletteSelection": "Explicit source98/original ACT when identified; otherwise the DEF-selected default ACT. The source palette slot and file are recorded; PNG colors are baked, not a runtime palette number."
+    },
+    "chang": {
+      "id": "chang",
+      "assetId": "chang",
+      "directory": "assets/characters/chang-kofa",
+      "def": "assets/characters/chang-kofa/chang-kofa.def",
+      "sff": "assets/characters/chang-kofa/Chang.sff",
+      "air": "assets/characters/chang-kofa/Chang.air",
+      "declaredAir": "assets/characters/chang-kofa/Chang.air",
+      "cmd": "assets/characters/chang-kofa/Chang.cmd",
+      "cns": "assets/characters/chang-kofa/Chang.cns",
+      "stateFiles": [
+        "assets/characters/chang-kofa/Chang.cns",
+        "assets/characters/chang-kofa/Chang-B.cns",
+        "assets/characters/chang-kofa/Chang-N.cns",
+        "assets/characters/chang-kofa/Chang-S.cns",
+        "assets/characters/chang-kofa/Chang-H.cns",
+        "assets/characters/chang-kofa/Chang-2.cns",
+        "assets/characters/chang-kofa/common1.cns"
+      ],
+      "palette": "assets/characters/chang-kofa/Paletas/01.act",
+      "paletteNumber": 1,
+      "author": "Le@n",
+      "name": "Chang Koehan",
+      "source": {
+        "repository": "https://github.com/fabioad/kof98_port_snes",
+        "commit": "2074be8fdeab811984bbb8584b5cc39b20cfa9d4"
+      },
+      "paletteFiles": {
+        "pal1": "assets/characters/chang-kofa/Paletas/01.act",
+        "pal2": "assets/characters/chang-kofa/Paletas/02.act",
+        "pal3": "assets/characters/chang-kofa/Paletas/03.act",
+        "pal4": "assets/characters/chang-kofa/Paletas/04.act",
+        "pal5": "assets/characters/chang-kofa/Paletas/05.act",
+        "pal6": "assets/characters/chang-kofa/Paletas/06.act",
+        "pal7": "assets/characters/chang-kofa/Paletas/07.act",
+        "pal8": "assets/characters/chang-kofa/Paletas/08.act",
+        "pal9": "assets/characters/chang-kofa/Paletas/09.act",
+        "pal10": "assets/characters/chang-kofa/Paletas/10.act",
+        "pal11": "assets/characters/chang-kofa/Paletas/11.act",
+        "pal12": "assets/characters/chang-kofa/Paletas/12.act"
+      },
+      "fidelityNote": "Community MUGEN source using original low-resolution fighter artwork. Source pixels, selected ACT palette, sprite axes and AIR holds are preserved; this is not a verified Neo Geo ROM logic dump. Extra source motions and effects remain in the asset archive, while combat profiles choose the playable subset. This KOFA/mixed package includes later custom UI or effects; its modern portrait replacements are replaced by exact own-body pixel extracts, not represented as original arcade HUD portraits.",
+      "paletteSelection": "Explicit source98/original ACT when identified; otherwise the DEF-selected default ACT. The source palette slot and file are recorded; PNG colors are baked, not a runtime palette number."
+    },
+    "choi": {
+      "id": "choi",
+      "assetId": "choi",
+      "directory": "assets/characters/choi-kofa",
+      "def": "assets/characters/choi-kofa/choi-kofa.def",
+      "sff": "assets/characters/choi-kofa/Choi.sff",
+      "air": "assets/characters/choi-kofa/Choi.air",
+      "declaredAir": "assets/characters/choi-kofa/Choi.air",
+      "cmd": "assets/characters/choi-kofa/Choi.cmd",
+      "cns": "assets/characters/choi-kofa/Choi-N.cns",
+      "stateFiles": [
+        "assets/characters/choi-kofa/Choi-N.cns",
+        "assets/characters/choi-kofa/Choi-S.cns",
+        "assets/characters/choi-kofa/Choi-H.cns",
+        "assets/characters/choi-kofa/common1.cns"
+      ],
+      "palette": "assets/characters/choi-kofa/act/choi04.ACT",
+      "paletteNumber": 1,
+      "author": "H”",
+      "name": "CHOI BOUNGE",
+      "source": {
+        "repository": "https://github.com/fabioad/kof98_port_snes",
+        "commit": "2074be8fdeab811984bbb8584b5cc39b20cfa9d4"
+      },
+      "paletteFiles": {
+        "pal1": "assets/characters/choi-kofa/act/choi04.ACT",
+        "pal2": "assets/characters/choi-kofa/act/choi05.ACT",
+        "pal3": "assets/characters/choi-kofa/act/choi06.ACT",
+        "pal4": "assets/characters/choi-kofa/act/choi01.ACT",
+        "pal5": "assets/characters/choi-kofa/act/choi02.ACT",
+        "pal6": "assets/characters/choi-kofa/act/choi03.ACT",
+        "pal7": "assets/characters/choi-kofa/act/choi10.ACT",
+        "pal8": "assets/characters/choi-kofa/act/choi11.ACT",
+        "pal9": "assets/characters/choi-kofa/act/choi12.ACT",
+        "pal10": "assets/characters/choi-kofa/act/choi07.ACT",
+        "pal11": "assets/characters/choi-kofa/act/choi08.ACT",
+        "pal12": "assets/characters/choi-kofa/act/choi09.ACT"
+      },
+      "fidelityNote": "Community MUGEN source using original low-resolution fighter artwork. Source pixels, selected ACT palette, sprite axes and AIR holds are preserved; this is not a verified Neo Geo ROM logic dump. Extra source motions and effects remain in the asset archive, while combat profiles choose the playable subset. This KOFA/mixed package includes later custom UI or effects; its modern portrait replacements are replaced by exact own-body pixel extracts, not represented as original arcade HUD portraits.",
+      "paletteSelection": "Explicit source98/original ACT when identified; otherwise the DEF-selected default ACT. The source palette slot and file are recorded; PNG colors are baked, not a runtime palette number."
+    },
+    "yashiro": {
+      "id": "yashiro",
+      "assetId": "yashiro",
+      "directory": "assets/characters/Yashiro-KOF98",
+      "def": "assets/characters/Yashiro-KOF98/Yashiro-KOF98.def",
+      "sff": "assets/characters/Yashiro-KOF98/Yashiro.sff",
+      "air": "assets/characters/Yashiro-KOF98/Yashiro.air",
+      "declaredAir": "assets/characters/Yashiro-KOF98/Yashiro.air",
+      "cmd": "assets/characters/Yashiro-KOF98/Yashiro.cmd",
+      "cns": "assets/characters/Yashiro-KOF98/Constants.cns",
+      "stateFiles": [
+        "assets/characters/Yashiro-KOF98/Constants.cns",
+        "assets/characters/Yashiro-KOF98/Yashiro.cns",
+        "assets/characters/Yashiro-KOF98/Yashiro-N.cns",
+        "assets/characters/Yashiro-KOF98/Yashiro-S.cns",
+        "assets/characters/Yashiro-KOF98/Yashiro-H.cns",
+        "assets/characters/Yashiro-KOF98/Yashiro-2-3.cns",
+        "assets/characters/Yashiro-KOF98/Helper.cns",
+        "assets/characters/Yashiro-KOF98/Config.cns",
+        "assets/characters/Yashiro-KOF98/Member.cns",
+        "assets/characters/Yashiro-KOF98/common_kof.cns"
+      ],
+      "palette": "assets/characters/Yashiro-KOF98/act/act01.act",
+      "paletteNumber": 4,
+      "author": "ikaruga",
+      "name": "Yashiro Nanakase",
+      "source": {
+        "repository": "https://github.com/fabioad/kof98_port_snes",
+        "commit": "2074be8fdeab811984bbb8584b5cc39b20cfa9d4"
+      },
+      "paletteFiles": {
+        "pal1": "assets/characters/Yashiro-KOF98/act/act02.act",
+        "pal2": "assets/characters/Yashiro-KOF98/act/act04.act",
+        "pal3": "assets/characters/Yashiro-KOF98/act/act13.act",
+        "pal4": "assets/characters/Yashiro-KOF98/act/act01.act",
+        "pal5": "assets/characters/Yashiro-KOF98/act/act03.act",
+        "pal6": "assets/characters/Yashiro-KOF98/act/act101.act",
+        "pal7": "assets/characters/Yashiro-KOF98/act/act06.act",
+        "pal8": "assets/characters/Yashiro-KOF98/act/act12.act",
+        "pal9": "assets/characters/Yashiro-KOF98/act/act15.act",
+        "pal10": "assets/characters/Yashiro-KOF98/act/act05.act",
+        "pal11": "assets/characters/Yashiro-KOF98/act/act11.act",
+        "pal12": "assets/characters/Yashiro-KOF98/act/act14.act"
+      },
+      "fidelityNote": "Community MUGEN source using original low-resolution fighter artwork. Source pixels, selected ACT palette, sprite axes and AIR holds are preserved; this is not a verified Neo Geo ROM logic dump. Extra source motions and effects remain in the asset archive, while combat profiles choose the playable subset.",
+      "paletteSelection": "Explicit source98/original ACT when identified; otherwise the DEF-selected default ACT. The source palette slot and file are recorded; PNG colors are baked, not a runtime palette number."
+    },
+    "shermie": {
+      "id": "shermie",
+      "assetId": "shermie",
+      "directory": "assets/characters/Shermie-KOF98",
+      "def": "assets/characters/Shermie-KOF98/shermie.def",
+      "sff": "assets/characters/Shermie-KOF98/shermie.sff",
+      "air": "assets/characters/Shermie-KOF98/shermie.air.orig",
+      "declaredAir": "assets/characters/Shermie-KOF98/shermie.air",
+      "cmd": "assets/characters/Shermie-KOF98/shermie.cmd",
+      "cns": "assets/characters/Shermie-KOF98/shermie.cns",
+      "stateFiles": [
+        "assets/characters/Shermie-KOF98/shermie.cns",
+        "assets/characters/Shermie-KOF98/common1.cns"
+      ],
+      "palette": "assets/characters/Shermie-KOF98/kof98a.act",
+      "paletteNumber": 1,
+      "author": "NeoGouki",
+      "name": "Shermie",
+      "source": {
+        "repository": "https://github.com/fabioad/kof98_port_snes",
+        "commit": "2074be8fdeab811984bbb8584b5cc39b20cfa9d4"
+      },
+      "paletteFiles": {
+        "pal1": "assets/characters/Shermie-KOF98/kof98a.act",
+        "pal2": "assets/characters/Shermie-KOF98/kof98b.act",
+        "pal3": "assets/characters/Shermie-KOF98/kof98c.act",
+        "pal4": "assets/characters/Shermie-KOF98/kof98d.act",
+        "pal5": "assets/characters/Shermie-KOF98/kof98e.act",
+        "pal6": "assets/characters/Shermie-KOF98/kof98f.act",
+        "pal7": "assets/characters/Shermie-KOF98/kof98g.act",
+        "pal8": "assets/characters/Shermie-KOF98/kof98h.act",
+        "pal9": "assets/characters/Shermie-KOF98/kof97e.act",
+        "pal10": "assets/characters/Shermie-KOF98/kof97f.act",
+        "pal11": "assets/characters/Shermie-KOF98/kof97g.act",
+        "pal12": "assets/characters/Shermie-KOF98/kof97h.act"
+      },
+      "fidelityNote": "NeoGouki source includes both normal and Orochi sprites/actions. The Orochi branch uses var(4)=1 and action6000/7000..8155; no separate mode ACT or RemapPal was found. Both forms therefore share the explicit kof98a.act palette without invented recoloring.",
+      "paletteSelection": "Explicit source98/original ACT when identified; otherwise the DEF-selected default ACT. The source palette slot and file are recorded; PNG colors are baked, not a runtime palette number."
+    },
+    "chris": {
+      "id": "chris",
+      "assetId": "chris",
+      "directory": "assets/characters/Chris-KOF98",
+      "def": "assets/characters/Chris-KOF98/chris.def",
+      "sff": "assets/characters/Chris-KOF98/chris.sff",
+      "air": "assets/characters/Chris-KOF98/chris.air.orig",
+      "declaredAir": "assets/characters/Chris-KOF98/chris.air",
+      "cmd": "assets/characters/Chris-KOF98/chris.cmd",
+      "cns": "assets/characters/Chris-KOF98/chris.cns",
+      "stateFiles": [
+        "assets/characters/Chris-KOF98/chris.cns",
+        "assets/characters/Chris-KOF98/common1.cns"
+      ],
+      "palette": "assets/characters/Chris-KOF98/kof98a.act",
+      "paletteNumber": 5,
+      "author": "NeoGouki",
+      "name": "Chris",
+      "source": {
+        "repository": "https://github.com/fabioad/kof98_port_snes",
+        "commit": "2074be8fdeab811984bbb8584b5cc39b20cfa9d4"
+      },
+      "paletteFiles": {
+        "pal1": "assets/characters/Chris-KOF98/kof97e.act",
+        "pal2": "assets/characters/Chris-KOF98/kof97f.act",
+        "pal3": "assets/characters/Chris-KOF98/kof97g.act",
+        "pal4": "assets/characters/Chris-KOF98/kof97h.act",
+        "pal5": "assets/characters/Chris-KOF98/kof98a.act",
+        "pal6": "assets/characters/Chris-KOF98/kof98b.act",
+        "pal7": "assets/characters/Chris-KOF98/kof98c.act",
+        "pal8": "assets/characters/Chris-KOF98/kof98d.act",
+        "pal9": "assets/characters/Chris-KOF98/kof98e.act",
+        "pal10": "assets/characters/Chris-KOF98/kof98f.act",
+        "pal11": "assets/characters/Chris-KOF98/kof98g.act",
+        "pal12": "assets/characters/Chris-KOF98/kof98h.act"
+      },
+      "fidelityNote": "NeoGouki source includes both normal and Orochi sprites/actions. The Orochi branch uses var(4)=1 and action6000/7000..8155; no separate mode ACT or RemapPal was found. Both forms therefore share the explicit kof98a.act palette without invented recoloring.",
+      "paletteSelection": "Explicit source98/original ACT when identified; otherwise the DEF-selected default ACT. The source palette slot and file are recorded; PNG colors are baked, not a runtime palette number."
+    },
+    "chizuru": {
+      "id": "chizuru",
+      "assetId": "chizuru",
+      "directory": "assets/characters/CHIZURU",
+      "def": "assets/characters/CHIZURU/CHIZURU.def",
+      "sff": "assets/characters/CHIZURU/chizuru_maki.sff",
+      "air": "assets/characters/CHIZURU/chizuru_maki.air",
+      "declaredAir": "assets/characters/CHIZURU/chizuru_maki.air",
+      "cmd": "assets/characters/CHIZURU/chizuru_maki.cmd",
+      "cns": "assets/characters/CHIZURU/chizuru_maki.cns",
+      "stateFiles": [
+        "assets/characters/CHIZURU/chizuru_maki.cns",
+        "assets/characters/CHIZURU/chizuru_maki_N.cns",
+        "assets/characters/CHIZURU/chizuru_maki_S.cns",
+        "assets/characters/CHIZURU/common1.cns"
+      ],
+      "palette": "assets/characters/CHIZURU/chizuru_maki-01.act",
+      "paletteNumber": 1,
+      "author": "MDK",
+      "name": "chizuru_maki",
+      "source": {
+        "repository": "https://github.com/fabioad/kof98_port_snes",
+        "commit": "2074be8fdeab811984bbb8584b5cc39b20cfa9d4"
+      },
+      "paletteFiles": {
+        "pal1": "assets/characters/CHIZURU/chizuru_maki-01.act",
+        "pal2": "assets/characters/CHIZURU/chizuru_maki-02.act",
+        "pal3": "assets/characters/CHIZURU/chizuru_maki-03.act",
+        "pal4": "assets/characters/CHIZURU/chizuru_maki-04.act",
+        "pal5": "assets/characters/CHIZURU/chizuru_maki-05.act",
+        "pal6": "assets/characters/CHIZURU/chizuru_maki-06.act",
+        "pal7": "assets/characters/CHIZURU/chizuru_maki.act",
+        "pal8": "assets/characters/CHIZURU/chizuru_maki-08.act",
+        "pal9": "assets/characters/CHIZURU/chizuru_maki-09.act",
+        "pal10": "assets/characters/CHIZURU/chizuru_maki-10.act",
+        "pal11": "assets/characters/CHIZURU/chizuru_maki-11.act",
+        "pal12": "assets/characters/CHIZURU/chizuru_maki-12.act"
+      },
+      "fidelityNote": "The MDK package includes chizuru_maki extension content and is not an exclusively1998gameplay source. Native Chizuru body pixels are preserved; modern portrait replacements are replaced by exact own-body pixel extracts.",
+      "paletteSelection": "Explicit source98/original ACT when identified; otherwise the DEF-selected default ACT. The source palette slot and file are recorded; PNG colors are baked, not a runtime palette number."
+    },
+    "mai": {
+      "id": "mai",
+      "assetId": "mai",
+      "directory": "assets/characters/Mai98-Ehnyd",
+      "def": "assets/characters/Mai98-Ehnyd/98Mai.def",
+      "sff": "assets/characters/Mai98-Ehnyd/98Mai.sff",
+      "air": "assets/characters/Mai98-Ehnyd/98Mai.air",
+      "declaredAir": "assets/characters/Mai98-Ehnyd/98Mai.air",
+      "cmd": "assets/characters/Mai98-Ehnyd/98Mai.cmd",
+      "cns": "assets/characters/Mai98-Ehnyd/01_Main.cns",
+      "stateFiles": [
+        "assets/characters/Mai98-Ehnyd/01_Main.cns",
+        "assets/characters/Mai98-Ehnyd/02_Attacks.cns",
+        "assets/characters/Mai98-Ehnyd/03_Specials.cns",
+        "assets/characters/Mai98-Ehnyd/04_DMs.cns",
+        "assets/characters/Mai98-Ehnyd/05_Others.cns",
+        "assets/characters/Mai98-Ehnyd/common1.cns"
+      ],
+      "palette": "assets/characters/Mai98-Ehnyd/Pal/Mai01.act",
+      "paletteNumber": 4,
+      "author": "Ehnyd",
+      "name": "Mai Shiranui",
+      "source": {
+        "url": "https://web.archive.org/web/20160108182533if_/http://www.vrgproductions.mugenimperiolatino.com/Characters/98Mai.zip",
+        "author": "Ehnyd",
+        "version": "0.9,2014-03-21",
+        "note": "KOF98 base with extra98UM/02UM actions; preserve existing selected vanilla motions."
+      },
+      "paletteFiles": {
+        "pal1": "assets/characters/Mai98-Ehnyd/Pal/Mai04.act",
+        "pal2": "assets/characters/Mai98-Ehnyd/Pal/Mai05.act",
+        "pal3": "assets/characters/Mai98-Ehnyd/Pal/Mai06.act",
+        "pal4": "assets/characters/Mai98-Ehnyd/Pal/Mai01.act",
+        "pal5": "assets/characters/Mai98-Ehnyd/Pal/Mai02.act",
+        "pal6": "assets/characters/Mai98-Ehnyd/Pal/Mai03.act"
+      },
+      "fidelityNote": "Ehnyd98Mai version0.9 identifies KOF98 as its base and includes98UM/02UM/XI/Real Bout extensions. Existing reviewed vanilla motions and palette Mai01 are retained. The readme labels that ACT98UMColor1; an independently identified exact arcade98palette was not supplied. Both selectable Mai forms use the same source artwork; added EX commands require independent source evidence.",
+      "paletteSelection": "Explicit source98/original ACT when identified; otherwise the DEF-selected default ACT. The source palette slot and file are recorded; PNG colors are baked, not a runtime palette number."
+    },
+    "king": {
+      "id": "king",
+      "assetId": "king",
+      "directory": "assets/characters/KING",
+      "def": "assets/characters/KING/KING.def",
+      "sff": "assets/characters/KING/King.sff",
+      "air": "assets/characters/KING/King.air",
+      "declaredAir": "assets/characters/KING/King.air",
+      "cmd": "assets/characters/KING/King.cmd",
+      "cns": "assets/characters/KING/King-N.cns",
+      "stateFiles": [
+        "assets/characters/KING/King-N.cns",
+        "assets/characters/KING/King-S.cns",
+        "assets/characters/KING/King-H.cns",
+        "assets/characters/KING/common1.cns"
+      ],
+      "palette": "assets/characters/KING/palette/King01.act",
+      "paletteNumber": 1,
+      "author": "M.M.R.",
+      "name": "King",
+      "source": {
+        "repository": "https://github.com/fabioad/kof98_port_snes",
+        "commit": "2074be8fdeab811984bbb8584b5cc39b20cfa9d4"
+      },
+      "paletteFiles": {
+        "pal1": "assets/characters/KING/palette/King01.act",
+        "pal2": "assets/characters/KING/palette/King02.act",
+        "pal3": "assets/characters/KING/palette/King03.act",
+        "pal4": "assets/characters/KING/palette/King04.act",
+        "pal5": "assets/characters/KING/palette/King05.act",
+        "pal6": "assets/characters/KING/palette/King06.act",
+        "pal7": "assets/characters/KING/palette/King07.act",
+        "pal8": "assets/characters/KING/palette/King08.act",
+        "pal9": "assets/characters/KING/palette/King09.act",
+        "pal10": "assets/characters/KING/palette/King10.act",
+        "pal11": "assets/characters/KING/palette/King11.act",
+        "pal12": "assets/characters/KING/palette/King12.act"
+      },
+      "fidelityNote": "The source contains an actual51-frame Action0 at line9 and an appended zero-duration invisible Action0 at line5119. The converter explicitly restores the first original visible block without changing its cels or holds. Modern portraits are replaced by own-body pixel extracts.",
+      "paletteSelection": "Explicit source98/original ACT when identified; otherwise the DEF-selected default ACT. The source palette slot and file are recorded; PNG colors are baked, not a runtime palette number."
+    },
+    "iori": {
+      "id": "iori",
+      "assetId": "iori",
+      "directory": "assets/characters/Iori-KOF98",
+      "def": "assets/characters/Iori-KOF98/Iori-KOF98.def",
+      "sff": "assets/characters/Iori-KOF98/Iori.sff",
+      "air": "assets/characters/Iori-KOF98/Iori.air.orig",
+      "declaredAir": "assets/characters/Iori-KOF98/Iori.air",
+      "cmd": "assets/characters/Iori-KOF98/Iori.cmd",
+      "cns": "assets/characters/Iori-KOF98/Constants.cns",
+      "stateFiles": [
+        "assets/characters/Iori-KOF98/Constants.cns",
+        "assets/characters/Iori-KOF98/Iori.cns",
+        "assets/characters/Iori-KOF98/Iori-N.cns",
+        "assets/characters/Iori-KOF98/Iori-S.cns",
+        "assets/characters/Iori-KOF98/Iori-H.cns",
+        "assets/characters/Iori-KOF98/Iori-2-3.cns",
+        "assets/characters/Iori-KOF98/Helper.cns",
+        "assets/characters/Iori-KOF98/Config.cns",
+        "assets/characters/Iori-KOF98/Member.cns",
+        "assets/characters/Iori-KOF98/common_kof.cns"
+      ],
+      "palette": "assets/characters/Iori-KOF98/act/act01.act",
+      "paletteNumber": 4,
+      "author": "ikaruga",
+      "name": "Iori Yagami",
+      "source": {
+        "repository": "https://github.com/fabioad/kof98_port_snes",
+        "commit": "2074be8fdeab811984bbb8584b5cc39b20cfa9d4"
+      },
+      "paletteFiles": {
+        "pal1": "assets/characters/Iori-KOF98/act/act02.act",
+        "pal2": "assets/characters/Iori-KOF98/act/act04.act",
+        "pal3": "assets/characters/Iori-KOF98/act/act06.act",
+        "pal4": "assets/characters/Iori-KOF98/act/act01.act",
+        "pal5": "assets/characters/Iori-KOF98/act/act03.act",
+        "pal6": "assets/characters/Iori-KOF98/act/act05.act"
+      },
+      "fidelityNote": "Community MUGEN source using original low-resolution fighter artwork. Source pixels, selected ACT palette, sprite axes and AIR holds are preserved; this is not a verified Neo Geo ROM logic dump. Extra source motions and effects remain in the asset archive, while combat profiles choose the playable subset.",
+      "paletteSelection": "Explicit source98/original ACT when identified; otherwise the DEF-selected default ACT. The source palette slot and file are recorded; PNG colors are baked, not a runtime palette number."
+    },
+    "mature": {
+      "id": "mature",
+      "assetId": "mature",
+      "directory": "assets/characters/Mature-KOF98",
+      "def": "assets/characters/Mature-KOF98/Mature.def",
+      "sff": "assets/characters/Mature-KOF98/Mature.sff",
+      "air": "assets/characters/Mature-KOF98/Mature.air.orig",
+      "declaredAir": "assets/characters/Mature-KOF98/Mature.air",
+      "cmd": "assets/characters/Mature-KOF98/Mature.cmd",
+      "cns": "assets/characters/Mature-KOF98/Mature.cns",
+      "stateFiles": [
+        "assets/characters/Mature-KOF98/Mature.cns",
+        "assets/characters/Mature-KOF98/Vice.cns",
+        "assets/characters/Mature-KOF98/Iori.cns",
+        "assets/characters/Mature-KOF98/Rugal.cns",
+        "assets/characters/Mature-KOF98/Yamazaki.cns",
+        "assets/characters/Mature-KOF98/Yashiro.cns",
+        "assets/characters/Mature-KOF98/Billy.cns",
+        "assets/characters/Mature-KOF98/common1.cns"
+      ],
+      "palette": "assets/characters/Mature-KOF98/Mature00.act",
+      "paletteNumber": 7,
+      "author": "[Vice], Modified by Brazombie ( kof cub 2017 )",
+      "name": "[Vice]'s Mature",
+      "source": {
+        "repository": "https://github.com/fabioad/kof98_port_snes",
+        "commit": "2074be8fdeab811984bbb8584b5cc39b20cfa9d4"
+      },
+      "paletteFiles": {
+        "pal1": "assets/characters/Mature-KOF98/Mature00.act"
+      },
+      "fidelityNote": "The package credits [Vice] with modifications by Brazombie/kofcub2017. Its readme describes a98default groove with optional01system changes. Native source body pixels are kept; the eye-only small portrait is replaced by an exact crop of the same body cel.",
+      "paletteSelection": "Explicit source98/original ACT when identified; otherwise the DEF-selected default ACT. The source palette slot and file are recorded; PNG colors are baked, not a runtime palette number."
+    },
+    "vice": {
+      "id": "vice",
+      "assetId": "vice",
+      "directory": "assets/characters/Vice-KOF98",
+      "def": "assets/characters/Vice-KOF98/Vice.def",
+      "sff": "assets/characters/Vice-KOF98/Vice.sff",
+      "air": "assets/characters/Vice-KOF98/Vice.air.orig",
+      "declaredAir": "assets/characters/Vice-KOF98/Vice.air",
+      "cmd": "assets/characters/Vice-KOF98/Vice.cmd",
+      "cns": "assets/characters/Vice-KOF98/Vice-N.cns",
+      "stateFiles": [
+        "assets/characters/Vice-KOF98/Vice-N.cns",
+        "assets/characters/Vice-KOF98/Vice-S.cns",
+        "assets/characters/Vice-KOF98/Vice-H.cns",
+        "assets/characters/Vice-KOF98/common1.cns"
+      ],
+      "palette": "assets/characters/Vice-KOF98/Vice01.act",
+      "paletteNumber": 1,
+      "author": "M.M.R.",
+      "name": "Vice",
+      "source": {
+        "repository": "https://github.com/fabioad/kof98_port_snes",
+        "commit": "2074be8fdeab811984bbb8584b5cc39b20cfa9d4"
+      },
+      "paletteFiles": {
+        "pal1": "assets/characters/Vice-KOF98/Vice01.act",
+        "pal2": "assets/characters/Vice-KOF98/Vice02.act",
+        "pal3": "assets/characters/Vice-KOF98/Vice03.act",
+        "pal4": "assets/characters/Vice-KOF98/Vice04.act",
+        "pal5": "assets/characters/Vice-KOF98/Vice05.act",
+        "pal6": "assets/characters/Vice-KOF98/Vice06.act",
+        "pal7": "assets/characters/Vice-KOF98/Vice07.act",
+        "pal8": "assets/characters/Vice-KOF98/Vice08.act",
+        "pal9": "assets/characters/Vice-KOF98/Vice09.act",
+        "pal10": "assets/characters/Vice-KOF98/Vice10.act",
+        "pal11": "assets/characters/Vice-KOF98/Vice11.act",
+        "pal12": "assets/characters/Vice-KOF98/Vice12.act"
+      },
+      "fidelityNote": "Community MUGEN source using original low-resolution fighter artwork. Source pixels, selected ACT palette, sprite axes and AIR holds are preserved; this is not a verified Neo Geo ROM logic dump. Extra source motions and effects remain in the asset archive, while combat profiles choose the playable subset.",
+      "paletteSelection": "Explicit source98/original ACT when identified; otherwise the DEF-selected default ACT. The source palette slot and file are recorded; PNG colors are baked, not a runtime palette number."
+    },
+    "heidern": {
+      "id": "heidern",
+      "assetId": "heidern",
+      "directory": "assets/characters/Heidern-KOF98",
+      "def": "assets/characters/Heidern-KOF98/Heidern-KOF98.def",
+      "sff": "assets/characters/Heidern-KOF98/Heidern.sff",
+      "air": "assets/characters/Heidern-KOF98/Heidern.air.orig",
+      "declaredAir": "assets/characters/Heidern-KOF98/Heidern.air",
+      "cmd": "assets/characters/Heidern-KOF98/Heidern.cmd",
+      "cns": "assets/characters/Heidern-KOF98/Constants.cns",
+      "stateFiles": [
+        "assets/characters/Heidern-KOF98/Constants.cns",
+        "assets/characters/Heidern-KOF98/Heidern.cns",
+        "assets/characters/Heidern-KOF98/Heidern-N.cns",
+        "assets/characters/Heidern-KOF98/Heidern-S.cns",
+        "assets/characters/Heidern-KOF98/Heidern-H.cns",
+        "assets/characters/Heidern-KOF98/Heidern-2-3.cns",
+        "assets/characters/Heidern-KOF98/Helper.cns",
+        "assets/characters/Heidern-KOF98/Config.cns",
+        "assets/characters/Heidern-KOF98/Member.cns",
+        "assets/characters/Heidern-KOF98/common_kof.cns"
+      ],
+      "palette": "assets/characters/Heidern-KOF98/act/act01.act",
+      "paletteNumber": 4,
+      "author": "ikaruga",
+      "name": "Heidern",
+      "source": {
+        "repository": "https://github.com/fabioad/kof98_port_snes",
+        "commit": "2074be8fdeab811984bbb8584b5cc39b20cfa9d4"
+      },
+      "paletteFiles": {
+        "pal1": "assets/characters/Heidern-KOF98/act/act02.act",
+        "pal2": "assets/characters/Heidern-KOF98/act/act04.act",
+        "pal3": "assets/characters/Heidern-KOF98/act/act06.act",
+        "pal4": "assets/characters/Heidern-KOF98/act/act01.act",
+        "pal5": "assets/characters/Heidern-KOF98/act/act03.act",
+        "pal6": "assets/characters/Heidern-KOF98/act/act05.act",
+        "pal7": "assets/characters/Heidern-KOF98/act/act02.act",
+        "pal8": "assets/characters/Heidern-KOF98/act/act04.act",
+        "pal9": "assets/characters/Heidern-KOF98/act/act08.act",
+        "pal10": "assets/characters/Heidern-KOF98/act/act01.act",
+        "pal11": "assets/characters/Heidern-KOF98/act/act03.act",
+        "pal12": "assets/characters/Heidern-KOF98/act/act07.act"
+      },
+      "fidelityNote": "Community MUGEN source using original low-resolution fighter artwork. Source pixels, selected ACT palette, sprite axes and AIR holds are preserved; this is not a verified Neo Geo ROM logic dump. Extra source motions and effects remain in the asset archive, while combat profiles choose the playable subset.",
+      "paletteSelection": "Explicit source98/original ACT when identified; otherwise the DEF-selected default ACT. The source palette slot and file are recorded; PNG colors are baked, not a runtime palette number."
+    },
+    "takuma": {
+      "id": "takuma",
+      "assetId": "takuma",
+      "directory": "assets/characters/Takuma-KOF98",
+      "def": "assets/characters/Takuma-KOF98/Takuma-KOF98.def",
+      "sff": "assets/characters/Takuma-KOF98/Takuma.sff",
+      "air": "assets/characters/Takuma-KOF98/Takuma.air.orig",
+      "declaredAir": "assets/characters/Takuma-KOF98/Takuma.air",
+      "cmd": "assets/characters/Takuma-KOF98/Takuma.cmd",
+      "cns": "assets/characters/Takuma-KOF98/Constants.cns",
+      "stateFiles": [
+        "assets/characters/Takuma-KOF98/Constants.cns",
+        "assets/characters/Takuma-KOF98/Takuma.cns",
+        "assets/characters/Takuma-KOF98/Takuma-N.cns",
+        "assets/characters/Takuma-KOF98/Takuma-S.cns",
+        "assets/characters/Takuma-KOF98/Takuma-H.cns",
+        "assets/characters/Takuma-KOF98/Takuma-2-3.cns",
+        "assets/characters/Takuma-KOF98/Helper.cns",
+        "assets/characters/Takuma-KOF98/Config.cns",
+        "assets/characters/Takuma-KOF98/Member.cns",
+        "assets/characters/Takuma-KOF98/common_kof.cns"
+      ],
+      "palette": "assets/characters/Takuma-KOF98/act/act01.act",
+      "paletteNumber": 4,
+      "author": "ikaruga",
+      "name": "Takuma Sakazaki",
+      "source": {
+        "repository": "https://github.com/fabioad/kof98_port_snes",
+        "commit": "2074be8fdeab811984bbb8584b5cc39b20cfa9d4"
+      },
+      "paletteFiles": {
+        "pal1": "assets/characters/Takuma-KOF98/act/act02.act",
+        "pal2": "assets/characters/Takuma-KOF98/act/act04.act",
+        "pal3": "assets/characters/Takuma-KOF98/act/act06.act",
+        "pal4": "assets/characters/Takuma-KOF98/act/act01.act",
+        "pal5": "assets/characters/Takuma-KOF98/act/act03.act",
+        "pal6": "assets/characters/Takuma-KOF98/act/act05.act"
+      },
+      "fidelityNote": "Community MUGEN source using original low-resolution fighter artwork. Source pixels, selected ACT palette, sprite axes and AIR holds are preserved; this is not a verified Neo Geo ROM logic dump. Extra source motions and effects remain in the asset archive, while combat profiles choose the playable subset.",
+      "paletteSelection": "Explicit source98/original ACT when identified; otherwise the DEF-selected default ACT. The source palette slot and file are recorded; PNG colors are baked, not a runtime palette number."
+    },
+    "saisyu": {
+      "id": "saisyu",
+      "assetId": "saisyu",
+      "directory": "assets/characters/Saisyu-KOF98",
+      "def": "assets/characters/Saisyu-KOF98/Saisyu-KOF98.def",
+      "sff": "assets/characters/Saisyu-KOF98/Saisyu.sff",
+      "air": "assets/characters/Saisyu-KOF98/Saisyu.air.orig",
+      "declaredAir": "assets/characters/Saisyu-KOF98/Saisyu.air",
+      "cmd": "assets/characters/Saisyu-KOF98/Saisyu.cmd",
+      "cns": "assets/characters/Saisyu-KOF98/Constants.cns",
+      "stateFiles": [
+        "assets/characters/Saisyu-KOF98/Constants.cns",
+        "assets/characters/Saisyu-KOF98/Saisyu.cns",
+        "assets/characters/Saisyu-KOF98/Saisyu-N.cns",
+        "assets/characters/Saisyu-KOF98/Saisyu-S.cns",
+        "assets/characters/Saisyu-KOF98/Saisyu-H.cns",
+        "assets/characters/Saisyu-KOF98/Saisyu-2-3.cns",
+        "assets/characters/Saisyu-KOF98/Helper.cns",
+        "assets/characters/Saisyu-KOF98/Config.cns",
+        "assets/characters/Saisyu-KOF98/Member.cns",
+        "assets/characters/Saisyu-KOF98/common_kof.cns"
+      ],
+      "palette": "assets/characters/Saisyu-KOF98/act/act01.act",
+      "paletteNumber": 4,
+      "author": "ikaruga",
+      "name": "Saisyu Kusanagi",
+      "source": {
+        "repository": "https://github.com/fabioad/kof98_port_snes",
+        "commit": "2074be8fdeab811984bbb8584b5cc39b20cfa9d4"
+      },
+      "paletteFiles": {
+        "pal1": "assets/characters/Saisyu-KOF98/act/act02.act",
+        "pal2": "assets/characters/Saisyu-KOF98/act/act04.act",
+        "pal3": "assets/characters/Saisyu-KOF98/act/act06.act",
+        "pal4": "assets/characters/Saisyu-KOF98/act/act01.act",
+        "pal5": "assets/characters/Saisyu-KOF98/act/act03.act",
+        "pal6": "assets/characters/Saisyu-KOF98/act/act05.act"
+      },
+      "fidelityNote": "Community MUGEN source using original low-resolution fighter artwork. Source pixels, selected ACT palette, sprite axes and AIR holds are preserved; this is not a verified Neo Geo ROM logic dump. Extra source motions and effects remain in the asset archive, while combat profiles choose the playable subset.",
+      "paletteSelection": "Explicit source98/original ACT when identified; otherwise the DEF-selected default ACT. The source palette slot and file are recorded; PNG colors are baked, not a runtime palette number."
+    },
+    "heavyd": {
+      "id": "heavyd",
+      "assetId": "heavyd",
+      "directory": "assets/characters/heavy-d-kofa",
+      "def": "assets/characters/heavy-d-kofa/heavy-d-kofa.def",
+      "sff": "assets/characters/heavy-d-kofa/HeavyD!.sff",
+      "air": "assets/characters/heavy-d-kofa/HeavyD!.air",
+      "declaredAir": "assets/characters/heavy-d-kofa/HeavyD!.air",
+      "cmd": "assets/characters/heavy-d-kofa/HeavyD!.cmd",
+      "cns": "assets/characters/heavy-d-kofa/HeavyD!.cns",
+      "stateFiles": [
+        "assets/characters/heavy-d-kofa/HeavyD!.cns",
+        "assets/characters/heavy-d-kofa/HeavyD!2.cns",
+        "assets/characters/heavy-d-kofa/common1.cns"
+      ],
+      "palette": "assets/characters/heavy-d-kofa/pals/HeavyD!3.ACT",
+      "paletteNumber": 6,
+      "author": "Ahuron",
+      "name": "Heavy D!",
+      "source": {
+        "repository": "https://github.com/fabioad/kof98_port_snes",
+        "commit": "2074be8fdeab811984bbb8584b5cc39b20cfa9d4"
+      },
+      "paletteFiles": {
+        "pal1": "assets/characters/heavy-d-kofa/pals/HeavyD!1.act",
+        "pal2": "assets/characters/heavy-d-kofa/pals/HeavyD!5.ACT",
+        "pal3": "assets/characters/heavy-d-kofa/pals/HeavyD!6.ACT",
+        "pal4": "assets/characters/heavy-d-kofa/pals/HeavyD!4.ACT",
+        "pal5": "assets/characters/heavy-d-kofa/pals/HeavyD!2.ACT",
+        "pal6": "assets/characters/heavy-d-kofa/pals/HeavyD!3.ACT"
+      },
+      "fidelityNote": "Community MUGEN source using original low-resolution fighter artwork. Source pixels, selected ACT palette, sprite axes and AIR holds are preserved; this is not a verified Neo Geo ROM logic dump. Extra source motions and effects remain in the asset archive, while combat profiles choose the playable subset. This KOFA/mixed package includes later custom UI or effects; its modern portrait replacements are replaced by exact own-body pixel extracts, not represented as original arcade HUD portraits.",
+      "paletteSelection": "Explicit source98/original ACT when identified; otherwise the DEF-selected default ACT. The source palette slot and file are recorded; PNG colors are baked, not a runtime palette number."
+    },
+    "lucky": {
+      "id": "lucky",
+      "assetId": "lucky",
+      "directory": "assets/characters/LUCKY",
+      "def": "assets/characters/LUCKY/LUCKY.def",
+      "sff": "assets/characters/LUCKY/lucky.sff",
+      "air": "assets/characters/LUCKY/lucky.air",
+      "declaredAir": "assets/characters/LUCKY/lucky.air",
+      "cmd": "assets/characters/LUCKY/mediumai.cmd",
+      "cns": "assets/characters/LUCKY/lucky.cns",
+      "stateFiles": [
+        "assets/characters/LUCKY/lucky.cns",
+        "assets/characters/LUCKY/lspecials.cns",
+        "assets/characters/LUCKY/lshoots.cns",
+        "assets/characters/LUCKY/lfinger.cns",
+        "assets/characters/LUCKY/lakers.cns",
+        "assets/characters/LUCKY/ldm1.cns",
+        "assets/characters/LUCKY/ldm2.cns",
+        "assets/characters/LUCKY/ldm3.cns",
+        "assets/characters/LUCKY/brian.cns",
+        "assets/characters/LUCKY/heavyd.cns",
+        "assets/characters/LUCKY/common1.cns"
+      ],
+      "palette": "assets/characters/LUCKY/lucky.act",
+      "paletteNumber": 1,
+      "author": "Sander71113",
+      "name": "Lucky Glauber",
+      "source": {
+        "repository": "https://github.com/fabioad/kof98_port_snes",
+        "commit": "2074be8fdeab811984bbb8584b5cc39b20cfa9d4"
+      },
+      "paletteFiles": {
+        "pal1": "assets/characters/LUCKY/lucky.act",
+        "pal2": "assets/characters/LUCKY/abo.act",
+        "pal3": "assets/characters/LUCKY/dilaw.act",
+        "pal4": "assets/characters/LUCKY/berde.act",
+        "pal5": "assets/characters/LUCKY/pula.act",
+        "pal6": "assets/characters/LUCKY/asul.act",
+        "pal7": "assets/characters/LUCKY/itim.act"
+      },
+      "fidelityNote": "Community MUGEN source using original low-resolution fighter artwork. Source pixels, selected ACT palette, sprite axes and AIR holds are preserved; this is not a verified Neo Geo ROM logic dump. Extra source motions and effects remain in the asset archive, while combat profiles choose the playable subset. This KOFA/mixed package includes later custom UI or effects; its modern portrait replacements are replaced by exact own-body pixel extracts, not represented as original arcade HUD portraits.",
+      "paletteSelection": "Explicit source98/original ACT when identified; otherwise the DEF-selected default ACT. The source palette slot and file are recorded; PNG colors are baked, not a runtime palette number."
+    },
+    "brian": {
+      "id": "brian",
+      "assetId": "brian",
+      "directory": "assets/characters/BRIAN",
+      "def": "assets/characters/BRIAN/BRIAN.def",
+      "sff": "assets/characters/BRIAN/Brian.sff",
+      "air": "assets/characters/BRIAN/Brian.air",
+      "declaredAir": "assets/characters/BRIAN/Brian.air",
+      "cmd": "assets/characters/BRIAN/Brian.cmd",
+      "cns": "assets/characters/BRIAN/Brian.cns",
+      "stateFiles": [
+        "assets/characters/BRIAN/Brian.cns",
+        "assets/characters/BRIAN/Brian-B.cns",
+        "assets/characters/BRIAN/Brian-N.cns",
+        "assets/characters/BRIAN/Brian-S.cns",
+        "assets/characters/BRIAN/Brian-H.cns",
+        "assets/characters/BRIAN/Brian-2.cns",
+        "assets/characters/BRIAN/common1.cns"
+      ],
+      "palette": "assets/characters/BRIAN/Paletas/01.act",
+      "paletteNumber": 1,
+      "author": "Le@n",
+      "name": "Brian Battler",
+      "source": {
+        "repository": "https://github.com/fabioad/kof98_port_snes",
+        "commit": "2074be8fdeab811984bbb8584b5cc39b20cfa9d4"
+      },
+      "paletteFiles": {
+        "pal1": "assets/characters/BRIAN/Paletas/01.act",
+        "pal2": "assets/characters/BRIAN/Paletas/02.act",
+        "pal3": "assets/characters/BRIAN/Paletas/03.act",
+        "pal4": "assets/characters/BRIAN/Paletas/04.act"
+      },
+      "fidelityNote": "Community MUGEN source using original low-resolution fighter artwork. Source pixels, selected ACT palette, sprite axes and AIR holds are preserved; this is not a verified Neo Geo ROM logic dump. Extra source motions and effects remain in the asset archive, while combat profiles choose the playable subset. This KOFA/mixed package includes later custom UI or effects; its modern portrait replacements are replaced by exact own-body pixel extracts, not represented as original arcade HUD portraits.",
+      "paletteSelection": "Explicit source98/original ACT when identified; otherwise the DEF-selected default ACT. The source palette slot and file are recorded; PNG colors are baked, not a runtime palette number."
+    },
+    "yamazaki": {
+      "id": "yamazaki",
+      "assetId": "yamazaki",
+      "directory": "assets/characters/Yamazaki-KOF98",
+      "def": "assets/characters/Yamazaki-KOF98/Yamazaki-KOF98.def",
+      "sff": "assets/characters/Yamazaki-KOF98/Yamazaki.sff",
+      "air": "assets/characters/Yamazaki-KOF98/Yamazaki.air",
+      "declaredAir": "assets/characters/Yamazaki-KOF98/Yamazaki.air",
+      "cmd": "assets/characters/Yamazaki-KOF98/Yamazaki.cmd",
+      "cns": "assets/characters/Yamazaki-KOF98/Constants.cns",
+      "stateFiles": [
+        "assets/characters/Yamazaki-KOF98/Constants.cns",
+        "assets/characters/Yamazaki-KOF98/Yamazaki.cns",
+        "assets/characters/Yamazaki-KOF98/Yamazaki-N.cns",
+        "assets/characters/Yamazaki-KOF98/Yamazaki-S.cns",
+        "assets/characters/Yamazaki-KOF98/Yamazaki-H.cns",
+        "assets/characters/Yamazaki-KOF98/Yamazaki-2-3.cns",
+        "assets/characters/Yamazaki-KOF98/Helper.cns",
+        "assets/characters/Yamazaki-KOF98/Config.cns",
+        "assets/characters/Yamazaki-KOF98/Member.cns",
+        "assets/characters/Yamazaki-KOF98/common_kof.cns"
+      ],
+      "palette": "assets/characters/Yamazaki-KOF98/act/act01.act",
+      "paletteNumber": 4,
+      "author": "ikaruga",
+      "name": "Ryuji Yamazaki",
+      "source": {
+        "repository": "https://github.com/fabioad/kof98_port_snes",
+        "commit": "2074be8fdeab811984bbb8584b5cc39b20cfa9d4"
+      },
+      "paletteFiles": {
+        "pal1": "assets/characters/Yamazaki-KOF98/act/act02.act",
+        "pal2": "assets/characters/Yamazaki-KOF98/act/act04.act",
+        "pal3": "assets/characters/Yamazaki-KOF98/act/act06.act",
+        "pal4": "assets/characters/Yamazaki-KOF98/act/act01.act",
+        "pal5": "assets/characters/Yamazaki-KOF98/act/act03.act",
+        "pal6": "assets/characters/Yamazaki-KOF98/act/act05.act",
+        "pal7": "assets/characters/Yamazaki-KOF98/act/act08.act",
+        "pal8": "assets/characters/Yamazaki-KOF98/act/act10.act",
+        "pal9": "assets/characters/Yamazaki-KOF98/act/act12.act",
+        "pal10": "assets/characters/Yamazaki-KOF98/act/act07.act",
+        "pal11": "assets/characters/Yamazaki-KOF98/act/act09.act",
+        "pal12": "assets/characters/Yamazaki-KOF98/act/act11.act"
+      },
+      "fidelityNote": "Community MUGEN source using original low-resolution fighter artwork. Source pixels, selected ACT palette, sprite axes and AIR holds are preserved; this is not a verified Neo Geo ROM logic dump. Extra source motions and effects remain in the asset archive, while combat profiles choose the playable subset.",
+      "paletteSelection": "Explicit source98/original ACT when identified; otherwise the DEF-selected default ACT. The source palette slot and file are recorded; PNG colors are baked, not a runtime palette number."
+    },
+    "mary": {
+      "id": "mary",
+      "assetId": "mary",
+      "directory": "assets/characters/bluemary-kofa",
+      "def": "assets/characters/bluemary-kofa/bluemary-kofa.def",
+      "sff": "assets/characters/bluemary-kofa/mary.sff",
+      "air": "assets/characters/bluemary-kofa/mary.air",
+      "declaredAir": "assets/characters/bluemary-kofa/mary.air",
+      "cmd": "assets/characters/bluemary-kofa/mary.cmd",
+      "cns": "assets/characters/bluemary-kofa/mary.cns",
+      "stateFiles": [
+        "assets/characters/bluemary-kofa/mary.cns",
+        "assets/characters/bluemary-kofa/mary-s.cns",
+        "assets/characters/bluemary-kofa/mary-h.cns",
+        "assets/characters/bluemary-kofa/02um-max2.txt",
+        "assets/characters/bluemary-kofa/common1.cns"
+      ],
+      "palette": "assets/characters/bluemary-kofa/pal/mary01.act",
+      "paletteNumber": 1,
+      "author": "TESTP, Jerzy, 119way",
+      "name": "Blue Mary",
+      "source": {
+        "repository": "https://github.com/fabioad/kof98_port_snes",
+        "commit": "2074be8fdeab811984bbb8584b5cc39b20cfa9d4"
+      },
+      "paletteFiles": {
+        "pal1": "assets/characters/bluemary-kofa/pal/mary01.act",
+        "pal2": "assets/characters/bluemary-kofa/pal/mary02.act",
+        "pal3": "assets/characters/bluemary-kofa/pal/mary03.act",
+        "pal4": "assets/characters/bluemary-kofa/pal/mary04.act",
+        "pal5": "assets/characters/bluemary-kofa/pal/mary05.act",
+        "pal6": "assets/characters/bluemary-kofa/pal/mary06.act",
+        "pal7": "assets/characters/bluemary-kofa/pal/ex01.act",
+        "pal8": "assets/characters/bluemary-kofa/pal/ex02.act",
+        "pal9": "assets/characters/bluemary-kofa/pal/ex03.act",
+        "pal10": "assets/characters/bluemary-kofa/pal/ex04.act",
+        "pal11": "assets/characters/bluemary-kofa/pal/ex05.act",
+        "pal12": "assets/characters/bluemary-kofa/pal/ex06.act"
+      },
+      "fidelityNote": "The Blue Mary community package includes an active02um-max2.txt extension, so the full source action archive is not exclusively1998. Core body pixels remain native resolution; modern small/large portrait replacements are replaced by exact own-body pixel extracts.",
+      "paletteSelection": "Explicit source98/original ACT when identified; otherwise the DEF-selected default ACT. The source palette slot and file are recorded; PNG colors are baked, not a runtime palette number."
+    },
+    "billy": {
+      "id": "billy",
+      "assetId": "billy",
+      "directory": "assets/characters/BILLY",
+      "def": "assets/characters/BILLY/BILLY.DEF",
+      "sff": "assets/characters/BILLY/billy.sff",
+      "air": "assets/characters/BILLY/billy.air",
+      "declaredAir": "assets/characters/BILLY/billy.air",
+      "cmd": "assets/characters/BILLY/BILLY.cmd",
+      "cns": "assets/characters/BILLY/BILLY.cns",
+      "stateFiles": [
+        "assets/characters/BILLY/BILLY.cns",
+        "assets/characters/BILLY/BILLY-1.CNS",
+        "assets/characters/BILLY/BILLY-2.cns",
+        "assets/characters/BILLY/common1.cns"
+      ],
+      "palette": "assets/characters/BILLY/blue.act",
+      "paletteNumber": 1,
+      "author": "Conversion Wolrd - J.Lee",
+      "name": "Billy Kane",
+      "source": {
+        "repository": "https://github.com/fabioad/kof98_port_snes",
+        "commit": "2074be8fdeab811984bbb8584b5cc39b20cfa9d4"
+      },
+      "paletteFiles": {
+        "pal1": "assets/characters/BILLY/blue.act",
+        "pal2": "assets/characters/BILLY/black.act",
+        "pal3": "assets/characters/BILLY/red.act",
+        "pal4": "assets/characters/BILLY/golden.act",
+        "pal5": "assets/characters/BILLY/moriya.act"
+      },
+      "fidelityNote": "Community MUGEN source using original low-resolution fighter artwork. Source pixels, selected ACT palette, sprite axes and AIR holds are preserved; this is not a verified Neo Geo ROM logic dump. Extra source motions and effects remain in the asset archive, while combat profiles choose the playable subset. This KOFA/mixed package includes later custom UI or effects; its modern portrait replacements are replaced by exact own-body pixel extracts, not represented as original arcade HUD portraits.",
+      "paletteSelection": "Explicit source98/original ACT when identified; otherwise the DEF-selected default ACT. The source palette slot and file are recorded; PNG colors are baked, not a runtime palette number."
+    },
+    "shingo": {
+      "id": "shingo",
+      "assetId": "shingo",
+      "directory": "assets/characters/Shingo-KOF98",
+      "def": "assets/characters/Shingo-KOF98/Shingo-KOF98.def",
+      "sff": "assets/characters/Shingo-KOF98/Shingo.sff",
+      "air": "assets/characters/Shingo-KOF98/Shingo.air.orig",
+      "declaredAir": "assets/characters/Shingo-KOF98/Shingo.air",
+      "cmd": "assets/characters/Shingo-KOF98/Shingo.cmd",
+      "cns": "assets/characters/Shingo-KOF98/Constants.cns",
+      "stateFiles": [
+        "assets/characters/Shingo-KOF98/Constants.cns",
+        "assets/characters/Shingo-KOF98/Shingo.cns",
+        "assets/characters/Shingo-KOF98/Shingo-N.cns",
+        "assets/characters/Shingo-KOF98/Shingo-S.cns",
+        "assets/characters/Shingo-KOF98/Shingo-H.cns",
+        "assets/characters/Shingo-KOF98/Shingo-2-3.cns",
+        "assets/characters/Shingo-KOF98/Helper.cns",
+        "assets/characters/Shingo-KOF98/Config.cns",
+        "assets/characters/Shingo-KOF98/Member.cns",
+        "assets/characters/Shingo-KOF98/common_kof.cns"
+      ],
+      "palette": "assets/characters/Shingo-KOF98/act/act01.act",
+      "paletteNumber": 4,
+      "author": "ikaruga",
+      "name": "Shingo Yabuki",
+      "source": {
+        "repository": "https://github.com/fabioad/kof98_port_snes",
+        "commit": "2074be8fdeab811984bbb8584b5cc39b20cfa9d4"
+      },
+      "paletteFiles": {
+        "pal1": "assets/characters/Shingo-KOF98/act/act02.act",
+        "pal2": "assets/characters/Shingo-KOF98/act/act04.act",
+        "pal3": "assets/characters/Shingo-KOF98/act/act06.act",
+        "pal4": "assets/characters/Shingo-KOF98/act/act01.act",
+        "pal5": "assets/characters/Shingo-KOF98/act/act03.act",
+        "pal6": "assets/characters/Shingo-KOF98/act/act05.act"
+      },
+      "fidelityNote": "Community MUGEN source using original low-resolution fighter artwork. Source pixels, selected ACT palette, sprite axes and AIR holds are preserved; this is not a verified Neo Geo ROM logic dump. Extra source motions and effects remain in the asset archive, while combat profiles choose the playable subset.",
+      "paletteSelection": "Explicit source98/original ACT when identified; otherwise the DEF-selected default ACT. The source palette slot and file are recorded; PNG colors are baked, not a runtime palette number."
+    },
+    "rugal": {
+      "id": "rugal",
+      "assetId": "rugal",
+      "directory": "assets/characters/Rugal-KOF98",
+      "def": "assets/characters/Rugal-KOF98/Rugal-KOF98.def",
+      "sff": "assets/characters/Rugal-KOF98/Rugal.sff",
+      "air": "assets/characters/Rugal-KOF98/Rugal.air.orig",
+      "declaredAir": "assets/characters/Rugal-KOF98/Rugal.air",
+      "cmd": "assets/characters/Rugal-KOF98/Rugal.cmd",
+      "cns": "assets/characters/Rugal-KOF98/Constants.cns",
+      "stateFiles": [
+        "assets/characters/Rugal-KOF98/Constants.cns",
+        "assets/characters/Rugal-KOF98/Rugal.cns",
+        "assets/characters/Rugal-KOF98/Rugal-N.cns",
+        "assets/characters/Rugal-KOF98/Rugal-S.cns",
+        "assets/characters/Rugal-KOF98/Rugal-H.cns",
+        "assets/characters/Rugal-KOF98/Rugal-2-3.cns",
+        "assets/characters/Rugal-KOF98/Helper.cns",
+        "assets/characters/Rugal-KOF98/Config.cns",
+        "assets/characters/Rugal-KOF98/Member.cns",
+        "assets/characters/Rugal-KOF98/common_kof.cns"
+      ],
+      "palette": "assets/characters/Rugal-KOF98/act/act01.act",
+      "paletteNumber": 4,
+      "author": "ikaruga",
+      "name": "Rugal Bernstein",
+      "source": {
+        "repository": "https://github.com/fabioad/kof98_port_snes",
+        "commit": "2074be8fdeab811984bbb8584b5cc39b20cfa9d4"
+      },
+      "paletteFiles": {
+        "pal1": "assets/characters/Rugal-KOF98/act/act02.act",
+        "pal2": "assets/characters/Rugal-KOF98/act/act04.act",
+        "pal3": "assets/characters/Rugal-KOF98/act/act06.act",
+        "pal4": "assets/characters/Rugal-KOF98/act/act01.act",
+        "pal5": "assets/characters/Rugal-KOF98/act/act03.act",
+        "pal6": "assets/characters/Rugal-KOF98/act/act05.act",
+        "pal7": "assets/characters/Rugal-KOF98/act/act02.act",
+        "pal8": "assets/characters/Rugal-KOF98/act/act04.act",
+        "pal9": "assets/characters/Rugal-KOF98/act/act07.act",
+        "pal10": "assets/characters/Rugal-KOF98/act/act01.act",
+        "pal11": "assets/characters/Rugal-KOF98/act/act03.act",
+        "pal12": "assets/characters/Rugal-KOF98/act/act08.act"
+      },
+      "fidelityNote": "Community MUGEN source using original low-resolution fighter artwork. Source pixels, selected ACT palette, sprite axes and AIR holds are preserved; this is not a verified Neo Geo ROM logic dump. Extra source motions and effects remain in the asset archive, while combat profiles choose the playable subset.",
+      "paletteSelection": "Explicit source98/original ACT when identified; otherwise the DEF-selected default ACT. The source palette slot and file are recorded; PNG colors are baked, not a runtime palette number."
+    },
+    "orochi_yashiro": {
+      "id": "orochi_yashiro",
+      "assetId": "orochi_yashiro",
+      "directory": "assets/characters/Yashiro-KOF98",
+      "def": "assets/characters/Yashiro-KOF98/OrochiYashiro.def",
+      "sff": "assets/characters/Yashiro-KOF98/OrochiYashiro.sff",
+      "air": "assets/characters/Yashiro-KOF98/Yashiro.air",
+      "declaredAir": "assets/characters/Yashiro-KOF98/Yashiro.air",
+      "cmd": "assets/characters/Yashiro-KOF98/Yashiro.cmd",
+      "cns": "assets/characters/Yashiro-KOF98/Constants.cns",
+      "stateFiles": [
+        "assets/characters/Yashiro-KOF98/Constants.cns",
+        "assets/characters/Yashiro-KOF98/Yashiro.cns",
+        "assets/characters/Yashiro-KOF98/Yashiro-N.cns",
+        "assets/characters/Yashiro-KOF98/Yashiro-S.cns",
+        "assets/characters/Yashiro-KOF98/Yashiro-H.cns",
+        "assets/characters/Yashiro-KOF98/Yashiro-2-3.cns",
+        "assets/characters/Yashiro-KOF98/Helper.cns",
+        "assets/characters/Yashiro-KOF98/Config.cns",
+        "assets/characters/Yashiro-KOF98/OrochiYashiro.cns",
+        "assets/characters/Yashiro-KOF98/Member.cns",
+        "assets/characters/Yashiro-KOF98/common_kof.cns"
+      ],
+      "palette": "assets/characters/Yashiro-KOF98/act/act101.act",
+      "paletteNumber": 4,
+      "author": "ikaruga",
+      "name": "Yashiro Nanakase",
+      "source": {
+        "repository": "https://github.com/fabioad/kof98_port_snes",
+        "commit": "2074be8fdeab811984bbb8584b5cc39b20cfa9d4"
+      },
+      "paletteFiles": {
+        "pal1": "assets/characters/Yashiro-KOF98/act/act102.act",
+        "pal2": "assets/characters/Yashiro-KOF98/act/act104.act",
+        "pal3": "assets/characters/Yashiro-KOF98/act/act113.act",
+        "pal4": "assets/characters/Yashiro-KOF98/act/act101.act",
+        "pal5": "assets/characters/Yashiro-KOF98/act/act103.act",
+        "pal6": "assets/characters/Yashiro-KOF98/act/act01.act",
+        "pal7": "assets/characters/Yashiro-KOF98/act/act107.act",
+        "pal8": "assets/characters/Yashiro-KOF98/act/act108.act",
+        "pal9": "assets/characters/Yashiro-KOF98/act/act115.act",
+        "pal10": "assets/characters/Yashiro-KOF98/act/act105.act",
+        "pal11": "assets/characters/Yashiro-KOF98/act/act111.act",
+        "pal12": "assets/characters/Yashiro-KOF98/act/act114.act"
+      },
+      "fidelityNote": "The source explicitly supplies OrochiYashiro.def and OrochiYashiro.sff, with act101.act selected through pal4. It is a separate physical source artwork package; normal Yashiro cels are not recolored or substituted.",
+      "paletteSelection": "Explicit source98/original ACT when identified; otherwise the DEF-selected default ACT. The source palette slot and file are recorded; PNG colors are baked, not a runtime palette number."
+    },
+    "omega_rugal": {
+      "id": "omega_rugal",
+      "assetId": "omega_rugal",
+      "directory": "assets/characters/omegarugal98",
+      "def": "assets/characters/omegarugal98/omegarugal98.def",
+      "sff": "assets/characters/omegarugal98/omegarugal98.sff",
+      "air": "assets/characters/omegarugal98/omegarugal98.air",
+      "declaredAir": "assets/characters/omegarugal98/omegarugal98.air",
+      "cmd": "assets/characters/omegarugal98/omegarugal98.cmd",
+      "cns": "assets/characters/omegarugal98/omegarugal98.cns",
+      "stateFiles": [
+        "assets/characters/omegarugal98/omegarugal98.cns",
+        "assets/characters/omegarugal98/omegarugal98B.cns",
+        "assets/characters/omegarugal98/omegarugal98C.cns",
+        "assets/characters/omegarugal98/common1.cns"
+      ],
+      "palette": "assets/characters/omegarugal98/omegarugal01.ACT",
+      "paletteNumber": 1,
+      "author": "GONZO-",
+      "name": "omega rugal98",
+      "source": {
+        "repository": "https://github.com/fabioad/kof98_port_snes",
+        "commit": "2074be8fdeab811984bbb8584b5cc39b20cfa9d4"
+      },
+      "paletteFiles": {
+        "pal1": "assets/characters/omegarugal98/omegarugal01.ACT",
+        "pal2": "assets/characters/omegarugal98/omegarugal02.ACT",
+        "pal3": "assets/characters/omegarugal98/omegarugal03.ACT",
+        "pal4": "assets/characters/omegarugal98/omegarugal01.ACT",
+        "pal5": "assets/characters/omegarugal98/omegarugal02.ACT",
+        "pal6": "assets/characters/omegarugal98/omegarugal03.ACT",
+        "pal7": "assets/characters/omegarugal98/omegarugalex.ACT",
+        "pal8": "assets/characters/omegarugal98/omegarugalex2.act",
+        "pal9": "assets/characters/omegarugal98/omegarugal01.ACT",
+        "pal10": "assets/characters/omegarugal98/omegarugalex2.act",
+        "pal11": "assets/characters/omegarugal98/omegarugalex.ACT",
+        "pal12": "assets/characters/omegarugal98/omegarugal01.ACT"
+      },
+      "fidelityNote": "GONZO- package explicitly named omega rugal98. It supplies separate Omega Rugal SFF/AIR/CNS and its own ACT palette. The extra selectable form is separate from normal Rugal.",
+      "paletteSelection": "Explicit source98/original ACT when identified; otherwise the DEF-selected default ACT. The source palette slot and file are recorded; PNG colors are baked, not a runtime palette number."
+    }
+  },
+  "unresolvedSourceFiles": [
+    {
+      "id": "athena",
+      "path": "assets/characters/Athena-98/common1.cns"
+    },
+    {
+      "id": "kensou",
+      "path": "assets/characters/Kensou/common1.cns"
+    },
+    {
+      "id": "chin",
+      "path": "assets/characters/chin-kofa/common1.cns"
+    },
+    {
+      "id": "chang",
+      "path": "assets/characters/chang-kofa/common1.cns"
+    },
+    {
+      "id": "choi",
+      "path": "assets/characters/choi-kofa/common1.cns"
+    },
+    {
+      "id": "shermie",
+      "path": "assets/characters/Shermie-KOF98/common1.cns"
+    },
+    {
+      "id": "chris",
+      "path": "assets/characters/Chris-KOF98/common1.cns"
+    },
+    {
+      "id": "chizuru",
+      "path": "assets/characters/CHIZURU/common1.cns"
+    },
+    {
+      "id": "mai",
+      "path": "assets/characters/Mai98-Ehnyd/common1.cns"
+    },
+    {
+      "id": "king",
+      "path": "assets/characters/KING/common1.cns"
+    },
+    {
+      "id": "heavyd",
+      "path": "assets/characters/heavy-d-kofa/common1.cns"
+    },
+    {
+      "id": "lucky",
+      "path": "assets/characters/LUCKY/common1.cns"
+    },
+    {
+      "id": "brian",
+      "path": "assets/characters/BRIAN/common1.cns"
+    },
+    {
+      "id": "mary",
+      "path": "assets/characters/bluemary-kofa/common1.cns"
+    },
+    {
+      "id": "billy",
+      "path": "assets/characters/BILLY/common1.cns"
+    },
+    {
+      "id": "omega_rugal",
+      "path": "assets/characters/omegarugal98/common1.cns"
+    }
+  ],
+  "sourcePolicy": {
+    "pixels": "Source indexed pixels and ACT palettes are decoded without scaling, resampling, repainting, quantization, or generated replacement art.",
+    "actions": "All AIR actions and high helper IDs retained. Missing raw source sprite references are listed explicitly.",
+    "runtime": "Source CNS/CMD profiles implement a reviewed subset; this archive does not claim full ROM-equivalent logic.",
+    "portraits": "Eleven unusable modern or eye-only source portraits have documented own-body pixel crops. See portraitSources and tools/portrait_overrides.json."
+  }
+}

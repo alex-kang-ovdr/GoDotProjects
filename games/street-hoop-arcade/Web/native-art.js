@@ -25,29 +25,29 @@ const ANCHORS = {
 // Semantic choreography stays in motion.js; unavailable poses explicitly alias a
 // captured pose. Captured frames are held, never bone-rigged or interpolated.
 export const POSE_ALIASES = Object.freeze({
- idle:'guard-front', 'guard-a':'guard-front', 'guard-b':'guard-front',
+ idle:'guard-front', 'guard-a':'guard-front', 'guard-b':'guard-crouch',
  'run-a':'run-plant', 'run-b':'run-stride', 'run-c':'dribble-floor', 'run-d':'run-stride',
  'dribble-high':'run-plant', 'dribble-down':'dribble-floor', 'dribble-low':'dribble-floor',
  'dribble-up':'run-stride', 'dribble-catch':'run-plant',
- 'gather-low':'gather-low', gather:'pass-windup', feint:'shoot-aim',
- 'shoot-rise':'shoot-aim', 'shoot-aim':'shoot-aim', shoot:'shoot-release',
- 'shoot-follow':'shoot-release', 'shoot-fall':'shoot-aim',
- 'super-rise':'shoot-aim', 'dunk-rise':'dunk-travel', 'dunk-carry':'dunk-travel',
- 'dunk-reach':'dunk-rim', 'dunk-rim':'dunk-hang', 'dunk-hang':'dunk-hang', 'dunk-fake':'pass-windup',
- 'dunk-fall':'dunk-travel',
+ 'gather-low':'gather-low', gather:'jump-gather', feint:'shoot-set',
+ 'shoot-set':'shoot-set', 'shoot-rise':'shoot-set', 'shoot-aim':'shoot-aim', shoot:'shoot-release',
+ 'shoot-follow':'shoot-release', 'shoot-fall':'shoot-release',
+ 'super-rise':'shoot-set', 'dunk-rise':'dunk-travel', 'dunk-carry':'dunk-carry',
+ 'dunk-reach':'dunk-rim', 'dunk-rim':'dunk-hang', 'dunk-hang':'dunk-hang', 'dunk-fake':'dunk-tuck',
+ 'dunk-fall':'dunk-drop', 'dunk-overhead':'dunk-overhead', 'jump-gather':'jump-gather',
  'pass-windup':'pass-windup', 'pass-release':'pass-extend', 'pass-follow':'pass-extend',
- catch:'pass-windup', 'block-gather':'guard-front', 'block-rise':'block-reach',
+ catch:'pass-windup', 'block-gather':'guard-crouch', 'block-rise':'block-reach',
  block:'block-reach', 'block-fall':'block-reach', 'rebound-rise':'block-reach',
  'rebound-catch':'block-reach', 'rebound-fall':'block-reach',
- 'steal-ready':'guard-front', 'steal-reach':'dribble-floor', 'steal-follow':'guard-front',
- stunned:'guard-front', land:'guard-front',
+ 'steal-ready':'guard-crouch', 'steal-reach':'dribble-floor', 'steal-follow':'guard-crouch',
+ stunned:'guard-crouch', land:'guard-crouch',
 });
 const ALL_FRAMES = {...FRAMES,...MOTION_FRAMES};
 export class NativeArt {
  constructor(){
   this.images={};this.variants=new Map();this.ready=false;this.failed=false;
   this.readyPromise=Promise.all(['players','motion','motion-uniform','park','court','hoop','net'].map(name=>new Promise((resolve,reject)=>{
-   const image=new Image();image.crossOrigin='anonymous';image.onload=()=>{this.images[name]=image;resolve();};image.onerror=reject;image.src=new URL(`./assets/native-${name}.png`,import.meta.url).href;
+   const image=new Image();image.onload=()=>{this.images[name]=image;resolve();};image.onerror=reject;image.src=new URL(`./assets/native-${name}.png`,import.meta.url).href;
   }))).then(()=>{this.ready=true;}).catch(()=>{this.failed=true;});
  }
  atlas(team,atlasName='motion'){
@@ -73,9 +73,10 @@ export class NativeArt {
  pose(player,state={}){
   const m=player.motion||sampleMotion(player.motionClip||'idle',player.motionTicks||0);
   const semanticPose=m.pose||'idle';let frameName=POSE_ALIASES[semanticPose]||'guard-front';
-  // The same super rise cue is used by two distinct moves; retain the dunk's
-  // one-handed travel pose instead of changing its body into a jump shooter.
-  if(semanticPose==='super-rise'&&m.clip==='super-dunk')frameName='dunk-travel';
+  // The two captured gathers belong to different observed actions. Contextual
+  // aliases preserve that distinction without inventing transition artwork.
+  if(semanticPose==='gather'&&['shoot','super-shot','feint'].includes(m.clip))frameName='shoot-set';
+  if(semanticPose==='super-rise'&&m.clip==='super-dunk')frameName='dunk-overhead';
   const frame=ALL_FRAMES[frameName],facing=m.facing??player.facing??1,flip=(facing<0?-1:1)!==frame.facing;
   const a=frame.atlas==='motion'?frame:ANCHORS[frameName];
   return {frameName,semanticPose,frame,flip,headX:a.headX*(flip?-1:1),headY:a.headY,

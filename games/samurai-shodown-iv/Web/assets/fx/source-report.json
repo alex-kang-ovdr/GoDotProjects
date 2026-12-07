@@ -1,0 +1,3944 @@
+{
+  "schemaVersion": 1,
+  "sources": {
+    "nakoruru": {
+      "folder": "nakoruru-roque/newnako",
+      "sff": "nakoruru.sff",
+      "air": "samurai/samurai.air",
+      "palette": "slash01.act",
+      "author": "R.o.q.u.e. (2004-02-24, Samurai class)",
+      "page": "http://sunnyworld.free.fr/chars/chars.html",
+      "download": "http://sunnyworld.free.fr/chars/newnako.zip",
+      "sffSha256": "9ac8e768f50b22c00e073ba47f91c073cc3ca55d10930ce84a3fe008071fcec4",
+      "airSha256": "75f711729421d6737872fda7060e601451d10e6ad00dd268fb4deb7a7a5e314d"
+    },
+    "genjuro": {
+      "folder": "genjuro-capuchino/Genjuro",
+      "sff": "genjuro.sff",
+      "air": "genjuro.air",
+      "palette": "genjuro1.ACT",
+      "author": "Capuchino",
+      "page": "https://network.mugenguild.com/basara/hosted/capuchino2.htm",
+      "download": "https://network.mugenguild.com/basara/hosted/Genjuro.rar",
+      "sffSha256": "f1fa54aa92323e0fbaeec0c1db780da4fec20cf3b832c49e4387d07616ae0657",
+      "airSha256": "750ff0a701176cd1ffcee31ca7fd22577f88f4e6987c66ab454fca951ad1b8bf"
+    },
+    "ukyo": {
+      "folder": "ukyo-tom/NewUkyo",
+      "sff": "Ukyo.sff",
+      "air": "Ukyo.air",
+      "palette": "Ukyo.act",
+      "author": "Tom Servo (NewUkyo, 2006-08-13)",
+      "page": "https://www.sevenhertz.net/",
+      "download": "https://www.sevenhertz.net/Images/ninjarygar/NewUkyo.zip",
+      "sffSha256": "1e99b84ff982cd4034285758e7a6a877e9f7637bc4f59b76522719ba5cc29917",
+      "airSha256": "8b82327bf2374ee2a51e8ec6df1b8a87105ba5368d7ecf7121608962b227351d"
+    }
+  },
+  "validation": {
+    "atlasWidth": 2048,
+    "atlasHeight": 801,
+    "uniqueRasterFrames": 188,
+    "animations": 26,
+    "timelineFrames": 324,
+    "blankFrames": 60,
+    "atlasBounds": true,
+    "rgbaPixelsMatchSource": true,
+    "positiveDurations": true
+  },
+  "paletteVerification": {
+    "nakoruru": {
+      "defaultACT": "slash01.act",
+      "defaultACTSha256": "c74eebf186b37233a659d1e1358024c22084dd57e2ade61109a304f0f49c8f89",
+      "frames": {
+        "4100,1": {
+          "embeddedPaletteSha256": "aff39e1f30be534eaf2b1a022065f9b175b61211f7ccec3aa06cc2055b4a7162",
+          "visiblePaletteIndices": [
+            124,
+            187,
+            189
+          ],
+          "differsFromDefaultACT": true,
+          "changedVisibleIndices": [
+            124,
+            187,
+            189
+          ],
+          "changedPixelCount": 155,
+          "visiblePixelCount": 155,
+          "maxChannelDelta": 2
+        },
+        "4100,2": {
+          "embeddedPaletteSha256": "aff39e1f30be534eaf2b1a022065f9b175b61211f7ccec3aa06cc2055b4a7162",
+          "visiblePaletteIndices": [
+            124,
+            187,
+            189,
+            191
+          ],
+          "differsFromDefaultACT": true,
+          "changedVisibleIndices": [
+            187,
+            124,
+            189,
+            191
+          ],
+          "changedPixelCount": 515,
+          "visiblePixelCount": 515,
+          "maxChannelDelta": 2
+        },
+        "4100,3": {
+          "embeddedPaletteSha256": "aff39e1f30be534eaf2b1a022065f9b175b61211f7ccec3aa06cc2055b4a7162",
+          "visiblePaletteIndices": [
+            1
+          ],
+          "differsFromDefaultACT": false,
+          "changedVisibleIndices": [],
+          "changedPixelCount": 0,
+          "visiblePixelCount": 515,
+          "maxChannelDelta": 0
+        },
+        "4100,4": {
+          "embeddedPaletteSha256": "aff39e1f30be534eaf2b1a022065f9b175b61211f7ccec3aa06cc2055b4a7162",
+          "visiblePaletteIndices": [
+            123,
+            124,
+            187,
+            189,
+            191
+          ],
+          "differsFromDefaultACT": true,
+          "changedVisibleIndices": [
+            123,
+            124,
+            187,
+            189,
+            191
+          ],
+          "changedPixelCount": 238,
+          "visiblePixelCount": 238,
+          "maxChannelDelta": 2
+        },
+        "4100,5": {
+          "embeddedPaletteSha256": "aff39e1f30be534eaf2b1a022065f9b175b61211f7ccec3aa06cc2055b4a7162",
+          "visiblePaletteIndices": [
+            123,
+            124,
+            187,
+            189,
+            191
+          ],
+          "differsFromDefaultACT": true,
+          "changedVisibleIndices": [
+            123,
+            124,
+            187,
+            189,
+            191
+          ],
+          "changedPixelCount": 164,
+          "visiblePixelCount": 164,
+          "maxChannelDelta": 2
+        },
+        "4100,6": {
+          "embeddedPaletteSha256": "aff39e1f30be534eaf2b1a022065f9b175b61211f7ccec3aa06cc2055b4a7162",
+          "visiblePaletteIndices": [
+            123,
+            124,
+            187,
+            189,
+            191
+          ],
+          "differsFromDefaultACT": true,
+          "changedVisibleIndices": [
+            123,
+            124,
+            189,
+            187,
+            191
+          ],
+          "changedPixelCount": 95,
+          "visiblePixelCount": 95,
+          "maxChannelDelta": 2
+        },
+        "4100,7": {
+          "embeddedPaletteSha256": "aff39e1f30be534eaf2b1a022065f9b175b61211f7ccec3aa06cc2055b4a7162",
+          "visiblePaletteIndices": [
+            123,
+            124,
+            187
+          ],
+          "differsFromDefaultACT": true,
+          "changedVisibleIndices": [
+            123,
+            124,
+            187
+          ],
+          "changedPixelCount": 43,
+          "visiblePixelCount": 43,
+          "maxChannelDelta": 2
+        },
+        "4100,8": {
+          "embeddedPaletteSha256": "aff39e1f30be534eaf2b1a022065f9b175b61211f7ccec3aa06cc2055b4a7162",
+          "visiblePaletteIndices": [
+            123,
+            124
+          ],
+          "differsFromDefaultACT": true,
+          "changedVisibleIndices": [
+            123,
+            124
+          ],
+          "changedPixelCount": 12,
+          "visiblePixelCount": 12,
+          "maxChannelDelta": 2
+        },
+        "4110,1": {
+          "embeddedPaletteSha256": "aff39e1f30be534eaf2b1a022065f9b175b61211f7ccec3aa06cc2055b4a7162",
+          "visiblePaletteIndices": [
+            124,
+            187,
+            189
+          ],
+          "differsFromDefaultACT": true,
+          "changedVisibleIndices": [
+            124,
+            187,
+            189
+          ],
+          "changedPixelCount": 304,
+          "visiblePixelCount": 304,
+          "maxChannelDelta": 2
+        },
+        "4110,2": {
+          "embeddedPaletteSha256": "aff39e1f30be534eaf2b1a022065f9b175b61211f7ccec3aa06cc2055b4a7162",
+          "visiblePaletteIndices": [
+            124,
+            187,
+            189,
+            191
+          ],
+          "differsFromDefaultACT": true,
+          "changedVisibleIndices": [
+            187,
+            189,
+            124,
+            191
+          ],
+          "changedPixelCount": 1145,
+          "visiblePixelCount": 1145,
+          "maxChannelDelta": 2
+        },
+        "4110,3": {
+          "embeddedPaletteSha256": "aff39e1f30be534eaf2b1a022065f9b175b61211f7ccec3aa06cc2055b4a7162",
+          "visiblePaletteIndices": [
+            1
+          ],
+          "differsFromDefaultACT": false,
+          "changedVisibleIndices": [],
+          "changedPixelCount": 0,
+          "visiblePixelCount": 1145,
+          "maxChannelDelta": 0
+        },
+        "4110,4": {
+          "embeddedPaletteSha256": "aff39e1f30be534eaf2b1a022065f9b175b61211f7ccec3aa06cc2055b4a7162",
+          "visiblePaletteIndices": [
+            123,
+            124,
+            187,
+            189,
+            191
+          ],
+          "differsFromDefaultACT": true,
+          "changedVisibleIndices": [
+            124,
+            123,
+            187,
+            189,
+            191
+          ],
+          "changedPixelCount": 516,
+          "visiblePixelCount": 516,
+          "maxChannelDelta": 2
+        },
+        "4110,5": {
+          "embeddedPaletteSha256": "aff39e1f30be534eaf2b1a022065f9b175b61211f7ccec3aa06cc2055b4a7162",
+          "visiblePaletteIndices": [
+            123,
+            124,
+            187,
+            189,
+            191
+          ],
+          "differsFromDefaultACT": true,
+          "changedVisibleIndices": [
+            123,
+            124,
+            187,
+            189,
+            191
+          ],
+          "changedPixelCount": 330,
+          "visiblePixelCount": 330,
+          "maxChannelDelta": 2
+        },
+        "4110,6": {
+          "embeddedPaletteSha256": "aff39e1f30be534eaf2b1a022065f9b175b61211f7ccec3aa06cc2055b4a7162",
+          "visiblePaletteIndices": [
+            123,
+            124,
+            187,
+            189,
+            191
+          ],
+          "differsFromDefaultACT": true,
+          "changedVisibleIndices": [
+            123,
+            124,
+            187,
+            189,
+            191
+          ],
+          "changedPixelCount": 191,
+          "visiblePixelCount": 191,
+          "maxChannelDelta": 2
+        },
+        "4110,7": {
+          "embeddedPaletteSha256": "aff39e1f30be534eaf2b1a022065f9b175b61211f7ccec3aa06cc2055b4a7162",
+          "visiblePaletteIndices": [
+            123,
+            124,
+            187
+          ],
+          "differsFromDefaultACT": true,
+          "changedVisibleIndices": [
+            123,
+            124,
+            187
+          ],
+          "changedPixelCount": 67,
+          "visiblePixelCount": 67,
+          "maxChannelDelta": 2
+        },
+        "4110,8": {
+          "embeddedPaletteSha256": "aff39e1f30be534eaf2b1a022065f9b175b61211f7ccec3aa06cc2055b4a7162",
+          "visiblePaletteIndices": [
+            123,
+            124,
+            165
+          ],
+          "differsFromDefaultACT": true,
+          "changedVisibleIndices": [
+            123,
+            124,
+            165
+          ],
+          "changedPixelCount": 23,
+          "visiblePixelCount": 23,
+          "maxChannelDelta": 2
+        },
+        "4120,1": {
+          "embeddedPaletteSha256": "aff39e1f30be534eaf2b1a022065f9b175b61211f7ccec3aa06cc2055b4a7162",
+          "visiblePaletteIndices": [
+            123,
+            124,
+            187,
+            189
+          ],
+          "differsFromDefaultACT": true,
+          "changedVisibleIndices": [
+            123,
+            124,
+            187,
+            189
+          ],
+          "changedPixelCount": 584,
+          "visiblePixelCount": 584,
+          "maxChannelDelta": 2
+        },
+        "4120,2": {
+          "embeddedPaletteSha256": "aff39e1f30be534eaf2b1a022065f9b175b61211f7ccec3aa06cc2055b4a7162",
+          "visiblePaletteIndices": [
+            124,
+            187,
+            189,
+            191
+          ],
+          "differsFromDefaultACT": true,
+          "changedVisibleIndices": [
+            187,
+            189,
+            191,
+            124
+          ],
+          "changedPixelCount": 2502,
+          "visiblePixelCount": 2502,
+          "maxChannelDelta": 2
+        },
+        "4120,3": {
+          "embeddedPaletteSha256": "aff39e1f30be534eaf2b1a022065f9b175b61211f7ccec3aa06cc2055b4a7162",
+          "visiblePaletteIndices": [
+            1
+          ],
+          "differsFromDefaultACT": false,
+          "changedVisibleIndices": [],
+          "changedPixelCount": 0,
+          "visiblePixelCount": 2502,
+          "maxChannelDelta": 0
+        },
+        "4120,4": {
+          "embeddedPaletteSha256": "aff39e1f30be534eaf2b1a022065f9b175b61211f7ccec3aa06cc2055b4a7162",
+          "visiblePaletteIndices": [
+            114,
+            115,
+            123,
+            124,
+            187,
+            189,
+            191
+          ],
+          "differsFromDefaultACT": true,
+          "changedVisibleIndices": [
+            123,
+            114,
+            124,
+            187,
+            189,
+            115,
+            191
+          ],
+          "changedPixelCount": 961,
+          "visiblePixelCount": 961,
+          "maxChannelDelta": 2
+        },
+        "4120,5": {
+          "embeddedPaletteSha256": "aff39e1f30be534eaf2b1a022065f9b175b61211f7ccec3aa06cc2055b4a7162",
+          "visiblePaletteIndices": [
+            114,
+            115,
+            123,
+            124,
+            187,
+            189,
+            191
+          ],
+          "differsFromDefaultACT": true,
+          "changedVisibleIndices": [
+            114,
+            123,
+            124,
+            187,
+            189,
+            115,
+            191
+          ],
+          "changedPixelCount": 607,
+          "visiblePixelCount": 607,
+          "maxChannelDelta": 2
+        },
+        "4120,6": {
+          "embeddedPaletteSha256": "aff39e1f30be534eaf2b1a022065f9b175b61211f7ccec3aa06cc2055b4a7162",
+          "visiblePaletteIndices": [
+            114,
+            115,
+            123,
+            124,
+            187,
+            189,
+            191
+          ],
+          "differsFromDefaultACT": true,
+          "changedVisibleIndices": [
+            114,
+            123,
+            115,
+            124,
+            187,
+            189,
+            191
+          ],
+          "changedPixelCount": 394,
+          "visiblePixelCount": 394,
+          "maxChannelDelta": 2
+        },
+        "4120,7": {
+          "embeddedPaletteSha256": "aff39e1f30be534eaf2b1a022065f9b175b61211f7ccec3aa06cc2055b4a7162",
+          "visiblePaletteIndices": [
+            114,
+            115,
+            123,
+            124,
+            187
+          ],
+          "differsFromDefaultACT": true,
+          "changedVisibleIndices": [
+            114,
+            123,
+            115,
+            124,
+            187
+          ],
+          "changedPixelCount": 123,
+          "visiblePixelCount": 123,
+          "maxChannelDelta": 2
+        },
+        "4120,8": {
+          "embeddedPaletteSha256": "aff39e1f30be534eaf2b1a022065f9b175b61211f7ccec3aa06cc2055b4a7162",
+          "visiblePaletteIndices": [
+            114,
+            115,
+            123,
+            124,
+            187
+          ],
+          "differsFromDefaultACT": true,
+          "changedVisibleIndices": [
+            114,
+            123,
+            187,
+            124,
+            115
+          ],
+          "changedPixelCount": 49,
+          "visiblePixelCount": 49,
+          "maxChannelDelta": 2
+        },
+        "4200,1": {
+          "embeddedPaletteSha256": "aff39e1f30be534eaf2b1a022065f9b175b61211f7ccec3aa06cc2055b4a7162",
+          "visiblePaletteIndices": [
+            191
+          ],
+          "differsFromDefaultACT": true,
+          "changedVisibleIndices": [
+            191
+          ],
+          "changedPixelCount": 812,
+          "visiblePixelCount": 812,
+          "maxChannelDelta": 2
+        },
+        "4200,2": {
+          "embeddedPaletteSha256": "aff39e1f30be534eaf2b1a022065f9b175b61211f7ccec3aa06cc2055b4a7162",
+          "visiblePaletteIndices": [
+            191
+          ],
+          "differsFromDefaultACT": true,
+          "changedVisibleIndices": [
+            191
+          ],
+          "changedPixelCount": 862,
+          "visiblePixelCount": 862,
+          "maxChannelDelta": 2
+        },
+        "4200,3": {
+          "embeddedPaletteSha256": "aff39e1f30be534eaf2b1a022065f9b175b61211f7ccec3aa06cc2055b4a7162",
+          "visiblePaletteIndices": [
+            135,
+            191
+          ],
+          "differsFromDefaultACT": true,
+          "changedVisibleIndices": [
+            191,
+            135
+          ],
+          "changedPixelCount": 1008,
+          "visiblePixelCount": 1008,
+          "maxChannelDelta": 2
+        },
+        "4200,4": {
+          "embeddedPaletteSha256": "aff39e1f30be534eaf2b1a022065f9b175b61211f7ccec3aa06cc2055b4a7162",
+          "visiblePaletteIndices": [
+            135,
+            139,
+            142,
+            143,
+            148,
+            191
+          ],
+          "differsFromDefaultACT": true,
+          "changedVisibleIndices": [
+            191,
+            142,
+            139,
+            143,
+            148,
+            135
+          ],
+          "changedPixelCount": 1100,
+          "visiblePixelCount": 1100,
+          "maxChannelDelta": 2
+        },
+        "4200,5": {
+          "embeddedPaletteSha256": "aff39e1f30be534eaf2b1a022065f9b175b61211f7ccec3aa06cc2055b4a7162",
+          "visiblePaletteIndices": [
+            1,
+            135,
+            139,
+            142,
+            143,
+            148,
+            191
+          ],
+          "differsFromDefaultACT": true,
+          "changedVisibleIndices": [
+            191,
+            142,
+            139,
+            143,
+            148,
+            135
+          ],
+          "changedPixelCount": 305,
+          "visiblePixelCount": 1116,
+          "maxChannelDelta": 2
+        },
+        "4200,6": {
+          "embeddedPaletteSha256": "aff39e1f30be534eaf2b1a022065f9b175b61211f7ccec3aa06cc2055b4a7162",
+          "visiblePaletteIndices": [
+            1,
+            135,
+            139,
+            142,
+            143,
+            148,
+            191
+          ],
+          "differsFromDefaultACT": true,
+          "changedVisibleIndices": [
+            191,
+            142,
+            139,
+            143,
+            148,
+            135
+          ],
+          "changedPixelCount": 306,
+          "visiblePixelCount": 1118,
+          "maxChannelDelta": 2
+        },
+        "4200,7": {
+          "embeddedPaletteSha256": "aff39e1f30be534eaf2b1a022065f9b175b61211f7ccec3aa06cc2055b4a7162",
+          "visiblePaletteIndices": [
+            135,
+            138,
+            139,
+            140,
+            142,
+            143,
+            148,
+            191
+          ],
+          "differsFromDefaultACT": true,
+          "changedVisibleIndices": [
+            191,
+            142,
+            139,
+            143,
+            148,
+            135,
+            138,
+            140
+          ],
+          "changedPixelCount": 412,
+          "visiblePixelCount": 412,
+          "maxChannelDelta": 2
+        },
+        "4200,8": {
+          "embeddedPaletteSha256": "aff39e1f30be534eaf2b1a022065f9b175b61211f7ccec3aa06cc2055b4a7162",
+          "visiblePaletteIndices": [
+            135,
+            138,
+            139,
+            140,
+            142,
+            143,
+            148,
+            191
+          ],
+          "differsFromDefaultACT": true,
+          "changedVisibleIndices": [
+            138,
+            191,
+            139,
+            140,
+            142,
+            143,
+            148,
+            135
+          ],
+          "changedPixelCount": 411,
+          "visiblePixelCount": 411,
+          "maxChannelDelta": 2
+        },
+        "4200,9": {
+          "embeddedPaletteSha256": "aff39e1f30be534eaf2b1a022065f9b175b61211f7ccec3aa06cc2055b4a7162",
+          "visiblePaletteIndices": [
+            1,
+            135,
+            138,
+            139,
+            140,
+            142,
+            143,
+            191
+          ],
+          "differsFromDefaultACT": true,
+          "changedVisibleIndices": [
+            138,
+            139,
+            140,
+            191,
+            143,
+            142,
+            135
+          ],
+          "changedPixelCount": 303,
+          "visiblePixelCount": 410,
+          "maxChannelDelta": 2
+        },
+        "4200,10": {
+          "embeddedPaletteSha256": "aff39e1f30be534eaf2b1a022065f9b175b61211f7ccec3aa06cc2055b4a7162",
+          "visiblePaletteIndices": [
+            1,
+            135,
+            138,
+            139,
+            140,
+            142,
+            143,
+            148,
+            191
+          ],
+          "differsFromDefaultACT": true,
+          "changedVisibleIndices": [
+            138,
+            139,
+            140,
+            191,
+            143,
+            142,
+            135,
+            148
+          ],
+          "changedPixelCount": 287,
+          "visiblePixelCount": 394,
+          "maxChannelDelta": 2
+        },
+        "4200,11": {
+          "embeddedPaletteSha256": "aff39e1f30be534eaf2b1a022065f9b175b61211f7ccec3aa06cc2055b4a7162",
+          "visiblePaletteIndices": [
+            1,
+            135,
+            138,
+            139,
+            140,
+            142,
+            143,
+            148,
+            191
+          ],
+          "differsFromDefaultACT": true,
+          "changedVisibleIndices": [
+            138,
+            142,
+            148,
+            135,
+            139,
+            140,
+            143,
+            191
+          ],
+          "changedPixelCount": 271,
+          "visiblePixelCount": 378,
+          "maxChannelDelta": 2
+        },
+        "4200,12": {
+          "embeddedPaletteSha256": "aff39e1f30be534eaf2b1a022065f9b175b61211f7ccec3aa06cc2055b4a7162",
+          "visiblePaletteIndices": [
+            135,
+            138,
+            139,
+            140,
+            142,
+            143,
+            148,
+            191
+          ],
+          "differsFromDefaultACT": true,
+          "changedVisibleIndices": [
+            138,
+            142,
+            148,
+            135,
+            139,
+            140,
+            143,
+            191
+          ],
+          "changedPixelCount": 453,
+          "visiblePixelCount": 453,
+          "maxChannelDelta": 2
+        },
+        "4200,13": {
+          "embeddedPaletteSha256": "aff39e1f30be534eaf2b1a022065f9b175b61211f7ccec3aa06cc2055b4a7162",
+          "visiblePaletteIndices": [
+            135,
+            138,
+            139,
+            140,
+            142,
+            143,
+            148,
+            191
+          ],
+          "differsFromDefaultACT": true,
+          "changedVisibleIndices": [
+            138,
+            142,
+            148,
+            135,
+            139,
+            140,
+            143,
+            191
+          ],
+          "changedPixelCount": 412,
+          "visiblePixelCount": 412,
+          "maxChannelDelta": 2
+        },
+        "4200,14": {
+          "embeddedPaletteSha256": "aff39e1f30be534eaf2b1a022065f9b175b61211f7ccec3aa06cc2055b4a7162",
+          "visiblePaletteIndices": [
+            135,
+            138,
+            139,
+            140,
+            142,
+            143,
+            148,
+            191
+          ],
+          "differsFromDefaultACT": true,
+          "changedVisibleIndices": [
+            135,
+            148,
+            139,
+            138,
+            140,
+            142,
+            143,
+            191
+          ],
+          "changedPixelCount": 387,
+          "visiblePixelCount": 387,
+          "maxChannelDelta": 2
+        },
+        "4200,15": {
+          "embeddedPaletteSha256": "aff39e1f30be534eaf2b1a022065f9b175b61211f7ccec3aa06cc2055b4a7162",
+          "visiblePaletteIndices": [
+            135,
+            138,
+            139,
+            140,
+            142,
+            143,
+            148,
+            191
+          ],
+          "differsFromDefaultACT": true,
+          "changedVisibleIndices": [
+            135,
+            148,
+            139,
+            138,
+            140,
+            142,
+            143,
+            191
+          ],
+          "changedPixelCount": 387,
+          "visiblePixelCount": 387,
+          "maxChannelDelta": 2
+        },
+        "4200,16": {
+          "embeddedPaletteSha256": "aff39e1f30be534eaf2b1a022065f9b175b61211f7ccec3aa06cc2055b4a7162",
+          "visiblePaletteIndices": [
+            135,
+            138,
+            139,
+            140,
+            142,
+            143,
+            148,
+            191
+          ],
+          "differsFromDefaultACT": true,
+          "changedVisibleIndices": [
+            135,
+            148,
+            139,
+            138,
+            140,
+            142,
+            143,
+            191
+          ],
+          "changedPixelCount": 387,
+          "visiblePixelCount": 387,
+          "maxChannelDelta": 2
+        },
+        "4200,17": {
+          "embeddedPaletteSha256": "aff39e1f30be534eaf2b1a022065f9b175b61211f7ccec3aa06cc2055b4a7162",
+          "visiblePaletteIndices": [
+            135,
+            138,
+            139,
+            140,
+            142,
+            143,
+            148,
+            191
+          ],
+          "differsFromDefaultACT": true,
+          "changedVisibleIndices": [
+            135,
+            138,
+            139,
+            140,
+            142,
+            148,
+            143,
+            191
+          ],
+          "changedPixelCount": 316,
+          "visiblePixelCount": 316,
+          "maxChannelDelta": 2
+        },
+        "4200,18": {
+          "embeddedPaletteSha256": "aff39e1f30be534eaf2b1a022065f9b175b61211f7ccec3aa06cc2055b4a7162",
+          "visiblePaletteIndices": [
+            135,
+            138,
+            139,
+            140,
+            142,
+            143,
+            148
+          ],
+          "differsFromDefaultACT": true,
+          "changedVisibleIndices": [
+            135,
+            138,
+            139,
+            140,
+            148,
+            142,
+            143
+          ],
+          "changedPixelCount": 291,
+          "visiblePixelCount": 291,
+          "maxChannelDelta": 2
+        },
+        "4200,19": {
+          "embeddedPaletteSha256": "aff39e1f30be534eaf2b1a022065f9b175b61211f7ccec3aa06cc2055b4a7162",
+          "visiblePaletteIndices": [
+            135,
+            138,
+            139,
+            140,
+            142,
+            143,
+            148
+          ],
+          "differsFromDefaultACT": true,
+          "changedVisibleIndices": [
+            135,
+            138,
+            139,
+            140,
+            148,
+            142,
+            143
+          ],
+          "changedPixelCount": 291,
+          "visiblePixelCount": 291,
+          "maxChannelDelta": 2
+        },
+        "4200,20": {
+          "embeddedPaletteSha256": "aff39e1f30be534eaf2b1a022065f9b175b61211f7ccec3aa06cc2055b4a7162",
+          "visiblePaletteIndices": [
+            135,
+            138,
+            139,
+            140,
+            142,
+            143,
+            148
+          ],
+          "differsFromDefaultACT": true,
+          "changedVisibleIndices": [
+            135,
+            148,
+            139,
+            138,
+            140,
+            142,
+            143
+          ],
+          "changedPixelCount": 272,
+          "visiblePixelCount": 272,
+          "maxChannelDelta": 2
+        },
+        "4200,21": {
+          "embeddedPaletteSha256": "aff39e1f30be534eaf2b1a022065f9b175b61211f7ccec3aa06cc2055b4a7162",
+          "visiblePaletteIndices": [
+            135,
+            138,
+            139,
+            140,
+            142,
+            148
+          ],
+          "differsFromDefaultACT": true,
+          "changedVisibleIndices": [
+            135,
+            148,
+            139,
+            138,
+            140,
+            142
+          ],
+          "changedPixelCount": 217,
+          "visiblePixelCount": 217,
+          "maxChannelDelta": 2
+        },
+        "4200,22": {
+          "embeddedPaletteSha256": "aff39e1f30be534eaf2b1a022065f9b175b61211f7ccec3aa06cc2055b4a7162",
+          "visiblePaletteIndices": [
+            135,
+            138,
+            139,
+            140,
+            142,
+            148
+          ],
+          "differsFromDefaultACT": true,
+          "changedVisibleIndices": [
+            135,
+            138,
+            139,
+            140,
+            148,
+            142
+          ],
+          "changedPixelCount": 156,
+          "visiblePixelCount": 156,
+          "maxChannelDelta": 2
+        },
+        "4200,23": {
+          "embeddedPaletteSha256": "aff39e1f30be534eaf2b1a022065f9b175b61211f7ccec3aa06cc2055b4a7162",
+          "visiblePaletteIndices": [
+            135,
+            138,
+            139,
+            140,
+            142,
+            148
+          ],
+          "differsFromDefaultACT": true,
+          "changedVisibleIndices": [
+            135,
+            138,
+            139,
+            140,
+            148,
+            142
+          ],
+          "changedPixelCount": 156,
+          "visiblePixelCount": 156,
+          "maxChannelDelta": 2
+        },
+        "4200,24": {
+          "embeddedPaletteSha256": "aff39e1f30be534eaf2b1a022065f9b175b61211f7ccec3aa06cc2055b4a7162",
+          "visiblePaletteIndices": [
+            135,
+            138,
+            139,
+            140,
+            148
+          ],
+          "differsFromDefaultACT": true,
+          "changedVisibleIndices": [
+            135,
+            139,
+            138,
+            140,
+            148
+          ],
+          "changedPixelCount": 101,
+          "visiblePixelCount": 101,
+          "maxChannelDelta": 2
+        },
+        "4200,25": {
+          "embeddedPaletteSha256": "aff39e1f30be534eaf2b1a022065f9b175b61211f7ccec3aa06cc2055b4a7162",
+          "visiblePaletteIndices": [
+            135,
+            138,
+            139,
+            140,
+            148
+          ],
+          "differsFromDefaultACT": true,
+          "changedVisibleIndices": [
+            135,
+            139,
+            138,
+            140,
+            148
+          ],
+          "changedPixelCount": 100,
+          "visiblePixelCount": 100,
+          "maxChannelDelta": 2
+        },
+        "4200,26": {
+          "embeddedPaletteSha256": "aff39e1f30be534eaf2b1a022065f9b175b61211f7ccec3aa06cc2055b4a7162",
+          "visiblePaletteIndices": [
+            135,
+            138,
+            139,
+            140
+          ],
+          "differsFromDefaultACT": true,
+          "changedVisibleIndices": [
+            135,
+            139,
+            138,
+            140
+          ],
+          "changedPixelCount": 82,
+          "visiblePixelCount": 82,
+          "maxChannelDelta": 2
+        },
+        "4200,27": {
+          "embeddedPaletteSha256": "aff39e1f30be534eaf2b1a022065f9b175b61211f7ccec3aa06cc2055b4a7162",
+          "visiblePaletteIndices": [
+            135,
+            138,
+            139
+          ],
+          "differsFromDefaultACT": true,
+          "changedVisibleIndices": [
+            135,
+            138,
+            139
+          ],
+          "changedPixelCount": 46,
+          "visiblePixelCount": 46,
+          "maxChannelDelta": 2
+        },
+        "4200,28": {
+          "embeddedPaletteSha256": "aff39e1f30be534eaf2b1a022065f9b175b61211f7ccec3aa06cc2055b4a7162",
+          "visiblePaletteIndices": [
+            135,
+            138,
+            139
+          ],
+          "differsFromDefaultACT": true,
+          "changedVisibleIndices": [
+            135,
+            138,
+            139
+          ],
+          "changedPixelCount": 46,
+          "visiblePixelCount": 46,
+          "maxChannelDelta": 2
+        },
+        "4200,29": {
+          "embeddedPaletteSha256": "aff39e1f30be534eaf2b1a022065f9b175b61211f7ccec3aa06cc2055b4a7162",
+          "visiblePaletteIndices": [
+            135,
+            138,
+            139
+          ],
+          "differsFromDefaultACT": true,
+          "changedVisibleIndices": [
+            135,
+            138,
+            139
+          ],
+          "changedPixelCount": 46,
+          "visiblePixelCount": 46,
+          "maxChannelDelta": 2
+        },
+        "4200,30": {
+          "embeddedPaletteSha256": "aff39e1f30be534eaf2b1a022065f9b175b61211f7ccec3aa06cc2055b4a7162",
+          "visiblePaletteIndices": [
+            135,
+            138
+          ],
+          "differsFromDefaultACT": true,
+          "changedVisibleIndices": [
+            135,
+            138
+          ],
+          "changedPixelCount": 16,
+          "visiblePixelCount": 16,
+          "maxChannelDelta": 2
+        },
+        "4210,1": {
+          "embeddedPaletteSha256": "aff39e1f30be534eaf2b1a022065f9b175b61211f7ccec3aa06cc2055b4a7162",
+          "visiblePaletteIndices": [
+            191
+          ],
+          "differsFromDefaultACT": true,
+          "changedVisibleIndices": [
+            191
+          ],
+          "changedPixelCount": 812,
+          "visiblePixelCount": 812,
+          "maxChannelDelta": 2
+        },
+        "4210,2": {
+          "embeddedPaletteSha256": "aff39e1f30be534eaf2b1a022065f9b175b61211f7ccec3aa06cc2055b4a7162",
+          "visiblePaletteIndices": [
+            135
+          ],
+          "differsFromDefaultACT": true,
+          "changedVisibleIndices": [
+            135
+          ],
+          "changedPixelCount": 812,
+          "visiblePixelCount": 812,
+          "maxChannelDelta": 2
+        },
+        "4210,3": {
+          "embeddedPaletteSha256": "aff39e1f30be534eaf2b1a022065f9b175b61211f7ccec3aa06cc2055b4a7162",
+          "visiblePaletteIndices": [
+            1
+          ],
+          "differsFromDefaultACT": false,
+          "changedVisibleIndices": [],
+          "changedPixelCount": 0,
+          "visiblePixelCount": 812,
+          "maxChannelDelta": 0
+        },
+        "4210,4": {
+          "embeddedPaletteSha256": "aff39e1f30be534eaf2b1a022065f9b175b61211f7ccec3aa06cc2055b4a7162",
+          "visiblePaletteIndices": [
+            191
+          ],
+          "differsFromDefaultACT": true,
+          "changedVisibleIndices": [
+            191
+          ],
+          "changedPixelCount": 107,
+          "visiblePixelCount": 107,
+          "maxChannelDelta": 2
+        },
+        "4210,5": {
+          "embeddedPaletteSha256": "aff39e1f30be534eaf2b1a022065f9b175b61211f7ccec3aa06cc2055b4a7162",
+          "visiblePaletteIndices": [
+            1
+          ],
+          "differsFromDefaultACT": false,
+          "changedVisibleIndices": [],
+          "changedPixelCount": 0,
+          "visiblePixelCount": 107,
+          "maxChannelDelta": 0
+        },
+        "4210,6": {
+          "embeddedPaletteSha256": "aff39e1f30be534eaf2b1a022065f9b175b61211f7ccec3aa06cc2055b4a7162",
+          "visiblePaletteIndices": [
+            139,
+            140,
+            142,
+            143
+          ],
+          "differsFromDefaultACT": true,
+          "changedVisibleIndices": [
+            139,
+            140,
+            142,
+            143
+          ],
+          "changedPixelCount": 182,
+          "visiblePixelCount": 182,
+          "maxChannelDelta": 2
+        },
+        "4210,7": {
+          "embeddedPaletteSha256": "aff39e1f30be534eaf2b1a022065f9b175b61211f7ccec3aa06cc2055b4a7162",
+          "visiblePaletteIndices": [
+            138,
+            139,
+            140,
+            142,
+            143
+          ],
+          "differsFromDefaultACT": true,
+          "changedVisibleIndices": [
+            138,
+            139,
+            140,
+            142,
+            143
+          ],
+          "changedPixelCount": 193,
+          "visiblePixelCount": 193,
+          "maxChannelDelta": 2
+        },
+        "4210,8": {
+          "embeddedPaletteSha256": "aff39e1f30be534eaf2b1a022065f9b175b61211f7ccec3aa06cc2055b4a7162",
+          "visiblePaletteIndices": [
+            135,
+            138,
+            139,
+            140,
+            142
+          ],
+          "differsFromDefaultACT": true,
+          "changedVisibleIndices": [
+            135,
+            138,
+            139,
+            140,
+            142
+          ],
+          "changedPixelCount": 138,
+          "visiblePixelCount": 138,
+          "maxChannelDelta": 2
+        },
+        "4210,9": {
+          "embeddedPaletteSha256": "aff39e1f30be534eaf2b1a022065f9b175b61211f7ccec3aa06cc2055b4a7162",
+          "visiblePaletteIndices": [
+            135,
+            138,
+            139,
+            140
+          ],
+          "differsFromDefaultACT": true,
+          "changedVisibleIndices": [
+            135,
+            139,
+            138,
+            140
+          ],
+          "changedPixelCount": 82,
+          "visiblePixelCount": 82,
+          "maxChannelDelta": 2
+        },
+        "4210,10": {
+          "embeddedPaletteSha256": "aff39e1f30be534eaf2b1a022065f9b175b61211f7ccec3aa06cc2055b4a7162",
+          "visiblePaletteIndices": [
+            135,
+            138,
+            139
+          ],
+          "differsFromDefaultACT": true,
+          "changedVisibleIndices": [
+            135,
+            138,
+            139
+          ],
+          "changedPixelCount": 46,
+          "visiblePixelCount": 46,
+          "maxChannelDelta": 2
+        },
+        "4210,11": {
+          "embeddedPaletteSha256": "aff39e1f30be534eaf2b1a022065f9b175b61211f7ccec3aa06cc2055b4a7162",
+          "visiblePaletteIndices": [
+            135,
+            138
+          ],
+          "differsFromDefaultACT": true,
+          "changedVisibleIndices": [
+            135,
+            138
+          ],
+          "changedPixelCount": 16,
+          "visiblePixelCount": 16,
+          "maxChannelDelta": 2
+        },
+        "4220,1": {
+          "embeddedPaletteSha256": "aff39e1f30be534eaf2b1a022065f9b175b61211f7ccec3aa06cc2055b4a7162",
+          "visiblePaletteIndices": [
+            116,
+            117,
+            118,
+            120,
+            121,
+            122,
+            191
+          ],
+          "differsFromDefaultACT": true,
+          "changedVisibleIndices": [
+            118,
+            120,
+            121,
+            122,
+            191,
+            116,
+            117
+          ],
+          "changedPixelCount": 888,
+          "visiblePixelCount": 888,
+          "maxChannelDelta": 2
+        },
+        "4220,2": {
+          "embeddedPaletteSha256": "aff39e1f30be534eaf2b1a022065f9b175b61211f7ccec3aa06cc2055b4a7162",
+          "visiblePaletteIndices": [
+            116,
+            117,
+            118,
+            120,
+            121,
+            122,
+            191
+          ],
+          "differsFromDefaultACT": true,
+          "changedVisibleIndices": [
+            118,
+            120,
+            121,
+            122,
+            116,
+            117,
+            191
+          ],
+          "changedPixelCount": 1103,
+          "visiblePixelCount": 1103,
+          "maxChannelDelta": 2
+        },
+        "4220,3": {
+          "embeddedPaletteSha256": "aff39e1f30be534eaf2b1a022065f9b175b61211f7ccec3aa06cc2055b4a7162",
+          "visiblePaletteIndices": [
+            116,
+            117,
+            118,
+            120,
+            121,
+            122
+          ],
+          "differsFromDefaultACT": true,
+          "changedVisibleIndices": [
+            118,
+            120,
+            121,
+            122,
+            116,
+            117
+          ],
+          "changedPixelCount": 1196,
+          "visiblePixelCount": 1196,
+          "maxChannelDelta": 2
+        },
+        "4220,4": {
+          "embeddedPaletteSha256": "aff39e1f30be534eaf2b1a022065f9b175b61211f7ccec3aa06cc2055b4a7162",
+          "visiblePaletteIndices": [
+            116,
+            117,
+            118,
+            120,
+            121,
+            122
+          ],
+          "differsFromDefaultACT": true,
+          "changedVisibleIndices": [
+            118,
+            120,
+            121,
+            122,
+            117,
+            116
+          ],
+          "changedPixelCount": 1241,
+          "visiblePixelCount": 1241,
+          "maxChannelDelta": 2
+        },
+        "4220,5": {
+          "embeddedPaletteSha256": "aff39e1f30be534eaf2b1a022065f9b175b61211f7ccec3aa06cc2055b4a7162",
+          "visiblePaletteIndices": [
+            116,
+            117,
+            118,
+            120,
+            121,
+            122
+          ],
+          "differsFromDefaultACT": true,
+          "changedVisibleIndices": [
+            118,
+            120,
+            121,
+            122,
+            117,
+            116
+          ],
+          "changedPixelCount": 1245,
+          "visiblePixelCount": 1245,
+          "maxChannelDelta": 2
+        },
+        "4220,6": {
+          "embeddedPaletteSha256": "aff39e1f30be534eaf2b1a022065f9b175b61211f7ccec3aa06cc2055b4a7162",
+          "visiblePaletteIndices": [
+            1,
+            116,
+            117,
+            118,
+            120,
+            121,
+            122
+          ],
+          "differsFromDefaultACT": true,
+          "changedVisibleIndices": [
+            118,
+            120,
+            121,
+            122,
+            117,
+            116
+          ],
+          "changedPixelCount": 433,
+          "visiblePixelCount": 1245,
+          "maxChannelDelta": 2
+        },
+        "4220,7": {
+          "embeddedPaletteSha256": "aff39e1f30be534eaf2b1a022065f9b175b61211f7ccec3aa06cc2055b4a7162",
+          "visiblePaletteIndices": [
+            1,
+            116,
+            117,
+            118,
+            120,
+            121,
+            122
+          ],
+          "differsFromDefaultACT": true,
+          "changedVisibleIndices": [
+            120,
+            118,
+            121,
+            122,
+            117,
+            116
+          ],
+          "changedPixelCount": 410,
+          "visiblePixelCount": 1222,
+          "maxChannelDelta": 2
+        },
+        "4220,8": {
+          "embeddedPaletteSha256": "aff39e1f30be534eaf2b1a022065f9b175b61211f7ccec3aa06cc2055b4a7162",
+          "visiblePaletteIndices": [
+            1,
+            116,
+            117,
+            118,
+            120,
+            121,
+            122
+          ],
+          "differsFromDefaultACT": true,
+          "changedVisibleIndices": [
+            120,
+            118,
+            121,
+            122,
+            117,
+            116
+          ],
+          "changedPixelCount": 410,
+          "visiblePixelCount": 1222,
+          "maxChannelDelta": 2
+        },
+        "4220,9": {
+          "embeddedPaletteSha256": "aff39e1f30be534eaf2b1a022065f9b175b61211f7ccec3aa06cc2055b4a7162",
+          "visiblePaletteIndices": [
+            1,
+            116,
+            117,
+            118,
+            119,
+            120,
+            121,
+            122
+          ],
+          "differsFromDefaultACT": true,
+          "changedVisibleIndices": [
+            120,
+            118,
+            121,
+            122,
+            117,
+            116,
+            119
+          ],
+          "changedPixelCount": 379,
+          "visiblePixelCount": 1191,
+          "maxChannelDelta": 2
+        },
+        "4220,10": {
+          "embeddedPaletteSha256": "aff39e1f30be534eaf2b1a022065f9b175b61211f7ccec3aa06cc2055b4a7162",
+          "visiblePaletteIndices": [
+            1,
+            116,
+            117,
+            118,
+            119,
+            120,
+            121,
+            122
+          ],
+          "differsFromDefaultACT": true,
+          "changedVisibleIndices": [
+            120,
+            121,
+            122,
+            118,
+            117,
+            116,
+            119
+          ],
+          "changedPixelCount": 329,
+          "visiblePixelCount": 1141,
+          "maxChannelDelta": 2
+        },
+        "4220,11": {
+          "embeddedPaletteSha256": "aff39e1f30be534eaf2b1a022065f9b175b61211f7ccec3aa06cc2055b4a7162",
+          "visiblePaletteIndices": [
+            116,
+            117,
+            118,
+            120,
+            121,
+            122,
+            191
+          ],
+          "differsFromDefaultACT": true,
+          "changedVisibleIndices": [
+            120,
+            121,
+            122,
+            118,
+            117,
+            116,
+            191
+          ],
+          "changedPixelCount": 407,
+          "visiblePixelCount": 407,
+          "maxChannelDelta": 2
+        },
+        "4220,12": {
+          "embeddedPaletteSha256": "aff39e1f30be534eaf2b1a022065f9b175b61211f7ccec3aa06cc2055b4a7162",
+          "visiblePaletteIndices": [
+            116,
+            117,
+            118,
+            120,
+            121,
+            122,
+            191
+          ],
+          "differsFromDefaultACT": true,
+          "changedVisibleIndices": [
+            120,
+            121,
+            122,
+            118,
+            117,
+            116,
+            191
+          ],
+          "changedPixelCount": 389,
+          "visiblePixelCount": 389,
+          "maxChannelDelta": 2
+        },
+        "4220,13": {
+          "embeddedPaletteSha256": "aff39e1f30be534eaf2b1a022065f9b175b61211f7ccec3aa06cc2055b4a7162",
+          "visiblePaletteIndices": [
+            116,
+            117,
+            118,
+            119,
+            120,
+            121,
+            191
+          ],
+          "differsFromDefaultACT": true,
+          "changedVisibleIndices": [
+            120,
+            119,
+            121,
+            117,
+            116,
+            118,
+            191
+          ],
+          "changedPixelCount": 285,
+          "visiblePixelCount": 285,
+          "maxChannelDelta": 2
+        },
+        "4220,14": {
+          "embeddedPaletteSha256": "aff39e1f30be534eaf2b1a022065f9b175b61211f7ccec3aa06cc2055b4a7162",
+          "visiblePaletteIndices": [
+            116,
+            117,
+            118,
+            119,
+            120,
+            121,
+            191
+          ],
+          "differsFromDefaultACT": true,
+          "changedVisibleIndices": [
+            120,
+            119,
+            121,
+            117,
+            116,
+            118,
+            191
+          ],
+          "changedPixelCount": 285,
+          "visiblePixelCount": 285,
+          "maxChannelDelta": 2
+        },
+        "4220,15": {
+          "embeddedPaletteSha256": "aff39e1f30be534eaf2b1a022065f9b175b61211f7ccec3aa06cc2055b4a7162",
+          "visiblePaletteIndices": [
+            1,
+            116,
+            117,
+            118,
+            119,
+            120,
+            121
+          ],
+          "differsFromDefaultACT": true,
+          "changedVisibleIndices": [
+            120,
+            119,
+            121,
+            117,
+            116,
+            118
+          ],
+          "changedPixelCount": 178,
+          "visiblePixelCount": 285,
+          "maxChannelDelta": 2
+        },
+        "4220,16": {
+          "embeddedPaletteSha256": "aff39e1f30be534eaf2b1a022065f9b175b61211f7ccec3aa06cc2055b4a7162",
+          "visiblePaletteIndices": [
+            1,
+            116,
+            117
+          ],
+          "differsFromDefaultACT": true,
+          "changedVisibleIndices": [
+            117,
+            116
+          ],
+          "changedPixelCount": 122,
+          "visiblePixelCount": 229,
+          "maxChannelDelta": 1
+        },
+        "4220,17": {
+          "embeddedPaletteSha256": "aff39e1f30be534eaf2b1a022065f9b175b61211f7ccec3aa06cc2055b4a7162",
+          "visiblePaletteIndices": [
+            1,
+            116,
+            117
+          ],
+          "differsFromDefaultACT": true,
+          "changedVisibleIndices": [
+            117,
+            116
+          ],
+          "changedPixelCount": 122,
+          "visiblePixelCount": 229,
+          "maxChannelDelta": 1
+        },
+        "4220,18": {
+          "embeddedPaletteSha256": "aff39e1f30be534eaf2b1a022065f9b175b61211f7ccec3aa06cc2055b4a7162",
+          "visiblePaletteIndices": [
+            116,
+            117,
+            123,
+            124,
+            187,
+            189
+          ],
+          "differsFromDefaultACT": true,
+          "changedVisibleIndices": [
+            117,
+            116,
+            123,
+            124,
+            187,
+            189
+          ],
+          "changedPixelCount": 304,
+          "visiblePixelCount": 304,
+          "maxChannelDelta": 2
+        },
+        "4220,19": {
+          "embeddedPaletteSha256": "aff39e1f30be534eaf2b1a022065f9b175b61211f7ccec3aa06cc2055b4a7162",
+          "visiblePaletteIndices": [
+            123,
+            124,
+            187,
+            189
+          ],
+          "differsFromDefaultACT": true,
+          "changedVisibleIndices": [
+            123,
+            124,
+            187,
+            189
+          ],
+          "changedPixelCount": 182,
+          "visiblePixelCount": 182,
+          "maxChannelDelta": 2
+        },
+        "4220,20": {
+          "embeddedPaletteSha256": "aff39e1f30be534eaf2b1a022065f9b175b61211f7ccec3aa06cc2055b4a7162",
+          "visiblePaletteIndices": [
+            115,
+            123,
+            124,
+            187,
+            189
+          ],
+          "differsFromDefaultACT": true,
+          "changedVisibleIndices": [
+            115,
+            123,
+            124,
+            187,
+            189
+          ],
+          "changedPixelCount": 193,
+          "visiblePixelCount": 193,
+          "maxChannelDelta": 2
+        },
+        "4220,21": {
+          "embeddedPaletteSha256": "aff39e1f30be534eaf2b1a022065f9b175b61211f7ccec3aa06cc2055b4a7162",
+          "visiblePaletteIndices": [
+            115,
+            119,
+            123,
+            124,
+            187
+          ],
+          "differsFromDefaultACT": true,
+          "changedVisibleIndices": [
+            119,
+            115,
+            123,
+            124,
+            187
+          ],
+          "changedPixelCount": 138,
+          "visiblePixelCount": 138,
+          "maxChannelDelta": 2
+        },
+        "4220,22": {
+          "embeddedPaletteSha256": "aff39e1f30be534eaf2b1a022065f9b175b61211f7ccec3aa06cc2055b4a7162",
+          "visiblePaletteIndices": [
+            115,
+            119,
+            123,
+            124
+          ],
+          "differsFromDefaultACT": true,
+          "changedVisibleIndices": [
+            119,
+            123,
+            115,
+            124
+          ],
+          "changedPixelCount": 82,
+          "visiblePixelCount": 82,
+          "maxChannelDelta": 2
+        },
+        "3601,1": {
+          "embeddedPaletteSha256": "aff39e1f30be534eaf2b1a022065f9b175b61211f7ccec3aa06cc2055b4a7162",
+          "visiblePaletteIndices": [
+            144,
+            145,
+            146,
+            148,
+            150,
+            152,
+            154
+          ],
+          "differsFromDefaultACT": true,
+          "changedVisibleIndices": [
+            154,
+            152,
+            150,
+            148,
+            146,
+            145,
+            144
+          ],
+          "changedPixelCount": 1384,
+          "visiblePixelCount": 1384,
+          "maxChannelDelta": 2
+        },
+        "3601,2": {
+          "embeddedPaletteSha256": "aff39e1f30be534eaf2b1a022065f9b175b61211f7ccec3aa06cc2055b4a7162",
+          "visiblePaletteIndices": [
+            147,
+            149,
+            151,
+            153,
+            154,
+            155,
+            156
+          ],
+          "differsFromDefaultACT": true,
+          "changedVisibleIndices": [
+            154,
+            153,
+            151,
+            149,
+            147
+          ],
+          "changedPixelCount": 887,
+          "visiblePixelCount": 1338,
+          "maxChannelDelta": 2
+        }
+      },
+      "allVisibleColorsMatchDefaultACT": false,
+      "embeddedPaletteCount": 1,
+      "selectedRasterFrames": 89,
+      "changedPixelCount": 34237,
+      "visiblePixelCount": 46094,
+      "maxChannelDelta": 2,
+      "policy": "Retain embedded source PCX colors; ACT comparison is an audit, never a recoloring step."
+    },
+    "genjuro": {
+      "defaultACT": "genjuro1.ACT",
+      "defaultACTSha256": "1743f8d082cd55d982a4abd098e6866fbb5294962bddd25392769739a3783a37",
+      "frames": {
+        "6200,0": {
+          "embeddedPaletteSha256": "c06f02be8201ca1648e7692da0818d172a929712e99c60d64dce06bc50c7fd2a",
+          "visiblePaletteIndices": [
+            209,
+            237,
+            243
+          ],
+          "differsFromDefaultACT": false,
+          "changedVisibleIndices": [],
+          "changedPixelCount": 0,
+          "visiblePixelCount": 155,
+          "maxChannelDelta": 0
+        },
+        "6200,1": {
+          "embeddedPaletteSha256": "c06f02be8201ca1648e7692da0818d172a929712e99c60d64dce06bc50c7fd2a",
+          "visiblePaletteIndices": [
+            209,
+            216,
+            237,
+            243,
+            255
+          ],
+          "differsFromDefaultACT": false,
+          "changedVisibleIndices": [],
+          "changedPixelCount": 0,
+          "visiblePixelCount": 515,
+          "maxChannelDelta": 0
+        },
+        "6200,2": {
+          "embeddedPaletteSha256": "c06f02be8201ca1648e7692da0818d172a929712e99c60d64dce06bc50c7fd2a",
+          "visiblePaletteIndices": [
+            216,
+            217,
+            237,
+            238,
+            242,
+            243,
+            244,
+            245,
+            248,
+            255
+          ],
+          "differsFromDefaultACT": false,
+          "changedVisibleIndices": [],
+          "changedPixelCount": 0,
+          "visiblePixelCount": 648,
+          "maxChannelDelta": 0
+        },
+        "6200,3": {
+          "embeddedPaletteSha256": "c06f02be8201ca1648e7692da0818d172a929712e99c60d64dce06bc50c7fd2a",
+          "visiblePaletteIndices": [
+            116,
+            158,
+            185,
+            197,
+            200,
+            203,
+            208,
+            209,
+            216,
+            237,
+            240,
+            241,
+            243,
+            244,
+            245,
+            246,
+            248,
+            249,
+            254,
+            255
+          ],
+          "differsFromDefaultACT": true,
+          "changedVisibleIndices": [
+            254,
+            200
+          ],
+          "changedPixelCount": 39,
+          "visiblePixelCount": 612,
+          "maxChannelDelta": 32
+        },
+        "6200,4": {
+          "embeddedPaletteSha256": "c06f02be8201ca1648e7692da0818d172a929712e99c60d64dce06bc50c7fd2a",
+          "visiblePaletteIndices": [
+            108,
+            158,
+            172,
+            185,
+            197,
+            200,
+            203,
+            208,
+            209,
+            216,
+            237,
+            238,
+            240,
+            242,
+            243,
+            244,
+            245,
+            248,
+            249,
+            255
+          ],
+          "differsFromDefaultACT": true,
+          "changedVisibleIndices": [
+            200
+          ],
+          "changedPixelCount": 9,
+          "visiblePixelCount": 628,
+          "maxChannelDelta": 24
+        },
+        "6200,5": {
+          "embeddedPaletteSha256": "c06f02be8201ca1648e7692da0818d172a929712e99c60d64dce06bc50c7fd2a",
+          "visiblePaletteIndices": [
+            106,
+            108,
+            116,
+            158,
+            172,
+            185,
+            191,
+            200,
+            203,
+            209,
+            239,
+            244,
+            245,
+            246,
+            248,
+            254
+          ],
+          "differsFromDefaultACT": true,
+          "changedVisibleIndices": [
+            200,
+            191,
+            254
+          ],
+          "changedPixelCount": 16,
+          "visiblePixelCount": 508,
+          "maxChannelDelta": 48
+        },
+        "6200,6": {
+          "embeddedPaletteSha256": "c06f02be8201ca1648e7692da0818d172a929712e99c60d64dce06bc50c7fd2a",
+          "visiblePaletteIndices": [
+            185,
+            200,
+            241,
+            255
+          ],
+          "differsFromDefaultACT": true,
+          "changedVisibleIndices": [
+            200
+          ],
+          "changedPixelCount": 2,
+          "visiblePixelCount": 495,
+          "maxChannelDelta": 24
+        },
+        "6200,7": {
+          "embeddedPaletteSha256": "c06f02be8201ca1648e7692da0818d172a929712e99c60d64dce06bc50c7fd2a",
+          "visiblePaletteIndices": [
+            108,
+            116,
+            158,
+            172,
+            237,
+            238,
+            242
+          ],
+          "differsFromDefaultACT": false,
+          "changedVisibleIndices": [],
+          "changedPixelCount": 0,
+          "visiblePixelCount": 208,
+          "maxChannelDelta": 0
+        },
+        "6200,8": {
+          "embeddedPaletteSha256": "c06f02be8201ca1648e7692da0818d172a929712e99c60d64dce06bc50c7fd2a",
+          "visiblePaletteIndices": [
+            108,
+            116,
+            158
+          ],
+          "differsFromDefaultACT": false,
+          "changedVisibleIndices": [],
+          "changedPixelCount": 0,
+          "visiblePixelCount": 65,
+          "maxChannelDelta": 0
+        },
+        "6210,0": {
+          "embeddedPaletteSha256": "c06f02be8201ca1648e7692da0818d172a929712e99c60d64dce06bc50c7fd2a",
+          "visiblePaletteIndices": [
+            158,
+            172,
+            185,
+            197,
+            200,
+            208,
+            209,
+            216,
+            237,
+            238,
+            241,
+            242,
+            243,
+            244,
+            245,
+            248,
+            255
+          ],
+          "differsFromDefaultACT": true,
+          "changedVisibleIndices": [
+            200
+          ],
+          "changedPixelCount": 41,
+          "visiblePixelCount": 568,
+          "maxChannelDelta": 24
+        },
+        "6210,1": {
+          "embeddedPaletteSha256": "c06f02be8201ca1648e7692da0818d172a929712e99c60d64dce06bc50c7fd2a",
+          "visiblePaletteIndices": [
+            108,
+            158,
+            172,
+            185,
+            197,
+            200,
+            202,
+            203,
+            208,
+            209,
+            237,
+            238,
+            242,
+            244,
+            248,
+            255
+          ],
+          "differsFromDefaultACT": true,
+          "changedVisibleIndices": [
+            200
+          ],
+          "changedPixelCount": 22,
+          "visiblePixelCount": 542,
+          "maxChannelDelta": 24
+        },
+        "6210,2": {
+          "embeddedPaletteSha256": "c06f02be8201ca1648e7692da0818d172a929712e99c60d64dce06bc50c7fd2a",
+          "visiblePaletteIndices": [
+            185,
+            200,
+            203,
+            209,
+            237,
+            255
+          ],
+          "differsFromDefaultACT": true,
+          "changedVisibleIndices": [
+            200
+          ],
+          "changedPixelCount": 19,
+          "visiblePixelCount": 500,
+          "maxChannelDelta": 24
+        },
+        "6210,3": {
+          "embeddedPaletteSha256": "c06f02be8201ca1648e7692da0818d172a929712e99c60d64dce06bc50c7fd2a",
+          "visiblePaletteIndices": [
+            108,
+            116,
+            158,
+            185,
+            200,
+            209,
+            238,
+            242,
+            244,
+            245,
+            248
+          ],
+          "differsFromDefaultACT": true,
+          "changedVisibleIndices": [
+            200
+          ],
+          "changedPixelCount": 10,
+          "visiblePixelCount": 460,
+          "maxChannelDelta": 24
+        },
+        "6210,4": {
+          "embeddedPaletteSha256": "c06f02be8201ca1648e7692da0818d172a929712e99c60d64dce06bc50c7fd2a",
+          "visiblePaletteIndices": [
+            185,
+            200,
+            255
+          ],
+          "differsFromDefaultACT": true,
+          "changedVisibleIndices": [
+            200
+          ],
+          "changedPixelCount": 3,
+          "visiblePixelCount": 447,
+          "maxChannelDelta": 24
+        },
+        "6210,5": {
+          "embeddedPaletteSha256": "c06f02be8201ca1648e7692da0818d172a929712e99c60d64dce06bc50c7fd2a",
+          "visiblePaletteIndices": [
+            108,
+            158,
+            191,
+            237,
+            238,
+            242
+          ],
+          "differsFromDefaultACT": true,
+          "changedVisibleIndices": [
+            191
+          ],
+          "changedPixelCount": 1,
+          "visiblePixelCount": 152,
+          "maxChannelDelta": 48
+        },
+        "6210,6": {
+          "embeddedPaletteSha256": "c06f02be8201ca1648e7692da0818d172a929712e99c60d64dce06bc50c7fd2a",
+          "visiblePaletteIndices": [
+            108,
+            116,
+            131,
+            158,
+            172,
+            191,
+            215
+          ],
+          "differsFromDefaultACT": true,
+          "changedVisibleIndices": [
+            191
+          ],
+          "changedPixelCount": 3,
+          "visiblePixelCount": 32,
+          "maxChannelDelta": 48
+        },
+        "6220,0": {
+          "embeddedPaletteSha256": "c06f02be8201ca1648e7692da0818d172a929712e99c60d64dce06bc50c7fd2a",
+          "visiblePaletteIndices": [
+            158,
+            172,
+            185,
+            197,
+            200,
+            208,
+            209,
+            216,
+            237,
+            238,
+            241,
+            242,
+            243,
+            244,
+            245,
+            248,
+            255
+          ],
+          "differsFromDefaultACT": true,
+          "changedVisibleIndices": [
+            200
+          ],
+          "changedPixelCount": 40,
+          "visiblePixelCount": 568,
+          "maxChannelDelta": 24
+        },
+        "6220,1": {
+          "embeddedPaletteSha256": "c06f02be8201ca1648e7692da0818d172a929712e99c60d64dce06bc50c7fd2a",
+          "visiblePaletteIndices": [
+            108,
+            158,
+            172,
+            185,
+            197,
+            200,
+            203,
+            208,
+            209,
+            237,
+            238,
+            242,
+            243,
+            244,
+            248,
+            255
+          ],
+          "differsFromDefaultACT": true,
+          "changedVisibleIndices": [
+            200
+          ],
+          "changedPixelCount": 22,
+          "visiblePixelCount": 542,
+          "maxChannelDelta": 24
+        },
+        "6220,2": {
+          "embeddedPaletteSha256": "c06f02be8201ca1648e7692da0818d172a929712e99c60d64dce06bc50c7fd2a",
+          "visiblePaletteIndices": [
+            185,
+            200,
+            203,
+            209,
+            237,
+            255
+          ],
+          "differsFromDefaultACT": true,
+          "changedVisibleIndices": [
+            200
+          ],
+          "changedPixelCount": 19,
+          "visiblePixelCount": 500,
+          "maxChannelDelta": 24
+        },
+        "6220,3": {
+          "embeddedPaletteSha256": "c06f02be8201ca1648e7692da0818d172a929712e99c60d64dce06bc50c7fd2a",
+          "visiblePaletteIndices": [
+            108,
+            116,
+            158,
+            185,
+            200,
+            209,
+            237,
+            238,
+            242,
+            244,
+            245,
+            248
+          ],
+          "differsFromDefaultACT": true,
+          "changedVisibleIndices": [
+            200
+          ],
+          "changedPixelCount": 10,
+          "visiblePixelCount": 460,
+          "maxChannelDelta": 24
+        },
+        "6220,4": {
+          "embeddedPaletteSha256": "c06f02be8201ca1648e7692da0818d172a929712e99c60d64dce06bc50c7fd2a",
+          "visiblePaletteIndices": [
+            185,
+            200,
+            255
+          ],
+          "differsFromDefaultACT": true,
+          "changedVisibleIndices": [
+            200
+          ],
+          "changedPixelCount": 3,
+          "visiblePixelCount": 447,
+          "maxChannelDelta": 24
+        },
+        "6220,5": {
+          "embeddedPaletteSha256": "c06f02be8201ca1648e7692da0818d172a929712e99c60d64dce06bc50c7fd2a",
+          "visiblePaletteIndices": [
+            108,
+            158,
+            191,
+            237,
+            238,
+            242
+          ],
+          "differsFromDefaultACT": true,
+          "changedVisibleIndices": [
+            191
+          ],
+          "changedPixelCount": 1,
+          "visiblePixelCount": 152,
+          "maxChannelDelta": 48
+        },
+        "6220,6": {
+          "embeddedPaletteSha256": "c06f02be8201ca1648e7692da0818d172a929712e99c60d64dce06bc50c7fd2a",
+          "visiblePaletteIndices": [
+            108,
+            116,
+            158,
+            172,
+            191,
+            215
+          ],
+          "differsFromDefaultACT": true,
+          "changedVisibleIndices": [
+            191
+          ],
+          "changedPixelCount": 3,
+          "visiblePixelCount": 32,
+          "maxChannelDelta": 48
+        },
+        "4000,0": {
+          "embeddedPaletteSha256": "c06f02be8201ca1648e7692da0818d172a929712e99c60d64dce06bc50c7fd2a",
+          "visiblePaletteIndices": [
+            224,
+            243,
+            251
+          ],
+          "differsFromDefaultACT": false,
+          "changedVisibleIndices": [],
+          "changedPixelCount": 0,
+          "visiblePixelCount": 705,
+          "maxChannelDelta": 0
+        },
+        "4000,1": {
+          "embeddedPaletteSha256": "c06f02be8201ca1648e7692da0818d172a929712e99c60d64dce06bc50c7fd2a",
+          "visiblePaletteIndices": [
+            224,
+            246,
+            251
+          ],
+          "differsFromDefaultACT": false,
+          "changedVisibleIndices": [],
+          "changedPixelCount": 0,
+          "visiblePixelCount": 1852,
+          "maxChannelDelta": 0
+        },
+        "4000,2": {
+          "embeddedPaletteSha256": "c06f02be8201ca1648e7692da0818d172a929712e99c60d64dce06bc50c7fd2a",
+          "visiblePaletteIndices": [
+            224,
+            243,
+            251
+          ],
+          "differsFromDefaultACT": false,
+          "changedVisibleIndices": [],
+          "changedPixelCount": 0,
+          "visiblePixelCount": 3814,
+          "maxChannelDelta": 0
+        },
+        "4000,3": {
+          "embeddedPaletteSha256": "c06f02be8201ca1648e7692da0818d172a929712e99c60d64dce06bc50c7fd2a",
+          "visiblePaletteIndices": [
+            224,
+            232,
+            243,
+            246,
+            251
+          ],
+          "differsFromDefaultACT": false,
+          "changedVisibleIndices": [],
+          "changedPixelCount": 0,
+          "visiblePixelCount": 5789,
+          "maxChannelDelta": 0
+        },
+        "4000,4": {
+          "embeddedPaletteSha256": "c06f02be8201ca1648e7692da0818d172a929712e99c60d64dce06bc50c7fd2a",
+          "visiblePaletteIndices": [
+            224,
+            232,
+            243,
+            246,
+            251
+          ],
+          "differsFromDefaultACT": false,
+          "changedVisibleIndices": [],
+          "changedPixelCount": 0,
+          "visiblePixelCount": 10509,
+          "maxChannelDelta": 0
+        },
+        "4000,5": {
+          "embeddedPaletteSha256": "c06f02be8201ca1648e7692da0818d172a929712e99c60d64dce06bc50c7fd2a",
+          "visiblePaletteIndices": [
+            224,
+            243,
+            246,
+            251
+          ],
+          "differsFromDefaultACT": false,
+          "changedVisibleIndices": [],
+          "changedPixelCount": 0,
+          "visiblePixelCount": 30371,
+          "maxChannelDelta": 0
+        },
+        "4000,6": {
+          "embeddedPaletteSha256": "c06f02be8201ca1648e7692da0818d172a929712e99c60d64dce06bc50c7fd2a",
+          "visiblePaletteIndices": [
+            224,
+            243,
+            246,
+            255
+          ],
+          "differsFromDefaultACT": false,
+          "changedVisibleIndices": [],
+          "changedPixelCount": 0,
+          "visiblePixelCount": 33886,
+          "maxChannelDelta": 0
+        },
+        "4000,7": {
+          "embeddedPaletteSha256": "c06f02be8201ca1648e7692da0818d172a929712e99c60d64dce06bc50c7fd2a",
+          "visiblePaletteIndices": [
+            224,
+            232,
+            243,
+            246,
+            255
+          ],
+          "differsFromDefaultACT": false,
+          "changedVisibleIndices": [],
+          "changedPixelCount": 0,
+          "visiblePixelCount": 36849,
+          "maxChannelDelta": 0
+        },
+        "4000,8": {
+          "embeddedPaletteSha256": "c06f02be8201ca1648e7692da0818d172a929712e99c60d64dce06bc50c7fd2a",
+          "visiblePaletteIndices": [
+            224,
+            232,
+            243,
+            246,
+            251
+          ],
+          "differsFromDefaultACT": false,
+          "changedVisibleIndices": [],
+          "changedPixelCount": 0,
+          "visiblePixelCount": 6306,
+          "maxChannelDelta": 0
+        },
+        "4000,9": {
+          "embeddedPaletteSha256": "c06f02be8201ca1648e7692da0818d172a929712e99c60d64dce06bc50c7fd2a",
+          "visiblePaletteIndices": [
+            224,
+            243,
+            251
+          ],
+          "differsFromDefaultACT": false,
+          "changedVisibleIndices": [],
+          "changedPixelCount": 0,
+          "visiblePixelCount": 1415,
+          "maxChannelDelta": 0
+        },
+        "4000,10": {
+          "embeddedPaletteSha256": "c06f02be8201ca1648e7692da0818d172a929712e99c60d64dce06bc50c7fd2a",
+          "visiblePaletteIndices": [
+            224,
+            243,
+            251
+          ],
+          "differsFromDefaultACT": false,
+          "changedVisibleIndices": [],
+          "changedPixelCount": 0,
+          "visiblePixelCount": 16,
+          "maxChannelDelta": 0
+        },
+        "4053,0": {
+          "embeddedPaletteSha256": "c06f02be8201ca1648e7692da0818d172a929712e99c60d64dce06bc50c7fd2a",
+          "visiblePaletteIndices": [
+            181,
+            199,
+            251
+          ],
+          "differsFromDefaultACT": false,
+          "changedVisibleIndices": [],
+          "changedPixelCount": 0,
+          "visiblePixelCount": 136,
+          "maxChannelDelta": 0
+        },
+        "4053,1": {
+          "embeddedPaletteSha256": "c06f02be8201ca1648e7692da0818d172a929712e99c60d64dce06bc50c7fd2a",
+          "visiblePaletteIndices": [
+            149,
+            181,
+            199,
+            251
+          ],
+          "differsFromDefaultACT": false,
+          "changedVisibleIndices": [],
+          "changedPixelCount": 0,
+          "visiblePixelCount": 310,
+          "maxChannelDelta": 0
+        },
+        "4053,2": {
+          "embeddedPaletteSha256": "c06f02be8201ca1648e7692da0818d172a929712e99c60d64dce06bc50c7fd2a",
+          "visiblePaletteIndices": [
+            99,
+            149,
+            181,
+            199,
+            251
+          ],
+          "differsFromDefaultACT": false,
+          "changedVisibleIndices": [],
+          "changedPixelCount": 0,
+          "visiblePixelCount": 741,
+          "maxChannelDelta": 0
+        },
+        "4053,3": {
+          "embeddedPaletteSha256": "c06f02be8201ca1648e7692da0818d172a929712e99c60d64dce06bc50c7fd2a",
+          "visiblePaletteIndices": [
+            98,
+            99,
+            149,
+            181,
+            199,
+            251
+          ],
+          "differsFromDefaultACT": false,
+          "changedVisibleIndices": [],
+          "changedPixelCount": 0,
+          "visiblePixelCount": 1941,
+          "maxChannelDelta": 0
+        },
+        "4053,4": {
+          "embeddedPaletteSha256": "c06f02be8201ca1648e7692da0818d172a929712e99c60d64dce06bc50c7fd2a",
+          "visiblePaletteIndices": [
+            98,
+            99,
+            149,
+            181,
+            199,
+            251
+          ],
+          "differsFromDefaultACT": false,
+          "changedVisibleIndices": [],
+          "changedPixelCount": 0,
+          "visiblePixelCount": 1598,
+          "maxChannelDelta": 0
+        },
+        "4053,5": {
+          "embeddedPaletteSha256": "c06f02be8201ca1648e7692da0818d172a929712e99c60d64dce06bc50c7fd2a",
+          "visiblePaletteIndices": [
+            181,
+            199,
+            251
+          ],
+          "differsFromDefaultACT": false,
+          "changedVisibleIndices": [],
+          "changedPixelCount": 0,
+          "visiblePixelCount": 1670,
+          "maxChannelDelta": 0
+        },
+        "4053,6": {
+          "embeddedPaletteSha256": "c06f02be8201ca1648e7692da0818d172a929712e99c60d64dce06bc50c7fd2a",
+          "visiblePaletteIndices": [
+            181,
+            199,
+            251
+          ],
+          "differsFromDefaultACT": false,
+          "changedVisibleIndices": [],
+          "changedPixelCount": 0,
+          "visiblePixelCount": 4424,
+          "maxChannelDelta": 0
+        },
+        "4053,7": {
+          "embeddedPaletteSha256": "c06f02be8201ca1648e7692da0818d172a929712e99c60d64dce06bc50c7fd2a",
+          "visiblePaletteIndices": [
+            181,
+            199,
+            251
+          ],
+          "differsFromDefaultACT": false,
+          "changedVisibleIndices": [],
+          "changedPixelCount": 0,
+          "visiblePixelCount": 4587,
+          "maxChannelDelta": 0
+        },
+        "4053,8": {
+          "embeddedPaletteSha256": "c06f02be8201ca1648e7692da0818d172a929712e99c60d64dce06bc50c7fd2a",
+          "visiblePaletteIndices": [
+            181,
+            199,
+            251
+          ],
+          "differsFromDefaultACT": false,
+          "changedVisibleIndices": [],
+          "changedPixelCount": 0,
+          "visiblePixelCount": 4562,
+          "maxChannelDelta": 0
+        },
+        "4053,9": {
+          "embeddedPaletteSha256": "c06f02be8201ca1648e7692da0818d172a929712e99c60d64dce06bc50c7fd2a",
+          "visiblePaletteIndices": [
+            181,
+            199,
+            251
+          ],
+          "differsFromDefaultACT": false,
+          "changedVisibleIndices": [],
+          "changedPixelCount": 0,
+          "visiblePixelCount": 4506,
+          "maxChannelDelta": 0
+        },
+        "4053,10": {
+          "embeddedPaletteSha256": "c06f02be8201ca1648e7692da0818d172a929712e99c60d64dce06bc50c7fd2a",
+          "visiblePaletteIndices": [
+            181,
+            199,
+            251
+          ],
+          "differsFromDefaultACT": false,
+          "changedVisibleIndices": [],
+          "changedPixelCount": 0,
+          "visiblePixelCount": 1839,
+          "maxChannelDelta": 0
+        },
+        "4053,11": {
+          "embeddedPaletteSha256": "c06f02be8201ca1648e7692da0818d172a929712e99c60d64dce06bc50c7fd2a",
+          "visiblePaletteIndices": [
+            99,
+            149,
+            181,
+            199,
+            251
+          ],
+          "differsFromDefaultACT": false,
+          "changedVisibleIndices": [],
+          "changedPixelCount": 0,
+          "visiblePixelCount": 1549,
+          "maxChannelDelta": 0
+        },
+        "4053,12": {
+          "embeddedPaletteSha256": "c06f02be8201ca1648e7692da0818d172a929712e99c60d64dce06bc50c7fd2a",
+          "visiblePaletteIndices": [
+            99,
+            149,
+            181,
+            199,
+            251
+          ],
+          "differsFromDefaultACT": false,
+          "changedVisibleIndices": [],
+          "changedPixelCount": 0,
+          "visiblePixelCount": 2014,
+          "maxChannelDelta": 0
+        },
+        "4053,13": {
+          "embeddedPaletteSha256": "c06f02be8201ca1648e7692da0818d172a929712e99c60d64dce06bc50c7fd2a",
+          "visiblePaletteIndices": [
+            98,
+            99,
+            149,
+            181,
+            199,
+            251
+          ],
+          "differsFromDefaultACT": false,
+          "changedVisibleIndices": [],
+          "changedPixelCount": 0,
+          "visiblePixelCount": 1185,
+          "maxChannelDelta": 0
+        },
+        "4053,14": {
+          "embeddedPaletteSha256": "c06f02be8201ca1648e7692da0818d172a929712e99c60d64dce06bc50c7fd2a",
+          "visiblePaletteIndices": [
+            181,
+            199,
+            251
+          ],
+          "differsFromDefaultACT": false,
+          "changedVisibleIndices": [],
+          "changedPixelCount": 0,
+          "visiblePixelCount": 1257,
+          "maxChannelDelta": 0
+        },
+        "4053,15": {
+          "embeddedPaletteSha256": "c06f02be8201ca1648e7692da0818d172a929712e99c60d64dce06bc50c7fd2a",
+          "visiblePaletteIndices": [
+            181,
+            199,
+            251
+          ],
+          "differsFromDefaultACT": false,
+          "changedVisibleIndices": [],
+          "changedPixelCount": 0,
+          "visiblePixelCount": 1376,
+          "maxChannelDelta": 0
+        },
+        "4053,16": {
+          "embeddedPaletteSha256": "c06f02be8201ca1648e7692da0818d172a929712e99c60d64dce06bc50c7fd2a",
+          "visiblePaletteIndices": [
+            181,
+            199,
+            251
+          ],
+          "differsFromDefaultACT": false,
+          "changedVisibleIndices": [],
+          "changedPixelCount": 0,
+          "visiblePixelCount": 1306,
+          "maxChannelDelta": 0
+        },
+        "4053,17": {
+          "embeddedPaletteSha256": "c06f02be8201ca1648e7692da0818d172a929712e99c60d64dce06bc50c7fd2a",
+          "visiblePaletteIndices": [
+            181,
+            199,
+            251
+          ],
+          "differsFromDefaultACT": false,
+          "changedVisibleIndices": [],
+          "changedPixelCount": 0,
+          "visiblePixelCount": 1227,
+          "maxChannelDelta": 0
+        },
+        "4053,18": {
+          "embeddedPaletteSha256": "c06f02be8201ca1648e7692da0818d172a929712e99c60d64dce06bc50c7fd2a",
+          "visiblePaletteIndices": [
+            181,
+            199,
+            251
+          ],
+          "differsFromDefaultACT": false,
+          "changedVisibleIndices": [],
+          "changedPixelCount": 0,
+          "visiblePixelCount": 1150,
+          "maxChannelDelta": 0
+        },
+        "4053,19": {
+          "embeddedPaletteSha256": "c06f02be8201ca1648e7692da0818d172a929712e99c60d64dce06bc50c7fd2a",
+          "visiblePaletteIndices": [
+            181,
+            199,
+            251
+          ],
+          "differsFromDefaultACT": false,
+          "changedVisibleIndices": [],
+          "changedPixelCount": 0,
+          "visiblePixelCount": 1150,
+          "maxChannelDelta": 0
+        },
+        "4053,20": {
+          "embeddedPaletteSha256": "c06f02be8201ca1648e7692da0818d172a929712e99c60d64dce06bc50c7fd2a",
+          "visiblePaletteIndices": [
+            99,
+            149,
+            181,
+            199,
+            251
+          ],
+          "differsFromDefaultACT": false,
+          "changedVisibleIndices": [],
+          "changedPixelCount": 0,
+          "visiblePixelCount": 1024,
+          "maxChannelDelta": 0
+        },
+        "4053,21": {
+          "embeddedPaletteSha256": "c06f02be8201ca1648e7692da0818d172a929712e99c60d64dce06bc50c7fd2a",
+          "visiblePaletteIndices": [
+            99,
+            149,
+            181,
+            199,
+            251
+          ],
+          "differsFromDefaultACT": false,
+          "changedVisibleIndices": [],
+          "changedPixelCount": 0,
+          "visiblePixelCount": 270,
+          "maxChannelDelta": 0
+        }
+      },
+      "allVisibleColorsMatchDefaultACT": false,
+      "embeddedPaletteCount": 1,
+      "selectedRasterFrames": 56,
+      "changedPixelCount": 263,
+      "visiblePixelCount": 180570,
+      "maxChannelDelta": 48,
+      "policy": "Retain embedded source PCX colors; ACT comparison is an audit, never a recoloring step."
+    },
+    "ukyo": {
+      "defaultACT": "Ukyo.act",
+      "defaultACTSha256": "0f7fa6ee38d9c95d1ae0a9d119b25f299d198116226d6b15f10107b889083197",
+      "frames": {
+        "201,0": {
+          "embeddedPaletteSha256": "71cdb659641317625d9f6483a4524bf7670efb8bedb8908815cc3af20c1a485f",
+          "visiblePaletteIndices": [
+            231,
+            233,
+            236,
+            240,
+            243,
+            247,
+            249
+          ],
+          "differsFromDefaultACT": false,
+          "changedVisibleIndices": [],
+          "changedPixelCount": 0,
+          "visiblePixelCount": 869,
+          "maxChannelDelta": 0
+        },
+        "201,1": {
+          "embeddedPaletteSha256": "71cdb659641317625d9f6483a4524bf7670efb8bedb8908815cc3af20c1a485f",
+          "visiblePaletteIndices": [
+            233,
+            236,
+            240,
+            243,
+            247,
+            249,
+            252
+          ],
+          "differsFromDefaultACT": false,
+          "changedVisibleIndices": [],
+          "changedPixelCount": 0,
+          "visiblePixelCount": 385,
+          "maxChannelDelta": 0
+        },
+        "201,2": {
+          "embeddedPaletteSha256": "71cdb659641317625d9f6483a4524bf7670efb8bedb8908815cc3af20c1a485f",
+          "visiblePaletteIndices": [
+            233,
+            236,
+            240,
+            247,
+            249,
+            252
+          ],
+          "differsFromDefaultACT": false,
+          "changedVisibleIndices": [],
+          "changedPixelCount": 0,
+          "visiblePixelCount": 460,
+          "maxChannelDelta": 0
+        },
+        "206,0": {
+          "embeddedPaletteSha256": "71cdb659641317625d9f6483a4524bf7670efb8bedb8908815cc3af20c1a485f",
+          "visiblePaletteIndices": [
+            233,
+            236,
+            240,
+            243,
+            247,
+            249,
+            252
+          ],
+          "differsFromDefaultACT": false,
+          "changedVisibleIndices": [],
+          "changedPixelCount": 0,
+          "visiblePixelCount": 281,
+          "maxChannelDelta": 0
+        },
+        "206,1": {
+          "embeddedPaletteSha256": "71cdb659641317625d9f6483a4524bf7670efb8bedb8908815cc3af20c1a485f",
+          "visiblePaletteIndices": [
+            233,
+            236,
+            240,
+            243,
+            247,
+            249,
+            252
+          ],
+          "differsFromDefaultACT": false,
+          "changedVisibleIndices": [],
+          "changedPixelCount": 0,
+          "visiblePixelCount": 1234,
+          "maxChannelDelta": 0
+        },
+        "206,2": {
+          "embeddedPaletteSha256": "71cdb659641317625d9f6483a4524bf7670efb8bedb8908815cc3af20c1a485f",
+          "visiblePaletteIndices": [
+            233,
+            236,
+            240,
+            243,
+            247,
+            249,
+            252
+          ],
+          "differsFromDefaultACT": false,
+          "changedVisibleIndices": [],
+          "changedPixelCount": 0,
+          "visiblePixelCount": 2302,
+          "maxChannelDelta": 0
+        },
+        "206,3": {
+          "embeddedPaletteSha256": "71cdb659641317625d9f6483a4524bf7670efb8bedb8908815cc3af20c1a485f",
+          "visiblePaletteIndices": [
+            233,
+            236,
+            240,
+            243,
+            247,
+            249,
+            252
+          ],
+          "differsFromDefaultACT": false,
+          "changedVisibleIndices": [],
+          "changedPixelCount": 0,
+          "visiblePixelCount": 2576,
+          "maxChannelDelta": 0
+        },
+        "206,4": {
+          "embeddedPaletteSha256": "71cdb659641317625d9f6483a4524bf7670efb8bedb8908815cc3af20c1a485f",
+          "visiblePaletteIndices": [
+            233,
+            236,
+            240,
+            243,
+            247,
+            249,
+            252
+          ],
+          "differsFromDefaultACT": false,
+          "changedVisibleIndices": [],
+          "changedPixelCount": 0,
+          "visiblePixelCount": 1045,
+          "maxChannelDelta": 0
+        },
+        "206,5": {
+          "embeddedPaletteSha256": "71cdb659641317625d9f6483a4524bf7670efb8bedb8908815cc3af20c1a485f",
+          "visiblePaletteIndices": [
+            233,
+            236,
+            240,
+            243,
+            247,
+            249,
+            252
+          ],
+          "differsFromDefaultACT": false,
+          "changedVisibleIndices": [],
+          "changedPixelCount": 0,
+          "visiblePixelCount": 511,
+          "maxChannelDelta": 0
+        },
+        "211,0": {
+          "embeddedPaletteSha256": "71cdb659641317625d9f6483a4524bf7670efb8bedb8908815cc3af20c1a485f",
+          "visiblePaletteIndices": [
+            233,
+            236,
+            240,
+            243,
+            247,
+            249,
+            252
+          ],
+          "differsFromDefaultACT": false,
+          "changedVisibleIndices": [],
+          "changedPixelCount": 0,
+          "visiblePixelCount": 480,
+          "maxChannelDelta": 0
+        },
+        "211,1": {
+          "embeddedPaletteSha256": "71cdb659641317625d9f6483a4524bf7670efb8bedb8908815cc3af20c1a485f",
+          "visiblePaletteIndices": [
+            233,
+            236,
+            240,
+            243,
+            247,
+            249,
+            252
+          ],
+          "differsFromDefaultACT": false,
+          "changedVisibleIndices": [],
+          "changedPixelCount": 0,
+          "visiblePixelCount": 1329,
+          "maxChannelDelta": 0
+        },
+        "211,2": {
+          "embeddedPaletteSha256": "71cdb659641317625d9f6483a4524bf7670efb8bedb8908815cc3af20c1a485f",
+          "visiblePaletteIndices": [
+            233,
+            236,
+            240,
+            243,
+            247,
+            249,
+            252
+          ],
+          "differsFromDefaultACT": false,
+          "changedVisibleIndices": [],
+          "changedPixelCount": 0,
+          "visiblePixelCount": 2463,
+          "maxChannelDelta": 0
+        },
+        "211,3": {
+          "embeddedPaletteSha256": "71cdb659641317625d9f6483a4524bf7670efb8bedb8908815cc3af20c1a485f",
+          "visiblePaletteIndices": [
+            233,
+            236,
+            240,
+            243,
+            247,
+            249,
+            252
+          ],
+          "differsFromDefaultACT": false,
+          "changedVisibleIndices": [],
+          "changedPixelCount": 0,
+          "visiblePixelCount": 2876,
+          "maxChannelDelta": 0
+        },
+        "211,4": {
+          "embeddedPaletteSha256": "71cdb659641317625d9f6483a4524bf7670efb8bedb8908815cc3af20c1a485f",
+          "visiblePaletteIndices": [
+            233,
+            236,
+            240,
+            243,
+            247,
+            249,
+            252
+          ],
+          "differsFromDefaultACT": false,
+          "changedVisibleIndices": [],
+          "changedPixelCount": 0,
+          "visiblePixelCount": 1391,
+          "maxChannelDelta": 0
+        },
+        "211,5": {
+          "embeddedPaletteSha256": "71cdb659641317625d9f6483a4524bf7670efb8bedb8908815cc3af20c1a485f",
+          "visiblePaletteIndices": [
+            233,
+            236,
+            240,
+            243,
+            247,
+            249,
+            252
+          ],
+          "differsFromDefaultACT": false,
+          "changedVisibleIndices": [],
+          "changedPixelCount": 0,
+          "visiblePixelCount": 585,
+          "maxChannelDelta": 0
+        },
+        "211,6": {
+          "embeddedPaletteSha256": "71cdb659641317625d9f6483a4524bf7670efb8bedb8908815cc3af20c1a485f",
+          "visiblePaletteIndices": [
+            233,
+            236,
+            240,
+            243,
+            247,
+            249,
+            252
+          ],
+          "differsFromDefaultACT": false,
+          "changedVisibleIndices": [],
+          "changedPixelCount": 0,
+          "visiblePixelCount": 858,
+          "maxChannelDelta": 0
+        },
+        "211,7": {
+          "embeddedPaletteSha256": "71cdb659641317625d9f6483a4524bf7670efb8bedb8908815cc3af20c1a485f",
+          "visiblePaletteIndices": [
+            233,
+            236,
+            240,
+            243,
+            247,
+            249,
+            252
+          ],
+          "differsFromDefaultACT": false,
+          "changedVisibleIndices": [],
+          "changedPixelCount": 0,
+          "visiblePixelCount": 989,
+          "maxChannelDelta": 0
+        },
+        "211,8": {
+          "embeddedPaletteSha256": "71cdb659641317625d9f6483a4524bf7670efb8bedb8908815cc3af20c1a485f",
+          "visiblePaletteIndices": [
+            233,
+            236,
+            240,
+            243,
+            247,
+            249,
+            252
+          ],
+          "differsFromDefaultACT": false,
+          "changedVisibleIndices": [],
+          "changedPixelCount": 0,
+          "visiblePixelCount": 3580,
+          "maxChannelDelta": 0
+        },
+        "211,9": {
+          "embeddedPaletteSha256": "71cdb659641317625d9f6483a4524bf7670efb8bedb8908815cc3af20c1a485f",
+          "visiblePaletteIndices": [
+            233,
+            236,
+            240,
+            243,
+            247,
+            249,
+            252
+          ],
+          "differsFromDefaultACT": false,
+          "changedVisibleIndices": [],
+          "changedPixelCount": 0,
+          "visiblePixelCount": 2850,
+          "maxChannelDelta": 0
+        },
+        "211,10": {
+          "embeddedPaletteSha256": "71cdb659641317625d9f6483a4524bf7670efb8bedb8908815cc3af20c1a485f",
+          "visiblePaletteIndices": [
+            233,
+            236,
+            240,
+            243,
+            247,
+            249,
+            252
+          ],
+          "differsFromDefaultACT": false,
+          "changedVisibleIndices": [],
+          "changedPixelCount": 0,
+          "visiblePixelCount": 660,
+          "maxChannelDelta": 0
+        },
+        "236,0": {
+          "embeddedPaletteSha256": "71cdb659641317625d9f6483a4524bf7670efb8bedb8908815cc3af20c1a485f",
+          "visiblePaletteIndices": [
+            233,
+            236,
+            240,
+            243,
+            247,
+            249
+          ],
+          "differsFromDefaultACT": false,
+          "changedVisibleIndices": [],
+          "changedPixelCount": 0,
+          "visiblePixelCount": 80,
+          "maxChannelDelta": 0
+        },
+        "236,1": {
+          "embeddedPaletteSha256": "71cdb659641317625d9f6483a4524bf7670efb8bedb8908815cc3af20c1a485f",
+          "visiblePaletteIndices": [
+            233,
+            236,
+            240,
+            243,
+            247,
+            249,
+            252
+          ],
+          "differsFromDefaultACT": false,
+          "changedVisibleIndices": [],
+          "changedPixelCount": 0,
+          "visiblePixelCount": 757,
+          "maxChannelDelta": 0
+        },
+        "236,2": {
+          "embeddedPaletteSha256": "71cdb659641317625d9f6483a4524bf7670efb8bedb8908815cc3af20c1a485f",
+          "visiblePaletteIndices": [
+            233,
+            236,
+            240,
+            243,
+            247,
+            249,
+            252
+          ],
+          "differsFromDefaultACT": false,
+          "changedVisibleIndices": [],
+          "changedPixelCount": 0,
+          "visiblePixelCount": 2140,
+          "maxChannelDelta": 0
+        },
+        "236,3": {
+          "embeddedPaletteSha256": "71cdb659641317625d9f6483a4524bf7670efb8bedb8908815cc3af20c1a485f",
+          "visiblePaletteIndices": [
+            233,
+            236,
+            240,
+            243,
+            247,
+            249,
+            252
+          ],
+          "differsFromDefaultACT": false,
+          "changedVisibleIndices": [],
+          "changedPixelCount": 0,
+          "visiblePixelCount": 1757,
+          "maxChannelDelta": 0
+        },
+        "236,4": {
+          "embeddedPaletteSha256": "71cdb659641317625d9f6483a4524bf7670efb8bedb8908815cc3af20c1a485f",
+          "visiblePaletteIndices": [
+            233,
+            236,
+            240,
+            243,
+            247,
+            249,
+            252
+          ],
+          "differsFromDefaultACT": false,
+          "changedVisibleIndices": [],
+          "changedPixelCount": 0,
+          "visiblePixelCount": 4674,
+          "maxChannelDelta": 0
+        },
+        "236,5": {
+          "embeddedPaletteSha256": "71cdb659641317625d9f6483a4524bf7670efb8bedb8908815cc3af20c1a485f",
+          "visiblePaletteIndices": [
+            233,
+            236,
+            240,
+            243,
+            247,
+            249,
+            252
+          ],
+          "differsFromDefaultACT": false,
+          "changedVisibleIndices": [],
+          "changedPixelCount": 0,
+          "visiblePixelCount": 737,
+          "maxChannelDelta": 0
+        },
+        "241,0": {
+          "embeddedPaletteSha256": "71cdb659641317625d9f6483a4524bf7670efb8bedb8908815cc3af20c1a485f",
+          "visiblePaletteIndices": [
+            233,
+            236,
+            240,
+            243,
+            247,
+            249,
+            252
+          ],
+          "differsFromDefaultACT": false,
+          "changedVisibleIndices": [],
+          "changedPixelCount": 0,
+          "visiblePixelCount": 1624,
+          "maxChannelDelta": 0
+        },
+        "241,1": {
+          "embeddedPaletteSha256": "71cdb659641317625d9f6483a4524bf7670efb8bedb8908815cc3af20c1a485f",
+          "visiblePaletteIndices": [
+            233,
+            236,
+            240,
+            243,
+            247,
+            249,
+            252
+          ],
+          "differsFromDefaultACT": false,
+          "changedVisibleIndices": [],
+          "changedPixelCount": 0,
+          "visiblePixelCount": 1564,
+          "maxChannelDelta": 0
+        },
+        "241,2": {
+          "embeddedPaletteSha256": "71cdb659641317625d9f6483a4524bf7670efb8bedb8908815cc3af20c1a485f",
+          "visiblePaletteIndices": [
+            233,
+            236,
+            240,
+            243,
+            247,
+            249,
+            252
+          ],
+          "differsFromDefaultACT": false,
+          "changedVisibleIndices": [],
+          "changedPixelCount": 0,
+          "visiblePixelCount": 1937,
+          "maxChannelDelta": 0
+        },
+        "241,3": {
+          "embeddedPaletteSha256": "71cdb659641317625d9f6483a4524bf7670efb8bedb8908815cc3af20c1a485f",
+          "visiblePaletteIndices": [
+            233,
+            236,
+            240,
+            243,
+            247,
+            249,
+            252
+          ],
+          "differsFromDefaultACT": false,
+          "changedVisibleIndices": [],
+          "changedPixelCount": 0,
+          "visiblePixelCount": 1260,
+          "maxChannelDelta": 0
+        },
+        "241,4": {
+          "embeddedPaletteSha256": "71cdb659641317625d9f6483a4524bf7670efb8bedb8908815cc3af20c1a485f",
+          "visiblePaletteIndices": [
+            233,
+            236,
+            240,
+            243,
+            247,
+            249,
+            252
+          ],
+          "differsFromDefaultACT": false,
+          "changedVisibleIndices": [],
+          "changedPixelCount": 0,
+          "visiblePixelCount": 2647,
+          "maxChannelDelta": 0
+        },
+        "241,5": {
+          "embeddedPaletteSha256": "71cdb659641317625d9f6483a4524bf7670efb8bedb8908815cc3af20c1a485f",
+          "visiblePaletteIndices": [
+            233,
+            236,
+            240,
+            243,
+            247,
+            249,
+            252
+          ],
+          "differsFromDefaultACT": false,
+          "changedVisibleIndices": [],
+          "changedPixelCount": 0,
+          "visiblePixelCount": 1215,
+          "maxChannelDelta": 0
+        },
+        "241,6": {
+          "embeddedPaletteSha256": "71cdb659641317625d9f6483a4524bf7670efb8bedb8908815cc3af20c1a485f",
+          "visiblePaletteIndices": [
+            233,
+            236,
+            240,
+            243,
+            247,
+            249,
+            252
+          ],
+          "differsFromDefaultACT": false,
+          "changedVisibleIndices": [],
+          "changedPixelCount": 0,
+          "visiblePixelCount": 556,
+          "maxChannelDelta": 0
+        },
+        "266,0": {
+          "embeddedPaletteSha256": "71cdb659641317625d9f6483a4524bf7670efb8bedb8908815cc3af20c1a485f",
+          "visiblePaletteIndices": [
+            233,
+            236,
+            240,
+            243,
+            247,
+            249,
+            252
+          ],
+          "differsFromDefaultACT": false,
+          "changedVisibleIndices": [],
+          "changedPixelCount": 0,
+          "visiblePixelCount": 191,
+          "maxChannelDelta": 0
+        },
+        "266,1": {
+          "embeddedPaletteSha256": "71cdb659641317625d9f6483a4524bf7670efb8bedb8908815cc3af20c1a485f",
+          "visiblePaletteIndices": [
+            233,
+            236,
+            240,
+            243,
+            247,
+            249,
+            252
+          ],
+          "differsFromDefaultACT": false,
+          "changedVisibleIndices": [],
+          "changedPixelCount": 0,
+          "visiblePixelCount": 830,
+          "maxChannelDelta": 0
+        },
+        "266,2": {
+          "embeddedPaletteSha256": "71cdb659641317625d9f6483a4524bf7670efb8bedb8908815cc3af20c1a485f",
+          "visiblePaletteIndices": [
+            233,
+            236,
+            240,
+            243,
+            247,
+            249,
+            252
+          ],
+          "differsFromDefaultACT": false,
+          "changedVisibleIndices": [],
+          "changedPixelCount": 0,
+          "visiblePixelCount": 1782,
+          "maxChannelDelta": 0
+        },
+        "266,3": {
+          "embeddedPaletteSha256": "71cdb659641317625d9f6483a4524bf7670efb8bedb8908815cc3af20c1a485f",
+          "visiblePaletteIndices": [
+            233,
+            236,
+            240,
+            243,
+            247,
+            249,
+            252
+          ],
+          "differsFromDefaultACT": false,
+          "changedVisibleIndices": [],
+          "changedPixelCount": 0,
+          "visiblePixelCount": 1112,
+          "maxChannelDelta": 0
+        },
+        "266,4": {
+          "embeddedPaletteSha256": "71cdb659641317625d9f6483a4524bf7670efb8bedb8908815cc3af20c1a485f",
+          "visiblePaletteIndices": [
+            233,
+            236,
+            240,
+            243,
+            247,
+            249,
+            252
+          ],
+          "differsFromDefaultACT": false,
+          "changedVisibleIndices": [],
+          "changedPixelCount": 0,
+          "visiblePixelCount": 342,
+          "maxChannelDelta": 0
+        },
+        "266,5": {
+          "embeddedPaletteSha256": "71cdb659641317625d9f6483a4524bf7670efb8bedb8908815cc3af20c1a485f",
+          "visiblePaletteIndices": [
+            233,
+            236,
+            240,
+            243,
+            247,
+            249,
+            252
+          ],
+          "differsFromDefaultACT": false,
+          "changedVisibleIndices": [],
+          "changedPixelCount": 0,
+          "visiblePixelCount": 369,
+          "maxChannelDelta": 0
+        },
+        "273,0": {
+          "embeddedPaletteSha256": "71cdb659641317625d9f6483a4524bf7670efb8bedb8908815cc3af20c1a485f",
+          "visiblePaletteIndices": [
+            233,
+            236,
+            240,
+            243,
+            247,
+            249,
+            252
+          ],
+          "differsFromDefaultACT": false,
+          "changedVisibleIndices": [],
+          "changedPixelCount": 0,
+          "visiblePixelCount": 1329,
+          "maxChannelDelta": 0
+        },
+        "273,1": {
+          "embeddedPaletteSha256": "71cdb659641317625d9f6483a4524bf7670efb8bedb8908815cc3af20c1a485f",
+          "visiblePaletteIndices": [
+            233,
+            236,
+            240,
+            243,
+            247,
+            249,
+            252
+          ],
+          "differsFromDefaultACT": false,
+          "changedVisibleIndices": [],
+          "changedPixelCount": 0,
+          "visiblePixelCount": 1868,
+          "maxChannelDelta": 0
+        },
+        "273,2": {
+          "embeddedPaletteSha256": "71cdb659641317625d9f6483a4524bf7670efb8bedb8908815cc3af20c1a485f",
+          "visiblePaletteIndices": [
+            233,
+            236,
+            240,
+            243,
+            247,
+            249,
+            252
+          ],
+          "differsFromDefaultACT": false,
+          "changedVisibleIndices": [],
+          "changedPixelCount": 0,
+          "visiblePixelCount": 3265,
+          "maxChannelDelta": 0
+        },
+        "273,3": {
+          "embeddedPaletteSha256": "71cdb659641317625d9f6483a4524bf7670efb8bedb8908815cc3af20c1a485f",
+          "visiblePaletteIndices": [
+            233,
+            236,
+            240,
+            243,
+            247,
+            249,
+            252
+          ],
+          "differsFromDefaultACT": false,
+          "changedVisibleIndices": [],
+          "changedPixelCount": 0,
+          "visiblePixelCount": 749,
+          "maxChannelDelta": 0
+        }
+      },
+      "allVisibleColorsMatchDefaultACT": true,
+      "embeddedPaletteCount": 1,
+      "selectedRasterFrames": 43,
+      "changedPixelCount": 0,
+      "visiblePixelCount": 60509,
+      "maxChannelDelta": 0,
+      "policy": "Retain embedded source PCX colors; ACT comparison is an audit, never a recoloring step."
+    }
+  },
+  "exclusions": {
+    "genjuro:6100": "AIR explicitly labels this Blood Last Blade; it is from another game.",
+    "nakoruru:4340": "Rage Mode Spark provenance is insufficient for a native SSIV common rage burst; use Genjuro 4001.",
+    "nakoruru:1901": "Smoke belongs to a mixed edited move set; native SSIV common-FX origin is not established.",
+    "landDust": "No separately documented authentic landing/jump dust animation found in these sources.",
+    "weaponClash": "No separately documented authentic blade-lock/clash animation found in these sources."
+  },
+  "animations": {
+    "hitLight": {
+      "action": 4100,
+      "source": "nakoruru",
+      "frames": 8,
+      "durationTicks": 16,
+      "blankFrames": 0,
+      "anchor": "hitpoint",
+      "loop": false,
+      "blendModes": [
+        "N"
+      ]
+    },
+    "hitMedium": {
+      "action": 4110,
+      "source": "nakoruru",
+      "frames": 8,
+      "durationTicks": 16,
+      "blankFrames": 0,
+      "anchor": "hitpoint",
+      "loop": false,
+      "blendModes": [
+        "N"
+      ]
+    },
+    "hitHeavy": {
+      "action": 4120,
+      "source": "nakoruru",
+      "frames": 8,
+      "durationTicks": 16,
+      "blankFrames": 0,
+      "anchor": "hitpoint",
+      "loop": false,
+      "blendModes": [
+        "N"
+      ]
+    },
+    "swordHitDown": {
+      "action": 6200,
+      "source": "genjuro",
+      "frames": 9,
+      "durationTicks": 9,
+      "blankFrames": 0,
+      "anchor": "hitpoint",
+      "loop": false,
+      "blendModes": [
+        "N"
+      ]
+    },
+    "swordHitForward": {
+      "action": 6210,
+      "source": "genjuro",
+      "frames": 9,
+      "durationTicks": 9,
+      "blankFrames": 0,
+      "anchor": "hitpoint",
+      "loop": false,
+      "blendModes": [
+        "N"
+      ]
+    },
+    "swordHitVertical": {
+      "action": 6220,
+      "source": "genjuro",
+      "frames": 9,
+      "durationTicks": 9,
+      "blankFrames": 0,
+      "anchor": "hitpoint",
+      "loop": false,
+      "blendModes": [
+        "N"
+      ]
+    },
+    "swordHitUp": {
+      "action": 6230,
+      "source": "genjuro",
+      "frames": 9,
+      "durationTicks": 9,
+      "blankFrames": 0,
+      "anchor": "hitpoint",
+      "loop": false,
+      "blendModes": [
+        "N"
+      ]
+    },
+    "swordHitVerticalUp": {
+      "action": 6240,
+      "source": "genjuro",
+      "frames": 9,
+      "durationTicks": 9,
+      "blankFrames": 0,
+      "anchor": "hitpoint",
+      "loop": false,
+      "blendModes": [
+        "N"
+      ]
+    },
+    "guardBlade": {
+      "action": 4200,
+      "source": "nakoruru",
+      "frames": 30,
+      "durationTicks": 30,
+      "blankFrames": 0,
+      "anchor": "hitpoint",
+      "loop": false,
+      "blendModes": [
+        "N"
+      ]
+    },
+    "guardBlunt": {
+      "action": 4210,
+      "source": "nakoruru",
+      "frames": 27,
+      "durationTicks": 27,
+      "blankFrames": 0,
+      "anchor": "hitpoint",
+      "loop": false,
+      "blendModes": [
+        "N"
+      ]
+    },
+    "guardSpecial": {
+      "action": 4220,
+      "source": "nakoruru",
+      "frames": 27,
+      "durationTicks": 27,
+      "blankFrames": 0,
+      "anchor": "hitpoint",
+      "loop": false,
+      "blendModes": [
+        "N"
+      ]
+    },
+    "dashDust": {
+      "action": 3601,
+      "source": "nakoruru",
+      "frames": 2,
+      "durationTicks": 4,
+      "blankFrames": 0,
+      "anchor": "ground",
+      "loop": true,
+      "blendModes": [
+        "N"
+      ]
+    },
+    "rageBurst": {
+      "action": 4001,
+      "source": "genjuro",
+      "frames": 76,
+      "durationTicks": 76,
+      "blankFrames": 38,
+      "anchor": "ground",
+      "loop": false,
+      "blendModes": [
+        "N"
+      ]
+    },
+    "issenFlash": {
+      "action": 4053,
+      "source": "genjuro",
+      "frames": 44,
+      "durationTicks": 44,
+      "blankFrames": 22,
+      "anchor": "hitpoint",
+      "loop": false,
+      "blendModes": [
+        "N"
+      ]
+    },
+    "ukyoLight1": {
+      "action": 201,
+      "source": "ukyo",
+      "frames": 2,
+      "durationTicks": 6,
+      "blankFrames": 0,
+      "anchor": "actor",
+      "loop": false,
+      "blendModes": [
+        "A"
+      ]
+    },
+    "ukyoLight2": {
+      "action": 202,
+      "source": "ukyo",
+      "frames": 1,
+      "durationTicks": 4,
+      "blankFrames": 0,
+      "anchor": "actor",
+      "loop": false,
+      "blendModes": [
+        "A"
+      ]
+    },
+    "ukyoMedium": {
+      "action": 206,
+      "source": "ukyo",
+      "frames": 6,
+      "durationTicks": 10,
+      "blankFrames": 0,
+      "anchor": "actor",
+      "loop": false,
+      "blendModes": [
+        "A"
+      ]
+    },
+    "ukyoHeavy": {
+      "action": 211,
+      "source": "ukyo",
+      "frames": 11,
+      "durationTicks": 14,
+      "blankFrames": 0,
+      "anchor": "actor",
+      "loop": false,
+      "blendModes": [
+        "A"
+      ]
+    },
+    "ukyoCrouchLight1": {
+      "action": 231,
+      "source": "ukyo",
+      "frames": 2,
+      "durationTicks": 6,
+      "blankFrames": 0,
+      "anchor": "actor",
+      "loop": false,
+      "blendModes": [
+        "A"
+      ]
+    },
+    "ukyoCrouchLight2": {
+      "action": 232,
+      "source": "ukyo",
+      "frames": 1,
+      "durationTicks": 4,
+      "blankFrames": 0,
+      "anchor": "actor",
+      "loop": false,
+      "blendModes": [
+        "A"
+      ]
+    },
+    "ukyoCrouchMedium": {
+      "action": 236,
+      "source": "ukyo",
+      "frames": 6,
+      "durationTicks": 18,
+      "blankFrames": 0,
+      "anchor": "actor",
+      "loop": false,
+      "blendModes": [
+        "A"
+      ]
+    },
+    "ukyoCrouchHeavy": {
+      "action": 241,
+      "source": "ukyo",
+      "frames": 7,
+      "durationTicks": 13,
+      "blankFrames": 0,
+      "anchor": "actor",
+      "loop": false,
+      "blendModes": [
+        "A"
+      ]
+    },
+    "ukyoAirMedium": {
+      "action": 266,
+      "source": "ukyo",
+      "frames": 6,
+      "durationTicks": 12,
+      "blankFrames": 0,
+      "anchor": "actor",
+      "loop": false,
+      "blendModes": [
+        "A"
+      ]
+    },
+    "ukyoAirHeavy1": {
+      "action": 271,
+      "source": "ukyo",
+      "frames": 2,
+      "durationTicks": 6,
+      "blankFrames": 0,
+      "anchor": "actor",
+      "loop": false,
+      "blendModes": [
+        "A"
+      ]
+    },
+    "ukyoAirHeavy2": {
+      "action": 274,
+      "source": "ukyo",
+      "frames": 1,
+      "durationTicks": 4,
+      "blankFrames": 0,
+      "anchor": "actor",
+      "loop": false,
+      "blendModes": [
+        "A"
+      ]
+    },
+    "ukyoForwardAirHeavy": {
+      "action": 273,
+      "source": "ukyo",
+      "frames": 4,
+      "durationTicks": 13,
+      "blankFrames": 0,
+      "anchor": "actor",
+      "loop": false,
+      "blendModes": [
+        "A"
+      ]
+    }
+  }
+}

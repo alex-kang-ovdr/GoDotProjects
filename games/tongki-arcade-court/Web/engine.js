@@ -1,9 +1,9 @@
 /** Manual-based Dodge Danpei reimplementation. Motion holds/ticks are authored
  * reconstruction values, not timings extracted from the original ROM. */
 import {MOTIONS,sampleMotion,motionDuration,getHandAnchor} from './motions.js';
+import {characterProfile} from './characters.js';
 export const COURT=Object.freeze({width:640,height:224,left:96,right:544,top:108,bottom:205,center:320,viewWidth:320,viewHeight:224});
 export const TEAMS=Object.freeze([{id:0,name:'통키 팀',short:'TONGKI',color:'#f36b33',uniform:'#f8f4df',shorts:'#16aa62'},{id:1,name:'태백 팀',short:'TAEBAEK',color:'#6a8bdf',uniform:'#f4d349',shorts:'#e85735'},{id:2,name:'강백 팀',short:'KANGBAEK',color:'#53bd98',uniform:'#9edee7',shorts:'#284d83'}]);
-const NAMES=[['통키','맹태','동팔','한상','민호','진수','영수'],['태백','장도','민수','철민','용수','현우','준호']];
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),copy=v=>JSON.parse(JSON.stringify(v));
 const DT=1/60,PHYSICS_DT=1/120;
 const SETTINGS={difficulty:'normal',practice:false,autoPlay:false,invincible:false,infiniteSpecial:false,autoCatch:false,aiEnabled:true,speed:1,team:0,arena:'school',timeLimit:0};
@@ -28,7 +28,7 @@ export class DodgeGame{
   this._seed=this.seed;this._prev={...EMPTY_INPUT};this._input={...EMPTY_INPUT};this._queuedPressed={};this._queuedReleased={};this._accumulator=0;this._selectionUntil=0;this._passCursor=0;this._lastTap={left:-10,right:-10};this._analogTapArmed=true;this.events=[];
   const players=[];for(let team=0;team<2;team++){
    const inner=team===0?[[232,149],[166,127],[204,185],[134,173]]:[[408,149],[474,127],[436,185],[506,173]],outer=team===0?[[562,159],[433,97],[433,216]]:[[78,159],[207,97],[207,216]];
-   for(let i=0;i<7;i++){const[x,y]=(i<4?inner[i]:outer[i-4]);players.push(motionDefaults({id:`t${team}p${i}`,team,name:NAMES[team][i],number:i+1,kind:i,x,y,z:0,vx:0,vy:0,hp:100,maxHp:100,role:i<4?'inner':'outer',alive:true,selected:team===0&&i===0,facing:team===0?1:-1,pose:'idle',poseTime:0,jumpV:0,charge:0,homeX:x,homeY:y,outSlot:i-4,catchUntil:-1,catchCooldown:0,duckUntil:0,stun:0,invuln:0,dashUntil:0,aiTimer:0,animTime:0}));}
+   for(let i=0;i<7;i++){const[x,y]=(i<4?inner[i]:outer[i-4]);players.push(motionDefaults({id:`t${team}p${i}`,team,name:characterProfile(team,i).name,number:i+1,kind:i,x,y,z:0,vx:0,vy:0,hp:100,maxHp:100,role:i<4?'inner':'outer',alive:true,selected:team===0&&i===0,facing:team===0?1:-1,pose:'idle',poseTime:0,jumpV:0,charge:0,homeX:x,homeY:y,outSlot:i-4,catchUntil:-1,catchCooldown:0,duckUntil:0,stun:0,invuln:0,dashUntil:0,aiTimer:0,animTime:0}));}
   }
   this.state={phase:'title',time:0,frame:0,tick:0,fxFrame:0,effectSerial:0,timeLeft:Number(this.options.timeLimit)||0,players,ball:{x:320,y:155,z:4,vx:0,vy:0,vz:0,holder:null,team:null,mode:'toss',special:false,shotKind:'normal',fxFrame:0,trail:[],age:0,charge:0,passTarget:null},selectedId:'t0p0',cameraX:160,charge:0,message:'READY?',messageTime:0,score:[7,7],round:1,winner:null,energy:[100,100],stats:{shots:0,hits:0,catches:0,passes:0,specials:0},effects:[],hitstop:0,hitstopFrames:0,seed:this.seed,roundStage:'ready',tossTick:0,endingFrames:0,winnerPending:null,possessionTeam:null,possessionFrames:0,formationUses:[3,3],formation:null};
   this.emit('reset','새 경기를 준비했습니다.');return this.state;
@@ -102,14 +102,14 @@ export class DodgeGame{
  }
  shoot(p,charge=.4,forceSpecial=false){
   const s=this.state,b=s.ball;if(b.holder!==p.id||!this.canAct(p))return false;
-  const enemies=this.alive(1-p.team,'inner');if(!enemies.length)return false;
-  const target=enemies.reduce((a,q)=>!a||Math.abs(q.y-p.y)+Math.abs(q.x-p.x)*.12<Math.abs(a.y-p.y)+Math.abs(a.x-p.x)*.12?q:a,null);
+  const target=this.shotTarget(p);if(!target)return false;
   const special=!!(forceSpecial||p.cheatSpecialReady||this.options.infiniteSpecial||(p.specialReady&&p.z>0)||(p.counterSpecial&&p.counterFrames>0));
   const dash=this.state.time<p.dashUntil,jump=p.z>0,counter=p.counterSpecial&&p.counterFrames>0,formation=!!s.formation&&s.formation.team===p.team;const attackType=counter?p.counterType||'fire':p.team===0&&p.kind===0?'fire':'special',shotKind=formation?'formation':counter?'counter':special?attackType==='fire'?'fire':'special':jump?'jump':dash?'dash':'normal';
   p.facing=target.x>=p.x?1:-1;this.setMotion(p,'throw');p.pendingAction={kind:'shot',releaseTick:MOTIONS.throw.releaseTick,released:false,special,attackType,shotKind,targetId:target.id,aimY:target.y+(p.team===0?this._input.y*10:0),charge:clamp(charge,0,1),dash,jump,formation};
   p.airHolding=false;p.specialReady=false;p.airChargeFrames=0;p.charge=0;p.counterFrames=0;p.counterSpecial=false;p.cheatSpecialReady=false;s.charge=0;this.syncWhiteReady(p);b.flash=false;
   return true;
  }
+ shotTarget(p){return this.alive(1-p.team,'inner').reduce((a,q)=>!a||Math.abs(q.y-p.y)+Math.abs(q.x-p.x)*.12<Math.abs(a.y-p.y)+Math.abs(a.x-p.x)*.12?q:a,null);}
  pass(p){
   if(this.state.ball.holder!==p.id||!this.canAct(p))return false;
   const mates=this.alive(p.team).filter(q=>q.id!==p.id);if(!mates.length)return false;const input=p.team===0&&!this.options.autoPlay?this._input:{x:0,y:0};let candidates=mates;
@@ -122,7 +122,16 @@ export class DodgeGame{
  releaseAction(p){
   const a=p.pendingAction,s=this.state,b=s.ball;if(!a||a.released)return;a.released=true;
   if(a.kind==='pickup'){if(b.mode==='loose'&&b.z<=12&&dist(p,b)<=22)this.takeBall(p);return;}
-  if(b.holder!==p.id)return;this.attachBall(p);const target=this.player(a.targetId);if(!target?.alive)return;
+  if(b.holder!==p.id)return;let target=this.player(a.targetId);
+  const valid=target?.alive&&(a.kind==='shot'?target.team!==p.team&&target.role==='inner':target.team===p.team&&target.id!==p.id);
+  if(!valid){
+   // A cheat, restored state or roster transition may invalidate a wind-up's
+   // target. Resolve once at release, never emit a throw with no destination.
+   target=a.kind==='shot'?this.shotTarget(p):this.alive(p.team).filter(q=>q.id!==p.id).reduce((best,q)=>!best||dist(q,p)<dist(best,p)?q:best,null);
+   if(!target){p.pendingAction=null;this.setMotion(p,p.z>0?(p.jumpV<0?'fall':'jump'):'idle');this.attachBall(p);return;}
+   a.targetId=target.id;if(a.kind==='shot')a.aimY=target.y;p.facing=target.x>=p.x?1:-1;
+  }
+  this.attachBall(p);
   const dx=target.x-b.x,dy=(a.aimY??target.y)-b.y,len=Math.hypot(dx,dy)||1;
   if(a.kind==='pass'){
    Object.assign(b,{holder:null,team:p.team,mode:'pass',vx:dx/len*225,vy:dy/len*225,vz:0,age:0,fxFrame:0,special:false,shotKind:'normal',passTarget:target.id,thrower:p.id,trail:[],charge:0,passStartZ:b.z,passStartDistance:len,flash:false});
@@ -163,7 +172,11 @@ export class DodgeGame{
  handleInput(input,pressed,released){
   const p=this.selected(),s=this.state;if(!p||this.options.autoPlay||s.roundStage==='ending')return;
   if(pressed.switch)this.action('switch');
-  const q=this.selected();if(pressed.jump)this.jump(q);if(pressed.pass)this.action('pass');if(pressed.special)this.action('special');if(pressed.catch)this.action('catch');
+  const q=this.selected();
+  // Direction and B often arrive in the same touch frame. Commit the facing
+  // before the catch locks movement; an already active action keeps its pose.
+  if(q.z===0&&Math.abs(input.x)>.01&&this.canAct(q))q.facing=input.x>0?1:-1;
+  if(pressed.jump)this.jump(q);if(pressed.pass)this.action('pass');if(pressed.special)this.action('special');if(pressed.catch)this.action('catch');
   if(pressed.throw)this.pressB(q);
   if(released.throw&&s.ball.holder===q.id&&(q.airHolding||q.z>0)&&!q.pendingAction){if(q.pose==='jumpStart')q.airReleasePending=true;else this.shoot(q,.6,false);q.airHolding=false;}
   const side=input.x>.5?'right':input.x<-.5?'left':null,previous=this._prev.x>.5?'right':this._prev.x<-.5?'left':null;
@@ -257,7 +270,9 @@ export class DodgeGame{
     if(!p.alive||p.team===b.team||p.role!=='inner'||p.invuln>0||segmentDistance(oldX,oldY,b.x,b.y,p.x,p.y)>8.5)continue;
     const low=p.z+3,duck=p.pose==='duck'&&p.motionTick>=MOTIONS.duck.activeFrom&&p.motionTick<=MOTIONS.duck.activeTo,high=p.z+(duck?10:32),height=(oldZ+b.z)/2;
     if(height+4<low||height-4>high)continue;
-    const auto=p.team===0&&this.options.autoCatch,front=p.facing*b.vx<0,hand=Math.abs(height-(p.z+25))<=15;
+    // Left/right sprites have no opposite horizontal side for an exactly
+    // vertical approach. Timing and hand height still decide that catch.
+    const auto=p.team===0&&this.options.autoCatch,front=Math.abs(b.vx)<1e-6||p.facing*b.vx<0,hand=Math.abs(height-(p.z+25))<=15;
     if((auto||this.catchActive(p)&&front&&hand)&&p.stun<=0){this.takeBall(p,true);return;}
     const amount=(b.power??(b.special?47:25))*(b.team===1?DIFFICULTY[this.options.difficulty].damage:1),thrower=this.player(b.thrower);this.damage(p,amount,thrower,false,{x:b.x,y:b.y,z:height,dir:b.vx<0?-1:1,shotKind:b.shotKind||'normal'});Object.assign(b,{mode:'loose',special:false,vx:-b.vx*.22,vy:(this.random()-.5)*65,vz:75,z:Math.max(10,b.z),age:0,fxFrame:0,trail:[],flash:false});return;
    }
@@ -297,13 +312,14 @@ export class DodgeGame{
   const effectIds=new Set();if(!Number.isSafeInteger(s.fxFrame)||s.fxFrame<0||!Number.isSafeInteger(s.effectSerial)||s.effectSerial<0||!Array.isArray(s.effects)||s.effects.length>1000||s.effects.some(e=>{if(!finite(e,['x','y','z','t','ttl','power'])||e.ttl<=0||e.t<0||typeof e.type!=='string'||typeof e.text!=='string'||!Number.isSafeInteger(e.id)||e.id<=0||e.id>s.effectSerial||effectIds.has(e.id)||!Number.isInteger(e.ageFrame)||e.ageFrame<0||!Number.isInteger(e.ttlFrames)||e.ttlFrames<=0||![-1,1].includes(e.dir)||![null,0,1].includes(e.team)||!SHOT_KINDS.includes(e.shotKind))return true;effectIds.add(e.id);return false;}))fail('경기 효과 상태가 올바르지 않습니다.');
   if(!Array.isArray(s.formationUses)||s.formationUses.length!==2||s.formationUses.some(n=>!Number.isInteger(n)||n<0||n>3)||![null,0,1].includes(s.possessionTeam)||![null,0,1].includes(s.winnerPending))fail('경기 진행 상태가 올바르지 않습니다.');
   if(s.formation!==null&&(!s.formation||![0,1].includes(s.formation.team)||!Number.isInteger(s.formation.index)||s.formation.index<0||!Number.isInteger(s.formation.wait)||s.formation.wait<0))fail('포메이션 상태가 올바르지 않습니다.');
-  const ids=new Set(),numeric=['x','y','z','vx','vy','hp','maxHp','hudHp','impactFlashFrames','whiteReadyFrame','jumpV','charge','homeX','homeY','outSlot','catchUntil','catchCooldown','duckUntil','stun','invuln','dashUntil','aiTimer','animTime','poseTime','kind','number','motionTick','motionFrame','motionSerial','jumpTick','airChargeFrames','counterFrames','airVx','airVy','outFrames'];
+  const ids=new Set(),identities=new Set(),numeric=['x','y','z','vx','vy','hp','maxHp','hudHp','impactFlashFrames','whiteReadyFrame','jumpV','charge','homeX','homeY','outSlot','catchUntil','catchCooldown','duckUntil','stun','invuln','dashUntil','aiTimer','animTime','poseTime','kind','number','motionTick','motionFrame','motionSerial','jumpTick','airChargeFrames','counterFrames','airVx','airVy','outFrames'];
   for(const p of s.players){
    if(!p||typeof p.id!=='string'||ids.has(p.id)||![0,1].includes(p.team)||!['inner','outer'].includes(p.role)||!finite(p,numeric)||p.maxHp<=0||p.hp<0||p.hp>p.maxHp||typeof p.alive!=='boolean'||typeof p.name!=='string'||!Object.hasOwn(MOTIONS,p.pose)||![-1,1].includes(p.facing)||!Number.isInteger(p.motionTick)||p.motionTick<0||p.counterFrames<0||typeof p.motionPhase!=='string'||['airHolding','airReleasePending','specialReady','counterSpecial','cheatSpecialReady'].some(k=>typeof p[k]!=='boolean'))fail('선수 저장 상태가 올바르지 않습니다.');
+   const identity=p.team+':'+p.kind;if(!Number.isInteger(p.kind)||p.kind<0||p.kind>6||identities.has(identity))fail('선수 식별 정보가 올바르지 않습니다.');identities.add(identity);
    if(p.hudHp<0||p.hudHp>p.maxHp||!Number.isInteger(p.impactFlashFrames)||p.impactFlashFrames<0||p.impactFlashFrames>FX_RULES.impactFlashFrames||!Number.isInteger(p.whiteReadyFrame)||p.whiteReadyFrame<0||![null,'charge','counter'].includes(p.whiteReadyKind))fail('선수 연출 상태가 올바르지 않습니다.');
    if(p.entryTarget!==null&&!finite(p.entryTarget,['x','y']))fail('내야 진입 상태가 올바르지 않습니다.');
    if(p.aiIntent!==null&&p.aiIntent!=='jumpShot')fail('선수 AI 상태가 올바르지 않습니다.');
-   ids.add(p.id);p.selected=p.id===s.selectedId;
+   ids.add(p.id);p.selected=p.id===s.selectedId;p.name=characterProfile(p.team,p.kind).name;
   }
   if(s.players.filter(p=>p.team===0).length!==7||s.players.filter(p=>p.team===1).length!==7||!s.players.some(p=>p.id===s.selectedId&&p.team===0))fail('선수 구성이 올바르지 않습니다.');
   const validId=id=>id===null||id===undefined||ids.has(id);

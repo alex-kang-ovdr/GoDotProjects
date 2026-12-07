@@ -1,0 +1,71 @@
+{
+  "characters": "Palworld character designs © Pocketpair, Inc.",
+  "retrieved": "2026-12-06",
+  "notes": "Only the Cattiva PNG is copied official website art. Other portraits are individual vector redraws using visually inspected public artwork and gameplay images. No game asset packages or model/texture rips were downloaded. Reference-only screenshots are not shipped.",
+  "sources": {
+    "officialPage": "https://www.pocketpair.jp/en/games-en/palworld-en/",
+    "officialGroupArtwork": "https://cdn.getshifter.co/4cf51f4bd2c52300046e22057221adc8e88f21a9/uploads/2026/03/img-intro-character-left.png",
+    "officialCattiva": "https://cdn.getshifter.co/4cf51f4bd2c52300046e22057221adc8e88f21a9/uploads/2026/03/img-tsuppanyan.png",
+    "lifmunkReference": "https://tech.yahoo.com/gaming/articles/palworld-could-major-problem-item-120126595.html",
+    "foxparksReference": "https://snaketeacher1.tistory.com/entry/팰월드-공략-정보-불여우-폭스파크-나오는-위치-활용법-추천-스타터",
+    "pengulletReference": "https://www.ranker.com/list/best-ice-pals-palworld/gabriel-cook"
+  },
+  "assets": [
+    {
+      "file": "lamball.svg",
+      "bytes": 3597,
+      "width": 320,
+      "height": 280,
+      "type": "individually-redrawn-vector",
+      "transparent": true
+    },
+    {
+      "file": "foxparks.svg",
+      "bytes": 4201,
+      "width": 320,
+      "height": 280,
+      "type": "individually-redrawn-vector",
+      "transparent": true
+    },
+    {
+      "file": "lifmunk.svg",
+      "bytes": 4464,
+      "width": 320,
+      "height": 280,
+      "type": "individually-redrawn-vector",
+      "transparent": true
+    },
+    {
+      "file": "pengullet.svg",
+      "bytes": 3278,
+      "width": 320,
+      "height": 280,
+      "type": "individually-redrawn-vector",
+      "transparent": true
+    },
+    {
+      "file": "chillet.svg",
+      "bytes": 3409,
+      "width": 320,
+      "height": 280,
+      "type": "individually-redrawn-vector",
+      "transparent": true
+    },
+    {
+      "file": "cattiva.png",
+      "bytes": 47641,
+      "width": 418,
+      "height": 414,
+      "type": "official-website-artwork",
+      "transparent": true
+    }
+  ],
+  "currentRuntimeArtwork": {
+    "module": "../../pal-portraits.js",
+    "catalog": "../../pal-catalog.js",
+    "provenance": "catalog/provenance.json",
+    "entries": 300,
+    "distinctSourceImages": 299,
+    "note": "The catalog portraits replace the six early reference drawings at runtime. Those earlier files are retained with their original provenance. Gumoss flower shares the same icon as base Gumoss in the public source."
+  }
+}

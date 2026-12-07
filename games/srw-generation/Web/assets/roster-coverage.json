@@ -1,0 +1,2383 @@
+{
+  "version": 5,
+  "updated": "2026-12-06",
+  "game": "Super Robot Wars V",
+  "counts": {
+    "unitFormRecords": 274,
+    "characterRecords": 379,
+    "canonicalCharacterRecords": 369,
+    "deployableRecords": 130,
+    "seriesGroups": 28,
+    "weaponSourceRows": 583,
+    "usableAlliedWeaponEntries": 562,
+    "exactFullBodyUnitRecords": 234,
+    "exactGameFullBodyUnitRecords": 232,
+    "exactOfficialFullBodyUnitRecords": 2,
+    "exactMapOnlyUnitRecords": 23,
+    "sharedBaseUnitRecords": 8,
+    "missingUnitRecords": 9,
+    "coveredCharacterRecords": 379,
+    "missingCharacterRecords": 0,
+    "rasterFiles": 924,
+    "rosterRasterFiles": 908,
+    "gameAssetCount": 884,
+    "gameAssetBytes": 35591882,
+    "gameDecodedRgbaBytes": 306993044,
+    "unitFiles": 241,
+    "mapFiles": 248,
+    "pilotFiles": 383,
+    "bustFiles": 12,
+    "officialReferenceFiles": 24,
+    "unitEntries": 274,
+    "pilotEntries": 381,
+    "catalogPilotEntries": 379,
+    "catalogPilotsWithArt": 379,
+    "missingPilotIds": [],
+    "exactUnitEntries": 257,
+    "mapOnlyEntries": 23,
+    "activationSharedEntries": 8,
+    "missingUnitIds": [
+      "cosmo-falcon",
+      "re-gz-bws",
+      "xi-gundam-missile-pod",
+      "gundam-zabanya-final",
+      "gundam-harute-final",
+      "full-armor-unicorn-gundam-ntd",
+      "arx-8-laevatein-booster",
+      "evangelion-unit-01-awakened",
+      "brain-condor"
+    ]
+  },
+  "completeness": {
+    "originalGameExhaustiveVerified": false,
+    "originalAnimationFramesComplete": false,
+    "allGuideUnitPagesIncluded": true,
+    "allGuidePilotPagesIncluded": true
+  },
+  "unitCoverage": {
+    "exact": [
+      {
+        "id": "granvang",
+        "name": "그란 뱅",
+        "nameJa": "グランヴァング",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/granvang",
+        "asset": "roster_units_rid_GRNVNG_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "grungust",
+        "name": "그룬가스트",
+        "nameJa": "グルンガスト",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/grungust",
+        "asset": "roster_units_rid_GRGST_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "vangnex",
+        "name": "뱅 넥스",
+        "nameJa": "ヴァングネクス",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/vangnex",
+        "asset": "roster_units_rid_VANX_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "vangray",
+        "name": "뱅 레이",
+        "nameJa": "ヴァングレイ",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/works/banpresto-original/srw-v-original#m-vangray",
+        "asset": "roster_units_rid_VANGRI_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "vangray-ii",
+        "name": "뱅 레이Ⅱ",
+        "nameJa": "ヴァングレイII",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/works/banpresto-original/srw-v-original#m-vangray-ii",
+        "asset": "roster_units_rid_VANGRI_2_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "huckebein",
+        "name": "휘케바인",
+        "nameJa": "ヒュッケバイン",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/huckebein",
+        "asset": "roster_units_rid_HYBIN_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "zambot-3",
+        "name": "점보트 3",
+        "nameJa": "ザンボット3",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/zambot-3",
+        "asset": "roster_units_rid_ZAN3_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "daitarn-3",
+        "name": "다이탄 3",
+        "nameJa": "ダイターン3",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/daitarn-3",
+        "asset": "roster_units_rid_DTN3_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "zeta-gundam",
+        "name": "Z건담",
+        "nameJa": "Zガンダム",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/zeta-gundam",
+        "asset": "roster_units_rid_ZGN_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "methuss",
+        "name": "메타스",
+        "nameJa": "メタス",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/methuss",
+        "asset": "roster_units_rid_MET_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "methuss-ma",
+        "name": "메타스 (MA)",
+        "nameJa": "メタス(MA)",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/methuss",
+        "asset": "roster_units_rid_MET_MA_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "zeta-waverider",
+        "name": "웨이브 라이더",
+        "nameJa": "ウェイブ・ライダー",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/zeta-gundam",
+        "asset": "roster_units_rid_WRD_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "hambrabi",
+        "name": "함브라비",
+        "nameJa": "ハンブラビ",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/hambrabi",
+        "asset": "roster_units_rid_HBRB_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "g-fortress",
+        "name": "G 포트리스",
+        "nameJa": "Gフォートレス",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/zz-gundam",
+        "asset": "roster_units_rid_GFT_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "zz-gundam",
+        "name": "ZZ건담",
+        "nameJa": "ZZガンダム",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/zz-gundam",
+        "asset": "roster_units_rid_ZZGD_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "gundam-mk-2",
+        "name": "건담 Mk-Ⅱ",
+        "nameJa": "ガンダムMk‐II",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/gundam-mk-2",
+        "asset": "roster_units_rid_GD2_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "hyaku-shiki",
+        "name": "백식",
+        "nameJa": "百式",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/hyaku-shiki",
+        "asset": "roster_units_rid_HYS_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "qubeley-mk-2-puru-two",
+        "name": "큐베레이 Mk-II (플 투)",
+        "nameJa": "キュベレイMk‐II(プルツー機)",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/qubeley-mk-2-puru-two",
+        "asset": "roster_units_rid_QBER_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "qubeley-mk-2",
+        "name": "큐베레이 Mk-II (플)",
+        "nameJa": "キュベレイMk‐II(プル機)",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/qubeley-mk-2",
+        "asset": "roster_units_rid_QBEB_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "full-armor-zz-gundam",
+        "name": "풀아머 ZZ건담",
+        "nameJa": "フルアーマーZZガンダム",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/full-armor-zz-gundam",
+        "asset": "roster_units_rid_FAZZGD_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "alpha-azieru",
+        "name": "α 아질",
+        "nameJa": "α・アジール",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/alpha-azieru",
+        "asset": "roster_units_rid_AAZIL_E_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "nu",
+        "name": "ν건담",
+        "nameJa": "νガンダム",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/nu-gundam",
+        "asset": "roster_units_rid_NGD_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "ra-cailum",
+        "name": "라 카이람",
+        "nameJa": "ラー・カイラム",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/ra-cailum",
+        "asset": "roster_units_rid_LKAI_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "re-gz",
+        "name": "리 가지",
+        "nameJa": "リ・ガズィ",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/re-gz",
+        "asset": "roster_units_rid_REGZ_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "xi-gundam",
+        "name": "Ξ건담",
+        "nameJa": "Ξガンダム",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/works/gundam-uc/hathaway#m-xi-gundam",
+        "asset": "roster_units_rid_KSGD_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "penelope",
+        "name": "페넬로페",
+        "nameJa": "ペーネロペー",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/works/gundam-uc/hathaway#m-penelope",
+        "asset": "roster_units_rid_PNRP_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "gundam-f91-mass-production-type",
+        "name": "양산형 건담 F91",
+        "nameJa": "量産型ガンダムF91",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/gundam-f91-mass-production-type",
+        "asset": "roster_units_rid_MGDF91_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "xb-gundam-x-1-kai-kai",
+        "name": "크로스본 건담 X1 개량형 개량형",
+        "nameJa": "XBガンダムX1改・改",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/xb-gundam-x-1-kai-kai",
+        "asset": "roster_units_rid_XBGD1CC_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "xb-gundam-x-1-full-cloth",
+        "name": "크로스본 건담 X1 풀클로스",
+        "nameJa": "XBガンダムX1 フルクロス",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/xb-gundam-x-1-full-cloth",
+        "asset": "roster_units_rid_XBGD1FC_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "destiny-gundam",
+        "name": "데스티니 건담",
+        "nameJa": "デスティニーガンダム",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/destiny-gundam",
+        "asset": "roster_units_rid_DSGD_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "strike-freedom-gundam",
+        "name": "스트라이크 프리덤 건담",
+        "nameJa": "ストライクフリーダムガンダム",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/strike-freedom-gundam",
+        "asset": "roster_units_rid_SFRGD_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "eternal",
+        "name": "이터널",
+        "nameJa": "エターナル",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/eternal",
+        "asset": "roster_units_rid_ETNL_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "justice-gundam",
+        "name": "인피니트 저스티스 건담",
+        "nameJa": "∞ジャスティスガンダム",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/justice-gundam",
+        "asset": "roster_units_rid_INFGD_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "force-impulse-gundam",
+        "name": "포스 임펄스 건담",
+        "nameJa": "フォースインパルスガンダム",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/force-impulse-gundam",
+        "asset": "roster_units_rid_FIGD_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "gn-xiv",
+        "name": "GN-XⅣ",
+        "nameJa": "GN‐XIV",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/gn-xiv",
+        "asset": "roster_units_rid_GNX4_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "gundam-zabanya",
+        "name": "건담 사바냐",
+        "nameJa": "ガンダムサバーニャ",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/gundam-zabanya",
+        "asset": "roster_units_rid_GSAB_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "gundam-harute",
+        "name": "건담 하루트",
+        "nameJa": "ガンダムハルート",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/gundam-harute",
+        "asset": "roster_units_rid_GHAL_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "00-qan-t",
+        "name": "더블오 퀀터",
+        "nameJa": "ダブルオークアンタ",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/00-qan-t",
+        "asset": "roster_units_rid_OOQT_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "raphael-gundam",
+        "name": "라파엘 건담",
+        "nameJa": "ラファエルガンダム",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/raphael-gundam",
+        "asset": "roster_units_rid_RAFG_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "brave",
+        "name": "브레이브",
+        "nameJa": "ブレイヴ",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/brave",
+        "asset": "roster_units_rid_BRAVE_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "ptolemaios-2-custom",
+        "name": "프톨레마이오스2 개량형",
+        "nameJa": "プトレマイオス2改",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/ptolemaios-2-custom",
+        "asset": "roster_units_rid_PTL2R_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "garencieres",
+        "name": "가란시에르",
+        "nameJa": "ガランシェール",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/garencieres",
+        "asset": "roster_units_rid_GRASY_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "neo-zeong",
+        "name": "네오 지옹",
+        "nameJa": "ネオ・ジオング",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/neo-zeong",
+        "asset": "roster_units_rid_NZEONG_H_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "nahel-argama",
+        "name": "넬 아가마",
+        "nameJa": "ネェル・アーガマ",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/nahel-argama",
+        "asset": "roster_units_rid_NAGMA_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "delta-plus",
+        "name": "델타 플러스",
+        "nameJa": "デルタプラス",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/delta-plus",
+        "asset": "roster_units_rid_DELP_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "delta-plus-wr",
+        "name": "델타 플러스 (WR)",
+        "nameJa": "デルタプラス(WR)",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/delta-plus",
+        "asset": "roster_units_rid_DELP_WR_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "rezel",
+        "name": "리젤",
+        "nameJa": "リゼル",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/rezel",
+        "asset": "roster_units_rid_REZL_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "rezel-ma",
+        "name": "리젤 (MA)",
+        "nameJa": "リゼル(MA)",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/rezel",
+        "asset": "roster_units_rid_REZL_WR_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "byarlant-custom",
+        "name": "바이아란 커스텀",
+        "nameJa": "バイアラン・カスタム",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/byarlant-custom",
+        "asset": "roster_units_rid_BIARC_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "banshee-norn",
+        "name": "밴시 노른",
+        "nameJa": "バンシィ・ノルン",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/banshee-norn",
+        "asset": "roster_units_rid_BANSE_N_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "banshee-norn-ntd",
+        "name": "밴시 노른 (NT-D)",
+        "nameJa": "バンシィ・ノルン(NT‐D)",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/banshee-norn",
+        "asset": "roster_units_rid_BAMSE_N2D_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "unicorn-gundam",
+        "name": "유니콘 건담",
+        "nameJa": "ユニコーンガンダム",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/unicorn-gundam",
+        "asset": "roster_units_rid_UCG_0_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "unicorn-gundam-ntd",
+        "name": "유니콘 건담 (NT-D)",
+        "nameJa": "ユニコーンガンダム(NT‐D)",
+        "sourcePage": "https://srw-v.suparobo.jp/character/10.php",
+        "asset": "roster_official_10_chara",
+        "provenance": "official"
+      },
+      {
+        "id": "jegan-daguza",
+        "name": "제간 (다구자)",
+        "nameJa": "ジェガン(ダグザ機)",
+        "sourcePage": "https://srw-v.gamekouryaku-no-ki.com/robot/rv000056/",
+        "asset": "roster_units_rid_JEG_E_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "jegan",
+        "name": "제간 (콘로이)",
+        "nameJa": "ジェガン(コンロイ機)",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/jegan",
+        "asset": "roster_units_rid_JEG_ECD_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "jesta",
+        "name": "제스타",
+        "nameJa": "ジェスタ",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/jesta",
+        "asset": "roster_units_rid_JEST_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "kshatriya",
+        "name": "크샤트리야",
+        "nameJa": "クシャトリヤ",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/kshatriya",
+        "asset": "roster_units_rid_KSYA_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "full-armor-unicorn-gundam",
+        "name": "풀 아머 유니콘 건담",
+        "nameJa": "FA・ユニコーンガンダム",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/unicorn-gundam",
+        "asset": "roster_units_rid_FUCG_2_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "guard-diver",
+        "name": "가드 다이버",
+        "nameJa": "ガードダイバー",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/guard-diver",
+        "asset": "roster_units_rid_GDDB_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "gaine",
+        "name": "가인",
+        "nameJa": "ガイン",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/works/brave-saga/might-gaine#m-gaine",
+        "asset": "roster_units_rid_GIN_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "goryu",
+        "name": "굉룡",
+        "nameJa": "轟龍",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/goryu",
+        "asset": "roster_units_rid_GRYU_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "great-mightgaine",
+        "name": "그레이트 마이트가인",
+        "nameJa": "グレートマイトガイン",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/great-mightgaine",
+        "asset": "roster_units_rid_GMTGN_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "mightgaine",
+        "name": "마이트가인",
+        "nameJa": "マイトガイン",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/mightgaine",
+        "asset": "roster_units_rid_MTGN_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "might-kaiser",
+        "name": "마이트카이저",
+        "nameJa": "マイトカイザー",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/might-kaiser",
+        "asset": "roster_units_rid_MTKZ_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "battle-bomber",
+        "name": "배틀 봄버",
+        "nameJa": "バトルボンバー",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/battle-bomber",
+        "asset": "roster_units_rid_BBON_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "black-mightgaine",
+        "name": "블랙 마이트가인",
+        "nameJa": "ブラックマイトガイン",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/black-mightgaine",
+        "asset": "roster_units_rid_BMTGN_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "hiryu",
+        "name": "비룡",
+        "nameJa": "飛龍",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/works/brave-saga/might-gaine#m-hiryu",
+        "asset": "roster_units_rid_HRYU_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "tri-bomber",
+        "name": "트라이 봄버",
+        "nameJa": "トライボンバー",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/works/brave-saga/might-gaine#m-tri-bomber",
+        "asset": "roster_units_rid_TBON_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "nadesico-b",
+        "name": "나데시코B",
+        "nameJa": "ナデシコB",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/nadesico-b",
+        "asset": "roster_units_rid_NDSCB_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "nadesico-c",
+        "name": "나데시코C",
+        "nameJa": "ナデシコC",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/nadesico-c",
+        "asset": "roster_units_rid_NDSCC_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "black-selena",
+        "name": "블랙 사레나",
+        "nameJa": "ブラックサレナ",
+        "sourcePage": "https://srw-v.suparobo.jp/character/12.php",
+        "asset": "roster_official_12_chara",
+        "provenance": "official"
+      },
+      {
+        "id": "super-aestivalis",
+        "name": "슈퍼 에스테바리스",
+        "nameJa": "スーパーエステバリス",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/works/nadesico/nadesico-pod#m-super-aestivalis",
+        "asset": "roster_units_rid_SPAS_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "aestivalis-custom",
+        "name": "에스테바리스 커스텀",
+        "nameJa": "エステバリスカスタム",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/aestivalis-custom",
+        "asset": "roster_units_rid_ASCUSR_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "black-getter",
+        "name": "블랙 겟타",
+        "nameJa": "ブラックゲッター",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/black-getter",
+        "asset": "roster_units_rid_BG_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "getter",
+        "name": "진 겟타 1",
+        "nameJa": "真ゲッター1",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/shin-getter-1",
+        "asset": "roster_units_rid_SG1_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "shin-getter-2",
+        "name": "진 겟타 2",
+        "nameJa": "真ゲッター2",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/shin-getter-1",
+        "asset": "roster_units_rid_SG2_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "shin-getter-3",
+        "name": "진 겟타 3",
+        "nameJa": "真ゲッター3",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/shin-getter-1",
+        "asset": "roster_units_rid_SG3_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "shin-getter-dragon",
+        "name": "진 겟타 드래곤",
+        "nameJa": "真ゲッタードラゴン",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/shin-getter-dragon",
+        "asset": "roster_units_rid_SGD_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "great-mazinger",
+        "name": "그레이트 마징가",
+        "nameJa": "グレートマジンガー",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/great-mazinger",
+        "asset": "roster_units_rid_GMAZINGS_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "mazinger",
+        "name": "마징가 Z",
+        "nameJa": "マジンガーZ",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/mazinger-z",
+        "asset": "roster_units_rid_MAZINGS_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "boss-borot",
+        "name": "보스 보로트",
+        "nameJa": "ボスボロット",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/boss-borot",
+        "asset": "roster_units_rid_BOSS_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "venus-a",
+        "name": "비너스 A",
+        "nameJa": "ビューナスA",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/venus-a",
+        "asset": "roster_units_rid_VENUS_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "mazinger-zero",
+        "name": "마징가 ZERO",
+        "nameJa": "マジンガーZERO",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/works/mazinger/shin-mazinger-zero#m-mazinger-zero",
+        "asset": "roster_units_rid_MAZINZERO_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "mazin-emperor-g",
+        "name": "마징 엠페러 G",
+        "nameJa": "マジンエンペラーG",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/mazin-emperor-g",
+        "asset": "roster_units_rid_MAZINENG_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "arx-7-arbalest",
+        "name": "ARX-7 아바레스트",
+        "nameJa": "ARX‐7 アーバレスト",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/arx-7-arbalest",
+        "asset": "roster_units_rid_ARBRST_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "m9-gernsback-mao",
+        "name": "M9 건즈백 (마오)",
+        "nameJa": "M9 ガーンズバック(マオ機)",
+        "sourcePage": "https://srw-v.gamekouryaku-no-ki.com/robot/rv000092/",
+        "asset": "roster_units_rid_GNSB_M_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "m9-gernsback",
+        "name": "M9 건즈백 (쿠르츠)",
+        "nameJa": "M9 ガーンズバック(クルツ機)",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/m9-gernsback",
+        "asset": "roster_units_rid_GNSB_K_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "tuatha-de-danaan",
+        "name": "투아하 데 다난",
+        "nameJa": "トゥアハー・デ・ダナン",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/tuatha-de-danaan",
+        "asset": "roster_units_rid_DANAN_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "bonta-kun",
+        "name": "본타군",
+        "nameJa": "ボン太くん",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/bonta-kun",
+        "asset": "roster_units_rid_BONT_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "m9d-falke",
+        "name": "M9D 팔케",
+        "nameJa": "M9D ファルケ",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/m9d-falke",
+        "asset": "roster_units_rid_FALK_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "arx-8-laevatein",
+        "name": "ARX-8 레바테인",
+        "nameJa": "ARX‐8 レーバテイン",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/works/full-metal-panic/full-metal-panic-novel#m-arx-8-laevatein",
+        "asset": "roster_units_rid_RETEIN_F_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "savage-crossbow",
+        "name": "새비지 (크로스보우)",
+        "nameJa": "サベージ(クロスボウ)",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/works/full-metal-panic/full-metal-panic-novel#m-savage-crossbow",
+        "asset": "roster_units_rid_CROSB_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "evangelion-unit-00",
+        "name": "에반게리온 영호기",
+        "nameJa": "エヴァンゲリオン零号機",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/evangelion-unit-00",
+        "asset": "roster_units_rid_EVA0CJ_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "evangelion-unit-01",
+        "name": "에반게리온 초호기",
+        "nameJa": "エヴァンゲリオン初号機",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/evangelion-unit-01",
+        "asset": "roster_units_rid_EVA1J_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "evangelion-unit-02",
+        "name": "에반게리온 2호기",
+        "nameJa": "エヴァンゲリオン2号機",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/evangelion-unit-02",
+        "asset": "roster_units_rid_EVA2_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "evangelion-unit-00-kai",
+        "name": "에반게리온 영호기 개",
+        "nameJa": "エヴァンゲリオン零号機(改)",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/evangelion-unit-00",
+        "asset": "roster_units_rid_EVA0CH_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "evangelion-unit-08",
+        "name": "에반게리온 8호기 α",
+        "nameJa": "エヴァンゲリオン8号機α",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/works/evangelion/evangelion-3-0#m-evangelion-unit-08",
+        "asset": "roster_units_rid_EVA8A_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "evangelion-unit-13",
+        "name": "에반게리온 제13호기",
+        "nameJa": "エヴァンゲリオン第13号機",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/works/evangelion/evangelion-3-0#m-evangelion-unit-13",
+        "asset": "roster_units_rid_EVA13_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "space-battleship-yamato",
+        "name": "우주전함 야마토",
+        "nameJa": "宇宙戦艦ヤマト",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/works/other-anime/yamato-2199#m-space-battleship-yamato",
+        "asset": "roster_units_rid_YMT_0_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "czvarke",
+        "name": "츠바르케 (멜다)",
+        "nameJa": "ツヴァルケ",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/works/other-anime/yamato-2199#m-czvarke",
+        "asset": "roster_units_rid_SVG_M_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "cosmo-zero",
+        "name": "코스모 제로",
+        "nameJa": "コスモゼロ",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/works/other-anime/yamato-2199#m-cosmo-zero",
+        "asset": "roster_units_rid_CSM0_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "glaive",
+        "name": "그레이브",
+        "nameJa": "グレイブ",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/works/cross-ange/cross-ange#m-glaive",
+        "asset": "roster_units_rid_GRB_ANJ0_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "glaive-rosalie-custom",
+        "name": "그레이브 로자리 커스텀",
+        "nameJa": "グレイブ ロザリー・カスタム",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/works/cross-ange/cross-ange#m-glaive-rosalie-custom",
+        "asset": "roster_units_rid_GRB_RZC_0_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "glaive-hilda-custom",
+        "name": "그레이브 힐다 커스텀",
+        "nameJa": "グレイブ ヒルダ・カスタム",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/works/cross-ange/cross-ange#m-glaive-hilda-custom",
+        "asset": "roster_units_rid_GRB_HLC_0_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "razor",
+        "name": "레이저",
+        "nameJa": "レイザー",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/works/cross-ange/cross-ange#m-razor",
+        "asset": "roster_units_rid_REIZ_0_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "raziya",
+        "name": "레이지아",
+        "nameJa": "レイジア",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/works/cross-ange/cross-ange#m-raziya",
+        "asset": "roster_units_rid_LIZA_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "villkiss",
+        "name": "빌키스",
+        "nameJa": "ヴィルキス",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/villkiss",
+        "asset": "roster_units_rid_VRKS_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "arquebus-vanessa-custom",
+        "name": "아키버스 바넷사 커스텀",
+        "nameJa": "アーキバス バネッサ・カスタム",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/works/cross-ange/cross-ange#m-arquebus-vanessa-custom",
+        "asset": "roster_units_rid_AKBS_BNC_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "arquebus-salia-custom",
+        "name": "아키버스 살리아 커스텀",
+        "nameJa": "アーキバス サリア・カスタム",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/works/cross-ange/cross-ange#m-arquebus-salia-custom",
+        "asset": "roster_units_rid_AKBS_SLC_0_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "arquebus-hilda-custom",
+        "name": "아키버스 힐다 커스텀",
+        "nameJa": "アーキバス ヒルダ・カスタム",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/works/cross-ange/cross-ange#m-arquebus-hilda-custom",
+        "asset": "roster_units_rid_AKBS_HLC_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "enryugo",
+        "name": "염룡호",
+        "nameJa": "焔龍號",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/works/cross-ange/cross-ange#m-enryugo",
+        "asset": "roster_units_rid_ERG_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "cleopatra",
+        "name": "클레오파트라",
+        "nameJa": "クレオパトラ",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/works/cross-ange/cross-ange#m-cleopatra",
+        "asset": "roster_units_rid_CLOP_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "theodora",
+        "name": "테오도라",
+        "nameJa": "テオドーラ",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/works/cross-ange/cross-ange#m-theodora",
+        "asset": "roster_units_rid_TODL_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "hauser-ersha-custom",
+        "name": "하우저 에르샤 커스텀",
+        "nameJa": "ハウザー エルシャ・カスタム",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/works/cross-ange/cross-ange#m-hauser-ersha-custom",
+        "asset": "roster_units_rid_HUZ_ELC_0_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "hauser-chris-custom",
+        "name": "하우저 크리스 커스텀",
+        "nameJa": "ハウザー クリス・カスタム",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/works/cross-ange/cross-ange#m-hauser-chris-custom",
+        "asset": "roster_units_rid_HUZ_CLC_0_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "madivia",
+        "name": "마다바",
+        "nameJa": "マーダヴァ",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/works/banpresto-original/srw-v-original#m-madivia",
+        "asset": "roster_units_rid_MDV_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "madivia-degg",
+        "name": "마다바 데그",
+        "nameJa": "マーダヴァ・デグ",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/madivia-degg",
+        "asset": "roster_units_rid_MDVDG_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "barskal",
+        "name": "바스카르",
+        "nameJa": "バースカル",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/works/banpresto-original/srw-v-original#m-barskal",
+        "asset": "roster_units_rid_BSKL_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "blarmag",
+        "name": "브라마그",
+        "nameJa": "ブラーマグ",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/blarmag",
+        "asset": "roster_units_rid_BLMG_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "slinvarsa",
+        "name": "스리니바사",
+        "nameJa": "スリニバーサ",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/works/banpresto-original/srw-v-original#m-slinvarsa",
+        "asset": "roster_units_rid_SLBS_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "arlyabu",
+        "name": "아르야브",
+        "nameJa": "アールヤブ",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/arlyabu",
+        "asset": "roster_units_rid_RYB_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "arcadia",
+        "name": "아케이디아",
+        "nameJa": "アーケイディア",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/arcadia",
+        "asset": "roster_units_rid_ARKDIA_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "nibelung",
+        "name": "니벨룽겐",
+        "nameJa": "ニーベルゲン",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/nibelung",
+        "asset": "roster_units_rid_NBGN_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "gaza-d",
+        "name": "가자 D",
+        "nameJa": "ガザD",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/gaza-d",
+        "asset": "roster_units_rid_GZD_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "dooben-wolf",
+        "name": "도벤 울프",
+        "nameJa": "ドーベン・ウルフ",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/dooben-wolf",
+        "asset": "roster_units_rid_DBWF_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "dreissen",
+        "name": "드라이센",
+        "nameJa": "ドライセン",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/dreissen",
+        "asset": "roster_units_rid_DRIS_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "bawoo",
+        "name": "바우",
+        "nameJa": "バウ",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/bawoo",
+        "asset": "roster_units_rid_BU_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "zaku-iii",
+        "name": "자쿠 III",
+        "nameJa": "ザクⅢ",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/zaku-iii",
+        "asset": "roster_units_rid_ZK3_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "zssa",
+        "name": "즈사",
+        "nameJa": "ズサ",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/zssa",
+        "asset": "roster_units_rid_ZSA_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "full-armor-g-fortress",
+        "name": "풀 아머 G 포트리스",
+        "nameJa": "フルアーマーＧフォートレス",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/full-armor-zz-gundam",
+        "asset": "roster_units_rid_GFT_2B_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "geara-doga",
+        "name": "기라 도가",
+        "nameJa": "ギラ・ドーガ",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/geara-doga",
+        "asset": "roster_units_rid_GDOGA_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "musaka",
+        "name": "무사카",
+        "nameJa": "ムサカ",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/musaka",
+        "asset": "roster_units_rid_MSKA_UC_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "divinidad",
+        "name": "디비니다드",
+        "nameJa": "ディビニダド",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/divinidad",
+        "asset": "roster_units_rid_DBDD_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "batalla",
+        "name": "바타라",
+        "nameJa": "バタラ",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/batalla",
+        "asset": "roster_units_rid_BDR_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "gangrijo",
+        "name": "칸그리죠",
+        "nameJa": "カングリジョ",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/works/gundam-uc/crossbone-gundam#m-gangrijo",
+        "asset": "roster_units_rid_KNGJ_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "crossbone-gundam-x-2-kai",
+        "name": "크로스본 건담 X2 개량형",
+        "nameJa": "クロスボーン・ガンダムX2改",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/works/gundam-uc/crossbone-gundam#m-crossbone-gundam-x2",
+        "asset": "roster_units_rid_XBGD2_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "pez-batalla",
+        "name": "페즈 바타라",
+        "nameJa": "ペズ・バタラ",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/pez-batalla",
+        "asset": "roster_units_rid_PBDR_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "amakusa",
+        "name": "아마쿠사",
+        "nameJa": "アマクサ",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/works/gundam-uc/crossbone-gundam-skull-heart#m-amakusa",
+        "asset": "roster_units_rid_AMXA_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "euclid",
+        "name": "유클리드",
+        "nameJa": "ユークリッド",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/euclid",
+        "asset": "roster_units_rid_UGRD_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "els",
+        "name": "ELS",
+        "nameJa": "ELS",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/els",
+        "asset": "roster_units_rid_ELS_SA_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "gn-x-iii",
+        "name": "GN-XⅢ",
+        "nameJa": "GN-XⅢ",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/gn-x-iii",
+        "asset": "roster_units_rid_GNX3_E_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "garuda",
+        "name": "가루다",
+        "nameJa": "ガルダ",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/garuda",
+        "asset": "roster_units_rid_GALD_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "galluss-k",
+        "name": "갈루스K",
+        "nameJa": "ガルスK",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/galluss-k",
+        "asset": "roster_units_rid_GALK_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "geara-zulu",
+        "name": "기라 줄루",
+        "nameJa": "ギラ・ズール",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/geara-zulu",
+        "asset": "roster_units_rid_GZUL_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "dra-c",
+        "name": "드랏체",
+        "nameJa": "ドラッツェ",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/dra-c",
+        "asset": "roster_units_rid_DRTZ_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "dwadge",
+        "name": "드왓지",
+        "nameJa": "ドワッジ",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/dwadge",
+        "asset": "roster_units_rid_DWAG_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "rewloola",
+        "name": "레우룰라",
+        "nameJa": "レウルーラ",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/rewloola",
+        "asset": "roster_units_rid_REUL_UC_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "rozen-zulu",
+        "name": "로젠 줄루",
+        "nameJa": "ローゼン・ズール",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/rozen-zulu",
+        "asset": "roster_units_rid_RZUL_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "banshee",
+        "name": "밴시",
+        "nameJa": "バンシィ",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/banshee",
+        "asset": "roster_units_rid_BANSE_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "banshee-destroy",
+        "name": "밴시 (디스트로이 모드)",
+        "nameJa": "バンシィ（デストロイモード）",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/banshee",
+        "asset": "roster_units_rid_BANSE_D_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "shamblo",
+        "name": "샴블로",
+        "nameJa": "シャンブロ",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/shamblo",
+        "asset": "roster_units_rid_SYNBL_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "sinanju",
+        "name": "시난주",
+        "nameJa": "シナンジュ",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/sinanju",
+        "asset": "roster_units_rid_SNANJ_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "anksha",
+        "name": "안크샤",
+        "nameJa": "アンクシャ",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/works/gundam-uc/gundam-nt#m-anksha",
+        "asset": "roster_units_rid_ACSYA_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "zaku-i-sniper-type",
+        "name": "자쿠Ⅰ 스나이퍼 타입",
+        "nameJa": "ザクⅠ・スナイパータイプ",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/works/gundam-uc/gundam-unicorn#m-zaku-i-sniper-type",
+        "asset": "roster_units_rid_ZK1_ST_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "juaggu",
+        "name": "쥬앗그",
+        "nameJa": "ジュアッグ",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/juaggu",
+        "asset": "roster_units_rid_JUAG_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "zgok",
+        "name": "즈고크",
+        "nameJa": "ズゴック",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/zgok",
+        "asset": "roster_units_rid_ZGOG_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "flying-fortress",
+        "name": "공중요새",
+        "nameJa": "空中要塞",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/works/brave-saga/might-gaine#m-flying-fortress",
+        "asset": "roster_units_rid_ARFO_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "airborne-battleship-blanca",
+        "name": "공중전함 블랑카",
+        "nameJa": "空中戦艦ブランカ",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/works/brave-saga/might-gaine#m-airborne-battleship-blanca",
+        "asset": "roster_units_rid_BRKA_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "kneeoh",
+        "name": "니오",
+        "nameJa": "ニオー",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/kneeoh",
+        "asset": "roster_units_rid_NIO_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "ninjar",
+        "name": "닌자",
+        "nameJa": "ニンジャ",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/ninjar",
+        "asset": "roster_units_rid_NNJ_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "megasonic-8823",
+        "name": "메가소닉 8823",
+        "nameJa": "メガソニック8823",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/megasonic-8823",
+        "asset": "roster_units_rid_MSNC_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "shaomai",
+        "name": "샤오마이",
+        "nameJa": "シャオマイ",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/shaomai",
+        "asset": "roster_units_rid_SOMI_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "shogun-robo",
+        "name": "쇼군 로보",
+        "nameJa": "ショーグンロボ",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/works/brave-saga/might-gaine#m-shogun-robo",
+        "asset": "roster_units_rid_SYOGN_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "stark-4126",
+        "name": "슈타르크 4126",
+        "nameJa": "シュタルク4126",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/stark-4126",
+        "asset": "roster_units_rid_STR_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "snooby",
+        "name": "스노비",
+        "nameJa": "スノービー",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/snooby",
+        "asset": "roster_units_rid_SNB_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "atlas-mk-2",
+        "name": "아틀라스 Mk-Ⅱ",
+        "nameJa": "アトラスMk-Ⅱ",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/atlas-mk-2",
+        "asset": "roster_units_rid_ATRS2_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "ikks",
+        "name": "익스",
+        "nameJa": "イクス",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/ikks",
+        "asset": "roster_units_rid_IKS_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "imperial",
+        "name": "임페리얼",
+        "nameJa": "インペリアル",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/imperial",
+        "asset": "roster_units_rid_IPRAL_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "epsilon",
+        "name": "입실론",
+        "nameJa": "イプシロン",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/epsilon",
+        "asset": "roster_units_rid_IPSR_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "teigel-5656",
+        "name": "티겔 5656",
+        "nameJa": "ティーゲル5656",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/teigel-5656",
+        "asset": "roster_units_rid_TGR_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "paozu",
+        "name": "파오즈",
+        "nameJa": "パオズー",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/paozu",
+        "asset": "roster_units_rid_PZ_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "fromage",
+        "name": "프로마쥬",
+        "nameJa": "フロマージュ",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/fromage",
+        "asset": "roster_units_rid_FMJ_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "majin",
+        "name": "마진",
+        "nameJa": "マジン",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/majin",
+        "asset": "roster_units_rid_MJN_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "batta",
+        "name": "밧타",
+        "nameJa": "バッタ",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/batta",
+        "asset": "roster_units_rid_BATT_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "yatenko",
+        "name": "야천광",
+        "nameJa": "夜天光",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/yatenko",
+        "asset": "roster_units_rid_YTKU_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "muzura",
+        "name": "육련",
+        "nameJa": "六連",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/muzura",
+        "asset": "roster_units_rid_MZR_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "shishiki",
+        "name": "적시기",
+        "nameJa": "積尸気",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/shishiki",
+        "asset": "roster_units_rid_SKSK_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "metal-beast",
+        "name": "메탈 비스트",
+        "nameJa": "メタルビースト",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/metal-beast",
+        "asset": "roster_units_rid_MBST_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "invader",
+        "name": "인베이더",
+        "nameJa": "インベーダー",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/invader",
+        "asset": "roster_units_rid_INVU_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "cowen-stinger",
+        "name": "코웬&스팅거",
+        "nameJa": "コーウェン&スティンガー",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/cowen-stinger",
+        "asset": "roster_units_rid_COEST_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "ghostfire-v9",
+        "name": "고스트파이어V9",
+        "nameJa": "ゴーストファイアーＶ９",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/ghostfire-v9",
+        "asset": "roster_units_rid_GHOST_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "gokyun-u5",
+        "name": "고큔U5",
+        "nameJa": "ゴウキューンU5",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/gokyun-u5",
+        "asset": "roster_units_rid_GOUK_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "grogos-g5",
+        "name": "그로고스G5",
+        "nameJa": "グロゴスG5",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/grogos-g5",
+        "asset": "roster_units_rid_GROGS_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "baron-ashura-mechanical-beast",
+        "name": "기계수 아슈라 남작",
+        "nameJa": "機械獣あしゅら男爵",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/baron-ashura-mechanical-beast",
+        "asset": "roster_units_rid_KASHURA_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "mycenae-god",
+        "name": "미케네 신",
+        "nameJa": "ミケーネ神",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/mycenae-god",
+        "asset": "roster_units_rid_MIKE_A_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "bazin-b9",
+        "name": "바진B9",
+        "nameJa": "バジンＢ９",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/bazin-b9",
+        "asset": "roster_units_rid_BJIN_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "belgas-v5",
+        "name": "발가스V5",
+        "nameJa": "バルガスV5",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/belgas-v5",
+        "asset": "roster_units_rid_BARUG_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "ghoul",
+        "name": "비행요새 구울",
+        "nameJa": "飛行要塞グール",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/ghoul",
+        "asset": "roster_units_rid_GHOUL_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "great-general-of-darkness",
+        "name": "암흑대장군",
+        "nameJa": "暗黒大将軍",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/great-general-of-darkness",
+        "asset": "roster_units_rid_DKJEN_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "emperor-of-darkness",
+        "name": "어둠의 제왕",
+        "nameJa": "闇の帝王",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/emperor-of-darkness",
+        "asset": "roster_units_rid_DKEN_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "hero-garadabla",
+        "name": "용자 가라다블라",
+        "nameJa": "勇者ガラダブラ",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/hero-garadabla",
+        "asset": "roster_units_rid_GRDBR_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "jeiser-j1",
+        "name": "제이서J1(진 마징가)",
+        "nameJa": "ジェイサーJ1",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/jeiser-j1",
+        "asset": "roster_units_rid_JSAR_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "hell-king-gordon",
+        "name": "지옥왕 고든",
+        "nameJa": "地獄王ゴードン",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/hell-king-gordon",
+        "asset": "roster_units_rid_GRDN_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "kedora",
+        "name": "케도라",
+        "nameJa": "ケドラ",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/works/mazinger/shin-mazinger-z#m-kedora",
+        "asset": "roster_units_rid_BKDR_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "talos-statue",
+        "name": "타로스상",
+        "nameJa": "タロス像",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/talos-statue",
+        "asset": "roster_units_rid_TAROS_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "hades-god",
+        "name": "하데스 신",
+        "nameJa": "ハーデス神",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/hades-god",
+        "asset": "roster_units_rid_HADS_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "c3-5-mistral-ii",
+        "name": "C3-5 미스트랄Ⅱ",
+        "nameJa": "C3-5 ミストラルⅡ",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/c3-5-mistral-ii",
+        "asset": "roster_units_rid_MIST_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "m6-bushnell",
+        "name": "M6 부쉬넬",
+        "nameJa": "M6 ブッシュネル",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/m6-bushnell",
+        "asset": "roster_units_rid_BUSH_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "rk-92-savage",
+        "name": "Rk-92 새비지",
+        "nameJa": "Rk-92 サベージ",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/rk-92-savage",
+        "asset": "roster_units_rid_SABEG_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "zy-98-shadow",
+        "name": "Zy-98 섀도",
+        "nameJa": "Zy-98 シャドウ",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/zy-98-shadow",
+        "asset": "roster_units_rid_SHADW_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "behemoth",
+        "name": "베히모스",
+        "nameJa": "ベヘモス",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/behemoth",
+        "asset": "roster_units_rid_BHMS_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "plan-1056-chodar-i",
+        "name": "플랜1056 코다르i",
+        "nameJa": "プラン1056 コダールi",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/plan-1056-chodar-i",
+        "asset": "roster_units_rid_CODAI_GR_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "plan-1059-chodar-c",
+        "name": "플랜1059 코다르c",
+        "nameJa": "プラン1059 コダールc",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/plan-1059-chodar-c",
+        "asset": "roster_units_rid_CODAC_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "plan-1059-chodar-m",
+        "name": "플랜1059 코다르m",
+        "nameJa": "プラン1059 コダールm",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/plan-1059-chodar-m",
+        "asset": "roster_units_rid_CODAM_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "plan-1055-belial",
+        "name": "플랜1055 벨리알",
+        "nameJa": "プラン1055 ベリアル",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/works/full-metal-panic/full-metal-panic-novel#m-plan-1055-belial",
+        "asset": "roster_units_rid_BERIAL_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "tenth-angel",
+        "name": "제10의 사도 (신극장판)",
+        "nameJa": "第10の使徒 (新劇場版)",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/works/evangelion/evangelion#m-tenth-angel",
+        "asset": "roster_units_rid_SITO10_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "fourth-angel",
+        "name": "제4의 사도 (신극장판)",
+        "nameJa": "第4の使徒 (新劇場版)",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/fourth-angel",
+        "asset": "roster_units_rid_SITO4_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "fifth-angel",
+        "name": "제5의 사도 (신극장판)",
+        "nameJa": "第5の使徒 (新劇場版)",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/fifth-angel",
+        "asset": "roster_units_rid_SITO5_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "sixth-angel",
+        "name": "제6의 사도 (신극장판)",
+        "nameJa": "第6の使徒 (新劇場版)",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/sixth-angel",
+        "asset": "roster_units_rid_SITO6_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "seventh-angel",
+        "name": "제7의 사도 (신극장판)",
+        "nameJa": "第7の使徒 (新劇場版)",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/seventh-angel",
+        "asset": "roster_units_rid_SITO7_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "ninth-angel",
+        "name": "제9의 사도 (신극장판)",
+        "nameJa": "第9の使徒 (新劇場版)",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/ninth-angel",
+        "asset": "roster_units_rid_SITO9_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "gaiderol-class",
+        "name": "가이데롤급",
+        "nameJa": "ガイデロール級",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/games/srw_v",
+        "asset": "roster_units_rid_GYDR_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "guipellon-class-lanbare",
+        "name": "가이펠론급 람베아",
+        "nameJa": "ガイペロン級ランベア",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/works/other-anime/yamato-2199#m-guipellon-class-lanbare",
+        "asset": "roster_units_rid_GPRN_RB_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "guipellon-class-balgrey",
+        "name": "가이펠론급 발그레이",
+        "nameJa": "ガイペロン級バルグレイ",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/works/other-anime/yamato-2199#m-guipellon-class-balgrey",
+        "asset": "roster_units_rid_GPRN_BG_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "guipellon-class-shudelg",
+        "name": "가이펠론급 슈데르그",
+        "nameJa": "ガイペロン級シュデルグ",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/works/other-anime/yamato-2199#m-guipellon-class-shudelg",
+        "asset": "roster_units_rid_GPRN_SD_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "goergametsch",
+        "name": "겔가메쉬",
+        "nameJa": "ゲルガメッシュ",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/works/other-anime/yamato-2199#m-goergametsch",
+        "asset": "roster_units_rid_GYDR_GR_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "kelbadeth-class-darldo",
+        "name": "겔바데스급 다롤드",
+        "nameJa": "ゲルバデス級ダロルド",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/works/other-anime/yamato-2199#m-kelbadeth-class-darldo",
+        "asset": "roster_units_rid_GDBD_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "destoria-class",
+        "name": "데스트리아급",
+        "nameJa": "デストリア級",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/works/other-anime/yamato-2199#m-destoria-class",
+        "asset": "roster_units_rid_DTRA_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "desura-ii",
+        "name": "데우슬라Ⅱ세",
+        "nameJa": "デウスーラⅡ世",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/works/other-anime/yamato-2199#m-desura-ii",
+        "asset": "roster_units_rid_DSR2_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "melanca",
+        "name": "멜란카",
+        "nameJa": "メランカ",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/games/srw_v",
+        "asset": "roster_units_rid_MNK_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "meltoria-class",
+        "name": "멜트리아급",
+        "nameJa": "メルトリア級",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/games/srw_v",
+        "asset": "roster_units_rid_MTRA_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "le-chevalier",
+        "name": "슈발리엘",
+        "nameJa": "シュバリエル",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/works/other-anime/yamato-2199#m-le-chevalier",
+        "asset": "roster_units_rid_GYDR_SH_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "zedora-ii",
+        "name": "제드라 II",
+        "nameJa": "ゼードラーⅡ",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/games/srw_v",
+        "asset": "roster_units_rid_ZDR2_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "zoelguut-class-domelaze-iii",
+        "name": "젤구트급 도멜라즈Ⅲ세",
+        "nameJa": "ゼルグート級ドメラーズⅢ世",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/works/other-anime/yamato-2199#m-zoelguut-class-domelaze-iii",
+        "asset": "roster_units_rid_DMR3_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "zoelguut-class-zoelguut-ii",
+        "name": "젤구트급 젤구트Ⅱ세",
+        "nameJa": "ゼルグート級ゼルグートⅡ世",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/works/other-anime/yamato-2199#m-zoelguut-class-zoelguut-ii",
+        "asset": "roster_units_rid_ZRG2_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "czvarke-svg",
+        "name": "츠바르케 (가밀라스군)",
+        "nameJa": "ツヴァルケ",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/games/srw_v",
+        "asset": "roster_units_rid_SVG_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "polmeria-class",
+        "name": "폴메리아급",
+        "nameJa": "ポルメリア級",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/games/srw_v",
+        "asset": "roster_units_rid_PMRA_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "dragon-galleon-class",
+        "name": "드래곤 갈레온급",
+        "nameJa": "ドラゴン ガレオン級",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/works/cross-ange/cross-ange#m-dragon-galleon-class",
+        "asset": "roster_units_rid_DOR_B_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "dragon-schooner-class",
+        "name": "드래곤 스쿠너급",
+        "nameJa": "ドラゴン スクーナー級",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/works/cross-ange/cross-ange#m-dragon-schooner-class",
+        "asset": "roster_units_rid_DOL_S_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "victoria",
+        "name": "빅토리아",
+        "nameJa": "ビクトリア",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/works/cross-ange/cross-ange#m-victoria",
+        "asset": "roster_units_rid_VCTLA_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "bighorn-dragon",
+        "name": "빅혼 드래곤",
+        "nameJa": "ビッグホーンドラゴン",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/works/cross-ange/cross-ange#m-bighorn-dragon",
+        "asset": "roster_units_rid_DOL_H_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "eirene",
+        "name": "에이레네",
+        "nameJa": "エイレーネ",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/works/cross-ange/cross-ange#m-eirene",
+        "asset": "roster_units_rid_ELEN_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "pyrethroid",
+        "name": "피레스로이드",
+        "nameJa": "ピレスロイド",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/pyrethroid",
+        "asset": "roster_units_rid_PLOID_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "hysterica",
+        "name": "히스테리카",
+        "nameJa": "ヒステリカ",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/hysterica",
+        "asset": "roster_units_rid_HSTLK_art",
+        "provenance": "game-original"
+      }
+    ],
+    "sharedBase": [
+      {
+        "id": "zeta-gundam-biosensor",
+        "name": "Z 건담 (바이오 센서)",
+        "nameJa": "Zガンダム(バイオセンサー発動)",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/zeta-gundam",
+        "asset": "roster_units_rid_ZGN_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "zeta-waverider-biosensor",
+        "name": "웨이브 라이더 (바이오 센서)",
+        "nameJa": "ウェイブ・ライダー(バイオセンサー発動)",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/zeta-gundam",
+        "asset": "roster_units_rid_WRD_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "g-fortress-biosensor",
+        "name": "G 포트리스 (바이오 센서)",
+        "nameJa": "Gフォートレス(バイオセンサー発動)",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/zz-gundam",
+        "asset": "roster_units_rid_GFT_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "zz-gundam-biosensor",
+        "name": "ZZ 건담 (바이오 센서)",
+        "nameJa": "ZZガンダム(バイオセンサー発動)",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/zz-gundam",
+        "asset": "roster_units_rid_ZZGD_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "full-armor-zz-gundam-biosensor",
+        "name": "풀 아머 ZZ 건담 (바이오 센서)",
+        "nameJa": "フルアーマーZZガンダム(バイオセンサー発動)",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/full-armor-zz-gundam",
+        "asset": "roster_units_rid_FAZZGD_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "nu-psycoframe",
+        "name": "ν 건담 (사이코 프레임)",
+        "nameJa": "νガンダム(サイコ・フレーム発動)",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/nu-gundam",
+        "asset": "roster_units_rid_NGD_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "ptolemaios-2-custom-transam",
+        "name": "프톨레마이오스 2 개 (트란잠)",
+        "nameJa": "プトレマイオス2改(トランザム発動)",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/ptolemaios-2-custom",
+        "asset": "roster_units_rid_PTL2R_art",
+        "provenance": "game-original"
+      },
+      {
+        "id": "arx-7-arbalest-lambda",
+        "name": "ARX-7 아바레스트 (람다 드라이버)",
+        "nameJa": "ARX‐7 アーバレスト(ラムダ・ドライバ発動)",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/arx-7-arbalest",
+        "asset": "roster_units_rid_ARBRST_art",
+        "provenance": "game-original"
+      }
+    ],
+    "mapOnly": [
+      {
+        "id": "space-transport-craft",
+        "name": "우주용 수송함",
+        "nameJa": "宇宙用輸送艦",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/works/banpresto-original/banpresto-original#m-space-transport-craft",
+        "asset": "roster_map_pieces_piece_306",
+        "provenance": "game-original"
+      },
+      {
+        "id": "clap-class",
+        "name": "크랍급",
+        "nameJa": "クラップ級",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/clap-class",
+        "asset": "roster_map_pieces_piece_305",
+        "provenance": "game-original"
+      },
+      {
+        "id": "loto",
+        "name": "로토",
+        "nameJa": "ロト",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/loto",
+        "asset": "roster_map_pieces_piece_076",
+        "provenance": "game-original"
+      },
+      {
+        "id": "locomorizer",
+        "name": "로코모라이저",
+        "nameJa": "ロコモライザー",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/works/brave-saga/might-gaine#m-locomorizer",
+        "asset": "roster_map_pieces_piece_293",
+        "provenance": "game-original"
+      },
+      {
+        "id": "might-gunner",
+        "name": "마이트거너",
+        "nameJa": "マイトガンナー",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/works/brave-saga/might-gaine#m-might-gunner",
+        "asset": "roster_map_pieces_piece_297",
+        "provenance": "game-original"
+      },
+      {
+        "id": "might-wing",
+        "name": "마이트윙",
+        "nameJa": "マイトウイング",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/works/brave-saga/might-gaine#m-might-wing",
+        "asset": "roster_map_pieces_piece_291",
+        "provenance": "game-original"
+      },
+      {
+        "id": "black-gaine",
+        "name": "블랙 가인",
+        "nameJa": "ブラックガイン",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/works/brave-saga/might-gaine#m-black-gaine",
+        "asset": "roster_map_pieces_piece_295",
+        "provenance": "game-original"
+      },
+      {
+        "id": "black-locomorizer",
+        "name": "블랙 로코모라이저",
+        "nameJa": "ブラックロコモライザー",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/works/brave-saga/might-gaine#m-black-locomorizer",
+        "asset": "roster_map_pieces_piece_294",
+        "provenance": "game-original"
+      },
+      {
+        "id": "black-might-wing",
+        "name": "블랙 마이트윙",
+        "nameJa": "ブラックマイトウイング",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/works/brave-saga/might-gaine#m-black-might-wing",
+        "asset": "roster_map_pieces_piece_292",
+        "provenance": "game-original"
+      },
+      {
+        "id": "black-pilder",
+        "name": "블랙 파일더",
+        "nameJa": "ブラックパイルダー",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/works/brave-saga/might-gaine#m-black-pilder",
+        "asset": "roster_map_pieces_piece_296",
+        "provenance": "game-original"
+      },
+      {
+        "id": "high-mobility-unit-black-selena",
+        "name": "고기동형 블랙 사레나",
+        "nameJa": "高機動型ブラックサレナ",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/high-mobility-unit-black-selena",
+        "asset": "roster_map_pieces_piece_298",
+        "provenance": "game-original"
+      },
+      {
+        "id": "aestivalis-custom-izumi-unit",
+        "name": "에스테바리스 커스텀 이즈미",
+        "nameJa": "エステバリスカスタム イズミ機",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/works/nadesico/nadesico-pod#m-aestivalis-custom-izumi-unit",
+        "asset": "roster_map_pieces_piece_300",
+        "provenance": "game-original"
+      },
+      {
+        "id": "aestivalis-custom-hikaru-unit",
+        "name": "에스테바리스 커스텀 히카루",
+        "nameJa": "エステバリスカスタム ヒカル機",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/works/nadesico/nadesico-pod#m-aestivalis-custom-hikaru-unit",
+        "asset": "roster_map_pieces_piece_299",
+        "provenance": "game-original"
+      },
+      {
+        "id": "eucharis",
+        "name": "유차리스",
+        "nameJa": "ユーチャリス",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/works/nadesico/nadesico-pod#m-eucharis",
+        "asset": "roster_map_pieces_piece_301",
+        "provenance": "game-original"
+      },
+      {
+        "id": "garont",
+        "name": "가룬트",
+        "nameJa": "ガルント",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/games/srw_v",
+        "asset": "roster_map_pieces_piece_286",
+        "provenance": "game-original"
+      },
+      {
+        "id": "murasame-class-cruiser",
+        "name": "무라사메급 순양함",
+        "nameJa": "ムラサメ",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/games/srw_v",
+        "asset": "roster_map_pieces_piece_290",
+        "provenance": "game-original"
+      },
+      {
+        "id": "yukikaze",
+        "name": "유키카제",
+        "nameJa": "ユキカゼ",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/games/srw_v",
+        "asset": "roster_map_pieces_piece_289",
+        "provenance": "game-original"
+      },
+      {
+        "id": "subspace-submarine-ux-01",
+        "name": "차원 잠항함 UX-01",
+        "nameJa": "次元潜航艦UX-01",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/games/srw_v",
+        "asset": "roster_map_pieces_piece_287",
+        "provenance": "game-original"
+      },
+      {
+        "id": "cosmo-seagull",
+        "name": "코스모 시걸",
+        "nameJa": "コスモシーガル",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/games/srw_v",
+        "asset": "roster_map_pieces_piece_285",
+        "provenance": "game-original"
+      },
+      {
+        "id": "kirishima",
+        "name": "키리시마",
+        "nameJa": "キリシマ",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/games/srw_v",
+        "asset": "roster_map_pieces_piece_288",
+        "provenance": "game-original"
+      },
+      {
+        "id": "interstellar-ballistic-munitions",
+        "name": "행성 간 탄도탄",
+        "nameJa": "惑星間弾道弾",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/games/srw_v",
+        "asset": "roster_map_pieces_piece_250",
+        "provenance": "game-original"
+      },
+      {
+        "id": "photosphere",
+        "name": "광구",
+        "nameJa": "光球",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/mechs/photosphere",
+        "asset": "roster_map_pieces_piece_307",
+        "provenance": "game-original"
+      },
+      {
+        "id": "arquebus-zola-custom",
+        "name": "아키버스 졸라 커스텀",
+        "nameJa": "アーキバス ゾーラ・カスタム",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/games/srw_v",
+        "asset": "roster_map_pieces_piece_304",
+        "provenance": "game-original"
+      }
+    ],
+    "missing": [
+      {
+        "id": "re-gz-bws",
+        "name": "리 가지 (BWS)",
+        "nameJa": "リ・ガズィ(BWS)",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/games/srw_v",
+        "asset": null,
+        "provenance": null
+      },
+      {
+        "id": "xi-gundam-missile-pod",
+        "name": "크시 건담 (미사일 포드)",
+        "nameJa": "Ξガンダム(ミサイルポッド装備)",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/games/srw_v",
+        "asset": null,
+        "provenance": null
+      },
+      {
+        "id": "gundam-zabanya-final",
+        "name": "건담 사바냐 (최종 결전 사양)",
+        "nameJa": "ガンダムサバーニャ(最終決戦仕様)",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/games/srw_v",
+        "asset": null,
+        "provenance": null
+      },
+      {
+        "id": "gundam-harute-final",
+        "name": "건담 하루트 (최종 결전 사양)",
+        "nameJa": "ガンダムハルート(最終決戦仕様)",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/games/srw_v",
+        "asset": null,
+        "provenance": null
+      },
+      {
+        "id": "full-armor-unicorn-gundam-ntd",
+        "name": "풀 아머 유니콘 건담 (NT-D)",
+        "nameJa": "FA・ユニコーンガンダム(NT‐D)",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/games/srw_v",
+        "asset": null,
+        "provenance": null
+      },
+      {
+        "id": "arx-8-laevatein-booster",
+        "name": "ARX-8 레바테인 (부스터)",
+        "nameJa": "ARX‐8 レーバテイン(ブースター装備)",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/games/srw_v",
+        "asset": null,
+        "provenance": null
+      },
+      {
+        "id": "evangelion-unit-01-awakened",
+        "name": "에반게리온 초호기 (의사 신화)",
+        "nameJa": "エヴァンゲリオン初号機(疑似シン化)",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/games/srw_v",
+        "asset": null,
+        "provenance": null
+      },
+      {
+        "id": "brain-condor",
+        "name": "브레인 콘돌",
+        "nameJa": "ブレーンコンドル",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/games/srw_v",
+        "asset": null,
+        "provenance": null
+      },
+      {
+        "id": "cosmo-falcon",
+        "name": "코스모 팔콘",
+        "nameJa": "コスモファルコン",
+        "sourcePage": "https://srw.waterbeetles.dev/ja/games/srw_v",
+        "asset": null,
+        "provenance": null
+      }
+    ]
+  },
+  "missingPortraits": [],
+  "originalFilePolicy": "Downloaded source images are stored unchanged. Game-original labels describe the archive image content, not official publisher distribution. Different-game sprites are not substituted for missing V forms.",
+  "presentationPolicy": "Whole sprites are held and switched. New roster attacks use reconstructed weapon-type effects and web balance. MAP rows remain in the catalogue and are omitted from single-target combat. Shared-base states and map-only art are labeled.",
+  "scope": {
+    "game": "Super Robot Wars V",
+    "editionScope": "PS4/PS Vita 본편 공략 + Switch판 자료 아카이브 + 숨겨진·특전·일시 참전·주요 변형",
+    "updated": "2026-12-06",
+    "complete": false,
+    "counts": {
+      "units": 274,
+      "pilots": 379,
+      "series": 28,
+      "deployable": 130,
+      "temporary": 4,
+      "verifiedGuideUnits": 130,
+      "verifiedWeaponUnits": 126,
+      "weaponEntries": 583,
+      "enemy": 128,
+      "boss": 55,
+      "npc": 15,
+      "unverified": 1,
+      "forms": 41,
+      "mainPilots": 88,
+      "subPilots": 31,
+      "verifiedPilots": 114,
+      "archiveBaseCards": 242,
+      "archivePilotFaces": 162,
+      "officialParticipatingWorks": 26,
+      "npcCharacters": 187,
+      "enemyCharacters": 78,
+      "aliasRecords": 10,
+      "canonicalCharacterIds": 369,
+      "observedVPortraits": 383,
+      "characterSourcePages": 60,
+      "guidePilotPages": 116,
+      "baseDeployableRecords": 88
+    },
+    "coverage": {
+      "allArchiveBaseCardsIncluded": true,
+      "allGuideRobotPagesIncluded": true,
+      "allGuidePilotPagesIncluded": true,
+      "originalGameExhaustiveVerified": false,
+      "originalVisualFramesComplete": false,
+      "allObservedVPortraitIdentitiesIncluded": true
+    },
+    "summary": "아카이브 기본 카드 242개와 V 공략 기체 126페이지를 합쳐 기체·형태 274개, 캐릭터·서브파일럿 379개를 수록했습니다.",
+    "exclusions": [
+      "원작 모든 대사 전용 NPC·초상화 차분·전투 애니메이션 프레임의 완전 수록을 뜻하지 않습니다.",
+      "아카이브만으로 확인되는 기체는 출현·조작 조건을 미검증으로 표시했습니다.",
+      "변형·발동·장비 상태는 별도 항목으로 집계하므로 수록 항목 수와 서로 다른 물리적 기체 수는 다릅니다.",
+      "동일 인물의 본타군·플 트웰브 표기와 로봇 변형 인격은 aliasOf로 연결했습니다.",
+      "아군 기체의 고정 파일럿이 없는 경우 임의의 탑승자를 만들지 않았습니다.",
+      "전투 수치·효과·자유 편성은 웹 구현이며 원작 게임의 실행 코드·모든 전투 규칙 복원이 아닙니다."
+    ],
+    "sources": [
+      {
+        "id": "official",
+        "title": "슈퍼로봇대전 V 공식 등장 작품·캐릭터",
+        "url": "https://srw-v.suparobo.jp/character/"
+      },
+      {
+        "id": "guide-robots",
+        "title": "V 공략 노트 기체 정보 126페이지",
+        "url": "https://srw-v.gamekouryaku-no-ki.com/robot/"
+      },
+      {
+        "id": "guide-pilots",
+        "title": "V 공략 노트 파일럿 정보 116페이지",
+        "url": "https://srw-v.gamekouryaku-no-ki.com/pilot/"
+      },
+      {
+        "id": "ak-pilots",
+        "title": "Akurasu V Pilot Database",
+        "url": "https://akurasu.net/wiki/Super_Robot_Wars/V/Pilot_Database"
+      },
+      {
+        "id": "ak-chart",
+        "title": "Akurasu V Complete Chart",
+        "url": "https://akurasu.net/wiki/Super_Robot_Wars/V/Complete_Chart"
+      },
+      {
+        "id": "ak-secrets",
+        "title": "Akurasu V Secrets",
+        "url": "https://akurasu.net/wiki/Super_Robot_Wars/V/Secrets"
+      },
+      {
+        "id": "nano-join",
+        "title": "작품·기체별 합류와 추가 요소",
+        "url": "https://ds-can.com/srw_v/time/join_all2.html"
+      },
+      {
+        "id": "archive",
+        "title": "SRW History V: Switch판 자료 아카이브 (게임 내 완전성 미검증)",
+        "url": "https://srw.waterbeetles.dev/ko/games/srw_v"
+      },
+      {
+        "id": "v-pilot-swap",
+        "title": "V 커스텀보너스 및 탑승자 주석",
+        "url": "https://suparobo-v.gorillawiki.jp/entry/custombonus"
+      },
+      {
+        "id": "rezel-pilots",
+        "title": "V 리젤 운용 및 이노·몬도 탑승 설명",
+        "url": "https://srw.wiki.cre.jp/wiki/リゼル"
+      }
+    ],
+    "localization": "캐릭터·기체는 한국어/일본어/영어를 병기합니다. 무장의 한국어 이름은 원어를 바탕으로 한 표시용 번역이며 정식 한국어판 문자열의 완전 일치를 주장하지 않습니다.",
+    "countingNotes": "기체 274개는 기본형·변형·발동·장비 상태 및 아카이브의 적/NPC 항목을 합한 레코드 수입니다. 캐릭터 수에는 조연·적·범용 병사·AI·별칭 형태가 포함됩니다. 28개 분류는 공식 참전작 26개에 반프레스토 오리지널과 다이나믹 기획 오리지널을 더한 구분입니다.",
+    "canonicalCountingNotes": "canonicalCharacterIds는 aliasOf로 연결한 별칭·변형 인격·같은 신체의 별도 인격 레코드를 제외한 ID 수입니다. 범용 병사·로봇·AI를 포함하므로 서로 다른 사람 수를 뜻하지 않습니다.",
+    "disputedEntries": [
+      {
+        "id": "full-armor-g-fortress",
+        "reason": "아카이브에 형태로 등재되어 있으나 V 공략의 풀 아머 ZZ는 변형 불가로 기록. 독립 출격 미검증."
+      }
+    ]
+  },
+  "verification": {
+    "sourceHashesVerified": 924,
+    "errors": [],
+    "unitTests": 62,
+    "domIntegration": "Catalogue/search/filter, character links, pilot selection, next-sortie isolation, redeployment, studio isolation, upgrades, save/load",
+    "browserLayout": "Verified in managed desktop browser: catalogue layout/search, original mecha and portraits, distinct robot/person identity, Chitose selection, VangNex formation and deployment, Yamato combat playback/pause/frame seek. Mobile touch not tested.",
+    "browserSaveLimit": "The existing preview origin reached localStorage quota. Manual setItem returned QuotaExceededError; no unrelated data was deleted. Browser save/reload could not be verified. DOM save/load and actual v4-to-v3 serialization/restore passed."
+  }
+}

@@ -117,9 +117,10 @@ export function samplePlayerPose(spec,p){
  return {frame:frames[index],index,clip,frameCount:frames.length,phase,tick};
 }
 function enemyFrame(spec,e){
- let clip=e.dead?'dead':e.state||'idle';if(clip==='windup')clip='idle';if(clip==='launched')clip='hurt';if(['knockdown','getup'].includes(clip))clip='dead';
+ let clip=e.dead?'dead':e.state||'idle';if(clip==='windup')clip='attack';if(clip==='launched')clip='hurt';if(['knockdown','getup'].includes(clip))clip='dead';
  const frames=spec.animations[clip]||spec.animations.idle;if(!frames?.length)return null;
  let progress;
+ if(e.state==='windup')return frames[weightedIndex(frames,0,Math.max(1,Math.floor(frames.length/2)),1-(e.telegraph||0)/(e.telegraphMax||1))];
  if(e.state==='attack'){
   const tick=e.actionTick??(e.attackTime||0)*60,start=e.startupTicks||6,total=e.actionDurationTicks||24;
   const impact=Math.max(1,Math.floor(frames.length/2));
@@ -132,12 +133,22 @@ function enemyFrame(spec,e){
  return frames[weightedIndex(frames,0,frames.length,progress)];
 }
 
+export function sampleFxFrame(clip,e){
+ const frames=clip?.frames;if(!frames?.length)return {frame:null,index:0,frameCount:0,tick:0};
+ const total=frames.reduce((n,f)=>n+hold(f),0),tick=Math.max(0,e.frameTick??(e.age??Math.max(0,(e.maxLife||0)-(e.life||0)))*60);
+ // Native pictures stay discrete. One-shot holds are weighted across the event's
+ // lifetime; looping effects use their own age, never a shared wall clock.
+ const progress=clip.loop?(tick%total)/total:(e.maxLife>0?tick/(e.maxLife*60):tick/total);
+ const index=weightedIndex(frames,0,frames.length,progress);
+ return {frame:frames[index],index,frameCount:frames.length,tick};
+}
+
 export class Renderer {
  constructor(canvas){
   this.canvas=canvas;canvas.width=W;canvas.height=H;this.ctx=canvas.getContext('2d',{alpha:false});this.ctx.imageSmoothingEnabled=false;
-  this.time=0;this.loaded=false;this.cachedPortraits=new Map();
-  this.ready=Promise.all([atlas('players'),atlas('world'),atlas('ui'),atlas('objects'),atlas('items'),imageAt(new URL('./assets/title.png',import.meta.url).href)]).then(([players,world,ui,objects,items,title])=>{
-   Object.assign(this,{players,world,ui,objects,items,title,loaded:true});
+  this.time=0;this.loaded=false;this.cachedPortraits=new Map();this.cachedFxMasks=new Map();
+  this.ready=Promise.all([atlas('players'),atlas('world'),atlas('ui'),atlas('objects'),atlas('items'),atlas('fx'),atlas('equipment'),imageAt(new URL('./assets/title.png',import.meta.url).href)]).then(([players,world,ui,objects,items,fx,equipment,title])=>{
+   Object.assign(this,{players,world,ui,objects,items,fx,equipment,title,loaded:true});
   });
  }
  blit(c,a,f,x,y,flip=false){
@@ -149,11 +160,19 @@ export class Renderer {
   if(!f)return;const ax=f.ax??f.w/2,ay=f.ay??f.h;
   this.blit(c,a,f,flip?x+ax:x-ax,y-ay,flip);
  }
+ equipmentLayers(c,classId,body,x,y,flip,layer){
+  if(!body)return;const entries=this.equipment.data.classes?.[classId]?.cells?.[`${body.sourceRow}:${body.sourceColumn}`]||[];
+  for(const entry of entries)if((entry.layer||'front')===layer){
+   const f=entry.frame||entry,dx=entry.offsetX??entry.x??0,dy=entry.offsetY??entry.y??0;
+   this.blit(c,this.equipment,f,x+(flip?-dx:dx),y+dy,flip);
+  }
+ }
  portrait(canvas,classId,selected=false){
   const c=canvas.getContext('2d');canvas.width=96;canvas.height=96;c.imageSmoothingEnabled=false;c.clearRect(0,0,96,96);
   if(!this.loaded)return;const spec=this.players.data.classes[classId],f=spec?.portrait||spec?.animations.idle[0];if(!f)return;
   // Native full-body sprite, centered without resampling or a color overlay.
-  this.blit(c,this.players,f,round((96-f.w)/2),round(92-f.h));
+  const x=round((96-f.w)/2)+(f.ax??f.w/2),y=round(92-f.h)+(f.ay??f.h);
+  this.equipmentLayers(c,classId,f,x,y,false,'back');this.sprite(c,this.players,f,x,y);this.equipmentLayers(c,classId,f,x,y,false,'front');
  }
  background(c,game){
   const spec=this.world.data.backgrounds[game.stage?.theme||'road'];box(c,0,0,W,H,'#000000');
@@ -176,7 +195,10 @@ export class Renderer {
    this.blit(c,a,f,x-anchor.x,base-anchor.y-12);return;
   }
   if(!spec.builtInShadow&&!e.dead)oval(c,x,base-1,e.kind==='ogre'?35:hero?17:14,3,'#081810');
-  const f=hero?pose.frame:enemyFrame(spec,e);this.sprite(c,a,f,x,y,flip);
+  const f=hero?pose.frame:enemyFrame(spec,e);
+  if(hero)this.equipmentLayers(c,e.classId,f,x,y,flip,'back');
+  this.sprite(c,a,f,x,y,flip);
+  if(hero)this.equipmentLayers(c,e.classId,f,x,y,flip,'front');
   if(game.options?.hitboxes){
    c.strokeStyle=hero?'#00ff88':'#ff3344';c.lineWidth=1;c.strokeRect(x-10.5,y-50.5,21,51);
    if(e.state==='attack'){const move=hero?getMove(e.classId,e.action):null,reach=(hero?e.range*(move.rangeScale||1):85)*X;c.strokeStyle=e.actionPhase==='active'?'#fff030':'#707078';c.strokeRect(x+(e.facing<0?-reach:0)+.5,base-30.5,reach,32);}
@@ -219,35 +241,75 @@ export class Renderer {
   label(c,`${selected.kind==='spell'?`L${selected.level} `:''}${selected.count<0?'--':selected.count}`,x,y-3,'#ffffff','center');
  }
  telegraph(c,game,e){
-  if(!e.telegraph||e.dead)return;const x=(e.x-game.camera)*X,y=ground(e.y),r=(e.telegraphRange||90)*X;
+  if(!game.options?.hitboxes||!e.telegraph||e.dead)return;const x=(e.x-game.camera)*X,y=ground(e.y),r=(e.telegraphRange||90)*X;
   const urgency=(e.telegraphMax-e.telegraph)/(e.telegraphMax||1),color=urgency>.6?'#ff4848':'#d88838';
   pixelLine(c,x,y,x+e.facing*r,y,color);pixelLine(c,x+e.facing*r,y-2,x+e.facing*r,y+2,color);
   label(c,'!',x,y-(e.kind==='ogre'?118:85),'#ffff48','center');
  }
+ effectClip(e){
+  const aliases={hit:'hitSpark',ring:'guard',magic:'magicMissileImpact',orb:'magicMissile',fire:'flame',stone:'slingStone',oil:'oilBottle'};
+  const clips=this.fx.data.clips,id=e.kind;
+  if(clips[id])return {id,clip:clips[id]};
+  const mapped=this.fx.data.aliases?.[id]||aliases[id];
+  return clips[mapped]?{id:mapped,clip:clips[mapped]}:null;
+ }
+ fxSprite(c,clip,f,x,y,flip=false){
+  const blend=f.blend||clip.blend;
+  if(blend?.mode!=='add'){this.sprite(c,this.fx,f,x,y,flip);return;}
+  // AIR A1 is source + destination/2, not an opaque black disk and not
+  // unrestricted additive light. Preserve the source RGBA; attenuate only
+  // the destination pixels covered by the sprite's alpha mask.
+  const key=`${f.x}:${f.y}:${f.w}:${f.h}`;
+  let mask=this.cachedFxMasks.get(key);
+  if(!mask){
+   const image=makeCanvas(f.w,f.h),m=image.getContext('2d');m.imageSmoothingEnabled=false;
+   m.drawImage(this.fx.image,f.x,f.y,f.w,f.h,0,0,f.w,f.h);
+   m.globalCompositeOperation='source-in';m.fillStyle='#000';m.fillRect(0,0,f.w,f.h);
+   mask={image};if(this.cachedFxMasks.size>=64)this.cachedFxMasks.delete(this.cachedFxMasks.keys().next().value);this.cachedFxMasks.set(key,mask);
+  }
+  c.save();const alpha=c.globalAlpha;
+  c.globalCompositeOperation='source-over';c.globalAlpha=alpha*(1-clamp((blend.destinationAlpha??256)/256,0,1));
+  if(c.globalAlpha>0)this.sprite(c,mask,{...f,x:0,y:0},x,y,flip);
+  c.globalCompositeOperation='lighter';c.globalAlpha=alpha*clamp((blend.sourceAlpha??256)/256,0,1);
+  if(c.globalAlpha>0)this.sprite(c,this.fx,f,x,y,flip);
+  c.restore();
+ }
+ nativeEffect(c,game,e){
+  const found=this.effectClip(e);if(!found)return false;
+  const {clip,id}=found,pose=sampleFxFrame(clip,e),f=pose.frame;if(!f)return true;
+  const screen=clip.space==='screen',x=screen?(clip.origin?.[0]||0):round((e.x-game.camera)*X),y=screen?(clip.origin?.[1]||0):ground(e.y)-round((e.z||0)*X),facing=e.facing||(e.vx<0?-1:1),flip=!screen&&facing!==(clip.sourceFacing??1);
+  this.fxPoses.push({clip:id,index:pose.index,frameCount:pose.frameCount,tick:pose.tick,phase:e.phase||'impact',preview:!!e.preview});
+  if(e.shape==='line'&&Number.isFinite(e.endX)){
+   const end=round((e.endX-game.camera)*X),left=Math.min(x,end),width=Math.max(1,Math.abs(end-x));
+   c.save();c.beginPath();c.rect(left,y-(f.ay??f.h/2),width,f.h);c.clip();
+   this.fxSprite(c,clip,f,x,y,flip);
+   c.restore();
+  }else this.fxSprite(c,clip,f,x,y,flip);
+  return true;
+ }
  effect(c,game,e){
+  if(this.nativeEffect(c,game,e))return;
   const x=round((e.x-game.camera)*X),y=ground(e.y)-round((e.z||0)*X),t=1-e.life/e.maxLife,r=(e.radius||30)*X;
   if(e.kind==='fire'){
    const frames=this.world.data.fx.fireTrail||this.world.data.fx.fire;const f=frames?.[Math.floor(this.time*12)%frames.length];if(f)this.sprite(c,this.world,f,x,y);return;
   }
-  if(e.lightning){let sx=x;for(let sy=25;sy<y;sy+=11){const nx=x+Math.round(Math.sin(sy*7+this.time*30)*12);pixelLine(c,sx,sy,nx,sy+11,'#4058f8',3);pixelLine(c,sx+1,sy,nx+1,sy+11,'#e8f8ff');sx=nx;}}
-  if(e.kind==='hit'||e.kind==='magic'){
-   const reach=round(r*(.25+t));for(let k=0;k<6;k++){const a=k*Math.PI/3+t;pixelLine(c,x+Math.cos(a)*reach*.4,y+Math.sin(a)*reach*.4,x+Math.cos(a)*reach,y+Math.sin(a)*reach,'#fff880',2);}box(c,x-2,y-2,5,5,'#ffffff');
-  }else if(e.kind==='slash'){
-   const name=game.player.classId+(e.spin?'Sweep':'Slash'),frames=this.objects.data.fx[name];
+  if(e.kind==='slash'){
+   if(e.owner==='enemy')return;
+   const name=(e.classId||game.player.classId)+(e.spin?'Sweep':'Slash'),frames=this.objects.data.fx[name];
    if(frames?.length){const f=frames[Math.min(frames.length-1,Math.floor(t*frames.length))];this.sprite(c,this.objects,f,x,y,(e.facing||1)>0);return;}
-   const facing=e.facing||1;for(let k=0;k<10;k++){const angle=-1.2+k*.2+t*.6;box(c,x+facing*Math.cos(angle)*r,y+Math.sin(angle)*r*.65,2,2,k<5?'#f8f8d0':'#f8b050');}
-  }else if(e.kind==='heal'||e.kind==='ring'){
-   oval(c,x,y,r*(.4+t*.6),r*(.12+t*.15),e.kind==='heal'?'#b8f8ff':'#f8d070',true);
-   if(e.kind==='heal'){pixelLine(c,x-5,y-35-t*30,x+5,y-35-t*30,'#f8ffff',2);pixelLine(c,x,y-40-t*30,x,y-30-t*30,'#f8ffff',2);}
   }
  }
  projectile(c,game,p){
+  if(this.nativeEffect(c,game,p))return;
   const x=round((p.x-game.camera)*X),y=ground(p.y)-round((p.z||0)*X),facing=p.vx<0?-1:1;
+  if(p.kind==='slingStone'){
+   // The original sling raster is not available. This small authored pebble
+   // keeps the real projectile visible without borrowing unrelated spell art.
+   box(c,x-1,y-1,3,2,'#504838');box(c,x-1,y-1,2,1,'#b8b0a0');return;
+  }
   if(p.kind==='fire'||p.kind==='oil'){
    const frames=this.world.data.fx.fire;const f=frames?.[Math.floor(this.time*14)%frames.length];if(f)this.sprite(c,this.world,f,x,y,facing<0);return;
   }
-  if(p.kind==='orb'){oval(c,x,y,7,7,'#1030e8');oval(c,x,y,5,5,'#68b8f8');oval(c,x+1,y-1,3,3,'#f8f8ff');}
-  else{pixelLine(c,x-7*facing,y,x+8*facing,y,'#f8f8e8',2);pixelLine(c,x-8*facing,y-2,x-8*facing,y+3,'#e8a840');box(c,x+8*facing,y,3,1,'#b0c8c8');}
  }
  hud(c,game){
   const p=game.player,ui=this.ui,frames=ui.data.frames;
@@ -275,18 +337,19 @@ export class Renderer {
   if(!game.encounter?.locked&&game.mode==='playing'&&Math.floor(this.time*2)%2===0)label(c,'GO >',371,92,'#ffff20','right');
  }
  render(game,dt=0){
-  this.time=game.time||0;const c=this.ctx;c.imageSmoothingEnabled=false;if(!this.loaded){box(c,0,0,W,H,'#000000');return;}
+  this.time=game.visualTime??game.time??0;this.fxPoses=[];const c=this.ctx;c.imageSmoothingEnabled=false;if(!this.loaded){box(c,0,0,W,H,'#000000');return;}
   if(game.mode==='title'){c.drawImage(this.title,0,0);return;}
   c.save();c.beginPath();c.rect(0,24,W,176);c.clip();
   const shake=game.shake||0;if(shake>0)c.translate(round(Math.sin(this.time*137)*shake*X),round(Math.cos(this.time*91)*shake*.3));
   this.background(c,game);
+  const effectLayer=e=>this.effectClip(e)?.clip.layer||'front';
+  for(const e of game.effects||[])if(effectLayer(e)==='back')this.effect(c,game,e);
   // The native400px giant is clipped by the viewport, never shrunk into a small dragon.
   for(const e of game.enemies||[])if(e.kind==='dragon')this.entity(c,game,e);
   for(const e of game.enemies||[])this.telegraph(c,game,e);
-  const objects=[...(game.props||[]).map(p=>({y:p.y,kind:'prop',value:p})),...(game.pickups||[]).map(p=>({y:p.y,kind:'pickup',value:p})),...(game.enemies||[]).filter(e=>e.kind!=='dragon').map(e=>({y:e.y,kind:'entity',value:e})),{y:game.player.y,kind:'entity',value:game.player}];
+  const objects=[...(game.props||[]).map(p=>({y:p.y,kind:'prop',value:p})),...(game.pickups||[]).map(p=>({y:p.y,kind:'pickup',value:p})),...(game.projectiles||[]).map(p=>({y:p.y+.1,kind:'projectile',value:p})),...(game.effects||[]).filter(e=>effectLayer(e)==='ground').map(e=>({y:e.y-.1,kind:'effect',value:e})),...(game.enemies||[]).filter(e=>e.kind!=='dragon').map(e=>({y:e.y,kind:'entity',value:e})),{y:game.player.y,kind:'entity',value:game.player}];
   objects.sort((a,b)=>a.y-b.y);for(const o of objects)this[o.kind](c,game,o.value);
-  for(const p of game.projectiles||[])this.projectile(c,game,p);
-  for(const e of game.effects||[])this.effect(c,game,e);
+  for(const e of game.effects||[])if(!['back','ground'].includes(effectLayer(e)))this.effect(c,game,e);
   for(const f of game.floaters||[])if(/^[\d+\-]+$/.test(f.text))label(c,f.text,(f.x-game.camera)*X,ground(f.y)-33,'#fff8c0','center');
   this.commandCircle(c,game);
   c.restore();this.hud(c,game);

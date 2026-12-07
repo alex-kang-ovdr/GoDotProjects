@@ -1,0 +1,460 @@
+{
+  "id": "motion_getter",
+  "version": 3,
+  "file": "motion-getter-v3.png",
+  "kind": "getter",
+  "provenance": "reconstructed",
+  "tool": "Built-in ImageGen",
+  "generatedOn": "2026-12-06",
+  "imageSize": [
+    1024,
+    1536
+  ],
+  "transparent": true,
+  "layout": "Two columns and three rows; six separately painted whole-sprite poses. Runtime crops use measured opaque component bounds; original generated image remains unchanged.",
+  "references": [
+    "https://srw-v.suparobo.jp/images/character/13/chara.png",
+    "https://srw-v.suparobo.jp/images/character/13/ss/ss02_02.jpg",
+    "https://srw-v.suparobo.jp/images/character/13/ss/ss02_03.jpg"
+  ],
+  "prompt": "Use case: precise-object-edit. Asset type: transparent 2D game sprite animation pose sheet, reconstructed for Super Robot Wars V. Image 1 is the exact Shin Getter 1 SD character artwork to preserve: deep red armor, white segmented torso/hips, dark purple-black bat wings, gold rings at shoulder/ears, turquoise mechanical inlays, correct horned head and original detailed painted cel shading. Images 2 and 3 show the ACTUAL Getter Beam mechanism: it comes from a ROUND LOWER-ABDOMEN aperture below the chest, magenta with a white core. Do not put this aperture in the chest and do not make it green. Ignore all scenery/UI and full-screen pink lighting in those references. Create ONE atlas with EXACTLY SIX separate complete full-body Shin Getter 1 figures in a strict 2-column by 3-row grid of six EQUAL SQUARE cells, total aspect ratio 2:3, ideally 1536x2304. Every figure faces LEFT in the same three-quarter camera view. Keep original SD proportions and identical head/body scale across all cells. Fit every figure, wing, hand and axe fully inside 82% of each cell; transparent safety gutters; feet near 90% cell height. Exact layout: TOP LEFT: Getter Tomahawk WINDUP, both arms coil the large double-headed axe high above/behind the body for a leftward slash, legs braced. TOP RIGHT: Getter Tomahawk FOLLOWTHROUGH, body lunges left, both hands finish the axe swing low toward left; entire axe still fits. MIDDLE LEFT: Getter Beam firing stance, axe absent/stowed, legs spread and arms pulled backward at the sides, torso upright, expose a small round magenta-white LOWER ABDOMEN beam aperture; NO external beam and NO huge glow. MIDDLE RIGHT: Stoner Sunshine charge stance, axe absent, both arms clearly raised above the head with palms facing each other, space between hands left transparent for a separately rendered energy orb. BOTTOM LEFT: Stoner Sunshine RELEASE stance, both arms thrust forward toward left at shoulder height, fingers open, torso leaned into the throw, no orb. BOTTOM RIGHT: hurt/guard recoil stance, torso pushed backward and arms raised defensively, wings compressed somewhat, no new damage. Six truly different 2D painted body poses, not rotated duplicates. Preserve the supplied original design, exact red/white/gold/turquoise/dark-violet palette, shoulder size, head horns, mechanical details and shading finish. Transparent background with real alpha. No scenery, floor, cast shadow, text, numbers, labels, borders, checkerboard, smoke, particles, speedlines, long energy beams or extra robots. Only the tiny abdomen port may glow. No cell overlap or clipped weapons/feet/wings.",
+  "notes": [
+    "Reconstructed variants based on original artwork; not extracted original animation frames.",
+    "Idle keeps the existing source image. Six variants cover weapon-specific action and hurt/guard poses.",
+    "Source artwork is preserved unchanged. Crop, facing, pixel sampling and alpha testing happen only at render time.",
+    "No skeletal animation, joint interpolation, limb deformation or frame crossfade."
+  ],
+  "sha256": "14d80ddcc2d74fd0aeded6864da2240142de9cf1ac458b74d2ea97694af9f1dc",
+  "frames": [
+    {
+      "kind": "getter",
+      "frameId": "getter.axe_windup",
+      "id": "axe_windup",
+      "frameName": "토마호크 준비",
+      "label": "토마호크 준비",
+      "index": 0,
+      "asset": "motion_getter",
+      "crop": [
+        44,
+        27,
+        443,
+        454
+      ],
+      "anchor": [
+        278,
+        481
+      ],
+      "referenceHeight": 450,
+      "facing": -1,
+      "provenance": "reconstructed",
+      "sockets": {
+        "head": [
+          240,
+          266
+        ],
+        "chest": [
+          270,
+          317
+        ],
+        "abdomen": [
+          250,
+          356
+        ],
+        "hand": [
+          278,
+          149
+        ],
+        "muzzle": [
+          250,
+          356
+        ],
+        "weapon": [
+          54,
+          104
+        ],
+        "backpack": [
+          395,
+          200
+        ],
+        "orb": [
+          282,
+          127
+        ],
+        "feet": [
+          278,
+          481
+        ]
+      }
+    },
+    {
+      "kind": "getter",
+      "frameId": "getter.axe_strike",
+      "id": "axe_strike",
+      "frameName": "토마호크 베기",
+      "label": "토마호크 베기",
+      "index": 1,
+      "asset": "motion_getter",
+      "crop": [
+        509,
+        106,
+        503,
+        373
+      ],
+      "anchor": [
+        802,
+        479
+      ],
+      "referenceHeight": 450,
+      "facing": -1,
+      "provenance": "reconstructed",
+      "sockets": {
+        "head": [
+          775,
+          247
+        ],
+        "chest": [
+          786,
+          305
+        ],
+        "abdomen": [
+          803,
+          354
+        ],
+        "hand": [
+          779,
+          346
+        ],
+        "muzzle": [
+          803,
+          354
+        ],
+        "weapon": [
+          517,
+          389
+        ],
+        "backpack": [
+          927,
+          221
+        ],
+        "orb": [
+          779,
+          346
+        ],
+        "feet": [
+          802,
+          479
+        ]
+      }
+    },
+    {
+      "kind": "getter",
+      "frameId": "getter.beam_fire",
+      "id": "beam_fire",
+      "frameName": "하복부 겟타 빔",
+      "label": "하복부 겟타 빔",
+      "index": 2,
+      "asset": "motion_getter",
+      "crop": [
+        50,
+        563,
+        440,
+        423
+      ],
+      "anchor": [
+        266,
+        986
+      ],
+      "referenceHeight": 450,
+      "facing": -1,
+      "provenance": "reconstructed",
+      "sockets": {
+        "head": [
+          209,
+          668
+        ],
+        "chest": [
+          229,
+          736
+        ],
+        "abdomen": [
+          206,
+          774
+        ],
+        "hand": [
+          107,
+          815
+        ],
+        "muzzle": [
+          206,
+          774
+        ],
+        "weapon": [
+          206,
+          774
+        ],
+        "backpack": [
+          393,
+          713
+        ],
+        "orb": [
+          206,
+          774
+        ],
+        "feet": [
+          266,
+          986
+        ]
+      }
+    },
+    {
+      "kind": "getter",
+      "frameId": "getter.stoner_charge",
+      "id": "stoner_charge",
+      "frameName": "스토너 선샤인 준비",
+      "label": "스토너 선샤인 준비",
+      "index": 3,
+      "asset": "motion_getter",
+      "crop": [
+        570,
+        530,
+        430,
+        456
+      ],
+      "anchor": [
+        793,
+        986
+      ],
+      "referenceHeight": 450,
+      "facing": -1,
+      "provenance": "reconstructed",
+      "sockets": {
+        "head": [
+          785,
+          681
+        ],
+        "chest": [
+          786,
+          750
+        ],
+        "abdomen": [
+          764,
+          791
+        ],
+        "hand": [
+          696,
+          575
+        ],
+        "handRight": [
+          844,
+          565
+        ],
+        "muzzle": [
+          774,
+          547
+        ],
+        "weapon": [
+          774,
+          547
+        ],
+        "backpack": [
+          932,
+          733
+        ],
+        "orb": [
+          774,
+          547
+        ],
+        "feet": [
+          793,
+          986
+        ]
+      }
+    },
+    {
+      "kind": "getter",
+      "frameId": "getter.stoner_release",
+      "id": "stoner_release",
+      "frameName": "스토너 선샤인 투척",
+      "label": "스토너 선샤인 투척",
+      "index": 4,
+      "asset": "motion_getter",
+      "crop": [
+        24,
+        1087,
+        474,
+        417
+      ],
+      "anchor": [
+        289,
+        1504
+      ],
+      "referenceHeight": 450,
+      "facing": -1,
+      "provenance": "reconstructed",
+      "sockets": {
+        "head": [
+          256,
+          1214
+        ],
+        "chest": [
+          276,
+          1277
+        ],
+        "abdomen": [
+          278,
+          1325
+        ],
+        "hand": [
+          90,
+          1252
+        ],
+        "muzzle": [
+          88,
+          1241
+        ],
+        "weapon": [
+          88,
+          1241
+        ],
+        "backpack": [
+          415,
+          1272
+        ],
+        "orb": [
+          88,
+          1241
+        ],
+        "feet": [
+          289,
+          1504
+        ]
+      }
+    },
+    {
+      "kind": "getter",
+      "frameId": "getter.hurt",
+      "id": "hurt",
+      "frameName": "방어·피격",
+      "label": "방어·피격",
+      "index": 5,
+      "asset": "motion_getter",
+      "crop": [
+        560,
+        1080,
+        441,
+        427
+      ],
+      "anchor": [
+        795,
+        1507
+      ],
+      "referenceHeight": 450,
+      "facing": -1,
+      "provenance": "reconstructed",
+      "sockets": {
+        "head": [
+          812,
+          1202
+        ],
+        "chest": [
+          818,
+          1270
+        ],
+        "abdomen": [
+          791,
+          1329
+        ],
+        "hand": [
+          729,
+          1169
+        ],
+        "muzzle": [
+          791,
+          1329
+        ],
+        "weapon": [
+          729,
+          1169
+        ],
+        "backpack": [
+          938,
+          1225
+        ],
+        "orb": [
+          777,
+          1169
+        ],
+        "feet": [
+          795,
+          1507
+        ]
+      }
+    }
+  ],
+  "tracks": {
+    "axe": {
+      "windup": [
+        [
+          "axe_windup",
+          12
+        ]
+      ],
+      "attack": [
+        [
+          "axe_strike",
+          8
+        ]
+      ],
+      "recoil": [
+        [
+          "axe_strike",
+          10
+        ],
+        [
+          "axe_windup",
+          10
+        ]
+      ]
+    },
+    "beam": {
+      "windup": [
+        [
+          "beam_fire",
+          18
+        ]
+      ],
+      "attack": [
+        [
+          "beam_fire",
+          12
+        ]
+      ],
+      "recoil": [
+        [
+          "beam_fire",
+          12
+        ]
+      ]
+    },
+    "stoner": {
+      "windup": [
+        [
+          "stoner_charge",
+          24
+        ]
+      ],
+      "attack": [
+        [
+          "stoner_release",
+          12
+        ]
+      ],
+      "recoil": [
+        [
+          "stoner_release",
+          12
+        ]
+      ]
+    }
+  }
+}

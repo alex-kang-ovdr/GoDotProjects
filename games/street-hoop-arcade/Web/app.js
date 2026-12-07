@@ -2,6 +2,7 @@ import { GameEngine, TEAMS, COURT } from './engine.js';
 import { Renderer } from './renderer.js';
 import { ArcadeAudio } from './audio.js';
 import { MOTION_CLIPS, MOTION_SCENARIOS, MOTION_HZ, inspectMotion } from './motion.js';
+import { FX_SCENARIOS, inspectFX } from './presentation.js';
 
 const $ = selector => document.querySelector(selector);
 const $$ = selector => [...document.querySelectorAll(selector)];
@@ -341,7 +342,7 @@ document.addEventListener('visibilitychange', () => {
 $$('[data-tab]').forEach(button => button.addEventListener('click', () => {
   activeTab = button.dataset.tab;
   $$('[data-tab]').forEach(tab => { tab.setAttribute('aria-selected', String(tab === button)); tab.tabIndex = tab === button ? 0 : -1; });
-  for (const tab of ['test', 'motion', 'debug', 'log']) $(`#panel-${tab}`).hidden = tab !== activeTab;
+  for (const tab of ['test', 'motion', 'fx', 'debug', 'log']) $(`#panel-${tab}`).hidden = tab !== activeTab;
   updateUi();
 }));
 $('.tabs').addEventListener('keydown', event => {
@@ -396,7 +397,7 @@ $$('[data-command]').forEach(button => button.addEventListener('click', () => {
   processEvents(); updateUi();
 }));
 $('#snapshot-button').addEventListener('click', () => {
-  const blob = new Blob([JSON.stringify({ ...engine.snapshot(), web: { version: '3.0.0', court: preferences.court, display: preferences.display, speed, fps: displayedFps } }, null, 2)], { type: 'application/json' });
+  const blob = new Blob([JSON.stringify({ ...engine.snapshot(), web: { version: '4.0.0', court: preferences.court, display: preferences.display, speed, fps: displayedFps } }, null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url; a.download = `Street_Hoop_State_${new Date().toISOString().replace(/[:.]/g, '-')}.json`;
@@ -427,7 +428,7 @@ function startMotion() {
 }
 $('#motion-play').addEventListener('click', () => {
   const rehearsal = engine.state.rehearsal;
-  if (rehearsal?.active && !rehearsal.done && rehearsal.name === $('#motion-select').value) {
+  if (rehearsal?.active && !rehearsal.effectId && !rehearsal.done && rehearsal.name === $('#motion-select').value) {
     engine.state.paused = !engine.state.paused; clearInput(); accumulator = 0; updateUi();
   } else startMotion();
 });
@@ -437,7 +438,7 @@ $('#motion-stop').addEventListener('click', () => {
   clearInput(); accumulator = 0; updateUi();
 });
 $('#motion-loop').addEventListener('change', event => {
-  if (engine.state.rehearsal) engine.state.rehearsal.loop = event.target.checked;
+  if (engine.state.rehearsal && !engine.state.rehearsal.effectId) engine.state.rehearsal.loop = event.target.checked;
 });
 $('#motion-select').addEventListener('change', () => updateMotionPanel(engine.state));
 
@@ -452,7 +453,7 @@ function updateMotionPanel(state) {
   const tick = motion.complete && !clip.loop ? total : Math.max(0, Number(motion.tick) || 0);
   const progress = Math.min(100, (clip.loop ? tick % total : tick) / total * 100);
   const pose = renderer.art?.pose(player, state);
-  const selectedActive = rehearsal?.active && !rehearsal.done && rehearsal.name === $('#motion-select').value;
+  const selectedActive = rehearsal?.active && !rehearsal.effectId && !rehearsal.done && rehearsal.name === $('#motion-select').value;
   setText('#motion-play', selectedActive ? (state.paused ? '계속' : '일시정지') : '재생');
   setText('#motion-name', clip.label || motion.clip || '대기');
   setText('#motion-state', rehearsal?.done ? '완료' : state.paused ? '일시정지' : rehearsal?.active ? '재생 중' : '실시간');
@@ -486,6 +487,86 @@ function updateMotionPanel(state) {
   $('#motion-cursor').style.left = `${progress}%`;
   setAttr('#motion-timeline', 'aria-valuenow', Math.floor(progress));
   setAttr('#motion-timeline', 'aria-valuetext', `${clip.label || motion.clip}, ${phaseName(motion.phase)}, ${Math.floor(tick)} / ${total}틱`);
+}
+
+for (const scenario of FX_SCENARIOS) {
+  const option = document.createElement('option');
+  option.value = scenario.id; option.textContent = scenario.label;
+  $('#fx-select').append(option);
+}
+const fxPhaseNames = { idle:'대기', delay:'대기', before:'기존 점수', previous:'기존 점수', enter:'등장', entry:'등장', rise:'등장', update:'점수 갱신', count:'점수 갱신', after:'새 점수', updated:'새 점수', hold:'유지', display:'표시', settle:'안정', exit:'퇴장', out:'퇴장', return:'축소', flash:'점등', on:'점등', active:'진행', release:'방출', flight:'비행', contact:'접촉', folded:'접힘', stretch:'늘어남', recoil:'복원', recover:'복원', recovery:'복원', fall:'통과', pass:'통과', through:'통과', ready:'충전 완료', full:'충전 완료', fill:'채움', charged:'충전 반영', blink:'점멸', swing:'흔들림', done:'완료' };
+const fxPhaseName = phase => fxPhaseNames[phase] || phase || '대기';
+let renderedFXSignature = '';
+function startFX() {
+  if (['demo','finished','halftime'].includes(engine.state.mode)) {
+    engine.start(matchOptions()); logs.length = 0; lastEventId = 0;
+  }
+  clearInput(); accumulator = 0;
+  engine.command('fxScenario', { name: $('#fx-select').value, loop: $('#fx-loop').checked });
+  engine.state.paused = false;
+  processEvents(); updateUi();
+}
+$('#fx-play').addEventListener('click', () => {
+  const rehearsal = inspectFX(engine.state).rehearsal;
+  if (rehearsal?.active && !rehearsal.done && rehearsal.name === $('#fx-select').value) {
+    engine.state.paused = !engine.state.paused; clearInput(); accumulator = 0; updateUi();
+  } else startFX();
+});
+$('#fx-restart').addEventListener('click', startFX);
+$('#fx-stop').addEventListener('click', () => {
+  engine.command('fxStop'); engine.state.paused = false;
+  clearInput(); accumulator = 0; processEvents(); updateUi();
+});
+$('#fx-loop').addEventListener('change', event => {
+  if (inspectFX(engine.state).rehearsal && engine.state.rehearsal) engine.state.rehearsal.loop = event.target.checked;
+});
+$('#fx-select').addEventListener('change', () => updateFXPanel(engine.state));
+function updateFXPanel(state) {
+  const fx = inspectFX(state), rehearsal = fx.rehearsal;
+  const selected = rehearsal?.active && !rehearsal.done && rehearsal.name === $('#fx-select').value;
+  const label = FX_SCENARIOS.find(item => item.id === rehearsal?.name)?.label || '경기 연출';
+  setText('#fx-play', selected ? (state.paused ? '계속' : '일시정지') : '재생');
+  setText('#fx-name', label);
+  setText('#fx-state', rehearsal?.done ? '완료' : state.paused ? '일시정지' : rehearsal?.active ? '재생 중' : '실시간');
+  setText('#fx-cycle', rehearsal?.loop ? `${(rehearsal.cycle || 0) + 1}회` : '');
+  setText('#fx-clock', `${Number(fx.tickHz || MOTION_HZ).toFixed(2)} Hz`);
+  const progress = rehearsal ? (rehearsal.done ? 100 : Math.min(100, Math.max(0, rehearsal.elapsed / Math.max(.01, rehearsal.duration) * 100))) : 0;
+  $('#fx-progress').hidden = !rehearsal;
+  $('#fx-progress i').style.width = `${progress}%`;
+  setAttr('#fx-progress','aria-valuenow',Math.floor(progress));
+  setAttr('#fx-progress','aria-valuetext',`${label}, ${Math.floor(progress)}%`);
+  const score = values => Array.isArray(values) ? values.map(n => String(n).padStart(2,'0')).join(' – ') : '—';
+  setText('#fx-score', fx.score ? score(fx.score.display || fx.score.after) : '—');
+  setText('#fx-net', fx.net ? fxPhaseName(fx.net.phase) : '대기');
+  setText('#fx-flash', fx.flash ? fxPhaseName(fx.flash.phase) : '대기');
+  const cues = fx.active || [];
+  const signature = cues.map(cue => `${cue.id}:${cue.type}`).join('|');
+  if (signature !== renderedFXSignature || !$('#fx-cues').childElementCount) {
+    renderedFXSignature = signature;
+    const list = $('#fx-cues'); list.replaceChildren();
+    if (!cues.length) {
+      const empty = document.createElement('p'); empty.className = 'fx-empty'; empty.textContent = '진행 중인 연출이 없습니다.'; list.append(empty);
+    } else for (const cue of cues) {
+      const row = document.createElement('div'); row.className = 'fx-cue';
+      const name = document.createElement('strong'); name.textContent = cue.label || cue.type;
+      const phase = document.createElement('span'); phase.className = 'fx-cue-phase';
+      const tick = document.createElement('span'); tick.className = 'fx-cue-tick';
+      const bar = document.createElement('div'); bar.className = 'fx-cue-bar'; bar.setAttribute('role','progressbar'); bar.setAttribute('aria-label',cue.label || cue.type); bar.setAttribute('aria-valuemin','0'); bar.setAttribute('aria-valuemax','100');
+      bar.append(document.createElement('i')); row.append(name,phase,tick,bar); list.append(row);
+    }
+  }
+  $$('#fx-cues .fx-cue').forEach((row,index) => {
+    const cue = cues[index]; if (!cue) return;
+    const tick = Math.max(0,Math.floor(cue.tick || 0)), total = Math.max(1,cue.totalTicks || 1);
+    const phase = fxPhaseName(cue.phase), counter = `${tick} / ${total}F`;
+    const phaseNode = row.querySelector('.fx-cue-phase'), tickNode = row.querySelector('.fx-cue-tick');
+    if (phaseNode.textContent !== phase) phaseNode.textContent = phase;
+    if (tickNode.textContent !== counter) tickNode.textContent = counter;
+    const bar = row.querySelector('.fx-cue-bar'), percent = Math.min(100,tick / total * 100);
+    bar.firstElementChild.style.width = `${percent}%`;
+    bar.setAttribute('aria-valuenow',String(Math.floor(percent)));
+    bar.setAttribute('aria-valuetext',`${phase}, ${counter}`);
+  });
 }
 
 function processEvents() {
@@ -598,6 +679,7 @@ function updateUi() {
   else if (s.mode === 'finished') hint = s.scores[0] > s.scores[1] ? 'YOU WIN! 멋진 경기였습니다. 새 경기로 다시 도전하세요.' : 'GAME OVER · 새 경기에서 다시 도전하세요.';
   else if (s.paused) hint = '일시정지 · P로 계속 / 개발 콘솔의 1F로 한 프레임 진행';
   else if (engine.config.autoPlay) hint = '1P 자동 플레이 중 · 아래에서 해제하면 직접 조작합니다.';
+  else if (inspectFX(s).rehearsal) hint = `${FX_SCENARIOS.find(f => f.id === inspectFX(s).rehearsal.name)?.label || '연출'} · 연출 재생 / 1F로 단계 확인`;
   else if (s.rehearsal?.active || s.rehearsal?.done) hint = `${MOTION_SCENARIOS.find(m => m.id === s.rehearsal.name)?.label || s.rehearsal.name} · ${s.rehearsal.done ? '재생 완료' : '모션 재생'} / 1F로 단계 확인`;
   else if (s.possessionTeam === 0) hint = 'Z 짧게 페인트 · 유지 슛 / 골대 방향 + Z 덩크 / X 패스';
   else hint = '수비 · Z 점프 / 블록 · X 스틸';
@@ -607,6 +689,7 @@ function updateUi() {
   setText('#log-count', logs.length);
   if (activeTab === 'debug') updateDebug(s);
   if (activeTab === 'motion') updateMotionPanel(s);
+  if (activeTab === 'fx') updateFXPanel(s);
   if (activeTab === 'log') updateLog();
   if (s.mode !== previousMode) {
     if (s.mode === 'halftime') notify(s.half >= 2 ? `동점 ${s.scores[0]} : ${s.scores[1]} · 연장 시작을 누르세요.` : `전반 종료 ${s.scores[0]} : ${s.scores[1]} · 후반 시작을 누르세요.`);
@@ -633,8 +716,9 @@ function frame(now) {
   processEvents();
   const renderStart = performance.now();
   renderer.render(engine.state, { court: preferences.court, difficulty: engine.config.difficulty });
-  if (activeTab === 'motion') updateMotionPanel(engine.state);
   renderMs = renderMs * .9 + (performance.now() - renderStart) * .1;
+  if (activeTab === 'motion') updateMotionPanel(engine.state);
+  if (activeTab === 'fx') updateFXPanel(engine.state);
   audio.update(engine.state);
   frameCount++;
   if (now - fpsStart >= 1000) {
@@ -652,6 +736,6 @@ window.addEventListener('error', event => {
   $('#fatal-error').textContent = `실행 오류: ${event.message} · 페이지를 새로고침해 주세요.`;
 });
 // The developer console and exported snapshots deliberately live outside the game canvas.
-window.arcadeLab = { engine, renderer, audio, version: '3.0.0' };
+window.arcadeLab = { engine, renderer, audio, version: '4.0.0' };
 updateUi();
 requestAnimationFrame(frame);

@@ -1,0 +1,22 @@
+import { RASTER_FIGHTERS } from './animation-data.js';
+const FALLBACKS={walkBack:'walk',dash:'run',run:'walk',backhop:'backstep',backstep:'jumpBack',jumpForward:'jump',jumpBack:'jump',prejump:'crouch',landing:'land',land:'crouch',guardLow:'guard',guardHit:'guard',guardLowHit:'guardLow',hitLow:'hit',rise:'crouch',evadeNeutral:'evade',evade:'guard',win:'idle',rage:'win',recoilLight:'recoil',recoilHeavy:'recoil',recoilLow:'recoil',recoil:'guard',throw:'medium',chainStart:'nearMedium',chain:'medium',link:'medium',overhead:'airMedium',airLight:'light',airMedium:'medium',airHeavy:'heavy',airKick:'kick',crouchLight:'light',crouchMedium:'medium',crouchHeavy:'heavy',crouchKick:'kick',upper:'special',weaponFlip:'super',issen:'run',issenFinish:'nearHeavy',super:'heavy',push:'throw',pull:'throw'};
+export const frameDuration = f => Number(f.duration)===0?0:Math.max(1,Number(f.duration)>0?Math.round(f.duration):8);
+const duration=frameDuration,reconstructedLinks=new Map();
+function linkFallback(id,key,asset){
+ const cacheKey=id+':'+key;if(reconstructedLinks.has(cacheKey))return reconstructedLinks.get(cacheKey);
+ // Only reuse source raster poses. Unsupported character-specific rage-link
+ // choreography remains an explicit reconstruction, never a claim of arcade data.
+ const parts=key==='rageLinkFinish'?['nearLight','nearMedium','nearHeavy']:['nearLight','nearMedium','nearLight'];
+ const frames=[],multiHitFrames=[];
+ for(const part of parts){const a=getAnimation(id,part);const active=a.frames.findIndex(f=>f.clsn1?.length);multiHitFrames.push(frames.length+Math.max(0,active));frames.push(...a.frames.map(f=>({...f})));}
+ const a={frames,multiHitFrames,loop:false,key,asset,reconstructed:true,sourceTiming:'Reconstruction from this fighter’s source normal attacks; original rage-link sequence unavailable'};reconstructedLinks.set(cacheKey,a);return a;
+}
+export function getAnimation(id,key){const asset=RASTER_FIGHTERS[id];if(!asset)return null;if(/^rageLink/.test(key)&&!asset.animations[key])return linkFallback(id,key,asset);let k=key;const visited=new Set();while(!asset.animations[k]&&!visited.has(k)){visited.add(k);k=FALLBACKS[k]||'idle';}const anim=asset.animations[k]||asset.animations.idle;return anim?{...anim,key:k,asset}:null;}
+export function motionDuration(id,key){return getAnimation(id,key)?.frames.reduce((n,f)=>n+duration(f),0)||1;}
+export function sampleMotion(id,key,tick=0){const anim=getAnimation(id,key);if(!anim?.frames?.length)return null;const total=anim.frames.reduce((n,f)=>n+duration(f),0);if(total<=0)return null;let time=Math.max(0,Math.floor(tick));time=anim.loop?time%total:Math.min(time,total-1);let index=0;for(;index<anim.frames.length-1;index++){const d=duration(anim.frames[index]);if(time<d)break;time-=d;}const frame=anim.frames[index];const sprite=anim.asset.frames[frame.sprite];return sprite?{frame,sprite,index,animation:anim.key,total,asset:anim.asset}:null;}
+export function frameBoxes(sample,kind){if(!sample)return [];const f=sample.frame;const list=kind==='hit'?(f.hit||f.clsn1||f.hitboxes):(f.hurt||f.clsn2||f.hurtboxes);return Array.isArray(list)?list:[];}
+export function motionTiming(id,key,maxDuration=160){const anim=getAnimation(id,key);if(!anim?.frames?.length||anim.key!==key)return null;let time=0,first=-1,last=0;for(const f of anim.frames){const d=duration(f);if(d>0&&(f.hit||f.clsn1||f.hitboxes)?.length){if(first<0)first=time;last=time+d;}time+=d;}if(first<0||time>maxDuration)return null;return {startup:first+1,active:Math.max(1,last-first),recovery:Math.max(1,time-last),native:true,total:time+1};}
+export function animationKey(p){if(p.frozenAnimation)return p.frozenAnimation;if(p.move?.animation)return p.move.animation;if(p.state==='walk')return p.vx*p.facing<0?'walkBack':p.dash>0?'dash':'walk';if(p.state==='jump')return Math.abs(p.vx)<.1?'jump':p.vx*p.facing>0?'jumpForward':'jumpBack';if(p.state==='guard')return p.guardLow?'guardLowHit':'guardHit';if(p.state==='hit')return p.hitLow?'hitLow':'hit';if(p.state==='recoil')return p.recoilAnimation||'recoil';if(p.state==='evade')return p.circleTarget!=null?'evade':'evadeNeutral';if(p.state==='pickup')return 'crouch';return p.state;}
+export function animationTick(p){if(p.frozenTick!=null)return p.frozenTick;return Math.max(0,p.stateFrame-(p.move?1:0)-(p.move?.animationOffset||0));}
+export function motionInfo(p){const s=sampleMotion(p.id,animationKey(p),animationTick(p));return s?`${s.animation} ${s.index+1}/${getAnimation(p.id,animationKey(p)).frames.length}`:'loading';}
+export {RASTER_FIGHTERS};

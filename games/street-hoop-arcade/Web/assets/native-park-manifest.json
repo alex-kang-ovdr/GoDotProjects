@@ -1,0 +1,729 @@
+{
+  "version": 4,
+  "size": [
+    768,
+    132
+  ],
+  "farCurbY": 120,
+  "method": "Source-region park composition with integer-pixel placement; no scaling, blending or generated scenery.",
+  "losslessSources": [
+    "https://data.spludlow.co.uk/mame/machine/strhoop.png",
+    "OpenRetro screenshots recorded in VISUAL_SOURCES.md"
+  ],
+  "videoSource": "https://www.gamesdatabase.org/Media/SYSTEM/SNK_Neo_Geo_MVS/Video/Formated/Street_Hoop___1994___SNK.mp4",
+  "paletteColorsAvailable": 205,
+  "uniqueOutputColors": 139,
+  "spectatorGroupFullStripRepeats": 0,
+  "regions": [
+    {
+      "source": "native_gameplay",
+      "sourceBox": [
+        75,
+        92,
+        90,
+        117
+      ],
+      "destination": [
+        0,
+        27
+      ],
+      "provenance": "unchanged lossless PNG grass tile",
+      "exactRgb": true,
+      "repeat": "small 15 x 25 ground texture only"
+    },
+    {
+      "source": "native_gameplay",
+      "sourceBox": [
+        8,
+        1,
+        30,
+        28
+      ],
+      "destination": [
+        0,
+        0
+      ],
+      "provenance": "unchanged lossless PNG road tile",
+      "exactRgb": true,
+      "repeat": "22 x 28 path texture"
+    },
+    {
+      "source": "native_gameplay",
+      "sourceBox": [
+        177,
+        27,
+        231,
+        43
+      ],
+      "destination": [
+        0,
+        27
+      ],
+      "provenance": "unchanged lossless PNG rail strip",
+      "exactRgb": true,
+      "repeat": "54 x 16 architectural fence rail"
+    },
+    {
+      "source": "openretro_3",
+      "sourceSha256": "fd99e7350bd56edcf0c15cd4ee9e398d34290f6b5c7ec0c4b3ac5b7bf2f0cdcb",
+      "sourceBox": [
+        0,
+        28,
+        19,
+        120
+      ],
+      "destination": [
+        0,
+        28
+      ],
+      "provenance": "unchanged lossless PNG pixels",
+      "exactRgb": true,
+      "mask": "non-green scenery over common native grass",
+      "sourcePolygon": null,
+      "note": "Left chain-link edge; excludes the separate basket post"
+    },
+    {
+      "source": "decoded frame 300",
+      "sourceSha256": "ba9d65dc06512595d138dc1f64ce2b559752fdf6227b34e9d19d3c0deb17c6ec",
+      "sourceBox": [
+        124,
+        16,
+        228,
+        57
+      ],
+      "destination": [
+        57,
+        -8
+      ],
+      "provenance": "H.264 decoded frame; RGB snapped to nearest color present in the supplied lossless stills",
+      "exactRgb": false,
+      "mask": "source foliage",
+      "sourcePolygon": null,
+      "note": "Source tree foliage cropped below the HUD; crown extends above the output frame"
+    },
+    {
+      "source": "native_gameplay",
+      "sourceSha256": "52c196fa40f88c9324512babfab9cded7ea0d3a6799ec8fae8c816d79c9bb4e2",
+      "sourceBox": [
+        110,
+        30,
+        129,
+        61
+      ],
+      "destination": [
+        94,
+        15
+      ],
+      "provenance": "unchanged lossless PNG pixels",
+      "exactRgb": true,
+      "mask": "traced source region",
+      "sourcePolygon": [
+        [
+          115,
+          30
+        ],
+        [
+          124,
+          30
+        ],
+        [
+          124,
+          42
+        ],
+        [
+          127,
+          51
+        ],
+        [
+          129,
+          57
+        ],
+        [
+          120,
+          61
+        ],
+        [
+          110,
+          56
+        ],
+        [
+          114,
+          47
+        ]
+      ],
+      "note": "Matching original tree trunk, aligned to the visible canopy"
+    },
+    {
+      "source": "native_gameplay",
+      "sourceSha256": "52c196fa40f88c9324512babfab9cded7ea0d3a6799ec8fae8c816d79c9bb4e2",
+      "sourceBox": [
+        154,
+        47,
+        219,
+        81
+      ],
+      "destination": [
+        52,
+        70
+      ],
+      "provenance": "unchanged lossless PNG pixels",
+      "exactRgb": true,
+      "mask": "non-green scenery over common native grass",
+      "sourcePolygon": [
+        [
+          154,
+          47
+        ],
+        [
+          219,
+          47
+        ],
+        [
+          219,
+          81
+        ],
+        [
+          159,
+          81
+        ],
+        [
+          159,
+          62
+        ],
+        [
+          154,
+          62
+        ]
+      ],
+      "note": "Empty bench and bag; trace excludes the nearby spectator arm"
+    },
+    {
+      "source": "decoded frame 730",
+      "sourceSha256": "58f1d57d25025a340ef583214f83edf0add1ce3ee670018b25fbd2955af2231f",
+      "sourceBox": [
+        12,
+        16,
+        54,
+        79
+      ],
+      "destination": [
+        135,
+        55
+      ],
+      "provenance": "H.264 decoded frame; RGB snapped to nearest color present in the supplied lossless stills",
+      "exactRgb": false,
+      "mask": "non-green scenery over common native grass",
+      "sourcePolygon": [
+        [
+          24,
+          16
+        ],
+        [
+          37,
+          16
+        ],
+        [
+          44,
+          24
+        ],
+        [
+          51,
+          30
+        ],
+        [
+          48,
+          40
+        ],
+        [
+          42,
+          44
+        ],
+        [
+          43,
+          58
+        ],
+        [
+          49,
+          68
+        ],
+        [
+          52,
+          73
+        ],
+        [
+          47,
+          77
+        ],
+        [
+          36,
+          75
+        ],
+        [
+          32,
+          67
+        ],
+        [
+          29,
+          70
+        ],
+        [
+          24,
+          77
+        ],
+        [
+          15,
+          77
+        ],
+        [
+          12,
+          73
+        ],
+        [
+          17,
+          66
+        ],
+        [
+          19,
+          52
+        ],
+        [
+          20,
+          44
+        ],
+        [
+          14,
+          39
+        ],
+        [
+          12,
+          30
+        ],
+        [
+          17,
+          25
+        ]
+      ],
+      "note": "Brown-shirt spectator body"
+    },
+    {
+      "source": "decoded frame 785",
+      "sourceSha256": "835bbb19733fb48def2fcdb4b329b422bc81260cba6d2765431797d12d4fda62",
+      "sourceBox": [
+        146,
+        44,
+        159,
+        59
+      ],
+      "destination": [
+        149,
+        50
+      ],
+      "provenance": "H.264 decoded frame; RGB snapped to nearest color present in the supplied lossless stills",
+      "exactRgb": false,
+      "mask": "traced source region",
+      "sourcePolygon": [
+        [
+          148,
+          45
+        ],
+        [
+          155,
+          44
+        ],
+        [
+          159,
+          48
+        ],
+        [
+          158,
+          54
+        ],
+        [
+          153,
+          59
+        ],
+        [
+          148,
+          55
+        ],
+        [
+          146,
+          49
+        ]
+      ],
+      "note": "Unoccluded head of the same brown-shirt spectator replaces HUD-covered head pixels"
+    },
+    {
+      "source": "openretro_1",
+      "sourceSha256": "04f1b346a4e30d10c6f1b2d2ca268fb338b7e1f6a0aec933e26e581273972cce",
+      "sourceBox": [
+        174,
+        16,
+        304,
+        88
+      ],
+      "destination": [
+        215,
+        48
+      ],
+      "provenance": "unchanged lossless PNG pixels",
+      "exactRgb": true,
+      "mask": "non-green scenery over common native grass",
+      "sourcePolygon": null,
+      "note": "Yellow-shirt fan, seated cap spectator, ladder and cross-legged spectator"
+    },
+    {
+      "source": "decoded frame 300",
+      "sourceSha256": "ba9d65dc06512595d138dc1f64ce2b559752fdf6227b34e9d19d3c0deb17c6ec",
+      "sourceBox": [
+        247,
+        25,
+        303,
+        94
+      ],
+      "destination": [
+        276,
+        18
+      ],
+      "provenance": "H.264 decoded frame; RGB snapped to nearest color present in the supplied lossless stills",
+      "exactRgb": false,
+      "mask": "non-green scenery over common native grass",
+      "sourcePolygon": [
+        [
+          253,
+          25
+        ],
+        [
+          303,
+          25
+        ],
+        [
+          303,
+          91
+        ],
+        [
+          247,
+          94
+        ],
+        [
+          247,
+          75
+        ],
+        [
+          252,
+          72
+        ]
+      ],
+      "note": "Captured upper ladder continues the still-source lower ladder without a crop boundary"
+    },
+    {
+      "source": "decoded frame 515",
+      "sourceSha256": "746dd1a87c13ac7d6d370ab28a6d16a5c6651b2c3e649427e20246b887c7d8d5",
+      "sourceBox": [
+        18,
+        26,
+        96,
+        83
+      ],
+      "destination": [
+        350,
+        35
+      ],
+      "provenance": "H.264 decoded frame; RGB snapped to nearest color present in the supplied lossless stills",
+      "exactRgb": false,
+      "mask": "non-green scenery over common native grass",
+      "sourcePolygon": [
+        [
+          33,
+          30
+        ],
+        [
+          42,
+          30
+        ],
+        [
+          46,
+          41
+        ],
+        [
+          52,
+          39
+        ],
+        [
+          56,
+          31
+        ],
+        [
+          63,
+          29
+        ],
+        [
+          68,
+          35
+        ],
+        [
+          72,
+          41
+        ],
+        [
+          76,
+          31
+        ],
+        [
+          83,
+          31
+        ],
+        [
+          89,
+          38
+        ],
+        [
+          90,
+          49
+        ],
+        [
+          87,
+          58
+        ],
+        [
+          88,
+          77
+        ],
+        [
+          83,
+          82
+        ],
+        [
+          73,
+          80
+        ],
+        [
+          71,
+          64
+        ],
+        [
+          64,
+          75
+        ],
+        [
+          59,
+          80
+        ],
+        [
+          52,
+          78
+        ],
+        [
+          52,
+          68
+        ],
+        [
+          44,
+          76
+        ],
+        [
+          40,
+          81
+        ],
+        [
+          33,
+          80
+        ],
+        [
+          30,
+          75
+        ],
+        [
+          29,
+          64
+        ],
+        [
+          23,
+          62
+        ],
+        [
+          23,
+          57
+        ],
+        [
+          27,
+          51
+        ],
+        [
+          25,
+          45
+        ],
+        [
+          29,
+          37
+        ]
+      ],
+      "note": "Three seated spectators, traced to exclude the park path and foreground players"
+    },
+    {
+      "source": "native_gameplay",
+      "sourceSha256": "52c196fa40f88c9324512babfab9cded7ea0d3a6799ec8fae8c816d79c9bb4e2",
+      "sourceBox": [
+        88,
+        26,
+        249,
+        121
+      ],
+      "destination": [
+        476,
+        26
+      ],
+      "provenance": "unchanged lossless PNG pixels",
+      "exactRgb": true,
+      "mask": "non-green scenery over common native grass",
+      "sourcePolygon": null,
+      "note": "One central spectator group, empty bench and bicycle; partial left spectator excluded"
+    },
+    {
+      "source": "native_gameplay",
+      "sourceBox": [
+        75,
+        92,
+        90,
+        117
+      ],
+      "destination": [
+        514,
+        43
+      ],
+      "provenance": "unchanged lossless PNG grass pixels",
+      "exactRgb": true,
+      "note": "Remove the independently animated airborne ball; preserve the bench and spectators."
+    },
+    {
+      "source": "native_gameplay",
+      "sourceSha256": "52c196fa40f88c9324512babfab9cded7ea0d3a6799ec8fae8c816d79c9bb4e2",
+      "sourceBox": [
+        91,
+        16,
+        177,
+        36
+      ],
+      "destination": [
+        479,
+        16
+      ],
+      "provenance": "unchanged lossless PNG pixels",
+      "exactRgb": true,
+      "mask": "source foliage",
+      "sourcePolygon": null,
+      "note": "Central tree canopy"
+    },
+    {
+      "source": "decoded frame 300",
+      "sourceSha256": "ba9d65dc06512595d138dc1f64ce2b559752fdf6227b34e9d19d3c0deb17c6ec",
+      "sourceBox": [
+        124,
+        16,
+        228,
+        57
+      ],
+      "destination": [
+        647,
+        -8
+      ],
+      "provenance": "H.264 decoded frame; RGB snapped to nearest color present in the supplied lossless stills",
+      "exactRgb": false,
+      "mask": "source foliage",
+      "sourcePolygon": null,
+      "note": "Right source tree foliage; crown extends above the output frame"
+    },
+    {
+      "source": "native_gameplay",
+      "sourceSha256": "52c196fa40f88c9324512babfab9cded7ea0d3a6799ec8fae8c816d79c9bb4e2",
+      "sourceBox": [
+        110,
+        30,
+        129,
+        61
+      ],
+      "destination": [
+        684,
+        15
+      ],
+      "provenance": "unchanged lossless PNG pixels",
+      "exactRgb": true,
+      "mask": "traced source region",
+      "sourcePolygon": [
+        [
+          115,
+          30
+        ],
+        [
+          124,
+          30
+        ],
+        [
+          124,
+          42
+        ],
+        [
+          127,
+          51
+        ],
+        [
+          129,
+          57
+        ],
+        [
+          120,
+          61
+        ],
+        [
+          110,
+          56
+        ],
+        [
+          114,
+          47
+        ]
+      ],
+      "note": "Matching original right tree trunk, aligned to the visible canopy"
+    },
+    {
+      "source": "openretro_4",
+      "sourceSha256": "9f235378666a61c185cac17d2c6eec1931f00a6a49ecdf78be071562b130e953",
+      "sourceBox": [
+        273,
+        25,
+        304,
+        120
+      ],
+      "destination": [
+        737,
+        25
+      ],
+      "provenance": "unchanged lossless PNG pixels",
+      "exactRgb": true,
+      "mask": "non-green scenery over common native grass",
+      "sourcePolygon": null,
+      "note": "Right chain-link fence and spectators; upper HUD letters excluded"
+    },
+    {
+      "source": "native_gameplay",
+      "sourceBox": [
+        150,
+        120,
+        210,
+        132
+      ],
+      "destination": [
+        0,
+        120
+      ],
+      "provenance": "unchanged lossless PNG curb strip",
+      "exactRgb": true,
+      "repeat": "60 x 12 curb strip"
+    }
+  ],
+  "limits": [
+    "The original complete stage tile map is unavailable; locations are a composed panorama.",
+    "Several individually recorded scenery regions are recovered from H.264 rather than lossless source pixels.",
+    "Small grass, road, rail and curb textures, one empty bench and two foliage fragments repeat; complete spectator/bench groups do not."
+  ]
+}

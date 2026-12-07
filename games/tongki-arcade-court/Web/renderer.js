@@ -3,6 +3,7 @@
  */
 import {PixelSprites} from './pixel-sprites.js';
 import {PixelFX,FX_CLIPS} from './pixel-fx.js';
+import {drawCharacterPortrait} from './characters.js';
 import {nativeArt,drawNative} from './native-art.js';
 import {box,line,poly,pixelText,scoreDigit} from './pixel-utils.js';
 const W=320,H=224,clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
@@ -52,9 +53,8 @@ export class GameRenderer{
   box(c,x+10,8,4,32,C.black);box(c,x+11,8,1,32,'#6890f8');box(c,x+12,8,1,32,'#0048d8');
   if(!p||hp<=0)return;
   const kind=Number.isFinite(p.kind)?p.kind:index;
-  const face=team?4+(kind%4):[3,0,1,2][kind%4];
   // The original HUD masks the lower face as its HP rail descends.
-  c.save();c.beginPath();c.rect(x,0,24,41);c.clip();drawNative(c,'portrait'+face,x,yy);c.restore();
+  c.save();c.beginPath();c.rect(x,0,24,41);c.clip();drawCharacterPortrait(c,team,kind,x,yy);c.restore();
  }
  player(c,p,t,cam,highlight=false){
   if(p.alive===false&&p.pose!=='down')return;const x=Math.round(p.x-cam),ground=Math.round(p.y);if(x<-32||x>352)return;

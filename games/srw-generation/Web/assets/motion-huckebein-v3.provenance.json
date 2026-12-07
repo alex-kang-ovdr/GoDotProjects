@@ -1,0 +1,468 @@
+{
+  "id": "motion_huckebein",
+  "version": 3,
+  "file": "motion-huckebein-v3.png",
+  "kind": "huckebein",
+  "provenance": "reconstructed",
+  "tool": "Built-in ImageGen",
+  "generatedOn": "2026-12-06",
+  "imageSize": [
+    1024,
+    1536
+  ],
+  "transparent": true,
+  "layout": "Two columns and three rows; six separately painted whole-sprite poses. Runtime crops use measured opaque component bounds; original generated image remains unchanged.",
+  "references": [
+    "reconstructed-huckebein.png",
+    "https://blog.ja.playstation.com/tachyon/sites/7/2016/11/20161110-srwv-15.jpg",
+    "https://www.famitsu.com/images/000/119/986/l_58201ba451cef.jpg"
+  ],
+  "prompt": "Use case: precise-object-edit. Asset type: transparent 2D game sprite animation pose sheet, reconstructed for Super Robot Wars V. Image 1 is the existing reconstructed blue Huckebein game sprite to preserve very closely in character identity, proportions, palette, detailed cel shading and fine outlines. Image 2 is official Huckebein design reference: correct light steel-blue armor, navy chest and feet, red chest insert/chin, yellow V-fin and rectangular vents, green eyes/forehead sensor, two long blue backpack fins, rounded knee mechanics, white-gray mechanical forearms. Image 3 is the actual V battle screenshot, use only robot anatomy/orientation, ignore background and UI. Create ONE atlas of EXACTLY SIX distinct complete full-body blue Huckebein poses in a strict 2-column by 3-row grid of six EQUAL SQUARE cells, total aspect ratio 2:3, ideally 1536x2304. All face LEFT in the same three-quarter camera view. Keep the same compact SD head/body proportions and exact blue/navy/yellow/red/green palette across all six cells. Each full robot and all fins, feet, hands and weapons must fit within at most 82% of its cell with generous transparent gutters; no overlaps. Exact layout: TOP LEFT: PHOTON RIFLE aim, long dark navy beam rifle held level toward left with both hands, feet braced. TOP RIGHT: PHOTON RIFLE recoil, shoulders jerk back and gun tilts slightly up while still facing left, visibly different leg/torso posture. MIDDLE LEFT: ROCHE SABER windup, rifle stowed/absent, right hand raises a short MAGENTA-WHITE beam saber overhead/behind shoulder, left arm balances, torso coiled. MIDDLE RIGHT: ROCHE SABER followthrough, torso lunges left and right arm finishes a downward leftward slash with the magenta-white saber at low angle, rifle absent. BOTTOM LEFT: BLACK HOLE CANNON firing stance, both hands brace a distinctly heavy dark navy rectangular long cannon across torso with large round muzzle pointing left; body leans forward, feet planted; no external blast or black orb. BOTTOM RIGHT: hurt/guard recoil, rifle lowered diagonally, torso pushed back and left arm raised protectively, no damage added. Six genuine 2D painted poses, not rotated duplicates. Preserve head, armor, shoulder fins and original color relationships precisely. Real transparent alpha background; NO scenery, floor, cast shadow, labels, numbers, text, cell borders, checkerboard, watermark, external beam, muzzle flash, particles, speedlines, floating extra weapons or other robots. The short magenta-white saber blade is the only allowed glow.",
+  "notes": [
+    "Reconstructed variants based on original artwork; not extracted original animation frames.",
+    "Idle keeps the existing source image. Six variants cover weapon-specific action and hurt/guard poses.",
+    "Source artwork is preserved unchanged. Crop, facing, pixel sampling and alpha testing happen only at render time.",
+    "No skeletal animation, joint interpolation, limb deformation or frame crossfade."
+  ],
+  "sha256": "28f03369b2ab14cd918471ceac6dcc0bf7ffccb985f3f9c5ffe52a55393bdf78",
+  "frames": [
+    {
+      "kind": "huckebein",
+      "frameId": "huckebein.rifle_aim",
+      "id": "rifle_aim",
+      "frameName": "포톤 라이플 조준",
+      "label": "포톤 라이플 조준",
+      "index": 0,
+      "asset": "motion_huckebein",
+      "crop": [
+        22,
+        19,
+        445,
+        461
+      ],
+      "anchor": [
+        296,
+        480
+      ],
+      "referenceHeight": 470,
+      "facing": -1,
+      "provenance": "reconstructed",
+      "sockets": {
+        "head": [
+          271,
+          164
+        ],
+        "chest": [
+          271,
+          230
+        ],
+        "abdomen": [
+          278,
+          294
+        ],
+        "hand": [
+          194,
+          275
+        ],
+        "muzzle": [
+          26,
+          264
+        ],
+        "weapon": [
+          26,
+          264
+        ],
+        "backpack": [
+          367,
+          135
+        ],
+        "orb": [
+          194,
+          275
+        ],
+        "feet": [
+          296,
+          480
+        ]
+      }
+    },
+    {
+      "kind": "huckebein",
+      "frameId": "huckebein.rifle_recoil",
+      "id": "rifle_recoil",
+      "frameName": "포톤 라이플 반동",
+      "label": "포톤 라이플 반동",
+      "index": 1,
+      "asset": "motion_huckebein",
+      "crop": [
+        545,
+        40,
+        442,
+        442
+      ],
+      "anchor": [
+        802,
+        482
+      ],
+      "referenceHeight": 470,
+      "facing": -1,
+      "provenance": "reconstructed",
+      "sockets": {
+        "head": [
+          778,
+          167
+        ],
+        "chest": [
+          779,
+          229
+        ],
+        "abdomen": [
+          792,
+          290
+        ],
+        "hand": [
+          676,
+          249
+        ],
+        "muzzle": [
+          551,
+          170
+        ],
+        "weapon": [
+          551,
+          170
+        ],
+        "backpack": [
+          905,
+          121
+        ],
+        "orb": [
+          676,
+          249
+        ],
+        "feet": [
+          802,
+          482
+        ]
+      }
+    },
+    {
+      "kind": "huckebein",
+      "frameId": "huckebein.saber_windup",
+      "id": "saber_windup",
+      "frameName": "로슈 세이버 준비",
+      "label": "로슈 세이버 준비",
+      "index": 2,
+      "asset": "motion_huckebein",
+      "crop": [
+        65,
+        529,
+        383,
+        459
+      ],
+      "anchor": [
+        268,
+        988
+      ],
+      "referenceHeight": 470,
+      "facing": -1,
+      "provenance": "reconstructed",
+      "sockets": {
+        "head": [
+          252,
+          701
+        ],
+        "chest": [
+          249,
+          766
+        ],
+        "abdomen": [
+          269,
+          819
+        ],
+        "hand": [
+          150,
+          633
+        ],
+        "muzzle": [
+          150,
+          633
+        ],
+        "weapon": [
+          313,
+          541
+        ],
+        "backpack": [
+          336,
+          646
+        ],
+        "orb": [
+          150,
+          633
+        ],
+        "feet": [
+          268,
+          988
+        ]
+      }
+    },
+    {
+      "kind": "huckebein",
+      "frameId": "huckebein.saber_strike",
+      "id": "saber_strike",
+      "frameName": "로슈 세이버 베기",
+      "label": "로슈 세이버 베기",
+      "index": 3,
+      "asset": "motion_huckebein",
+      "crop": [
+        494,
+        538,
+        514,
+        445
+      ],
+      "anchor": [
+        817,
+        983
+      ],
+      "referenceHeight": 470,
+      "facing": -1,
+      "provenance": "reconstructed",
+      "sockets": {
+        "head": [
+          742,
+          726
+        ],
+        "chest": [
+          776,
+          792
+        ],
+        "abdomen": [
+          810,
+          840
+        ],
+        "hand": [
+          651,
+          828
+        ],
+        "muzzle": [
+          651,
+          828
+        ],
+        "weapon": [
+          502,
+          910
+        ],
+        "backpack": [
+          889,
+          669
+        ],
+        "orb": [
+          651,
+          828
+        ],
+        "feet": [
+          817,
+          983
+        ]
+      }
+    },
+    {
+      "kind": "huckebein",
+      "frameId": "huckebein.blackhole_aim",
+      "id": "blackhole_aim",
+      "frameName": "블랙홀 캐논",
+      "label": "블랙홀 캐논",
+      "index": 4,
+      "asset": "motion_huckebein",
+      "crop": [
+        21,
+        1036,
+        456,
+        467
+      ],
+      "anchor": [
+        295,
+        1503
+      ],
+      "referenceHeight": 470,
+      "facing": -1,
+      "provenance": "reconstructed",
+      "sockets": {
+        "head": [
+          279,
+          1190
+        ],
+        "chest": [
+          279,
+          1247
+        ],
+        "abdomen": [
+          287,
+          1317
+        ],
+        "hand": [
+          194,
+          1303
+        ],
+        "muzzle": [
+          36,
+          1258
+        ],
+        "weapon": [
+          36,
+          1258
+        ],
+        "backpack": [
+          373,
+          1178
+        ],
+        "orb": [
+          36,
+          1258
+        ],
+        "feet": [
+          295,
+          1503
+        ]
+      }
+    },
+    {
+      "kind": "huckebein",
+      "frameId": "huckebein.hurt",
+      "id": "hurt",
+      "frameName": "방어·피격",
+      "label": "방어·피격",
+      "index": 5,
+      "asset": "motion_huckebein",
+      "crop": [
+        542,
+        1037,
+        418,
+        474
+      ],
+      "anchor": [
+        797,
+        1511
+      ],
+      "referenceHeight": 470,
+      "facing": -1,
+      "provenance": "reconstructed",
+      "sockets": {
+        "head": [
+          766,
+          1212
+        ],
+        "chest": [
+          782,
+          1269
+        ],
+        "abdomen": [
+          797,
+          1328
+        ],
+        "hand": [
+          823,
+          1224
+        ],
+        "muzzle": [
+          551,
+          1393
+        ],
+        "weapon": [
+          551,
+          1393
+        ],
+        "backpack": [
+          893,
+          1186
+        ],
+        "orb": [
+          823,
+          1224
+        ],
+        "feet": [
+          797,
+          1511
+        ]
+      }
+    }
+  ],
+  "tracks": {
+    "rifle": {
+      "windup": [
+        [
+          "rifle_aim",
+          12
+        ]
+      ],
+      "attack": [
+        [
+          "rifle_aim",
+          2
+        ],
+        [
+          "rifle_recoil",
+          5
+        ],
+        [
+          "rifle_aim",
+          5
+        ]
+      ],
+      "recoil": [
+        [
+          "rifle_recoil",
+          7
+        ],
+        [
+          "rifle_aim",
+          5
+        ]
+      ]
+    },
+    "saber": {
+      "windup": [
+        [
+          "saber_windup",
+          10
+        ]
+      ],
+      "attack": [
+        [
+          "saber_strike",
+          8
+        ]
+      ],
+      "recoil": [
+        [
+          "saber_strike",
+          10
+        ],
+        [
+          "saber_windup",
+          8
+        ]
+      ]
+    },
+    "blackhole": {
+      "windup": [
+        [
+          "blackhole_aim",
+          24
+        ]
+      ],
+      "attack": [
+        [
+          "blackhole_aim",
+          12
+        ]
+      ],
+      "recoil": [
+        [
+          "blackhole_aim",
+          12
+        ]
+      ]
+    }
+  }
+}

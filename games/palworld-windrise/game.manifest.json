@@ -44,7 +44,7 @@
     "hi": "Gather resources, catch wild pals, upgrade your base, and challenge island bosses."
   },
   "entry": "index.html",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "publishedOn": "2026-12-07",
   "updatedOn": "2026-12-07",
   "tags": [
@@ -82,7 +82,7 @@
     "screenshots": []
   },
   "integration": "native-sdk",
-  "referenceGame": "Palworld Windrise (Google Drive Arcade Archive v02-451bab95)",
+  "referenceGame": "Palworld Windrise (Google Drive Arcade Archive v05-8a585f22, 2026-12-07)",
   "supportedLocales": [
     "ko",
     "en",

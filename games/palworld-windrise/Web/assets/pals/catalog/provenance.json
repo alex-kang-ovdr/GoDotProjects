@@ -1,0 +1,2484 @@
+{
+  "catalog": {
+    "total": 300,
+    "sourceTotal": 299,
+    "baseCount": 204,
+    "variantCount": 84,
+    "collabCount": 11,
+    "cosmeticCount": 1,
+    "source": "https://paldb.cc/en/Pals",
+    "date": "2026-12-06",
+    "sources": [
+      "https://paldb.cc/en/Pals",
+      "https://paldb.cc/ko/Pals",
+      "https://paldb.cc/ko/Partner_Skill",
+      "https://raw.githubusercontent.com/tylercamp/palcalc/main/PalCalc.Model/db.json"
+    ],
+    "dataVersion": "PalDB retrieved 2026-12-06 / PalCalc database v28",
+    "portraitCount": 299,
+    "sharedPortraitCount": 1,
+    "missingPortraitCount": 0,
+    "missingElementCount": 1,
+    "missingWorkCount": 1,
+    "recordedNoWorkCount": 1,
+    "missingPartnerSkillCount": 2,
+    "scope": "204 base Paldeck entries + 84 elemental variants + 11 Terraria collaboration entries + 1 documented Gumoss flower cosmetic form",
+    "tuning": "hp, speed, size, aimHeight and radius are browser-prototype settings; originalStats stores source values."
+  },
+  "characterRights": "Palworld character designs and artwork © Pocketpair, Inc.; Terraria characters © Re-Logic.",
+  "portraitProvenance": "299 public WebP UI portraits are copied unmodified from URLs linked by PalDB. They are publicly served reference artwork, not new original art and not assets extracted locally from game packages. Gumoss flower shares the base Gumoss icon in the source; this is recorded explicitly.",
+  "portraitBytes": 1116852,
+  "portraitFiles": [
+    {
+      "id": "wool",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_SheepBall_icon_normal.webp",
+      "file": "assets/pals/catalog/wool.webp",
+      "bytes": 3140,
+      "sha256": "5a3953e52b6da3ed1526e13e4d1b3619813eb9dee0588853eff4bbf8a8f95edf",
+      "status": "downloaded"
+    },
+    {
+      "id": "cat",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_PinkCat_icon_normal.webp",
+      "file": "assets/pals/catalog/cat.webp",
+      "bytes": 4520,
+      "sha256": "207194e3f680ec104c6dff532978f427b3c334b429e2ab776d97fc4ab3087f78",
+      "status": "downloaded"
+    },
+    {
+      "id": "chikipi",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_ChickenPal_icon_normal.webp",
+      "file": "assets/pals/catalog/chikipi.webp",
+      "bytes": 2806,
+      "sha256": "84b462e3b1d97be2a6808bd7b3572e1668c86b29d30071f5c08925f3a21ec681",
+      "status": "downloaded"
+    },
+    {
+      "id": "sprout",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_Carbunclo_icon_normal.webp",
+      "file": "assets/pals/catalog/sprout.webp",
+      "bytes": 4070,
+      "sha256": "333a7244966547a31f1b45c685c455db9b189c0b4f8302d6c7d2a62095d6a4c0",
+      "status": "downloaded"
+    },
+    {
+      "id": "fuack",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_BluePlatypus_icon_normal.webp",
+      "file": "assets/pals/catalog/fuack.webp",
+      "bytes": 3998,
+      "sha256": "9e016d8cd659f824c7f278a67c3e0d338676b29e15eba8d77316a4ec1ce566a0",
+      "status": "downloaded"
+    },
+    {
+      "id": "fuack-ignis",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_BluePlatypus_Fire_icon_normal.webp",
+      "file": "assets/pals/catalog/fuack-ignis.webp",
+      "bytes": 3724,
+      "sha256": "b1e393a689bc5c95e8ddba6913b47e28a0529ebe87890e23fef65be66994f952",
+      "status": "downloaded"
+    },
+    {
+      "id": "vixy",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_CuteFox_icon_normal.webp",
+      "file": "assets/pals/catalog/vixy.webp",
+      "bytes": 4060,
+      "sha256": "0f05e88cabf2ed63cdf3aa377c9f3a42d25b73eefbdfa16a704a80baaabbccc4",
+      "status": "downloaded"
+    },
+    {
+      "id": "celaray",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_FlyingManta_icon_normal.webp",
+      "file": "assets/pals/catalog/celaray.webp",
+      "bytes": 3478,
+      "sha256": "99aa8db44a7cabf61833827fd2bc1509e09327cd43f15c72598bc6009f70dfd8",
+      "status": "downloaded"
+    },
+    {
+      "id": "celaray-lux",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_FlyingManta_Thunder_icon_normal.webp",
+      "file": "assets/pals/catalog/celaray-lux.webp",
+      "bytes": 3838,
+      "sha256": "56b32a121cb56430e4d5cbe5661449cea9a0ec833262598bdfc7a5524939a0a0",
+      "status": "downloaded"
+    },
+    {
+      "id": "cremis",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_WoolFox_icon_normal.webp",
+      "file": "assets/pals/catalog/cremis.webp",
+      "bytes": 3514,
+      "sha256": "5d7f4deca14453d441fb90ae998de5d296971f351d89cfe6506b53457ccb4de5",
+      "status": "downloaded"
+    },
+    {
+      "id": "croajiro",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_KendoFrog_icon_normal.webp",
+      "file": "assets/pals/catalog/croajiro.webp",
+      "bytes": 2798,
+      "sha256": "9ccdcb4b754b1a206874dbab5d3b792a697834b8067b95cdabf447bcb04e299c",
+      "status": "downloaded"
+    },
+    {
+      "id": "croajiro-noct",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_KendoFrog_Dark_icon_normal.webp",
+      "file": "assets/pals/catalog/croajiro-noct.webp",
+      "bytes": 2752,
+      "sha256": "e1edd500395c8c9c50b28c9d75aed37582283c08f888592b871bcd84709cf06b",
+      "status": "downloaded"
+    },
+    {
+      "id": "herbil",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_LeafMomonga_icon_normal.webp",
+      "file": "assets/pals/catalog/herbil.webp",
+      "bytes": 3758,
+      "sha256": "028459426d0733af7509cfb5e73045b61ac88160ad1560d31a0be9c3c9e62730",
+      "status": "downloaded"
+    },
+    {
+      "id": "teafant",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_Ganesha_icon_normal.webp",
+      "file": "assets/pals/catalog/teafant.webp",
+      "bytes": 3062,
+      "sha256": "b995719f53f14726ca2cfbec42b711705cdbf102ed03ae20c521ff7792688454",
+      "status": "downloaded"
+    },
+    {
+      "id": "gumoss",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_PlantSlime_icon_normal.webp",
+      "file": "assets/pals/catalog/gumoss.webp",
+      "bytes": 2852,
+      "sha256": "9952b6cf03f1438e9785e977b1257d4c01b41124a3cc52a6bd036d2b7b376e2e",
+      "status": "downloaded"
+    },
+    {
+      "id": "pupperai",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_SamuraiDog_icon_normal.webp",
+      "file": "assets/pals/catalog/pupperai.webp",
+      "bytes": 3532,
+      "sha256": "002a850dd736b8d77b0c32856b582d160c8cbde7ecb614dc2b73bb68223a63c9",
+      "status": "downloaded"
+    },
+    {
+      "id": "clovee",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_CloverFairy_icon_normal.webp",
+      "file": "assets/pals/catalog/clovee.webp",
+      "bytes": 3710,
+      "sha256": "315a44f3b1669abd2a8336e261c03efb78e10aa86030760fb4c605d0a060379e",
+      "status": "downloaded"
+    },
+    {
+      "id": "jolthog",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_Hedgehog_icon_normal.webp",
+      "file": "assets/pals/catalog/jolthog.webp",
+      "bytes": 4086,
+      "sha256": "ded3cbe7abc900f21a172be6c1d20475ba2ad817f9c28adcf99f47a63590ce75",
+      "status": "downloaded"
+    },
+    {
+      "id": "jolthog-cryst",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_Hedgehog_Ice_icon_normal.webp",
+      "file": "assets/pals/catalog/jolthog-cryst.webp",
+      "bytes": 3822,
+      "sha256": "590afb504b85a94ea427e76f839ec2c33db73d994068afaab7f34e9b8f41be45",
+      "status": "downloaded"
+    },
+    {
+      "id": "depresso",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_NegativeKoala_icon_normal.webp",
+      "file": "assets/pals/catalog/depresso.webp",
+      "bytes": 3414,
+      "sha256": "b9b14f51dd4e4ad4d8cb24b3c91b46a79269bf8a867f551adcb7fe26d37ec6e8",
+      "status": "downloaded"
+    },
+    {
+      "id": "water",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_Penguin_icon_normal.webp",
+      "file": "assets/pals/catalog/water.webp",
+      "bytes": 3736,
+      "sha256": "81b17a786525dad88a6164b842ec617a81d46edcc1622e381d70ffddd4afe6b8",
+      "status": "downloaded"
+    },
+    {
+      "id": "pengullet-lux",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_Penguin_Electric_icon_normal.webp",
+      "file": "assets/pals/catalog/pengullet-lux.webp",
+      "bytes": 3242,
+      "sha256": "cce7558c42a5feed9ecd3337f7043f3a2b494ed8a6b0935873ea73cbf4f91c4e",
+      "status": "downloaded"
+    },
+    {
+      "id": "penking",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_CaptainPenguin_icon_normal.webp",
+      "file": "assets/pals/catalog/penking.webp",
+      "bytes": 3898,
+      "sha256": "a3e4902a59025dcda656937e2cb73a9a188e6505fb022e37ea3c5d4e87083a98",
+      "status": "downloaded"
+    },
+    {
+      "id": "penking-lux",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_CaptainPenguin_Black_icon_normal.webp",
+      "file": "assets/pals/catalog/penking-lux.webp",
+      "bytes": 3804,
+      "sha256": "e44715357b7c700b043a1d904204c58479d2a53b6a4ad070778565d4c631a8bc",
+      "status": "downloaded"
+    },
+    {
+      "id": "hoocrates",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_WizardOwl_icon_normal.webp",
+      "file": "assets/pals/catalog/hoocrates.webp",
+      "bytes": 3458,
+      "sha256": "b7d7b12229d4bea05a0ae090fbc6c17e26a6e2fb2d3956fe40376d3316b0ee27",
+      "status": "downloaded"
+    },
+    {
+      "id": "melpaca",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_Alpaca_icon_normal.webp",
+      "file": "assets/pals/catalog/melpaca.webp",
+      "bytes": 2590,
+      "sha256": "5d69dc294af3fc87b29e29516fb19db77702180a5dd7bc60c9049516d02f81b2",
+      "status": "downloaded"
+    },
+    {
+      "id": "kingpaca",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_KingAlpaca_icon_normal.webp",
+      "file": "assets/pals/catalog/kingpaca.webp",
+      "bytes": 3246,
+      "sha256": "5201ed1ad93deb9a95fa277db2b17da49364914041f8ca73a41756a97c806c7f",
+      "status": "downloaded"
+    },
+    {
+      "id": "kingpaca-cryst",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_KingAlpaca_Ice_icon_normal.webp",
+      "file": "assets/pals/catalog/kingpaca-cryst.webp",
+      "bytes": 2902,
+      "sha256": "10f737e846df45d007b3e3bc4c887d8178be2da2128349131189820857749441",
+      "status": "downloaded"
+    },
+    {
+      "id": "daedream",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_DreamDemon_icon_normal.webp",
+      "file": "assets/pals/catalog/daedream.webp",
+      "bytes": 3530,
+      "sha256": "296c7006ea77f752f260c025295a01079b79fd3d2a76a2061f5c0a50dcbfb14f",
+      "status": "downloaded"
+    },
+    {
+      "id": "tanzee",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_Monkey_icon_normal.webp",
+      "file": "assets/pals/catalog/tanzee.webp",
+      "bytes": 4712,
+      "sha256": "35b310393b5835868b8617a2d42c461b0bee71c64866ea4a668f89d9a97c9dd9",
+      "status": "downloaded"
+    },
+    {
+      "id": "tanzee-ignis",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_Monkey_Fire_icon_normal.webp",
+      "file": "assets/pals/catalog/tanzee-ignis.webp",
+      "bytes": 4680,
+      "sha256": "1c0d84ae68115bb2cfae17b2e3c4ae8d9e0319153f0ce7f3a998ccfef356e964",
+      "status": "downloaded"
+    },
+    {
+      "id": "nox",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_NightFox_icon_normal.webp",
+      "file": "assets/pals/catalog/nox.webp",
+      "bytes": 4148,
+      "sha256": "0a3ff1f9536483202f07228b0efabaeb082e3fe0e0fe02bee53bee1bb82dde56",
+      "status": "downloaded"
+    },
+    {
+      "id": "flambelle",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_LavaGirl_icon_normal.webp",
+      "file": "assets/pals/catalog/flambelle.webp",
+      "bytes": 3140,
+      "sha256": "d594f3151de3d8d8da9fe64a89b3fc0c355956e82f9d574d1c0bb10496cbd54e",
+      "status": "downloaded"
+    },
+    {
+      "id": "rooby",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_FlameBambi_icon_normal.webp",
+      "file": "assets/pals/catalog/rooby.webp",
+      "bytes": 4220,
+      "sha256": "a4a9636a461542442266337a3a82ef7ad41fbefe7e095aa773e9fda8c993ce6c",
+      "status": "downloaded"
+    },
+    {
+      "id": "mau",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_Bastet_icon_normal.webp",
+      "file": "assets/pals/catalog/mau.webp",
+      "bytes": 2762,
+      "sha256": "460a9825f3522748f0f4acdc36cd17a95c8afd81eed81c5e3221a0186ac787e0",
+      "status": "downloaded"
+    },
+    {
+      "id": "mau-cryst",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_Bastet_Ice_icon_normal.webp",
+      "file": "assets/pals/catalog/mau-cryst.webp",
+      "bytes": 3396,
+      "sha256": "70fb8ba3a427a1d5869aace0684fdd695f88d17a9033a7be1dd552902100ae35",
+      "status": "downloaded"
+    },
+    {
+      "id": "rushoar",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_Boar_icon_normal.webp",
+      "file": "assets/pals/catalog/rushoar.webp",
+      "bytes": 3734,
+      "sha256": "accd5b89625a9fccbf41f1e58674800589db52a4f3166510f2b7f05df381b622",
+      "status": "downloaded"
+    },
+    {
+      "id": "fox",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_Kitsunebi_icon_normal.webp",
+      "file": "assets/pals/catalog/fox.webp",
+      "bytes": 4234,
+      "sha256": "65b4d4bb50f07f5fe5652cb969fd7c1fd6b3c611d034db97fb1fb88c47e4bca6",
+      "status": "downloaded"
+    },
+    {
+      "id": "foxparks-cryst",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_Kitsunebi_Ice_icon_normal.webp",
+      "file": "assets/pals/catalog/foxparks-cryst.webp",
+      "bytes": 3842,
+      "sha256": "99883adba53729354559ac6964445ac02f663dbc5a8a28908f0f4ec69e9f2c48",
+      "status": "downloaded"
+    },
+    {
+      "id": "killamari",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_NegativeOctopus_icon_normal.webp",
+      "file": "assets/pals/catalog/killamari.webp",
+      "bytes": 3258,
+      "sha256": "f97d557d8f9c483a42b07d75e3ea2cb515319fda98fce6958eb731d695015777",
+      "status": "downloaded"
+    },
+    {
+      "id": "killamari-primo",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_NegativeOctopus_Neutral_icon_normal.webp",
+      "file": "assets/pals/catalog/killamari-primo.webp",
+      "bytes": 3596,
+      "sha256": "dc22569db725ccb0d6555891aae46cf7c7b20e70c2aaf4b6563182c9368c0bf3",
+      "status": "downloaded"
+    },
+    {
+      "id": "fuddler",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_CuteMole_icon_normal.webp",
+      "file": "assets/pals/catalog/fuddler.webp",
+      "bytes": 3702,
+      "sha256": "17a18ba249b8b0d71a0a3df9908c9925fa09af24413f3788b65bdd8cc47a05c5",
+      "status": "downloaded"
+    },
+    {
+      "id": "eikthyrdeer",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_Deer_icon_normal.webp",
+      "file": "assets/pals/catalog/eikthyrdeer.webp",
+      "bytes": 4628,
+      "sha256": "99be4e7507a2f10fd119a8e10770307aafcf538d038a610a9780df5ad4ce2d82",
+      "status": "downloaded"
+    },
+    {
+      "id": "eikthyrdeer-terra",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_Deer_Ground_icon_normal.webp",
+      "file": "assets/pals/catalog/eikthyrdeer-terra.webp",
+      "bytes": 4582,
+      "sha256": "f03959a032078e18333ec763bba902b35e60a1b24c9480a6b0865bb260698c50",
+      "status": "downloaded"
+    },
+    {
+      "id": "direhowl",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_Garm_icon_normal.webp",
+      "file": "assets/pals/catalog/direhowl.webp",
+      "bytes": 3248,
+      "sha256": "8cd4c401ac9595dca32bde0c541a5bd0b18309513c4e16795c6b2b6bbe0a839d",
+      "status": "downloaded"
+    },
+    {
+      "id": "caprity",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_BerryGoat_icon_normal.webp",
+      "file": "assets/pals/catalog/caprity.webp",
+      "bytes": 3512,
+      "sha256": "5adf9d9fd258964e3f7fc7deedcd5cefd7cca8d901849082ba10fb9eea978750",
+      "status": "downloaded"
+    },
+    {
+      "id": "caprity-noct",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_BerryGoat_Dark_icon_normal.webp",
+      "file": "assets/pals/catalog/caprity-noct.webp",
+      "bytes": 3340,
+      "sha256": "03d87a35be8fe1dae7f700f5fe9276454b6d3ddb5b99531064249b7fc3df0fdc",
+      "status": "downloaded"
+    },
+    {
+      "id": "swee",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_MopBaby_icon_normal.webp",
+      "file": "assets/pals/catalog/swee.webp",
+      "bytes": 2392,
+      "sha256": "2eb1447e9a40b1b49aca3396ed6410e25cc0c7481faa1d35e1a6a719d12644ed",
+      "status": "downloaded"
+    },
+    {
+      "id": "sweepa",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_MopKing_icon_normal.webp",
+      "file": "assets/pals/catalog/sweepa.webp",
+      "bytes": 2362,
+      "sha256": "05b1af5aa455369dc30ddb62a48a01f04d64a6532036d9cf49166ac0b3db61a4",
+      "status": "downloaded"
+    },
+    {
+      "id": "turtacle",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_TentacleTurtle_icon_normal.webp",
+      "file": "assets/pals/catalog/turtacle.webp",
+      "bytes": 4482,
+      "sha256": "36efbdbdbbe157bbe7c04d9067a52b88b9dcbd1ea26ab2ca7a226e6114411579",
+      "status": "downloaded"
+    },
+    {
+      "id": "turtacle-terra",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_TentacleTurtle_Ground_icon_normal.webp",
+      "file": "assets/pals/catalog/turtacle-terra.webp",
+      "bytes": 4386,
+      "sha256": "a357f4b118572ab8448c75ec30f48f691435d25375b099e0be4781f99063b818",
+      "status": "downloaded"
+    },
+    {
+      "id": "hangyu",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_WindChimes_icon_normal.webp",
+      "file": "assets/pals/catalog/hangyu.webp",
+      "bytes": 2778,
+      "sha256": "1f762f23a95ad7d8401ed7b127be6b5fed4515869458608767304a5d35c5e1fe",
+      "status": "downloaded"
+    },
+    {
+      "id": "hangyu-cryst",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_WindChimes_Ice_icon_normal.webp",
+      "file": "assets/pals/catalog/hangyu-cryst.webp",
+      "bytes": 2616,
+      "sha256": "217fc6ff93c705e4ab602e3077b9fe6a76a2a0add8274d80a4038adc23b416d5",
+      "status": "downloaded"
+    },
+    {
+      "id": "woolipop",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_SweetsSheep_icon_normal.webp",
+      "file": "assets/pals/catalog/woolipop.webp",
+      "bytes": 3764,
+      "sha256": "2a74ff14bd6811266b1d9e533ee6c6b655bd79df0436baaf42aefe5e317ed52f",
+      "status": "downloaded"
+    },
+    {
+      "id": "woolipop-terra",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_SweetsSheep_Ground_icon_normal.webp",
+      "file": "assets/pals/catalog/woolipop-terra.webp",
+      "bytes": 4022,
+      "sha256": "5958c9fd00b97d671613699c63bee6a15aa9aff25bb8947a5c621fdd789476c9",
+      "status": "downloaded"
+    },
+    {
+      "id": "mozzarina",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_CowPal_icon_normal.webp",
+      "file": "assets/pals/catalog/mozzarina.webp",
+      "bytes": 3256,
+      "sha256": "72ea5e4234a6be21527c8622952df724cdb3cd1e533b6ed00fce89806ba47ad0",
+      "status": "downloaded"
+    },
+    {
+      "id": "azurobe",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_BlueDragon_icon_normal.webp",
+      "file": "assets/pals/catalog/azurobe.webp",
+      "bytes": 3226,
+      "sha256": "fa1b45490a449074fa957582150293226b38f41e3386089a5e90d25e17340101",
+      "status": "downloaded"
+    },
+    {
+      "id": "azurobe-cryst",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_BlueDragon_Ice_icon_normal.webp",
+      "file": "assets/pals/catalog/azurobe-cryst.webp",
+      "bytes": 3308,
+      "sha256": "833c3d980f334ce662fd59821b91b0690d02c1ac822172610067bb2513dc4006",
+      "status": "downloaded"
+    },
+    {
+      "id": "sparkit",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_ElecCat_icon_normal.webp",
+      "file": "assets/pals/catalog/sparkit.webp",
+      "bytes": 5240,
+      "sha256": "e5682c60a5899ba55708510fe848a424048c986b1fdb74b6f76f050bf46c7ff9",
+      "status": "downloaded"
+    },
+    {
+      "id": "kelpsea",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_Kelpie_icon_normal.webp",
+      "file": "assets/pals/catalog/kelpsea.webp",
+      "bytes": 2890,
+      "sha256": "73bb80addc9030d22a2a793caea70eb8c83c754cc1047fce2a9d268c7c9adf72",
+      "status": "downloaded"
+    },
+    {
+      "id": "kelpsea-ignis",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_Kelpie_Fire_icon_normal.webp",
+      "file": "assets/pals/catalog/kelpsea-ignis.webp",
+      "bytes": 2698,
+      "sha256": "54da7e173f159d962074e8eb8e8e3ca936debf7bd60d35034b986241205b9c1f",
+      "status": "downloaded"
+    },
+    {
+      "id": "ribbuny",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_PinkRabbit_icon_normal.webp",
+      "file": "assets/pals/catalog/ribbuny.webp",
+      "bytes": 3616,
+      "sha256": "856070333a05faabf01c3f97d773c4a5c43df37c11e8fc9c008f17b4df648560",
+      "status": "downloaded"
+    },
+    {
+      "id": "ribbuny-botan",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_PinkRabbit_Grass_icon_normal.webp",
+      "file": "assets/pals/catalog/ribbuny-botan.webp",
+      "bytes": 3802,
+      "sha256": "7cf9a21b7d19cc6809b6287ca99ce1acd27ed0f697e1a8b4025e52b9af3197a8",
+      "status": "downloaded"
+    },
+    {
+      "id": "jelliette",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_JellyfishFairy_icon_normal.webp",
+      "file": "assets/pals/catalog/jelliette.webp",
+      "bytes": 4078,
+      "sha256": "430627d92dab9cf92b626bd6ea162a73215fe1c5749a98f1f3c434acae4769f3",
+      "status": "downloaded"
+    },
+    {
+      "id": "jellroy",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_JellyfishGhost_icon_normal.webp",
+      "file": "assets/pals/catalog/jellroy.webp",
+      "bytes": 4036,
+      "sha256": "7e839de594562c341a708cb063fff4de7ac6058f27cc51e615042947a6cdc46e",
+      "status": "downloaded"
+    },
+    {
+      "id": "amione",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_ClioneTwins_icon_normal.webp",
+      "file": "assets/pals/catalog/amione.webp",
+      "bytes": 4970,
+      "sha256": "0f40f8d889f24d314aaa144f0553cb801346ce6f229b57a8cb43b9c3f9f61c36",
+      "status": "downloaded"
+    },
+    {
+      "id": "gloopie",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_OctopusGirl_icon_normal.webp",
+      "file": "assets/pals/catalog/gloopie.webp",
+      "bytes": 3238,
+      "sha256": "273c81a3f51b43891123efee543117e11ac68f99c00247c055a7dee42b4fe959",
+      "status": "downloaded"
+    },
+    {
+      "id": "gloopie-primo",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_OctopusGirl_Neutral_icon_normal.webp",
+      "file": "assets/pals/catalog/gloopie-primo.webp",
+      "bytes": 3704,
+      "sha256": "542d67a3af4a510708fa32d10ea7b6f63532f20d1aec9f8376ac1b51c874d6a3",
+      "status": "downloaded"
+    },
+    {
+      "id": "galeclaw",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_Eagle_icon_normal.webp",
+      "file": "assets/pals/catalog/galeclaw.webp",
+      "bytes": 3400,
+      "sha256": "23fccf4649994394c147a4914e0829962027057a6871da424b84bfb39cc47205",
+      "status": "downloaded"
+    },
+    {
+      "id": "wispaw",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_GhostBlackCat_icon_normal.webp",
+      "file": "assets/pals/catalog/wispaw.webp",
+      "bytes": 5888,
+      "sha256": "9877a9b80d0b52ae3030d10c222c61794a3eb5ca61c6380b5efe24d9d7b2add4",
+      "status": "downloaded"
+    },
+    {
+      "id": "nitewing",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_HawkBird_icon_normal.webp",
+      "file": "assets/pals/catalog/nitewing.webp",
+      "bytes": 4386,
+      "sha256": "0e68da772d2c431c7bc821add3fad7c4ec1f84065a73b73d1e58c7bc105f0b85",
+      "status": "downloaded"
+    },
+    {
+      "id": "tombat",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_CatBat_icon_normal.webp",
+      "file": "assets/pals/catalog/tombat.webp",
+      "bytes": 4192,
+      "sha256": "2c8c32f3dd460af17b0e31e0750c4a94449e87bd17d7f9bf16948fd1a564c46a",
+      "status": "downloaded"
+    },
+    {
+      "id": "tocotoco",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_ColorfulBird_icon_normal.webp",
+      "file": "assets/pals/catalog/tocotoco.webp",
+      "bytes": 3216,
+      "sha256": "172c9a9a423a58f2b0b3bee6d784382ea854b70a24269e6edbdee7996d448d17",
+      "status": "downloaded"
+    },
+    {
+      "id": "univolt",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_Kirin_icon_normal.webp",
+      "file": "assets/pals/catalog/univolt.webp",
+      "bytes": 4426,
+      "sha256": "7e7e2ca1d41d9d9673b3a46c3306c33bfad5ee1af2eee5b478695b101374b167",
+      "status": "downloaded"
+    },
+    {
+      "id": "univolt-cryst",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_Kirin_Ice_icon_normal.webp",
+      "file": "assets/pals/catalog/univolt-cryst.webp",
+      "bytes": 3988,
+      "sha256": "ff04c41ce6120bab3076bb9bc685e377b49878d8d2eda90b924046bfd3d86fad",
+      "status": "downloaded"
+    },
+    {
+      "id": "gobfin",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_SharkKid_icon_normal.webp",
+      "file": "assets/pals/catalog/gobfin.webp",
+      "bytes": 3724,
+      "sha256": "6d69d6df385eb02eecdf77c58b2dea59c0e9372be0c7bc76e99db6e905fcab67",
+      "status": "downloaded"
+    },
+    {
+      "id": "gobfin-ignis",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_SharkKid_Fire_icon_normal.webp",
+      "file": "assets/pals/catalog/gobfin-ignis.webp",
+      "bytes": 3656,
+      "sha256": "17f19a69b1d35b2c7e411f65f44bd5cd3c300e5e5e70bea1b2abc396dbc0504b",
+      "status": "downloaded"
+    },
+    {
+      "id": "loupmoon",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_Werewolf_icon_normal.webp",
+      "file": "assets/pals/catalog/loupmoon.webp",
+      "bytes": 3596,
+      "sha256": "31bbefe8daeea95b4f332a41ee007ad042f52e9a2fc5a6be563c3988e30e69ec",
+      "status": "downloaded"
+    },
+    {
+      "id": "loupmoon-cryst",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_Werewolf_Ice_icon_normal.webp",
+      "file": "assets/pals/catalog/loupmoon-cryst.webp",
+      "bytes": 4332,
+      "sha256": "09a060c71c13d0668ba54dbe0ddd202e9eb1843d52420e778f96c1fe9bc2649b",
+      "status": "downloaded"
+    },
+    {
+      "id": "cawgnito",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_DarkCrow_icon_normal.webp",
+      "file": "assets/pals/catalog/cawgnito.webp",
+      "bytes": 2668,
+      "sha256": "5f4dde8c48acb563395aa55a5cc304b77797b55a655355edf820b3197d6c76a0",
+      "status": "downloaded"
+    },
+    {
+      "id": "arsox",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_FlameBuffalo_icon_normal.webp",
+      "file": "assets/pals/catalog/arsox.webp",
+      "bytes": 4044,
+      "sha256": "51505cb9589ebc0bed5b1484d0ba343258edc6bdb4a9967726ad1ccb4bee7b87",
+      "status": "downloaded"
+    },
+    {
+      "id": "muffly",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_FluffyBird_icon_normal.webp",
+      "file": "assets/pals/catalog/muffly.webp",
+      "bytes": 3078,
+      "sha256": "bd41f1a409fca9ab5a37ca2491c8d11796e0eab3b663ecf54875800eddac30f2",
+      "status": "downloaded"
+    },
+    {
+      "id": "bristla",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_LittleBriarRose_icon_normal.webp",
+      "file": "assets/pals/catalog/bristla.webp",
+      "bytes": 4056,
+      "sha256": "bd52f75625c53aa0066b7f8a365fc89df2431c00922c65cfff98c2c2652d1ee2",
+      "status": "downloaded"
+    },
+    {
+      "id": "cinnamoth",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_CuteButterfly_icon_normal.webp",
+      "file": "assets/pals/catalog/cinnamoth.webp",
+      "bytes": 4262,
+      "sha256": "2d6444f4181bfcd1418147826e43923a20980ebdcc2fde678c9b4fd5c6e03262",
+      "status": "downloaded"
+    },
+    {
+      "id": "puffolt",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_ElecPomeranian_icon_normal.webp",
+      "file": "assets/pals/catalog/puffolt.webp",
+      "bytes": 3162,
+      "sha256": "091e41801b1a9ca4d4388a389f7ee673604af901bed9c6d2a0d8c4fa8e7936cb",
+      "status": "downloaded"
+    },
+    {
+      "id": "elphidran",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_FairyDragon_icon_normal.webp",
+      "file": "assets/pals/catalog/elphidran.webp",
+      "bytes": 3172,
+      "sha256": "a02d2c9acefa3a3ff255391ec1231b70bdf46d859dd123b0528e8545d7da14af",
+      "status": "downloaded"
+    },
+    {
+      "id": "elphidran-aqua",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_FairyDragon_Water_icon_normal.webp",
+      "file": "assets/pals/catalog/elphidran-aqua.webp",
+      "bytes": 2736,
+      "sha256": "9f9829461e6d0df6ef8637e294a22a000af46d04130e21efbbd9aff415981e1d",
+      "status": "downloaded"
+    },
+    {
+      "id": "vanwyrm",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_BirdDragon_icon_normal.webp",
+      "file": "assets/pals/catalog/vanwyrm.webp",
+      "bytes": 3194,
+      "sha256": "80eb6b4f0e1968976c271a4ca5ce75aff90ecc52e608108b04f68485932a09cd",
+      "status": "downloaded"
+    },
+    {
+      "id": "vanwyrm-cryst",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_BirdDragon_Ice_icon_normal.webp",
+      "file": "assets/pals/catalog/vanwyrm-cryst.webp",
+      "bytes": 3736,
+      "sha256": "70fcb5a03d675346582e5c7186df830879099a0b5c9d7508c5f1da10e0ae2ac8",
+      "status": "downloaded"
+    },
+    {
+      "id": "felbat",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_CatVampire_icon_normal.webp",
+      "file": "assets/pals/catalog/felbat.webp",
+      "bytes": 2892,
+      "sha256": "b0d70b811f5688e25eb67a1a28774a4abdb0a44711dddf5a285b45a870564902",
+      "status": "downloaded"
+    },
+    {
+      "id": "vaelet",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_VioletFairy_icon_normal.webp",
+      "file": "assets/pals/catalog/vaelet.webp",
+      "bytes": 3716,
+      "sha256": "55ca46c603060e87ae58afa96fc9cbd16b0239f28b2e61987663ce263ca7a1da",
+      "status": "downloaded"
+    },
+    {
+      "id": "beegarde",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_SoldierBee_icon_normal.webp",
+      "file": "assets/pals/catalog/beegarde.webp",
+      "bytes": 4192,
+      "sha256": "949a6adf13959e590beaed160e6c2c98fcec5cb42273f93dd8c91fe648f6315b",
+      "status": "downloaded"
+    },
+    {
+      "id": "elizabee",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_QueenBee_icon_normal.webp",
+      "file": "assets/pals/catalog/elizabee.webp",
+      "bytes": 4144,
+      "sha256": "f959700d064a9b82aa443baa6307b54ba62d4c3b32b236bc4a66f5590e7bb4b3",
+      "status": "downloaded"
+    },
+    {
+      "id": "lovander",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_PinkLizard_icon_normal.webp",
+      "file": "assets/pals/catalog/lovander.webp",
+      "bytes": 3930,
+      "sha256": "0c9c0f3aa4fe5fa77d60ac0f115d7205f9dac9948d6ce2a1e1365ee31cbe0ee2",
+      "status": "downloaded"
+    },
+    {
+      "id": "grintale",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_NaughtyCat_icon_normal.webp",
+      "file": "assets/pals/catalog/grintale.webp",
+      "bytes": 3718,
+      "sha256": "edd4f0ad75b3b6b98e0803c10ce2d017f553bfde865d917ed9e31a916939c733",
+      "status": "downloaded"
+    },
+    {
+      "id": "tarantriss",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_PurpleSpider_icon_normal.webp",
+      "file": "assets/pals/catalog/tarantriss.webp",
+      "bytes": 4880,
+      "sha256": "3bea6dbbf755387120a40f87310ae6cff3d03ff80ea9a6caccc1909f354f23df",
+      "status": "downloaded"
+    },
+    {
+      "id": "polapup",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_IceSeal_icon_normal.webp",
+      "file": "assets/pals/catalog/polapup.webp",
+      "bytes": 2552,
+      "sha256": "76c2c6f90946f2550650439050523c1b8644c775c2e66b4b79d9f5fec00361e3",
+      "status": "downloaded"
+    },
+    {
+      "id": "polapup-terra",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_IceSeal_Ground_icon_normal.webp",
+      "file": "assets/pals/catalog/polapup-terra.webp",
+      "bytes": 2134,
+      "sha256": "5ebd37e29008438083e20ea7c7e8c2de26d94a25a3c5ceefdc1e510bed2b9fa0",
+      "status": "downloaded"
+    },
+    {
+      "id": "leezpunk",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_LizardMan_icon_normal.webp",
+      "file": "assets/pals/catalog/leezpunk.webp",
+      "bytes": 3096,
+      "sha256": "d868f415252ab5e2c4fc90fe77e5fc42bf4a7914ab3bd77a9ac754a0f0b95035",
+      "status": "downloaded"
+    },
+    {
+      "id": "leezpunk-ignis",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_LizardMan_Fire_icon_normal.webp",
+      "file": "assets/pals/catalog/leezpunk-ignis.webp",
+      "bytes": 3268,
+      "sha256": "a11a1c47f60a92d8f91a21ee2ea6ec18ab8c08f99c4a37909812c59e0f92748c",
+      "status": "downloaded"
+    },
+    {
+      "id": "gorirat",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_Gorilla_icon_normal.webp",
+      "file": "assets/pals/catalog/gorirat.webp",
+      "bytes": 3134,
+      "sha256": "687a69e2670bd1f612aa53f2e57be7d2bfbfa486979a451ad0eda51088e07e0b",
+      "status": "downloaded"
+    },
+    {
+      "id": "gorirat-terra",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_Gorilla_Ground_icon_normal.webp",
+      "file": "assets/pals/catalog/gorirat-terra.webp",
+      "bytes": 3264,
+      "sha256": "db3a0eb8c04d4ee7b0d255041cb7626fc8c6ac4f86d0309c44c53f8e0f695c17",
+      "status": "downloaded"
+    },
+    {
+      "id": "surfent",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_Serpent_icon_normal.webp",
+      "file": "assets/pals/catalog/surfent.webp",
+      "bytes": 2920,
+      "sha256": "a8319693a9033740aa53744b1ae587600e38d58b70a62a976d28209b06b16329",
+      "status": "downloaded"
+    },
+    {
+      "id": "surfent-terra",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_Serpent_Ground_icon_normal.webp",
+      "file": "assets/pals/catalog/surfent-terra.webp",
+      "bytes": 3418,
+      "sha256": "acc57da657b9c2655b3bd610960569beadc92488ace6650b7d2628d327e47ff4",
+      "status": "downloaded"
+    },
+    {
+      "id": "robinquill",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_RobinHood_icon_normal.webp",
+      "file": "assets/pals/catalog/robinquill.webp",
+      "bytes": 3544,
+      "sha256": "3a50937ee538fa430e2882f93dae304cf2b6ae908c5952c2622e8e394483e74a",
+      "status": "downloaded"
+    },
+    {
+      "id": "robinquill-terra",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_RobinHood_Ground_icon_normal.webp",
+      "file": "assets/pals/catalog/robinquill-terra.webp",
+      "bytes": 3650,
+      "sha256": "e6a9687089f090730dd440b24b331a02b8f5272d3a798eeb4ac4d2a78f943052",
+      "status": "downloaded"
+    },
+    {
+      "id": "flopie",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_FlowerRabbit_icon_normal.webp",
+      "file": "assets/pals/catalog/flopie.webp",
+      "bytes": 4598,
+      "sha256": "0dc5843de62fb6765c102b7438de81433bf7a243589c9941c6c55556e0f21fdf",
+      "status": "downloaded"
+    },
+    {
+      "id": "wixen",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_FoxMage_icon_normal.webp",
+      "file": "assets/pals/catalog/wixen.webp",
+      "bytes": 3998,
+      "sha256": "bca6f518f4465956216dfdd63723257100d2c171d7fe92d74dc7d05532a2f338",
+      "status": "downloaded"
+    },
+    {
+      "id": "wixen-noct",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_FoxMage_Dark_icon_normal.webp",
+      "file": "assets/pals/catalog/wixen-noct.webp",
+      "bytes": 3728,
+      "sha256": "97553e7356f12ab9650b031926f46af4efb66c85856c681ea8cda78c13ee31a3",
+      "status": "downloaded"
+    },
+    {
+      "id": "katress",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_CatMage_icon_normal.webp",
+      "file": "assets/pals/catalog/katress.webp",
+      "bytes": 3312,
+      "sha256": "26ae46635f501368dde05cd2b1a7a362bc5155ac99a5551ad7d3dea1f7b7e8b0",
+      "status": "downloaded"
+    },
+    {
+      "id": "katress-ignis",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_CatMage_Fire_icon_normal.webp",
+      "file": "assets/pals/catalog/katress-ignis.webp",
+      "bytes": 3572,
+      "sha256": "86b49ed5cd226a5e1c5697e35a586559198dfc994293ca6471c0b4e4c4bda993",
+      "status": "downloaded"
+    },
+    {
+      "id": "helzephyr",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_HadesBird_icon_normal.webp",
+      "file": "assets/pals/catalog/helzephyr.webp",
+      "bytes": 3514,
+      "sha256": "c39bc94fe1b3ca0cbf585e36d5d191c6ab74e0cf4dd9bdb12271607b44858fbf",
+      "status": "downloaded"
+    },
+    {
+      "id": "helzephyr-lux",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_HadesBird_Electric_icon_normal.webp",
+      "file": "assets/pals/catalog/helzephyr-lux.webp",
+      "bytes": 3708,
+      "sha256": "a7fe5ac500efbe71741d379673c63dbd4eaf420ff3264960469179e8711728fd",
+      "status": "downloaded"
+    },
+    {
+      "id": "elgrove",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_GrassMinotaur_icon_normal.webp",
+      "file": "assets/pals/catalog/elgrove.webp",
+      "bytes": 4184,
+      "sha256": "bde8a8f53ce8497b69643c4ec091834fcd6a4e29fd02b58becea2b445edff25a",
+      "status": "downloaded"
+    },
+    {
+      "id": "elgrove-cryst",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_GrassMinotaur_Ice_icon_normal.webp",
+      "file": "assets/pals/catalog/elgrove-cryst.webp",
+      "bytes": 4146,
+      "sha256": "7fd2e9255a2393c6b16786a44b221dc73b9ffefa538830a5f2877a5ea9d44cef",
+      "status": "downloaded"
+    },
+    {
+      "id": "lunaris",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_Mutant_icon_normal.webp",
+      "file": "assets/pals/catalog/lunaris.webp",
+      "bytes": 3364,
+      "sha256": "71f17f0eec7f0dd219eba3b67f4462c75bb903eb8c9650749061225552739326",
+      "status": "downloaded"
+    },
+    {
+      "id": "fenglope",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_FengyunDeeper_icon_normal.webp",
+      "file": "assets/pals/catalog/fenglope.webp",
+      "bytes": 3690,
+      "sha256": "e4790810305cc2b0a7af5931f0e054e70af3be2de00ef53ebbcdcc4227517e31",
+      "status": "downloaded"
+    },
+    {
+      "id": "fenglope-lux",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_FengyunDeeper_Electric_icon_normal.webp",
+      "file": "assets/pals/catalog/fenglope-lux.webp",
+      "bytes": 3624,
+      "sha256": "d0d5a0a09008c3d43c0f4ac51ac9ed659f188a7fa26e80f73d4d2ecfdb9ed2f0",
+      "status": "downloaded"
+    },
+    {
+      "id": "dinossom",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_FlowerDinosaur_icon_normal.webp",
+      "file": "assets/pals/catalog/dinossom.webp",
+      "bytes": 4570,
+      "sha256": "649d3ec04bfd2763698485376365bfb6a358a9903f5e8b6bf1fa5504a3eea14d",
+      "status": "downloaded"
+    },
+    {
+      "id": "dinossom-lux",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_FlowerDinosaur_Electric_icon_normal.webp",
+      "file": "assets/pals/catalog/dinossom-lux.webp",
+      "bytes": 4596,
+      "sha256": "9649ab4453b398223bf448d5dbbb71b14ca79163aa6cb02364a2ab1e9f1dd14d",
+      "status": "downloaded"
+    },
+    {
+      "id": "bushi",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_Ronin_icon_normal.webp",
+      "file": "assets/pals/catalog/bushi.webp",
+      "bytes": 3674,
+      "sha256": "017fe06a4a970a92e5295fa929b27308225ea66fd222009a82613689191f14e3",
+      "status": "downloaded"
+    },
+    {
+      "id": "bushi-noct",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_Ronin_Dark_icon_normal.webp",
+      "file": "assets/pals/catalog/bushi-noct.webp",
+      "bytes": 3520,
+      "sha256": "b7788666aec488dbfc83aad3ccfd62a47f8bf944d38df69b8764de0ada1d8b8e",
+      "status": "downloaded"
+    },
+    {
+      "id": "munchill",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_IceCrocodile_icon_normal.webp",
+      "file": "assets/pals/catalog/munchill.webp",
+      "bytes": 2640,
+      "sha256": "094c1113280c57501a376b8d9bc4258b40ae40065e19460e52e089e01e9368f9",
+      "status": "downloaded"
+    },
+    {
+      "id": "mammorest",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_GrassMammoth_icon_normal.webp",
+      "file": "assets/pals/catalog/mammorest.webp",
+      "bytes": 3206,
+      "sha256": "7bb000fb29070a5d6b2c9010b46185f0a17520e46da1d6e42a99189eed43c3cc",
+      "status": "downloaded"
+    },
+    {
+      "id": "mammorest-cryst",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_GrassMammoth_Ice_icon_normal.webp",
+      "file": "assets/pals/catalog/mammorest-cryst.webp",
+      "bytes": 3618,
+      "sha256": "177d7f01f83822798276a53cdf11354c4c3a52611c43328bf30215eb17989096",
+      "status": "downloaded"
+    },
+    {
+      "id": "finsider",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_StuffedShark_icon_normal.webp",
+      "file": "assets/pals/catalog/finsider.webp",
+      "bytes": 3038,
+      "sha256": "be708f58e691d154cb32508716cae5a2491296bcc9e778fd9da087e9f3730c65",
+      "status": "downloaded"
+    },
+    {
+      "id": "finsider-ignis",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_StuffedShark_Fire_icon_normal.webp",
+      "file": "assets/pals/catalog/finsider-ignis.webp",
+      "bytes": 2776,
+      "sha256": "127789a1e610005b9d6f4df32419c279e98bdb678bb8ad15ce4b3dccbc74ed56",
+      "status": "downloaded"
+    },
+    {
+      "id": "petallia",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_FlowerDoll_icon_normal.webp",
+      "file": "assets/pals/catalog/petallia.webp",
+      "bytes": 4876,
+      "sha256": "ae88a4829e5fcea8410b75d160ceff56f6f77b8f8ebac46513c7f65d9e2af476",
+      "status": "downloaded"
+    },
+    {
+      "id": "petallia-ignis",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_FlowerDoll_Fire_icon_normal.webp",
+      "file": "assets/pals/catalog/petallia-ignis.webp",
+      "bytes": 4468,
+      "sha256": "f8b03579a30097f3508847ad31717ce96284c9c0a0815e16427001bd7cd919b4",
+      "status": "downloaded"
+    },
+    {
+      "id": "leafan",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_PandaGirl_icon_normal.webp",
+      "file": "assets/pals/catalog/leafan.webp",
+      "bytes": 3878,
+      "sha256": "4bdc2d89d8cd1cdc90d75104618f8efb2e0ad81aff1214f82cf3881acf76d0d7",
+      "status": "downloaded"
+    },
+    {
+      "id": "incineram",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_Baphomet_icon_normal.webp",
+      "file": "assets/pals/catalog/incineram.webp",
+      "bytes": 4372,
+      "sha256": "7ed1c0827db81368ce880a1238840de72b604b0a800844d59cbba35d6db7d64c",
+      "status": "downloaded"
+    },
+    {
+      "id": "incineram-noct",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_Baphomet_Dark_icon_normal.webp",
+      "file": "assets/pals/catalog/incineram-noct.webp",
+      "bytes": 5170,
+      "sha256": "dea3b0fa4bb711411e381347c64fdbeface4a999211b097d7b11815e566a44fa",
+      "status": "downloaded"
+    },
+    {
+      "id": "dazzi",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_RaijinDaughter_icon_normal.webp",
+      "file": "assets/pals/catalog/dazzi.webp",
+      "bytes": 3592,
+      "sha256": "deee759be2e71d1f5bc68b33d16394216503c657d859790c48338c3f12169d51",
+      "status": "downloaded"
+    },
+    {
+      "id": "dazzi-noct",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_RaijinDaughter_Water_icon_normal.webp",
+      "file": "assets/pals/catalog/dazzi-noct.webp",
+      "bytes": 2670,
+      "sha256": "aacc617d2d801fa5a536c515dc29d8eda835d596b3a08adab8fbf2ea793be0d6",
+      "status": "downloaded"
+    },
+    {
+      "id": "pyrin",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_FireKirin_icon_normal.webp",
+      "file": "assets/pals/catalog/pyrin.webp",
+      "bytes": 5172,
+      "sha256": "05b577513e654f56cd8f7b34ef6ede822beffacddffa2e006c2f660d4b5c919b",
+      "status": "downloaded"
+    },
+    {
+      "id": "pyrin-noct",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_FireKirin_Dark_icon_normal.webp",
+      "file": "assets/pals/catalog/pyrin-noct.webp",
+      "bytes": 5028,
+      "sha256": "feb441d001ba288045fa915ae8e992ed03862e46a4773ecc35f497aa8bf54376",
+      "status": "downloaded"
+    },
+    {
+      "id": "relaxaurus",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_LazyDragon_icon_normal.webp",
+      "file": "assets/pals/catalog/relaxaurus.webp",
+      "bytes": 2242,
+      "sha256": "fc19056c0ddf3f5e2769ebbb9936d5cd2b6552fb9014cbe500b57a2de97c8f53",
+      "status": "downloaded"
+    },
+    {
+      "id": "relaxaurus-lux",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_LazyDragon_Electric_icon_normal.webp",
+      "file": "assets/pals/catalog/relaxaurus-lux.webp",
+      "bytes": 2812,
+      "sha256": "f77ca0382d778af1492ef40c3fc9e0bb0adc8e3e7c80a81b61a9e738e551e425",
+      "status": "downloaded"
+    },
+    {
+      "id": "foxcicle",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_IceFox_icon_normal.webp",
+      "file": "assets/pals/catalog/foxcicle.webp",
+      "bytes": 3876,
+      "sha256": "833925d02bf2e31c7e11d8d60fb8a61234a97afc833e2de49e1ba32df8d9ef95",
+      "status": "downloaded"
+    },
+    {
+      "id": "beakon",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_ThunderBird_icon_normal.webp",
+      "file": "assets/pals/catalog/beakon.webp",
+      "bytes": 3410,
+      "sha256": "173d8ff755d8792bb8367c7194842c02e1e5874f9dbe9559e5ecc774742ea35e",
+      "status": "downloaded"
+    },
+    {
+      "id": "beakon-cryst",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_ThunderBird_Ice_icon_normal.webp",
+      "file": "assets/pals/catalog/beakon-cryst.webp",
+      "bytes": 3092,
+      "sha256": "5ac46439a67849071a4583760231762beeb5fdc42d850b3a2b8da4caba5d3692",
+      "status": "downloaded"
+    },
+    {
+      "id": "ghangler",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_GhostAnglerfish_icon_normal.webp",
+      "file": "assets/pals/catalog/ghangler.webp",
+      "bytes": 3712,
+      "sha256": "c54e3bd87a1851d78ae835af88ff0be1a0f5e9594aa7ba08a92c5160bd326766",
+      "status": "downloaded"
+    },
+    {
+      "id": "ghangler-ignis",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_GhostAnglerfish_Fire_icon_normal.webp",
+      "file": "assets/pals/catalog/ghangler-ignis.webp",
+      "bytes": 4014,
+      "sha256": "cd207100cbba12a70f1b9f96c70961e9a72ac34fb3b206c58cd8df7baf848110",
+      "status": "downloaded"
+    },
+    {
+      "id": "rayhound",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_ThunderDog_icon_normal.webp",
+      "file": "assets/pals/catalog/rayhound.webp",
+      "bytes": 3608,
+      "sha256": "775d514fc2f16afc2eaf3875ad0624698dd3e5246aaccf98f5bf3ed7de389746",
+      "status": "downloaded"
+    },
+    {
+      "id": "rayhound-cryst",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_ThunderDog_Ice_icon_normal.webp",
+      "file": "assets/pals/catalog/rayhound-cryst.webp",
+      "bytes": 3754,
+      "sha256": "ebbc45f4090577823e042d04be8348895bba4c0f38d6c66c066e7dd3e58028e2",
+      "status": "downloaded"
+    },
+    {
+      "id": "menasting",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_DarkScorpion_icon_normal.webp",
+      "file": "assets/pals/catalog/menasting.webp",
+      "bytes": 4696,
+      "sha256": "d49d6e4f6d29fcdaf4d11d6062858a991b2afc179aea2e706142bddcf396cc50",
+      "status": "downloaded"
+    },
+    {
+      "id": "menasting-terra",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_DarkScorpion_Ground_icon_normal.webp",
+      "file": "assets/pals/catalog/menasting-terra.webp",
+      "bytes": 4812,
+      "sha256": "a5fc31b9ccf9b22ed19d99c6f015a74a280e34f3005487c2f9f9186edd3e2327",
+      "status": "downloaded"
+    },
+    {
+      "id": "needoll",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_CactusDoll_icon_normal.webp",
+      "file": "assets/pals/catalog/needoll.webp",
+      "bytes": 3302,
+      "sha256": "f9d3e92c9f23f0588841377df590b574cd011f28790b109bfb1cf26398b32750",
+      "status": "downloaded"
+    },
+    {
+      "id": "needoll-noct",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_CactusDoll_Dark_icon_normal.webp",
+      "file": "assets/pals/catalog/needoll-noct.webp",
+      "bytes": 3080,
+      "sha256": "7bcf92fb11942a85f31a1afe01af545b1334dba069afc9090adb14570c3fb2a0",
+      "status": "downloaded"
+    },
+    {
+      "id": "reindrix",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_IceDeer_icon_normal.webp",
+      "file": "assets/pals/catalog/reindrix.webp",
+      "bytes": 5322,
+      "sha256": "62808ea5292d9924d9ec15c77e21e3c3211822678ca5d7e80b792d421886956e",
+      "status": "downloaded"
+    },
+    {
+      "id": "mossanda",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_GrassPanda_icon_normal.webp",
+      "file": "assets/pals/catalog/mossanda.webp",
+      "bytes": 3628,
+      "sha256": "53692aaf0557b7b4e4c9f6dd19797a097940c0508927bf5e0757bb253d636af0",
+      "status": "downloaded"
+    },
+    {
+      "id": "mossanda-lux",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_GrassPanda_Electric_icon_normal.webp",
+      "file": "assets/pals/catalog/mossanda-lux.webp",
+      "bytes": 4222,
+      "sha256": "19b5a7b2e340be09ec54ab4af3e59fe57f8edbeb187e8cebb5628b6d7e62c5e7",
+      "status": "downloaded"
+    },
+    {
+      "id": "dragon",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_WeaselDragon_icon_normal.webp",
+      "file": "assets/pals/catalog/dragon.webp",
+      "bytes": 3186,
+      "sha256": "ed9b4f03be2d614cf7fe44abe3037b05f31eebfb545958ac29128f99dd6af5c8",
+      "status": "downloaded"
+    },
+    {
+      "id": "chillet-ignis",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_WeaselDragon_Fire_icon_normal.webp",
+      "file": "assets/pals/catalog/chillet-ignis.webp",
+      "bytes": 3272,
+      "sha256": "873b7f588c0ffd61c1bbcc77cf8f22d20952cc3ee0f72dd369e0550788d97e54",
+      "status": "downloaded"
+    },
+    {
+      "id": "ragnahawk",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_RedArmorBird_icon_normal.webp",
+      "file": "assets/pals/catalog/ragnahawk.webp",
+      "bytes": 4044,
+      "sha256": "4e00c015d923487b2c1eaad06b76e8a983f720ffabfe4a22eddb9319e5100d21",
+      "status": "downloaded"
+    },
+    {
+      "id": "moldron",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_VolcanoDragon_icon_normal.webp",
+      "file": "assets/pals/catalog/moldron.webp",
+      "bytes": 5366,
+      "sha256": "9444beca888239ab4fe7be9176aedbd3be7d8a37d3b54f2f472b1de9b1506e71",
+      "status": "downloaded"
+    },
+    {
+      "id": "moldron-cryst",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_VolcanoDragon_Ice_icon_normal.webp",
+      "file": "assets/pals/catalog/moldron-cryst.webp",
+      "bytes": 5606,
+      "sha256": "e3e77afa01da100886d37154b251330775d184ab47a74e2fb4fdbba949724c0e",
+      "status": "downloaded"
+    },
+    {
+      "id": "palumba",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_TropicalOstrich_icon_normal.webp",
+      "file": "assets/pals/catalog/palumba.webp",
+      "bytes": 4354,
+      "sha256": "ce5fe267f7593e05985f976c5d46c2a57a12391a7b9c18d6a0e301ace9881fd5",
+      "status": "downloaded"
+    },
+    {
+      "id": "digtoise",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_DrillGame_icon_normal.webp",
+      "file": "assets/pals/catalog/digtoise.webp",
+      "bytes": 4066,
+      "sha256": "d1061944ada8cf964ba152a70123c30e1ec20e352d5f6aa51c7ed177dd6793b3",
+      "status": "downloaded"
+    },
+    {
+      "id": "broncherry",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_SakuraSaurus_icon_normal.webp",
+      "file": "assets/pals/catalog/broncherry.webp",
+      "bytes": 3176,
+      "sha256": "6c617f8208ae5d68751fad37806f027116175b800ad5822960b4566524f70e16",
+      "status": "downloaded"
+    },
+    {
+      "id": "broncherry-aqua",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_SakuraSaurus_Water_icon_normal.webp",
+      "file": "assets/pals/catalog/broncherry-aqua.webp",
+      "bytes": 3324,
+      "sha256": "c44ca5a949254c8d42909136b3aba3929ee2c9995d6a2d569bf37a4d4e869a23",
+      "status": "downloaded"
+    },
+    {
+      "id": "dumud",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_LazyCatfish_icon_normal.webp",
+      "file": "assets/pals/catalog/dumud.webp",
+      "bytes": 2728,
+      "sha256": "67d220e97ecd21475ad8be2237b93febf61ad2c7d52e27aa26c55a1c6b08773b",
+      "status": "downloaded"
+    },
+    {
+      "id": "dumud-gild",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_LazyCatfish_Gold_icon_normal.webp",
+      "file": "assets/pals/catalog/dumud-gild.webp",
+      "bytes": 3526,
+      "sha256": "c7b8432ed06b4180d766218eeaf8a02dcfa1075b28f57612eecd28ba091bcfba",
+      "status": "downloaded"
+    },
+    {
+      "id": "braloha",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_Plesiosaur_icon_normal.webp",
+      "file": "assets/pals/catalog/braloha.webp",
+      "bytes": 2684,
+      "sha256": "7cf0173b8f55743f570c1756c18261904e5f62a9aa67aa82ad46efb97b5156c4",
+      "status": "downloaded"
+    },
+    {
+      "id": "kitsun",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_AmaterasuWolf_icon_normal.webp",
+      "file": "assets/pals/catalog/kitsun.webp",
+      "bytes": 4506,
+      "sha256": "78e941f05ae6d564b3cc9d148f4396317552ce6a1ff522075eee53ed9f777ed6",
+      "status": "downloaded"
+    },
+    {
+      "id": "kitsun-noct",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_AmaterasuWolf_Dark_icon_normal.webp",
+      "file": "assets/pals/catalog/kitsun-noct.webp",
+      "bytes": 4274,
+      "sha256": "6b25635f3b56735d6ce97f5f3639049f8838997d90850e89c8d012949643952c",
+      "status": "downloaded"
+    },
+    {
+      "id": "blazehowl",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_Manticore_icon_normal.webp",
+      "file": "assets/pals/catalog/blazehowl.webp",
+      "bytes": 5398,
+      "sha256": "3202433dd6b28fc3090b20ef47570444014d38e82fc95015683d7672746c7454",
+      "status": "downloaded"
+    },
+    {
+      "id": "blazehowl-noct",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_Manticore_Dark_icon_normal.webp",
+      "file": "assets/pals/catalog/blazehowl-noct.webp",
+      "bytes": 4680,
+      "sha256": "0c5da5cb1baf5d7f3262f6012bc094aece60da43903936d430de40de16e1eea6",
+      "status": "downloaded"
+    },
+    {
+      "id": "warsect",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_HerculesBeetle_icon_normal.webp",
+      "file": "assets/pals/catalog/warsect.webp",
+      "bytes": 3324,
+      "sha256": "0e0334b797e4e7bf72ec12b900fa85159d38181aa6ba63657fd89a8ff8ca05f8",
+      "status": "downloaded"
+    },
+    {
+      "id": "warsect-terra",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_HerculesBeetle_Ground_icon_normal.webp",
+      "file": "assets/pals/catalog/warsect-terra.webp",
+      "bytes": 4474,
+      "sha256": "901466d31346a6f4de81fee8e178f59be4fb51e3e32fa1659edde3d9ed2493e1",
+      "status": "downloaded"
+    },
+    {
+      "id": "frostplume",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_SnowPeafowl_icon_normal.webp",
+      "file": "assets/pals/catalog/frostplume.webp",
+      "bytes": 2898,
+      "sha256": "73e853b299f07a6a6b92b852012a9cabcdc849b92415853693b415fb8f7448df",
+      "status": "downloaded"
+    },
+    {
+      "id": "majex",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_DarkFlameFox_icon_normal.webp",
+      "file": "assets/pals/catalog/majex.webp",
+      "bytes": 4604,
+      "sha256": "4f59f3ca22b84b3480e0fbebb945fa71f4745a970d4fcc8e33b32c158b591f5d",
+      "status": "downloaded"
+    },
+    {
+      "id": "sibelyx",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_WhiteMoth_icon_normal.webp",
+      "file": "assets/pals/catalog/sibelyx.webp",
+      "bytes": 3848,
+      "sha256": "7d5d7a7f601ab5ec8c01f8175394f23bb8f07b6c01cd4354a302a285249f7754",
+      "status": "downloaded"
+    },
+    {
+      "id": "sibelyx-primo",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_WhiteMoth_Neutral_icon_normal.webp",
+      "file": "assets/pals/catalog/sibelyx-primo.webp",
+      "bytes": 3874,
+      "sha256": "b9cc7bbd1ce0d476deb7c45aac7bf1f064e078ca81a573c69ba5acf4cacf93cf",
+      "status": "downloaded"
+    },
+    {
+      "id": "maraith",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_GhostBeast_icon_normal.webp",
+      "file": "assets/pals/catalog/maraith.webp",
+      "bytes": 3064,
+      "sha256": "42e2c613d39223a331e353c09e56577be1f552dc1f0b4c335d400c5e619b875a",
+      "status": "downloaded"
+    },
+    {
+      "id": "shroomer",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_MushroomDragon_icon_normal.webp",
+      "file": "assets/pals/catalog/shroomer.webp",
+      "bytes": 2266,
+      "sha256": "0946b44d5b9f6d097cd90e4ecb9b41c1362d0ec01a4ae821449c2b5d21463da9",
+      "status": "downloaded"
+    },
+    {
+      "id": "shroomer-noct",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_MushroomDragon_Dark_icon_normal.webp",
+      "file": "assets/pals/catalog/shroomer-noct.webp",
+      "bytes": 2256,
+      "sha256": "8c10d418d879e2a4158370b34972457ac1fb28a1de60cdb926793e1c798919b6",
+      "status": "downloaded"
+    },
+    {
+      "id": "icelyn",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_IceWitch_icon_normal.webp",
+      "file": "assets/pals/catalog/icelyn.webp",
+      "bytes": 3238,
+      "sha256": "31748c25cad1fdfec1bfd3c4a3843bd399bbaee647d88c76c9814fe42303642e",
+      "status": "downloaded"
+    },
+    {
+      "id": "gildra",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_MummyPal_icon_normal.webp",
+      "file": "assets/pals/catalog/gildra.webp",
+      "bytes": 5564,
+      "sha256": "e695b405a1f0630de15d3636c76e125fa21ec26c51f3ecc72e1be5a96325a227",
+      "status": "downloaded"
+    },
+    {
+      "id": "jormuntide",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_Umihebi_icon_normal.webp",
+      "file": "assets/pals/catalog/jormuntide.webp",
+      "bytes": 5566,
+      "sha256": "1b5ad93aeff5160f6cc3ff6bca21dcc39b643f078df72c81cf3816559cf76acb",
+      "status": "downloaded"
+    },
+    {
+      "id": "jormuntide-ignis",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_Umihebi_Fire_icon_normal.webp",
+      "file": "assets/pals/catalog/jormuntide-ignis.webp",
+      "bytes": 4940,
+      "sha256": "4464e7852e09a9a5f15c5e3dbfad0fb658294350da96f056d6c95bea3c0557e6",
+      "status": "downloaded"
+    },
+    {
+      "id": "suzaku",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_Suzaku_icon_normal.webp",
+      "file": "assets/pals/catalog/suzaku.webp",
+      "bytes": 4022,
+      "sha256": "5d4ec4185e159ea0e2eb0d7232ad149b6ff4bdf469c4525b0b3f199ff138b3fd",
+      "status": "downloaded"
+    },
+    {
+      "id": "suzaku-aqua",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_Suzaku_Water_icon_normal.webp",
+      "file": "assets/pals/catalog/suzaku-aqua.webp",
+      "bytes": 3826,
+      "sha256": "fefa9d037c96743930b14ee18347fdd2c0895aef53bcfdff4fb321efaff226e4",
+      "status": "downloaded"
+    },
+    {
+      "id": "dazemu",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_FeatherOstrich_icon_normal.webp",
+      "file": "assets/pals/catalog/dazemu.webp",
+      "bytes": 3450,
+      "sha256": "8b17fa1332069e2675c6bb489111f19cba157ae762afaa4b403694216c17c908",
+      "status": "downloaded"
+    },
+    {
+      "id": "quivern",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_SkyDragon_icon_normal.webp",
+      "file": "assets/pals/catalog/quivern.webp",
+      "bytes": 3748,
+      "sha256": "377df2ddcfa73442cc98476cb10bff0d2bb5d058408e5e0f26c368c1836540ff",
+      "status": "downloaded"
+    },
+    {
+      "id": "quivern-botan",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_SkyDragon_Grass_icon_normal.webp",
+      "file": "assets/pals/catalog/quivern-botan.webp",
+      "bytes": 3748,
+      "sha256": "a85ad9cbe8fffa560556488ef8f5fca3ce71584a211a5658bbb57c93eb72b98a",
+      "status": "downloaded"
+    },
+    {
+      "id": "lullu",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_LeafPrincess_icon_normal.webp",
+      "file": "assets/pals/catalog/lullu.webp",
+      "bytes": 4036,
+      "sha256": "1d5ea724befc4816dbcacfbb7ea6ec4bb2e6377af6345a013dec0264cdfe9deb",
+      "status": "downloaded"
+    },
+    {
+      "id": "kikit",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_SmallArmadillo_icon_normal.webp",
+      "file": "assets/pals/catalog/kikit.webp",
+      "bytes": 2282,
+      "sha256": "f54fb333b9596280531ef5042cf6769ae19016f4296d1fadcbe8ce828ec03ece",
+      "status": "downloaded"
+    },
+    {
+      "id": "yakumo",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_GuardianDog_icon_normal.webp",
+      "file": "assets/pals/catalog/yakumo.webp",
+      "bytes": 3360,
+      "sha256": "e1a0e1554e3f7c0b2d32d2444ce5e42dcf819a1df2891b75f65f12d1d42dbd8b",
+      "status": "downloaded"
+    },
+    {
+      "id": "skutlass",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_SwordCutlassfish_icon_normal.webp",
+      "file": "assets/pals/catalog/skutlass.webp",
+      "bytes": 3538,
+      "sha256": "9f4986f2fb6912195a75edca43cd71a21d8def1da760820ef16993001e818ec1",
+      "status": "downloaded"
+    },
+    {
+      "id": "skutlass-ignis",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_SwordCutlassfish_Fire_icon_normal.webp",
+      "file": "assets/pals/catalog/skutlass-ignis.webp",
+      "bytes": 3530,
+      "sha256": "d729df703a8f1e9b2c7aa5cff45a0f0bc4b566b889c62c38fa356f1efd026b00",
+      "status": "downloaded"
+    },
+    {
+      "id": "reptyro",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_VolcanicMonster_icon_normal.webp",
+      "file": "assets/pals/catalog/reptyro.webp",
+      "bytes": 3978,
+      "sha256": "b964a12e1a033a98acbde2790cca9b86f9d1660e4cb2fdd6c7587b2726113fde",
+      "status": "downloaded"
+    },
+    {
+      "id": "reptyro-cryst",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_VolcanicMonster_Ice_icon_normal.webp",
+      "file": "assets/pals/catalog/reptyro-cryst.webp",
+      "bytes": 4094,
+      "sha256": "d16a009ad518d5dd30c71c5f108f42b5a553fe1c7c1d3eb9d282af25b2b34873",
+      "status": "downloaded"
+    },
+    {
+      "id": "starryon",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_NightBlueHorse_icon_normal.webp",
+      "file": "assets/pals/catalog/starryon.webp",
+      "bytes": 3440,
+      "sha256": "8b2d2302265f1deb8c0f4787cdb9563b78df68fa0b42832cefcd63e5b22b0ab8",
+      "status": "downloaded"
+    },
+    {
+      "id": "starryon-primo",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_NightBlueHorse_Neutral_icon_normal.webp",
+      "file": "assets/pals/catalog/starryon-primo.webp",
+      "bytes": 3260,
+      "sha256": "62cc8907a3d216fcf9733765c17a2c19ce4f6b9d73f4892b1a87ee7244a5a99a",
+      "status": "downloaded"
+    },
+    {
+      "id": "pierdon",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_RockBeast_icon_normal.webp",
+      "file": "assets/pals/catalog/pierdon.webp",
+      "bytes": 3736,
+      "sha256": "cbb96f0443854f4b6c22e5cc4812ceb767218bbe782c1d6e58ed433863c2a29b",
+      "status": "downloaded"
+    },
+    {
+      "id": "pierdon-cryst",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_RockBeast_Ice_icon_normal.webp",
+      "file": "assets/pals/catalog/pierdon-cryst.webp",
+      "bytes": 4308,
+      "sha256": "59e750321f42e542d93437878a91a599c2f99e9def8e0b51ab31e45b007efcd1",
+      "status": "downloaded"
+    },
+    {
+      "id": "cryolinx",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_WhiteTiger_icon_normal.webp",
+      "file": "assets/pals/catalog/cryolinx.webp",
+      "bytes": 3992,
+      "sha256": "b1759dfaa9aaf362c84799db43d2724ab65f709b65f34054b3d3635de228a361",
+      "status": "downloaded"
+    },
+    {
+      "id": "cryolinx-terra",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_WhiteTiger_Ground_icon_normal.webp",
+      "file": "assets/pals/catalog/cryolinx-terra.webp",
+      "bytes": 3678,
+      "sha256": "dd5c7487928890b0bc3d872fdaa48b94451d487d086dfc77d9fa70f7420734ac",
+      "status": "downloaded"
+    },
+    {
+      "id": "snugloo",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_SmallYeti_icon_normal.webp",
+      "file": "assets/pals/catalog/snugloo.webp",
+      "bytes": 3670,
+      "sha256": "4d22e892081f802d7ba2b571658a69484f85a5b5a819dc05e37c0cac5618292b",
+      "status": "downloaded"
+    },
+    {
+      "id": "wumpo",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_Yeti_icon_normal.webp",
+      "file": "assets/pals/catalog/wumpo.webp",
+      "bytes": 2970,
+      "sha256": "0662bcdba644c885fd534b3bb9166d22c20b02f13d4fd07cc031c52b6b2c6837",
+      "status": "downloaded"
+    },
+    {
+      "id": "wumpo-botan",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_Yeti_Grass_icon_normal.webp",
+      "file": "assets/pals/catalog/wumpo-botan.webp",
+      "bytes": 3406,
+      "sha256": "0b765c7eaacccb188960d62ed0e351007ceed2d614c706f3d84a447642ad47ec",
+      "status": "downloaded"
+    },
+    {
+      "id": "sootseer",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_CandleGhost_icon_normal.webp",
+      "file": "assets/pals/catalog/sootseer.webp",
+      "bytes": 4110,
+      "sha256": "ea7f49c623f19ecb97e4406848b053497e884d25bee14099945503e7f2fc230c",
+      "status": "downloaded"
+    },
+    {
+      "id": "carnibora",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_VenusFlytrap_icon_normal.webp",
+      "file": "assets/pals/catalog/carnibora.webp",
+      "bytes": 3146,
+      "sha256": "a540ba8e5e21f42120b6bc9075d7cc7a868a749bca4d6947df496b585e0b1468",
+      "status": "downloaded"
+    },
+    {
+      "id": "blazamut",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_KingBahamut_icon_normal.webp",
+      "file": "assets/pals/catalog/blazamut.webp",
+      "bytes": 4200,
+      "sha256": "484eae90613f5ed2d08d9efe73b549fffe9b25a055dd2e5d3195fc457f8a8c96",
+      "status": "downloaded"
+    },
+    {
+      "id": "blazamut-ryu",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_KingBahamut_Dragon_icon_normal.webp",
+      "file": "assets/pals/catalog/blazamut-ryu.webp",
+      "bytes": 3910,
+      "sha256": "5dd38323cefb85b3bc60e64f309a174382b749d75d0acfc4c88a7b5bd63ce00e",
+      "status": "downloaded"
+    },
+    {
+      "id": "dualith",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_GrassGolem_icon_normal.webp",
+      "file": "assets/pals/catalog/dualith.webp",
+      "bytes": 4082,
+      "sha256": "2ccdc2e8349689bbd6db8c815aa6d0811ca40344cb983fca77ce4e4483e5a825",
+      "status": "downloaded"
+    },
+    {
+      "id": "dualith-noct",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_GrassGolem_Dark_icon_normal.webp",
+      "file": "assets/pals/catalog/dualith-noct.webp",
+      "bytes": 2846,
+      "sha256": "ed84062f30a9f6aff811d2345d9e344591208482ab5e6bec84cf53f44d39ce98",
+      "status": "downloaded"
+    },
+    {
+      "id": "anubis",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_Anubis_icon_normal.webp",
+      "file": "assets/pals/catalog/anubis.webp",
+      "bytes": 2688,
+      "sha256": "50af403b74c47e30aeeb1453f3aa3bec5162075f524ad933c5afe7b1fbe347ba",
+      "status": "downloaded"
+    },
+    {
+      "id": "sekhmet",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_Sekhmet_icon_normal.webp",
+      "file": "assets/pals/catalog/sekhmet.webp",
+      "bytes": 3804,
+      "sha256": "dd52c66dc2bce10f2c880a78919f928d6114ddbb7632f7299a2a45d26185a1bd",
+      "status": "downloaded"
+    },
+    {
+      "id": "prixter",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_ScorpionMan_icon_normal.webp",
+      "file": "assets/pals/catalog/prixter.webp",
+      "bytes": 3740,
+      "sha256": "bb372298afed47da4bc44f04cef9e6532684e10d054e4af986ed37ec4a719c8d",
+      "status": "downloaded"
+    },
+    {
+      "id": "prixter-lux",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_ScorpionMan_Electric_icon_normal.webp",
+      "file": "assets/pals/catalog/prixter-lux.webp",
+      "bytes": 4296,
+      "sha256": "75a2ff11c9e688ddfcf407414d63ac599994f2272df8fe847db2b6bf8802a164",
+      "status": "downloaded"
+    },
+    {
+      "id": "tetroise",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_CubeTurtle_icon_normal.webp",
+      "file": "assets/pals/catalog/tetroise.webp",
+      "bytes": 3916,
+      "sha256": "94a9888367fdb651d3fe066eba784ee1e56b2da784ffae3eee30820c1516b86a",
+      "status": "downloaded"
+    },
+    {
+      "id": "tetroise-primo",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_CubeTurtle_Neutral_icon_normal.webp",
+      "file": "assets/pals/catalog/tetroise-primo.webp",
+      "bytes": 4170,
+      "sha256": "553964338f08aa57acdc23e401d748d5f6adfecb8f7718bb45370ab447d66c05",
+      "status": "downloaded"
+    },
+    {
+      "id": "nyafia",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_BadCatgirl_icon_normal.webp",
+      "file": "assets/pals/catalog/nyafia.webp",
+      "bytes": 4014,
+      "sha256": "29cef181abc8a990dd292047c649f0a2ecd0b955dbe0041e6bb176c0d55e3033",
+      "status": "downloaded"
+    },
+    {
+      "id": "mimog",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_MimicDog_icon_normal.webp",
+      "file": "assets/pals/catalog/mimog.webp",
+      "bytes": 4770,
+      "sha256": "1779a36ba0844c60c066cea97c2e3daf3189f2fc44a2b066578e95603dd30878",
+      "status": "downloaded"
+    },
+    {
+      "id": "xenovader",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_DarkAlien_icon_normal.webp",
+      "file": "assets/pals/catalog/xenovader.webp",
+      "bytes": 3164,
+      "sha256": "b9246e784cd8513cd03136eaa4c2f4fb4452b76eeb08206a66acd85a6094a74b",
+      "status": "downloaded"
+    },
+    {
+      "id": "xenogard",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_WhiteAlienDragon_icon_normal.webp",
+      "file": "assets/pals/catalog/xenogard.webp",
+      "bytes": 3076,
+      "sha256": "40a489419f68d2994d5769b545bf478c689bffdb81fb0f82fdaea05d7b5ade31",
+      "status": "downloaded"
+    },
+    {
+      "id": "prunelia",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_BlueberryFairy_icon_normal.webp",
+      "file": "assets/pals/catalog/prunelia.webp",
+      "bytes": 4968,
+      "sha256": "763ad71d3585d07e2df34ea6620c696880c09372e38b749caa613c3f47820eb6",
+      "status": "downloaded"
+    },
+    {
+      "id": "nitemary",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_GhostRabbit_icon_normal.webp",
+      "file": "assets/pals/catalog/nitemary.webp",
+      "bytes": 4128,
+      "sha256": "a48068e7adba1cefcbffe47a4c8223fbf890da5c3a32d6ef90a98ad7669b71cd",
+      "status": "downloaded"
+    },
+    {
+      "id": "nitemary-botan",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_GhostRabbit_Grass_icon_normal.webp",
+      "file": "assets/pals/catalog/nitemary-botan.webp",
+      "bytes": 4164,
+      "sha256": "c85261c4dbe06eda6b71920d5649edfa23398632beca85bba6c48925a9313a6c",
+      "status": "downloaded"
+    },
+    {
+      "id": "smokie",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_BlackPuppy_icon_normal.webp",
+      "file": "assets/pals/catalog/smokie.webp",
+      "bytes": 2848,
+      "sha256": "3c92b84d8371f7a6717832c27dbab6c11809548b3c6a9949acf860a24100fd66",
+      "status": "downloaded"
+    },
+    {
+      "id": "smokie-cryst",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_BlackPuppy_Ice_icon_normal.webp",
+      "file": "assets/pals/catalog/smokie-cryst.webp",
+      "bytes": 3402,
+      "sha256": "f729d1158c5fcdace43f02a6b83df28d7e8778348afdec3116e83131e21aeb15",
+      "status": "downloaded"
+    },
+    {
+      "id": "omascul",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_MysteryMask_icon_normal.webp",
+      "file": "assets/pals/catalog/omascul.webp",
+      "bytes": 2732,
+      "sha256": "d76d1a5f9513b375ff6474710d0f93fa0f87c93806e37f93b844152ea36c7eaa",
+      "status": "downloaded"
+    },
+    {
+      "id": "whalaska",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_IceNarwhal_icon_normal.webp",
+      "file": "assets/pals/catalog/whalaska.webp",
+      "bytes": 3072,
+      "sha256": "dedb26daf558d96b6b262d9365ce10d692c1238c68a4ebd3113c1bce47a51933",
+      "status": "downloaded"
+    },
+    {
+      "id": "whalaska-ignis",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_IceNarwhal_Fire_icon_normal.webp",
+      "file": "assets/pals/catalog/whalaska-ignis.webp",
+      "bytes": 3178,
+      "sha256": "38aab5cad16f0124170d16d1eb63394c1eb110e448df20800440c25186608f4f",
+      "status": "downloaded"
+    },
+    {
+      "id": "verdash",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_GrassRabbitMan_icon_normal.webp",
+      "file": "assets/pals/catalog/verdash.webp",
+      "bytes": 4530,
+      "sha256": "a41fb16247707d855814a5e3d82297724296de7ac92211fb9a5b74f29fde7df5",
+      "status": "downloaded"
+    },
+    {
+      "id": "splatterina",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_GrimGirl_icon_normal.webp",
+      "file": "assets/pals/catalog/splatterina.webp",
+      "bytes": 2900,
+      "sha256": "2c7c88882b07cd6c9868b796bea472667f5e0905aad9890583006211b586f005",
+      "status": "downloaded"
+    },
+    {
+      "id": "gildane",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_GoldenHorse_icon_normal.webp",
+      "file": "assets/pals/catalog/gildane.webp",
+      "bytes": 3444,
+      "sha256": "c276901722f4451c6a9c6859cc19e9bf5a701137a0c7e3c5be369ed34170cf43",
+      "status": "downloaded"
+    },
+    {
+      "id": "dogen",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_SifuDog_icon_normal.webp",
+      "file": "assets/pals/catalog/dogen.webp",
+      "bytes": 3092,
+      "sha256": "7a5400b2b6416411108f342b3e686531124e1a9404a5dca9aa5f73ff9fd0d3e8",
+      "status": "downloaded"
+    },
+    {
+      "id": "bulldosu",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_SumoDog_icon_normal.webp",
+      "file": "assets/pals/catalog/bulldosu.webp",
+      "bytes": 3894,
+      "sha256": "0a9c136842ff081c53279f302238eba37541cfab940c0b0cca1b0b57360e39a9",
+      "status": "downloaded"
+    },
+    {
+      "id": "celesdir",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_WhiteDeer_icon_normal.webp",
+      "file": "assets/pals/catalog/celesdir.webp",
+      "bytes": 3660,
+      "sha256": "4be0f2198edbf0ee42b7d02f9a27d1ba3f21b91ee12fbff2de069d5de8d2dff4",
+      "status": "downloaded"
+    },
+    {
+      "id": "celesdir-noct",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_WhiteDeer_Dark_icon_normal.webp",
+      "file": "assets/pals/catalog/celesdir-noct.webp",
+      "bytes": 3666,
+      "sha256": "a08bbfe561f9ed419d2ae07a8f12eaf7b27979fcc2d6a1c179319a6130b1c5b3",
+      "status": "downloaded"
+    },
+    {
+      "id": "astegon",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_BlackMetalDragon_icon_normal.webp",
+      "file": "assets/pals/catalog/astegon.webp",
+      "bytes": 3550,
+      "sha256": "e49bb6afe8a8a5c797333865eba47dfe31e6896320a00353c8859e5b51d5a351",
+      "status": "downloaded"
+    },
+    {
+      "id": "knocklem",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_WingGolem_icon_normal.webp",
+      "file": "assets/pals/catalog/knocklem.webp",
+      "bytes": 3698,
+      "sha256": "54deb69decfc80cb55ff5716aae9433c832dc9e622654201a697685147d4c081",
+      "status": "downloaded"
+    },
+    {
+      "id": "knocklem-ignis",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_WingGolem_Fire_icon_normal.webp",
+      "file": "assets/pals/catalog/knocklem-ignis.webp",
+      "bytes": 4298,
+      "sha256": "2445f015ab3bb97822c925957d5f4ebb4e0d2fadcd3d6b4adf4d000d70bf71e4",
+      "status": "downloaded"
+    },
+    {
+      "id": "silvegis",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_WhiteShieldDragon_icon_normal.webp",
+      "file": "assets/pals/catalog/silvegis.webp",
+      "bytes": 3436,
+      "sha256": "8919d6901d27d951b5d821b918ccb68d82f673510836dddbb177af2f3c55bfd4",
+      "status": "downloaded"
+    },
+    {
+      "id": "azurmane",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_BlueThunderHorse_icon_normal.webp",
+      "file": "assets/pals/catalog/azurmane.webp",
+      "bytes": 4736,
+      "sha256": "16a41743b634392f96700e015ec4ed0bab125716a788a5f5a629b94c3202945d",
+      "status": "downloaded"
+    },
+    {
+      "id": "valentail",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_LongCat_icon_normal.webp",
+      "file": "assets/pals/catalog/valentail.webp",
+      "bytes": 3468,
+      "sha256": "23fbde27995374427100a396291785083671fce055e5f730f02338f671b8c782",
+      "status": "downloaded"
+    },
+    {
+      "id": "snock",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_ElecSnail_icon_normal.webp",
+      "file": "assets/pals/catalog/snock.webp",
+      "bytes": 3720,
+      "sha256": "f3099a44fc820994318e16a82c39c5830ee6995046041e7955cb93a50fc043f3",
+      "status": "downloaded"
+    },
+    {
+      "id": "snock-terra",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_ElecSnail_Ground_icon_normal.webp",
+      "file": "assets/pals/catalog/snock-terra.webp",
+      "bytes": 4102,
+      "sha256": "a6bc42e559fca89324da448c7feb113ba8eab5893bf5da05d69521620691fdf0",
+      "status": "downloaded"
+    },
+    {
+      "id": "souffline",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_DandelionGirl_icon_normal.webp",
+      "file": "assets/pals/catalog/souffline.webp",
+      "bytes": 3656,
+      "sha256": "be3fb0118df3c02b706590bb11013f41cdbf650e01260b699fb376cf7c98b0e4",
+      "status": "downloaded"
+    },
+    {
+      "id": "lapiron",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_BrownRabbit_icon_normal.webp",
+      "file": "assets/pals/catalog/lapiron.webp",
+      "bytes": 4136,
+      "sha256": "b103a860014a3b5cd6ae40f517183869ab411081ae0d7785efb3b04141179198",
+      "status": "downloaded"
+    },
+    {
+      "id": "hoodle",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_HoodGhost_icon_normal.webp",
+      "file": "assets/pals/catalog/hoodle.webp",
+      "bytes": 3352,
+      "sha256": "12009aa8d3b2db6688a24b62df7043b61a7e8947d8fb768ce4480c81e3e651e5",
+      "status": "downloaded"
+    },
+    {
+      "id": "slowatt",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_ElecLizard_icon_normal.webp",
+      "file": "assets/pals/catalog/slowatt.webp",
+      "bytes": 3424,
+      "sha256": "506edca12124e23092a7a0c808986fe74a311baa0d4175648f9c635a103c915b",
+      "status": "downloaded"
+    },
+    {
+      "id": "bakemi",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_OniGhostGirl_icon_normal.webp",
+      "file": "assets/pals/catalog/bakemi.webp",
+      "bytes": 3736,
+      "sha256": "5c350013e818418c4b9dbd7ca763f644ad0f01890cb3dfbe154663b057f4d84c",
+      "status": "downloaded"
+    },
+    {
+      "id": "solmora",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_KingSunfish_icon_normal.webp",
+      "file": "assets/pals/catalog/solmora.webp",
+      "bytes": 3014,
+      "sha256": "de0f860a0ab7239a5b0b7e878615f304dd4572686c8c5e79cd9171d0351724c6",
+      "status": "downloaded"
+    },
+    {
+      "id": "solmora-lux",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_KingSunfish_Thunder_icon_normal.webp",
+      "file": "assets/pals/catalog/solmora-lux.webp",
+      "bytes": 3114,
+      "sha256": "e55808060590d5d6196ca1fedc185bea0a3d3df751aa64aad2e3efb94417691b",
+      "status": "downloaded"
+    },
+    {
+      "id": "lapure",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_SleeveRabbit_icon_normal.webp",
+      "file": "assets/pals/catalog/lapure.webp",
+      "bytes": 4402,
+      "sha256": "ef16540dd3862ef66bd858866c460a60cb141fd73af21d463052744d2a9c4399",
+      "status": "downloaded"
+    },
+    {
+      "id": "eidrolon",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_GhostDragon_icon_normal.webp",
+      "file": "assets/pals/catalog/eidrolon.webp",
+      "bytes": 4388,
+      "sha256": "09f4e46a251bd56fb5027f9294d94c323b41fcb43ac71bac1353884b639b5db3",
+      "status": "downloaded"
+    },
+    {
+      "id": "eidrolon-ignis",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_GhostDragon_Fire_icon_normal.webp",
+      "file": "assets/pals/catalog/eidrolon-ignis.webp",
+      "bytes": 4256,
+      "sha256": "5192952ce04845f254f4e1399eafd3a35e9f737e05d49d7dcba902c7e01fb112",
+      "status": "downloaded"
+    },
+    {
+      "id": "dynamoff",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_ThunderFluffyBird_icon_normal.webp",
+      "file": "assets/pals/catalog/dynamoff.webp",
+      "bytes": 2606,
+      "sha256": "c619997a0d903aa1c124a9431effb6037f4baddbcc649d66c98224e59dc71a87",
+      "status": "downloaded"
+    },
+    {
+      "id": "tropicaw",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_RedFlowerBird_icon_normal.webp",
+      "file": "assets/pals/catalog/tropicaw.webp",
+      "bytes": 3670,
+      "sha256": "41ac7805b16708c44fcf3dd9f3d2f26566ec122d5f49640c6b12ffdcf9716dd4",
+      "status": "downloaded"
+    },
+    {
+      "id": "flaracle",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_FoxExorcist_icon_normal.webp",
+      "file": "assets/pals/catalog/flaracle.webp",
+      "bytes": 3274,
+      "sha256": "ad5b970e1a706b5c9776546c83cc4adc1d503dc86ed83881732370b4ad56f9ad",
+      "status": "downloaded"
+    },
+    {
+      "id": "ophydia",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_LotusDragon_icon_normal.webp",
+      "file": "assets/pals/catalog/ophydia.webp",
+      "bytes": 3652,
+      "sha256": "972488fac205b30342755f591307cbc701c45a084752cdc0f98e4188fbf5fc5e",
+      "status": "downloaded"
+    },
+    {
+      "id": "dupin",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_ClownRabbit_icon_normal.webp",
+      "file": "assets/pals/catalog/dupin.webp",
+      "bytes": 4202,
+      "sha256": "710ebff776763d803d798a1c065d8d2c5f8fcfcc9821d686a22396ce6e382d44",
+      "status": "downloaded"
+    },
+    {
+      "id": "roujay",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_ThiefBird_icon_normal.webp",
+      "file": "assets/pals/catalog/roujay.webp",
+      "bytes": 2796,
+      "sha256": "df98e06a25a855525c61aeec3318eccd9b4875ba99a6f05096b3ad0db2eaa4b0",
+      "status": "downloaded"
+    },
+    {
+      "id": "venusa",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_SnakeGirl_icon_normal.webp",
+      "file": "assets/pals/catalog/venusa.webp",
+      "bytes": 4166,
+      "sha256": "8045d9a1c50aab69a7b219d18049800f4aed133e0cc8d78a66b760edbad0a6ba",
+      "status": "downloaded"
+    },
+    {
+      "id": "mycora",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_MushroomLady_icon_normal.webp",
+      "file": "assets/pals/catalog/mycora.webp",
+      "bytes": 3586,
+      "sha256": "6ed0acb004f0736f51c8ad3e81132709f4fd9e458d8486c0e386d0b3b05c8f10",
+      "status": "downloaded"
+    },
+    {
+      "id": "loomen",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_LanternButler_icon_normal.webp",
+      "file": "assets/pals/catalog/loomen.webp",
+      "bytes": 2804,
+      "sha256": "eb8680588f9ccedbba3354ea6e286cdb8c2c49b834f801a81458eac265d145c6",
+      "status": "downloaded"
+    },
+    {
+      "id": "wistella",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_MoonChild_icon_normal.webp",
+      "file": "assets/pals/catalog/wistella.webp",
+      "bytes": 2764,
+      "sha256": "9340956be909e9f4d34aafb4c01e6f1de6cf9c0c733ba59f1a6270d0bd5eb0ed",
+      "status": "downloaded"
+    },
+    {
+      "id": "solenne",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_MonochromeQueen_icon_normal.webp",
+      "file": "assets/pals/catalog/solenne.webp",
+      "bytes": 3484,
+      "sha256": "8c877e6485a23e5b760307b21cb4aff271dd96644c4bbfb13d22458d38736e64",
+      "status": "downloaded"
+    },
+    {
+      "id": "renjishi",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_KabukiMan_icon_normal.webp",
+      "file": "assets/pals/catalog/renjishi.webp",
+      "bytes": 3896,
+      "sha256": "1eed54197124d50c0ad72cae212c639d51018433e0a3394f25d2f7a66e75383c",
+      "status": "downloaded"
+    },
+    {
+      "id": "aegidron",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_DomeArmorDragon_icon_normal.webp",
+      "file": "assets/pals/catalog/aegidron.webp",
+      "bytes": 3658,
+      "sha256": "040197e96c272fdec7cd1dd9d3858fc3342a49913bf14c624b339fc46aec58ac",
+      "status": "downloaded"
+    },
+    {
+      "id": "grizzbolt",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_ElecPanda_icon_normal.webp",
+      "file": "assets/pals/catalog/grizzbolt.webp",
+      "bytes": 3674,
+      "sha256": "a93cfdf0221c0347f6d927eddec578ada835aef9cb981d23c858c94d7ee64042",
+      "status": "downloaded"
+    },
+    {
+      "id": "lyleen",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_LilyQueen_icon_normal.webp",
+      "file": "assets/pals/catalog/lyleen.webp",
+      "bytes": 5634,
+      "sha256": "2d3c59827940f04137210c72700824129323c87470b82d7a9b06440f3b718455",
+      "status": "downloaded"
+    },
+    {
+      "id": "lyleen-noct",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_LilyQueen_Dark_icon_normal.webp",
+      "file": "assets/pals/catalog/lyleen-noct.webp",
+      "bytes": 5586,
+      "sha256": "cedcb9c5ed5546b97d665b7f896a13d02005e0f92f1f39b595310baf8583e15f",
+      "status": "downloaded"
+    },
+    {
+      "id": "orserk",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_ThunderDragonMan_icon_normal.webp",
+      "file": "assets/pals/catalog/orserk.webp",
+      "bytes": 4184,
+      "sha256": "43f39fdd4486a6c996ca3d6943e433dc6d9838aa474bde3b697f67c69c8485ad",
+      "status": "downloaded"
+    },
+    {
+      "id": "faleris",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_Horus_icon_normal.webp",
+      "file": "assets/pals/catalog/faleris.webp",
+      "bytes": 3662,
+      "sha256": "00d14f6299d0e34afb4c19ee341217383f1c11d41f5f358740a0a37141e85c96",
+      "status": "downloaded"
+    },
+    {
+      "id": "faleris-aqua",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_Horus_Water_icon_normal.webp",
+      "file": "assets/pals/catalog/faleris-aqua.webp",
+      "bytes": 3530,
+      "sha256": "f47ee8ad72ee1334a862fa84117dede0ec2cbdd1bbdcfa462c1a47c60e2fd3fc",
+      "status": "downloaded"
+    },
+    {
+      "id": "shadowbeak",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_BlackGriffon_icon_normal.webp",
+      "file": "assets/pals/catalog/shadowbeak.webp",
+      "bytes": 3056,
+      "sha256": "f1b5741db687adfd418da8abae3deca9afd04b5227e3b8b4779ddb2286659849",
+      "status": "downloaded"
+    },
+    {
+      "id": "selyne",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_MoonQueen_icon_normal.webp",
+      "file": "assets/pals/catalog/selyne.webp",
+      "bytes": 4338,
+      "sha256": "b22678317bb11d533c1a860c7c9358f6cd2606266978afb0dfdf37ee2d7c1592",
+      "status": "downloaded"
+    },
+    {
+      "id": "bastigor",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_SnowTigerBeastman_icon_normal.webp",
+      "file": "assets/pals/catalog/bastigor.webp",
+      "bytes": 15880,
+      "sha256": "4c045a58ca5caa540f2fa0390240c6a815d4fae1a5b13f276bc62355762da3ac",
+      "status": "downloaded"
+    },
+    {
+      "id": "shaolong",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_BlueSkyDragon_icon_normal.webp",
+      "file": "assets/pals/catalog/shaolong.webp",
+      "bytes": 4876,
+      "sha256": "541cd9817e09b3afab723434813c73ae988d8f325baeafe50cc9d985895a8592",
+      "status": "downloaded"
+    },
+    {
+      "id": "silvance",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_Mothman_icon_normal.webp",
+      "file": "assets/pals/catalog/silvance.webp",
+      "bytes": 4120,
+      "sha256": "ff6beb27060e05f791dafe321c432059361e54d2154a74a46ade684161b82574",
+      "status": "downloaded"
+    },
+    {
+      "id": "dandilord",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_FlowerPrince_icon_normal.webp",
+      "file": "assets/pals/catalog/dandilord.webp",
+      "bytes": 5010,
+      "sha256": "161a275d952df7849aeefd374edf1c8092b1d18df8aa38fd5b09c3bca3163a27",
+      "status": "downloaded"
+    },
+    {
+      "id": "bellanoir",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_NightLady_icon_normal.webp",
+      "file": "assets/pals/catalog/bellanoir.webp",
+      "bytes": 4456,
+      "sha256": "927f1514e11d7e7fa704285867ac6ea06934e82d82151ec5386fd83b61d71740",
+      "status": "downloaded"
+    },
+    {
+      "id": "bellanoir-libero",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_NightLady_Dark_icon_normal.webp",
+      "file": "assets/pals/catalog/bellanoir-libero.webp",
+      "bytes": 4398,
+      "sha256": "6c0fa3a2d64fcc6af6a7a7ae8a5ee4b15c56a9a6d4db50da08ddaecf4528b175",
+      "status": "downloaded"
+    },
+    {
+      "id": "xenolord",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_DarkMechaDragon_icon_normal.webp",
+      "file": "assets/pals/catalog/xenolord.webp",
+      "bytes": 2986,
+      "sha256": "de630eecc2542ca9ada7605ba0e04883d175af6fd6aca63e0de8a69ae6f1fe6f",
+      "status": "downloaded"
+    },
+    {
+      "id": "hartalis",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_LegendDeer_icon_normal.webp",
+      "file": "assets/pals/catalog/hartalis.webp",
+      "bytes": 4354,
+      "sha256": "cc80900fe4b41770238154d436687cbf929b6eb38c4fbcc02175c9541fc136a2",
+      "status": "downloaded"
+    },
+    {
+      "id": "paladius",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_SaintCentaur_icon_normal.webp",
+      "file": "assets/pals/catalog/paladius.webp",
+      "bytes": 4784,
+      "sha256": "673e3cea06f8b707c118cbf64a5e33482a508991995640f86d2864415b8edb2c",
+      "status": "downloaded"
+    },
+    {
+      "id": "necromus",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_BlackCentaur_icon_normal.webp",
+      "file": "assets/pals/catalog/necromus.webp",
+      "bytes": 3756,
+      "sha256": "f2b4924a6f35f7806d5c226d6ff87f2f9548e5ed29cd0f09de0fda17762519c2",
+      "status": "downloaded"
+    },
+    {
+      "id": "frostallion",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_IceHorse_icon_normal.webp",
+      "file": "assets/pals/catalog/frostallion.webp",
+      "bytes": 3710,
+      "sha256": "3585eaa05fea2c17dfcc1199edb3194fc512fc984019be008191e96abfcc626a",
+      "status": "downloaded"
+    },
+    {
+      "id": "frostallion-noct",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_IceHorse_Dark_icon_normal.webp",
+      "file": "assets/pals/catalog/frostallion-noct.webp",
+      "bytes": 3582,
+      "sha256": "77736681849df35050851078311c2dcb3c49aec380a9c859bc53463ba92c94ee",
+      "status": "downloaded"
+    },
+    {
+      "id": "neptilius",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_PoseidonOrca_icon_normal.webp",
+      "file": "assets/pals/catalog/neptilius.webp",
+      "bytes": 5288,
+      "sha256": "0d47e92b9409261f08de6df2912b1a7c24c3b967948c6671eb3325713ecae95d",
+      "status": "downloaded"
+    },
+    {
+      "id": "jetragon",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_JetDragon_icon_normal.webp",
+      "file": "assets/pals/catalog/jetragon.webp",
+      "bytes": 3346,
+      "sha256": "d7460e11dc49b1ca89ebfa409a2282422bb6d30685f1d30dd7e6d2568f67ddc9",
+      "status": "downloaded"
+    },
+    {
+      "id": "panthalus",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_KingWhale_icon_normal.webp",
+      "file": "assets/pals/catalog/panthalus.webp",
+      "bytes": 5060,
+      "sha256": "3b0bc51f714c315e851c7a8b6a72f1fa4d18ba3f11c1c3895c3788e56c321af1",
+      "status": "downloaded"
+    },
+    {
+      "id": "astralym",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_WorldTreeDragon_icon_normal.webp",
+      "file": "assets/pals/catalog/astralym.webp",
+      "bytes": 4616,
+      "sha256": "288451fc9887513fd9cda95624a2292289da7bd12e3b3c1d85bd34384deb2cdf",
+      "status": "downloaded"
+    },
+    {
+      "id": "green-slime",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/Yakushima/T_YakushimaMonster001_icon_normal.webp",
+      "file": "assets/pals/catalog/green-slime.webp",
+      "bytes": 1666,
+      "sha256": "2fbda1ff1abe6161ff295550b5c95c5708da1e4e2b7b6115146937f845f1453d",
+      "status": "downloaded"
+    },
+    {
+      "id": "blue-slime",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/Yakushima/T_YakushimaMonster001_Blue_icon_normal.webp",
+      "file": "assets/pals/catalog/blue-slime.webp",
+      "bytes": 1678,
+      "sha256": "c61290f10b01ad46db7485674ef930d2e95ab149acc505f89fde4efd5db44ea1",
+      "status": "downloaded"
+    },
+    {
+      "id": "red-slime",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/Yakushima/T_YakushimaMonster001_Red_icon_normal.webp",
+      "file": "assets/pals/catalog/red-slime.webp",
+      "bytes": 1614,
+      "sha256": "39778fbebda49b981aab678340ecb4ab8505951fbc56feaabf42803cf418f2ef",
+      "status": "downloaded"
+    },
+    {
+      "id": "purple-slime",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/Yakushima/T_YakushimaMonster001_Purple_icon_normal.webp",
+      "file": "assets/pals/catalog/purple-slime.webp",
+      "bytes": 1840,
+      "sha256": "dbb8d15ca24f28fef09eaa1c6dcc0b21d815d742d23081c4a456e515cdbee2ce",
+      "status": "downloaded"
+    },
+    {
+      "id": "illuminant-slime",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/Yakushima/T_YakushimaMonster001_Pink_icon_normal.webp",
+      "file": "assets/pals/catalog/illuminant-slime.webp",
+      "bytes": 1860,
+      "sha256": "82b8bfc08625aaa076ef6e0b688f10965fbee5df16877358d7eb034247944ee4",
+      "status": "downloaded"
+    },
+    {
+      "id": "rainbow-slime",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/Yakushima/T_YakushimaMonster001_Rainbow_icon_normal.webp",
+      "file": "assets/pals/catalog/rainbow-slime.webp",
+      "bytes": 2188,
+      "sha256": "d74a96c11934191ab4c44b6d740e0ff4218ceee96013c575842efe3f9bff54b4",
+      "status": "downloaded"
+    },
+    {
+      "id": "enchanted-sword",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/Yakushima/T_YakushimaMonster002_icon_normal.webp",
+      "file": "assets/pals/catalog/enchanted-sword.webp",
+      "bytes": 2784,
+      "sha256": "234afb5bb3a4e508ffe426d484566630e2dc7b24fdec3fbab068e99c042a4262",
+      "status": "downloaded"
+    },
+    {
+      "id": "cave-bat",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/Yakushima/T_YakushimaMonster003_icon_normal.webp",
+      "file": "assets/pals/catalog/cave-bat.webp",
+      "bytes": 3130,
+      "sha256": "7cfe82ccc2284f598f9104fb76841cfd1a11e380fc6fbda30c996a8e3a258343",
+      "status": "downloaded"
+    },
+    {
+      "id": "illuminant-bat",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/Yakushima/T_YakushimaMonster003_Purple_icon_normal.webp",
+      "file": "assets/pals/catalog/illuminant-bat.webp",
+      "bytes": 3170,
+      "sha256": "2b4a395ead87aa9ab7e6d4179df07df0476a6985b78bd70e052c750c31da371d",
+      "status": "downloaded"
+    },
+    {
+      "id": "eye-of-cthulhu",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/Yakushima/T_YakushimaBoss001_icon_normal.webp",
+      "file": "assets/pals/catalog/eye-of-cthulhu.webp",
+      "bytes": 4260,
+      "sha256": "311fd78b3f5f1aa47d09a811bd49a916abb6ace805140aa3322c32d554588ace",
+      "status": "downloaded"
+    },
+    {
+      "id": "demon-eye",
+      "url": "https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/Yakushima/T_YakushimaBoss001_Small_icon_normal.webp",
+      "file": "assets/pals/catalog/demon-eye.webp",
+      "bytes": 3758,
+      "sha256": "503b080ed29ab93e34576bd121ee5cc941a3632b7463d8ca545bca27a4e0979d",
+      "status": "downloaded"
+    }
+  ],
+  "dataProvenance": [
+    {
+      "file": "paldb-en.html",
+      "sha256": "bcd9282cf0203878879eb37ddbb77d7cf3481b8292860ff250154b8f255ba678"
+    },
+    {
+      "file": "paldb-ko.html",
+      "sha256": "d507dca721ae99c4c6a227a0fb85cc3033cd6b6c396aab336436e2ac1570a68b"
+    },
+    {
+      "file": "paldb-partner.html",
+      "sha256": "2cccfe2522ef68e1595f6e5f9ecb1c92966c0167eaf34133f2c301050764a1e8"
+    },
+    {
+      "file": "palcalc-db.json",
+      "sha256": "aef4fc80be21c58ad0adbb1e80221d8e34b6a6976f7b8926288610176cc2803b"
+    },
+    {
+      "file": "astralym.html",
+      "sha256": "7d1830f0f17cb78c0d891df9174bd17cc07dd459631829d3105b277d56d16351"
+    },
+    {
+      "file": "gumoss.html",
+      "sha256": "59f81d119b6e4422f41357a6d16dae2e8257cd3ca7ce4b2c4c354df0678ecd02"
+    }
+  ],
+  "dataLicense": "PalCalc data code repository is MIT licensed; its copyright and permission text is included in PalCalc-LICENSE.txt. This does not relicense third-party game character artwork.",
+  "rosterReconciliation": {
+    "paldbCount": 299,
+    "palcalcCount": 299,
+    "commonOriginalIds": 298,
+    "paldbOnly": [
+      "WorldTreeDragon"
+    ],
+    "palcalcOnly": [
+      "PlantSlime_Flower"
+    ],
+    "unionCount": 300
+  },
+  "knownGaps": [
+    {
+      "id": "astralym",
+      "fields": [
+        "elements",
+        "workTypes",
+        "partnerSkill"
+      ],
+      "note": "Not recorded on the source index/detail; browser skill fallback is separate from canonical metadata."
+    },
+    {
+      "id": "gumoss-flower",
+      "fields": [
+        "partnerSkill"
+      ],
+      "note": "Partner skill is not recorded for this distinct original ID. The source reuses the base Gumoss UI icon."
+    }
+  ],
+  "browserTuning": "Runtime balance values are not asserted to reproduce original game balance. Original HP, attack, defense, size, speeds, rarity and work levels are kept separately.",
+  "displayQualifier": "The suffix (꽃장식) / (Flower) differentiates the documented PlantSlime_Flower form; both forms have the localized source name 초롱이 / Gumoss."
+}

@@ -1,5 +1,5 @@
 import { CLASS_MAP, STAGES, SHOP } from './data.js';
-import { MOTION_HZ, MOTION_PROFILES, getMove, SPELLS, CLASS_SPELLS, SPELL_BASE, CLASS_ITEMS, ITEM_NAMES } from './motion.js';
+import { MOTION_HZ, MOTION_PROFILES, getMove, SPELLS, SPELL_EFFECTS, CLASS_SPELLS, SPELL_BASE, CLASS_ITEMS, ITEM_NAMES } from './motion.js';
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const sign = v => v < 0 ? -1 : 1;
@@ -12,6 +12,20 @@ const ENEMY_DATA = {
   ogre: { hp: 390, speed: 95, damage: 25, range: 147, xp: 130, gold: 58 },
   dragon: { hp: 1080, speed: 74, damage: 29, range: 190, xp: 450, gold: 180 }
 };
+// Authored presentation anchors in world units. Preserve the source FX pivots;
+// these torso/shield heights are never used by collision or damage logic.
+const ENEMY_HIT_HEIGHT={goblin:67,skeleton:82,orc:100,ogre:180,dragon:50};
+const PLAYER_BODY_HEIGHT_PX={fighter:74,cleric:77,dwarf:65,elf:68,mage:79,thief:76};
+const PRESENTATION_PIXEL_SCALE=.4;
+function enemyHitHeight(enemy){
+  const altitude=enemy.z||0,down=altitude===0&&['knockdown','getup'].includes(enemy.state);
+  return (down?25:ENEMY_HIT_HEIGHT[enemy.kind]||82)+altitude;
+}
+function playerHitHeight(player,shield=false){
+  const altitude=player.z||0,down=altitude===0&&['knockdown','getup'].includes(player.action||player.state);
+  const bodyHeight=PLAYER_BODY_HEIGHT_PX[player.classId]||PLAYER_BODY_HEIGHT_PX.fighter;
+  return (down&&!shield?25:Math.round(bodyHeight*(shield?.60:.55)/PRESENTATION_PIXEL_SCALE))+altitude;
+}
 
 /** Canvas-independent belt-scrolling combat simulation. All coordinates use feet positions. */
 export class Game {
@@ -21,6 +35,8 @@ export class Game {
     this.seed = 1936;
     this.nextId = 1;
     this.time = 0;
+    this.visualTime = 0;
+    this.visualTick = 0;
     this.mode = 'title';
     this.difficulty = 'normal';
     this.classId = 'fighter';
@@ -63,6 +79,8 @@ export class Game {
     this.damageScale = this.difficulty === 'easy' ? 0.7 : this.difficulty === 'hard' ? 1.25 : 1;
     this.seed = 1936;
     this.time = 0;
+    this.visualTime = 0;
+    this.visualTick = 0;
     this.score = 0; this.gold = 25; this.kills = 0; this.combo = 0; this.bestCombo = 0;
     this.comboTimer = 0; this.weaponLevel = 0; this.route = null; this.selectedItem = 0;
     this.inventory = { potion: 0, dagger: 8, oil: 3, hammer: 8, arrow: -1, sling: -1 };
@@ -80,7 +98,7 @@ export class Game {
     this.stage = STAGES[id] || STAGES.road;
     this.stageIndex = id === 'road' ? 0 : id === 'dragon' ? 2 : 1;
     this.camera = 0;
-    this.enemies = []; this.props = []; this.pickups = []; this.projectiles = [];
+    this.enemies = []; this.props = []; this.pickups = []; this.projectiles = []; this.spellAreas = [];
     this.effects = []; this.floaters = []; this.shake = 0; this.hitstop = 0;
     this.stageProgress = 0; this.exitReady = false; this.stageComplete = false;
     this.pendingComplete = 0; this.boss = null;
@@ -138,7 +156,7 @@ export class Game {
   update(dt, input = {}) {
     if (!Number.isFinite(dt) || dt <= 0) return;
     if (this.mode === 'title') {
-      this.time += Math.min(dt, 0.1); this.player.anim += dt;
+      this.time += Math.min(dt, 0.1); this.visualTick += Math.min(dt, 0.1)*MOTION_HZ;this.visualTime=this.visualTick/MOTION_HZ; this.player.anim += dt;
       return;
     }
     if (this.mode !== 'playing') return;
@@ -160,6 +178,7 @@ export class Game {
     this.comboTimer -= dt;
     if (this.comboTimer <= 0) this.combo = 0;
     if (this.hitstop > 0) { this.hitstop = Math.max(0,this.hitstop-dt); return; }
+    this.visualTick += dt*MOTION_HZ;this.visualTime=this.visualTick/MOTION_HZ;
     this._tickVisuals(dt);
     if (this.stageComplete) {
       this.pendingComplete -= dt;
@@ -173,6 +192,7 @@ export class Game {
     if (this.mode !== 'playing') return;
     for (const e of this.enemies) this._tickEnemy(e, dt);
     this._tickProjectiles(dt);
+    this._tickSpellAreas(dt);
     this._tickPickups(dt, input);
     this.enemies = this.enemies.filter(e => !e.dead || e.deathTime < 1.35);
     this.encounter.remaining = this.enemies.filter(e => !e.dead).length;
@@ -363,7 +383,7 @@ export class Game {
   _attack(){this._startAction('normal1');}
   _resolvePlayerAttack(window=0){
     const p=this.player,m=getMove(p.classId,p.action),profile=MOTION_PROFILES[p.classId];if(!p.action)return;
-    if(!p.hitTargets.has(`fx${window}`)){p.hitTargets.add(`fx${window}`);this._fx(p.action==='turnUndead'?'ring':'slash',p.x+p.facing*45,p.y,{z:Math.max(30,p.z+40),facing:p.facing,radius:profile.range*m.rangeScale,life:.14,spin:m.area});}
+    if(!p.hitTargets.has(`fx${window}`)){p.hitTargets.add(`fx${window}`);this._fx(p.action==='turnUndead'?'turnUndead':'slash',p.x+p.facing*45,p.y,{owner:'player',classId:p.classId,z:Math.max(30,p.z+40),facing:p.facing,radius:profile.range*m.rangeScale,life:p.action==='turnUndead'?.5:.14,spellId:p.action==='turnUndead'?'turnUndead':null,phase:'impact',spin:m.area});}
     let hit=false;
     for(const e of this.enemies){if(e.dead||p.hitTargets.has(`${window}:${e.id}`))continue;
       const dx=e.x-p.x,extra=e.kind==='dragon'?85:e.kind==='ogre'?28:10,grounded=['knockdown','getup'].includes(e.state);
@@ -384,24 +404,68 @@ export class Game {
     const selected=this.selection,chosen=spellId||(selected?.kind==='spell'?selected.id:p.classId==='cleric'?'cureSerious':p.classId==='elf'?'fireball':'lightning');
     if(!list.includes(chosen)||p.magicCooldown>0||p.z>0)return false;const spell=SPELLS[chosen];
     if((p.spellSlots[spell.level]||0)<=0&&!this.options.infiniteMagic){this._toast('이 레벨의 주문 횟수가 없습니다');p.magicCooldown=.18;return false;}
-    if(!this.options.infiniteMagic)p.spellSlots[spell.level]--;p.magicCooldown=.7;this._syncCharges();this._startAction('cast',{spell:chosen});return true;
+    if(!this.options.infiniteMagic)p.spellSlots[spell.level]--;
+    p.magicCooldown=.7;this._syncCharges();this._startAction('cast',{spell:chosen});
+    const effect=SPELL_EFFECTS[chosen];
+    if(effect?.release)this._fx(effect.charge||effect.release,p.x,p.y,{spellId:chosen,phase:'charge',z:60,facing:p.facing,life:getMove(p.classId,'cast').startupTicks/MOTION_HZ,follow:'player',actionSerial:p.actionSerial});
+    return true;
   }
   _resolveSpell(id){
     const p=this.player,spell=SPELLS[id];if(!spell)return;this._float(spell.name,p.x,p.y-75,'#c0e8ff');p.invuln=Math.max(p.invuln,.55);
+    const effectProfile=SPELL_EFFECTS[id];
+    if(effectProfile?.charge)this._fx(effectProfile.release,p.x+p.facing*25,p.y,{spellId:id,phase:'release',z:60,facing:p.facing,life:effectProfile.releaseTicks/MOTION_HZ});
     const visible=this.enemies.filter(e=>!e.dead&&e.x>this.camera-30&&e.x<this.camera+990);
-    if(id==='cureSerious'||id==='cureCritical'){p.hp=Math.min(p.maxHp,p.hp+(id==='cureCritical'?75:42));this._fx('heal',p.x,p.y,{radius:100,life:.7});}
-    else if(id==='bless'||id==='striking'){p.buffTimer=id==='striking'?18:12;this._fx('heal',p.x,p.y,{radius:70,life:.7});}
-    else if(id==='invisibility'){p.invisibleTimer=8;this._fx('magic',p.x,p.y,{radius:70,life:.5});}
-    else if(id==='holdPerson'||id==='continualLight'){for(const e of visible.slice(0,3)){if(e.boss)continue;e.state='hurt';e.hurtTimer=id==='holdPerson'?3:1.5;e.anim=0;e.telegraph=0;this._fx('magic',e.x,e.y,{radius:50,life:.6});}}
-    else if(id==='magicMissile'){for(let i=-1;i<=1;i++)this._projectile('orb',p.x+p.facing*35,p.y+i*18,p.facing*620,0,{damage:42+p.level*3,z:40,life:1.5});}
-    else if(id==='fireball'){this._projectile('fire',p.x+p.facing*40,p.y,p.facing*610,0,{damage:100+p.level*5,z:36,life:1.5,radius:45,explosive:true});}
-    else {this.shake=5;for(const e of visible){this._fx('magic',e.x,e.y,{z:85,radius:80,life:.6,lightning:id==='lightning'});this._hurtEnemy(e,id==='cloudkill'&&!e.boss?e.hp:105+p.level*5,sign(e.x-p.x),200,{knockdown:id==='iceStorm'});}}
+    if(id==='cureSerious'||id==='cureCritical'){p.hp=Math.min(p.maxHp,p.hp+(id==='cureCritical'?75:42));this._fx('heal',p.x,p.y,{spellId:id,phase:'impact',z:40,radius:100,life:.7});}
+    else if(id==='bless'||id==='striking'){p.buffTimer=id==='striking'?18:12;this._fx('heal',p.x,p.y,{spellId:id,phase:'status',z:40,radius:70,life:.7});}
+    else if(id==='invisibility'){p.invisibleTimer=8;this._fx('invisibility',p.x,p.y,{spellId:id,phase:'status',z:40,radius:70,life:.5});}
+    else if(id==='holdPerson'||id==='continualLight'){for(const e of visible.slice(0,3)){if(e.boss)continue;e.state='hurt';e.hurtTimer=id==='holdPerson'?3:1.5;e.anim=0;e.telegraph=0;this._fx(id,e.x,e.y,{spellId:id,phase:'status',z:45,radius:50,life:.6});}}
+    else if(id==='magicMissile'){
+      const effect=SPELL_EFFECTS[id],targets=visible.slice().sort((a,b)=>Math.hypot(a.x-p.x,(a.y-p.y)*1.5)-Math.hypot(b.x-p.x,(b.y-p.y)*1.5));
+      for(let i=-1;i<=1;i++)this._projectile(effect.kind,p.x+p.facing*35,p.y+i*18,p.facing*effect.speed,0,{spellId:id,damage:42+p.level*3,z:effect.z+i*5,life:effect.life,radius:effect.radius,homing:true,speed:effect.speed,targetId:targets[(i+1)%Math.max(1,targets.length)]?.id,impactKind:effect.impact});
+    }else if(id==='fireball'){
+      const effect=SPELL_EFFECTS[id];this._projectile(effect.kind,p.x+p.facing*40,p.y,p.facing*effect.speed,0,{spellId:id,damage:100+p.level*5,z:effect.z,vz:effect.vz,gravity:effect.gravity,life:effect.life,radius:effect.radius,explosive:true,piercing:true,impactRadius:effect.impactRadius,impactKind:effect.impact});
+    }else if(['lightning','iceStorm','cloudkill'].includes(id)){
+      if(id==='iceStorm')this._fx('iceStormBurst',p.x,p.y,{spellId:id,phase:'release',z:0,life:.45,facing:p.facing});
+      this._spellArea(id);
+    }
+  }
+  _spellArea(spellId){
+    const p=this.player,profile=SPELL_EFFECTS[spellId],line=spellId==='lightning';
+    const x=line?p.x+p.facing*25:this.camera+480,y=line?p.y:535;
+    const endX=p.facing>0?this.camera+990:this.camera-30;
+    const shape=line?'line':'screen';
+    const fx=this._fx(profile.kind,x,y,{spellId,phase:'release',shape,z:profile.z,facing:p.facing,endX:line?endX:undefined,width:line?Math.abs(endX-x):960,height:line?profile.depth*2:230,life:profile.life});
+    this.spellAreas.push({id:this.nextId++,kind:profile.kind,spellId,x,y,z:profile.z,facing:p.facing,shape,endX,left:this.camera-30,right:this.camera+990,depth:profile.depth||115,damage:105+p.level*5,age:0,frameTick:0,life:profile.life,maxLife:profile.life,bornTime:this.visualTime,impactTick:profile.impactTick,activeTicks:profile.activeTicks,hitTargets:new Set(),fxId:fx.id});
+  }
+  _tickSpellAreas(dt){
+    for(const area of this.spellAreas){
+      if(area.bornTime===this.visualTime)continue;
+      const oldTick=area.frameTick;area.frameTick+=dt*MOTION_HZ;area.age=area.frameTick/MOTION_HZ;area.life=Math.max(0,area.maxLife-area.age);
+      const phase=area.frameTick<area.impactTick?'release':area.frameTick<area.impactTick+area.activeTicks?'impact':'linger';
+      const fx=this.effects.find(effect=>effect.id===area.fxId);if(fx)fx.phase=phase;
+      if(area.life<=0||area.frameTick<area.impactTick||oldTick>=area.impactTick+area.activeTicks)continue;
+      if(area.spellId==='lightning'){area.y=clamp(area.y+(this._inputState.y||0)*80*dt,422,640);if(fx)fx.y=area.y;}
+      for(const e of this.enemies){
+        if(e.dead||area.hitTargets.has(e.id)||e.x<area.left||e.x>area.right)continue;
+        const extra=e.kind==='dragon'?80:e.kind==='ogre'?25:10;
+        if(area.shape==='line'&&((e.x-area.x)*area.facing< -extra||Math.abs(e.y-area.y)>area.depth||Math.abs((e.z||0)+40-area.z)>90))continue;
+        // Poison gas cannot kill the undead; its single application is not a
+        // damage-over-time field just because the visible gas keeps drifting.
+        if(area.spellId==='cloudkill'&&e.kind==='skeleton')continue;
+        const damage=area.spellId==='cloudkill'&&!e.boss?e.hp:area.damage,hitHeight=enemyHitHeight(e);
+        if(this._hurtEnemy(e,damage,sign(e.x-area.x),200,{knockdown:area.spellId==='iceStorm',suppressHitFx:true})){
+          area.hitTargets.add(e.id);this.shake=Math.max(this.shake,5);
+          this._fx(area.spellId==='lightning'?'lightningImpact':area.spellId==='iceStorm'?'iceStormImpact':'hit',e.x,e.y,{spellId:area.spellId,phase:'impact',z:area.spellId==='iceStorm'?0:area.spellId==='cloudkill'?hitHeight:45,life:.45,facing:area.spellId==='cloudkill'?sign(e.x-area.x):area.facing});
+        }
+      }
+    }
+    this.spellAreas=this.spellAreas.filter(area=>area.life>0);
   }
   _hurtEnemy(e,damage,facing=1,knock=140,extra={}){
-    if(e.dead||e.invuln>0)return false;damage=Math.max(1,Math.round(damage));e.hp-=damage;e.invuln=.065;e.knockV=facing*knock*(e.boss?.12:1);
+    if(e.dead||e.invuln>0)return false;const hitHeight=enemyHitHeight(e);damage=Math.max(1,Math.round(damage));e.hp-=damage;e.invuln=.065;e.knockV=facing*knock*(e.boss?.12:1);
     if(!e.boss){e.telegraph=0;e.anim=0;if(extra.launch){e.state='launched';e.z=Math.max(1,e.z||0);e.vz=extra.launch;e.hurtTimer=.3;}else if(extra.knockdown){e.state='knockdown';e.hurtTimer=.7;e.z=0;e.vz=0;}else if(extra.ground){e.state='knockdown';e.hurtTimer=Math.max(.3,e.hurtTimer||0);}else if(e.z>0){e.state='launched';e.vz=Math.max(e.vz||0,130);}else{e.state='hurt';e.hurtTimer=.25;}}
     this.combo++;this.comboTimer=2.4;this.bestCombo=Math.max(this.bestCombo,this.combo);this.score+=damage*2;
-    this._float(String(damage),e.x+(this._random()-.5)*30,e.y-75,damage>60?'#ffe49b':'#f4efdf');this._fx('hit',e.x-facing*10,e.y,{z:50+(e.z||0),radius:damage>60?45:26,life:.2});
+    this._float(String(damage),e.x+(this._random()-.5)*30,e.y-75,damage>60?'#ffe49b':'#f4efdf');if(!extra.suppressHitFx)this._fx('hit',e.x-facing*10,e.y,{z:hitHeight,facing,radius:damage>60?45:26,life:.2});
     this._sound('hit');this.hitstop=Math.max(this.hitstop,damage>50?5/60:3/60);this.shake=Math.max(this.shake,damage>50?4:1.6);if(e.hp<=0)this._killEnemy(e);return true;
   }
 
@@ -491,14 +555,14 @@ export class Game {
     const p=this.player;
     if (e.telegraphKind === 'fire') {
       this._sound('spell');
-      this._fx('fire', e.x + e.facing * 100, e.telegraphY, { radius: 95, z: 42, life: 0.45, facing: e.facing, color: '#ff713a' });
+      this._fx('flame', e.x + e.facing * 100, e.telegraphY, { owner:'enemy',radius:95,z:42,life:.45,facing:e.facing,color:'#ff713a' });
       for (let i = -1; i <= 1; i++) this._projectile('fire', e.x + e.facing * 92, e.telegraphY + i * 34, e.facing * (400 + Math.abs(i) * 22), 0, { hostile: true, damage: e.damage, z: 28, life: 2.2, radius: 29, source: e.id, color: '#ff783e' });
     } else if (e.telegraphKind === 'slam') {
-      this._fx('ring', e.x, e.y, { radius: e.telegraphRange, color: '#ea9e60', life: 0.55 });
+      this._fx('dust', e.x, e.y, { owner:'enemy',radius:e.telegraphRange,color:'#ea9e60',life:.55 });
       this.shake = 7; this._sound('hit');
       if (Math.abs(p.x - e.x) < e.telegraphRange && Math.abs(p.y - e.y) < 100 && p.z < 48) this._hurtPlayer(e.damage * 1.15, e.x, true);
     } else {
-      this._fx('slash', e.x + e.facing * 50, e.y, { z: 46, radius: e.range, color: '#e68163', facing: e.facing, life: 0.22 });
+      this._fx('slash', e.x + e.facing * 50, e.y, { owner:'enemy',classId:null,z:46,radius:e.range,color:'#e68163',facing:e.facing,life:.22 });
       if ((p.x - e.x) * e.facing > -20 && Math.abs(p.x - e.x) < e.range + 20 && Math.abs(p.y - e.y) < (e.boss ? 70 : 46) && p.z < 62) this._hurtPlayer(e.damage, e.x);
     }
   }
@@ -506,8 +570,9 @@ export class Game {
   _hurtPlayer(damage, sourceX, unblockable = false) {
     const p = this.player;
     if (p.dead || p.invuln > 0 || this._isMoveInvulnerable() || this.options.godmode) return;
+    const incomingFacing=sign(p.x-sourceX),hitHeight=playerHitHeight(p);
     if (p.guarding && !unblockable && (sourceX - p.x) * p.facing >= -12) {
-      this._fx('ring', p.x + p.facing * 30, p.y, { z: 42, radius: 35, color: '#a9e7ff', life: 0.23 });
+      this._fx('guard', p.x + p.facing * 30, p.y, { owner:'player',classId:p.classId,z:playerHitHeight(p,true),facing:incomingFacing,radius:35,color:'#a9e7ff',life:.23 });
       this._float('GUARD', p.x, p.y - 92, '#a9e7ff');
       p.invuln=.08;p.guardCounter=.24;p.knockV=-p.facing*55;this.hitstop=Math.max(this.hitstop,3/60);
       this._sound('hit'); return;
@@ -517,7 +582,7 @@ export class Game {
     p.guarding = false; p.knockV = sign(p.x - sourceX) * 200;
     this.combo = 0; this.comboTimer = 0; this.shake = 5;
     this._float(`−${dealt}`, p.x, p.y - 95, '#ff9a88');
-    this._fx('hit', p.x, p.y, { z: 46, radius: 32, color: '#ff795e', life: 0.28 });
+    this._fx('hit', p.x, p.y, { z:hitHeight,facing:incomingFacing,radius:32,color:'#ff795e',life:.28 });
     this._sound('hurt');
     if (p.hp <= 0) this._playerDead();
   }
@@ -529,40 +594,90 @@ export class Game {
   }
 
   _projectile(kind, x, y, vx, vy, extra = {}) {
-    this.projectiles.push({ id: this.nextId++, kind, x, y, z: 35, vx, vy, life: 1.4, hostile: false, damage: 30, radius: 18, ...extra });
+    const life=extra.life??1.4;
+    const projectile={id:this.nextId++,kind,spellId:null,phase:'travel',x,y,z:35,vx,vy,vz:0,gravity:0,life,maxLife:life,age:0,frameTick:0,bornTime:this.visualTime,facing:sign(vx),angle:Math.atan2(vy,vx),hostile:false,damage:30,radius:18,hitTargets:new Set(),impacted:false,...extra};
+    this.projectiles.push(projectile);return projectile;
+  }
+  _homeMissile(b,dt){
+    const available=this.enemies.filter(e=>!e.dead&&e.x>this.camera-30&&e.x<this.camera+990);
+    const standing=available.filter(e=>!['knockdown','getup'].includes(e.state));
+    const candidates=standing.length?standing:available;
+    let target=candidates.find(e=>e.id===b.targetId);
+    if(!target)target=candidates.sort((a,c)=>Math.hypot(a.x-b.x,(a.y-b.y)*1.5)-Math.hypot(c.x-b.x,(c.y-b.y)*1.5))[0];
+    if(!target)return;
+    b.targetId=target.id;
+    const hovering=['knockdown','getup'].includes(target.state),dx=target.x-b.x,dy=target.y-b.y,distance=Math.hypot(dx,dy);
+    const speed=hovering?Math.min(b.speed,distance*5):b.speed,blend=Math.min(1,dt*9);
+    b.vx+=((distance?dx/distance:0)*speed-b.vx)*blend;
+    b.vy+=((distance?dy/distance:0)*speed-b.vy)*blend;
+    b.vz=clamp(((target.z||0)+(hovering?105:42)-b.z)*9,-250,250);
+  }
+  _projectileContact(b,target,width=35,depth=35,height=58){
+    const dx=b.x-b.previousX,dy=b.y-b.previousY,length=dx*dx+dy*dy;
+    const t=length?clamp(((target.x-b.previousX)*dx+(target.y-b.previousY)*dy)/length,0,1):1;
+    const x=b.previousX+dx*t,y=b.previousY+dy*t,z=b.previousZ+(b.z-b.previousZ)*t;
+    return Math.abs(target.x-x)<b.radius+width&&Math.abs(target.y-y)<b.radius+depth&&Math.abs((target.z||0)+40-z)<height;
   }
   _tickProjectiles(dt) {
     for (const b of this.projectiles) {
-      b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt;
-      if (b.life <= 0) continue;
+      if(b.life<=0||b.impacted||b.bornTime===this.visualTime)continue;
+      b.previousX=b.x;b.previousY=b.y;b.previousZ=b.z;
+      b.frameTick+=dt*MOTION_HZ;b.age=b.frameTick/MOTION_HZ;b.life=Math.max(0,b.maxLife-b.age);
+      if(b.life<=0)continue;
+      if(b.homing)this._homeMissile(b,dt);
+      b.vz-=b.gravity*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.z+=b.vz*dt;
+      b.facing=sign(b.vx);b.angle=Math.atan2(b.vy-b.vz,b.vx);
       if (b.hostile) {
         const p = this.player;
         if(p.crouching&&['arrow','dagger'].includes(b.kind)&&b.z>24)continue;
-        if (Math.abs(p.x - b.x) < b.radius + 20 && Math.abs(p.y - b.y) < b.radius + 17 && Math.abs(p.z + 32 - b.z) < 58) {
-          this._hurtPlayer(b.damage, b.x - sign(b.vx) * 30); b.life = 0;
-          this._fx('fire', b.x, b.y, { radius: 42, life: 0.3, color: '#ff8c50' });
+        if (this._projectileContact(b,p,20,17,58)) {
+          this._hurtPlayer(b.damage,b.x-sign(b.vx)*30);this._impactProjectile(b,'enemy');
         }
       } else {
         for (const e of this.enemies) {
           const extra = e.kind === 'dragon' ? 80 : e.kind === 'ogre' ? 25 : 10;
-          if (!e.dead && Math.abs(e.x - b.x) < b.radius + 25 + extra && Math.abs(e.y - b.y) < b.radius + 22) {
-            if (b.explosive) this._explosion(b.x, b.y, b.damage, 140);
-            else this._hurtEnemy(e, b.damage, sign(b.vx), 175);
-            b.life = 0; break;
+          if(e.dead||b.hitTargets.has(e.id)||b.homing&&['knockdown','getup'].includes(e.state))continue;
+          if (this._projectileContact(b,e,25+extra,22,e.kind==='dragon'?100:58)) {
+            if(b.piercing){
+              b.hitTargets.add(e.id);
+              if(this._hurtEnemy(e,b.damage,b.facing,175,{knockdown:true,suppressHitFx:true}))this._fx('flame',e.x,e.y,{spellId:b.spellId,phase:'impact',sourceId:b.id,targetId:e.id,z:35+(e.z||0),life:.4});
+              continue;
+            }
+            this._impactProjectile(b,'enemy',e);break;
           }
         }
         if (b.life > 0) for (const prop of this.props) {
-          if (!prop.opened && Math.abs(prop.x - b.x) < 32 && Math.abs(prop.y - b.y) < 35) { prop.hp -= b.damage; if (prop.hp <= 0) this._openProp(prop); b.life = 0; break; }
+          if(!prop.opened&&!b.hitTargets.has(`prop:${prop.id}`)&&b.z<90&&this._projectileContact(b,prop,20,25,65)){
+            b.hitTargets.add(`prop:${prop.id}`);prop.hp-=b.damage;if(prop.hp<=0)this._openProp(prop);
+            if(!b.piercing){this._impactProjectile(b,'prop');break;}
+          }
         }
-        if (b.kind === 'oil' && b.life < 0.12) { this._explosion(b.x, b.y, b.damage, 160); b.life = 0; }
+        if(!b.impacted&&b.gravity&&b.z<=0){b.z=0;if(b.explosive)this._impactProjectile(b,'ground');else b.life=0;}
+        if(!b.impacted&&b.kind==='oil'&&b.life<.12)this._impactProjectile(b,'ground');
       }
     }
     this.projectiles = this.projectiles.filter(b => b.life > 0 && b.x > this.camera - 180 && b.x < this.camera + 1150);
   }
-  _explosion(x, y, damage, radius) {
-    this._fx('fire', x, y, { radius, color: '#ffb45b', life: 0.7, z: 25 });
+  _impactProjectile(b,reason,target=null){
+    if(b.impacted)return false;
+    const impactKind=b.impactKind||(b.kind==='fire'?'flame':'hit'),hitHeight=target&&impactKind==='hit'?enemyHitHeight(target):b.z;
+    b.impacted=true;b.phase='impact';b.life=0;
+    if(b.explosive&&!b.hostile)this._explosion(b.x,b.y,b.damage,b.impactRadius||(b.kind==='oil'?160:140),{spellId:b.spellId,kind:b.kind==='oil'?'flame':b.impactKind||'explosion',sourceId:b.id,hitTargets:b.hitTargets,reason});
+    else{
+      if(target&&!b.hitTargets.has(target.id)){b.hitTargets.add(target.id);this._hurtEnemy(target,b.damage,b.facing,175,{suppressHitFx:true});}
+      this._fx(impactKind,b.x,b.y,{spellId:b.spellId,phase:'impact',z:hitHeight,facing:b.facing,sourceId:b.id,life:.3,radius:42});
+    }
+    return true;
+  }
+  _explosion(x, y, damage, radius,extra={}) {
+    this._fx(extra.kind||'explosion',x,y,{spellId:extra.spellId||null,phase:'impact',radius,life:.7,z:0,sourceId:extra.sourceId});
     this.shake = 4;
-    for (const e of this.enemies) if (!e.dead && Math.abs(e.x - x) < radius + (e.kind === 'dragon' ? 75 : 0) && Math.abs(e.y - y) < 100) this._hurtEnemy(e, damage, sign(e.x - x), 260);
+    const hitTargets=extra.hitTargets||new Set();
+    for(const e of this.enemies){
+      if(e.dead||hitTargets.has(e.id)||Math.abs(e.x-x)>=radius+(e.kind==='dragon'?75:0)||Math.abs(e.y-y)>=100||(e.z||0)>110)continue;
+      if(extra.spellId==='fireball'&&extra.reason==='ground'&&e.kind==='dragon')continue;
+      hitTargets.add(e.id);this._hurtEnemy(e,damage,sign(e.x-x),260,{knockdown:true,suppressHitFx:true});
+    }
   }
 
   _useItem(){
@@ -577,7 +692,7 @@ export class Game {
   _resolveItem(id){
     const p=this.player;
     if(id==='oil')this._projectile('oil',p.x+p.facing*30,p.y,p.facing*420,0,{damage:100,z:48+p.z,life:.75,explosive:true,radius:20});
-    else this._projectile(id==='arrow'?'arrow':id==='sling'?'stone':id,p.x+p.facing*35,p.y,p.facing*(id==='hammer'?530:790),0,{damage:id==='hammer'?48:id==='sling'?22:38+p.level*3,z:37+p.z});
+    else this._projectile(id==='arrow'?'arrow':id==='sling'?'slingStone':id,p.x+p.facing*35,p.y,p.facing*(id==='hammer'?530:790),0,{damage:id==='hammer'?48:id==='sling'?22:38+p.level*3,z:37+p.z});
     this._sound('slash');
   }
   _pickupNear(){
@@ -617,6 +732,7 @@ export class Game {
     if (this.stageComplete) return;
     for (const item of this.pickups) this._collect(item);
     this.pickups = [];
+    this.projectiles=[];this.spellAreas=[];
     this.stageComplete = true; this.pendingComplete = 1.4;
     this.player.state = 'idle'; this.player.action=null; this.player.actionPhase='idle'; this.player.actionTimer = 0;
     this.score += 1000; this.gold += 35;
@@ -655,15 +771,23 @@ export class Game {
 
   _fx(kind, x, y, extra = {}) {
     const life = extra.life ?? 0.45;
-    this.effects.push({ kind, x, y, z: 0, life, maxLife: life, facing: 1, color: '#ffe1a1', radius: 45, ...extra });
+    const effect={ id:this.nextId++, kind, spellId:null, phase:'impact', age:0, frameTick:0, x, y, z:0, life, maxLife:life, facing:1, color:'#ffe1a1', radius:45, ...extra };
+    this.effects.push(effect);
     if (this.effects.length > 160) this.effects.splice(0, this.effects.length - 160);
+    return effect;
   }
   _float(text, x, y, color) {
     this.floaters.push({ text, x, y, z: 0, life: 1.05, color });
     if (this.floaters.length > 60) this.floaters.shift();
   }
   _tickVisuals(dt) {
-    for (const fx of this.effects) fx.life -= dt;
+    for (const fx of this.effects) {
+      fx.frameTick+=dt*MOTION_HZ;fx.age=fx.frameTick/MOTION_HZ;fx.life=Math.max(0,fx.maxLife-fx.age);
+      if(fx.follow==='player'){
+        if(fx.actionSerial!==this.player.actionSerial||this.player.action!=='cast'){fx.life=0;continue;}
+        fx.x=this.player.x;fx.y=this.player.y;fx.facing=this.player.facing;
+      }
+    }
     for (const f of this.floaters) { f.life -= dt; f.y -= dt * 35; }
     this.effects = this.effects.filter(f => f.life > 0);
     this.floaters = this.floaters.filter(f => f.life > 0);
@@ -672,6 +796,12 @@ export class Game {
   debug(action, value) {
     if (['godmode', 'infiniteMagic', 'hitboxes', 'ai'].includes(action)) { this.options[action] = value === undefined ? !this.options[action] : !!value; return this.options[action]; }
     if (action === 'speed') { this.options.speed = clamp(Number(value) || 1, 0.25, 2); return this.options.speed; }
+    if(action==='fx'){
+      const spec=typeof value==='string'?{kind:value}:value;if(!spec||typeof spec.kind!=='string')return false;
+      this.effects=this.effects.filter(effect=>!effect.preview||effect.kind!==spec.kind);
+      const p=this.player;return this._fx(spec.kind,p.x+p.facing*180,p.y,{phase:'impact',spellId:spec.spellId||null,life:clamp(Number(spec.life)||.7,.05,8),z:Number.isFinite(spec.z)?spec.z:60,facing:p.facing,preview:true}).id;
+    }
+    if(action==='clearFx'){this.effects=[];this.floaters=[];return true;}
     if(action==='heal'){this.player.hp=this.player.maxHp;this._restoreSpells(true);return true;}
     if(action==='step'){if(this.mode!=='paused')return false;this.mode='playing';this._inputState={x:0,y:0,attack:false};this._commands=[];this._step(1/60,this._inputState);if(this.mode==='playing')this.mode='paused';return true;}
     if(action==='dummy'){const e=this._spawn('skeleton',this.player.x+95,this.player.y,false);e.hp=e.maxHp=10000;e.training=true;e.cooldown=999;this.encounter.locked=true;return e.id;}
@@ -703,13 +833,13 @@ export class Game {
 
   snapshot() {
     const p = this.player;
-    return { mode: this.mode, time: Math.round(this.time * 100) / 100, stage: this.stage.id, stageIndex: this.stageIndex,
+    return { mode: this.mode, time: Math.round(this.time * 100) / 100, visualTime:Math.round(this.visualTime*1000)/1000, stage: this.stage.id, stageIndex: this.stageIndex,
       route: this.route, difficulty: this.difficulty, camera: Math.round(this.camera),
       player: { classId: p.classId, x: Math.round(p.x), y: Math.round(p.y), z: Math.round(p.z), hp: p.hp, maxHp: p.maxHp, mp: Math.round(p.mp), maxMp: p.maxMp, level: p.level, xp: p.xp, state: p.state, facing: p.facing, damage:p.damage,dead:p.dead,action:p.action,actionTick:Math.round(p.actionTick*10)/10,actionDurationTicks:p.actionDurationTicks,actionPhase:p.actionPhase,crouching:p.crouching,running:p.running,guarding:p.guarding,airJumps:p.airJumps,spellSlots:{...p.spellSlots},spellMax:{...p.spellMax} },
       encounter: { ...this.encounter }, enemies: this.enemies.filter(e => !e.dead).map(e => ({ id: e.id, kind: e.kind, x: Math.round(e.x), y: Math.round(e.y), hp: e.hp, state: e.state, telegraph: e.telegraph, boss: e.boss })),
       score: this.score, gold: this.gold, kills: this.kills, combo: this.combo, bestCombo: this.bestCombo,
       inventory:{...this.inventory},selectedItem:this.selection.id,selection:this.selection,wheel:this.wheel,commands:this._inputHistory.slice(-10), weaponLevel: this.weaponLevel,
       exitReady: this.exitReady, stageComplete: this.stageComplete, options: { ...this.options },
-      projectiles: this.projectiles.length, pickups: this.pickups.length, effects: this.effects.length };
+      projectiles: this.projectiles.length, pickups: this.pickups.length, effects: this.effects.length, spellAreas:this.spellAreas.length };
   }
 }

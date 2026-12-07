@@ -1,7 +1,7 @@
-import {drawRasterMech,drawRasterPilot} from './assets/render-assets.js';
-export {artReady,preloadArtAssets,getArtAssetStatus,getMechSocket,drawPilotCutin,MECH_SPRITES,RASTER_ASSETS} from './assets/render-assets.js';
-// Official raster artwork is rendered first; authored canvas geometry remains
-// the loading fallback and supplies terrain and currently unsourced enemies.
+import {drawRasterMech,drawRasterPilot,drawRasterBattleBackground} from './assets/render-assets.js';
+export {artReady,preloadArtAssets,preloadUnitArt,getArtAssetStatus,getMechSocket,getMechFrameInfo,getMotionCatalog,setArtCanvasFactory,drawPilotCutin,MECH_SPRITES,RASTER_ASSETS,MOTION_SPRITES,MOTION_TRACKS} from './assets/render-assets.js';
+// Official/reconstructed raster artwork is rendered first. Authored canvas
+// geometry remains the loading fallback and supplies the tactical terrain.
 // Mecha anchor: bottom center. size is total visual height, facing=1 faces right.
 const INK = '#111b30';
 const palettes = {
@@ -311,19 +311,23 @@ function enemyBody(c,p,kind,pose,t){
   else poly(c,[[0,-189],[5,-207],[9,-189]],p.armor);
 }
 
-/** Draw an original SD mecha in local canvas geometry. */
+/** Draw a complete 2D mecha sprite; use authored geometry while its raster loads. */
 export function drawMech(ctx,kind,x,y,size,opts={}){
   kind = ({gundam:'nu',mazingerZ:'mazinger',shinGetter:'getter',huck:'huckebein',heavy:'artillery',grunt:'zaku'})[kind]||kind;
   if(drawRasterMech(ctx,kind,x,y,size,opts))return;
-  if(!palettes[kind])kind='zaku';
-  const p=palettes[kind], time=Number(opts.time)||0, pose=opts.pose||'idle';
+  if(!palettes[kind]){
+    // Unavailable/loading artwork uses a neutral marker, never another robot.
+    ctx.save();ctx.globalAlpha*=opts.alpha??1;ctx.strokeStyle='#7a9bb1';ctx.fillStyle='#14283a';ctx.lineWidth=1.5;
+    const half=size*.23;ctx.beginPath();ctx.moveTo(x,y-size*.8);ctx.lineTo(x+half,y-size*.55);ctx.lineTo(x+half,y-size*.2);ctx.lineTo(x,y);ctx.lineTo(x-half,y-size*.2);ctx.lineTo(x-half,y-size*.55);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.fillStyle='#90b4c7';ctx.font=`600 ${Math.max(9,size*.07)}px sans-serif`;ctx.textAlign='center';ctx.fillText('UNIT',x,y-size*.36);ctx.restore();return;
+  }
+  // Loading/failure fallback is a single held drawing. Do not briefly switch
+  // to procedural limb rotation or sine motion before the raster is ready.
+  const p=palettes[kind], time=0, pose='idle';
   const s=size/210;
   ctx.save();ctx.translate(x,y);ctx.scale(s*(opts.facing===-1?-1:1),s);ctx.globalAlpha*=opts.alpha??1;
   ctx.lineJoin='round';ctx.lineCap='round';
   if(opts.shadow!==false)oval(ctx,0,1,48,9,'#050b1c70',null);
-  const bob=pose==='idle'?Math.sin(time*2.4)*1.3:pose==='hurt'?Math.sin(time*42)*2:0;
-  ctx.translate(0,bob);
-  if(pose==='hurt')ctx.rotate(-.06);
   if(kind==='nu'||kind==='huckebein')gundamBody(ctx,p,kind,pose,time);
   else if(kind==='mazinger')mazingerBody(ctx,p,pose,time);
   else if(kind==='getter')getterBody(ctx,p,pose,time);
@@ -504,6 +508,7 @@ export function drawTerrain(c,terrain,x,y,w,h,opts={}){
 
 /** Layered wide side-view battlefield. scenarioType: city/space/base. */
 export function drawBattleBackground(c,w,h,scenarioType='city',time=0){
+  if(drawRasterBattleBackground(c,w,h,scenarioType))return;
   const space=/space|orbit|우주|궤도/.test(String(scenarioType));
   const base=/base|fortress|final|기지|최종/.test(String(scenarioType));
   c.save();
@@ -548,7 +553,8 @@ export function drawBattleBackground(c,w,h,scenarioType='city',time=0){
 export function drawPilot(c,kind,x,y,size,opts={}){
   if(drawRasterPilot(c,kind,x,y,size,opts))return;
   const colors={nu:['#a07755','#dad8c9'],mazinger:['#182d48','#e7e7df'],getter:['#202c39','#c83843'],huckebein:['#b7b5c1','#34476b'],zaku:['#354554','#768773'],artillery:['#352f36','#a38976'],boss:['#f2d2b6','#5c2c42']};
-  const [hair,suit]=colors[kind]||colors.nu;
+  if(opts.pilotId||!colors[kind]){c.save();const w=opts.width||size,h=opts.height||size;c.fillStyle='#152a3a';c.fillRect(x,y,w,h);c.strokeStyle='#486276';c.strokeRect(x+1,y+1,w-2,h-2);c.fillStyle='#7a97ab';c.textAlign='center';c.font=`500 ${Math.max(9,h*.12)}px sans-serif`;c.fillText('PILOT',x+w/2,y+h*.56);c.restore();return;}
+  const [hair,suit]=colors[kind];
   c.save();c.translate(x,y);c.scale(size/100,size/100);c.beginPath();c.rect(0,0,100,100);c.clip();
   const bg=c.createLinearGradient(0,0,100,100);bg.addColorStop(0,'#18334d');bg.addColorStop(1,'#0c172b');c.fillStyle=bg;c.fillRect(0,0,100,100);
   for(let i=0;i<5;i++)path(c,[[i*30-30,100],[i*30+40,0]],'#7ab7ca15',5);

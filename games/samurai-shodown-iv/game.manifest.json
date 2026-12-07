@@ -44,7 +44,7 @@
     "hi": "Win two rounds by depleting your opponent health bar to clear the arcade ladder."
   },
   "entry": "index.html",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "publishedOn": "2026-12-07",
   "updatedOn": "2026-12-07",
   "tags": [
@@ -82,7 +82,7 @@
     "screenshots": []
   },
   "integration": "native-sdk",
-  "referenceGame": "Samurai Shodown IV (Google Drive Arcade Archive v01-3af5e46e)",
+  "referenceGame": "Samurai Shodown IV (Google Drive Arcade Archive v04-23a79548, 2026-12-07)",
   "supportedLocales": [
     "ko",
     "en",

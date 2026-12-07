@@ -195,3 +195,143 @@
   .asset-card .eyebrow{font-size:12px;letter-spacing:.6px}
   .source-links a{display:inline-flex;align-items:center;min-height:44px}
 }
+
+/* The original roster stays visible as a compact arcade portrait grid. */
+.game-frame.is-selecting{width:100%;max-width:960px;min-width:0;aspect-ratio:auto;overflow:hidden}
+.game-frame.is-selecting #game{position:absolute;inset:0;width:100%;height:100%;opacity:.35}
+.game-frame.is-selecting .selection{position:relative;inset:auto;min-height:0;height:auto;padding:24px;overflow:visible;background:linear-gradient(120deg,#121b22fa,#172228fa 55%,#24302bf7)}
+.selection-heading{margin-bottom:16px;gap:16px}
+.selection h1{font-size:clamp(30px,4vw,44px)}
+.selection .eyebrow{font-size:10px;letter-spacing:2px}
+.player-chip strong{font-size:40px}.player-chip span{font-size:9px}
+.roster-toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:14px}
+.roster-filters{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.roster-filters button{min-height:34px;padding:6px 10px;border:1px solid transparent;border-radius:0;background:transparent;color:#9daeb5;font-size:12px;white-space:nowrap}
+.roster-filters button span{margin-left:4px;font:10px var(--mono);color:#677f88}
+.roster-filters button[aria-pressed=true]{color:#f4ec4c;background:#d8e81e0c;border-color:#66743c}
+.roster-filters button[aria-pressed=true] span{color:#d5d965}
+.roster-search{display:flex;gap:8px;align-items:center;min-width:0;max-width:220px;border-bottom:1px solid #495c62;color:#9bb4bf;padding:4px 0}
+.roster-search>span{font:24px/1 var(--mono)}
+.roster-search input{width:100%;min-width:0;min-height:30px;color:#dae6e8;background:transparent;border:0;border-radius:0;padding:4px;font-size:12px;outline-offset:2px}
+.roster-search input::placeholder{color:#7a9098}
+.roster-stage{display:grid;grid-template-columns:136px minmax(0,1fr);gap:18px;align-items:stretch}
+.fighter-focus{min-width:0;display:flex;align-items:center;flex-direction:column;padding:14px 8px;background:linear-gradient(#31475377,#18273399);border:1px solid #44606a;overflow:hidden}
+#focus-portrait{width:120px;height:140px;max-width:100%;object-fit:contain;image-rendering:pixelated;image-rendering:crisp-edges}
+.focus-caption{width:100%;padding:13px 3px 0;text-align:center}
+#focus-kind{color:#a6be79;font:9px/1.4 var(--mono);letter-spacing:.5px}
+#focus-name{margin:7px 0 6px;color:#f1edc1;font:25px/1 var(--display);overflow-wrap:anywhere;font-weight:500}
+#focus-korean{margin:0;color:#d5e0dc;font-size:12px;word-break:keep-all}
+#focus-team{margin:10px 0 0;color:#8da7b3;font:9px/1.5 var(--mono);overflow-wrap:anywhere}
+#focus-commands{margin-top:15px;min-height:34px;padding:7px 10px;color:#c9dace;background:#2c413e;border-color:#50645a;font-size:12px;border-radius:0}
+#focus-commands span{margin-left:10px;color:#edeb90}
+.roster-board{min-width:0;min-height:286px}
+.roster{grid-template-columns:repeat(12,minmax(0,1fr));grid-auto-rows:66px;gap:5px;max-height:none;min-height:0;flex:none}
+.fighter-card{border:1px solid #546d7a;background:linear-gradient(150deg,#344b60,#142338);display:flex;align-items:center;justify-content:flex-end;outline-offset:1px;min-height:44px;transition:none}
+.fighter-card:before{display:none}
+.fighter-card canvas{width:55px;height:48px;max-width:100%;flex:0 0 auto;object-fit:contain;min-height:0}
+.fighter-card .fighter-name,.fighter-card.selected .fighter-name{display:block;width:100%;height:16px;min-height:0;padding:1px 2px;background:#101c2ee8;border-top:1px solid #415b6e;text-align:center;overflow:hidden}
+.fighter-name b{display:block;font:bold 9px/13px var(--mono);letter-spacing:-.35px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fighter-name small{display:none}
+.fighter-card.selected{border:1px solid #f4ec4c;box-shadow:inset 0 0 0 1px #f4ec4c;background:linear-gradient(150deg,#797548,#34463c)}
+.fighter-card.selected .fighter-name{background:#f4ec4c;border-color:#f4ec4c;color:#172219}
+.fighter-card.focused{outline:2px solid #a5d2ed;outline-offset:-2px;z-index:1}
+.fighter-card.selected.focused{outline-color:#fff9a6}
+.fighter-card .pick-order{left:2px;top:2px;min-width:16px;width:16px;height:16px;font:bold 10px var(--mono);border:0}
+.form-badge{position:absolute;right:1px;top:1px;padding:1px 2px;color:#dfd4ff;background:#463250df;font:bold 8px/1.2 var(--mono)}
+.fighter-card[data-kind=boss]{border-color:#b27868}.fighter-card[data-kind=boss] .form-badge{background:#813a39;color:#ffdeb2}
+.roster-empty{margin:0;min-height:286px;display:grid;place-items:center;color:#a4b5ba;font-size:14px}
+.team-strip{margin:16px 0 13px;min-height:40px;gap:10px}
+.team-side{display:flex;align-items:stretch;border:1px solid #596e61;align-self:stretch}
+.team-side button{min-width:43px;min-height:38px;border:0;border-radius:0;background:transparent;color:#78968d;font:bold 12px var(--mono)}
+.team-side button[aria-pressed=true]{background:#f4ec4c;color:#172617}
+.team-slot{min-height:38px;padding:6px 9px}.team-slot .slot-name{font-size:12px}.team-slot .slot-order{font-size:10px}
+.match-setup{grid-template-columns:1fr 1.4fr 1fr;gap:12px;padding-top:11px}
+.setup-field>span{font-size:9px}.setup-field select{min-height:36px;font-size:12px}
+.selection-footer{margin-top:14px}.selection-footer p{max-width:350px;font-size:12px}
+.start-button{min-width:200px;min-height:48px;padding:8px 14px}.start-button small{font-size:11px}
+.moves-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:22px}
+.moves-heading .moves-title{margin:0}.moves-heading select{max-width:220px;font-size:13px}
+.move-list{display:block}.move-commands{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 22px}
+@media(max-width:920px){.roster{grid-template-columns:repeat(10,minmax(0,1fr))}.roster-stage{grid-template-columns:120px minmax(0,1fr);gap:14px}.fighter-focus{padding:12px 6px}#focus-portrait{width:106px;height:134px}}
+@media(max-width:700px){
+ .game-frame.is-selecting .selection{padding:18px 14px;min-height:0}
+ .selection h1{font-size:32px}.selection .eyebrow{font-size:10px;letter-spacing:.8px}.selection-heading{margin-bottom:12px}
+ .player-chip strong{font-size:34px}.player-chip span{display:block;font-size:8px}
+ .roster-toolbar{gap:10px;flex-wrap:wrap;margin-bottom:12px}
+ .roster-filters{gap:3px}.roster-filters button{min-height:40px;padding:7px 9px;font-size:12px}
+ .roster-search{max-width:180px;flex:1}.roster-search input{font-size:13px;min-height:36px}
+ .roster-stage{display:flex;flex-direction:column;gap:12px}
+ .fighter-focus{height:82px;flex-direction:row;padding:5px 12px;gap:15px;align-items:center}
+ #focus-portrait{width:60px;height:70px;flex-shrink:0}
+ .focus-caption{padding:0;display:grid;grid-template-columns:1fr auto;text-align:left;align-items:center;gap:2px 10px}
+ #focus-kind{font-size:9px;grid-column:1}#focus-name{font-size:25px;margin:0;grid-column:1}#focus-korean{font-size:12px;grid-column:1}#focus-team{display:none}
+ #focus-commands{grid-column:2;grid-row:1/4;margin:0;min-height:44px;font-size:13px}
+ .roster-board{min-height:0}.roster{grid-template-columns:repeat(8,minmax(0,1fr));grid-auto-rows:66px;gap:5px}
+ .fighter-name b{font-size:10px;letter-spacing:-.5px}.fighter-card .fighter-name,.fighter-card.selected .fighter-name{min-height:0;padding:1px 2px;height:16px}
+ .fighter-card .pick-order{width:17px;min-width:17px;height:17px;left:2px;top:2px;font-size:11px}
+ .team-strip{margin:14px 0 12px;gap:7px}.team-side button{min-width:36px;min-height:44px}
+ .team-slot{min-height:44px;padding:5px 6px;gap:4px}.team-slot .slot-name{font-size:11px;letter-spacing:-.3px}.team-slot .slot-order{display:none}.team-slot .slot-close{font-size:16px}
+ .match-setup{gap:8px;padding-top:11px}.setup-field>span{font-size:11px}.setup-field select{font-size:13px;min-height:44px}
+ .selection-footer p{font-size:12px}.start-button{min-width:170px;min-height:54px}.start-button small{font-size:11px}.start-button kbd{font-size:10px}
+}
+@media(max-width:480px){
+ .game-frame.is-selecting .selection{padding:16px 10px}
+ .selection h1{font-size:27px}.selection-heading{gap:6px}.player-chip{padding-left:8px}.player-chip span{display:none}.player-chip strong{font-size:30px}
+ .roster-toolbar{gap:5px}.roster-filters{width:100%;justify-content:space-between}.roster-filters button{font-size:12px;padding:5px 7px}.roster-filters button span{font-size:10px}
+ .roster-search{max-width:none;width:100%;flex:auto}.roster-search input{font-size:14px;min-height:36px}
+ .roster{grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:60px;gap:4px}
+ .fighter-card canvas{width:48px;height:42px}.fighter-name b{font-size:9px;letter-spacing:-.5px}
+ .fighter-focus{height:76px;padding:3px 9px;gap:12px}#focus-portrait{width:54px;height:66px}#focus-name{font-size:23px}#focus-commands{font-size:12px;padding:6px 8px}
+ .team-side{flex-direction:column}.team-side button{min-height:26px;min-width:32px;font-size:11px}.team-slot{padding:5px}.team-slot .slot-name{font-size:10px}.team-slot .slot-close{font-size:14px}
+ .match-setup{gap:6px}.setup-field select{font-size:12px}.setup-field>span{font-size:10px}
+ .selection-footer{gap:10px}.selection-footer p{max-width:170px;font-size:11px}.start-button{min-width:156px;padding:8px 10px}.start-button>span{font-size:30px}.start-button small{font-size:10px}
+ .moves-heading{align-items:flex-start;flex-direction:column;gap:8px}.moves-heading select{width:100%;max-width:none;min-height:44px}.move-commands{grid-template-columns:1fr}
+}
+@media(max-width:359px){.roster{grid-template-columns:repeat(5,minmax(0,1fr))}.selection h1{font-size:24px}.roster-filters button{padding:5px;font-size:11px}.roster-filters button span{margin-left:2px}.selection-footer p{max-width:none}}
+@media(orientation:landscape) and (max-height:600px){
+ .touch-enabled .game-frame.is-selecting{width:min(100%,960px)}
+ .touch-enabled .game-frame.is-selecting .selection{min-height:0}
+ .touch-enabled .roster{grid-auto-rows:62px;grid-template-columns:repeat(10,minmax(0,1fr))}
+ .touch-enabled .selection-heading{margin-bottom:12px}
+}
+.move-shortcuts{display:flex;flex-wrap:wrap;gap:7px 16px;padding:12px 0 10px;margin-bottom:6px;border-bottom:1px solid #40523b}
+.move-shortcuts p{display:flex;align-items:center;gap:7px;margin:0;color:#b0c0a9;font-size:12px}
+.move-shortcuts kbd{font-size:12px;min-width:23px;text-align:center;color:#f1eb8f}
+.restoration-note{margin:11px 0 0;padding:9px 11px;border-left:2px solid #b79452;background:#8d6e2910;color:#c6b995;font-size:12px;line-height:1.6;word-break:keep-all}
+.compatibility-mark{position:absolute;right:1px;bottom:17px;padding:0 3px;background:#4d412be8;color:#f0dca5;font-size:8px;line-height:12px}
+
+/* Action buttons stay outside the native game frame on every viewport. */
+.technique-panel{margin-top:18px;border:1px solid #424d41;background:#171d1a;min-width:0;isolation:isolate}
+.technique-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;background:#202820;border-bottom:1px solid #3a4435}
+.technique-heading{min-width:0}.technique-heading h2{margin:0;color:#f1f0d4;font-size:17px;line-height:1.4;font-weight:700}
+#technique-count{font:12px var(--mono);color:#97ad86;margin-left:7px;white-space:nowrap}
+#technique-fighter{margin:3px 0 0;color:#e4e984;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.technique-controls{display:flex;gap:8px;align-items:center;flex-shrink:0}.technique-side{display:flex;gap:3px}
+.technique-controls button{min-width:44px;min-height:44px;padding:8px;font-size:14px;border-color:#475840;background:#273123}
+.technique-side [aria-pressed=true]{background:var(--acid);border-color:var(--acid);color:#22291a;font-weight:700}
+.technique-toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:10px 12px 0}
+.technique-filters{display:flex;flex-wrap:wrap;gap:4px;flex:1}
+.technique-filters button{min-height:40px;border-color:transparent;background:transparent;font-size:14px;color:#b4c2ab;padding:7px 8px}
+.technique-filters button span{font:12px var(--mono);color:#8fa07d;margin-left:2px}
+.technique-filters button[aria-pressed=true]{border-color:#788444;background:#f4ec4c0d;color:var(--acid)}
+#technique-search{min-width:100px;width:150px;max-width:100%;min-height:40px;padding:8px 10px;border:1px solid #46563d;border-radius:3px;background:#0e1511;color:#e7ecdd;font-size:14px}
+.technique-hint{padding:0 14px;margin:9px 0;color:#a1b197;font-size:12px;line-height:1.6;word-break:keep-all}
+.technique-list{max-height:350px;overflow-y:auto;overscroll-behavior:contain;scrollbar-color:#61704f #141b13;scrollbar-width:thin;padding:0 12px 12px;touch-action:pan-y;scroll-padding:10px}
+.technique-group+.technique-group{margin-top:14px}.technique-group h3{margin:0 0 7px;font-size:13px;color:#a5b992;font-weight:600}
+.technique-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;align-items:stretch}
+.technique-button{min-width:0;min-height:82px;padding:10px;text-align:left;border-color:#43523b;background:linear-gradient(145deg,#303d2a,#20291e);border-radius:3px;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:5px;touch-action:pan-y}
+.technique-button:hover:not(:disabled){border-color:#d0d772;background:#39452c}.technique-button:focus-visible{outline-offset:-3px}
+.technique-button[data-category=super]{border-color:#76583c;background:linear-gradient(145deg,#493321,#2d261c)}
+.technique-button[data-category=followup]{border-color:#655580;background:linear-gradient(145deg,#34283e,#26212d)}
+.technique-button:disabled{opacity:.65;filter:saturate(.45)}
+.technique-name{font-size:14px;line-height:1.4;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:100%;color:#eef0dd}
+.technique-badges{display:flex;flex-wrap:wrap;gap:4px;color:#d6dcab;font-size:12px;line-height:1.3}
+.technique-badges>span{padding:1px 4px;border:1px solid #b6be7433;background:#050b0740;border-radius:2px}
+.technique-badges:empty,.technique-input:empty,.technique-availability:empty{display:none}
+.technique-input{font:12px/1.5 var(--mono);color:#b4c6a1;overflow-wrap:anywhere;max-width:100%}
+.technique-availability{font-size:12px;color:#dbc38e;line-height:1.4;margin-top:auto}
+.technique-feedback{margin:0;padding:8px 14px;min-height:34px;font-size:13px;color:#e0e892;border-top:1px solid #35432d;line-height:1.4;overflow-wrap:anywhere}
+.technique-feedback:empty{display:none}.technique-empty{padding:20px 14px;text-align:center;color:#aebca5;font-size:14px}
+@media(max-width:700px){.technique-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.technique-toolbar{align-items:stretch}.technique-filters{width:100%;flex:auto}#technique-search{width:100%}.technique-list{max-height:330px}.technique-panel{margin-top:14px}}
+@media(max-width:480px){.technique-header{padding:10px;gap:8px}.technique-controls{gap:5px}.technique-heading h2{font-size:16px}.technique-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.technique-button{padding:9px;min-height:84px}.technique-toolbar{padding:8px 9px 0}.technique-filters{gap:2px}.technique-filters button{padding:6px;min-height:44px}.technique-filters button span{font-size:11px}.technique-list{padding:0 9px 10px;max-height:300px}.technique-hint{padding:0 10px}.technique-heading{flex:1}}
+@media(orientation:landscape) and (max-height:600px){.touch-enabled .is-playing .technique-panel{grid-column:1/-1;width:100%}.technique-list{max-height:220px}.technique-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}

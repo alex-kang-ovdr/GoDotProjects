@@ -76,6 +76,10 @@
 #motion-progress::-webkit-progress-bar{background:#27312d}
 #motion-progress::-webkit-progress-value{background:#cfac6b}
 #command-history{display:block;flex:1 1 100%;min-height:25px;color:#8caaa0;font-size:10px;line-height:1.6;overflow-wrap:anywhere}
+.fx-tools{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:9px}
+.fx-tools select{font-size:12px;max-width:230px;padding-top:6px;padding-bottom:6px}
+.fx-tools button{border:1px solid #586353;background:#1c2827;padding:6px 10px;min-height:32px;font-size:12px;border-radius:2px}
+#fx-readout{font-size:11px;line-height:1.5;color:#9ebbb0;font-variant-numeric:tabular-nums}
 .shortcut-note{font-size:12px!important;padding:10px 12px;border:1px solid #46544b;line-height:1.8!important}
 @media(pointer:coarse),(max-width:600px){
  .touch-utility{display:grid;grid-template-columns:repeat(2,39px);grid-template-rows:repeat(2,39px);gap:7px;margin:0 auto}

@@ -1,0 +1,467 @@
+{
+  "id": "motion_nu",
+  "version": 3,
+  "file": "motion-nu-v3.png",
+  "kind": "nu",
+  "provenance": "reconstructed",
+  "tool": "Built-in ImageGen",
+  "generatedOn": "2026-12-06",
+  "imageSize": [
+    1024,
+    1536
+  ],
+  "transparent": true,
+  "layout": "Two columns and three rows; six separately painted whole-sprite poses. Runtime crops use measured opaque component bounds; original generated image remains unchanged.",
+  "references": [
+    "https://srw-v.suparobo.jp/images/character/05/chara.png",
+    "https://srw-v.suparobo.jp/images/character/05/ss/ss01_02.jpg"
+  ],
+  "prompt": "Use case: precise-object-edit. Asset type: transparent 2D game sprite animation pose sheet, reconstructed for Super Robot Wars V. Image 1 is the exact Nu Gundam SD design, colors and cel-shaded painting finish to preserve. Image 2 is the actual game full-body launch pose and anatomy reference; ignore all scenery and UI. Create ONE sprite atlas with EXACTLY SIX separate complete full-body Nu Gundam figures in a strict 2-column by 3-row grid of six EQUAL SQUARE cells, total aspect ratio 2:3, ideally 1536x2304. Every figure faces LEFT in the same three-quarter camera view. Keep the same size/head-to-body ratio, same white and navy armor, gray shaded surfaces, yellow V-fin and vents, red chin and small red insignia, shield design, six fin-funnel rack design, mechanical details, outline weight and original artwork palette. Figures occupy at most 82% of their individual square cell with a transparent safety gutter on every side; no figure or weapon crosses a cell edge. Keep feet aligned near 90% cell height and body scale consistent. Layout order is exact: TOP LEFT: rifle aiming pose, right hand holds the beam rifle horizontally toward left, shield on left forearm, braced feet. TOP RIGHT: distinct rifle recoil pose, torso leans slightly backward, shoulders recoil and rifle barrel tilts slightly upward, still aimed left. MIDDLE LEFT: beam saber WINDUP, right arm raises a short magenta-white beam saber above/behind the shoulder, shield forward, torso coiled. MIDDLE RIGHT: beam saber FOLLOWTHROUGH, torso leans forward and right arm completes a downward leftward slash, blade angled low toward left. BOTTOM LEFT: fin-funnel command pose, free right arm reaches toward left with open palm, rifle stowed, funnel backpack is empty except its mounting bracket because the six funnels have deployed; do NOT draw flying funnels. BOTTOM RIGHT: hurt/guard pose, torso pushed backward, shield raised across body and rifle lowered; no battle damage added. These must be six genuinely different full-body hand-drawn poses, not copies moved or rotated. Preserve original identity and colors meticulously; do not redesign the head, armor, shield or limbs. Transparent background with real alpha everywhere between and around figures. NO background, floor, cast shadow, text, labels, cell borders, checkerboard, numbering, logo, speedlines, particles, muzzle flashes or external beams. Only the short beam saber blade is an allowed glow. Whole antennae, shield, feet, rifles and saber tips must fit inside each cell.",
+  "notes": [
+    "Reconstructed variants based on original artwork; not extracted original animation frames.",
+    "Idle keeps the existing source image. Six variants cover weapon-specific action and hurt/guard poses.",
+    "Source artwork is preserved unchanged. Crop, facing, pixel sampling and alpha testing happen only at render time.",
+    "No skeletal animation, joint interpolation, limb deformation or frame crossfade."
+  ],
+  "sha256": "89dde43f5821cb7dc7ec8817884c1fc73c87eb6a4195aa5a1318042af3c22168",
+  "frames": [
+    {
+      "kind": "nu",
+      "frameId": "nu.rifle_aim",
+      "id": "rifle_aim",
+      "frameName": "라이플 조준",
+      "label": "라이플 조준",
+      "index": 0,
+      "asset": "motion_nu",
+      "crop": [
+        27,
+        12,
+        454,
+        468
+      ],
+      "anchor": [
+        292,
+        480
+      ],
+      "referenceHeight": 470,
+      "facing": -1,
+      "provenance": "reconstructed",
+      "sockets": {
+        "head": [
+          266,
+          214
+        ],
+        "chest": [
+          281,
+          279
+        ],
+        "abdomen": [
+          282,
+          334
+        ],
+        "hand": [
+          181,
+          291
+        ],
+        "muzzle": [
+          30,
+          276
+        ],
+        "weapon": [
+          30,
+          276
+        ],
+        "backpack": [
+          369,
+          155
+        ],
+        "orb": [
+          175,
+          260
+        ],
+        "feet": [
+          292,
+          480
+        ]
+      }
+    },
+    {
+      "kind": "nu",
+      "frameId": "nu.rifle_recoil",
+      "id": "rifle_recoil",
+      "frameName": "라이플 반동",
+      "label": "라이플 반동",
+      "index": 1,
+      "asset": "motion_nu",
+      "crop": [
+        569,
+        12,
+        426,
+        472
+      ],
+      "anchor": [
+        805,
+        484
+      ],
+      "referenceHeight": 470,
+      "facing": -1,
+      "provenance": "reconstructed",
+      "sockets": {
+        "head": [
+          790,
+          199
+        ],
+        "chest": [
+          799,
+          269
+        ],
+        "abdomen": [
+          805,
+          326
+        ],
+        "hand": [
+          692,
+          264
+        ],
+        "muzzle": [
+          576,
+          216
+        ],
+        "weapon": [
+          576,
+          216
+        ],
+        "backpack": [
+          881,
+          138
+        ],
+        "orb": [
+          692,
+          264
+        ],
+        "feet": [
+          805,
+          484
+        ]
+      }
+    },
+    {
+      "kind": "nu",
+      "frameId": "nu.saber_windup",
+      "id": "saber_windup",
+      "frameName": "사벨 준비",
+      "label": "사벨 준비",
+      "index": 2,
+      "asset": "motion_nu",
+      "crop": [
+        91,
+        530,
+        401,
+        463
+      ],
+      "anchor": [
+        279,
+        993
+      ],
+      "referenceHeight": 470,
+      "facing": -1,
+      "provenance": "reconstructed",
+      "sockets": {
+        "head": [
+          250,
+          712
+        ],
+        "chest": [
+          277,
+          778
+        ],
+        "abdomen": [
+          278,
+          829
+        ],
+        "hand": [
+          159,
+          667
+        ],
+        "muzzle": [
+          159,
+          667
+        ],
+        "weapon": [
+          297,
+          565
+        ],
+        "backpack": [
+          381,
+          657
+        ],
+        "orb": [
+          159,
+          667
+        ],
+        "feet": [
+          279,
+          993
+        ]
+      }
+    },
+    {
+      "kind": "nu",
+      "frameId": "nu.saber_strike",
+      "id": "saber_strike",
+      "frameName": "사벨 베기",
+      "label": "사벨 베기",
+      "index": 3,
+      "asset": "motion_nu",
+      "crop": [
+        539,
+        530,
+        456,
+        462
+      ],
+      "anchor": [
+        804,
+        992
+      ],
+      "referenceHeight": 470,
+      "facing": -1,
+      "provenance": "reconstructed",
+      "sockets": {
+        "head": [
+          751,
+          724
+        ],
+        "chest": [
+          789,
+          790
+        ],
+        "abdomen": [
+          812,
+          854
+        ],
+        "hand": [
+          785,
+          841
+        ],
+        "muzzle": [
+          785,
+          841
+        ],
+        "weapon": [
+          548,
+          931
+        ],
+        "backpack": [
+          883,
+          659
+        ],
+        "orb": [
+          785,
+          841
+        ],
+        "feet": [
+          804,
+          992
+        ]
+      }
+    },
+    {
+      "kind": "nu",
+      "frameId": "nu.funnel_command",
+      "id": "funnel_command",
+      "frameName": "핀 판넬 전개",
+      "label": "핀 판넬 전개",
+      "index": 4,
+      "asset": "motion_nu",
+      "crop": [
+        69,
+        1108,
+        347,
+        401
+      ],
+      "anchor": [
+        266,
+        1509
+      ],
+      "referenceHeight": 470,
+      "facing": -1,
+      "provenance": "reconstructed",
+      "sockets": {
+        "head": [
+          249,
+          1215
+        ],
+        "chest": [
+          268,
+          1296
+        ],
+        "abdomen": [
+          270,
+          1352
+        ],
+        "hand": [
+          111,
+          1257
+        ],
+        "muzzle": [
+          111,
+          1257
+        ],
+        "weapon": [
+          111,
+          1257
+        ],
+        "backpack": [
+          334,
+          1186
+        ],
+        "orb": [
+          111,
+          1257
+        ],
+        "feet": [
+          266,
+          1509
+        ]
+      }
+    },
+    {
+      "kind": "nu",
+      "frameId": "nu.hurt",
+      "id": "hurt",
+      "frameName": "방어·피격",
+      "label": "방어·피격",
+      "index": 5,
+      "asset": "motion_nu",
+      "crop": [
+        557,
+        1043,
+        438,
+        470
+      ],
+      "anchor": [
+        810,
+        1513
+      ],
+      "referenceHeight": 470,
+      "facing": -1,
+      "provenance": "reconstructed",
+      "sockets": {
+        "head": [
+          738,
+          1250
+        ],
+        "chest": [
+          771,
+          1313
+        ],
+        "abdomen": [
+          806,
+          1365
+        ],
+        "hand": [
+          667,
+          1354
+        ],
+        "muzzle": [
+          561,
+          1451
+        ],
+        "weapon": [
+          561,
+          1451
+        ],
+        "backpack": [
+          886,
+          1178
+        ],
+        "orb": [
+          667,
+          1354
+        ],
+        "feet": [
+          810,
+          1513
+        ]
+      }
+    }
+  ],
+  "tracks": {
+    "rifle": {
+      "windup": [
+        [
+          "rifle_aim",
+          12
+        ]
+      ],
+      "attack": [
+        [
+          "rifle_aim",
+          2
+        ],
+        [
+          "rifle_recoil",
+          5
+        ],
+        [
+          "rifle_aim",
+          5
+        ]
+      ],
+      "recoil": [
+        [
+          "rifle_recoil",
+          7
+        ],
+        [
+          "rifle_aim",
+          5
+        ]
+      ]
+    },
+    "saber": {
+      "windup": [
+        [
+          "saber_windup",
+          10
+        ]
+      ],
+      "attack": [
+        [
+          "saber_strike",
+          8
+        ]
+      ],
+      "recoil": [
+        [
+          "saber_strike",
+          10
+        ],
+        [
+          "saber_windup",
+          8
+        ]
+      ]
+    },
+    "funnel": {
+      "windup": [
+        [
+          "funnel_command",
+          18
+        ]
+      ],
+      "attack": [
+        [
+          "funnel_command",
+          12
+        ]
+      ],
+      "recoil": [
+        [
+          "funnel_command",
+          12
+        ]
+      ]
+    }
+  }
+}

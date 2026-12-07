@@ -1,4 +1,6 @@
 {
+  "version": 4,
+  "poseCount": 20,
   "source": "https://www.gamesdatabase.org/Media/SYSTEM/SNK_Neo_Geo_MVS/Video/Formated/Street_Hoop___1994___SNK.mp4",
   "captureSha256": "1a60b733c43a0cffe5322a52024f64fe34d8cf8e42272a913863414b579e203f",
   "captureFps": 30,
@@ -8,7 +10,7 @@
   ],
   "atlasSize": [
     512,
-    512
+    640
   ],
   "pivot": [
     64,
@@ -41,7 +43,9 @@
       "decodedFrame": 265,
       "videoSeconds": 8.8,
       "provenance": "captured-pose-palette-recovered",
-      "exactRgb": false
+      "exactRgb": false,
+      "silhouetteSource": "hand-traced decoded frame; no synthesized limbs",
+      "paletteMethod": "snap H.264 RGB to audited native ramps; normalize skin and hair; uniform mask only"
     },
     "dribble-floor": {
       "x": 128,
@@ -62,7 +66,9 @@
       "decodedFrame": 270,
       "videoSeconds": 8.966667,
       "provenance": "captured-pose-palette-recovered",
-      "exactRgb": false
+      "exactRgb": false,
+      "silhouetteSource": "hand-traced decoded frame; no synthesized limbs",
+      "paletteMethod": "snap H.264 RGB to audited native ramps; normalize skin and hair; uniform mask only"
     },
     "run-stride": {
       "x": 256,
@@ -83,7 +89,9 @@
       "decodedFrame": 275,
       "videoSeconds": 9.133333,
       "provenance": "captured-pose-palette-recovered",
-      "exactRgb": false
+      "exactRgb": false,
+      "silhouetteSource": "hand-traced decoded frame; no synthesized limbs",
+      "paletteMethod": "snap H.264 RGB to audited native ramps; normalize skin and hair; uniform mask only"
     },
     "gather-low": {
       "x": 384,
@@ -104,7 +112,9 @@
       "decodedFrame": 278,
       "videoSeconds": 9.233333,
       "provenance": "captured-pose-palette-recovered",
-      "exactRgb": false
+      "exactRgb": false,
+      "silhouetteSource": "hand-traced decoded frame; no synthesized limbs",
+      "paletteMethod": "snap H.264 RGB to audited native ramps; normalize skin and hair; uniform mask only"
     },
     "dunk-travel": {
       "x": 0,
@@ -125,7 +135,9 @@
       "decodedFrame": 285,
       "videoSeconds": 9.466667,
       "provenance": "captured-pose-palette-recovered",
-      "exactRgb": false
+      "exactRgb": false,
+      "silhouetteSource": "hand-traced decoded frame; no synthesized limbs",
+      "paletteMethod": "snap H.264 RGB to audited native ramps; normalize skin and hair; uniform mask only"
     },
     "dunk-rim": {
       "x": 128,
@@ -146,7 +158,9 @@
       "decodedFrame": 315,
       "videoSeconds": 10.466667,
       "provenance": "captured-pose-palette-recovered",
-      "exactRgb": false
+      "exactRgb": false,
+      "silhouetteSource": "hand-traced decoded frame; no synthesized limbs",
+      "paletteMethod": "snap H.264 RGB to audited native ramps; normalize skin and hair; uniform mask only"
     },
     "block-reach": {
       "x": 256,
@@ -167,7 +181,9 @@
       "decodedFrame": 138,
       "videoSeconds": 4.566667,
       "provenance": "captured-pose-palette-recovered",
-      "exactRgb": false
+      "exactRgb": false,
+      "silhouetteSource": "hand-traced decoded frame; no synthesized limbs",
+      "paletteMethod": "snap H.264 RGB to audited native ramps; normalize skin and hair; uniform mask only"
     },
     "pass-windup": {
       "x": 384,
@@ -188,7 +204,9 @@
       "decodedFrame": 215,
       "videoSeconds": 7.133333,
       "provenance": "captured-pose-palette-recovered",
-      "exactRgb": false
+      "exactRgb": false,
+      "silhouetteSource": "hand-traced decoded frame; no synthesized limbs",
+      "paletteMethod": "snap H.264 RGB to audited native ramps; normalize skin and hair; uniform mask only"
     },
     "pass-extend": {
       "x": 0,
@@ -209,7 +227,9 @@
       "decodedFrame": 218,
       "videoSeconds": 7.233333,
       "provenance": "captured-pose-palette-recovered",
-      "exactRgb": false
+      "exactRgb": false,
+      "silhouetteSource": "hand-traced decoded frame; no synthesized limbs",
+      "paletteMethod": "snap H.264 RGB to audited native ramps; normalize skin and hair; uniform mask only"
     },
     "shoot-aim": {
       "x": 128,
@@ -230,7 +250,9 @@
       "decodedFrame": 105,
       "videoSeconds": 3.466667,
       "provenance": "captured-pose-palette-recovered",
-      "exactRgb": false
+      "exactRgb": false,
+      "silhouetteSource": "hand-traced decoded frame; no synthesized limbs",
+      "paletteMethod": "snap H.264 RGB to audited native ramps; normalize skin and hair; uniform mask only"
     },
     "shoot-release": {
       "x": 256,
@@ -251,7 +273,9 @@
       "decodedFrame": 110,
       "videoSeconds": 3.633333,
       "provenance": "captured-pose-palette-recovered",
-      "exactRgb": false
+      "exactRgb": false,
+      "silhouetteSource": "hand-traced decoded frame; no synthesized limbs",
+      "paletteMethod": "snap H.264 RGB to audited native ramps; normalize skin and hair; uniform mask only"
     },
     "guard-front": {
       "x": 384,
@@ -272,7 +296,9 @@
       "decodedFrame": 105,
       "videoSeconds": 3.466667,
       "provenance": "captured-pose-palette-recovered",
-      "exactRgb": false
+      "exactRgb": false,
+      "silhouetteSource": "hand-traced decoded frame; no synthesized limbs",
+      "paletteMethod": "snap H.264 RGB to audited native ramps; normalize skin and hair; uniform mask only"
     },
     "dunk-hang": {
       "x": 0,
@@ -293,7 +319,170 @@
       "decodedFrame": 318,
       "videoSeconds": 10.566667,
       "provenance": "captured-pose-palette-recovered",
-      "exactRgb": false
+      "exactRgb": false,
+      "silhouetteSource": "hand-traced decoded frame; no synthesized limbs",
+      "paletteMethod": "snap H.264 RGB to audited native ramps; normalize skin and hair; uniform mask only"
+    },
+    "shoot-set": {
+      "x": 128,
+      "y": 384,
+      "w": 128,
+      "h": 128,
+      "anchorX": 64,
+      "anchorY": 116,
+      "facing": 1,
+      "sourceTeam": "FRA",
+      "atlas": "motion",
+      "headX": 2,
+      "headY": -78,
+      "handX": 6,
+      "handY": -94,
+      "topY": -90,
+      "source": "gameplay decoded frame 94, 3.100s; palette-recovered H.264 pixels",
+      "decodedFrame": 94,
+      "videoSeconds": 3.1,
+      "provenance": "captured-pose-palette-recovered",
+      "exactRgb": false,
+      "silhouetteSource": "hand-traced decoded frame; no synthesized limbs",
+      "paletteMethod": "snap H.264 RGB to audited native ramps; normalize skin and hair; uniform mask only"
+    },
+    "jump-gather": {
+      "x": 256,
+      "y": 384,
+      "w": 128,
+      "h": 128,
+      "anchorX": 64,
+      "anchorY": 116,
+      "facing": -1,
+      "sourceTeam": "JPN",
+      "atlas": "motion",
+      "headX": -11,
+      "headY": -75,
+      "handX": -29,
+      "handY": -75,
+      "topY": -82,
+      "source": "gameplay decoded frame 747, 24.867s; palette-recovered H.264 pixels",
+      "decodedFrame": 747,
+      "videoSeconds": 24.866667,
+      "provenance": "captured-pose-palette-recovered",
+      "exactRgb": false,
+      "silhouetteSource": "hand-traced decoded frame; no synthesized limbs",
+      "paletteMethod": "snap H.264 RGB to audited native ramps; normalize skin and hair; uniform mask only"
+    },
+    "dunk-carry": {
+      "x": 384,
+      "y": 384,
+      "w": 128,
+      "h": 128,
+      "anchorX": 64,
+      "anchorY": 116,
+      "facing": -1,
+      "sourceTeam": "JPN",
+      "atlas": "motion",
+      "headX": -29,
+      "headY": -55,
+      "handX": 8,
+      "handY": -35,
+      "topY": -62,
+      "source": "gameplay decoded frame 306, 10.167s; palette-recovered H.264 pixels",
+      "decodedFrame": 306,
+      "videoSeconds": 10.166667,
+      "provenance": "captured-pose-palette-recovered",
+      "exactRgb": false,
+      "silhouetteSource": "hand-traced decoded frame; no synthesized limbs",
+      "paletteMethod": "snap H.264 RGB to audited native ramps; normalize skin and hair; uniform mask only"
+    },
+    "dunk-tuck": {
+      "x": 0,
+      "y": 512,
+      "w": 128,
+      "h": 128,
+      "anchorX": 64,
+      "anchorY": 116,
+      "facing": -1,
+      "sourceTeam": "JPN",
+      "atlas": "motion",
+      "headX": -14,
+      "headY": -48,
+      "handX": -9,
+      "handY": -9,
+      "topY": -55,
+      "source": "gameplay decoded frame 753, 25.067s; palette-recovered H.264 pixels",
+      "decodedFrame": 753,
+      "videoSeconds": 25.066667,
+      "provenance": "captured-pose-palette-recovered",
+      "exactRgb": false,
+      "silhouetteSource": "hand-traced decoded frame; no synthesized limbs",
+      "paletteMethod": "snap H.264 RGB to audited native ramps; normalize skin and hair; uniform mask only"
+    },
+    "dunk-overhead": {
+      "x": 128,
+      "y": 512,
+      "w": 128,
+      "h": 128,
+      "anchorX": 64,
+      "anchorY": 116,
+      "facing": -1,
+      "sourceTeam": "JPN",
+      "atlas": "motion",
+      "headX": -22,
+      "headY": -58,
+      "handX": -25,
+      "handY": -75,
+      "topY": -75,
+      "source": "gameplay decoded frame 765, 25.467s; palette-recovered H.264 pixels",
+      "decodedFrame": 765,
+      "videoSeconds": 25.466667,
+      "provenance": "captured-pose-palette-recovered",
+      "exactRgb": false,
+      "silhouetteSource": "hand-traced decoded frame; no synthesized limbs",
+      "paletteMethod": "snap H.264 RGB to audited native ramps; normalize skin and hair; uniform mask only"
+    },
+    "dunk-drop": {
+      "x": 256,
+      "y": 512,
+      "w": 128,
+      "h": 128,
+      "anchorX": 64,
+      "anchorY": 116,
+      "facing": -1,
+      "sourceTeam": "JPN",
+      "atlas": "motion",
+      "headX": 16,
+      "headY": -74,
+      "handX": -1,
+      "handY": -81,
+      "topY": -85,
+      "source": "gameplay decoded frame 796, 26.500s; palette-recovered H.264 pixels",
+      "decodedFrame": 796,
+      "videoSeconds": 26.5,
+      "provenance": "captured-pose-palette-recovered",
+      "exactRgb": false,
+      "silhouetteSource": "hand-traced decoded frame; no synthesized limbs",
+      "paletteMethod": "snap H.264 RGB to audited native ramps; normalize skin and hair; uniform mask only"
+    },
+    "guard-crouch": {
+      "x": 384,
+      "y": 512,
+      "w": 128,
+      "h": 128,
+      "anchorX": 64,
+      "anchorY": 116,
+      "facing": -1,
+      "sourceTeam": "JPN",
+      "atlas": "motion",
+      "headX": -11,
+      "headY": -60,
+      "handX": -12,
+      "handY": -33,
+      "topY": -67,
+      "source": "gameplay decoded frame 796, 26.500s; palette-recovered H.264 pixels",
+      "decodedFrame": 796,
+      "videoSeconds": 26.5,
+      "provenance": "captured-pose-palette-recovered",
+      "exactRgb": false,
+      "silhouetteSource": "hand-traced decoded frame; no synthesized limbs",
+      "paletteMethod": "snap H.264 RGB to audited native ramps; normalize skin and hair; uniform mask only"
     }
   },
   "recipes": [
@@ -3243,6 +3432,1705 @@
         [
           128,
           124
+        ]
+      ]
+    },
+    {
+      "name": "shoot-set",
+      "frame": 94,
+      "foot": [
+        96,
+        133
+      ],
+      "head": [
+        98,
+        55
+      ],
+      "hand": [
+        102,
+        39
+      ],
+      "facing": 1,
+      "team": "FRA",
+      "balls": [
+        [
+          102,
+          39,
+          6
+        ]
+      ],
+      "outline": [
+        [
+          93,
+          42
+        ],
+        [
+          98,
+          43
+        ],
+        [
+          98,
+          49
+        ],
+        [
+          102,
+          49
+        ],
+        [
+          104,
+          44
+        ],
+        [
+          109,
+          43
+        ],
+        [
+          113,
+          46
+        ],
+        [
+          111,
+          55
+        ],
+        [
+          108,
+          62
+        ],
+        [
+          108,
+          72
+        ],
+        [
+          107,
+          82
+        ],
+        [
+          107,
+          96
+        ],
+        [
+          107,
+          108
+        ],
+        [
+          103,
+          113
+        ],
+        [
+          101,
+          122
+        ],
+        [
+          104,
+          128
+        ],
+        [
+          103,
+          134
+        ],
+        [
+          98,
+          139
+        ],
+        [
+          93,
+          137
+        ],
+        [
+          89,
+          132
+        ],
+        [
+          89,
+          122
+        ],
+        [
+          90,
+          111
+        ],
+        [
+          89,
+          99
+        ],
+        [
+          89,
+          88
+        ],
+        [
+          88,
+          79
+        ],
+        [
+          88,
+          70
+        ],
+        [
+          86,
+          64
+        ],
+        [
+          87,
+          56
+        ],
+        [
+          89,
+          48
+        ]
+      ],
+      "jersey": [
+        [
+          91,
+          69
+        ],
+        [
+          107,
+          69
+        ],
+        [
+          107,
+          96
+        ],
+        [
+          89,
+          96
+        ]
+      ],
+      "shorts": [
+        [
+          89,
+          95
+        ],
+        [
+          107,
+          95
+        ],
+        [
+          106,
+          110
+        ],
+        [
+          90,
+          111
+        ]
+      ],
+      "hair": [
+        [
+          94,
+          49
+        ],
+        [
+          103,
+          49
+        ],
+        [
+          105,
+          54
+        ],
+        [
+          101,
+          58
+        ],
+        [
+          92,
+          57
+        ]
+      ]
+    },
+    {
+      "name": "jump-gather",
+      "frame": 747,
+      "foot": [
+        225,
+        139
+      ],
+      "head": [
+        214,
+        64
+      ],
+      "hand": [
+        196,
+        64
+      ],
+      "facing": -1,
+      "balls": [
+        [
+          195,
+          63,
+          6
+        ]
+      ],
+      "outline": [
+        [
+          209,
+          58
+        ],
+        [
+          217,
+          57
+        ],
+        [
+          221,
+          62
+        ],
+        [
+          221,
+          69
+        ],
+        [
+          225,
+          73
+        ],
+        [
+          228,
+          80
+        ],
+        [
+          230,
+          92
+        ],
+        [
+          230,
+          104
+        ],
+        [
+          228,
+          114
+        ],
+        [
+          232,
+          123
+        ],
+        [
+          233,
+          132
+        ],
+        [
+          236,
+          137
+        ],
+        [
+          234,
+          143
+        ],
+        [
+          227,
+          145
+        ],
+        [
+          224,
+          140
+        ],
+        [
+          222,
+          132
+        ],
+        [
+          219,
+          123
+        ],
+        [
+          217,
+          116
+        ],
+        [
+          214,
+          112
+        ],
+        [
+          211,
+          111
+        ],
+        [
+          210,
+          118
+        ],
+        [
+          214,
+          120
+        ],
+        [
+          215,
+          125
+        ],
+        [
+          210,
+          129
+        ],
+        [
+          201,
+          129
+        ],
+        [
+          197,
+          125
+        ],
+        [
+          198,
+          121
+        ],
+        [
+          203,
+          118
+        ],
+        [
+          203,
+          114
+        ],
+        [
+          197,
+          107
+        ],
+        [
+          196,
+          101
+        ],
+        [
+          202,
+          96
+        ],
+        [
+          209,
+          96
+        ],
+        [
+          214,
+          98
+        ],
+        [
+          214,
+          85
+        ],
+        [
+          207,
+          85
+        ],
+        [
+          201,
+          81
+        ],
+        [
+          196,
+          74
+        ],
+        [
+          192,
+          69
+        ],
+        [
+          194,
+          64
+        ],
+        [
+          199,
+          64
+        ],
+        [
+          203,
+          72
+        ],
+        [
+          210,
+          76
+        ],
+        [
+          214,
+          75
+        ],
+        [
+          210,
+          72
+        ]
+      ],
+      "jersey": [
+        [
+          219,
+          71
+        ],
+        [
+          225,
+          76
+        ],
+        [
+          230,
+          101
+        ],
+        [
+          217,
+          105
+        ],
+        [
+          211,
+          99
+        ],
+        [
+          214,
+          84
+        ]
+      ],
+      "shorts": [
+        [
+          211,
+          99
+        ],
+        [
+          229,
+          101
+        ],
+        [
+          228,
+          115
+        ],
+        [
+          218,
+          117
+        ],
+        [
+          211,
+          111
+        ],
+        [
+          200,
+          110
+        ],
+        [
+          196,
+          103
+        ],
+        [
+          202,
+          98
+        ]
+      ],
+      "hair": [
+        [
+          210,
+          57
+        ],
+        [
+          219,
+          57
+        ],
+        [
+          222,
+          64
+        ],
+        [
+          212,
+          64
+        ]
+      ]
+    },
+    {
+      "name": "dunk-carry",
+      "frame": 306,
+      "foot": [
+        186,
+        117
+      ],
+      "head": [
+        157,
+        62
+      ],
+      "hand": [
+        194,
+        82
+      ],
+      "facing": -1,
+      "balls": [
+        [
+          195,
+          83,
+          6
+        ]
+      ],
+      "erasePolygons": [
+        [
+          [
+            149,
+            86
+          ],
+          [
+            154,
+            88
+          ],
+          [
+            153,
+            105
+          ],
+          [
+            148,
+            101
+          ]
+        ]
+      ],
+      "outline": [
+        [
+          152,
+          56
+        ],
+        [
+          160,
+          55
+        ],
+        [
+          164,
+          59
+        ],
+        [
+          164,
+          65
+        ],
+        [
+          170,
+          65
+        ],
+        [
+          175,
+          69
+        ],
+        [
+          183,
+          73
+        ],
+        [
+          191,
+          75
+        ],
+        [
+          196,
+          77
+        ],
+        [
+          199,
+          81
+        ],
+        [
+          198,
+          86
+        ],
+        [
+          193,
+          88
+        ],
+        [
+          190,
+          83
+        ],
+        [
+          181,
+          80
+        ],
+        [
+          174,
+          77
+        ],
+        [
+          175,
+          87
+        ],
+        [
+          179,
+          96
+        ],
+        [
+          181,
+          103
+        ],
+        [
+          187,
+          105
+        ],
+        [
+          194,
+          105
+        ],
+        [
+          198,
+          110
+        ],
+        [
+          199,
+          116
+        ],
+        [
+          194,
+          121
+        ],
+        [
+          189,
+          121
+        ],
+        [
+          184,
+          117
+        ],
+        [
+          179,
+          115
+        ],
+        [
+          174,
+          119
+        ],
+        [
+          168,
+          117
+        ],
+        [
+          167,
+          111
+        ],
+        [
+          158,
+          108
+        ],
+        [
+          153,
+          104
+        ],
+        [
+          152,
+          95
+        ],
+        [
+          150,
+          83
+        ],
+        [
+          148,
+          81
+        ],
+        [
+          144,
+          88
+        ],
+        [
+          141,
+          95
+        ],
+        [
+          137,
+          98
+        ],
+        [
+          133,
+          95
+        ],
+        [
+          136,
+          91
+        ],
+        [
+          141,
+          81
+        ],
+        [
+          145,
+          72
+        ],
+        [
+          151,
+          69
+        ],
+        [
+          151,
+          64
+        ]
+      ],
+      "jersey": [
+        [
+          154,
+          68
+        ],
+        [
+          168,
+          65
+        ],
+        [
+          175,
+          79
+        ],
+        [
+          179,
+          96
+        ],
+        [
+          153,
+          98
+        ],
+        [
+          150,
+          81
+        ],
+        [
+          147,
+          76
+        ]
+      ],
+      "shorts": [
+        [
+          154,
+          95
+        ],
+        [
+          179,
+          95
+        ],
+        [
+          183,
+          108
+        ],
+        [
+          169,
+          114
+        ],
+        [
+          155,
+          108
+        ]
+      ],
+      "hair": [
+        [
+          153,
+          55
+        ],
+        [
+          161,
+          55
+        ],
+        [
+          165,
+          61
+        ],
+        [
+          154,
+          62
+        ]
+      ]
+    },
+    {
+      "name": "dunk-tuck",
+      "frame": 753,
+      "foot": [
+        208,
+        84
+      ],
+      "head": [
+        194,
+        36
+      ],
+      "hand": [
+        199,
+        75
+      ],
+      "facing": -1,
+      "balls": [
+        [
+          198,
+          76,
+          6
+        ]
+      ],
+      "outline": [
+        [
+          189,
+          32
+        ],
+        [
+          195,
+          29
+        ],
+        [
+          200,
+          33
+        ],
+        [
+          201,
+          40
+        ],
+        [
+          207,
+          42
+        ],
+        [
+          213,
+          48
+        ],
+        [
+          217,
+          54
+        ],
+        [
+          222,
+          62
+        ],
+        [
+          224,
+          69
+        ],
+        [
+          221,
+          76
+        ],
+        [
+          216,
+          77
+        ],
+        [
+          214,
+          83
+        ],
+        [
+          208,
+          87
+        ],
+        [
+          203,
+          84
+        ],
+        [
+          205,
+          79
+        ],
+        [
+          208,
+          77
+        ],
+        [
+          204,
+          72
+        ],
+        [
+          200,
+          70
+        ],
+        [
+          199,
+          73
+        ],
+        [
+          195,
+          76
+        ],
+        [
+          190,
+          74
+        ],
+        [
+          190,
+          70
+        ],
+        [
+          194,
+          67
+        ],
+        [
+          195,
+          62
+        ],
+        [
+          193,
+          57
+        ],
+        [
+          194,
+          49
+        ],
+        [
+          190,
+          45
+        ],
+        [
+          188,
+          40
+        ]
+      ],
+      "jersey": [
+        [
+          199,
+          41
+        ],
+        [
+          207,
+          43
+        ],
+        [
+          217,
+          56
+        ],
+        [
+          222,
+          65
+        ],
+        [
+          212,
+          70
+        ],
+        [
+          199,
+          61
+        ],
+        [
+          194,
+          51
+        ]
+      ],
+      "shorts": [
+        [
+          198,
+          59
+        ],
+        [
+          215,
+          59
+        ],
+        [
+          222,
+          67
+        ],
+        [
+          216,
+          77
+        ],
+        [
+          206,
+          76
+        ],
+        [
+          200,
+          70
+        ],
+        [
+          194,
+          67
+        ]
+      ],
+      "hair": [
+        [
+          189,
+          31
+        ],
+        [
+          196,
+          30
+        ],
+        [
+          200,
+          35
+        ],
+        [
+          199,
+          40
+        ],
+        [
+          189,
+          39
+        ]
+      ]
+    },
+    {
+      "name": "dunk-overhead",
+      "frame": 765,
+      "foot": [
+        198,
+        95
+      ],
+      "head": [
+        176,
+        37
+      ],
+      "hand": [
+        173,
+        20
+      ],
+      "facing": -1,
+      "balls": [
+        [
+          172,
+          20,
+          6
+        ]
+      ],
+      "outline": [
+        [
+          165,
+          19
+        ],
+        [
+          170,
+          16
+        ],
+        [
+          177,
+          17
+        ],
+        [
+          180,
+          22
+        ],
+        [
+          180,
+          28
+        ],
+        [
+          178,
+          32
+        ],
+        [
+          182,
+          34
+        ],
+        [
+          183,
+          40
+        ],
+        [
+          182,
+          46
+        ],
+        [
+          188,
+          49
+        ],
+        [
+          193,
+          57
+        ],
+        [
+          195,
+          67
+        ],
+        [
+          195,
+          78
+        ],
+        [
+          199,
+          82
+        ],
+        [
+          205,
+          83
+        ],
+        [
+          209,
+          88
+        ],
+        [
+          211,
+          94
+        ],
+        [
+          207,
+          99
+        ],
+        [
+          202,
+          99
+        ],
+        [
+          198,
+          96
+        ],
+        [
+          194,
+          96
+        ],
+        [
+          190,
+          100
+        ],
+        [
+          184,
+          97
+        ],
+        [
+          184,
+          92
+        ],
+        [
+          181,
+          90
+        ],
+        [
+          176,
+          86
+        ],
+        [
+          174,
+          77
+        ],
+        [
+          173,
+          66
+        ],
+        [
+          171,
+          56
+        ],
+        [
+          171,
+          48
+        ],
+        [
+          166,
+          46
+        ],
+        [
+          162,
+          40
+        ],
+        [
+          160,
+          31
+        ],
+        [
+          161,
+          24
+        ]
+      ],
+      "jersey": [
+        [
+          177,
+          46
+        ],
+        [
+          185,
+          48
+        ],
+        [
+          192,
+          57
+        ],
+        [
+          195,
+          77
+        ],
+        [
+          177,
+          80
+        ],
+        [
+          174,
+          65
+        ],
+        [
+          172,
+          53
+        ]
+      ],
+      "shorts": [
+        [
+          176,
+          77
+        ],
+        [
+          195,
+          77
+        ],
+        [
+          200,
+          85
+        ],
+        [
+          194,
+          95
+        ],
+        [
+          181,
+          91
+        ]
+      ],
+      "hair": [
+        [
+          173,
+          32
+        ],
+        [
+          180,
+          32
+        ],
+        [
+          184,
+          38
+        ],
+        [
+          180,
+          42
+        ],
+        [
+          173,
+          40
+        ]
+      ]
+    },
+    {
+      "name": "dunk-drop",
+      "frame": 796,
+      "foot": [
+        112,
+        113
+      ],
+      "head": [
+        128,
+        39
+      ],
+      "hand": [
+        111,
+        32
+      ],
+      "facing": -1,
+      "outline": [
+        [
+          106,
+          28
+        ],
+        [
+          112,
+          27
+        ],
+        [
+          115,
+          30
+        ],
+        [
+          121,
+          31
+        ],
+        [
+          125,
+          33
+        ],
+        [
+          130,
+          33
+        ],
+        [
+          135,
+          37
+        ],
+        [
+          135,
+          44
+        ],
+        [
+          138,
+          49
+        ],
+        [
+          142,
+          58
+        ],
+        [
+          142,
+          71
+        ],
+        [
+          137,
+          80
+        ],
+        [
+          135,
+          88
+        ],
+        [
+          131,
+          97
+        ],
+        [
+          126,
+          105
+        ],
+        [
+          122,
+          111
+        ],
+        [
+          117,
+          117
+        ],
+        [
+          110,
+          119
+        ],
+        [
+          105,
+          115
+        ],
+        [
+          105,
+          110
+        ],
+        [
+          109,
+          107
+        ],
+        [
+          115,
+          99
+        ],
+        [
+          117,
+          91
+        ],
+        [
+          119,
+          85
+        ],
+        [
+          121,
+          78
+        ],
+        [
+          125,
+          71
+        ],
+        [
+          125,
+          61
+        ],
+        [
+          128,
+          54
+        ],
+        [
+          123,
+          49
+        ],
+        [
+          118,
+          43
+        ],
+        [
+          112,
+          38
+        ],
+        [
+          109,
+          34
+        ]
+      ],
+      "jersey": [
+        [
+          128,
+          48
+        ],
+        [
+          137,
+          49
+        ],
+        [
+          142,
+          63
+        ],
+        [
+          138,
+          78
+        ],
+        [
+          121,
+          79
+        ],
+        [
+          119,
+          62
+        ],
+        [
+          122,
+          53
+        ]
+      ],
+      "shorts": [
+        [
+          121,
+          78
+        ],
+        [
+          138,
+          77
+        ],
+        [
+          135,
+          89
+        ],
+        [
+          121,
+          96
+        ],
+        [
+          117,
+          90
+        ]
+      ],
+      "hair": [
+        [
+          124,
+          32
+        ],
+        [
+          132,
+          33
+        ],
+        [
+          136,
+          38
+        ],
+        [
+          130,
+          42
+        ],
+        [
+          122,
+          39
+        ]
+      ]
+    },
+    {
+      "name": "guard-crouch",
+      "frame": 796,
+      "foot": [
+        159,
+        144
+      ],
+      "head": [
+        148,
+        84
+      ],
+      "hand": [
+        147,
+        111
+      ],
+      "facing": -1,
+      "outline": [
+        [
+          142,
+          79
+        ],
+        [
+          149,
+          77
+        ],
+        [
+          154,
+          80
+        ],
+        [
+          154,
+          87
+        ],
+        [
+          159,
+          88
+        ],
+        [
+          164,
+          94
+        ],
+        [
+          167,
+          101
+        ],
+        [
+          171,
+          105
+        ],
+        [
+          171,
+          111
+        ],
+        [
+          168,
+          114
+        ],
+        [
+          167,
+          123
+        ],
+        [
+          167,
+          131
+        ],
+        [
+          171,
+          138
+        ],
+        [
+          172,
+          144
+        ],
+        [
+          168,
+          148
+        ],
+        [
+          162,
+          148
+        ],
+        [
+          158,
+          142
+        ],
+        [
+          158,
+          134
+        ],
+        [
+          157,
+          127
+        ],
+        [
+          153,
+          126
+        ],
+        [
+          152,
+          132
+        ],
+        [
+          153,
+          138
+        ],
+        [
+          151,
+          143
+        ],
+        [
+          145,
+          145
+        ],
+        [
+          141,
+          142
+        ],
+        [
+          141,
+          137
+        ],
+        [
+          146,
+          133
+        ],
+        [
+          146,
+          126
+        ],
+        [
+          147,
+          119
+        ],
+        [
+          146,
+          114
+        ],
+        [
+          141,
+          113
+        ],
+        [
+          140,
+          109
+        ],
+        [
+          143,
+          105
+        ],
+        [
+          146,
+          106
+        ],
+        [
+          148,
+          106
+        ],
+        [
+          150,
+          102
+        ],
+        [
+          149,
+          96
+        ],
+        [
+          144,
+          93
+        ],
+        [
+          141,
+          89
+        ]
+      ],
+      "jersey": [
+        [
+          153,
+          88
+        ],
+        [
+          160,
+          90
+        ],
+        [
+          167,
+          102
+        ],
+        [
+          168,
+          114
+        ],
+        [
+          149,
+          115
+        ],
+        [
+          151,
+          103
+        ],
+        [
+          147,
+          95
+        ]
+      ],
+      "shorts": [
+        [
+          149,
+          113
+        ],
+        [
+          168,
+          113
+        ],
+        [
+          167,
+          126
+        ],
+        [
+          151,
+          129
+        ],
+        [
+          146,
+          124
+        ]
+      ],
+      "hair": [
+        [
+          141,
+          79
+        ],
+        [
+          149,
+          77
+        ],
+        [
+          154,
+          81
+        ],
+        [
+          154,
+          86
+        ],
+        [
+          143,
+          87
         ]
       ]
     }
