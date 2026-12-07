@@ -24,6 +24,10 @@
   - 풀링된 동적 3D 임팩트 포인트 라이트(`impactLight`) 및 10속성 버스트 강화
   - 신규 연출 FX: `captureVortex`, `capturePulse`, `captureSuccess`, `summonBeam`, `levelUp`, `bossAura`, `dodgeStreak`, `workSpark`, `critSpark`
 
+## 스튜디오 웹 도구 (`Web/`)
+- **3D 팰 편집기** (`Web/pal-editor.html`): 300종 팰 로스터 검색·체형 패밀리·4채널 컬러 팔레트·10종 해부학 파츠·비율 슬라이더·능력치/속성/12종 작업 적성·스킬 FX+SFX 실시간 3D 편집, JSON 내보내기/가져오기 및 게임 실시간 반영(`?spawn=<id>`)
+- **사운드 편집기 v2.0** (`Web/sound-editor.html`): 전체 `PalSFX` 큐 실시간 파형·FFT 스펙트럼 시각화, 2D 스테레오 패닝·거리 감쇠 패드, 개별 큐 튜닝(게인/피치/감쇠/HP·LP/리버브), 4레이어 커스텀 신스, 연출 콤보 시퀀서, 적응형 BGM·환경음, 44.1kHz 스테레오 `.wav` 내보내기 및 게임 실시간 연동
+
 ## 검증 명령
 ```bash
 node games/palworld-windrise/Source/tests.mjs

@@ -4,10 +4,23 @@
  */
 import assert from 'node:assert/strict';
 import * as THREE from '../Web/vendor/three.module.js';
-import { createPalAudio } from '../Web/audio.js';
+import { createPalAudio, SFX_CATALOG } from '../Web/audio.js';
 import { createEffects } from '../Web/effects.js';
 import { createWorld, computeAtmosphereState } from '../Web/world.js';
 import { freshState, loadState, SAVE_KEY, zoneAt, WINDRISE_ZONES } from '../Web/game-data.js';
+import { createPal, disposePal } from '../Web/models.js';
+import { PAL_BY_ID } from '../Web/pal-catalog.js';
+import { getPalModelProfile } from '../Web/pal-model-profiles.js';
+import {
+  savePalOverride,
+  loadPalOverrides,
+  deletePalOverride,
+  applyPalMetadataOverride,
+  applyPalProfileOverride,
+  saveSfxOverrides,
+  loadSfxOverrides,
+  defaultSfxOverrides,
+} from '../Web/studio-store.js';
 
 const results = [];
 function test(name, fn) {
@@ -145,6 +158,64 @@ test('game-data.js preserves v1 save migration and resolves all 5 Windrise islan
   assert.equal(zoneAt(-31, -29).id, 'spire');
   assert.equal(zoneAt(52, 0).id, 'coast');
   assert.equal(zoneAt(0, 12).id, 'meadow');
+});
+
+test('studio-store.js + models.js custom Pal overrides & Sound Studio per-cue/synth APIs work cleanly', () => {
+  const mem = new Map();
+  const mockStorage = {
+    getItem: k => mem.get(k) ?? null,
+    setItem: (k, v) => mem.set(k, String(v)),
+    removeItem: k => mem.delete(k),
+  };
+
+  // Pal override save, apply, custom 3D model build (both procedural & legacy->procedural swap)
+  assert.equal(savePalOverride('wool', {
+    name: '황금 도로롱',
+    elements: ['fire', 'dragon'],
+    hp: 320,
+    speed: 3.2,
+    size: 1.35,
+    workLevels: { kindling: 3, transport: 2 },
+    profile: { family: 'dragon', palette: [0xf5c851, 0xfff5cc, 0x6ef0ff, 0x5e4219], wings: 'dragon', horns: 'curved' },
+  }, mockStorage), true);
+  const loadedPals = loadPalOverrides(mockStorage);
+  assert.equal(loadedPals.wool.name, '황금 도로롱');
+  const mergedMeta = applyPalMetadataOverride(PAL_BY_ID.get('wool'), loadedPals.wool);
+  assert.equal(mergedMeta.hp, 320);
+  assert.equal(mergedMeta.element, '화염 · 용');
+  assert.deepEqual(mergedMeta.workTypes, ['kindling', 'transport']);
+
+  const mergedProf = applyPalProfileOverride(getPalModelProfile('wool'), loadedPals.wool);
+  assert.equal(mergedProf.family, 'dragon');
+  assert.equal(mergedProf.legacy, undefined);
+  const customMesh = createPal('wool', { profileOverride: mergedProf, sizeOverride: 1.35, ignoreStoredOverride: true });
+  assert.equal(customMesh.userData.family, 'dragon');
+  disposePal(customMesh);
+
+  // Legacy palette tint stays intact when family remains legacy
+  const legacyTinted = createPal('fox', { profileOverride: { palette: [0x3b9ee0, 0xe8f9ff, 0x62e5f5, 0x1a4470] }, ignoreStoredOverride: true });
+  assert.equal(legacyTinted.userData.family, 'firefox');
+  disposePal(legacyTinted);
+
+  deletePalOverride('wool', mockStorage);
+  assert.equal(loadPalOverrides(mockStorage).wool, undefined);
+
+  // Sound Studio catalog, per-cue overrides, mute & custom synth playback
+  assert.ok(SFX_CATALOG.length >= 40, 'Expanded PalSFX Studio catalog exposes all game cues');
+  const sfxCfg = defaultSfxOverrides();
+  sfxCfg.master.reverb = 0.42;
+  sfxCfg.cues.fire = { gain: 1.4, pitch: 1.15, decay: 1.2, muted: false };
+  sfxCfg.cues.ui = { muted: true };
+  assert.equal(saveSfxOverrides(sfxCfg, mockStorage), true);
+  const restoredSfx = loadSfxOverrides(mockStorage);
+  assert.equal(restoredSfx.master.reverb, 0.42);
+  assert.equal(restoredSfx.cues.fire.pitch, 1.15);
+
+  const audio = createPalAudio({ sound: true, bgm: false, ignoreStoredOverrides: true });
+  audio.configure({ cues: restoredSfx.cues });
+  assert.equal(audio.play('fire'), true);
+  assert.equal(audio.play('ui'), false, 'Per-cue muted sound must not play');
+  assert.equal(audio.playSynthSpec(restoredSfx.customSynth), true, 'Custom 4-layer synth spec plays cleanly');
 });
 
 console.log(JSON.stringify({

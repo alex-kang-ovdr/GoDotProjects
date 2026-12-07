@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1722">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23163b52' stroke='%237eeeff' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23ffd778'/%3E%3C/svg%3E">
+  <title>PALWORLD STUDIO · 3D 팰 편집기</title>
+  <link rel="stylesheet" href="./studio.css">
+</head>
+<body>
+  <header class="studio-header">
+    <div class="studio-brand">
+      <span>🐾 PALWORLD</span>
+      <span class="studio-brand-badge">3D PAL EDITOR</span>
+    </div>
+    <nav class="studio-nav" aria-label="스튜디오 이동">
+      <a href="./index.html">🎮 게임 플레이</a>
+      <a href="./pal-editor.html" class="active">🐾 팰 편집기</a>
+      <a href="./sound-editor.html">🔊 사운드 편집기</a>
+    </nav>
+    <div class="studio-header-actions">
+      <button id="btn-randomize" class="btn small" title="체형·파츠·색상 랜덤 변종 생성">🎲 랜덤 변종</button>
+      <button id="btn-reset-pal" class="btn small danger" title="현재 팰을 원작 기본값으로 복원">↺ 초기화</button>
+      <button id="btn-apply-game" class="btn primary small">💾 게임에 적용</button>
+      <a id="btn-launch-test" class="btn cyan small" href="./index.html?spawn=wool">▶ 게임에서 소환 테스트</a>
+    </div>
+  </header>
+
+  <main class="pal-studio-grid">
+    <!-- Left: 300 Pal Roster Browser -->
+    <section class="studio-card" aria-label="300종 팰 목록">
+      <div class="card-head">
+        <h2>300종 팰 로스터</h2>
+        <span id="roster-count" class="pill-count">300 / 300</span>
+      </div>
+      <div class="browser-filters">
+        <input id="pal-search" class="studio-input" type="search" placeholder="이름·영문·도감번호 검색 (예: 베비뇽, Jetragon)" aria-label="팰 검색">
+        <div class="filter-row">
+          <select id="pal-elem-filter" class="studio-select" aria-label="속성 필터">
+            <option value="">전체 속성</option>
+            <option value="neutral">무속성</option>
+            <option value="fire">화염</option>
+            <option value="water">물</option>
+            <option value="grass">풀</option>
+            <option value="electric">번개</option>
+            <option value="ice">얼음</option>
+            <option value="ground">땅</option>
+            <option value="dark">어둠</option>
+            <option value="dragon">용</option>
+          </select>
+          <button id="btn-only-custom" class="btn small" aria-pressed="false" title="수정한 팰만 보기">수정됨</button>
+        </div>
+      </div>
+      <div id="pal-list" class="pal-list" role="listbox" aria-label="팰 선택 목록"></div>
+    </section>
+
+    <!-- Center: Interactive 3D WebGL Turntable & FX Preview -->
+    <section class="studio-card stage-card" aria-label="3D 실시간 프리뷰">
+      <div class="stage-toolbar">
+        <div class="chip-group" role="group" aria-label="조명 환경">
+          <button class="btn small active" data-light="studio">스튜디오</button>
+          <button class="btn small" data-light="dawn">새벽</button>
+          <button class="btn small" data-light="noon">맑은 낮</button>
+          <button class="btn small" data-light="sunset">황금 노을</button>
+          <button class="btn small" data-light="night">별빛 밤</button>
+        </div>
+        <div class="chip-group">
+          <button id="btn-auto-rotate" class="btn small active" aria-pressed="true">자동 회전</button>
+          <button id="btn-boss-scale" class="btn small" aria-pressed="false">알파 크기</button>
+          <button id="btn-wireframe" class="btn small" aria-pressed="false">와이어</button>
+        </div>
+      </div>
+
+      <div id="stage-viewport" class="stage-viewport" aria-label="3D 팰 뷰포트">
+        <div class="stage-hud-top">
+          <div class="pal-hero-badge">
+            <small id="hero-dex">#001 · LEGACY</small>
+            <strong id="hero-name">도로롱</strong>
+            <span id="hero-sub">Lamball · 무속성</span>
+          </div>
+          <div id="telemetry-pill" class="telemetry-pill">Triangles: 0 · Draws: 0</div>
+        </div>
+        <div class="stage-hint">드래그: 3D 회전 · 휠: 줌 · 클릭/버튼으로 스킬 FX &amp; 사운드 미리보기</div>
+      </div>
+
+      <div class="motion-bar">
+        <div class="chip-group" role="group" aria-label="애니메이션 모션">
+          <button class="btn small active" data-motion="idle">대기</button>
+          <button class="btn small" data-motion="walk">걷기</button>
+          <button class="btn small" data-motion="attack">공격</button>
+          <button class="btn small" data-motion="work">작업</button>
+          <button class="btn small" data-motion="carry">운반</button>
+          <button class="btn small" data-motion="hit">피격</button>
+          <button class="btn small" data-motion="capture">포획</button>
+        </div>
+        <div class="chip-group">
+          <button id="btn-cast-fx" class="btn small cyan">✦ 스킬 FX+SFX</button>
+          <button id="btn-chirp" class="btn small">🎵 울음소리</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right: 4-Tab Live Pal Editor Inspector -->
+    <section class="studio-card" aria-label="팰 편집 인스펙터">
+      <div class="inspector-tabs" role="tablist">
+        <button class="active" data-tab="anatomy" role="tab" aria-selected="true">외형·파츠</button>
+        <button data-tab="stats" role="tab" aria-selected="false">능력·속성</button>
+        <button data-tab="work" role="tab" aria-selected="false">작업 적성</button>
+        <button data-tab="skill" role="tab" aria-selected="false">스킬·JSON</button>
+      </div>
+      <div id="inspector-body" class="inspector-body"></div>
+    </section>
+  </main>
+
+  <div id="studio-toast" class="toast-banner" hidden role="status"></div>
+  <script type="module" src="./pal-editor.js"></script>
+</body>
+</html>

@@ -1,0 +1,206 @@
+/**
+ * Shared Studio Override Store for Pal Editor & Sound Editor.
+ * Persists user customizations in localStorage so both editors and the main
+ * Playable Game (`index.html`) stay live-synchronized without mutating static catalog files.
+ */
+
+export const PAL_OVERRIDES_KEY = 'palworld-windrise-custom-pals-v1';
+export const SFX_OVERRIDES_KEY = 'palworld-windrise-custom-sfx-v1';
+
+export const WORK_LABELS = Object.freeze({
+  kindling: '불 피우기',
+  watering: '관개',
+  planting: '씨뿌리기',
+  electricity: '발전',
+  handiwork: '수작업',
+  gathering: '채집',
+  lumbering: '벌목',
+  mining: '채광',
+  medicine: '제약',
+  cooling: '냉각',
+  transport: '운반',
+  ranch: '목장',
+});
+
+export const ELEMENT_LABELS = Object.freeze({
+  neutral: '무속성',
+  fire: '화염',
+  water: '물',
+  grass: '풀',
+  electric: '번개',
+  ice: '얼음',
+  ground: '땅',
+  dark: '어둠',
+  dragon: '용',
+});
+
+function getStorage(storage) {
+  if (storage) return storage;
+  try {
+    if (typeof localStorage !== 'undefined') return localStorage;
+  } catch {}
+  return null;
+}
+
+export function loadPalOverrides(storage) {
+  const s = getStorage(storage);
+  if (!s) return {};
+  try {
+    const raw = JSON.parse(s.getItem(PAL_OVERRIDES_KEY) || '{}');
+    return raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
+  } catch {
+    return {};
+  }
+}
+
+export function getPalOverride(id, storage) {
+  if (!id) return null;
+  const all = loadPalOverrides(storage);
+  return all[id] || null;
+}
+
+export function savePalOverride(id, patch, storage) {
+  const s = getStorage(storage);
+  if (!s || !id || !patch) return false;
+  try {
+    const all = loadPalOverrides(s);
+    all[id] = { ...patch, updatedAt: new Date().toISOString() };
+    s.setItem(PAL_OVERRIDES_KEY, JSON.stringify(all));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function deletePalOverride(id, storage) {
+  const s = getStorage(storage);
+  if (!s || !id) return false;
+  try {
+    const all = loadPalOverrides(s);
+    delete all[id];
+    s.setItem(PAL_OVERRIDES_KEY, JSON.stringify(all));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function clearPalOverrides(storage) {
+  const s = getStorage(storage);
+  if (!s) return false;
+  try {
+    s.removeItem(PAL_OVERRIDES_KEY);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function formatWorkSummary(workLevels = {}) {
+  const parts = Object.entries(workLevels)
+    .filter(([, lv]) => Number(lv) > 0)
+    .map(([k, lv]) => `${WORK_LABELS[k] || k} ${lv}`);
+  return parts.length ? parts.join(' · ') : '없음';
+}
+
+export function formatElementLabel(elements = []) {
+  if (!Array.isArray(elements) || !elements.length) return '미확인';
+  return elements.map(e => ELEMENT_LABELS[e] || e).join(' · ');
+}
+
+export function applyPalMetadataOverride(basePal, override) {
+  if (!override) return basePal;
+  const elements = Array.isArray(override.elements) && override.elements.length ? override.elements : basePal.elements;
+  const workLevels = override.workLevels && typeof override.workLevels === 'object' ? override.workLevels : basePal.workLevels;
+  const workTypes = Object.entries(workLevels || {}).filter(([, lv]) => Number(lv) > 0).map(([k]) => k);
+  const palette = Array.isArray(override.profile?.palette) && override.profile.palette.length >= 4
+    ? override.profile.palette.map(n => Number(n) & 0xffffff)
+    : basePal.palette;
+  return {
+    ...basePal,
+    name: override.name || basePal.name,
+    english: override.english || basePal.english,
+    elements,
+    element: formatElementLabel(elements),
+    color: palette?.[0] ?? basePal.color,
+    palette,
+    hp: Number.isFinite(override.hp) ? Math.max(10, Math.min(2000, Math.round(override.hp))) : basePal.hp,
+    speed: Number.isFinite(override.speed) ? Math.max(0.5, Math.min(8, Number(override.speed))) : basePal.speed,
+    size: Number.isFinite(override.size) ? Math.max(0.4, Math.min(3.0, Number(override.size))) : basePal.size,
+    workLevels,
+    workTypes,
+    work: formatWorkSummary(workLevels),
+    partnerSkill: override.partnerSkill ?? basePal.partnerSkill,
+    description: override.description ?? basePal.description,
+    customSkill: override.customSkill || null,
+    _customized: true,
+  };
+}
+
+export function applyPalProfileOverride(baseProfile, override) {
+  if (!override?.profile) return baseProfile;
+  const o = override.profile;
+  const next = { ...baseProfile, ...o };
+  if (Array.isArray(o.palette) && o.palette.length >= 4) {
+    next.palette = o.palette.slice(0, 4).map(v => Number(v) & 0xffffff);
+  }
+  if (o.family && o.family !== 'legacy') {
+    delete next.legacy;
+  }
+  return next;
+}
+
+export function defaultSfxOverrides() {
+  return {
+    version: 1,
+    master: { volume: 0.75, power: 1.0, random: 0.08, reverb: 0.22, bgm: true },
+    cues: {},
+    customSynth: {
+      name: '커스텀 팰 시그니처',
+      tone1: { enabled: true, type: 'triangle', f1: 420, f2: 880, delay: 0, dur: 0.22, vol: 0.18 },
+      tone2: { enabled: true, type: 'sine', f1: 880, f2: 1320, delay: 0.07, dur: 0.28, vol: 0.12 },
+      noise: { enabled: true, delay: 0.01, dur: 0.16, vol: 0.14, hp: 700, lp: 9500 },
+      chime: { enabled: true, notes: [523.25, 659.25, 783.99, 1046.5], step: 0.07, dur: 0.34, vol: 0.08 },
+    },
+  };
+}
+
+export function loadSfxOverrides(storage) {
+  const base = defaultSfxOverrides();
+  const s = getStorage(storage);
+  if (!s) return base;
+  try {
+    const raw = JSON.parse(s.getItem(SFX_OVERRIDES_KEY) || 'null');
+    if (!raw || typeof raw !== 'object') return base;
+    return {
+      ...base,
+      master: { ...base.master, ...(raw.master || {}) },
+      cues: raw.cues && typeof raw.cues === 'object' ? { ...raw.cues } : {},
+      customSynth: raw.customSynth ? { ...base.customSynth, ...raw.customSynth } : base.customSynth,
+    };
+  } catch {
+    return base;
+  }
+}
+
+export function saveSfxOverrides(cfg, storage) {
+  const s = getStorage(storage);
+  if (!s || !cfg) return false;
+  try {
+    s.setItem(SFX_OVERRIDES_KEY, JSON.stringify({ ...cfg, version: 1, updatedAt: new Date().toISOString() }));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function clearSfxOverrides(storage) {
+  const s = getStorage(storage);
+  if (!s) return false;
+  try {
+    s.removeItem(SFX_OVERRIDES_KEY);
+    return true;
+  } catch {
+    return false;
+  }
+}

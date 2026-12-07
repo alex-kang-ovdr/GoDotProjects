@@ -144,3 +144,8 @@ body.hud-hidden #boss-bar,#game-stage.hud-hidden #boss-bar{display:none!importan
   .float-text.crit{font-size:23px}
   .announce-portrait{width:40px;height:40px}
 }
+
+/* Studio quick-links in top appbar */
+.app-nav>.nav-studio-link{display:inline-flex;align-items:center;justify-content:center;height:28px;padding:0 9px;border-radius:4px;font-size:12px;font-weight:600;color:#9de9f5;text-decoration:none;border:1px solid #82d9eb3d;background:#1c3d4f66;white-space:nowrap;transition:background .14s,border-color .14s,color .14s}
+.app-nav>.nav-studio-link:hover{background:#2d5b70;border-color:#94ecfa88;color:#fff}
+@media(max-width:650px){.app-nav>.nav-studio-link{padding:0 6px;font-size:10px;height:25px}}

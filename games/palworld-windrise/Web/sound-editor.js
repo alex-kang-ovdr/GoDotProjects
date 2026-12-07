@@ -1,0 +1,716 @@
+import { createPalAudio, SFX_CATALOG } from './audio.js';
+import { PAL_CATALOG } from './pal-catalog.js';
+import {
+  defaultSfxOverrides,
+  loadSfxOverrides,
+  saveSfxOverrides,
+  clearSfxOverrides,
+} from './studio-store.js';
+
+const $ = id => document.getElementById(id);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+const SEQUENCES = {
+  capture: [
+    { cue: 'aimLock', ms: 0 },
+    { cue: 'captureThrow', ms: 260 },
+    { cue: 'capture', ms: 620 },
+    { cue: 'captureWobble', ms: 1320, opts: { stage: 0 } },
+    { cue: 'captureWobble', ms: 2120, opts: { stage: 1 } },
+    { cue: 'success', ms: 2920 },
+  ],
+  boss: [
+    { cue: 'bossEncounter', ms: 0 },
+    { cue: 'ice', ms: 950 },
+    { cue: 'dodge', ms: 1420 },
+    { cue: 'dragon', ms: 1850 },
+    { cue: 'crit', ms: 2520 },
+    { cue: 'bossDefeat', ms: 3050 },
+  ],
+  crit: [
+    { cue: 'bowDraw', ms: 0 },
+    { cue: 'bowFull', ms: 580 },
+    { cue: 'arrow', ms: 900 },
+    { cue: 'crit', ms: 1180 },
+    { cue: 'fire', ms: 1420 },
+  ],
+  base: [
+    { cue: 'wood', ms: 0 },
+    { cue: 'wood', ms: 260 },
+    { cue: 'treeFall', ms: 540 },
+    { cue: 'crystal', ms: 1200 },
+    { cue: 'build', ms: 1750 },
+    { cue: 'levelup', ms: 2450 },
+  ],
+};
+
+const MASTER_PRESETS = [
+  { name: '원작 밸런스', master: { volume: 0.75, power: 1.0, random: 0.08, reverb: 0.22, bgm: true } },
+  { name: '강렬한 타격감', master: { volume: 0.88, power: 1.32, random: 0.06, reverb: 0.14, bgm: true } },
+  { name: '몽환적 유적', master: { volume: 0.76, power: 0.96, random: 0.10, reverb: 0.50, bgm: true } },
+  { name: '클린 스튜디오', master: { volume: 0.78, power: 1.0, random: 0.0, reverb: 0.04, bgm: false } },
+];
+
+const SYNTH_TEMPLATES = [
+  {
+    name: '스피어 공명',
+    tone1: { enabled: true, type: 'sine', f1: 280, f2: 1020, delay: 0, dur: 0.24, vol: 0.18 },
+    tone2: { enabled: true, type: 'triangle', f1: 920, f2: 340, delay: 0.16, dur: 0.34, vol: 0.16 },
+    noise: { enabled: true, delay: 0.02, dur: 0.16, vol: 0.12, hp: 900, lp: 9800 },
+    chime: { enabled: true, notes: [523, 659, 784, 1046], step: 0.075, dur: 0.42, vol: 0.09 },
+  },
+  {
+    name: '번개 폭발',
+    tone1: { enabled: true, type: 'square', f1: 1400, f2: 180, delay: 0, dur: 0.14, vol: 0.12 },
+    tone2: { enabled: true, type: 'sawtooth', f1: 220, f2: 65, delay: 0.03, dur: 0.28, vol: 0.18 },
+    noise: { enabled: true, delay: 0, dur: 0.22, vol: 0.22, hp: 1400, lp: 16500 },
+    chime: { enabled: false, notes: [880, 1320], step: 0.05, dur: 0.2, vol: 0.06 },
+  },
+  {
+    name: '얼음 결정',
+    tone1: { enabled: true, type: 'sine', f1: 1680, f2: 1120, delay: 0, dur: 0.36, vol: 0.11 },
+    tone2: { enabled: true, type: 'triangle', f1: 2240, f2: 1480, delay: 0.04, dur: 0.32, vol: 0.09 },
+    noise: { enabled: true, delay: 0, dur: 0.18, vol: 0.10, hp: 3200, lp: 16000 },
+    chime: { enabled: true, notes: [1174, 1568, 2093], step: 0.055, dur: 0.40, vol: 0.08 },
+  },
+  {
+    name: '승리 팡파르',
+    tone1: { enabled: true, type: 'triangle', f1: 261.6, f2: 523.2, delay: 0, dur: 0.32, vol: 0.14 },
+    tone2: { enabled: false, type: 'sine', f1: 440, f2: 440, delay: 0, dur: 0.2, vol: 0.1 },
+    noise: { enabled: true, delay: 0.24, dur: 0.22, vol: 0.07, hp: 2400, lp: 14000 },
+    chime: { enabled: true, notes: [523.25, 659.25, 783.99, 1046.5, 1318.5], step: 0.08, dur: 0.55, vol: 0.11 },
+  },
+];
+
+let config = loadSfxOverrides();
+const audio = createPalAudio({
+  sound: true,
+  bgm: false,
+  sfxVolume: config.master.volume,
+  power: config.master.power,
+  random: config.master.random,
+  reverb: config.master.reverb,
+  ignoreStoredOverrides: true,
+});
+audio.configure({ cues: config.cues });
+
+let selectedCue = 'capture';
+let activeCat = 'all';
+let searchText = '';
+let activeTab = 'cue';
+let muted = false;
+let scopeMode = 'both'; // 'both' | 'wave' | 'fft'
+let bgmLive = false;
+let bgmEnv = { worldTime: 0.45, bossActive: false, nearCoast: 0.3 };
+let stepSurface = 'grass';
+let chirpSpecies = 'dragon';
+let wobbleStage = 1;
+let customSeq = [
+  { cue: 'pal', ms: 0 },
+  { cue: 'arrow', ms: 420 },
+  { cue: 'fire', ms: 760 },
+  { cue: 'capture', ms: 1220 },
+  { cue: 'success', ms: 1960 },
+];
+let activeSeqKey = 'capture';
+let playingSeqIndex = -1;
+let seqTimers = [];
+let toastTimer = null;
+
+// Spatial pad state (normalized -1..+1 pan, 0..44m distance)
+let spatialPan = 0;
+let spatialDist = 6;
+let spatialIntensity = 0.94;
+const ripples = [];
+
+function showToast(msg) {
+  const el = $('studio-toast');
+  el.textContent = msg;
+  el.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.hidden = true; }, 2200);
+}
+
+function cueMeta(id) {
+  return SFX_CATALOG.find(c => c.id === id) || SFX_CATALOG[0];
+}
+
+function getCueConfig(id) {
+  const ov = config.cues[id] || {};
+  return {
+    gain: Number(ov.gain ?? 1),
+    pitch: Number(ov.pitch ?? 1),
+    decay: Number(ov.decay ?? 1),
+    hp: Number(ov.hp ?? 20),
+    lp: Number(ov.lp ?? 18000),
+    reverbSend: Number(ov.reverbSend ?? 1),
+    muted: Boolean(ov.muted),
+  };
+}
+
+function triggerCue(id, extraOpts = {}) {
+  selectedCue = id;
+  const meta = cueMeta(id);
+  audio.unlock();
+  const opts = {
+    x: spatialPan,
+    intensity: spatialIntensity,
+    bypassCooldown: true,
+    surface: stepSurface,
+    speciesId: chirpSpecies,
+    stage: wobbleStage,
+    cueOverride: config.cues[id],
+    ...extraOpts,
+  };
+  audio.play(id, opts);
+  $('stage-cue-title').textContent = `${meta.icon} ${meta.name} (${meta.id})`;
+  $('stage-audio-status').textContent = `재생됨 · ${new Date().toLocaleTimeString('ko-KR')} · Pan ${spatialPan.toFixed(2)} · 보이스 ${audio.getStats().activeVoices}`;
+
+  // Pulse orb & spawn visualizer ripple
+  const orb = $('spatial-orb');
+  orb.classList.add('pulse');
+  setTimeout(() => orb.classList.remove('pulse'), 180);
+  ripples.push({ age: 0, life: 0.75, color: meta.color || '#7eeeff' });
+
+  document.querySelectorAll('.cue-btn').forEach(btn => {
+    const match = btn.dataset.cue === id;
+    btn.classList.toggle('selected', match);
+    if (match) {
+      btn.classList.add('playing');
+      setTimeout(() => btn.classList.remove('playing'), 240);
+    }
+  });
+  if (activeTab === 'cue') renderInspector();
+}
+
+function renderCueGrid() {
+  const q = searchText.trim().toLowerCase();
+  const filtered = SFX_CATALOG.filter(c => {
+    if (activeCat !== 'all' && c.cat !== activeCat) return false;
+    if (!q) return true;
+    return c.name.toLowerCase().includes(q) || c.id.toLowerCase().includes(q) || c.desc.toLowerCase().includes(q);
+  });
+  $('cue-count').textContent = `${filtered.length} / ${SFX_CATALOG.length}`;
+  const grid = $('cue-grid');
+  grid.innerHTML = filtered.map(c => {
+    const hasCustom = Boolean(config.cues[c.id]);
+    return `<button class="cue-btn ${c.id === selectedCue ? 'selected' : ''}" data-cue="${c.id}">
+      <div class="cue-top">
+        <strong>${c.icon} ${esc(c.name)}</strong>
+        <span class="cue-dot" style="background:${c.color};box-shadow:0 0 8px ${c.color}"></span>
+      </div>
+      <span>${esc(c.desc)}${hasCustom ? ' · <b style="color:var(--gold)">CUSTOM</b>' : ''}</span>
+    </button>`;
+  }).join('');
+  grid.querySelectorAll('[data-cue]').forEach(btn => {
+    btn.onclick = () => triggerCue(btn.dataset.cue);
+  });
+}
+
+function renderSequenceBar() {
+  const steps = activeSeqKey === 'custom' ? customSeq : (SEQUENCES[activeSeqKey] || SEQUENCES.capture);
+  $('seq-list').innerHTML = steps.map((st, idx) => {
+    const m = cueMeta(st.cue);
+    return `<span class="seq-step ${playingSeqIndex === idx ? 'active' : ''}">${m.icon} ${esc(m.name)} <small style="color:var(--muted)">+${st.ms}ms</small></span>`;
+  }).join('') + (activeSeqKey === 'custom'
+    ? `<button id="btn-add-seq-step" class="btn small" style="margin-left:auto">+ 현재 큐 추가</button><button id="btn-clear-seq" class="btn small danger">비우기</button>`
+    : '');
+  $('btn-add-seq-step')?.addEventListener('click', () => {
+    const lastMs = customSeq.length ? customSeq[customSeq.length - 1].ms + 380 : 0;
+    customSeq.push({ cue: selectedCue, ms: lastMs });
+    renderSequenceBar();
+  });
+  $('btn-clear-seq')?.addEventListener('click', () => {
+    customSeq = [];
+    renderSequenceBar();
+  });
+}
+
+function playSequence(key) {
+  seqTimers.forEach(t => clearTimeout(t));
+  seqTimers = [];
+  activeSeqKey = key;
+  const steps = key === 'custom' ? customSeq : (SEQUENCES[key] || SEQUENCES.capture);
+  if (!steps.length) { showToast('타임라인에 스텝이 없습니다.'); return; }
+  audio.unlock();
+  steps.forEach((st, idx) => {
+    seqTimers.push(setTimeout(() => {
+      playingSeqIndex = idx;
+      renderSequenceBar();
+      triggerCue(st.cue, st.opts || {});
+    }, st.ms));
+  });
+  const endMs = steps[steps.length - 1].ms + 500;
+  seqTimers.push(setTimeout(() => {
+    playingSeqIndex = -1;
+    renderSequenceBar();
+  }, endMs));
+  renderSequenceBar();
+}
+
+function syncAudioMaster() {
+  audio.configure({
+    sound: !muted,
+    bgm: bgmLive,
+    volume: config.master.volume,
+    power: config.master.power,
+    random: config.master.random,
+    reverb: config.master.reverb,
+    cues: config.cues,
+  });
+}
+
+function renderInspector() {
+  const root = $('sound-inspector');
+  if (activeTab === 'cue') {
+    const meta = cueMeta(selectedCue);
+    const cv = getCueConfig(selectedCue);
+    const extraControl = selectedCue === 'step'
+      ? `<div class="field"><label>표면 재질</label><select id="ex-surface" class="studio-select"><option value="grass" ${stepSurface === 'grass' ? 'selected' : ''}>초원 잔디</option><option value="path" ${stepSurface === 'path' ? 'selected' : ''}>흙길</option><option value="sand" ${stepSurface === 'sand' ? 'selected' : ''}>해변 모래</option></select></div>`
+      : selectedCue === 'palChirp'
+      ? `<div class="field"><label>팰 종 선택 (300종 고유 보이스)</label><select id="ex-species" class="studio-select">${PAL_CATALOG.slice(0, 60).map(p => `<option value="${p.id}" ${chirpSpecies === p.id ? 'selected' : ''}>${p.dex ? '#' + p.dex + ' ' : ''}${esc(p.name)} (${esc(p.english)})</option>`).join('')}</select></div>`
+      : selectedCue === 'captureWobble'
+      ? `<div class="field"><label>흔들림 단계</label><select id="ex-stage" class="studio-select"><option value="0" ${wobbleStage === 0 ? 'selected' : ''}>1단계 흔들림</option><option value="1" ${wobbleStage === 1 ? 'selected' : ''}>2단계 흔들림 (고조)</option></select></div>`
+      : '';
+
+    root.innerHTML = `
+      <div>
+        <h3 class="sec-title">선택된 큐: ${meta.icon} ${esc(meta.name)} (${meta.id})</h3>
+        <p style="font-size:12px;color:var(--muted);margin:0 0 10px">${esc(meta.desc)}</p>
+        ${extraControl}
+      </div>
+      <div>
+        <h3 class="sec-title">개별 큐 사운드 튜닝 (게임 실시간 연동)</h3>
+        <div class="field-grid">
+          <div class="field"><label>게인 (Gain) <output id="oc-gain">${Math.round(cv.gain * 100)}%</output></label><input id="c-gain" type="range" min="0.2" max="2.0" step="0.05" value="${cv.gain}"></div>
+          <div class="field"><label>피치 배율 <output id="oc-pitch">${cv.pitch.toFixed(2)}×</output></label><input id="c-pitch" type="range" min="0.5" max="2.0" step="0.02" value="${cv.pitch}"></div>
+          <div class="field"><label>길이·감쇠 <output id="oc-decay">${cv.decay.toFixed(2)}×</output></label><input id="c-decay" type="range" min="0.4" max="2.2" step="0.05" value="${cv.decay}"></div>
+          <div class="field"><label>리버브 센드 <output id="oc-rev">${Math.round(cv.reverbSend * 100)}%</output></label><input id="c-rev" type="range" min="0" max="1.5" step="0.05" value="${cv.reverbSend}"></div>
+          <div class="field"><label>하이패스 (HP) <output id="oc-hp">${cv.hp}Hz</output></label><input id="c-hp" type="range" min="20" max="4000" step="20" value="${cv.hp}"></div>
+          <div class="field"><label>로우패스 (LP) <output id="oc-lp">${cv.lp}Hz</output></label><input id="c-lp" type="range" min="800" max="18000" step="100" value="${cv.lp}"></div>
+        </div>
+        <label class="toggle-row" style="margin-top:9px">
+          <span>이 효과음만 음소거</span>
+          <input id="c-muted" type="checkbox" ${cv.muted ? 'checked' : ''}>
+        </label>
+        <div class="chip-group" style="margin-top:10px">
+          <button id="btn-audition-cue" class="btn small primary">▶ 수정본 즉시 청취</button>
+          <button id="btn-reset-cue" class="btn small danger">↺ 이 큐 초기화</button>
+        </div>
+      </div>
+    `;
+
+    const patchCue = (k, val) => {
+      config.cues[selectedCue] = { ...(config.cues[selectedCue] || {}), [k]: val };
+      audio.setCueOverride(selectedCue, config.cues[selectedCue]);
+      renderCueGrid();
+    };
+    $('c-gain').oninput = e => { const v = +e.target.value; $('oc-gain').textContent = Math.round(v * 100) + '%'; patchCue('gain', v); };
+    $('c-pitch').oninput = e => { const v = +e.target.value; $('oc-pitch').textContent = v.toFixed(2) + '×'; patchCue('pitch', v); };
+    $('c-decay').oninput = e => { const v = +e.target.value; $('oc-decay').textContent = v.toFixed(2) + '×'; patchCue('decay', v); };
+    $('c-rev').oninput = e => { const v = +e.target.value; $('oc-rev').textContent = Math.round(v * 100) + '%'; patchCue('reverbSend', v); };
+    $('c-hp').oninput = e => { const v = +e.target.value; $('oc-hp').textContent = v + 'Hz'; patchCue('hp', v); };
+    $('c-lp').oninput = e => { const v = +e.target.value; $('oc-lp').textContent = v + 'Hz'; patchCue('lp', v); };
+    $('c-muted').onchange = e => patchCue('muted', e.target.checked);
+    $('btn-audition-cue').onclick = () => triggerCue(selectedCue);
+    $('btn-reset-cue').onclick = () => {
+      delete config.cues[selectedCue];
+      audio.setCueOverride(selectedCue, null);
+      renderCueGrid();
+      renderInspector();
+      showToast(`"${meta.name}" 기본값으로 복원`);
+    };
+    $('ex-surface')?.addEventListener('change', e => { stepSurface = e.target.value; triggerCue('step'); });
+    $('ex-species')?.addEventListener('change', e => { chirpSpecies = e.target.value; triggerCue('palChirp'); });
+    $('ex-stage')?.addEventListener('change', e => { wobbleStage = +e.target.value; triggerCue('captureWobble'); });
+  } else if (activeTab === 'synth') {
+    const sp = config.customSynth;
+    const waves = ['sine', 'triangle', 'sawtooth', 'square'];
+    root.innerHTML = `
+      <div>
+        <h3 class="sec-title">커스텀 4레이어 프로시저럴 신스</h3>
+        <div class="preset-chips" style="margin-bottom:10px">
+          ${SYNTH_TEMPLATES.map((t, i) => `<button class="preset-chip" data-tpl="${i}">${t.name}</button>`).join('')}
+        </div>
+        <button id="btn-play-synth" class="btn primary small" style="width:100%;margin-bottom:10px">▶ 커스텀 신스 즉시 재생</button>
+      </div>
+      <div>
+        <label class="toggle-row"><span>Tone 1 레이어</span><input id="s-t1-on" type="checkbox" ${sp.tone1.enabled ? 'checked' : ''}></label>
+        <div class="field-grid" style="margin-top:7px">
+          <div class="field"><label>파형</label><select id="s-t1-type" class="studio-select">${waves.map(w => `<option value="${w}" ${sp.tone1.type === w ? 'selected' : ''}>${w}</option>`).join('')}</select></div>
+          <div class="field"><label>길이 <output id="os-t1-d">${sp.tone1.dur}s</output></label><input id="s-t1-d" type="range" min="0.04" max="0.9" step="0.02" value="${sp.tone1.dur}"></div>
+          <div class="field"><label>시작 Hz <output id="os-t1-f1">${sp.tone1.f1}</output></label><input id="s-t1-f1" type="range" min="40" max="2400" step="10" value="${sp.tone1.f1}"></div>
+          <div class="field"><label>종료 Hz <output id="os-t1-f2">${sp.tone1.f2}</output></label><input id="s-t1-f2" type="range" min="40" max="2400" step="10" value="${sp.tone1.f2}"></div>
+        </div>
+      </div>
+      <div>
+        <label class="toggle-row"><span>Tone 2 레이어</span><input id="s-t2-on" type="checkbox" ${sp.tone2.enabled ? 'checked' : ''}></label>
+        <div class="field-grid" style="margin-top:7px">
+          <div class="field"><label>파형</label><select id="s-t2-type" class="studio-select">${waves.map(w => `<option value="${w}" ${sp.tone2.type === w ? 'selected' : ''}>${w}</option>`).join('')}</select></div>
+          <div class="field"><label>지연 <output id="os-t2-dl">${sp.tone2.delay}s</output></label><input id="s-t2-dl" type="range" min="0" max="0.5" step="0.02" value="${sp.tone2.delay}"></div>
+          <div class="field"><label>시작 Hz <output id="os-t2-f1">${sp.tone2.f1}</output></label><input id="s-t2-f1" type="range" min="40" max="2600" step="10" value="${sp.tone2.f1}"></div>
+          <div class="field"><label>종료 Hz <output id="os-t2-f2">${sp.tone2.f2}</output></label><input id="s-t2-f2" type="range" min="40" max="2600" step="10" value="${sp.tone2.f2}"></div>
+        </div>
+      </div>
+      <div>
+        <label class="toggle-row"><span>노이즈 버스트 레이어</span><input id="s-n-on" type="checkbox" ${sp.noise.enabled ? 'checked' : ''}></label>
+        <div class="field-grid" style="margin-top:7px">
+          <div class="field"><label>HP <output id="os-n-hp">${sp.noise.hp}Hz</output></label><input id="s-n-hp" type="range" min="50" max="6000" step="50" value="${sp.noise.hp}"></div>
+          <div class="field"><label>LP <output id="os-n-lp">${sp.noise.lp}Hz</output></label><input id="s-n-lp" type="range" min="600" max="16000" step="200" value="${sp.noise.lp}"></div>
+        </div>
+      </div>
+      <div>
+        <label class="toggle-row"><span>차임 아르페지오</span><input id="s-c-on" type="checkbox" ${sp.chime.enabled ? 'checked' : ''}></label>
+        <div class="field" style="margin-top:7px">
+          <label>음계 Hz (쉼표 구분)</label>
+          <input id="s-c-notes" class="studio-input" value="${(sp.chime.notes || []).join(', ')}">
+        </div>
+      </div>
+    `;
+
+    const playSynth = () => {
+      audio.unlock();
+      audio.playSynthSpec(config.customSynth, { x: spatialPan, intensity: spatialIntensity });
+      ripples.push({ age: 0, life: 0.75, color: '#ffe07d' });
+      $('stage-cue-title').textContent = `🎛 ${config.customSynth.name || '커스텀 신스'}`;
+    };
+    $('btn-play-synth').onclick = playSynth;
+    root.querySelectorAll('[data-tpl]').forEach(b => {
+      b.onclick = () => {
+        config.customSynth = JSON.parse(JSON.stringify(SYNTH_TEMPLATES[+b.dataset.tpl]));
+        renderInspector();
+        playSynth();
+      };
+    });
+    $('s-t1-on').onchange = e => { sp.tone1.enabled = e.target.checked; };
+    $('s-t1-type').onchange = e => { sp.tone1.type = e.target.value; playSynth(); };
+    $('s-t1-d').oninput = e => { sp.tone1.dur = +e.target.value; $('os-t1-d').textContent = sp.tone1.dur + 's'; };
+    $('s-t1-f1').oninput = e => { sp.tone1.f1 = +e.target.value; $('os-t1-f1').textContent = String(sp.tone1.f1); };
+    $('s-t1-f2').oninput = e => { sp.tone1.f2 = +e.target.value; $('os-t1-f2').textContent = String(sp.tone1.f2); };
+    $('s-t2-on').onchange = e => { sp.tone2.enabled = e.target.checked; };
+    $('s-t2-type').onchange = e => { sp.tone2.type = e.target.value; playSynth(); };
+    $('s-t2-dl').oninput = e => { sp.tone2.delay = +e.target.value; $('os-t2-dl').textContent = sp.tone2.delay + 's'; };
+    $('s-t2-f1').oninput = e => { sp.tone2.f1 = +e.target.value; $('os-t2-f1').textContent = String(sp.tone2.f1); };
+    $('s-t2-f2').oninput = e => { sp.tone2.f2 = +e.target.value; $('os-t2-f2').textContent = String(sp.tone2.f2); };
+    $('s-n-on').onchange = e => { sp.noise.enabled = e.target.checked; };
+    $('s-n-hp').oninput = e => { sp.noise.hp = +e.target.value; $('os-n-hp').textContent = sp.noise.hp + 'Hz'; };
+    $('s-n-lp').oninput = e => { sp.noise.lp = +e.target.value; $('os-n-lp').textContent = sp.noise.lp + 'Hz'; };
+    $('s-c-on').onchange = e => { sp.chime.enabled = e.target.checked; };
+    $('s-c-notes').onchange = e => {
+      const nums = e.target.value.split(',').map(v => Number(v.trim())).filter(n => Number.isFinite(n) && n >= 40 && n <= 8000);
+      if (nums.length) sp.chime.notes = nums;
+    };
+  } else if (activeTab === 'bgm') {
+    root.innerHTML = `
+      <div>
+        <h3 class="sec-title">적응형 BGM &amp; 섬 환경음 미리듣기</h3>
+        <p style="font-size:12px;color:var(--muted);margin:0 0 10px">낮 새소리·밤 귀뚜라미·해안 바람결과 탐험↔알파 보스전 BGM 전환을 실시간으로 테스트합니다.</p>
+        <button id="btn-toggle-bgm" class="btn ${bgmLive ? 'primary' : 'cyan'} small" style="width:100%;margin-bottom:10px">${bgmLive ? '⏹ BGM·환경음 정지' : '▶ BGM·환경음 실시간 재생'}</button>
+        <div class="chip-group">
+          <button class="btn small ${!bgmEnv.bossActive && bgmEnv.worldTime < 0.7 ? 'active' : ''}" data-bgm-scene="day">☀ 낮 초원 + 새소리</button>
+          <button class="btn small ${!bgmEnv.bossActive && bgmEnv.worldTime >= 0.7 ? 'active' : ''}" data-bgm-scene="night">🌙 밤 초원 + 귀뚜라미</button>
+          <button class="btn small ${bgmEnv.bossActive ? 'active' : ''}" data-bgm-scene="boss">👑 알파 보스전</button>
+        </div>
+        <div class="field" style="margin-top:12px">
+          <label>해안 파도·바람 근접도 <output id="ob-coast">${Math.round(bgmEnv.nearCoast * 100)}%</output></label>
+          <input id="b-coast" type="range" min="0" max="1" step="0.05" value="${bgmEnv.nearCoast}">
+        </div>
+      </div>
+    `;
+    $('btn-toggle-bgm').onclick = () => {
+      bgmLive = !bgmLive;
+      audio.unlock();
+      syncAudioMaster();
+      renderInspector();
+    };
+    root.querySelectorAll('[data-bgm-scene]').forEach(btn => {
+      btn.onclick = () => {
+        const s = btn.dataset.bgmScene;
+        if (s === 'day') { bgmEnv.bossActive = false; bgmEnv.worldTime = 0.45; }
+        else if (s === 'night') { bgmEnv.bossActive = false; bgmEnv.worldTime = 0.92; }
+        else { bgmEnv.bossActive = true; }
+        bgmLive = true;
+        audio.unlock();
+        syncAudioMaster();
+        renderInspector();
+      };
+    });
+    $('b-coast').oninput = e => { bgmEnv.nearCoast = +e.target.value; $('ob-coast').textContent = Math.round(bgmEnv.nearCoast * 100) + '%'; };
+  } else if (activeTab === 'master') {
+    const m = config.master;
+    root.innerHTML = `
+      <div>
+        <h3 class="sec-title">마스터 믹스 버스 (Master Compressor + Reverb)</h3>
+        <div class="preset-chips" style="margin-bottom:10px">
+          ${MASTER_PRESETS.map((pr, i) => `<button class="preset-chip" data-mpreset="${i}">${pr.name}</button>`).join('')}
+        </div>
+        <div class="field-grid">
+          <div class="field"><label>전체 음량 <output id="om-vol">${Math.round(m.volume * 100)}%</output></label><input id="m-vol" type="range" min="0" max="1" step="0.02" value="${m.volume}"></div>
+          <div class="field"><label>효과 강도 <output id="om-pow">${Math.round(m.power * 100)}%</output></label><input id="m-pow" type="range" min="0.3" max="1.5" step="0.02" value="${m.power}"></div>
+          <div class="field"><label>피치 랜덤 <output id="om-rnd">${Math.round(m.random * 100)}%</output></label><input id="m-rnd" type="range" min="0" max="0.25" step="0.01" value="${m.random}"></div>
+          <div class="field"><label>공간 잔향 <output id="om-rev">${Math.round(m.reverb * 100)}%</output></label><input id="m-rev" type="range" min="0" max="0.60" step="0.02" value="${m.reverb}"></div>
+        </div>
+      </div>
+      <div>
+        <h3 class="sec-title">사운드 설정 JSON 내보내기 / 가져오기</h3>
+        <textarea id="sfx-json" class="studio-textarea" style="min-height:130px">${esc(JSON.stringify(config, null, 2))}</textarea>
+        <div class="chip-group" style="margin-top:8px">
+          <button id="btn-copy-sfx" class="btn small">📋 복사</button>
+          <button id="btn-dl-sfx" class="btn small">⬇ JSON 저장</button>
+          <button id="btn-import-sfx" class="btn small primary">⬆ JSON 적용</button>
+          <button id="btn-reset-all-sfx" class="btn small danger">↺ 전체 초기화</button>
+        </div>
+      </div>
+    `;
+    $('m-vol').oninput = e => { m.volume = +e.target.value; $('om-vol').textContent = Math.round(m.volume * 100) + '%'; syncAudioMaster(); };
+    $('m-pow').oninput = e => { m.power = +e.target.value; $('om-pow').textContent = Math.round(m.power * 100) + '%'; syncAudioMaster(); };
+    $('m-rnd').oninput = e => { m.random = +e.target.value; $('om-rnd').textContent = Math.round(m.random * 100) + '%'; syncAudioMaster(); };
+    $('m-rev').oninput = e => { m.reverb = +e.target.value; $('om-rev').textContent = Math.round(m.reverb * 100) + '%'; syncAudioMaster(); };
+    root.querySelectorAll('[data-mpreset]').forEach(btn => {
+      btn.onclick = () => {
+        config.master = { ...MASTER_PRESETS[+btn.dataset.mpreset].master };
+        syncAudioMaster();
+        renderInspector();
+        triggerCue(selectedCue);
+      };
+    });
+    $('btn-copy-sfx').onclick = async () => {
+      try { await navigator.clipboard.writeText($('sfx-json').value); showToast('사운드 설정 JSON 복사 완료'); }
+      catch { showToast('클립보드 복사가 차단되었습니다.'); }
+    };
+    $('btn-dl-sfx').onclick = () => {
+      const blob = new Blob([JSON.stringify(config, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'palworld-sfx-config.json';
+      a.click();
+      URL.revokeObjectURL(a.href);
+    };
+    $('btn-import-sfx').onclick = () => {
+      try {
+        const parsed = JSON.parse($('sfx-json').value);
+        if (!parsed || typeof parsed !== 'object') throw new Error('유효한 JSON 객체가 아닙니다.');
+        config = { ...defaultSfxOverrides(), ...parsed };
+        syncAudioMaster();
+        renderCueGrid();
+        renderInspector();
+        showToast('사운드 설정 JSON을 적용했습니다.');
+      } catch (err) {
+        showToast('JSON 오류: ' + err.message);
+      }
+    };
+    $('btn-reset-all-sfx').onclick = () => {
+      clearSfxOverrides();
+      config = defaultSfxOverrides();
+      syncAudioMaster();
+      renderCueGrid();
+      renderInspector();
+      showToast('모든 사운드 설정을 기본값으로 초기화했습니다.');
+    };
+  }
+}
+
+// === 2D Spatial Panning & Distance Pad ===
+const pad = $('spatial-pad');
+let padDragging = false;
+function updateSpatialFromPointer(e, fire = false) {
+  const r = pad.getBoundingClientRect();
+  const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  const maxR = Math.min(r.width, r.height) * 0.44;
+  let dx = e.clientX - cx, dy = e.clientY - cy;
+  const d = Math.hypot(dx, dy);
+  if (d > maxR) { dx = dx / d * maxR; dy = dy / d * maxR; }
+  const normDist = clamp(Math.hypot(dx, dy) / maxR, 0, 1);
+  spatialPan = clamp(dx / maxR, -0.95, 0.95);
+  spatialDist = Math.round(normDist * 40);
+  spatialIntensity = clamp(1 - normDist ** 1.35, 0.14, 1);
+  $('spatial-orb').style.left = `${50 + (dx / r.width) * 100}%`;
+  $('spatial-orb').style.top = `${50 + (dy / r.height) * 100}%`;
+  $('spatial-meta').textContent = `Pan ${spatialPan >= 0 ? '+' : ''}${spatialPan.toFixed(2)} · 거리 ${spatialDist}m · 강도 ${Math.round(spatialIntensity * 100)}%`;
+  if (fire) triggerCue(selectedCue);
+}
+pad.addEventListener('pointerdown', e => { padDragging = true; pad.setPointerCapture(e.pointerId); updateSpatialFromPointer(e, true); });
+pad.addEventListener('pointermove', e => { if (padDragging) updateSpatialFromPointer(e, false); });
+pad.addEventListener('pointerup', e => { if (padDragging) { padDragging = false; updateSpatialFromPointer(e, true); } });
+pad.addEventListener('pointercancel', () => { padDragging = false; });
+
+// === Real-Time 60 FPS Oscilloscope + FFT Visualizer ===
+const scopeCanvas = $('scope-canvas');
+const sctx = scopeCanvas.getContext('2d');
+let timeData = null, freqData = null, lastLoopMs = 0;
+
+function drawVisualizer(ms) {
+  requestAnimationFrame(drawVisualizer);
+  const dt = lastLoopMs ? Math.min(0.05, (ms - lastLoopMs) / 1000) : 1 / 60;
+  lastLoopMs = ms;
+  if (bgmLive) audio.update(dt, bgmEnv);
+
+  const w = scopeCanvas.width, h = scopeCanvas.height;
+  sctx.clearRect(0, 0, w, h);
+
+  // Subtle studio grid
+  sctx.strokeStyle = 'rgba(130, 224, 245, 0.08)';
+  sctx.lineWidth = 1;
+  for (let x = 0; x < w; x += 48) { sctx.beginPath(); sctx.moveTo(x, 0); sctx.lineTo(x, h); sctx.stroke(); }
+  for (let y = 0; y < h; y += 36) { sctx.beginPath(); sctx.moveTo(0, y); sctx.lineTo(w, y); sctx.stroke(); }
+
+  // Radial feedback ripples
+  for (let i = ripples.length - 1; i >= 0; i--) {
+    const rp = ripples[i];
+    rp.age += dt;
+    if (rp.age >= rp.life) { ripples.splice(i, 1); continue; }
+    const p = rp.age / rp.life;
+    sctx.save();
+    sctx.globalAlpha = (1 - p) * 0.48;
+    sctx.strokeStyle = rp.color;
+    sctx.lineWidth = 2.5 * (1 - p);
+    sctx.beginPath();
+    sctx.arc(w / 2, h / 2, 16 + p * 115, 0, Math.PI * 2);
+    sctx.stroke();
+    sctx.restore();
+  }
+
+  const analyser = audio.getAnalyser();
+  if (analyser) {
+    if (!timeData || timeData.length !== analyser.fftSize) {
+      timeData = new Uint8Array(analyser.fftSize);
+      freqData = new Uint8Array(analyser.frequencyBinCount);
+    }
+    analyser.getByteTimeDomainData(timeData);
+    analyser.getByteFrequencyData(freqData);
+
+    // FFT Spectrum Bars
+    if (scopeMode === 'both' || scopeMode === 'fft') {
+      const bars = 64, step = Math.max(1, Math.floor(freqData.length / bars));
+      const bw = w / bars;
+      for (let i = 0; i < bars; i++) {
+        const val = freqData[i * step] / 255;
+        const bh = val * (h * 0.72);
+        const grad = sctx.createLinearGradient(0, h, 0, h - bh);
+        grad.addColorStop(0, 'rgba(72, 206, 238, 0.28)');
+        grad.addColorStop(0.65, 'rgba(126, 238, 255, 0.58)');
+        grad.addColorStop(1, 'rgba(255, 217, 120, 0.90)');
+        sctx.fillStyle = grad;
+        sctx.fillRect(i * bw + 1, h - bh, Math.max(2, bw - 3), bh);
+      }
+    }
+
+    // Oscilloscope Waveform
+    if (scopeMode === 'both' || scopeMode === 'wave') {
+      sctx.strokeStyle = '#92f3ff';
+      sctx.lineWidth = 2.2;
+      sctx.shadowColor = '#6ae8ff';
+      sctx.shadowBlur = 8;
+      sctx.beginPath();
+      for (let i = 0; i < timeData.length; i++) {
+        const x = (i / (timeData.length - 1)) * w;
+        const y = ((timeData[i] - 128) / 128) * (h * 0.42) + h / 2;
+        if (i === 0) sctx.moveTo(x, y);
+        else sctx.lineTo(x, y);
+      }
+      sctx.stroke();
+      sctx.shadowBlur = 0;
+    }
+  } else {
+    // Idle calm baseline sine pulse prior to audio unlock
+    sctx.strokeStyle = 'rgba(126, 238, 255, 0.45)';
+    sctx.lineWidth = 1.8;
+    sctx.beginPath();
+    for (let x = 0; x <= w; x += 6) {
+      const y = h / 2 + Math.sin(x * 0.025 + ms * 0.003) * 8;
+      if (x === 0) sctx.moveTo(x, y);
+      else sctx.lineTo(x, y);
+    }
+    sctx.stroke();
+  }
+}
+
+// === Global Controls ===
+$('cue-search').oninput = e => { searchText = e.target.value; renderCueGrid(); };
+document.querySelectorAll('[data-cat]').forEach(btn => {
+  btn.onclick = () => {
+    activeCat = btn.dataset.cat;
+    document.querySelectorAll('[data-cat]').forEach(b => b.classList.toggle('active', b === btn));
+    renderCueGrid();
+  };
+});
+document.querySelectorAll('[data-stab]').forEach(btn => {
+  btn.onclick = () => {
+    activeTab = btn.dataset.stab;
+    document.querySelectorAll('[data-stab]').forEach(b => {
+      b.classList.toggle('active', b === btn);
+      b.setAttribute('aria-selected', String(b === btn));
+    });
+    renderInspector();
+  };
+});
+document.querySelectorAll('[data-seq]').forEach(btn => {
+  btn.onclick = () => playSequence(btn.dataset.seq);
+});
+$('btn-play-custom-seq').onclick = () => playSequence('custom');
+$('btn-replay-cue').onclick = () => triggerCue(selectedCue);
+$('btn-mute').onclick = e => {
+  muted = !muted;
+  syncAudioMaster();
+  e.currentTarget.textContent = muted ? '🔇 음소거 ON' : '🔊 음소거 OFF';
+  e.currentTarget.setAttribute('aria-pressed', String(muted));
+};
+$('btn-scope-mode').onclick = e => {
+  scopeMode = scopeMode === 'both' ? 'wave' : scopeMode === 'wave' ? 'fft' : 'both';
+  e.currentTarget.textContent = scopeMode === 'both' ? '파형+스펙트럼' : scopeMode === 'wave' ? '파형만' : '스펙트럼만';
+};
+$('btn-save-sfx').onclick = () => {
+  saveSfxOverrides(config);
+  syncAudioMaster();
+  showToast('사운드 믹스 및 개별 큐 설정을 게임에 적용했습니다! (저장됨)');
+  triggerCue('craft');
+};
+$('btn-export-wav').onclick = async () => {
+  const blob = await audio.renderCueToWav(selectedCue, {
+    x: spatialPan,
+    surface: stepSurface,
+    speciesId: chirpSpecies,
+    stage: wobbleStage,
+    cueOverride: config.cues[selectedCue],
+  });
+  if (!blob) { showToast('이 브라우저는 OfflineAudioContext WAV 출력을 지원하지 않습니다.'); return; }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `palworld-sfx-${selectedCue}.wav`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+  showToast(`palworld-sfx-${selectedCue}.wav (${Math.round(blob.size / 1024)}KB) 내보내기 완료`);
+};
+
+window.addEventListener('keydown', e => {
+  if (['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName)) return;
+  if (e.code === 'Space') { e.preventDefault(); triggerCue(selectedCue); }
+  if (/^Digit[1-9]$/.test(e.code)) {
+    const idx = Number(e.code.slice(-1)) - 1;
+    const cards = [...document.querySelectorAll('.cue-btn')];
+    if (cards[idx]) triggerCue(cards[idx].dataset.cue);
+  }
+});
+
+// Init
+renderCueGrid();
+renderSequenceBar();
+renderInspector();
+requestAnimationFrame(drawVisualizer);
+
+window.soundEditor = {
+  triggerCue,
+  playSequence,
+  setTab: tab => document.querySelector(`[data-stab="${tab}"]`)?.click(),
+  exportWavCheck: async (cue = selectedCue) => {
+    const b = await audio.renderCueToWav(cue);
+    return { ok: Boolean(b && b.size > 44), size: b?.size || 0, type: b?.type || '' };
+  },
+  getStats: () => ({
+    selectedCue,
+    cueCount: SFX_CATALOG.length,
+    customizedCues: Object.keys(config.cues).length,
+    audioStats: audio.getStats(),
+  }),
+};

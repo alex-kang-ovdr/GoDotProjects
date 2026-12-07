@@ -4,6 +4,7 @@ import {createWorld,terrainHeight,isInland} from './world.js';
 import {SAVE_KEY,PAL_CAPACITY,RESOURCE_NAMES,BUILDINGS,CRAFTS,QUESTS,freshState,loadState,canAfford,spend,captureChance,xpNeeded,addXP,questValue,workTaskFor,zoneAt} from './game-data.js';
 import {createEffects} from './effects.js';
 import {createPalAudio} from './audio.js';
+import {getPalOverride,applyPalMetadataOverride} from './studio-store.js';
 import {actionState,advanceAction,isBackCapture,captureOutcome,elementMultiplier,skillDamage,segmentDistance} from './combat.js';
 import {PAL_SKILLS,PAL_SKILL_VARIANTS,getPalSkill} from './pal-skills.js';
 import {palPortrait} from './pal-portraits.js';
@@ -15,7 +16,7 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const lerp=(a,b,t)=>a+(b-a)*t;
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const speciesById=new Map(PAL_SPECIES.map(s=>[s.id,s]));
-const species=id=>speciesById.get(id)||speciesById.get('wool');
+const species=id=>{const base=speciesById.get(id)||speciesById.get('wool');const ov=getPalOverride(base.id);return ov?applyPalMetadataOverride(base,ov):base;};
 const hex=n=>'#'+Number(n).toString(16).padStart(6,'0');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const TIME_PRESETS={dawn:.265,noon:.46,sunset:.745,night:.93};
@@ -564,6 +565,11 @@ function updatePlayer(dt){
 }
 function skillFor(caster,distance){
   const id=caster.species||caster.record.species;
+  const ov=getPalOverride(id);
+  if(ov?.customSkill){
+    const base=getPalSkill(id);
+    return {...base,...ov.customSkill};
+  }
   if(id==='fox'&&distance<5.8&&caster.casts%3===2)return PAL_SKILL_VARIANTS.foxBreath;
   return getPalSkill(id);
 }
@@ -1116,6 +1122,10 @@ $('spawn-species').innerHTML=PAL_SPECIES.map(s=>`<option value="${s.id}">${s.dex
 world.update(0,0,{worldTime:state.worldTime,sunlight,ambient,rimLight,playerPos:player.position,atmosphereEnabled:state.options.atmosphere!==false});
 applyQuality();resize();updateCamera(1,true);updateUI();$('loading').hidden=true;
 if(state.pals.length||state.buildings.length||state.stats.gathered>0)$('btn-start').textContent='모험 계속하기';
+try{
+  const spawnParam=new URLSearchParams(location.search).get('spawn');
+  if(spawnParam&&speciesById.has(spawnParam))setTimeout(()=>spawnCatalogPal(spawnParam),250);
+}catch{}
 requestAnimationFrame(frame);
 // Read-only diagnostics + deterministic QA/showcase hooks
 window.windrise={

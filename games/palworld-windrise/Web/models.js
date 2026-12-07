@@ -3,6 +3,7 @@ import * as THREE from './vendor/three.module.js';
 import { PAL_CATALOG, PAL_BY_ID } from './pal-catalog.js';
 import { getPalModelProfile } from './pal-model-profiles.js';
 import { buildExtendedPal, animateExtendedPal } from './pal-models-extended.js';
+import { getPalOverride, applyPalProfileOverride } from './studio-store.js';
 
 // Stable save IDs cover the complete verified public catalog.
 // These locally constructed meshes are distinct from the original game assets.
@@ -339,20 +340,49 @@ function recolorLegacyVariant(root,baseId,id){
   });
 }
 
-export function createPal(speciesId,{boss=false}={}) {
+function applyCustomPaletteTint(root,basePalette,nextPalette){
+  if(!Array.isArray(nextPalette)||nextPalette.length<4||!Array.isArray(basePalette))return;
+  if(nextPalette.every((c,i)=>c===basePalette[i]))return;
+  const src=basePalette.slice(0,4).map(c=>new THREE.Color(c));
+  const dst=nextPalette.slice(0,4).map(c=>new THREE.Color(c));
+  const remap=col=>{
+    let best=0,bestDist=Infinity;
+    for(let i=0;i<4;i++){
+      const d=(col.r-src[i].r)**2+(col.g-src[i].g)**2+(col.b-src[i].b)**2;
+      if(d<bestDist){bestDist=d;best=i;}
+    }
+    return bestDist<.36?col.clone().lerp(dst[best],.78):col.clone();
+  };
+  root.traverse(o=>{
+    if(!o.isMesh)return;
+    const original=o.material;
+    if(!Array.isArray(original)&&original?.color){
+      const col=remap(original.color);
+      o.material=mat(col.getHex(),{roughness:original.roughness,metalness:original.metalness,emissive:original.emissive?.getHex?.()||0,emissiveIntensity:original.emissiveIntensity||0,side:original.side,vertexColors:original.vertexColors});
+    }
+  });
+}
+
+export function createPal(speciesId,{boss=false,profileOverride=null,sizeOverride=null,ignoreStoredOverride=false}={}) {
   const metadata=PAL_BY_ID.get(speciesId);
   if(!metadata)throw new Error(`Unknown Pal species: ${speciesId}`);
-  const profile=getPalModelProfile(metadata),root=new THREE.Group();root.name=`pal-${speciesId}`;
-  const motion=pivot(root),legacyId=profile.legacy,
+  const stored=ignoreStoredOverride?null:getPalOverride(speciesId);
+  const baseProfile=getPalModelProfile(metadata);
+  const profile=profileOverride?{...baseProfile,...profileOverride}:stored?applyPalProfileOverride(baseProfile,stored):baseProfile;
+  const effectiveSize=Number.isFinite(sizeOverride)?sizeOverride:Number.isFinite(stored?.size)?stored.size:(metadata.size||1);
+  const root=new THREE.Group();root.name=`pal-${speciesId}`;
+  const motion=pivot(root),legacyId=profile.family==='legacy'?profile.legacy:null,
     rig={motion,body:pivot(motion),head:null,neck:null,legs:[],arms:[],ears:[],eyes:[],wings:[],tailSegments:[],tail:null,boss,species:legacyId||speciesId,catalogSpecies:speciesId};
   if(legacyId){
     LEGACY_FACTORIES[legacyId](motion,rig,boss);recolorLegacyVariant(root,legacyId,speciesId);
+    if(profile.palette&&baseProfile.palette)applyCustomPaletteTint(root,baseProfile.palette,profile.palette);
     if(legacyId==='dragon'){root.scale.copy(motion.scale);motion.scale.setScalar(1);}
+    if(effectiveSize&&metadata.size&&Math.abs(effectiveSize-metadata.size)>.005)root.scale.multiplyScalar(effectiveSize/metadata.size);
     rig.family=legacyId==='wool'?'woolly':legacyId==='fox'?'firefox':legacyId==='sprout'?'leafsquirrel':legacyId==='water'?'penguin':legacyId==='dragon'?'longweasel':'feline-biped';
     rig.profile=profile;
   }else{
-    buildExtendedPal(motion,rig,metadata,MODEL_KIT);
-    root.scale.setScalar((metadata.size||1)*(boss?1.22:1));
+    buildExtendedPal(motion,rig,metadata,MODEL_KIT,profile);
+    root.scale.setScalar(effectiveSize*(boss?1.22:1));
     root.updateMatrixWorld(true);
     const localBounds=new THREE.Box3().setFromObject(root);
     motion.position.y-=localBounds.min.y/root.scale.y;

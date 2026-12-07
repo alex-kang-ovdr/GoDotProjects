@@ -564,8 +564,8 @@ const rounded=new Set(['biped','round','puff','roundbird','duck','penguin','seal
 const birds=new Set(['bird','raptor','owl','ostrich','phoenix','bat','floatingcat']);
 const dragons=new Set(['dragon','kaiju','sauropod','wyvern','jetdragon','gryphon']);
 
-export function buildExtendedPal(root,rig,species,K){
-  const p=getPalModelProfile(species),h=toolkit(K);rig.family=p.family;rig.profile=p;rig.extended=true;rig.tailSegments=[];rig.headDims=null;rig.metrics=null;
+export function buildExtendedPal(root,rig,species,K,profileOverride=null){
+  const p=profileOverride||getPalModelProfile(species),h=toolkit(K);rig.family=p.family;rig.profile=p;rig.extended=true;rig.tailSegments=[];rig.headDims=null;rig.metrics=null;
   let handled=false;
   if(quadrupeds.has(p.family))handled=animal(h,root,rig,p);
   else if(rounded.has(p.family))handled=roundBiped(h,root,rig,p);
