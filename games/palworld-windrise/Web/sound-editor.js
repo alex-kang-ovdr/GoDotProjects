@@ -107,11 +107,19 @@ const BGM_LAYER_PRESETS = [
 ];
 
 const BGM_EQ_PRESETS = [
+  { name: '벨벳 편안함 (기본)', bands: { sub: 1.5, lowMid: 0.5, mid: 0.0, presence: -1.5, air: 0.5 } },
   { name: '플랫', bands: { sub: 0, lowMid: 0, mid: 0, presence: 0, air: 0 } },
-  { name: '젤다 에어리', bands: { sub: 1.5, lowMid: -1.5, mid: 0.5, presence: 2.0, air: 4.0 } },
-  { name: '따뜻한 펠트', bands: { sub: 2.5, lowMid: 2.0, mid: 0.5, presence: -1.5, air: -2.5 } },
-  { name: '보스 저역 강화', bands: { sub: 5.5, lowMid: 1.5, mid: -1.0, presence: 3.0, air: 1.5 } },
-  { name: '야간 로파이', bands: { sub: 2.0, lowMid: 1.5, mid: -1.0, presence: -4.0, air: -7.5 } },
+  { name: '젤다 에어리', bands: { sub: 1.5, lowMid: -0.5, mid: 0.0, presence: -0.5, air: 2.5 } },
+  { name: '따뜻한 펠트', bands: { sub: 2.5, lowMid: 1.8, mid: 0.0, presence: -2.5, air: -2.0 } },
+  { name: '보스 시네마틱', bands: { sub: 4.0, lowMid: 1.0, mid: -0.5, presence: -0.5, air: 1.0 } },
+  { name: '야간 로파이', bands: { sub: 2.0, lowMid: 1.5, mid: -1.0, presence: -4.0, air: -6.5 } },
+];
+
+const BGM_SPACE_PRESETS = [
+  { name: '🍃 바람의 계곡 (기본)', space: { reverb: 0.58, preDelayMs: 34, width: 1.15, warmth: 0.65 } },
+  { name: '🏛 대성당 홀 (깊은 잔향)', space: { reverb: 0.84, preDelayMs: 56, width: 1.38, warmth: 0.72 } },
+  { name: '☕ 아늑한 펠트룸 (장시간)', space: { reverb: 0.36, preDelayMs: 18, width: 0.92, warmth: 0.86 } },
+  { name: '🎙 클로즈 드라이', space: { reverb: 0.14, preDelayMs: 8, width: 1.0, warmth: 0.35 } },
 ];
 
 let config = loadSfxOverrides();
@@ -543,7 +551,9 @@ function renderInspector() {
     };
   } else if (activeTab === 'bgm') {
     if (!config.bgmMix) config.bgmMix = defaultBgmMix();
+    if (!config.bgmMix.space) config.bgmMix.space = defaultBgmMix().space;
     const bm = config.bgmMix;
+    const spc = bm.space;
     const anySolo = BGM_LAYERS.some(l => Boolean(bm.layers[l.id]?.solo));
     const activeSc = BGM_SCENES.find(s => s.id === bgmEnv.scene) || BGM_SCENES[0];
     const nowPlaying = audio.getStats().bgmNowPlaying || activeSc.name;
@@ -553,7 +563,7 @@ function renderInspector() {
         <div class="chip-group" style="margin-bottom:8px">
           <button id="btn-toggle-bgm" class="btn ${bgmLive ? 'primary' : 'cyan'} small" style="flex:1">${bgmLive ? '⏹ BGM 정지' : '▶ BGM 재생'}</button>
           <button id="btn-next-bgm-phrase" class="btn small">🎹 다음 악구</button>
-          <button id="btn-export-bgm-wav" class="btn small cyan" title="현재 레이어·EQ가 적용된 44.1kHz WAV 저장">⬇ WAV</button>
+          <button id="btn-export-bgm-wav" class="btn small cyan" title="현재 공간감·레이어·EQ가 적용된 44.1kHz WAV 저장">⬇ WAV</button>
         </div>
         <div style="padding:7px 10px;border-radius:7px;background:#0a1824;border:1px solid #7eeeff33;margin-bottom:8px;font-size:11.5px">
           <strong id="bgm-now-playing" style="color:var(--gold)">${esc(nowPlaying)}</strong>
@@ -565,6 +575,22 @@ function renderInspector() {
               <span>${esc(sc.subtitle)}</span>
             </button>
           `).join('')}
+        </div>
+      </div>
+
+      <div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:7px">
+          <h3 class="sec-title" style="margin:0">🌌 공간감 · 잔향 &amp; 편안함 리마스터</h3>
+          <button id="btn-reset-space" class="btn small" style="padding:3px 7px;font-size:11px">↺ 기본값</button>
+        </div>
+        <div class="preset-chips" style="margin-bottom:8px">
+          ${BGM_SPACE_PRESETS.map((pr, i) => `<button class="preset-chip" data-spreset="${i}">${pr.name}</button>`).join('')}
+        </div>
+        <div class="field-grid">
+          <div class="field"><label>잔향감 (2.9s 홀 리버브) <output id="osp-rev">${Math.round(spc.reverb * 100)}%</output></label><input id="sp-rev" type="range" min="0" max="1" step="0.02" value="${spc.reverb}"></div>
+          <div class="field"><label>공간 깊이 (프리딜레이) <output id="osp-pre">${Math.round(spc.preDelayMs)}ms</output></label><input id="sp-pre" type="range" min="0" max="80" step="2" value="${spc.preDelayMs}"></div>
+          <div class="field"><label>스테레오 공간 폭 <output id="osp-wid">${Math.round(spc.width * 100)}%</output></label><input id="sp-wid" type="range" min="0" max="1.5" step="0.05" value="${spc.width}"></div>
+          <div class="field"><label>장시간 편안함 (스무딩) <output id="osp-wrm">${Math.round(spc.warmth * 100)}%</output></label><input id="sp-wrm" type="range" min="0" max="1" step="0.02" value="${spc.warmth}"></div>
         </div>
       </div>
 
@@ -630,7 +656,7 @@ function renderInspector() {
       const el = $('bgm-now-playing');
       if (el) el.textContent = st.bgmNowPlaying || activeSc.name;
       $('stage-cue-title').textContent = `🎼 ${st.bgmNowPlaying || activeSc.name}`;
-      $('stage-audio-status').textContent = `젤다풍 오케스트라 · 활성 레이어 ${st.bgmActiveLayers?.length ?? 7}/7 · EQ ${bm.eq.enabled ? 'ON' : 'OFF'}`;
+      $('stage-audio-status').textContent = `프로 리마스터 · 잔향 ${Math.round(spc.reverb * 100)}% · 레이어 ${st.bgmActiveLayers?.length ?? 7}/7 · EQ ${bm.eq.enabled ? 'ON' : 'OFF'}`;
     };
     const ensureLiveBgm = () => {
       audio.unlock();
@@ -675,6 +701,46 @@ function renderInspector() {
         renderInspector();
       };
     });
+
+    // Spatial Hall, Reverb, Stereo Width & Comfort Smoothing Controls
+    $('sp-rev').oninput = e => {
+      spc.reverb = +e.target.value;
+      $('osp-rev').textContent = Math.round(spc.reverb * 100) + '%';
+      audio.setBgmSpace({ reverb: spc.reverb });
+      refreshBgmStatus();
+    };
+    $('sp-pre').oninput = e => {
+      spc.preDelayMs = +e.target.value;
+      $('osp-pre').textContent = Math.round(spc.preDelayMs) + 'ms';
+      audio.setBgmSpace({ preDelayMs: spc.preDelayMs });
+    };
+    $('sp-wid').oninput = e => {
+      spc.width = +e.target.value;
+      $('osp-wid').textContent = Math.round(spc.width * 100) + '%';
+      audio.setBgmSpace({ width: spc.width });
+    };
+    $('sp-wrm').oninput = e => {
+      spc.warmth = +e.target.value;
+      $('osp-wrm').textContent = Math.round(spc.warmth * 100) + '%';
+      audio.setBgmSpace({ warmth: spc.warmth });
+    };
+    root.querySelectorAll('[data-spreset]').forEach(btn => {
+      btn.onclick = () => {
+        const pr = BGM_SPACE_PRESETS[+btn.dataset.spreset];
+        bm.space = { ...pr.space };
+        ensureLiveBgm();
+        audio.setBgmSpace(bm.space);
+        showToast(`공간감 · 잔향 프리셋: ${pr.name}`);
+        refreshBgmStatus();
+        renderInspector();
+      };
+    });
+    $('btn-reset-space').onclick = () => {
+      bm.space = defaultBgmMix().space;
+      audio.setBgmSpace(bm.space);
+      refreshBgmStatus();
+      renderInspector();
+    };
 
     // 7-Stem Layer Controls
     root.querySelectorAll('[data-stem-mute]').forEach(btn => {
@@ -1093,17 +1159,31 @@ window.soundEditor = {
     const boostRes = await audio.analyzeBgmOffline('sunset', 1, boostMix);
     const cutRes = await audio.analyzeBgmOffline('sunset', 1, cutMix);
     const eqDeltaDb = Number((boostRes.rmsDb - cutRes.rmsDb).toFixed(2));
+    // 4. Adjustable Spatial Hall Reverb tail verification (85% cathedral hall vs 0% dry)
+    const hallMix = defaultBgmMix();
+    hallMix.space = { reverb: 0.85, preDelayMs: 48, width: 1.35, warmth: 0.65 };
+    const dryMix = defaultBgmMix();
+    dryMix.space = { reverb: 0.0, preDelayMs: 0, width: 1.0, warmth: 0.65 };
+    const hallRes = await audio.analyzeBgmOffline('day', 1, hallMix);
+    const dryRes = await audio.analyzeBgmOffline('day', 1, dryMix);
+    const reverbTailDeltaDb = Number((hallRes.tailRmsDb - dryRes.tailRmsDb).toFixed(2));
     return {
       ok: Boolean(
         mutedRes && mutedRes.rmsDb <= -90 &&
         soloRes && soloRes.ok && !soloRes.clipped &&
-        boostRes && cutRes && !boostRes.clipped && eqDeltaDb > 5.0
+        boostRes && cutRes && !boostRes.clipped && eqDeltaDb > 5.0 &&
+        hallRes && dryRes && !hallRes.clipped && reverbTailDeltaDb > 6.0 && hallRes.stereoDiff > dryRes.stereoDiff
       ),
       mutedRmsDb: mutedRes?.rmsDb,
       soloPiano: { rmsDb: soloRes?.rmsDb, peak: soloRes?.peak, clipped: soloRes?.clipped },
       eqBoostRmsDb: boostRes?.rmsDb,
       eqCutRmsDb: cutRes?.rmsDb,
       eqDeltaDb,
+      reverbHallTailDb: hallRes?.tailRmsDb,
+      reverbDryTailDb: dryRes?.tailRmsDb,
+      reverbTailDeltaDb,
+      hallStereoDiff: hallRes?.stereoDiff,
+      dryStereoDiff: dryRes?.stereoDiff,
     };
   },
   getStats: () => ({

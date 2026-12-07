@@ -264,6 +264,44 @@ function createStudioReverbIR(ctx, seconds = 1.15) {
   return ir;
 }
 
+/** Lush long 2.9s Stereo Concert-Hall / Open-Valley Impulse Response dedicated to BGM spatial depth. */
+function createBgmHallIR(ctx, seconds = 2.9) {
+  const sr = ctx.sampleRate;
+  const len = Math.round(sr * seconds);
+  const ir = ctx.createBuffer(2, len, sr);
+  const rnd = makeSeededRand(551923);
+  const earlyTaps = [0.018, 0.029, 0.043, 0.061, 0.083, 0.112, 0.145];
+
+  for (let c = 0; c < 2; c++) {
+    const d = ir.getChannelData(c);
+    let lp1 = 0, lp2 = 0;
+    for (let i = 0; i < len; i++) {
+      const t = i / sr;
+      const frac = i / len;
+      // Silky bloom onset (zero metallic ping) + smooth exponential velvet tail
+      const env = Math.pow(1 - frac, 2.35) * (1 - Math.exp(-t * 24));
+      // Progressive dark air-absorption damping across tail (concert-hall warmth)
+      const alpha = clamp(0.32 - frac * 0.27, 0.045, 0.34);
+      const raw = rnd(-1, 1) * env * 0.22;
+      lp1 += alpha * (raw - lp1);
+      lp2 += (alpha * 0.85) * (lp1 - lp2);
+      d[i] = lp2;
+    }
+    // Decorrelated L/R early room reflections create effortless 3D enveloping depth
+    earlyTaps.forEach((tapSec, idx) => {
+      const offsetSec = tapSec + (c ? 0.0041 * (idx + 1) : 0.0013 * idx);
+      const pos = Math.round(offsetSec * sr);
+      if (pos > 2 && pos < len - 3) {
+        const g = (idx % 2 ? 0.11 : -0.10) * Math.pow(0.81, idx);
+        d[pos - 1] += g * 0.35;
+        d[pos] += g;
+        d[pos + 1] += g * 0.35;
+      }
+    });
+  }
+  return ir;
+}
+
 /** Physical Karplus-Strong plucked acoustic string buffer (harp / lute / bow twang). */
 function createPluckBuffer(ctx, freq, duration = 0.85, brightness = 0.62, seed = 42) {
   const sr = ctx.sampleRate;
@@ -344,6 +382,10 @@ function buildMasterChain(ctx, initialMix) {
   const ceiling = ctx.createGain();
   ceiling.gain.value = 0.92;
 
+  // Shared clean summing output node (SFX passes through punchy master chain; BGM enters clean without SFX saturation)
+  const finalOut = ctx.createGain();
+  finalOut.gain.value = 1.0;
+
   const dry = ctx.createGain();
   dry.gain.value = 1;
   const wet = ctx.createGain();
@@ -363,8 +405,9 @@ function buildMasterChain(ctx, initialMix) {
   compressor.connect(makeup);
   makeup.connect(limiter);
   limiter.connect(ceiling);
+  ceiling.connect(finalOut);
 
-  return { master, dry, wet, verb, compressor: ceiling };
+  return { master, dry, wet, verb, compressor: finalOut, sfxCeiling: ceiling, finalOut };
 }
 
 /**
@@ -1010,11 +1053,18 @@ export function createPalAudio(initialOptions = {}) {
       const v = Number(raw?.eq?.bands?.[b.id]);
       bands[b.id] = Number.isFinite(v) ? clamp(v, -12, 12) : def.eq.bands[b.id];
     }
+    const sp = raw?.space || {};
     return {
       layers,
       eq: {
         enabled: raw?.eq?.enabled !== undefined ? Boolean(raw.eq.enabled) : def.eq.enabled,
         bands,
+      },
+      space: {
+        reverb: Number.isFinite(Number(sp.reverb)) ? clamp(Number(sp.reverb), 0, 1.0) : def.space.reverb,
+        preDelayMs: Number.isFinite(Number(sp.preDelayMs)) ? clamp(Number(sp.preDelayMs), 0, 80) : def.space.preDelayMs,
+        width: Number.isFinite(Number(sp.width)) ? clamp(Number(sp.width), 0, 1.5) : def.space.width,
+        warmth: Number.isFinite(Number(sp.warmth)) ? clamp(Number(sp.warmth), 0, 1.0) : def.space.warmth,
       },
     };
   }
@@ -1029,20 +1079,68 @@ export function createPalAudio(initialOptions = {}) {
     return st.enabled ? st.gain : 0;
   }
 
-  function buildBgmBus(ctx, mix, destDry, destVerb, initialGain = 0.0001) {
+  /**
+   * Pro Sound Director Clean Orchestral BGM Bus (COMPLETELY bypasses SFX waveshaper distortion!):
+   *   7 Stems (Near/Mid/Far hall sends) -> Orchestral Glue Compressor
+   *   -> [Dry + Pre-Delay + 2.9s Stereo Concert Hall + Diffuse Horizon Echo]
+   *   -> 5-Band Studio EQ -> Anti-Fatigue Velvet Stage -> True Mid/Side Width -> Ceiling Limiter
+   */
+  function buildBgmBus(ctx, mix, cleanDest, initialGain = 0.0001) {
+    const sp = mix.space;
+
     const outGain = ctx.createGain();
     outGain.gain.value = initialGain;
-    outGain.connect(destDry);
-    if (destVerb) {
-      const vSend = ctx.createGain();
-      vSend.gain.value = 1.25;
-      outGain.connect(vSend);
-      vSend.connect(destVerb);
+    outGain.connect(cleanDest);
+
+    // Transparent safety ceiling limiter (prevents any clip while preserving lush acoustic clarity)
+    const bgmCeiling = ctx.createDynamicsCompressor();
+    bgmCeiling.threshold.value = -5;
+    bgmCeiling.knee.value = 12;
+    bgmCeiling.ratio.value = 8;
+    bgmCeiling.attack.value = 0.004;
+    bgmCeiling.release.value = 0.14;
+    bgmCeiling.connect(outGain);
+
+    // True Mid/Side Stereo Width Matrix (OutL = L*(0.5+0.5w) + R*(0.5-0.5w))
+    const widthIn = ctx.createGain();
+    const widthNodes = {};
+    if (typeof ctx.createChannelSplitter === 'function' && typeof ctx.createChannelMerger === 'function') {
+      const split = ctx.createChannelSplitter(2);
+      const merge = ctx.createChannelMerger(2);
+      const sameCoeff = 0.5 + 0.5 * sp.width;
+      const crossCoeff = 0.5 - 0.5 * sp.width;
+      const gLL = ctx.createGain(); gLL.gain.value = sameCoeff;
+      const gRR = ctx.createGain(); gRR.gain.value = sameCoeff;
+      const gLR = ctx.createGain(); gLR.gain.value = crossCoeff;
+      const gRL = ctx.createGain(); gRL.gain.value = crossCoeff;
+      widthIn.connect(split);
+      split.connect(gLL, 0); gLL.connect(merge, 0, 0);
+      split.connect(gRL, 1); gRL.connect(merge, 0, 0);
+      split.connect(gRR, 1); gRR.connect(merge, 0, 1);
+      split.connect(gLR, 0); gLR.connect(merge, 0, 1);
+      merge.connect(bgmCeiling);
+      Object.assign(widthNodes, { gLL, gRR, gLR, gRL });
+    } else {
+      widthIn.connect(bgmCeiling);
     }
 
-    // 5-Band Studio BGM Equalizer chain (80Hz LowShelf -> 280Hz -> 1kHz -> 3.2kHz -> 9kHz HighShelf)
+    // Ear-Comfort Anti-Fatigue De-Harshing Stage (tames 3.1kHz ear-fatigue zone & silk-rolls highs)
+    const silkLpf = ctx.createBiquadFilter();
+    silkLpf.type = 'lowpass';
+    silkLpf.frequency.value = clamp(14800 - sp.warmth * 9600, 4200, 15500);
+    silkLpf.Q.value = 0.65;
+    silkLpf.connect(widthIn);
+
+    const antiFatigue = ctx.createBiquadFilter();
+    antiFatigue.type = 'peaking';
+    antiFatigue.frequency.value = 3100;
+    antiFatigue.Q.value = 0.85;
+    antiFatigue.gain.value = -(sp.warmth * 3.8);
+    antiFatigue.connect(silkLpf);
+
+    // 5-Band Studio BGM Equalizer chain (shapes BOTH dry instruments & 2.9s hall tail cleanly!)
     const eqFilters = {};
-    let head = outGain;
+    let eqHead = antiFatigue;
     for (let i = BGM_EQ_BANDS.length - 1; i >= 0; i--) {
       const b = BGM_EQ_BANDS[i];
       const f = ctx.createBiquadFilter();
@@ -1050,21 +1148,97 @@ export function createPalAudio(initialOptions = {}) {
       f.frequency.value = b.freq;
       f.Q.value = b.q;
       f.gain.value = mix.eq.enabled ? (mix.eq.bands[b.id] || 0) : 0;
-      f.connect(head);
-      head = f;
+      f.connect(eqHead);
+      eqHead = f;
       eqFilters[b.id] = f;
     }
 
-    // 7 Independent Instrument Stem Gain Buses
+    // Dedicated 2.9s Stereo Concert Hall + Pre-Delay + Diffuse Horizon Stereo Echo
+    const dryGain = ctx.createGain();
+    dryGain.gain.value = 1.0 - sp.reverb * 0.28;
+    dryGain.connect(eqHead);
+
+    const preDelay = ctx.createDelay(0.15);
+    preDelay.delayTime.value = clamp(sp.preDelayMs / 1000, 0, 0.08);
+
+    const hallVerb = ctx.createConvolver();
+    hallVerb.buffer = createBgmHallIR(ctx, 2.9);
+
+    const wetHpf = ctx.createBiquadFilter();
+    wetHpf.type = 'highpass';
+    wetHpf.frequency.value = 155;
+    wetHpf.Q.value = 0.7;
+
+    const wetLpf = ctx.createBiquadFilter();
+    wetLpf.type = 'lowpass';
+    wetLpf.frequency.value = clamp(5600 - sp.warmth * 2200, 2600, 6200);
+    wetLpf.Q.value = 0.7;
+
+    const wetGain = ctx.createGain();
+    wetGain.gain.value = sp.reverb * 1.65;
+
+    preDelay.connect(hallVerb);
+    hallVerb.connect(wetHpf);
+    wetHpf.connect(wetLpf);
+    wetLpf.connect(wetGain);
+    wetGain.connect(eqHead);
+
+    // Subtle Diffuse Horizon Stereo Echo (L 210ms / R 305ms dark-filtered bloom into concert hall)
+    const echoSend = ctx.createGain();
+    echoSend.gain.value = sp.reverb * 0.19;
+    const echoLpf = ctx.createBiquadFilter();
+    echoLpf.type = 'lowpass';
+    echoLpf.frequency.value = 1500;
+    const echoL = ctx.createDelay(0.5); echoL.delayTime.value = 0.21;
+    const echoR = ctx.createDelay(0.5); echoR.delayTime.value = 0.305;
+    preDelay.connect(echoSend);
+    echoSend.connect(echoLpf);
+    echoLpf.connect(echoL);
+    echoLpf.connect(echoR);
+    if (typeof ctx.createStereoPanner === 'function') {
+      const pL = ctx.createStereoPanner(); pL.pan.value = -0.62;
+      const pR = ctx.createStereoPanner(); pR.pan.value = 0.62;
+      echoL.connect(pL); pL.connect(hallVerb);
+      echoR.connect(pR); pR.connect(hallVerb);
+    } else {
+      echoL.connect(hallVerb);
+      echoR.connect(hallVerb);
+    }
+
+    // Pro Orchestral Velvet Glue Compressor (gently levels peaks so NO note ever jumps out!)
+    const glueComp = ctx.createDynamicsCompressor();
+    glueComp.threshold.value = -22;
+    glueComp.knee.value = 26;
+    glueComp.ratio.value = 2.4;
+    glueComp.attack.value = 0.022;
+    glueComp.release.value = 0.34;
+    glueComp.connect(dryGain);
+    glueComp.connect(preDelay);
+
+    // 7 Independent Instrument Stem Gain Buses + subtle Near/Mid/Far hall depth staging
+    const farDepthBoost = { piano: 0, strings: 0.14, flute: 0.28, harp: 0.22, glass: 0.36, violin: 0.18, perc: 0.08 };
     const stems = {};
     for (const l of BGM_LAYERS) {
       const g = ctx.createGain();
       g.gain.value = computeStemGain(mix, l.id);
-      g.connect(head);
+      g.connect(glueComp);
+      const extraDepth = farDepthBoost[l.id] || 0;
+      if (extraDepth > 0) {
+        const ds = ctx.createGain();
+        ds.gain.value = extraDepth;
+        g.connect(ds);
+        ds.connect(preDelay);
+      }
       stems[l.id] = g;
     }
 
-    return { outGain, stems, eqFilters, eqInput: head };
+    return {
+      outGain,
+      stems,
+      eqFilters,
+      eqInput: eqHead,
+      spaceNodes: { dryGain, wetGain, preDelay, echoSend, wetLpf, antiFatigue, silkLpf, widthNodes },
+    };
   }
 
   function syncBgmBus() {
@@ -1077,6 +1251,26 @@ export function createPalAudio(initialOptions = {}) {
     for (const b of BGM_EQ_BANDS) {
       const f = bgmBus.eqFilters[b.id];
       if (f) f.gain.setTargetAtTime(bgmMix.eq.enabled ? (bgmMix.eq.bands[b.id] || 0) : 0, t, 0.03);
+    }
+    const sn = bgmBus.spaceNodes;
+    const sp = bgmMix.space;
+    if (sn && sp) {
+      sn.dryGain.gain.setTargetAtTime(1.0 - sp.reverb * 0.28, t, 0.04);
+      sn.wetGain.gain.setTargetAtTime(sp.reverb * 1.65, t, 0.04);
+      sn.echoSend.gain.setTargetAtTime(sp.reverb * 0.19, t, 0.04);
+      sn.preDelay.delayTime.setTargetAtTime(clamp(sp.preDelayMs / 1000, 0, 0.08), t, 0.04);
+      sn.wetLpf.frequency.setTargetAtTime(clamp(5600 - sp.warmth * 2200, 2600, 6200), t, 0.04);
+      sn.antiFatigue.gain.setTargetAtTime(-(sp.warmth * 3.8), t, 0.04);
+      sn.silkLpf.frequency.setTargetAtTime(clamp(14800 - sp.warmth * 9600, 4200, 15500), t, 0.04);
+      const wn = sn.widthNodes;
+      if (wn?.gLL) {
+        const same = 0.5 + 0.5 * sp.width;
+        const cross = 0.5 - 0.5 * sp.width;
+        wn.gLL.gain.setTargetAtTime(same, t, 0.04);
+        wn.gRR.gain.setTargetAtTime(same, t, 0.04);
+        wn.gLR.gain.setTargetAtTime(cross, t, 0.04);
+        wn.gRL.gain.setTargetAtTime(cross, t, 0.04);
+      }
     }
   }
 
@@ -1119,12 +1313,12 @@ export function createPalAudio(initialOptions = {}) {
       bus.compressor.connect(analyser);
       analyser.connect(ac.destination);
 
-      bgmBus = buildBgmBus(ac, bgmMix, bus.dry, bus.verb, 0.0001);
+      bgmBus = buildBgmBus(ac, bgmMix, bus.finalOut, 0.0001);
       bgmGain = bgmBus.outGain;
 
       ambGain = ac.createGain();
       ambGain.gain.value = 0.0001;
-      ambGain.connect(bus.dry);
+      ambGain.connect(bus.finalOut);
 
       syncMix();
       startAmbienceBed();
@@ -1141,8 +1335,9 @@ export function createPalAudio(initialOptions = {}) {
     bus.master.gain.setTargetAtTime(enabled ? volume : 0, t, 0.025);
     bus.dry.gain.setTargetAtTime(1, t, 0.02);
     bus.wet.gain.setTargetAtTime(reverbAmount, t, 0.02);
-    if (bgmGain) bgmGain.gain.setTargetAtTime(enabled && bgmEnabled ? 0.42 : 0.0001, t, 0.22);
-    if (ambGain) ambGain.gain.setTargetAtTime(enabled && bgmEnabled ? 0.16 : 0.0001, t, 0.28);
+    // Clean BGM bus honors master volume smoothly without SFX waveshaper distortion
+    if (bgmGain) bgmGain.gain.setTargetAtTime(enabled && bgmEnabled ? volume * 0.72 : 0.0001, t, 0.25);
+    if (ambGain) ambGain.gain.setTargetAtTime(enabled && bgmEnabled ? volume * 0.14 : 0.0001, t, 0.30);
     syncBgmBus();
   }
 
@@ -1392,58 +1587,63 @@ export function createPalAudio(initialOptions = {}) {
       }
     };
 
-    /** 1. Intimate Felt / Concert Grand Piano (inharmonic stretched strings + felt hammer thump + warm soundboard LPF). */
-    function pianoNote(t, midi, dur = 2.6, vel = 0.26, panOverride = null) {
+    /** 1. Intimate Felt / Concert Grand Piano (cushioned velvet attack, high-register mellowing, stretched strings). */
+    function pianoNote(t, midi, dur = 2.8, vel = 0.24, panOverride = null) {
       const freq = midiHz(midi);
-      const pan = panOverride !== null ? panOverride : clamp((midi - 66) / 34, -0.45, 0.45);
-      const bright = clamp(0.45 + vel * 1.4, 0.4, 1.25);
+      const pan = panOverride !== null ? panOverride : clamp((midi - 66) / 36, -0.44, 0.44);
+      // Automatically soften high-register notes (> G5) so crystalline treble floats like silk and NEVER stabs/pokes out
+      const highMellow = midi > 76 ? clamp(1 - (midi - 76) * 0.032, 0.62, 1.0) : 1.0;
+      const effVel = vel * highMellow;
+      const bright = clamp(0.38 + effVel * 1.15, 0.34, 1.0);
 
       const lp = ctx.createBiquadFilter();
       lp.type = 'lowpass';
-      lp.Q.value = 0.65;
-      lp.frequency.setValueAtTime(clamp(freq * (3.2 + vel * 5.2), 520, 6200), t);
-      lp.frequency.exponentialRampToValueAtTime(clamp(freq * 1.75, 240, 2600), t + Math.max(0.25, dur * 0.62));
+      lp.Q.value = 0.62;
+      lp.frequency.setValueAtTime(clamp(freq * (2.5 + effVel * 3.1), 420, 3600), t);
+      lp.frequency.exponentialRampToValueAtTime(clamp(freq * 1.45, 220, 1750), t + Math.max(0.32, dur * 0.65));
       panConnect(lp, pan, stems.piano);
 
-      // Soft physical felt hammer thump transient (key mechanical warmth)
+      // Ultra-soft cushioned felt hammer whisper (warm wood-felt touch, zero sharp click)
       if (ctxBanks?.impulse) {
         const hSrc = ctx.createBufferSource();
         hSrc.buffer = ctxBanks.impulse;
         const hLp = ctx.createBiquadFilter();
         hLp.type = 'lowpass';
-        hLp.frequency.value = clamp(320 + vel * 1150, 280, 1800);
+        hLp.frequency.value = clamp(240 + effVel * 620, 220, 720);
         const hg = ctx.createGain();
-        hg.gain.setValueAtTime(Math.max(0.0005, vel * 0.16), t);
-        hg.gain.exponentialRampToValueAtTime(0.0001, t + 0.032);
+        hg.gain.setValueAtTime(0.0001, t);
+        hg.gain.linearRampToValueAtTime(Math.max(0.0004, effVel * 0.075), t + 0.007);
+        hg.gain.exponentialRampToValueAtTime(0.0001, t + 0.038);
         hSrc.connect(hLp); hLp.connect(hg); hg.connect(lp);
-        hSrc.start(t, 0, 0.038);
+        hSrc.start(t, 0, 0.042);
       }
 
-      // 5 stretched inharmonic piano partials (B=0.00018 stiffness) + gentle trichord detune on fundamental
+      // 5 stretched inharmonic piano partials (B=0.00018) with cushioned 18-24ms felt attack
       const B = 0.00018;
+      const atkSec = dur < 0.55 ? 0.014 : 0.021;
       const partials = [
-        [1, 1.0, 1.0, -0.7],
-        [1, 0.55, 0.94, 0.8],
-        [2, 0.36 * bright, 0.56, 0.4],
-        [3, 0.15 * bright, 0.36, -0.5],
-        [4, 0.055 * bright, 0.22, 0.6],
+        [1, 1.0, 1.05, -0.7],
+        [1, 0.54, 0.98, 0.8],
+        [2, 0.30 * bright, 0.54, 0.4],
+        [3, 0.11 * bright, 0.34, -0.5],
+        [4, 0.036 * bright, 0.20, 0.6],
       ];
       partials.forEach(([k, amp, decMul, cents]) => {
         const f = freq * k * Math.sqrt(1 + B * k * k);
-        if (f > 9800) return;
+        if (f > 7800) return;
         const o = ctx.createOscillator();
         o.type = 'sine';
         o.frequency.setValueAtTime(f, t);
         o.detune.value = cents;
         const g = ctx.createGain();
-        const pd = Math.max(0.14, dur * decMul);
+        const pd = Math.max(0.18, dur * decMul);
         g.gain.setValueAtTime(0.0001, t);
-        g.gain.linearRampToValueAtTime(Math.max(0.0002, vel * amp * 0.52), t + 0.009);
-        g.gain.exponentialRampToValueAtTime(Math.max(0.0001, vel * amp * 0.14), t + pd * 0.34);
+        g.gain.linearRampToValueAtTime(Math.max(0.0002, effVel * amp * 0.48), t + atkSec);
+        g.gain.exponentialRampToValueAtTime(Math.max(0.0001, effVel * amp * 0.16), t + pd * 0.38);
         g.gain.exponentialRampToValueAtTime(0.0001, t + pd);
         o.connect(g); g.connect(lp);
         onStart?.(); o.onended = () => onEnd?.();
-        o.start(t); o.stop(t + pd + 0.04);
+        o.start(t); o.stop(t + pd + 0.05);
       });
     }
 
@@ -1523,15 +1723,19 @@ export function createPalAudio(initialOptions = {}) {
       }
     }
 
-    /** 4. Karplus-Strong Ethereal Concert Harp. */
-    function harp(t, midi, dur = 1.6, vol = 0.20, pan = 0) {
+    /** 4. Karplus-Strong Ethereal Concert Harp (cushioned finger-pad onset + warm silk rolloff). */
+    function harp(t, midi, dur = 1.8, vol = 0.17, pan = 0) {
       const f = midiHz(midi);
-      const pBuf = createPluckBuffer(ctx, f, dur, 0.56, midi * 31);
+      const pBuf = createPluckBuffer(ctx, f, dur, 0.46, midi * 31);
       const src = ctx.createBufferSource(); src.buffer = pBuf;
       const lp = ctx.createBiquadFilter(); lp.type = 'lowpass';
-      lp.frequency.setValueAtTime(clamp(f * 5.2, 1200, 7200), t);
-      lp.frequency.exponentialRampToValueAtTime(clamp(f * 1.8, 550, 3200), t + dur);
-      const g = ctx.createGain(); g.gain.value = vol;
+      lp.frequency.setValueAtTime(clamp(f * 3.4, 920, 4200), t);
+      lp.frequency.exponentialRampToValueAtTime(clamp(f * 1.4, 480, 2100), t + dur);
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(vol, t + 0.016);
+      g.gain.setValueAtTime(vol, t + Math.max(0.04, dur - 0.18));
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
       src.connect(lp); lp.connect(g);
       panConnect(g, pan, stems.harp);
       onStart?.(); src.onended = () => onEnd?.();
@@ -1539,15 +1743,15 @@ export function createPalAudio(initialOptions = {}) {
     }
 
     /** 5. Tears of the Kingdom Floating Zonai / Sky-Island Bowed Glass Harmonics. */
-    function glassHarmonic(t, midi, dur = 3.2, vol = 0.11, pan = 0) {
+    function glassHarmonic(t, midi, dur = 3.4, vol = 0.10, pan = 0) {
       const f = midiHz(midi);
-      [[1, 1.0, 1.0], [2.001, 0.24, 0.72], [3.003, 0.08, 0.45]].forEach(([mul, amp, dMul]) => {
+      [[1, 1.0, 1.0], [2.001, 0.20, 0.72], [3.003, 0.055, 0.45]].forEach(([mul, amp, dMul]) => {
         const o = ctx.createOscillator(); o.type = 'sine';
         o.frequency.setValueAtTime(f * mul, t);
         const g = ctx.createGain();
         const pd = dur * dMul;
         g.gain.setValueAtTime(0.0001, t);
-        g.gain.linearRampToValueAtTime(vol * amp * 1.35, t + Math.min(0.65, pd * 0.32));
+        g.gain.linearRampToValueAtTime(vol * amp * 1.25, t + Math.min(0.75, pd * 0.35));
         g.gain.exponentialRampToValueAtTime(0.0001, t + pd);
         o.connect(g);
         panConnect(g, pan, stems.glass);
@@ -1556,67 +1760,75 @@ export function createPalAudio(initialOptions = {}) {
       });
     }
 
-    /** 6. Expressive Singing Solo Violin / Erhu (portamento glide + vibrato for Sunset & Boss emotion). */
-    function soloViolin(t, midiFrom, midiTo, dur, vol = 0.16, pan = -0.15) {
+    /** 6. Silky Film-Score Legato Solo Violin / Chamber Strings (24dB warm LPF, zero nasal buzz). */
+    function soloViolin(t, midiFrom, midiTo, dur, vol = 0.14, pan = -0.18) {
       const f1 = midiHz(midiFrom), f2 = midiHz(midiTo);
-      const o = ctx.createOscillator(); o.type = 'sawtooth';
-      o.frequency.setValueAtTime(f1, t);
-      o.frequency.exponentialRampToValueAtTime(f2, t + Math.min(0.11, dur * 0.2));
-
-      const vib = ctx.createOscillator(); vib.frequency.value = 5.7;
-      const vg = ctx.createGain();
-      vg.gain.setValueAtTime(0.0001, t);
-      vg.gain.linearRampToValueAtTime(f2 * 0.015, t + Math.min(0.32, dur * 0.4));
-      vib.connect(vg); vg.connect(o.frequency);
-
-      const bp = ctx.createBiquadFilter(); bp.type = 'bandpass';
-      bp.frequency.value = clamp(f2 * 1.45, 520, 3400); bp.Q.value = 1.6;
-      const lp = ctx.createBiquadFilter(); lp.type = 'lowpass';
-      lp.frequency.value = clamp(f2 * 3.1, 1400, 4800);
+      const lp1 = ctx.createBiquadFilter(); lp1.type = 'lowpass';
+      lp1.frequency.value = clamp(f2 * 2.1, 950, 2600); lp1.Q.value = 0.75;
+      const lp2 = ctx.createBiquadFilter(); lp2.type = 'lowpass';
+      lp2.frequency.value = clamp(f2 * 2.6, 1200, 3200); lp2.Q.value = 0.7;
+      lp1.connect(lp2);
 
       const g = ctx.createGain();
       g.gain.setValueAtTime(0.0001, t);
-      g.gain.linearRampToValueAtTime(vol * 1.55, t + Math.min(0.16, dur * 0.25));
+      g.gain.linearRampToValueAtTime(vol * 1.05, t + Math.min(0.28, dur * 0.32));
+      g.gain.setValueAtTime(vol * 0.92, t + dur * 0.68);
       g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-      o.connect(bp); bp.connect(lp); lp.connect(g);
+      lp2.connect(g);
       panConnect(g, pan, stems.violin);
-      onStart?.(); o.onended = () => onEnd?.();
-      vib.start(t); vib.stop(t + dur + 0.04);
-      o.start(t); o.stop(t + dur + 0.04);
+
+      [-5.5, 5.5].forEach(cents => {
+        const o = ctx.createOscillator(); o.type = 'sawtooth';
+        o.frequency.setValueAtTime(f1, t);
+        o.frequency.exponentialRampToValueAtTime(f2, t + Math.min(0.14, dur * 0.22));
+        o.detune.value = cents;
+        const vib = ctx.createOscillator(); vib.frequency.value = 5.4;
+        const vg = ctx.createGain();
+        vg.gain.setValueAtTime(0.0001, t);
+        vg.gain.linearRampToValueAtTime(f2 * 0.011, t + Math.min(0.38, dur * 0.42));
+        vib.connect(vg); vg.connect(o.frequency);
+        const og = ctx.createGain(); og.gain.value = 0.46;
+        o.connect(og); og.connect(lp1);
+        onStart?.(); o.onended = () => onEnd?.();
+        vib.start(t); vib.stop(t + dur + 0.05);
+        o.start(t); o.stop(t + dur + 0.05);
+      });
     }
 
-    /** 7. Concert Taiko War Drum & Crisp Wooden Rim Click (Guardian / Colgera Boss Drive). */
-    function taiko(t, kind = 'boom', vol = 0.30, pan = 0) {
+    /** 7. Warm Concert Taiko War Drum & Rounded Wooden Rim (cinematic punch without piercing transients). */
+    function taiko(t, kind = 'boom', vol = 0.26, pan = 0) {
       if (kind === 'rim') {
         if (ctxBanks?.impulse) {
           const s = ctx.createBufferSource(); s.buffer = ctxBanks.impulse;
-          const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1950; bp.Q.value = 2.8;
+          const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1180; bp.Q.value = 1.8;
           const g = ctx.createGain();
-          g.gain.setValueAtTime(vol * 0.85, t);
-          g.gain.exponentialRampToValueAtTime(0.0001, t + 0.055);
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.linearRampToValueAtTime(vol * 0.55, t + 0.006);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + 0.065);
           s.connect(bp); bp.connect(g); panConnect(g, pan, stems.perc);
           s.start(t, 0, 0.045);
         }
         return;
       }
       const o = ctx.createOscillator(); o.type = 'sine';
-      o.frequency.setValueAtTime(112, t);
-      o.frequency.exponentialRampToValueAtTime(38, t + 0.26);
+      o.frequency.setValueAtTime(104, t);
+      o.frequency.exponentialRampToValueAtTime(38, t + 0.28);
       const g = ctx.createGain();
       g.gain.setValueAtTime(0.0001, t);
-      g.gain.linearRampToValueAtTime(vol, t + 0.006);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.32);
+      g.gain.linearRampToValueAtTime(vol * 0.92, t + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.34);
       o.connect(g); panConnect(g, pan, stems.perc);
       onStart?.(); o.onended = () => onEnd?.();
-      o.start(t); o.stop(t + 0.34);
+      o.start(t); o.stop(t + 0.36);
       if (ctxBanks?.brown) {
         const skin = ctx.createBufferSource(); skin.buffer = ctxBanks.brown;
-        const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 240;
+        const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 210;
         const sg = ctx.createGain();
-        sg.gain.setValueAtTime(vol * 0.55, t);
-        sg.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
+        sg.gain.setValueAtTime(0.0001, t);
+        sg.gain.linearRampToValueAtTime(vol * 0.45, t + 0.012);
+        sg.gain.exponentialRampToValueAtTime(0.0001, t + 0.24);
         skin.connect(lp); lp.connect(sg); panConnect(sg, pan, stems.perc);
-        skin.start(t, 0.05, 0.24);
+        skin.start(t, 0.05, 0.26);
       }
     }
 
@@ -1641,31 +1853,31 @@ export function createPalAudio(initialOptions = {}) {
         { name: 'A7b9 · 프리지안 클라이맥스', bass: 45, pad: [45, 52, 55, 61], ost: [73, 76, 79, 82, 81, 79, 76, 73], solo: [81, 85] },
       ][bar];
 
-      // Driving low strings & cello surge
-      orch.strings(t, step * 8.2, chords.pad, 1350, 680, 0.24, 0.16);
-      // Thunderous left-hand piano octave strikes
-      orch.pianoNote(t, chords.bass, 0.95, 0.34, -0.35);
-      orch.pianoNote(t, chords.bass + 12, 0.95, 0.28, -0.25);
-      orch.pianoNote(t + step * 4, chords.bass, 0.72, 0.28, -0.35);
-      orch.pianoNote(t + step * 6, chords.bass + 12, 0.48, 0.24, -0.25);
+      // Driving low strings & cello surge (warm cinematic lowpass)
+      orch.strings(t, step * 8.4, chords.pad, 1080, 560, 0.22, 0.22);
+      // Deep resonant left-hand piano octave anchor
+      orch.pianoNote(t, chords.bass, 1.05, 0.27, -0.34);
+      orch.pianoNote(t, chords.bass + 12, 1.05, 0.22, -0.24);
+      orch.pianoNote(t + step * 4, chords.bass, 0.80, 0.22, -0.34);
+      orch.pianoNote(t + step * 6, chords.bass + 12, 0.54, 0.19, -0.24);
 
-      // Frantic sparkling right-hand staccato piano ostinato
+      // Urgent yet velvet-controlled right-hand battle piano ostinato
       chords.ost.forEach((m, i) => {
-        const accent = (i === 0 || i === 3 || i === 4) ? 0.30 : 0.21;
-        orch.pianoNote(t + i * step, m, 0.36, accent, 0.12 + (i % 4) * 0.08);
+        const accent = (i === 0 || i === 3 || i === 4) ? 0.23 : 0.17;
+        orch.pianoNote(t + i * step, m, 0.42, accent, 0.10 + (i % 4) * 0.07);
       });
 
-      // Syncopated Taiko war drums + sharp wooden rim clicks
+      // Syncopated Taiko war drums + rounded wooden rim accents
       [0, 2, 3.5, 4, 6.5].forEach((b, i) => {
-        orch.taiko(t + b * step, 'boom', i === 0 || i === 3 ? 0.32 : 0.21, i % 2 ? 0.15 : -0.15);
+        orch.taiko(t + b * step, 'boom', i === 0 || i === 3 ? 0.27 : 0.18, i % 2 ? 0.15 : -0.15);
       });
       [1, 3, 5, 7].forEach((b, i) => {
-        orch.taiko(t + b * step, 'rim', 0.24, i % 2 ? -0.35 : 0.35);
+        orch.taiko(t + b * step, 'rim', 0.18, i % 2 ? -0.32 : 0.32);
       });
 
-      // Soaring heroic solo violin melody on alternating bars
-      orch.soloViolin(t + step * 0.5, chords.solo[0] - 2, chords.solo[0], step * 3.8, 0.16, -0.18);
-      orch.soloViolin(t + step * 4.5, chords.solo[0], chords.solo[1], step * 3.4, 0.18, 0.18);
+      // Soaring heroic legato solo violin
+      orch.soloViolin(t + step * 0.5, chords.solo[0] - 2, chords.solo[0], step * 3.8, 0.14, -0.20);
+      orch.soloViolin(t + step * 4.5, chords.solo[0], chords.solo[1], step * 3.4, 0.15, 0.20);
       return { intervalSec: step * 8, label: `⚔ 알파 보스전 — ${chords.name}` };
     }
 
@@ -1811,22 +2023,19 @@ export function createPalAudio(initialOptions = {}) {
     return true;
   }
 
-  /** Offline render & acoustic PCM audit of any Modern Zelda BGM scene (honors active instrument layers & 5-band EQ). */
+  /** Offline render & Pro Sound Director PCM audit (RMS, Peak, Tail Reverb Energy, Stereo Width, WAV). */
   async function analyzeBgmOffline(scene = 'day', phrases = 2, mixOverride = null) {
     const Offline = typeof window !== 'undefined' && (window.OfflineAudioContext || window.webkitOfflineAudioContext);
     if (!Offline) return null;
     const targetScene = BGM_SCENES.some(s => s.id === scene) ? scene : 'day';
     const count = clamp(Math.round(phrases), 1, 4);
-    const estDur = targetScene === 'boss' ? (count * 1.52 + 1.4) : (count * 4.6 + 1.6);
+    const estDur = targetScene === 'boss' ? (count * 1.52 + 2.6) : (count * 4.6 + 2.8);
     const sampleRate = 44100;
     const offline = new Offline(2, Math.ceil(sampleRate * estDur), sampleRate);
 
     const offBanks = createNoiseBanks(offline);
-    const offBus = buildMasterChain(offline, { enabled: true, volume, reverbAmount: Math.max(reverbAmount, 0.32) });
-    offBus.compressor.connect(offline.destination);
-
     const activeMix = mixOverride ? normalizeBgmMix(mixOverride) : bgmMix;
-    const offBgmBus = buildBgmBus(offline, activeMix, offBus.dry, offBus.verb, 0.56);
+    const offBgmBus = buildBgmBus(offline, activeMix, offline.destination, volume * 0.72);
 
     const orch = createZeldaOrchestra(offline, offBgmBus, offBanks);
     const seeded = makeSeededRand(hashString('zelda-bgm-' + targetScene));
@@ -1842,9 +2051,13 @@ export function createPalAudio(initialOptions = {}) {
     const L = rendered.getChannelData(0);
     const R = rendered.numberOfChannels > 1 ? rendered.getChannelData(1) : L;
     let sumSq = 0, peak = 0, diffSq = 0;
+    const tailStart = Math.max(0, Math.floor(L.length - sampleRate * 1.1));
+    let tailSq = 0;
     for (let i = 0; i < L.length; i++) {
       const a = L[i], b = R[i];
-      sumSq += (a * a + b * b) * 0.5;
+      const e = (a * a + b * b) * 0.5;
+      sumSq += e;
+      if (i >= tailStart) tailSq += e;
       const d = a - b;
       diffSq += d * d;
       const m = Math.max(Math.abs(a), Math.abs(b));
@@ -1852,15 +2065,18 @@ export function createPalAudio(initialOptions = {}) {
     }
     const rms = Math.sqrt(sumSq / Math.max(1, L.length));
     const rmsDb = rms > 1e-6 ? 20 * Math.log10(rms) : -120;
+    const tailRms = Math.sqrt(tailSq / Math.max(1, L.length - tailStart));
+    const tailRmsDb = tailRms > 1e-6 ? 20 * Math.log10(tailRms) : -120;
     const stereoDiff = Math.sqrt(diffSq / Math.max(1, L.length));
     const wavBlob = encodeWavStereo(rendered);
     return {
-      ok: rms > 0.005 && peak <= 0.995 && wavBlob.size > 44,
+      ok: rms > 0.004 && peak <= 0.95 && wavBlob.size > 44,
       scene: targetScene,
       label: lastLabel,
       rmsDb: Number(rmsDb.toFixed(2)),
+      tailRmsDb: Number(tailRmsDb.toFixed(2)),
       peak: Number(peak.toFixed(4)),
-      clipped: peak >= 0.998,
+      clipped: peak >= 0.995,
       stereoDiff: Number(stereoDiff.toFixed(5)),
       duration: Number(estDur.toFixed(2)),
       wavSize: wavBlob.size,
@@ -1980,6 +2196,16 @@ export function createPalAudio(initialOptions = {}) {
     return true;
   }
 
+  function setBgmSpace(patch = {}) {
+    if (!patch || typeof patch !== 'object') return false;
+    if (patch.reverb !== undefined) bgmMix.space.reverb = clamp(Number(patch.reverb), 0, 1.0);
+    if (patch.preDelayMs !== undefined) bgmMix.space.preDelayMs = clamp(Number(patch.preDelayMs), 0, 80);
+    if (patch.width !== undefined) bgmMix.space.width = clamp(Number(patch.width), 0, 1.5);
+    if (patch.warmth !== undefined) bgmMix.space.warmth = clamp(Number(patch.warmth), 0, 1.0);
+    syncBgmBus();
+    return true;
+  }
+
   function setBgmMix(nextMix) {
     bgmMix = normalizeBgmMix(nextMix);
     syncBgmBus();
@@ -2021,6 +2247,7 @@ export function createPalAudio(initialOptions = {}) {
     getBgmEqCurve,
     setBgmLayer,
     setBgmEq,
+    setBgmSpace,
     setBgmMix,
     getBgmMix,
     update,

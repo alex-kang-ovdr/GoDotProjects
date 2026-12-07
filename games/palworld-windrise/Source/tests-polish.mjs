@@ -99,6 +99,12 @@ test('PalSFX v3.0 Acoustic Remaster supports all 47 cues, spatial culling, coold
   assert.ok(eqCurve[0] > 2.0 && eqCurve[2] < -1.0, 'EQ frequency response curve must reflect sub boost and air cut');
   assert.equal(audio.setBgmEq({ enabled: false }), true);
   assert.equal(audio.getBgmEqCurve([80, 1000, 9000])[0], 0, 'Bypassed EQ must output flat 0dB curve');
+  assert.equal(audio.setBgmSpace({ reverb: 0.82, preDelayMs: 52, width: 1.35, warmth: 0.78 }), true);
+  const spAfter = audio.getBgmMix().space;
+  assert.equal(spAfter.reverb, 0.82);
+  assert.equal(spAfter.preDelayMs, 52);
+  assert.equal(spAfter.width, 1.35);
+  assert.equal(spAfter.warmth, 0.78);
 
   audio.configure({ sound: false, bgm: false, sfxVolume: 0.5, reverb: 0.1 });
   assert.equal(audio.play('success'), false, 'Muted audio must not play');

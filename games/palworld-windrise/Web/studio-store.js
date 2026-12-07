@@ -155,15 +155,21 @@ export function defaultBgmMix() {
     layers: {
       piano: { enabled: true, solo: false, gain: 1.0 },
       strings: { enabled: true, solo: false, gain: 1.0 },
-      flute: { enabled: true, solo: false, gain: 1.0 },
-      harp: { enabled: true, solo: false, gain: 1.0 },
-      glass: { enabled: true, solo: false, gain: 1.0 },
-      violin: { enabled: true, solo: false, gain: 1.0 },
-      perc: { enabled: true, solo: false, gain: 1.0 },
+      flute: { enabled: true, solo: false, gain: 0.95 },
+      harp: { enabled: true, solo: false, gain: 0.92 },
+      glass: { enabled: true, solo: false, gain: 0.95 },
+      violin: { enabled: true, solo: false, gain: 0.90 },
+      perc: { enabled: true, solo: false, gain: 0.88 },
     },
     eq: {
       enabled: true,
-      bands: { sub: 1.5, lowMid: -1.0, mid: 0.5, presence: 1.5, air: 2.5 },
+      bands: { sub: 1.5, lowMid: 0.5, mid: 0.0, presence: -1.5, air: 0.5 },
+    },
+    space: {
+      reverb: 0.58,
+      preDelayMs: 34,
+      width: 1.15,
+      warmth: 0.65,
     },
   };
 }
@@ -212,6 +218,8 @@ export function loadSfxOverrides(storage) {
       const v = Number(rawBgm.eq?.bands?.[k]);
       mergedBands[k] = Number.isFinite(v) ? Math.max(-12, Math.min(12, v)) : defVal;
     }
+    const rawSpace = rawBgm.space && typeof rawBgm.space === 'object' ? rawBgm.space : {};
+    const clampNum = (val, a, b, fb) => (Number.isFinite(Number(val)) ? Math.max(a, Math.min(b, Number(val))) : fb);
     return {
       ...base,
       master: { ...base.master, ...(raw.master || {}) },
@@ -221,6 +229,12 @@ export function loadSfxOverrides(storage) {
         eq: {
           enabled: rawBgm.eq?.enabled !== undefined ? Boolean(rawBgm.eq.enabled) : base.bgmMix.eq.enabled,
           bands: mergedBands,
+        },
+        space: {
+          reverb: clampNum(rawSpace.reverb, 0, 1, base.bgmMix.space.reverb),
+          preDelayMs: clampNum(rawSpace.preDelayMs, 0, 80, base.bgmMix.space.preDelayMs),
+          width: clampNum(rawSpace.width, 0, 1.5, base.bgmMix.space.width),
+          warmth: clampNum(rawSpace.warmth, 0, 1, base.bgmMix.space.warmth),
         },
       },
       customSynth: {
