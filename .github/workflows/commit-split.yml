@@ -1,0 +1,83 @@
+name: commit-split
+
+# 범용 격리 경로 커밋 분리 가드 (.github/ci-guards.json의 commitSplit.groups 기반).
+# 게임 엔진 서브모듈, DB 마이그레이션, 인프라(Terraform), 서드파티 벤더 등 격리 대상 경로가
+# 일반 앱/플랫폼 코드와 한 커밋에 섞이지 않도록 검증하고, 해당 그룹이 변경된 경우에만 선택 검증 명령을 실행한다.
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+  push:
+    branches:
+      - main
+      - master
+      - PlayHub-Platform
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: commit-split-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  commit-split:
+    name: commit-split
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          submodules: false
+          lfs: false
+
+      - name: Detect Node version
+        id: nodever
+        run: |
+          if [ -f .nvmrc ]; then
+            echo "version=$(tr -d ' \r\n' < .nvmrc)" >> "$GITHUB_OUTPUT"
+          else
+            echo "version=24" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ steps.nodever.outputs.version }}
+
+      - name: Check isolated-path commit split & run group verifiers
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PUSH_BEFORE: ${{ github.event.before }}
+          PUSH_AFTER: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            BASE="$PR_BASE_SHA"
+            HEAD_REF="$PR_HEAD_SHA"
+          elif [ "$EVENT_NAME" = "push" ]; then
+            BASE="$PUSH_BEFORE"
+            HEAD_REF="$PUSH_AFTER"
+          else
+            BASE="HEAD~10"
+            HEAD_REF="HEAD"
+          fi
+
+          node tools/ci/check-commit-split.mjs --base "$BASE" --head "$HEAD_REF" --format github
+          VERIFY_CMDS="$(node tools/ci/check-commit-split.mjs --base "$BASE" --head "$HEAD_REF" --format json | node -e "
+            const fs = require('node:fs');
+            const data = JSON.parse(fs.readFileSync(0, 'utf8'));
+            for (const item of data.verifyCommands || []) console.log(item.command);
+          ")"
+          if [ -n "$VERIFY_CMDS" ]; then
+            while IFS= read -r cmd; do
+              [ -z "$cmd" ] && continue
+              echo "::group::Verify [$cmd]"
+              bash -c "$cmd"
+              echo "::endgroup::"
+            done <<< "$VERIFY_CMDS"
+          fi

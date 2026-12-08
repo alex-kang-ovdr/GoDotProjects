@@ -1,0 +1,53 @@
+name: code-rules
+
+# 범용 diff 기반 정적 코드 규칙 검사 (Node 24, 외부 의존성 0).
+# diff에서 '새로 추가된 줄'만 검사하며, 프로젝트 고유 경로/짝파일 규칙은 .github/ci-guards.json에서 읽는다.
+# 로컬에서도 동일하게 실행 가능: npm run check:code-rules
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: code-rules-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  code-rules:
+    name: code-rules
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          submodules: false
+          lfs: false
+
+      - name: Detect Node version
+        id: nodever
+        run: |
+          if [ -f .nvmrc ]; then
+            echo "version=$(tr -d ' \r\n' < .nvmrc)" >> "$GITHUB_OUTPUT"
+          else
+            echo "version=24" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ steps.nodever.outputs.version }}
+
+      - name: Run diff-based code rules check
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            node tools/ci/check-code-rules.mjs --base HEAD^1 --head HEAD --format github
+          else
+            node tools/ci/check-code-rules.mjs --base HEAD~1 --head HEAD --format github
+          fi

@@ -10,6 +10,9 @@
   "scripts": {
     "check:ownership": "node tools/worktree-ownership/check-ownership.mjs",
     "check:engine-ssot": "node tools/engine/check-engine-ssot.mjs",
+    "check:code-rules": "node tools/ci/check-code-rules.mjs --branch",
+    "check:commit-split": "node tools/ci/check-commit-split.mjs",
+    "check:engine-split": "node tools/ci/check-commit-split.mjs",
     "check:skills": "node tools/agent-skills/sync-skills.mjs --check",
     "sync:skills": "node tools/agent-skills/sync-skills.mjs",
     "test:fast": "node tools/qa/fast-gate.mjs",

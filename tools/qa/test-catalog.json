@@ -124,6 +124,17 @@
   "quarantine": {},
   "changedRules": [
     {
+      "match": "^(?:\\.github/|tools/ci/|tools/qa/contract\\.ci-guards\\.test\\.mjs$|docs/ci/)",
+      "suites": [
+        "smoke",
+        "system",
+        "regression"
+      ],
+      "envs": [
+        "local"
+      ]
+    },
+    {
       "match": "^(?:godot-engine$|tools/engine/|tools/forge/web_editor_release_slim\\.py$|tools/desktop/custom\\.py$|tools/(?:aos|ios)/godot-.*\\.lock\\.json$|deploy/cloudrun/build-worker/Dockerfile$)",
       "suites": [
         "smoke",
@@ -6399,6 +6410,19 @@
       ],
       "owner": "PlayHub-Platform",
       "note": "Playwright chromium.launch 브라우저 검증"
+    },
+    {
+      "path": "tools/qa/contract.ci-guards.test.mjs",
+      "tier": "fast",
+      "suites": [
+        "smoke",
+        "system",
+        "regression"
+      ],
+      "envs": [
+        "local"
+      ],
+      "owner": "PlayHub-GitHubActions"
     },
     {
       "path": "tools/qa/contract.engine-ssot.test.mjs",

@@ -1,0 +1,48 @@
+# GoDotProjects (PlayHub-Platform) Code Owners
+# 5대 도메인(허브·포지·고도 엔진·웹 게임·고도 게임)과 횡단 역할(DevOps·ServerOps·AI 도구·QA·컨텍스트 문서) 기준
+
+# 기본 소유자
+* @alex-kang-ovdr
+
+# === 5대 도메인 ===
+# 1. 게임 플레이용 허브 플랫폼
+/hub/ @alex-kang-ovdr
+/store/ @alex-kang-ovdr
+/android/ @alex-kang-ovdr
+/ios/ @alex-kang-ovdr
+
+# 2. 게임 제작용 포지 플랫폼
+/forge/ @alex-kang-ovdr
+/godot-sdk/ @alex-kang-ovdr
+
+# 3. 고도 게임 엔진
+/godot-engine @alex-kang-ovdr
+/tools/engine/ @alex-kang-ovdr
+
+# 4. 웹 기반 게임 / 5. 고도 기반 게임
+/games/ @alex-kang-ovdr
+/forge/Templates/ @alex-kang-ovdr
+
+# === 횡단 역할 ===
+# DevOps / CI / 워크트리 소유권
+/.github/ @alex-kang-ovdr
+/tools/ci/ @alex-kang-ovdr
+/tools/devops/ @alex-kang-ovdr
+/tools/worktree-ownership/ @alex-kang-ovdr
+
+# ServerOps / 배포·스냅샷·데디케이티드 서버
+/deploy/ @alex-kang-ovdr
+/hub/tools/restore-data.mjs @alex-kang-ovdr
+/hub/tools/sanitize-snapshot.mjs @alex-kang-ovdr
+/forge/Tools/dedicated-server/ @alex-kang-ovdr
+
+# AI 생성 도구 / 컨버터 / 에이전트 스킬 & 규칙 SSOT
+/tools/Gamer/ @alex-kang-ovdr
+/tools/UnityConverter/ @alex-kang-ovdr
+/tools/RobloxConverter/ @alex-kang-ovdr
+/AGENTS.md @alex-kang-ovdr
+/CLAUDE.md @alex-kang-ovdr
+/GEMINI.md @alex-kang-ovdr
+/.agents/skills/ @alex-kang-ovdr
+/.claude/skills/ @alex-kang-ovdr
+/tools/qa/ @alex-kang-ovdr

@@ -599,6 +599,23 @@
         "hub/tests/contract.change-request-*.test.mjs",
         "hub/tests/smoke.change-request-build.test.mjs"
       ]
+    },
+    "PlayHub-GitHubActions": {
+      "role": "범용 GitHub Actions PR 가드 · 정적 코드 규칙 · 격리 커밋 분리 · 5대 도메인/역할 자동 라벨 CI",
+      "owns": [
+        ".github/ci-guards.json",
+        ".github/pull_request_template.md",
+        ".github/CODEOWNERS",
+        ".github/workflows/do-not-merge.yml",
+        ".github/workflows/pr-hygiene.yml",
+        ".github/workflows/commit-split.yml",
+        ".github/workflows/context-docs-guard.yml",
+        ".github/workflows/code-rules.yml",
+        ".github/workflows/pr-auto-label.yml",
+        "tools/ci/**",
+        "tools/qa/contract.ci-guards.test.mjs",
+        "docs/ci/**"
+      ]
     }
   }
 }
