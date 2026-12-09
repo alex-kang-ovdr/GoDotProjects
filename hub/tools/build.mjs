@@ -3,6 +3,7 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {createHash} from 'node:crypto';
 import {validGameUpdateDate} from '../server/catalog.mjs';
+import {writeExperimentsManifest} from './experiments.mjs';
 
 export const projectRoot=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 export const DEV_DEMO_BUILD_MODES=new Set(['dev','development','debug','test']);
@@ -82,6 +83,8 @@ export function build({root=projectRoot,config={},buildMode:explicitBuildMode=nu
     const user=path.join(temporary,'user'),admin=path.join(temporary,'admin');
     const excludedUserFiles=includeDevDemoUi?null:new Set(['dev-demo-ui.js','change-request']);
     copyStatic(path.join(root,'web/user'),user,null,excludedUserFiles);copyStatic(path.join(root,'web/admin'),admin);
+    const experimentsSourceDir=path.join(root,'web/user/Experiments');
+    if(fs.existsSync(experimentsSourceDir))writeExperimentsManifest({experimentsDir:experimentsSourceDir,outputPath:path.join(user,'Experiments/manifest.json')});
     if(fs.existsSync(path.join(root,'web/adgame')))copyStatic(path.join(root,'web/adgame'),path.join(user,'adgame'));
     copyStatic(path.join(root,'games'),path.join(user,'games'),new Set(games.map(game=>game.id)));
     if(fs.existsSync(path.join(root,'shared')))copyStatic(path.join(root,'shared'),path.join(user,'shared'));
@@ -121,7 +124,7 @@ export function build({root=projectRoot,config={},buildMode:explicitBuildMode=nu
       if(m.seo.indexable)routes.push(canonical);
     }
     const indexing=config.searchIndexingEnabled===true;
-    fs.writeFileSync(path.join(user,'robots.txt'),`User-agent: *\n${indexing?'Disallow: /games/\nDisallow: /shared/\nDisallow: /catalog/':'Disallow: /'}\nSitemap: ${userBase}/sitemap.xml\n`);
+    fs.writeFileSync(path.join(user,'robots.txt'),`User-agent: *\n${indexing?'Disallow: /games/\nDisallow: /shared/\nDisallow: /catalog/\nDisallow: /Experiments/':'Disallow: /'}\nSitemap: ${userBase}/sitemap.xml\n`);
     fs.writeFileSync(path.join(user,'sitemap.xml'),'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+[userBase+'/',...routes].map(u=>`<url><loc>${escaped(u)}</loc></url>`).join('')+'</urlset>');
     fs.writeFileSync(path.join(admin,'robots.txt'),'User-agent: *\nDisallow: /\n');
     const iisConfig=noindex=>`<?xml version="1.0" encoding="utf-8"?>\n<configuration><system.webServer><defaultDocument><files><clear/><add value="index.html"/></files></defaultDocument><directoryBrowse enabled="false"/><staticContent><remove fileExtension=".json"/><mimeMap fileExtension=".json" mimeType="application/json"/><remove fileExtension=".svg"/><mimeMap fileExtension=".svg" mimeType="image/svg+xml"/><remove fileExtension=".mjs"/><mimeMap fileExtension=".mjs" mimeType="text/javascript"/></staticContent><httpProtocol><customHeaders><remove name="X-Powered-By"/><remove name="X-Content-Type-Options"/><add name="X-Content-Type-Options" value="nosniff"/><remove name="Referrer-Policy"/><add name="Referrer-Policy" value="strict-origin-when-cross-origin"/>${noindex?'<remove name="X-Robots-Tag"/><add name="X-Robots-Tag" value="noindex, nofollow"/>':''}</customHeaders></httpProtocol><security><requestFiltering><fileExtensions><remove fileExtension=".sqlite"/><add fileExtension=".sqlite" allowed="false"/><remove fileExtension=".db"/><add fileExtension=".db" allowed="false"/><remove fileExtension=".ps1"/><add fileExtension=".ps1" allowed="false"/><remove fileExtension=".cmd"/><add fileExtension=".cmd" allowed="false"/></fileExtensions></requestFiltering></security></system.webServer></configuration>`;

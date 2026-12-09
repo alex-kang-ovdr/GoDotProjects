@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="description" content="PlayHub Dev 실험 웹 페이지 및 리포트 모음 (/Experiments)" />
+  <base href="/Experiments/" />
+  <title>PlayHub Experiments — 실험 웹 페이지 &amp; 리포트</title>
+  <link rel="stylesheet" href="experiments.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-group">
+      <a class="brand" href="/Experiments/">PlayHub <span>Experiments</span></a>
+      <span class="branch-badge" title="관리 브랜치">branch: Hub-Experiments</span>
+    </div>
+    <nav class="top-nav">
+      <a href="/Experiments/" class="nav-link active">실험 목록</a>
+      <a href="/physics-report/" class="nav-link">Physics Report</a>
+      <a href="/" class="nav-link">PlayHub 홈</a>
+    </nav>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <div class="hero-main">
+        <div class="eyebrow">DEV SANDBOX · SUBFOLDER HOSTING</div>
+        <h1>실험 웹 페이지 &amp; 리포트 허브</h1>
+        <p class="hero-sub">
+          <code>hub/web/user/Experiments/&lt;폴더명&gt;/</code> 아래에 하위 폴더를 추가하면
+          <code>/Experiments/&lt;폴더명&gt;/</code> 경로로 독립 서빙되고 이 목록에 자동 등록됩니다.
+        </p>
+      </div>
+      <div class="kpi-strip" id="kpi-strip">
+        <div class="kpi-box">
+          <div class="kpi-label">등록된 실험</div>
+          <div class="kpi-value" id="kpi-total">-</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">리포트 / 프로토타입</div>
+          <div class="kpi-value" id="kpi-split">-</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">총 HTML 페이지</div>
+          <div class="kpi-value" id="kpi-pages">-</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="toolbar" aria-label="실험 검색 및 필터">
+      <div class="search-box">
+        <input id="search-input" type="search" placeholder="폴더명(slug), 제목, 설명, 태그 검색..." autocomplete="off" />
+      </div>
+      <div class="filter-row">
+        <div class="chip-group" id="category-chips" role="group" aria-label="카테고리 필터">
+          <button type="button" class="chip active" data-category="all">전체</button>
+          <button type="button" class="chip" data-category="report">리포트</button>
+          <button type="button" class="chip" data-category="prototype">프로토타입</button>
+          <button type="button" class="chip" data-category="demo">데모</button>
+          <button type="button" class="chip" data-category="tool">도구</button>
+          <button type="button" class="chip" data-category="experiment">기타 실험</button>
+        </div>
+        <div class="select-group">
+          <select id="status-filter" aria-label="상태 필터">
+            <option value="all">전체 상태</option>
+            <option value="active">active</option>
+            <option value="wip">wip</option>
+            <option value="archived">archived</option>
+          </select>
+          <select id="sort-select" aria-label="정렬 기준">
+            <option value="default">기본 정렬</option>
+            <option value="updated">최신 날짜순</option>
+            <option value="slug">폴더명순</option>
+            <option value="size">용량순</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <div class="result-meta" id="result-meta">불러오는 중...</div>
+
+    <section class="card-grid" id="experiment-grid" aria-live="polite"></section>
+
+    <section class="guide-card">
+      <div class="guide-head">
+        <h2>새 실험 하위 폴더 올리는 방법</h2>
+        <span class="guide-hint">Hub-Experiments 브랜치 기준</span>
+      </div>
+      <div class="guide-steps">
+        <div class="guide-step">
+          <div class="step-num">1</div>
+          <div>
+            <strong>CLI로 폴더 즉시 생성</strong>
+            <pre><code>npm run experiments:new -- my-report --category report --title "내 실험 리포트"</code></pre>
+            <p>또는 <code>hub/web/user/Experiments/&lt;폴더명&gt;/index.html</code>을 직접 배치합니다.</p>
+          </div>
+        </div>
+        <div class="guide-step">
+          <div class="step-num">2</div>
+          <div>
+            <strong>인덱스 동기화 &amp; 호환성 검증</strong>
+            <pre><code>npm run experiments:sync</code></pre>
+            <p>하위 폴더·HTML·메타데이터(<code>experiment.json</code>)를 자동 스캔해 <code>manifest.json</code>을 갱신합니다.</p>
+          </div>
+        </div>
+        <div class="guide-step">
+          <div class="step-num">3</div>
+          <div>
+            <strong>브랜치 커밋 및 Dev 반영</strong>
+            <pre><code>https://playhub-dev-2611.web.app/Experiments/&lt;폴더명&gt;/</code></pre>
+            <p><code>Hub-Experiments</code> 브랜치에서 관리 후 트렁크(<code>PlayHub-Platform</code>) 반영 시 Dev URL에 게시됩니다.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    PlayHub Dev Experiments · <code>/Experiments/</code> · Managed on <code>Hub-Experiments</code>
+  </footer>
+
+  <script type="module" src="experiments.js"></script>
+</body>
+</html>

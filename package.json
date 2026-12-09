@@ -30,6 +30,10 @@
     "qa:live": "node tools/qa/run-suite.mjs --env live",
     "qa:changed": "node tools/qa/run-suite.mjs --changed",
     "worktrees:status": "node tools/worktree-ownership/prune-worktrees.mjs",
+    "experiments:sync": "node hub/tools/experiments.mjs sync",
+    "experiments:new": "node hub/tools/experiments.mjs new",
+    "experiments:list": "node hub/tools/experiments.mjs list",
+    "experiments:validate": "node hub/tools/experiments.mjs validate",
     "gate": "npm run check:ownership && npm run check:skills && npm run test:fast"
   }
 }

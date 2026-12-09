@@ -6578,6 +6578,22 @@
         "live"
       ],
       "owner": "PlayHub-Platform"
+    },
+    {
+      "path": "hub/tests/contract.experiments.test.mjs",
+      "tier": "fast",
+      "suites": [
+        "smoke",
+        "component",
+        "hub",
+        "user",
+        "regression"
+      ],
+      "envs": [
+        "local",
+        "dev"
+      ],
+      "owner": "Hub-Experiments"
     }
   ]
 }

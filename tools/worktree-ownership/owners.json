@@ -599,6 +599,15 @@
         "hub/tests/contract.change-request-*.test.mjs",
         "hub/tests/smoke.change-request-build.test.mjs"
       ]
+    },
+    "Hub-Experiments": {
+      "role": "PlayHub Dev /Experiments 하위 폴더별 실험 웹 페이지·리포트 포털 및 자동 인덱스·스캐폴딩 CLI",
+      "owns": [
+        "hub/web/user/Experiments/**",
+        "hub/tools/experiments.mjs",
+        "hub/tests/contract.experiments*.test.mjs",
+        "docs/experiments/**"
+      ]
     }
   }
 }

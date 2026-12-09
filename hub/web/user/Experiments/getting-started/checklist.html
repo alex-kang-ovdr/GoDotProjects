@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="description" content="PlayHub /Experiments 하위 폴더 배포 전 체크리스트" />
+  <base href="/Experiments/getting-started/" />
+  <title>배포 전 체크리스트 — PlayHub Experiments</title>
+  <style>
+    :root {
+      --bg: #0a0f1a; --panel: #111829; --card: #151f33; --border: #253451;
+      --text: #e6edf7; --muted: #94a3b8; --accent: #38bdf8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Pretendard", "Malgun Gothic", sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.6;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+      padding: 14px 22px; background: var(--panel); border-bottom: 1px solid var(--border);
+    }
+    .nav { display: flex; gap: 8px; }
+    .nav a {
+      padding: 6px 12px; border-radius: 8px; font-size: 13px; font-weight: 600;
+      background: var(--card); border: 1px solid var(--border); color: var(--text);
+    }
+    .nav a.active { background: var(--accent); color: #061321; border-color: var(--accent); }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 28px 20px 64px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 22px; }
+    ul { padding-left: 20px; }
+    li { margin: 8px 0; }
+    code { background: #080d18; padding: 1px 6px; border-radius: 5px; color: #bae6fd; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <strong>PlayHub Experiments · <code>getting-started</code></strong>
+    <nav class="nav">
+      <a href="/Experiments/">← 전체 목록</a>
+      <a href="index.html">시작 가이드</a>
+      <a href="checklist.html" class="active">배포 체크리스트</a>
+    </nav>
+  </header>
+  <main class="wrap">
+    <section class="card">
+      <h1>실험 페이지 배포 전 체크리스트</h1>
+      <ul>
+        <li>폴더 이름이 영문/숫자/하이픈/언더스코어(<code>[A-Za-z0-9][A-Za-z0-9_-]*</code>)로 구성되어 있는가?</li>
+        <li>진입점 HTML에 <code>&lt;base href="/Experiments/&lt;slug&gt;/" /&gt;</code> 또는 절대경로가 적용되어 트레일링 슬래시 없는 URL에서도 에셋이 깨지지 않는가?</li>
+        <li>민감 정보(API 키, 내부 토큰, 미공개 문서)가 포함되어 있지 않은가?</li>
+        <li><code>npm run experiments:sync</code> 및 <code>npm run experiments:validate</code>가 에러 0건으로 통과하는가?</li>
+        <li><code>npm run check:ownership</code>이 <code>Hub-Experiments</code> 브랜치에서 fail 0건으로 통과하는가?</li>
+        <li><code>Hub-Experiments</code> 변경을 <code>PlayHub-Platform</code>에 반영하면 GitHub Actions(<code>cloudrun-pipeline.yml</code>)가 <code>https://playhub-dev-2611.web.app/Experiments/&lt;slug&gt;/</code>에 자동 배포한다.</li>
+      </ul>
+    </section>
+  </main>
+</body>
+</html>
