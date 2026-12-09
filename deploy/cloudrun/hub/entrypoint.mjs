@@ -403,10 +403,29 @@ export function attachEdgeCompressionAndEtag(req, res, pathname) {
   };
 }
 
-export function proxyRequest(req, res, targetBase, stripPrefix = '', extraTlsOptions = null) {
+export function injectForgeStoreLinks(html) {
+  if (typeof html !== 'string' || !html || html.includes('data-testid="forge-store-btn"')) return html;
+  let out = html;
+  out = out.replace(
+    /(<button[^>]*\bid="desktopDownloadBtn"[^>]*>)/i,
+    '<a class="forge-btn secondary" href="/store/" data-testid="forge-store-btn">🧩 에셋 스토어</a>\n      $1',
+  );
+  if (!out.includes('data-testid="forge-sidebar-store-link"')) {
+    out = out.replace(
+      /(<button[^>]*\bid="sidebarDesktopDownloadBtn"[^>]*>)/i,
+      '<a class="forge-nav-item" href="/store/" data-testid="forge-sidebar-store-link">🧩 에셋 스토어 (11,830+)</a>\n        $1',
+    );
+  }
+  return out;
+}
+
+export function proxyRequest(req, res, targetBase, stripPrefix = '', extraTlsOptions = null, { transformHtml = null } = {}) {
   const { isHttps, options } = buildUpstreamRequestOptions(targetBase, req, stripPrefix);
   const transport = isHttps ? https : http;
   const reqOpts = isHttps && extraTlsOptions ? { ...options, ...extraTlsOptions } : options;
+  if (typeof transformHtml === 'function') {
+    reqOpts.headers = { ...reqOpts.headers, 'accept-encoding': 'identity' };
+  }
   let settled = false;
 
   const failProxy = (code = 'UPSTREAM_UNAVAILABLE') => {
@@ -442,6 +461,48 @@ export function proxyRequest(req, res, targetBase, stripPrefix = '', extraTlsOpt
       upRes.unpipe(res);
       failProxy(code);
     };
+
+    const ctype = String(outHeaders['content-type'] || '').toLowerCase();
+    const shouldTransformHtml = typeof transformHtml === 'function'
+      && req.method === 'GET'
+      && (upRes.statusCode || 200) === 200
+      && ctype.includes('text/html');
+
+    if (shouldTransformHtml) {
+      const chunks = [];
+      upRes.on('data', chunk => {
+        receivedBytes += chunk.length;
+        chunks.push(chunk);
+      });
+      upRes.on('aborted', () => abortStream('UPSTREAM_ABORTED'));
+      upRes.on('error', () => abortStream('UPSTREAM_STREAM_ERROR'));
+      upRes.on('close', () => {
+        if (!upRes.complete) abortStream('UPSTREAM_INCOMPLETE');
+      });
+      upRes.on('end', () => {
+        if (upstreamFailed || settled) return;
+        if (!upRes.complete || (checkLength && receivedBytes !== declaredLength)) {
+          abortStream('UPSTREAM_TRUNCATED');
+          return;
+        }
+        settled = true;
+        let rawBuf = Buffer.concat(chunks);
+        const enc = String(outHeaders['content-encoding'] || '').trim().toLowerCase();
+        try {
+          if (enc === 'gzip') rawBuf = zlib.gunzipSync(rawBuf);
+          else if (enc === 'br') rawBuf = zlib.brotliDecompressSync(rawBuf);
+          else if (enc === 'deflate') rawBuf = zlib.inflateSync(rawBuf);
+        } catch {}
+        delete outHeaders['content-encoding'];
+        delete outHeaders['transfer-encoding'];
+        delete outHeaders.etag;
+        const transformed = Buffer.from(transformHtml(rawBuf.toString('utf8')), 'utf8');
+        outHeaders['content-length'] = transformed.length;
+        if (!res.headersSent) res.writeHead(upRes.statusCode || 200, outHeaders);
+        if (!res.writableEnded) res.end(transformed);
+      });
+      return;
+    }
 
     upRes.on('data', chunk => {
       receivedBytes += chunk.length;
@@ -920,7 +981,8 @@ if (isDirectExecution) {
           delete req.headers.origin;
         }
         if (pathname.startsWith('/forge/api/')) attachEdgeCompressionAndEtag(req, res, pathname);
-        proxyRequest(req, res, FORGE_UPSTREAM, '/forge');
+        const isForgeLobbyHtml = req.method === 'GET' && (pathname === '/forge/OfficialGodot/' || pathname === '/forge/OfficialGodot/index.html');
+        proxyRequest(req, res, FORGE_UPSTREAM, '/forge', null, isForgeLobbyHtml ? { transformHtml: injectForgeStoreLinks } : {});
         return;
       }
     } else {

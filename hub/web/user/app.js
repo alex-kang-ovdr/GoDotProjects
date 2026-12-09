@@ -475,15 +475,15 @@
       </section>`;
 
       const showLocalDevExperiments=isLocalDevExperimentEnabled();
-      homeCreatorHubHtml=`<section class="home-sec-creator" aria-labelledby="creator-hub-title" data-testid="creator-hub-section">
+      homeCreatorHubHtml=showLocalDevExperiments?`<section class="home-sec-creator" aria-labelledby="creator-hub-title" data-testid="creator-hub-section">
         <div class="section-heading">
-          <div class="section-heading-left"><h2 id="creator-hub-title">크리에이터 허브</h2><span class="section-subtitle">${showLocalDevExperiments?'게임 제작 · 오픈 에셋':'오픈 에셋'}</span></div>
+          <div class="section-heading-left"><h2 id="creator-hub-title">크리에이터 허브</h2><span class="section-subtitle">게임 제작 · 오픈 에셋</span></div>
         </div>
         <div class="creator-hub-tiles">
-          ${showLocalDevExperiments?'<a class="hub-tile hub-tile-forge" href="/forge/OfficialGodot/" data-testid="home-forge-tile"><span class="hub-tile-icon" aria-hidden="true">🛠️</span><span class="hub-tile-copy"><strong>PlayForge 바로 열기</strong><small>웹 Godot 4.7.2 에디터</small></span></a>':''}
+          <a class="hub-tile hub-tile-forge" href="/forge/OfficialGodot/" data-testid="home-forge-tile"><span class="hub-tile-icon" aria-hidden="true">🛠️</span><span class="hub-tile-copy"><strong>PlayForge 바로 열기</strong><small>웹 Godot 4.7.2 에디터</small></span></a>
           <a class="hub-tile hub-tile-store" href="/store/" data-testid="home-store-tile"><span class="hub-tile-icon" aria-hidden="true">🧩</span><span class="hub-tile-copy"><strong>에셋 스토어</strong><small>무료 오픈 에셋 11,830+</small></span></a>
         </div>
-      </section>`;
+      </section>`:'';
 
       const topList=state.games.slice(0,4);
       homeTopHtml=`<section class="home-sec-top" aria-labelledby="top-title">
@@ -792,19 +792,19 @@
           <a class="button primary" href="/store/" data-testid="creator-store-link">PlayForge 에셋 스토어 열기</a>
         </div>
       </section>
-      <div id="creator-shorts-root"></div>`:`<section class="surface" aria-labelledby="forge-local-only-title" data-testid="forge-local-dev-only">
-        <h2 id="forge-local-only-title">로컬 Dev 전용 실험 기능</h2>
-        <p>PlayForge 웹 에디터 및 AI 쇼츠 만들기는 로컬 Dev 환경의 실험 기능으로 제공됩니다.</p>
-        <div class="save-actions">
-          <a class="button primary" href="/store/" data-testid="creator-store-link">에셋 스토어 열기</a>
-          <a class="button secondary" href="/?view=downloads" data-route>포지 에디터 다운로드</a>
-        </div>
-      </section>`}
+      <div id="creator-shorts-root"></div>
       <section class="surface" aria-labelledby="asset-store-title">
         <h2 id="asset-store-title">에셋 스토어</h2>
         <p>상업적 게임 제작에 활용할 수 있는 11,830+ 오픈 에셋(3D 모델 · 텍스처 · 아이콘 · Godot 애드온)을 탐색하고 다운로드하세요.</p>
         <a class="button secondary" href="/store/">에셋 카탈로그 탐색 →</a>
-      </section>
+      </section>`:`<section class="surface" aria-labelledby="forge-local-only-title" data-testid="forge-local-dev-only">
+        <h2 id="forge-local-only-title">로컬 Dev 전용 실험 기능</h2>
+        <p>PlayForge 웹 에디터, 에셋 스토어 및 AI 쇼츠 만들기는 포지 전용 주소와 로컬 Dev 실험 기능으로 이동되었습니다.</p>
+        <div class="save-actions">
+          <a class="button primary" href="/" data-home>게임 목록으로</a>
+          <a class="button secondary" href="/?view=downloads" data-route>포지 에디터 다운로드</a>
+        </div>
+      </section>`}
       ${showLocalDevExperiments?`<div id="creator">${available?'':`<section class="surface">
         <h2>창작자 대시보드</h2>
         <p>${session?.kind==='registered'?accountHelp(false):esc(loginPrompt)}</p>

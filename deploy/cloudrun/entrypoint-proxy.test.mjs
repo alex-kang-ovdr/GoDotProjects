@@ -11,6 +11,7 @@ import {
   rewriteSeoContent,
   rewriteProxyLocation,
   buildUpstreamRequestOptions,
+  injectForgeStoreLinks,
   proxyRequest,
   attachEdgeCompressionAndEtag,
   serveStatic,
@@ -517,4 +518,36 @@ test('forge/server.cjs JSON responses include explicit Content-Length for trunca
   const hcl = Number(healthRes.headers.get('content-length'));
   const hraw = Buffer.from(await healthRes.arrayBuffer());
   assert.equal(hcl, hraw.length, 'server.cjs json() responses must send exact Content-Length');
+});
+
+test('injectForgeStoreLinks injects Asset Store entry links idempotently into Forge main HTML', async t => {
+  const sampleHtml = '<html><body><button id="desktopDownloadBtn">⬇ 설치버전</button><button id="sidebarDesktopDownloadBtn">⬇ 설치버전 다운로드</button></body></html>';
+  const once = injectForgeStoreLinks(sampleHtml);
+  assert.match(once, /data-testid="forge-store-btn"[^>]*>🧩 에셋 스토어<\/a>/);
+  assert.match(once, /data-testid="forge-sidebar-store-link"[^>]*>🧩 에셋 스토어 \(11,830\+\)<\/a>/);
+  assert.equal(injectForgeStoreLinks(once), once, 'must be idempotent when Forge HTML already includes store links');
+
+  const upstream = http.createServer((req, res) => {
+    const gz = zlib.gzipSync(Buffer.from(sampleHtml, 'utf8'));
+    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Content-Encoding': 'gzip', 'Content-Length': gz.length });
+    res.end(gz);
+  });
+  await new Promise(resolve => upstream.listen(0, '127.0.0.1', resolve));
+  const upPort = upstream.address().port;
+
+  const proxy = http.createServer((req, res) => {
+    proxyRequest(req, res, `http://127.0.0.1:${upPort}`, '/forge', null, { transformHtml: injectForgeStoreLinks });
+  });
+  await new Promise(resolve => proxy.listen(0, '127.0.0.1', resolve));
+  const proxyPort = proxy.address().port;
+  t.after(async () => {
+    await new Promise(resolve => { proxy.close(resolve); proxy.closeAllConnections?.(); });
+    await new Promise(resolve => { upstream.close(resolve); upstream.closeAllConnections?.(); });
+  });
+
+  const res = await fetch(`http://127.0.0.1:${proxyPort}/forge/OfficialGodot/`);
+  assert.equal(res.status, 200);
+  const body = await res.text();
+  assert.match(body, /href="\/store\/" data-testid="forge-store-btn"/);
+  assert.match(body, /href="\/store\/" data-testid="forge-sidebar-store-link"/);
 });
