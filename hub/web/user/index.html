@@ -45,7 +45,7 @@
     <div class="header-inner">
       <div class="brand-switcher" role="navigation" aria-label="플랫폼 전환" data-review-id="hub.brand" data-review-label="PlayHub · Forge 브랜드 전환">
         <a class="brand is-active" href="/" aria-label="PLAY HUB 홈" aria-current="page"><span class="brand-symbol" aria-hidden="true"></span><span>PLAY HUB</span></a>
-        <a class="brand-sibling brand-forge" href="/forge/OfficialGodot/" aria-label="FORGE로 이동" data-testid="brand-switch-forge"><span class="brand-symbol brand-symbol-forge" aria-hidden="true">◆</span><span>FORGE</span></a>
+        <a class="brand-sibling brand-forge" href="/forge/OfficialGodot/" aria-label="FORGE로 이동" data-testid="brand-switch-forge" data-dev-demo-ui hidden><span class="brand-symbol brand-symbol-forge" aria-hidden="true">◆</span><span>FORGE</span></a>
       </div>
       <form class="header-search" id="search-form" role="search" data-review-id="hub.search" data-review-label="게임 검색 입력">
         <span class="search-icon" aria-hidden="true"></span>
@@ -55,7 +55,7 @@
       <nav class="site-nav" aria-label="주 메뉴" data-review-id="hub.nav" data-review-label="주 메뉴">
         <a class="nav-home" href="/" data-home data-nav-view="home" data-l10n="portal.nav.home" data-l10n-ctx="ui.nav">홈</a>
         <a href="/?view=browse" data-route data-nav-view="library" data-l10n="portal.nav.browse" data-l10n-ctx="ui.nav">게임 찾기</a>
-        <a class="nav-shorts" href="/?view=shorts" data-route data-nav-view="shorts" data-testid="nav-shorts">쇼츠</a>
+        <a class="nav-shorts" href="/?view=shorts" data-route data-nav-view="shorts" data-testid="nav-shorts" data-dev-demo-ui hidden>쇼츠</a>
         <a class="wishlist-link" id="wishlist-link" href="/?view=wishlist" data-route data-nav-view="wishlist">내 게임<span id="wishlist-count" class="wishlist-count" hidden>0</span></a>
         <a href="/?view=avatar" data-route data-nav-view="avatar" data-dev-demo-ui hidden>아바타</a>
         <a class="wishlist-link" id="social-link" href="/?view=social" data-route data-nav-view="social" data-testid="nav-social">소셜<span id="social-badge" class="wishlist-count" hidden>0</span></a>
@@ -164,7 +164,7 @@
         <button class="text-button" type="button" data-privacy-open data-l10n="portal.privacy.open" data-l10n-ctx="ui.button">기록과 이용 지표 안내</button>
       </div>
     </section>
-    <section class="surface" aria-labelledby="create-heading">
+    <section class="surface" aria-labelledby="create-heading" data-dev-demo-ui hidden>
       <h2 id="create-heading" data-l10n="portal.creator.heading">만들기</h2>
       <a class="button secondary" href="/?view=create" data-route data-l10n="portal.creator.dashboard_btn" data-l10n-ctx="ui.button">창작자 대시보드</a>
     </section>

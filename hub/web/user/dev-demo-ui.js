@@ -5,7 +5,10 @@
   const ALLOWED_MODES = new Set(['dev', 'development', 'debug', 'test']);
   const conf = window.PLAYHUB_CONFIG || {};
   const rawMode = String(conf.buildMode || 'dev').trim().toLowerCase();
-  const included = conf.includeDevDemoUi === true || (conf.includeDevDemoUi !== false && ALLOWED_MODES.has(rawMode));
+  const isCloudRun = String(conf.mode || '').trim().toLowerCase() === 'cloud-run';
+  const host = String(location.hostname || '').trim().toLowerCase();
+  const isLocalHost = host === 'localhost' || host === '127.0.0.1' || host === '::1' || host === '[::1]';
+  const included = !isCloudRun && isLocalHost && (conf.includeDevDemoUi === true || (conf.includeDevDemoUi !== false && ALLOWED_MODES.has(rawMode)));
 
   if (!included) {
     return;

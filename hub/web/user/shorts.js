@@ -6,6 +6,14 @@
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   })[c]);
 
+  function isLocalDevExperimentEnabled() {
+    const c = window.PLAYHUB_CONFIG || {};
+    if (c.mode === 'cloud-run' || c.includeDevDemoUi === false) return false;
+    const h = String(location.hostname || '').trim().toLowerCase();
+    const isLocal = h === 'localhost' || h === '127.0.0.1' || h === '::1' || h === '[::1]';
+    return isLocal && Boolean(window.PlayHubDevDemoUI?.isEnabled?.());
+  }
+
   let summaryMap = {};
   let summaryLoaded = false;
 
@@ -37,6 +45,11 @@
 
   async function mountHomeShelf(container, { api, navigate } = {}) {
     if (!container) return;
+    if (!isLocalDevExperimentEnabled()) {
+      container.innerHTML = '';
+      container.hidden = true;
+      return;
+    }
     try {
       const data = await api('/api/shorts?limit=8&sort=latest', { timeout: 4000 });
       const shorts = Array.isArray(data?.shorts) ? data.shorts : [];
@@ -333,6 +346,10 @@
 
   async function mountGameDetailShorts(container, game, { api, session } = {}) {
     if (!container || !game?.id) return;
+    if (!isLocalDevExperimentEnabled()) {
+      container.innerHTML = '';
+      return;
+    }
     try {
       const data = await api(`/api/shorts/by-game/${encodeURIComponent(game.id)}`, { timeout: 4000 });
       if (!container.isConnected) return;
@@ -400,6 +417,10 @@
 
   async function mountCreatorDashboard(container, { api, toast, session, compact = false } = {}) {
     if (!container) return;
+    if (!isLocalDevExperimentEnabled()) {
+      container.innerHTML = '';
+      return;
+    }
     if (session?.kind !== 'registered') {
       if (compact) { container.innerHTML = ''; return; }
       container.innerHTML = `

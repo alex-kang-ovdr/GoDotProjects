@@ -4,6 +4,7 @@
   const $=id=>document.getElementById(id), esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const uuid=()=>{const b=new Uint8Array(16);crypto.getRandomValues(b);b[6]=(b[6]&15)|64;b[8]=(b[8]&63)|128;const h=[...b].map(x=>x.toString(16).padStart(2,'0')).join('');return `${h.slice(0,8)}-${h.slice(8,12)}-${h.slice(12,16)}-${h.slice(16,20)}-${h.slice(20)}`;};
   const conf=window.PLAYHUB_CONFIG||{}, hostname=location.hostname.includes(':')&&!location.hostname.startsWith('[')?'['+location.hostname+']':location.hostname;
+  const isLocalDevExperimentEnabled=()=>{const c=window.PLAYHUB_CONFIG||{};if(c.mode==='cloud-run'||c.includeDevDemoUi===false)return false;const h=String(location.hostname||'').trim().toLowerCase();const isLocal=h==='localhost'||h==='127.0.0.1'||h==='::1'||h==='[::1]';return isLocal&&Boolean(window.PlayHubDevDemoUI?.isEnabled?.());};
   const sameOriginApi=conf.sameOriginApi===true||(location.protocol==='https:'&&!location.port&&!conf.apiBaseUrl);
   const API=sameOriginApi?'':(conf.apiBaseUrl||`${location.protocol==='https:'?'https:':'http:'}//${hostname}:${Number(conf.apiPort)||8090}`).replace(/\/$/,'');
   const state={session:null,games:[],allMetadata:new Map(),trusted:new Set(),limited:false,genre:'all',genres:[],mode:'all',query:'',active:null,route:0,events:[],flushing:false,flushAgain:false,impressions:[],observer:null,cacheScope:'',closing:null,sessionEpoch:0,authStale:false,authChanging:false,reconnecting:false,saveManager:null,preparedPlay:null};
@@ -473,12 +474,13 @@
         </div>
       </section>`;
 
+      const showLocalDevExperiments=isLocalDevExperimentEnabled();
       homeCreatorHubHtml=`<section class="home-sec-creator" aria-labelledby="creator-hub-title" data-testid="creator-hub-section">
         <div class="section-heading">
-          <div class="section-heading-left"><h2 id="creator-hub-title">크리에이터 허브</h2><span class="section-subtitle">게임 제작 · 오픈 에셋</span></div>
+          <div class="section-heading-left"><h2 id="creator-hub-title">크리에이터 허브</h2><span class="section-subtitle">${showLocalDevExperiments?'게임 제작 · 오픈 에셋':'오픈 에셋'}</span></div>
         </div>
         <div class="creator-hub-tiles">
-          <a class="hub-tile hub-tile-forge" href="/forge/OfficialGodot/" data-testid="home-forge-tile"><span class="hub-tile-icon" aria-hidden="true">🛠️</span><span class="hub-tile-copy"><strong>PlayForge 바로 열기</strong><small>웹 Godot 4.7.2 에디터</small></span></a>
+          ${showLocalDevExperiments?'<a class="hub-tile hub-tile-forge" href="/forge/OfficialGodot/" data-testid="home-forge-tile"><span class="hub-tile-icon" aria-hidden="true">🛠️</span><span class="hub-tile-copy"><strong>PlayForge 바로 열기</strong><small>웹 Godot 4.7.2 에디터</small></span></a>':''}
           <a class="hub-tile hub-tile-store" href="/store/" data-testid="home-store-tile"><span class="hub-tile-icon" aria-hidden="true">🧩</span><span class="hub-tile-copy"><strong>에셋 스토어</strong><small>무료 오픈 에셋 11,830+</small></span></a>
         </div>
       </section>`;
@@ -519,11 +521,12 @@
       </form>
       ${games.length?`<div class="game-grid">${games.map(game=>cardMarkup(game,'h2')).join('')}</div>`:`<div class="no-results"><p>${state.games.length?'조건에 맞는 게임이 없습니다.':'지금 플레이할 수 있는 게임이 없습니다.'}</p>${state.games.length?`<a class="button secondary" href="${browsePath}" data-route>필터 초기화</a>`:''}</div>`}
     </section>`;
-    const homeShortsHtml=isHomePortal?'<section id="home-shorts-shelf" class="home-sec-shorts" aria-labelledby="home-shorts-title"></section>':'';
+    const showLocalDevShorts=isLocalDevExperimentEnabled();
+    const homeShortsHtml=isHomePortal&&showLocalDevShorts?'<section id="home-shorts-shelf" class="home-sec-shorts" aria-labelledby="home-shorts-title"></section>':'';
     $('app').innerHTML=isHomePortal
       ?`<div class="page home-page"><div class="home-sections">${homeContinueHtml}${homeHubsHtml}${homeCreatorHubHtml}${homeShortsHtml}${librarySectionHtml}${homeTopHtml}</div></div>`
       :`<div class="page">${librarySectionHtml}</div>`;
-    if(isHomePortal&&!state.limited)void window.PlayHubShorts?.mountHomeShelf($('home-shorts-shelf'),{api,navigate});
+    if(isHomePortal&&showLocalDevShorts&&!state.limited)void window.PlayHubShorts?.mountHomeShelf($('home-shorts-shelf'),{api,navigate});
     const filterForm=$('browse-filters');
     const applyBrowseFilters=(nextGenres=selectedGenres,overrides={})=>{
       const params=new URLSearchParams({view:'browse'});
@@ -600,7 +603,7 @@
     document.documentElement.classList.add('js');
     watchImpressions();
     void refreshRecentSaves();
-    if(!state.limited)void window.PlayHubShorts?.mountCreatorDashboard($('wishlist-shorts-root'),{api,toast,session:state.session,compact:true});
+    if(!state.limited&&isLocalDevExperimentEnabled())void window.PlayHubShorts?.mountCreatorDashboard($('wishlist-shorts-root'),{api,toast,session:state.session,compact:true});
   }
   function empty(title,message){stopImpressions();$('app').innerHTML=`<section class="empty-state"><h1>${esc(title)}</h1><p>${esc(message)}</p><a class="button primary" href="/" data-home>게임 목록으로</a></section>`;}
   async function ensureManifest(id){
@@ -688,7 +691,7 @@
     </div>`;
     meta(`${game.title} | PLAY HUB 무료 웹 게임`,game.description,`/play/${id}/`);document.documentElement.classList.add('js');watchImpressions();event('game_detail_view',id);
     updateAccount();
-    if(!state.limited)void window.PlayHubShorts?.mountGameDetailShorts($('detail-shorts-root'),game,{api,session:state.session});
+    if(!state.limited&&isLocalDevExperimentEnabled())void window.PlayHubShorts?.mountGameDetailShorts($('detail-shorts-root'),game,{api,session:state.session});
     const playerLanguage=$('language-select').cloneNode(true);
     playerLanguage.id='player-language';
     playerLanguage.value=state.locale;
@@ -776,9 +779,10 @@
     const loginPrompt=methods.length
       ?`소유 프로젝트와 제출 상태를 보려면 PlayHub 계정(${methods.join(' · ')})으로 로그인하세요.`
       :accountHelp(false);
+    const showLocalDevExperiments=isLocalDevExperimentEnabled();
     $('app').innerHTML=`<div class="page creator-page">
       <div class="section-heading"><h1>만들기</h1></div>
-      <section class="surface" aria-labelledby="forge-title">
+      ${showLocalDevExperiments?`<section class="surface" aria-labelledby="forge-title">
         <h2 id="forge-title">PlayForge</h2>
         <p>새 탭에서 PlayForge 웹 에디터를 열어 게임을 만들 수 있습니다. 게스트 또는 PlayHub에 로그인한 계정으로 바로 연결됩니다.</p>
         <div class="save-actions">
@@ -788,13 +792,20 @@
           <a class="button primary" href="/store/" data-testid="creator-store-link">PlayForge 에셋 스토어 열기</a>
         </div>
       </section>
-      <div id="creator-shorts-root"></div>
+      <div id="creator-shorts-root"></div>`:`<section class="surface" aria-labelledby="forge-local-only-title" data-testid="forge-local-dev-only">
+        <h2 id="forge-local-only-title">로컬 Dev 전용 실험 기능</h2>
+        <p>PlayForge 웹 에디터 및 AI 쇼츠 만들기는 로컬 Dev 환경의 실험 기능으로 제공됩니다.</p>
+        <div class="save-actions">
+          <a class="button primary" href="/store/" data-testid="creator-store-link">에셋 스토어 열기</a>
+          <a class="button secondary" href="/?view=downloads" data-route>포지 에디터 다운로드</a>
+        </div>
+      </section>`}
       <section class="surface" aria-labelledby="asset-store-title">
-        <h2 id="asset-store-title">PlayForge 에셋 스토어</h2>
-        <p>상업적 게임 제작에 활용할 수 있는 11,830+ 오픈 에셋(3D 모델 · 텍스처 · 아이콘 · Godot 애드온)을 라이브러리에 저장하고 PlayForge 에디터에서 바로 적용하세요.</p>
+        <h2 id="asset-store-title">에셋 스토어</h2>
+        <p>상업적 게임 제작에 활용할 수 있는 11,830+ 오픈 에셋(3D 모델 · 텍스처 · 아이콘 · Godot 애드온)을 탐색하고 다운로드하세요.</p>
         <a class="button secondary" href="/store/">에셋 카탈로그 탐색 →</a>
       </section>
-      <div id="creator">${available?'':`<section class="surface">
+      ${showLocalDevExperiments?`<div id="creator">${available?'':`<section class="surface">
         <h2>창작자 대시보드</h2>
         <p>${session?.kind==='registered'?accountHelp(false):esc(loginPrompt)}</p>
         <div class="save-actions">
@@ -803,12 +814,12 @@
           ${!canSignIn&&!canNaver&&methods.length?'<a class="button primary" href="/?view=account" data-route>계정으로 로그인</a>':''}
           <a class="button secondary" href="/?view=account" data-route>계정 상태 확인</a>
         </div>
-      </section>`}</div>
+      </section>`}</div>`:''}
     </div>`;
-    meta('만들기 | PLAY HUB','소유 프로젝트와 릴리스, 제출 상태를 확인하세요.','/?view=create');
+    meta('만들기 | PLAY HUB','오픈 에셋과 다운로드 도구를 확인하세요.','/?view=create');
     updateAccount();
-    if(!state.limited)void window.PlayHubShorts?.mountCreatorDashboard($('creator-shorts-root'),{api,toast,session:state.session});
-    if(available){
+    if(showLocalDevExperiments&&!state.limited)void window.PlayHubShorts?.mountCreatorDashboard($('creator-shorts-root'),{api,toast,session:state.session});
+    if(showLocalDevExperiments&&available){
       const epoch=state.sessionEpoch;
       window.PlayHubCreator?.mount($('creator'),api,()=>epoch===state.sessionEpoch&&!state.authStale);
     }
@@ -967,8 +978,13 @@
     if(state.view==='detail')await renderDetail(id,token);
     else if(state.view==='shorts'){
       stopImpressions();
-      meta('게임 쇼츠 | PLAY HUB','Google Flow · PlayForge 크리에이터가 만든 9:16 게임 소개 쇼츠를 보고 바로 플레이하세요.','/?view=shorts');
-      shortsCleanup=await window.PlayHubShorts?.mountFeed($('app'),{api,toast,navigate,session:state.session,initialShortId:params.get('short')||'',initialGameId:params.get('gameId')||''})||null;
+      if(!isLocalDevExperimentEnabled()){
+        meta('쇼츠 | PLAY HUB','쇼츠 기능은 로컬 Dev 전용 실험 기능입니다.','/?view=shorts');
+        empty('로컬 Dev 전용 실험 기능입니다','게임 쇼츠 및 쇼츠 만들기 기능은 로컬 Dev 환경의 실험 기능으로 제공됩니다.');
+      }else{
+        meta('게임 쇼츠 | PLAY HUB','Google Flow · PlayForge 크리에이터가 만든 9:16 게임 소개 쇼츠를 보고 바로 플레이하세요.','/?view=shorts');
+        shortsCleanup=await window.PlayHubShorts?.mountFeed($('app'),{api,toast,navigate,session:state.session,initialShortId:params.get('short')||'',initialGameId:params.get('gameId')||''})||null;
+      }
     }
     else if(state.view==='wishlist')renderWishlist();
     else if(state.view==='social')renderSocial(params);
@@ -978,7 +994,7 @@
     else if(state.view==='avatar')renderAvatar();
     else if(state.view==='downloads'){
       stopImpressions();
-      meta('다운로드 | PLAY HUB','Windows · macOS · Android · iOS용 Play Hub 앱과 Forge 에디터를 다운로드하세요.','/?view=downloads');
+      meta('다운로드 | PLAY HUB','Android용 Play Hub 앱과 Windows · macOS용 포지 에디터를 다운로드하세요.','/?view=downloads');
       await window.PlayHubDownloads?.mount($('app'),{api,toast});
     }
     else if(state.view==='billing'||state.view==='wallet'||state.view==='redeem'||state.view==='direct'){
@@ -1466,7 +1482,7 @@
     const sessionResult=await sessionAndGames;if(sessionResult[0].status==='fulfilled')setSession(sessionResult[0].value);
     let records;if(sessionResult[1].status==='fulfilled'&&Array.isArray(sessionResult[1].value.games)){records=sessionResult[1].value.games;state.limited=!state.session;if(state.limited){banner('세션 쿠키를 사용할 수 없어 로컬 모드로 제공합니다. 이 탭에만 임시 저장되며 서버 저장·통계는 제공되지 않습니다.');updateAccount();}}else{const error=sessionResult[1].reason;if(error&&!Rules.allowsLocal(error))throw error;state.limited=true;await Promise.all(localEntries.map(item=>ensureManifest(item.id)));records=localEntries.filter(x=>x.enabled===true);banner('서버 연결 없이 로컬 모드로 플레이할 수 있습니다. 이 탭의 임시 기록은 서버 저장·통계에 포함되거나 자동 연결되지 않습니다.');updateAccount();}
     state.games=records.filter(isPublicGame).map(normalizeGame);
-    if(!state.limited)await window.PlayHubShorts?.loadGamesSummary(api);
+    if(!state.limited&&isLocalDevExperimentEnabled())await window.PlayHubShorts?.loadGamesSummary(api);
     await renderRoute();
     showAuthResult();
     void refreshWishlist();

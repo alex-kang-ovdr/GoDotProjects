@@ -814,10 +814,10 @@ if (isDirectExecution) {
       }
       if (pathname === '/config.js') {
         res.writeHead(200, { 'Content-Type': 'application/javascript; charset=utf-8', 'Cache-Control': 'no-store' });
-        res.end('window.PLAYHUB_CONFIG={"apiPort":443,"apiBaseUrl":location.origin,"mode":"cloud-run"};\n');
+        res.end('window.PLAYHUB_CONFIG={"apiPort":443,"apiBaseUrl":location.origin,"mode":"cloud-run","buildMode":"prod","includeDevDemoUi":false};\n');
         return;
       }
-      if (pathname === '/PlayForge' || pathname === '/PlayForge/') {
+      if (/^\/playforge\/?$/i.test(pathname)) {
         res.writeHead(302, { Location: '/forge/OfficialGodot/', 'Cache-Control': 'no-store' });
         res.end();
         return;

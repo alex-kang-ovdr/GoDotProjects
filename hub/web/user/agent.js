@@ -8,6 +8,13 @@
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   }[c]));
+  const isLocalDevExperimentEnabled = () => {
+    const c = window.PLAYHUB_CONFIG || {};
+    if (c.mode === 'cloud-run' || c.includeDevDemoUi === false) return false;
+    const h = String(location.hostname || '').trim().toLowerCase();
+    const isLocal = h === 'localhost' || h === '127.0.0.1' || h === '::1' || h === '[::1]';
+    return isLocal && Boolean(window.PlayHubDevDemoUI?.isEnabled?.());
+  };
 
   const PORTING_SAMPLES = {
     roblox: {
@@ -310,7 +317,7 @@ public class ArenaMover : MonoBehaviour {
             </label>
             <div class="save-actions">
               <button type="submit" class="button primary" id="agent-port-btn">Godot 4.7.2 포팅 실행</button>
-              <a class="button secondary" href="/forge/OfficialGodot/">PlayForge 에디터에서 포팅 스튜디오 열기</a>
+              ${isLocalDevExperimentEnabled() ? '<a class="button secondary" href="/forge/OfficialGodot/">PlayForge 에디터에서 포팅 스튜디오 열기</a>' : ''}
             </div>
           </form>
           ${latestPortResult ? `<div style="margin-top:14px">

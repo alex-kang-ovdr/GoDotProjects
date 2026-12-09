@@ -12,34 +12,6 @@
 
   const DEFAULT_ITEMS = [
     {
-      id: 'windows-hub',
-      platform: 'windows',
-      platformLabel: 'Windows',
-      category: 'hub',
-      categoryLabel: 'PLAY HUB 앱',
-      title: '윈도우 플레이 허브 앱',
-      subtitle: 'Windows 10/11 네이티브 데스크톱 런처 · Godot 4.7.2 게임 즉시 실행 및 클라우드 세이브',
-      arch: 'Windows 64-bit (x64)',
-      version: '0.3.0',
-      filename: 'PlayHub-Setup-win64.exe',
-      packageType: 'launcher',
-      downloadUrl: '/api/downloads/windows-hub',
-    },
-    {
-      id: 'macos-hub',
-      platform: 'macos',
-      platformLabel: 'macOS',
-      category: 'hub',
-      categoryLabel: 'PLAY HUB 앱',
-      title: '맥 플레이 허브 앱',
-      subtitle: 'Apple Silicon · Intel Universal macOS 앱 · Metal 네이티브 렌더링 및 계정 동기화',
-      arch: 'macOS Universal (arm64 · x64)',
-      version: '0.3.0',
-      filename: 'PlayHub-macos-universal.dmg',
-      packageType: 'launcher',
-      downloadUrl: '/api/downloads/macos-hub',
-    },
-    {
       id: 'android-hub',
       platform: 'android',
       platformLabel: 'Android',
@@ -52,20 +24,6 @@
       filename: 'PlayHub-Android-arm64.apk',
       packageType: 'launcher',
       downloadUrl: '/api/downloads/android-hub',
-    },
-    {
-      id: 'ios-hub',
-      platform: 'ios',
-      platformLabel: 'iOS',
-      category: 'hub',
-      categoryLabel: 'PLAY HUB 앱',
-      title: 'iOS 플레이 허브 앱',
-      subtitle: 'iPhone · iPad용 Play Hub 앱 · 터치 최적화 UI, Game Center 및 클라우드 세이브 연동',
-      arch: 'iOS 15+ (TestFlight / IPA)',
-      version: '0.1.0',
-      filename: 'PlayHub-iOS.ipa',
-      packageType: 'launcher',
-      downloadUrl: '/api/downloads/ios-hub',
     },
     {
       id: 'windows-forge',
@@ -223,10 +181,10 @@
         <span class="dl-detected-pill" data-testid="detected-platform-pill">
           ${pMeta.icon} 현재 기기 인식: <strong>${escapeHtml(pMeta.label)}</strong>
         </span>
-        <h1>PLAY HUB · FORGE 다운로드</h1>
+        <h1>안드로이드 앱 · 포지 에디터 다운로드</h1>
         <p class="dl-hero-desc">
-          현재 사용 중인 플랫폼(${escapeHtml(pMeta.label)})에 맞는 설치 파일을 상단에 우선 배치했습니다.
-          다른 운영체제 버전도 클릭해서 바로 다운로드할 수 있습니다.
+          안드로이드용 PLAY HUB 앱과 Windows · macOS용 FORGE 에디터를 다운로드할 수 있습니다.
+          현재 사용 중인 플랫폼(${escapeHtml(pMeta.label)})에 맞는 항목을 상단에 우선 배치했습니다.
         </p>
       </div>
     `;

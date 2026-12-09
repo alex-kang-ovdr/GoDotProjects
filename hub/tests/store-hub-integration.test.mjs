@@ -313,7 +313,7 @@ test('Real Chrome CDP navigates PlayHub Home -> Create -> /store/ (4,592 assets)
     })()`);
     assert.equal(mobileOrder.genreContainsStore, false, 'Genre Hub must NOT contain Creator Hub tiles');
     assert.equal(mobileOrder.creatorContainsStore, true, 'Creator Hub must contain Asset Store tile');
-    assert.equal(mobileOrder.creatorContainsForge, true, 'Creator Hub must contain PlayForge tile');
+    assert.equal(mobileOrder.creatorContainsForge, false, 'PlayForge tile is demoted to local Dev experimental UI by default');
     assert.ok(mobileOrder.topY < mobileOrder.genreY, 'TOP 4 must be above Genre Hub on mobile');
     assert.ok(mobileOrder.genreY < mobileOrder.continueY, 'Genre Hub must be above Continue on mobile');
     assert.ok(mobileOrder.continueY < mobileOrder.creatorY, 'Continue must be above Creator Hub on mobile');
