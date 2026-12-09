@@ -158,6 +158,43 @@ test('Cloud Run serveStatic serves /Experiments, /Experiments/, manifest.json, a
   const manifestJson = await (await fetch(`${base}/Experiments/manifest.json`)).json();
   assert.equal(manifestJson.basePath, '/Experiments');
   assert.ok(manifestJson.items.some(i => i.slug === 'getting-started'));
+  assert.ok(manifestJson.items.some(i => i.slug === 'AnimationTool'));
+
+  for (const route of [
+    '/Experiments/AnimationTool',
+    '/Experiments/AnimationTool/',
+    '/Experiments/AnimationTool/design.css',
+    '/Experiments/AnimationTool/doc-live.js',
+    '/Experiments/AnimationTool/motion-engine.js',
+    '/Experiments/AnimationTool/studio.html',
+    '/Experiments/AnimationTool/studio.css',
+    '/Experiments/AnimationTool/studio.js',
+    '/Experiments/AnimationTool/receiver.html',
+  ]) {
+    const res = await fetch(`${base}${route}`);
+    assert.equal(res.status, 200, `Expected 200 for ${route}, got ${res.status}`);
+  }
+});
+
+test('AnimationTool is engine-agnostic with zero Godot references and working JS animation kernel', async () => {
+  const animDir = path.join(DEFAULT_EXPERIMENTS_DIR, 'AnimationTool');
+  assert.ok(fs.existsSync(animDir), 'AnimationTool directory must exist');
+
+  const forbiddenRe = /godot|gdscript|editordock|skeleton3d|\.tscn\b|\.gd\b|4\.7\.2/i;
+  for (const entry of fs.readdirSync(animDir, { withFileTypes: true })) {
+    if (!entry.isFile()) continue;
+    const text = fs.readFileSync(path.join(animDir, entry.name), 'utf8');
+    assert.equal(forbiddenRe.test(text), false, `Forbidden engine-specific reference found in AnimationTool/${entry.name}`);
+  }
+
+  const kernel = await import('../web/user/Experiments/AnimationTool/motion-engine.js');
+  const st = kernel.createDefaultState();
+  const pose = kernel.evaluatePose(st, 20);
+  assert.ok(pose.world.Hips && pose.world.UpperLeg_L && pose.world.Foot_L);
+  const w = kernel.computeLocomotionWeights(2.2);
+  assert.ok(Math.abs(w.idle + w.walk + w.run - 1) < 1e-6);
+  const unrealPos = kernel.ENGINE_PROFILES.unreal.transformPosition([0.1, 1.0, 0.2]);
+  assert.deepEqual(unrealPos, [20, 10, 100]);
 });
 
 test('hub build() copies Experiments subfolders, regenerates manifest.json, and disallows /Experiments/ in robots.txt', t => {

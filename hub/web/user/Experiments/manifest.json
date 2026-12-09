@@ -3,7 +3,7 @@
   "basePath": "/Experiments",
   "devBaseUrl": "https://playhub-dev-2611.web.app/Experiments",
   "branch": "Hub-Experiments",
-  "count": 1,
+  "count": 2,
   "items": [
     {
       "slug": "getting-started",
@@ -37,6 +37,48 @@
       ],
       "fileCount": 3,
       "totalBytes": 9938,
+      "hasMetadata": true,
+      "warnings": []
+    },
+    {
+      "slug": "AnimationTool",
+      "title": "PlayForge Motion Studio — 엔진 독립 웹 애니메이션 & 실시간 연동",
+      "summary": "엔진 종속성 없는 순수 JavaScript 웹 애니메이션 시스템(Asset · Network · Events · Review)과 표준 실시간 스트림(MotionSync v1)으로 어느 엔진이든 연동 가능한 설계 문서 및 라이브 프로토타입",
+      "category": "prototype",
+      "status": "active",
+      "tags": [
+        "animation",
+        "web-studio",
+        "live-sync",
+        "engine-agnostic",
+        "javascript"
+      ],
+      "author": "Hub-Experiments",
+      "updatedAt": "2026-12-09",
+      "order": 2,
+      "entry": "index.html",
+      "url": "/Experiments/AnimationTool/",
+      "devUrl": "https://playhub-dev-2611.web.app/Experiments/AnimationTool/",
+      "thumbnail": null,
+      "pages": [
+        {
+          "path": "index.html",
+          "title": "PlayForge Motion Studio — Engine-Agnostic Web Animation & Live Sync v0.6",
+          "url": "/Experiments/AnimationTool/"
+        },
+        {
+          "path": "receiver.html",
+          "title": "Live Sync Engine Receiver — PlayForge Motion Studio",
+          "url": "/Experiments/AnimationTool/receiver.html"
+        },
+        {
+          "path": "studio.html",
+          "title": "PlayForge Motion Studio — Web Animation Studio",
+          "url": "/Experiments/AnimationTool/studio.html"
+        }
+      ],
+      "fileCount": 9,
+      "totalBytes": 162415,
       "hasMetadata": true,
       "warnings": []
     }

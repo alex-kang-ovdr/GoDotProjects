@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="description" content="엔진 종속성 없는 순수 JavaScript 웹 애니메이션 스튜디오 및 실시간 멀티-엔진 Live Sync 프로토타입" />
+  <base href="/Experiments/AnimationTool/" />
+  <title>PlayForge Motion Studio — Web Animation Studio</title>
+  <link rel="stylesheet" href="studio.css" />
+</head>
+<body>
+  <header class="studio-topbar">
+    <div class="tb-left">
+      <a class="brand" href="index.html">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="2" width="28" height="28" rx="6"/><path d="M16 8l8 8-8 8-8-8z"/><path d="M16 12l4 4-4 4-4-4z"/></svg>
+        <span>PLAYFORGE <b>MOTION STUDIO</b></span>
+      </a>
+      <div class="mode-tabs" role="tablist" aria-label="편집 모드">
+        <button type="button" class="mode-tab active" data-mode="asset" role="tab">01 에셋</button>
+        <button type="button" class="mode-tab" data-mode="network" role="tab">02 Network</button>
+        <button type="button" class="mode-tab" data-mode="events" role="tab">03 Events</button>
+        <button type="button" class="mode-tab" data-mode="review" role="tab">04 Review</button>
+      </div>
+    </div>
+
+    <div class="tb-right">
+      <div class="toggle-group">
+        <button type="button" class="tb-btn active" id="btn-ghost" title="고스트 잔상 토글">Ghost</button>
+        <button type="button" class="tb-btn active" id="btn-rig" title="본 계층 표시 토글">Rig</button>
+        <button type="button" class="tb-btn active" id="btn-path" title="모션 경로 표시 토글">Path</button>
+      </div>
+      <div class="sync-pill" id="sync-pill">
+        <i class="dot"></i>
+        <span id="sync-label">LIVE SYNC · BroadcastChannel</span>
+      </div>
+      <a class="tb-btn accent-btn" href="receiver.html" target="_blank" rel="noopener">엔진 수신기 열기 ↗</a>
+      <button type="button" class="tb-btn" id="btn-export-json">JSON 저장</button>
+      <a class="tb-btn" href="index.html">설계 문서</a>
+      <a class="tb-btn" href="/Experiments/">목록</a>
+    </div>
+  </header>
+
+  <div class="studio-shell">
+    <!-- Left Dock: Motion Library -->
+    <aside class="dock dock-left" aria-label="Motion Library">
+      <div class="dock-head">
+        <span class="dock-title">Motion Library</span>
+        <span class="dock-count" id="clip-count">06</span>
+      </div>
+      <div class="dock-section">
+        <div class="section-label">ANIMATION CLIPS</div>
+        <input type="search" id="clip-search" class="field-input" placeholder="에셋 검색..." />
+        <div class="clip-list" id="clip-list"></div>
+        <div class="btn-row">
+          <button type="button" class="mini-btn" id="btn-new-clip">+ 새 클립</button>
+          <button type="button" class="mini-btn" id="btn-dup-clip">복제</button>
+        </div>
+      </div>
+      <div class="dock-section dock-grow">
+        <div class="section-label">SKELETON RIG (18 BONES)</div>
+        <div class="bone-tree" id="bone-tree"></div>
+      </div>
+    </aside>
+
+    <!-- Center: 3D Web Viewport + Workspace -->
+    <main class="center-column">
+      <section class="viewport-pane" aria-label="3D Web Animation Viewport">
+        <div class="viewport-hud-top">
+          <div class="hud-chip" id="hud-mode">ASSET · Walk_Fwd</div>
+          <div class="hud-chip muted" id="hud-camera">Web 3D Canvas · 드래그 회전 / 휠 줌</div>
+        </div>
+        <canvas id="viewport-canvas"></canvas>
+        <div class="viewport-hud-bottom">
+          <div class="transport-controls">
+            <button type="button" class="mini-btn" id="btn-prev" title="이전 프레임">-1f</button>
+            <button type="button" class="mini-btn primary" id="btn-play">일시정지</button>
+            <button type="button" class="mini-btn" id="btn-next" title="다음 프레임">+1f</button>
+            <select id="select-rate" class="mini-select" aria-label="재생 배속">
+              <option value="0.25">0.25x</option>
+              <option value="0.5">0.5x</option>
+              <option value="1" selected>1x</option>
+              <option value="1.5">1.5x</option>
+              <option value="2">2x</option>
+            </select>
+            <span class="frame-readout" id="frame-readout">020 / 060 f · 0.67s</span>
+          </div>
+          <div class="hud-chip" id="hud-bone-info">UpperLeg_L · rotation.x</div>
+        </div>
+      </section>
+
+      <section class="workspace-pane" aria-label="Motion Workspace">
+        <div class="dock-head">
+          <span class="dock-title" id="ws-title">Motion Workspace — Curves</span>
+          <div class="ws-controls" id="ws-controls"></div>
+        </div>
+        <div class="workspace-body" id="workspace-body"></div>
+        <div class="scrubber-bar">
+          <span class="mono-dim">FRAME</span>
+          <input type="range" id="frame-scrubber" min="0" max="60" step="0.5" value="20" />
+          <span class="mono-dim" id="scrubber-range">0–60f · 30 FPS</span>
+        </div>
+      </section>
+    </main>
+
+    <!-- Right Dock: Motion Properties & Live Sync -->
+    <aside class="dock dock-right" aria-label="Motion Properties">
+      <div class="dock-head">
+        <span class="dock-title">Motion Properties</span>
+        <span class="dock-badge" id="prop-mode-badge">ASSET</span>
+      </div>
+      <div class="prop-tabs" id="prop-tabs"></div>
+      <div class="prop-body" id="prop-body"></div>
+    </aside>
+  </div>
+
+  <footer class="studio-statusbar">
+    <span id="status-text">엔진 독립 순수 JavaScript 애니메이션 워크스페이스 준비 완료.</span>
+    <span class="mono-dim" id="status-metrics">protocol: motion-sync/v1 · 0 external deps</span>
+  </footer>
+
+  <script type="module" src="studio.js"></script>
+</body>
+</html>

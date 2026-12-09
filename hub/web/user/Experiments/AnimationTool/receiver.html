@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="description" content="PlayForge Motion Studio 실시간 멀티-엔진 수신기(Live Sync Receiver) 시뮬레이터" />
+  <base href="/Experiments/AnimationTool/" />
+  <title>Live Sync Engine Receiver — PlayForge Motion Studio</title>
+  <style>
+    :root {
+      --bg: #0f1a22; --panel: #182731; --line: #314856; --text: #e0e9e6;
+      --muted: #93aab5; --sage: #b6d7bd; --amber: #eac581;
+      --mono: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
+    header { padding: 12px 18px; background: var(--panel); border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+    .title { font-family: var(--mono); font-size: 12px; letter-spacing: 0.08em; }
+    .title b { color: var(--amber); }
+    .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    select, a, button { padding: 6px 11px; border-radius: 5px; border: 1px solid var(--line); background: #1e313d; color: var(--text); font-size: 12px; text-decoration: none; cursor: pointer; }
+    .pill { font-family: var(--mono); font-size: 11px; padding: 5px 10px; border-radius: 999px; border: 1px solid rgba(182,215,189,0.4); background: rgba(182,215,189,0.12); color: var(--sage); }
+    main { flex: 1; display: grid; grid-template-columns: 1.5fr 1fr; gap: 1px; background: var(--line); min-height: 540px; }
+    .pane { background: var(--bg); position: relative; display: flex; flex-direction: column; min-height: 0; }
+    canvas { width: 100%; height: 100%; display: block; flex: 1; }
+    .hud { position: absolute; top: 12px; left: 12px; right: 12px; display: flex; justify-content: space-between; pointer-events: none; }
+    .chip { background: rgba(15,26,34,0.86); border: 1px solid var(--line); padding: 4px 10px; border-radius: 4px; font-family: var(--mono); font-size: 11px; color: var(--sage); }
+    .inspector { padding: 16px; background: var(--panel); overflow: auto; display: flex; flex-direction: column; gap: 12px; }
+    .card { padding: 12px; border-radius: 6px; background: #122029; border: 1px solid var(--line); }
+    .card h3 { margin: 0 0 8px; font-size: 12px; font-family: var(--mono); color: var(--amber); letter-spacing: 0.08em; }
+    pre { margin: 0; font-family: var(--mono); font-size: 11px; color: #b7ccd3; white-space: pre-wrap; word-break: break-all; max-height: 360px; overflow: auto; }
+    .muted { color: var(--muted); font-size: 12px; }
+    @media (max-width: 860px) { main { grid-template-columns: 1fr; } .pane { min-height: 340px; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="title">MOTION-SYNC/V1 · <b>MULTI-ENGINE LIVE RECEIVER</b></div>
+    <div class="controls">
+      <label class="muted" for="adapter-select">수신 엔진 어댑터:</label>
+      <select id="adapter-select">
+        <option value="unreal">Unreal Engine (Z-Up LH cm · Live Link)</option>
+        <option value="unity">Unity (Y-Up LH m · Playables)</option>
+        <option value="roblox">Roblox (Y-Up RH studs · Motor6D)</option>
+        <option value="generic">Generic glTF 2.0 (Y-Up RH m)</option>
+        <option value="custom">Custom C++ / Rust / WebGPU</option>
+      </select>
+      <span class="pill" id="rx-status">대기 중 · Studio 탭을 열면 즉시 동기화</span>
+      <a href="studio.html">Web Studio 열기</a>
+      <a href="index.html">설계 문서</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="pane">
+      <div class="hud">
+        <span class="chip" id="engine-hud">RECEIVER · UNREAL ADAPTER</span>
+        <span class="chip" id="rx-metrics">0 pkt · 0 ms</span>
+      </div>
+      <canvas id="rx-canvas"></canvas>
+    </section>
+
+    <aside class="inspector">
+      <div class="card">
+        <h3>TARGET ENGINE TRANSFORM</h3>
+        <div class="muted" id="adapter-spec"></div>
+      </div>
+      <div class="card">
+        <h3>INCOMING LIVE PACKET (CONVERTED)</h3>
+        <pre id="rx-json">Motion Studio 탭(studio.html 또는 index.html 라이브 데모)이 열려 있으면 BroadcastChannel('playforge-motion-sync-v1')을 통해 실시간 포즈 패킷이 이곳에 스트리밍됩니다.</pre>
+      </div>
+    </aside>
+  </main>
+
+  <script type="module">
+    import {
+      BONES,
+      ENGINE_PROFILES,
+      MotionSyncBridge,
+      SkeletonViewport,
+      createDefaultState,
+      evaluatePose,
+    } from './motion-engine.js';
+
+    const state = createDefaultState();
+    const viewport = new SkeletonViewport(document.getElementById('rx-canvas'), { yaw: 0.45, pitch: 0.22 });
+    const adapterSelect = document.getElementById('adapter-select');
+    let adapterId = adapterSelect.value;
+    let receivedCount = 0;
+    let lastRxAt = 0;
+    let latestPacket = null;
+
+    function updateAdapterSpec() {
+      const p = ENGINE_PROFILES[adapterId];
+      document.getElementById('engine-hud').textContent = `RECEIVER · ${p.label.toUpperCase()}`;
+      document.getElementById('adapter-spec').textContent = `좌표계: ${p.upAxis} · 단위: ${p.unit} · 전송: ${p.transport}`;
+    }
+    adapterSelect.onchange = () => { adapterId = adapterSelect.value; updateAdapterSpec(); };
+    updateAdapterSpec();
+
+    const bridge = new MotionSyncBridge({
+      role: 'receiver',
+      onPacket: pkt => {
+        if (pkt.type !== 'pose_frame') return;
+        receivedCount += 1;
+        lastRxAt = performance.now();
+        latestPacket = pkt;
+        state.mode = pkt.mode || 'asset';
+        state.selectedClip = pkt.clip || 'Walk_Fwd';
+        state.selectedBone = pkt.selectedBone || 'UpperLeg_L';
+        state.frame = pkt.frame ?? 0;
+        state.duration = pkt.duration ?? 60;
+        if (pkt.params) state.params = { ...state.params, ...pkt.params };
+
+        const statusEl = document.getElementById('rx-status');
+        statusEl.textContent = `LIVE SYNC 수신 중 · seq #${pkt.seq}`;
+        document.getElementById('rx-metrics').textContent = `${receivedCount} pkt · ${bridge.lastLatencyMs} ms`;
+      },
+    });
+
+    let lastRender = performance.now();
+    let lastJsonAt = 0;
+    function loop(now) {
+      const dt = Math.min(0.05, (now - lastRender) / 1000);
+      lastRender = now;
+      const connected = lastRxAt > 0 && (now - lastRxAt < 1500);
+      if (!connected) {
+        state.frame = (state.frame + dt * 30) % state.duration;
+      }
+      const pose = evaluatePose(state, state.frame);
+      viewport.render(state, pose, null);
+
+      if (now - lastJsonAt > 180) {
+        lastJsonAt = now;
+        const prof = ENGINE_PROFILES[adapterId];
+        const sample = {};
+        for (const id of ['Hips', state.selectedBone, 'Foot_L', 'Foot_R']) {
+          sample[id] = {
+            pos: prof.transformPosition(pose.world[id]),
+            rotDeg: pose.rot[id].map(v => Math.round(v * 100) / 100),
+          };
+        }
+        document.getElementById('rx-json').textContent = JSON.stringify({
+          source: connected ? 'Live BroadcastChannel (studio)' : 'Local Fallback Preview (Studio 미연결)',
+          adapter: prof.label,
+          basis: prof.upAxis,
+          unit: prof.unit,
+          seq: latestPacket?.seq ?? 0,
+          mode: state.mode,
+          clip: state.selectedClip,
+          frame: pose.frame,
+          convertedBones: sample,
+        }, null, 2);
+      }
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
