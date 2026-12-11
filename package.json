@@ -34,6 +34,7 @@
     "experiments:new": "node hub/tools/experiments.mjs new",
     "experiments:list": "node hub/tools/experiments.mjs list",
     "experiments:validate": "node hub/tools/experiments.mjs validate",
+    "experiments:publish": "node hub/tools/experiments.mjs publish",
     "gate": "npm run check:ownership && npm run check:skills && npm run test:fast"
   }
 }

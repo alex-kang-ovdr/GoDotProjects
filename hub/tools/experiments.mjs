@@ -5,6 +5,8 @@
 //   node hub/tools/experiments.mjs new <slug> [--title "..."] [--summary "..."] [--category report|prototype|demo|tool|experiment] [--status active|wip|archived] [--tags a,b] [--author "..."]
 //   node hub/tools/experiments.mjs list
 //   node hub/tools/experiments.mjs validate
+//   node hub/tools/experiments.mjs publish [slug] [--bucket playhub-dev-deploy-2611] [--prefix experiments] [--dry-run]
+import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -19,10 +21,14 @@ export const DEV_EXPERIMENTS_URL = 'https://playhub-dev-2611.web.app/Experiments
 export const SLUG_RE = /^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/;
 export const VALID_CATEGORIES = new Set(['report', 'prototype', 'demo', 'tool', 'experiment']);
 export const VALID_STATUSES = new Set(['active', 'wip', 'archived']);
+export const DEFAULT_GCS_BUCKET = 'playhub-dev-deploy-2611';
+export const DEFAULT_GCS_PREFIX = 'experiments';
 // deploy/cloudrun/hub/entrypoint.mjs MIME 화이트리스트와 동기화
 export const CLOUDRUN_SUPPORTED_EXTS = new Set([
   '.html', '.js', '.mjs', '.css', '.json', '.svg', '.png', '.jpg', '.jpeg',
-  '.webp', '.ico', '.xml', '.txt', '.woff2', '.mp3', '.ogg', '.wasm', '.pck',
+  '.webp', '.gif', '.ico', '.xml', '.txt', '.md', '.csv', '.pdf',
+  '.woff', '.woff2', '.ttf', '.mp3', '.ogg', '.mp4', '.webm',
+  '.glb', '.gltf', '.wasm', '.pck',
 ]);
 const THUMBNAIL_CANDIDATES = [
   'thumbnail.png', 'thumbnail.webp', 'thumbnail.jpg', 'thumbnail.jpeg', 'thumbnail.svg',
@@ -498,6 +504,70 @@ export function scaffoldExperiment({
   };
 }
 
+export function buildPublishPlan({
+  experimentsDir = DEFAULT_EXPERIMENTS_DIR,
+  slug = '',
+  bucket = DEFAULT_GCS_BUCKET,
+  prefix = DEFAULT_GCS_PREFIX,
+} = {}) {
+  const cleanBucket = String(bucket || DEFAULT_GCS_BUCKET).trim();
+  if (!/^[a-z0-9][a-z0-9._-]{1,61}[a-z0-9]$/.test(cleanBucket)) {
+    throw new Error(`유효하지 않은 GCS 버킷 이름입니다: "${cleanBucket}"`);
+  }
+  const cleanPrefix = String(prefix || DEFAULT_GCS_PREFIX).replace(/^\/+|\/+$/g, '');
+  const baseUri = cleanPrefix ? `gs://${cleanBucket}/${cleanPrefix}` : `gs://${cleanBucket}`;
+  const cleanSlug = String(slug || '').trim();
+  const commands = [];
+
+  if (cleanSlug) {
+    if (!SLUG_RE.test(cleanSlug)) {
+      throw new Error(`유효하지 않은 실험 폴더 이름입니다: "${cleanSlug}"`);
+    }
+    const srcDir = path.join(experimentsDir, cleanSlug);
+    if (!fs.existsSync(srcDir) || !fs.statSync(srcDir).isDirectory()) {
+      throw new Error(`실험 폴더가 존재하지 않습니다: ${srcDir}`);
+    }
+    commands.push(['storage', 'rsync', '-r', '--delete-unmatched-destination-objects', srcDir, `${baseUri}/${cleanSlug}`]);
+    commands.push(['storage', 'cp', path.join(experimentsDir, 'manifest.json'), `${baseUri}/manifest.json`]);
+  } else {
+    commands.push(['storage', 'rsync', '-r', '--delete-unmatched-destination-objects', experimentsDir, baseUri]);
+  }
+
+  return {
+    bucket: cleanBucket,
+    prefix: cleanPrefix,
+    slug: cleanSlug || null,
+    targetUri: cleanSlug ? `${baseUri}/${cleanSlug}` : baseUri,
+    liveUrl: cleanSlug ? `${DEV_EXPERIMENTS_URL}/${encodeURIComponent(cleanSlug)}/` : `${DEV_EXPERIMENTS_URL}/`,
+    commands,
+  };
+}
+
+export function publishExperiments({
+  experimentsDir = DEFAULT_EXPERIMENTS_DIR,
+  slug = '',
+  bucket = DEFAULT_GCS_BUCKET,
+  prefix = DEFAULT_GCS_PREFIX,
+  dryRun = false,
+} = {}) {
+  writeExperimentsManifest({ experimentsDir });
+  const plan = buildPublishPlan({ experimentsDir, slug, bucket, prefix });
+  if (dryRun) {
+    return { ok: true, dryRun: true, ...plan };
+  }
+  const gcloudBin = process.platform === 'win32' ? 'gcloud.cmd' : 'gcloud';
+  for (const args of plan.commands) {
+    const res = spawnSync(gcloudBin, args, { stdio: 'inherit', shell: process.platform === 'win32' });
+    if (res.error) {
+      throw new Error(`gcloud 실행 실패 (${res.error.message}). Google Cloud SDK 설치 및 로그인(gcloud auth login)을 확인하세요.`);
+    }
+    if (res.status !== 0) {
+      throw new Error(`gcloud ${args.join(' ')} 실패 (exit ${res.status})`);
+    }
+  }
+  return { ok: true, dryRun: false, ...plan };
+}
+
 function parseCliArgs(argv) {
   const positionals = [];
   const flags = {};
@@ -609,7 +679,20 @@ function runCli(argv = process.argv.slice(2)) {
     return;
   }
 
-  console.error(`알 수 없는 명령입니다: ${cmd} (지원: sync, new, list, validate)`);
+  if (cmd === 'publish') {
+    const slug = positionals[1] || '';
+    const out = publishExperiments({
+      experimentsDir,
+      slug,
+      bucket: typeof flags.bucket === 'string' ? flags.bucket : (process.env.PLAYHUB_EXPERIMENTS_BUCKET || DEFAULT_GCS_BUCKET),
+      prefix: typeof flags.prefix === 'string' ? flags.prefix : (process.env.PLAYHUB_EXPERIMENTS_PREFIX || DEFAULT_GCS_PREFIX),
+      dryRun: flags['dry-run'] === true,
+    });
+    console.log(JSON.stringify(out, null, 2));
+    return;
+  }
+
+  console.error(`알 수 없는 명령입니다: ${cmd} (지원: sync, new, list, validate, publish)`);
   process.exitCode = 1;
 }
 

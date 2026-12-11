@@ -77,17 +77,26 @@
     </section>
 
     <section class="card">
-      <h2>1. 빠른 시작 (CLI 스캐폴딩)</h2>
+      <h2>1. 빠른 시작 (CLI 스캐폴딩 &amp; 페이지 단독 게시)</h2>
       <pre><code># 새 실험 하위 폴더 생성 + manifest.json 자동 갱신
 npm run experiments:new -- my-benchmark --category report --title "물리 벤치마크 v2" --tags physics,perf
 
 # 기존 폴더 수정·직접 추가 후 인덱스 동기화 및 검증
 npm run experiments:sync
 npm run experiments:validate
-npm run experiments:list</code></pre>
+npm run experiments:list
+
+# Hub 재배포 없이 페이지만 단독 업로드 (로컬 즉시 또는 Hub-Experiments push)
+npm run experiments:publish -- my-benchmark   # 특정 폴더만 3~5초 업로드
+npm run experiments:publish                   # /Experiments 전체 동기화
+git push origin Hub-Experiments               # GitHub Actions 15초 자동 동기화</code></pre>
       <p>
         <code>experiment.json</code>을 따로 작성하지 않고 <code>hub/web/user/Experiments/&lt;폴더명&gt;/index.html</code>만 배치해도
         <code>&lt;title&gt;</code>과 <code>&lt;meta name="description"&gt;</code>을 자동으로 추출해 포털 목록에 등록합니다.
+      </p>
+      <p>
+        Cloud Run <code>playhub-hub</code>는 <code>/Experiments/*</code> 요청을 <strong>GCS 오버레이(<code>gs://playhub-dev-deploy-2611/experiments/</code>)</strong>에서 우선 서빙하므로,
+        <code>PlayHub-Platform</code> 머지나 Hub 컨테이너 재빌드 없이 <strong>페이지만 단독으로 즉시 반영</strong>됩니다.
       </p>
     </section>
 
@@ -129,7 +138,7 @@ npm run experiments:list</code></pre>
         미지원 확장자가 포함되면 <code>npm run experiments:validate</code>가 경고를 출력합니다.
       </p>
       <p class="ok">
-        .html · .js · .mjs · .css · .json · .svg · .png · .jpg · .jpeg · .webp · .ico · .xml · .txt · .woff2 · .mp3 · .ogg · .wasm · .pck
+        .html · .js · .mjs · .css · .json · .svg · .png · .jpg · .jpeg · .webp · .gif · .ico · .xml · .txt · .md · .csv · .pdf · .woff · .woff2 · .ttf · .mp3 · .ogg · .mp4 · .webm · .glb · .gltf · .wasm · .pck
       </p>
     </section>
   </main>
