@@ -106,6 +106,7 @@ private data class CatalogGame(
     val accentStart: String = "#14532D",
     val accentEnd: String = "#111315",
     val tagCode: String = "3D",
+    val coverUrl: String? = null,
     val deployMode: String = "singleplay",
     val multiplayerWsUrl: String? = null
 )
@@ -140,6 +141,7 @@ class MainActivity : Activity() {
     private data class NavTabViews(val root: LinearLayout, val icon: ImageView, val label: TextView)
 
     private lateinit var authStore: AuthSessionStore
+    private lateinit var thumbnailLoader: GameThumbnailLoader
     private lateinit var profile: AuthProfile
     private lateinit var activeFarm: FarmCluster
     private var activeTab: HubTab = HubTab.HOME
@@ -311,7 +313,8 @@ class MainActivity : Activity() {
                 minAppVersionCode = 1,
                 accentStart = "#0E5A3B",
                 accentEnd = "#14221C",
-                tagCode = "3D"
+                tagCode = "3D",
+                coverUrl = "$base/games/survivor-arena-g2/assets/cover.png"
             ),
             CatalogGame(
                 id = "match3-garden",
@@ -330,7 +333,8 @@ class MainActivity : Activity() {
                 minAppVersionCode = 1,
                 accentStart = "#0E7490",
                 accentEnd = "#122129",
-                tagCode = "WEB"
+                tagCode = "WEB",
+                coverUrl = "$base/games/match3-garden/assets/cover-v2.png"
             )
         )
         if (FarmServerRegistry.isSelectorAllowed(BuildConfig.BUILD_STAGE, BuildConfig.ALLOW_FARM_SELECTOR)) {
@@ -363,6 +367,7 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         authStore = AuthSessionStore(this)
+        thumbnailLoader = GameThumbnailLoader(this)
         profile = authStore.loadOrCreateGuest()
         activeFarm = FarmServerRegistry.loadActive(
             context = this,
@@ -440,6 +445,7 @@ class MainActivity : Activity() {
     override fun onDestroy() {
         super.onDestroy()
         releaseInlineGodotPreview()
+        thumbnailLoader.shutdown()
         ioExecutor.shutdownNow()
         probeExecutor.shutdownNow()
     }
@@ -563,6 +569,7 @@ class MainActivity : Activity() {
                         accentStart = st.startHex,
                         accentEnd = st.endHex,
                         tagCode = if (item.runtime == "godot-pck") (item.requiredEngineVersion ?: "3D") else "WEB",
+                        coverUrl = item.coverUrl,
                         deployMode = item.deployMode,
                         multiplayerWsUrl = item.multiplayerWsUrl
                     )
@@ -1321,14 +1328,17 @@ class MainActivity : Activity() {
         heightDp: Int,
         compat: com.playhub.aos.runtime.VersionCompatibilityResult,
         cached: Boolean,
-        friendOverlayText: String? = null
+        friendOverlayText: String? = null,
+        widthHintDp: Int = 244
     ): FrameLayout = FrameLayout(this).apply {
         background = gradientThumb(game.accentStart, game.accentEnd, 8)
+        clipToOutline = true
         layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(heightDp))
 
-        addView(View(context).apply {
+        val decorCircle = View(context).apply {
             background = ovalBg("#22FFFFFF")
-        }, FrameLayout.LayoutParams(dp(heightDp), dp(heightDp), Gravity.END or Gravity.BOTTOM).apply {
+        }
+        addView(decorCircle, FrameLayout.LayoutParams(dp(heightDp), dp(heightDp), Gravity.END or Gravity.BOTTOM).apply {
             rightMargin = -dp(heightDp / 3)
             bottomMargin = -dp(heightDp / 3)
         })
@@ -1349,6 +1359,41 @@ class MainActivity : Activity() {
             })
         }
         addView(centerCol, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER))
+
+        val coverImage = ImageView(context).apply {
+            scaleType = ImageView.ScaleType.CENTER_CROP
+            visibility = View.GONE
+        }
+        addView(coverImage, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+
+        val scrim = View(context).apply {
+            background = GradientDrawable(
+                GradientDrawable.Orientation.TOP_BOTTOM,
+                intArrayOf(
+                    Color.parseColor("#55000000"),
+                    Color.parseColor("#00000000"),
+                    Color.parseColor("#66000000")
+                )
+            )
+            visibility = View.GONE
+        }
+        addView(scrim, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+
+        val reqW = dp(widthHintDp).coerceAtLeast(240)
+        val reqH = dp(heightDp).coerceAtLeast(140)
+        thumbnailLoader.load(game.coverUrl, coverImage, reqW, reqH) { loaded ->
+            if (loaded) {
+                coverImage.visibility = View.VISIBLE
+                scrim.visibility = View.VISIBLE
+                centerCol.visibility = View.GONE
+                decorCircle.visibility = View.GONE
+            } else {
+                coverImage.visibility = View.GONE
+                scrim.visibility = View.GONE
+                centerCol.visibility = View.VISIBLE
+                decorCircle.visibility = View.VISIBLE
+            }
+        }
 
         val topBadgeText = when {
             !compat.compatible -> "엔진 ${game.requiredEngineVersion} 필요"
@@ -1442,7 +1487,7 @@ class MainActivity : Activity() {
             }
             setOnClickListener { handleTap() }
 
-            addView(buildGameThumbnail(game, thumbHeight, compat, cached, friendOverlayText))
+            addView(buildGameThumbnail(game, thumbHeight, compat, cached, friendOverlayText, widthHintDp = widthDp ?: 176))
 
             val meta = LinearLayout(context).apply {
                 orientation = LinearLayout.VERTICAL
@@ -2705,15 +2750,29 @@ class MainActivity : Activity() {
                         bottomMargin = dp(14)
                     }
                     setOnClickListener { openExperienceDetail(playingGame) }
-                    addView(TextView(context).apply {
-                        text = playingGame.tagCode
-                        textSize = 13f
-                        typeface = Typeface.DEFAULT_BOLD
-                        gravity = Gravity.CENTER
-                        setTextColor(Color.WHITE)
+                    val miniThumbWrap = FrameLayout(context).apply {
                         background = gradientThumb(playingGame.accentStart, playingGame.accentEnd, 8)
+                        clipToOutline = true
                         layoutParams = LinearLayout.LayoutParams(dp(64), dp(38)).apply { rightMargin = dp(10) }
-                    })
+                        val fallbackLabel = TextView(context).apply {
+                            text = playingGame.tagCode
+                            textSize = 12f
+                            typeface = Typeface.DEFAULT_BOLD
+                            gravity = Gravity.CENTER
+                            setTextColor(Color.WHITE)
+                        }
+                        addView(fallbackLabel, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+                        val miniImg = ImageView(context).apply {
+                            scaleType = ImageView.ScaleType.CENTER_CROP
+                            visibility = View.GONE
+                        }
+                        addView(miniImg, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+                        thumbnailLoader.load(playingGame.coverUrl, miniImg, dp(128), dp(80)) { loaded ->
+                            miniImg.visibility = if (loaded) View.VISIBLE else View.GONE
+                            fallbackLabel.visibility = if (loaded) View.GONE else View.VISIBLE
+                        }
+                    }
+                    addView(miniThumbWrap)
                     addView(LinearLayout(context).apply {
                         orientation = LinearLayout.VERTICAL
                         layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
@@ -3734,7 +3793,7 @@ class MainActivity : Activity() {
             background = roundedBg(StitchColors.SURFACE_CONTAINER, StitchColors.OUTLINE_VARIANT, 16)
             setPadding(dp(16), dp(16), dp(16), dp(16))
 
-            val thumbWrap = buildGameThumbnail(game, 164, compat, cached)
+            val thumbWrap = buildGameThumbnail(game, 164, compat, cached, widthHintDp = 360)
             thumbWrap.addView(FrameLayout(context).apply {
                 background = ovalBg("#CC111315")
                 addView(iconView(R.drawable.ic_close, 18, StitchColors.ON_SURFACE), FrameLayout.LayoutParams(dp(18), dp(18), Gravity.CENTER))
@@ -4038,6 +4097,7 @@ class MainActivity : Activity() {
 
     private fun onFarmChanged(next: FarmCluster) {
         activeFarm = next
+        thumbnailLoader.clearMemoryCache()
         remoteCatalog = null
         remoteSocialProfile = null
         remoteFriends = emptyList()
