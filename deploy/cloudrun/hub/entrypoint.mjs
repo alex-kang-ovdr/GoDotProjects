@@ -49,17 +49,27 @@ const MIME = {
   '.jpg': 'image/jpeg',
   '.jpeg': 'image/jpeg',
   '.webp': 'image/webp',
+  '.gif': 'image/gif',
   '.ico': 'image/x-icon',
   '.xml': 'application/xml; charset=utf-8',
   '.txt': 'text/plain; charset=utf-8',
+  '.md': 'text/markdown; charset=utf-8',
+  '.csv': 'text/csv; charset=utf-8',
+  '.pdf': 'application/pdf',
+  '.woff': 'font/woff',
   '.woff2': 'font/woff2',
+  '.ttf': 'font/ttf',
   '.mp3': 'audio/mpeg',
   '.ogg': 'audio/ogg',
+  '.mp4': 'video/mp4',
+  '.webm': 'video/webm',
+  '.glb': 'model/gltf-binary',
+  '.gltf': 'model/gltf+json',
   '.wasm': 'application/wasm',
   '.pck': 'application/octet-stream',
 };
 
-const COMPRESSIBLE = new Set(['.html', '.js', '.mjs', '.css', '.json', '.svg', '.xml', '.txt', '.wasm']);
+const COMPRESSIBLE = new Set(['.html', '.js', '.mjs', '.css', '.json', '.svg', '.xml', '.txt', '.md', '.csv', '.gltf', '.wasm']);
 const STRIP_HEADERS = new Set([
   'x-playhub-internal-secret',
   'x-playhub-user',
@@ -638,7 +648,7 @@ export function serveStatic(req, res, staticRoot, options = {}) {
     }
   }
   if (!fs.existsSync(target) || !fs.statSync(target).isFile()) {
-    res.writeHead(404);
+    res.writeHead(404, { 'Cache-Control': 'no-store', 'CDN-Cache-Control': 'no-store' });
     res.end('Not found');
     return;
   }
@@ -646,7 +656,7 @@ export function serveStatic(req, res, staticRoot, options = {}) {
   const ext = path.extname(real).toLowerCase();
   const mime = MIME[ext];
   if (!real.startsWith(staticRoot + path.sep) || !mime) {
-    res.writeHead(404);
+    res.writeHead(404, { 'Cache-Control': 'no-store', 'CDN-Cache-Control': 'no-store' });
     res.end('Not found');
     return;
   }
@@ -739,6 +749,139 @@ export function serveStatic(req, res, staticRoot, options = {}) {
   else fs.createReadStream(real).pipe(res);
 }
 
+export function createExperimentsGcsOverlay({
+  bucket = '',
+  prefix = 'experiments',
+  fetchImpl = globalThis.fetch,
+  getAccessToken = null,
+} = {}) {
+  const cleanBucket = String(bucket || '').trim();
+  if (!cleanBucket || !/^[a-z0-9][a-z0-9._-]{1,61}[a-z0-9]$/.test(cleanBucket)) {
+    return null;
+  }
+  const cleanPrefix = String(prefix || 'experiments').replace(/^\/+|\/+$/g, '');
+  let cachedToken = null;
+  let cachedTokenExp = 0;
+
+  async function resolveToken() {
+    if (typeof getAccessToken === 'function') return getAccessToken();
+    const nowMs = Date.now();
+    if (cachedToken && nowMs < cachedTokenExp - 60_000) return cachedToken;
+    const res = await fetchImpl('http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/token', {
+      headers: { 'Metadata-Flavor': 'Google' },
+    });
+    if (!res.ok) throw new Error(`GCS_METADATA_TOKEN_FAILED (${res.status})`);
+    const data = await res.json();
+    cachedToken = data.access_token;
+    cachedTokenExp = nowMs + (Number(data.expires_in) || 300) * 1000;
+    return cachedToken;
+  }
+
+  function resolveRelativeObject(rawPathname) {
+    let decoded;
+    try {
+      decoded = decodeURIComponent(rawPathname);
+    } catch {
+      return { error: 400 };
+    }
+    if (decoded !== '/Experiments' && !decoded.startsWith('/Experiments/')) return null;
+    const tail = decoded === '/Experiments' ? '' : decoded.slice('/Experiments/'.length);
+    if (tail.includes('\0') || tail.includes('\\')) return { error: 400 };
+    const trimmed = tail.replace(/^\/+/, '');
+    const rawParts = trimmed ? trimmed.split('/') : [];
+    const hadTrailingSlash = decoded.endsWith('/');
+    const parts = rawParts.filter(Boolean);
+    if (parts.some(p => p === '.' || p === '..' || p.startsWith('.'))) return { error: 400 };
+
+    let rel;
+    if (parts.length === 0) {
+      rel = 'index.html';
+    } else if (hadTrailingSlash || !path.posix.extname(parts[parts.length - 1])) {
+      rel = `${parts.join('/')}/index.html`;
+    } else {
+      rel = parts.join('/');
+    }
+    const ext = path.posix.extname(rel).toLowerCase();
+    const mime = MIME[ext];
+    if (!mime) return { error: 404 };
+    const objectName = cleanPrefix ? `${cleanPrefix}/${rel}` : rel;
+    return { rel, ext, mime, objectName };
+  }
+
+  async function tryServe(req, res, pathname) {
+    if (pathname !== '/Experiments' && !pathname.startsWith('/Experiments/')) return false;
+    if (!['GET', 'HEAD'].includes(req.method || '')) {
+      res.writeHead(405, { Allow: 'GET, HEAD', 'Cache-Control': 'no-store' });
+      res.end();
+      return true;
+    }
+    const resolved = resolveRelativeObject(pathname);
+    if (!resolved) return false;
+    if (resolved.error) {
+      res.writeHead(resolved.error, { 'Cache-Control': 'no-store', 'CDN-Cache-Control': 'no-store' });
+      res.end(resolved.error === 400 ? 'Bad request' : 'Not found');
+      return true;
+    }
+    try {
+      const token = await resolveToken();
+      const url = `https://storage.googleapis.com/storage/v1/b/${encodeURIComponent(cleanBucket)}/o/${encodeURIComponent(resolved.objectName)}?alt=media`;
+      const gcsRes = await fetchImpl(url, {
+        method: 'GET',
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (gcsRes.status === 404) return false;
+      if (!gcsRes.ok) {
+        console.error(`[experiments_gcs] upstream ${gcsRes.status} for ${resolved.objectName}`);
+        return false;
+      }
+      const rawBuf = Buffer.from(await gcsRes.arrayBuffer());
+      const hash = crypto.createHash('sha256').update(rawBuf).digest('hex').slice(0, 16);
+      const etag = `W/"gcs-${hash}"`;
+      const isDynamic = ['.html', '.json', '.js', '.mjs', '.css'].includes(resolved.ext);
+      const headers = {
+        'Content-Type': resolved.mime,
+        'X-Content-Type-Options': 'nosniff',
+        'Referrer-Policy': 'strict-origin-when-cross-origin',
+        'X-PlayHub-Experiments-Source': 'gcs',
+        'Cache-Control': isDynamic ? 'no-cache' : 'public, max-age=60, must-revalidate',
+        'CDN-Cache-Control': 'no-store',
+        ETag: etag,
+      };
+      const inm = String(req.headers['if-none-match'] || '').trim();
+      if (inm === etag) {
+        delete headers['Content-Type'];
+        res.writeHead(304, headers);
+        res.end();
+        return true;
+      }
+      const acceptEncoding = String(req.headers['accept-encoding'] || '');
+      const encoding = COMPRESSIBLE.has(resolved.ext) && rawBuf.length >= 1024
+        ? (/\bbr\b/i.test(acceptEncoding) ? 'br' : (/\bgzip\b/i.test(acceptEncoding) ? 'gzip' : null))
+        : null;
+      let outBuf = rawBuf;
+      if (encoding) {
+        const compressed = encoding === 'br'
+          ? zlib.brotliCompressSync(rawBuf, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 4, [zlib.constants.BROTLI_PARAM_SIZE_HINT]: rawBuf.length } })
+          : zlib.gzipSync(rawBuf, { level: 6 });
+        if (compressed.length < rawBuf.length) {
+          outBuf = compressed;
+          headers['Content-Encoding'] = encoding;
+          headers.Vary = 'Accept-Encoding';
+        }
+      }
+      headers['Content-Length'] = outBuf.length;
+      res.writeHead(200, headers);
+      res.end(req.method === 'HEAD' ? undefined : outBuf);
+      return true;
+    } catch (err) {
+      console.error(`[experiments_gcs] fallback to local static (${resolved.objectName}):`, err?.message || err);
+      return false;
+    }
+  }
+
+  return { bucket: cleanBucket, prefix: cleanPrefix, resolveRelativeObject, tryServe };
+}
+
 const isDirectExecution =
   Boolean(process.argv[1]) && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 
@@ -822,6 +965,13 @@ if (isDirectExecution) {
   };
 
   const isCloudRunDev = Boolean(process.env.K_SERVICE) && String(process.env.PLAYHUB_CHANNEL || '').trim().toLowerCase() === 'dev';
+  const experimentsBucket = (process.env.PLAYHUB_EXPERIMENTS_BUCKET || (String(process.env.PLAYHUB_CHANNEL || '').trim().toLowerCase() === 'dev' ? (process.env.PLAYHUB_GAME_DEPLOY_BUCKET || '') : '')).trim();
+  const experimentsOverlay = ROLE === 'public' && experimentsBucket
+    ? createExperimentsGcsOverlay({
+        bucket: experimentsBucket,
+        prefix: (process.env.PLAYHUB_EXPERIMENTS_PREFIX || 'experiments').trim(),
+      })
+    : null;
   let requestsTotal = 0;
   let bytesOut = 0;
 
@@ -993,11 +1143,23 @@ if (isDirectExecution) {
       }
     }
 
-    if (pathname.startsWith('/api/') || (ROLE === 'public' && (pathname.startsWith('/play-ugc/') || pathname.startsWith('/live-games/')))) {
+    if (pathname.startsWith('/api/') || (ROLE === 'public' && (pathname.startsWith('/play-ugc/') || pathname.startsWith('/ugc-media/') || pathname.startsWith('/live-games/')))) {
       if (ROLE === 'public') allowCloudRunSameHostOrigin(req, config.userOrigins);
       stripSpoofedHeaders(req);
       if (pathname.startsWith('/api/') && !pathname.startsWith('/api/deploy/')) attachEdgeCompressionAndEtag(req, res, pathname);
       apiHandler(req, res);
+      return;
+    }
+
+    if (ROLE === 'public' && experimentsOverlay && (pathname === '/Experiments' || pathname.startsWith('/Experiments/'))) {
+      void experimentsOverlay.tryServe(req, res, pathname).then(served => {
+        if (!served && !res.headersSent) {
+          serveStatic(req, res, staticRoot, {
+            publicOrigin: resolvePublicOrigin(req, config.userBaseUrl),
+            searchIndexingEnabled: config.searchIndexingEnabled === true,
+          });
+        }
+      });
       return;
     }
 

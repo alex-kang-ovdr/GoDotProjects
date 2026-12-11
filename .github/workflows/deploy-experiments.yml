@@ -1,0 +1,89 @@
+name: Deploy Hub Experiments (Page-Only GCS Sync)
+
+on:
+  push:
+    branches:
+      - Hub-Experiments
+    paths:
+      - 'hub/web/user/Experiments/**'
+      - 'hub/tools/experiments.mjs'
+  workflow_dispatch:
+    inputs:
+      slug:
+        description: '특정 하위 폴더만 단독 업로드 (비우면 /Experiments 전체 동기화)'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+  id-token: write
+
+env:
+  DEV_HUB_PROJECT: playhub-dev-2611
+  EXPERIMENTS_BUCKET: playhub-dev-deploy-2611
+  EXPERIMENTS_PREFIX: experiments
+  DEFAULT_WIF_PROVIDER: projects/88778617121/locations/global/workloadIdentityPools/github-actions-pool/providers/github-oidc
+  DEFAULT_CI_SA: github-ci-deployer@playhub-dev-2611.iam.gserviceaccount.com
+
+concurrency:
+  group: hub-experiments-gcs-sync
+  cancel-in-progress: false
+
+jobs:
+  sync-experiments:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Sync & validate Experiments manifest
+        run: |
+          node hub/tools/experiments.mjs sync
+          node hub/tools/experiments.mjs validate
+          node hub/tools/experiments.mjs list
+
+      - name: Authenticate to Google Cloud (WIF)
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ secrets.GCP_WIF_PROVIDER || env.DEFAULT_WIF_PROVIDER }}
+          service_account: ${{ secrets.GCP_CI_SERVICE_ACCOUNT || env.DEFAULT_CI_SA }}
+
+      - uses: google-github-actions/setup-gcloud@v2
+
+      - name: Upload Experiments static files to GCS overlay (no Hub rebuild)
+        env:
+          INPUT_SLUG: ${{ inputs.slug || '' }}
+        run: |
+          set -euo pipefail
+          TARGET="gs://${EXPERIMENTS_BUCKET}/${EXPERIMENTS_PREFIX}"
+          if [[ -n "${INPUT_SLUG}" ]]; then
+            if [[ ! "${INPUT_SLUG}" =~ ^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$ ]]; then
+              echo "Invalid slug: ${INPUT_SLUG}" >&2
+              exit 1
+            fi
+            SRC_DIR="hub/web/user/Experiments/${INPUT_SLUG}"
+            if [[ ! -d "${SRC_DIR}" ]]; then
+              echo "Experiment folder not found: ${SRC_DIR}" >&2
+              exit 1
+            fi
+            gcloud storage rsync -r --delete-unmatched-destination-objects "${SRC_DIR}" "${TARGET}/${INPUT_SLUG}"
+            gcloud storage cp "hub/web/user/Experiments/manifest.json" "${TARGET}/manifest.json"
+            echo "Uploaded single experiment: https://playhub-dev-2611.web.app/Experiments/${INPUT_SLUG}/"
+          else
+            gcloud storage rsync -r --delete-unmatched-destination-objects "hub/web/user/Experiments" "${TARGET}"
+            echo "Synced all experiments: https://playhub-dev-2611.web.app/Experiments/"
+          fi
+
+      - name: Verify live /Experiments responds HTTP 200 from GCS overlay
+        env:
+          INPUT_SLUG: ${{ inputs.slug || '' }}
+        run: |
+          set -euo pipefail
+          CHECK_PATH="/Experiments/"
+          if [[ -n "${INPUT_SLUG}" ]]; then
+            CHECK_PATH="/Experiments/${INPUT_SLUG}/"
+          fi
+          curl -fsSI "https://playhub-hub-88778617121.us-west1.run.app${CHECK_PATH}" | tee /tmp/exp-hdr.txt
+          grep -i "x-playhub-experiments-source: gcs" /tmp/exp-hdr.txt
