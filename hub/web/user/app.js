@@ -135,6 +135,33 @@
   function markAuthStale(){if(!state.session||state.authStale)return;state.authStale=true;state.events=[];if(state.active&&!state.active.local){heartbeat(state.active);state.active.authPreviousSaveBlocked=state.active.saveBlocked;state.active.saveBlocked=true;state.active.port?.postMessage({type:'host_pause'});saveStatus('로그인 상태가 바뀌었거나 만료됐어요. 서버 연결을 확인해 주세요.',true);}if(state.view==='create')renderCreator();else updateAccount();banner('로그인 상태를 다시 확인해야 합니다. 이전 기록을 다른 계정에 자동 적용하지 않습니다.');}
   let ssoController=null;
   let pendingLoginAction=null;
+  let ugcMediaCleanup=null;
+  async function refreshCatalogFromServer(){
+    if(state.limited)return;
+    try{
+      const res=await api('/api/games',{timeout:6000});
+      if(Array.isArray(res?.games)){
+        trustLiveGames(res.games);
+        state.games=res.games.filter(isPublicGame).map(normalizeGame);
+      }
+    }catch(_){}
+  }
+  function mountAccountUgcMedia(){
+    const host=$('account-ugc-section');
+    if(!host)return;
+    if(typeof ugcMediaCleanup==='function'){try{ugcMediaCleanup();}catch(_){}ugcMediaCleanup=null;}
+    const canManage=state.session?.kind==='registered'&&!state.limited&&!state.authStale;
+    host.hidden=!canManage;
+    if(!canManage){host.replaceChildren();return;}
+    if(state.view==='account'){
+      ugcMediaCleanup=window.PlayHubUgcMedia?.mount(host,{
+        api,
+        toast,
+        session:state.session,
+        onCatalogChanged:refreshCatalogFromServer
+      })||null;
+    }
+  }
   function updateAccount(){
     const session=state.session;
     const registered=session?.kind==='registered';
@@ -174,6 +201,7 @@
     }
     ssoController?.update();
     updateWishlistControls();
+    if(state.view==='account')mountAccountUgcMedia();
   }
   function accountHelp(canSignIn,canNaver=false,canEmail=false){
     if(state.authStale)return '서버 연결을 확인한 뒤 계정을 다시 불러올 수 있습니다.';
@@ -606,9 +634,27 @@
     if(!state.limited&&isLocalDevExperimentEnabled())void window.PlayHubShorts?.mountCreatorDashboard($('wishlist-shorts-root'),{api,toast,session:state.session,compact:true});
   }
   function empty(title,message){stopImpressions();$('app').innerHTML=`<section class="empty-state"><h1>${esc(title)}</h1><p>${esc(message)}</p><a class="button primary" href="/" data-home>게임 목록으로</a></section>`;}
-  async function ensureManifest(id){
-    if(state.allMetadata.has(id)||!/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/.test(id))return state.allMetadata.get(id)||null;
-    try{const r=await fetch(`/games/${id}/game.manifest.json`);if(!r.ok)return null;const m=await r.json();if(m.id!==id)return null;state.allMetadata.set(id,m);return m;}catch(_){return null;}
+  const LIVE_GAME_ENTRY_RE=/^\/live-games\/([a-z][a-z0-9]*(?:-[a-z0-9]+)*)\/(rel_[a-z0-9_-]{6,48})\/index\.html$/;
+  function liveManifestUrl(id,entryUrl){
+    if(typeof entryUrl!=='string')return null;
+    const match=LIVE_GAME_ENTRY_RE.exec(entryUrl.split(/[?#]/)[0]);
+    return match&&match[1]===id?`/live-games/${match[1]}/${match[2]}/game.manifest.json`:null;
+  }
+  function trustLiveGames(records){
+    for(const rec of records||[]){
+      if(rec&&isPublicGame(rec)&&liveManifestUrl(rec.id,rec.entryUrl))state.trusted.add(rec.id);
+    }
+  }
+  async function ensureManifest(id,entryUrl=''){
+    if(!/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/.test(id))return null;
+    const liveUrl=liveManifestUrl(id,entryUrl||state.games.find(g=>g.id===id)?.entryUrl||'');
+    const existing=state.allMetadata.get(id);
+    if(existing&&(!liveUrl||existing.__sourceUrl===liveUrl))return existing;
+    const urls=liveUrl?[liveUrl,`/games/${id}/game.manifest.json`]:[`/games/${id}/game.manifest.json`];
+    for(const url of urls){
+      try{const r=await fetch(url);if(!r.ok)continue;const m=await r.json();if(m.id!==id)continue;Object.defineProperty(m,'__sourceUrl',{value:url,enumerable:false});state.allMetadata.set(id,m);return m;}catch(_){}
+    }
+    return existing||null;
   }
   async function renderDetail(id,route){let game=state.games.find(g=>g.id===id);if(!game){
     await ensureManifest(id);
@@ -618,8 +664,8 @@
     return;}
     const detailRelease=new URLSearchParams(location.search).get('release')||'';
     const gameApiQuery=detailRelease?`?release=${encodeURIComponent(detailRelease)}`:'';
-    const manifestPromise=ensureManifest(id);
-    if(!state.limited){try{const liveData=await api('/api/games/'+encodeURIComponent(id)+gameApiQuery);if(liveData&&liveData.id===id)Object.assign(game,normalizeGame(liveData));}catch(error){if(route!==state.route)return;if(error.status===404){empty('지금은 쉬고 있는 게임이에요','운영자가 이 게임의 공개를 중단했습니다. 다른 게임을 만나보세요.');return;}banner('서버의 최신 게임 상태를 확인하지 못했습니다. 게임 시작 때 다시 확인합니다.');}}
+    const manifestPromise=ensureManifest(id,game.entryUrl);
+    if(!state.limited){try{const liveData=await api('/api/games/'+encodeURIComponent(id)+gameApiQuery);if(liveData&&liveData.id===id){Object.assign(game,normalizeGame(liveData));trustLiveGames([game]);if(liveManifestUrl(id,game.entryUrl))await ensureManifest(id,game.entryUrl);}}catch(error){if(route!==state.route)return;if(error.status===404){empty('지금은 쉬고 있는 게임이에요','운영자가 이 게임의 공개를 중단했습니다. 다른 게임을 만나보세요.');return;}banner('서버의 최신 게임 상태를 확인하지 못했습니다. 게임 시작 때 다시 확인합니다.');}}
     await manifestPromise;
     if(route!==state.route)return;
     if(state.allMetadata.has(id)){const updated=normalizeGame(game);Object.assign(game,updated);}
@@ -672,6 +718,7 @@
           </div>
           <div id="game-info" class="detail-info">
             <div id="detail-shorts-root"></div>
+            ${game.screenshots?.length?`<section class="detail-screenshots" data-testid="detail-screenshots"><h2>스크린샷</h2><div class="detail-screenshot-grid">${game.screenshots.map(src=>`<a href="${esc(src)}" target="_blank" rel="noopener"><img src="${esc(src)}" alt="${esc(game.title)} 스크린샷" loading="lazy" decoding="async"></a>`).join('')}</div></section>`:''}
             <section><h2>플레이 방법</h2><p>${esc(game.instructions)}</p></section>
             <section><h2>게임 목표</h2><p>${esc(game.rules)}</p></section>
           </div>
@@ -1018,8 +1065,9 @@
     else if(state.view==='account'){
       stopImpressions();
       $('app').replaceChildren();
-      meta('내 계정 | PLAY HUB','로그인 계정, 게스트 기록, 언어 설정을 관리하세요.','/?view=account');
+      meta('내 계정 | PLAY HUB','로그인 계정, 게스트 기록, 언어 설정, UGC 게임 이미지를 관리하세요.','/?view=account');
       updateAccount();
+      mountAccountUgcMedia();
     }
   }
   async function navigate(path){
@@ -1073,6 +1121,7 @@
   function accumulate(a,now=performance.now()){a.activeMs+=Rules.activeDelta(a,now,!document.hidden);a.lastTick=now;}
   function heartbeat(a){if(!a?.ready)return;accumulate(a);const delta=Math.floor(a.activeMs);if(delta<=0)return;a.activeMs-=delta;playEvent(a,'play_heartbeat',{sequence:a.sequence++,active_delta_ms:delta,document_visible:true,paused:false,game_updating:true});}
   async function allowLocal(game){
+    if(liveManifestUrl(game.id,game.entryUrl)&&!state.allMetadata.has(game.id))await ensureManifest(game.id,game.entryUrl);
     if(!state.trusted.has(game.id)||!state.allMetadata.has(game.id))throw new Error('이 게임은 검증된 로컬 카탈로그에 없어 오프라인으로 실행할 수 없습니다.');
     try{await api('/api/games/'+encodeURIComponent(game.id),{timeout:2500});}catch(error){if(!Rules.allowsLocal(error))throw error;}
   }
@@ -1424,6 +1473,7 @@
     try{const [session,data]=await Promise.all([api('/api/session'),api('/api/games')]);
       if(state.limited||state.authStale||!state.session){const confirmed=await api('/api/session');if(!Rules.sameSession(session,confirmed)){state.limited=true;state.events=[];if(state.active?.local||state.session?.kind==='anonymous')state.authStale=false;updateAccount();throw new Error('세션 쿠키가 유지되지 않아 로컬 모드를 계속 사용합니다. 현재 게임과 이 탭의 임시 기록은 유지됩니다.');}}
       const records=(data.games||[]).filter(isPublicGame).map(normalizeGame),ids=new Set(records.map(g=>g.id));
+      trustLiveGames(records);
       const changed=records.length!==state.games.length||records.some((game,i)=>game.id!==state.games[i].id||
         game.publishedOn!==state.games[i].publishedOn||game.updatedOn!==state.games[i].updatedOn);
       const wasLimited=state.limited||state.authStale;
@@ -1452,11 +1502,18 @@
     const localize=value=>typeof value==='string'?value:value?.ko||value?.en||'';
     const assetRoot=`/games/${game.id}/`;
     const rawApiCover=typeof game.coverUrl==='string'?game.coverUrl.trim():'';
-    const isDirectCover=/^(?:\/(?:live-games|play-ugc|games)\/|https:\/\/)/i.test(rawApiCover)&&!rawApiCover.includes('..');
+    const isDirectCover=/^(?:\/(?:ugc-media|live-games|play-ugc|games)\/|https:\/\/)/i.test(rawApiCover)&&!rawApiCover.includes('..');
     const apiCover=rawApiCover.startsWith(assetRoot)?rawApiCover.slice(assetRoot.length):'';
     const cover=manifest.media?.cover||apiCover;
     const safeCover=typeof cover==='string'&&/^(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_.-]+$/.test(cover)&&!cover.includes('..');
     const resolvedCover=isDirectCover?rawApiCover:(assetRoot+(safeCover?cover:'assets/cover.svg'));
+    const rawShots=Array.isArray(game.screenshots)&&game.screenshots.length?game.screenshots:(Array.isArray(manifest.media?.screenshots)?manifest.media.screenshots:[]);
+    const resolvedScreenshots=rawShots.map(s=>{
+      const v=typeof s==='string'?s.trim():'';
+      if(!v||v.includes('..'))return '';
+      if(/^(?:\/(?:ugc-media|live-games|play-ugc|games)\/|https:\/\/)/i.test(v))return v;
+      return /^(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_.-]+$/.test(v)?(assetRoot+v):'';
+    }).filter(Boolean).slice(0,8);
     return {
       id:game.id,
       title:localize(game.title)||localize(manifest.title)||game.id,
@@ -1471,6 +1528,7 @@
       pointerLock:game.pointerLock===true||manifest.capabilities?.pointerLock===true,
       entryUrl:typeof game.entryUrl==='string'?game.entryUrl:undefined,
       cover:resolvedCover,
+      screenshots:resolvedScreenshots,
       publishedOn:game.publishedOn??manifest.publishedOn,
       updatedOn:game.updatedOn??manifest.updatedOn,
     };
@@ -1480,7 +1538,7 @@
     const sessionAndGames=Promise.allSettled([api('/api/session'),api('/api/games')]);
     let localEntries=[];try{const result=await fetch('/catalog/games.json',{cache:'no-cache'});const catalog=await result.json();if(catalog.schemaVersion!==1||!Array.isArray(catalog.entries))throw new Error('잘못된 게임 목록');localEntries=catalog.entries.filter(x=>/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/.test(x.id)&&x.path==='games/'+x.id);state.trusted=new Set(localEntries.filter(x=>x.enabled===true).map(x=>x.id));}catch(_){}
     const sessionResult=await sessionAndGames;if(sessionResult[0].status==='fulfilled')setSession(sessionResult[0].value);
-    let records;if(sessionResult[1].status==='fulfilled'&&Array.isArray(sessionResult[1].value.games)){records=sessionResult[1].value.games;state.limited=!state.session;if(state.limited){banner('세션 쿠키를 사용할 수 없어 로컬 모드로 제공합니다. 이 탭에만 임시 저장되며 서버 저장·통계는 제공되지 않습니다.');updateAccount();}}else{const error=sessionResult[1].reason;if(error&&!Rules.allowsLocal(error))throw error;state.limited=true;await Promise.all(localEntries.map(item=>ensureManifest(item.id)));records=localEntries.filter(x=>x.enabled===true);banner('서버 연결 없이 로컬 모드로 플레이할 수 있습니다. 이 탭의 임시 기록은 서버 저장·통계에 포함되거나 자동 연결되지 않습니다.');updateAccount();}
+    let records;if(sessionResult[1].status==='fulfilled'&&Array.isArray(sessionResult[1].value.games)){records=sessionResult[1].value.games;trustLiveGames(records);state.limited=!state.session;if(state.limited){banner('세션 쿠키를 사용할 수 없어 로컬 모드로 제공합니다. 이 탭에만 임시 저장되며 서버 저장·통계는 제공되지 않습니다.');updateAccount();}}else{const error=sessionResult[1].reason;if(error&&!Rules.allowsLocal(error))throw error;state.limited=true;await Promise.all(localEntries.map(item=>ensureManifest(item.id)));records=localEntries.filter(x=>x.enabled===true);banner('서버 연결 없이 로컬 모드로 플레이할 수 있습니다. 이 탭의 임시 기록은 서버 저장·통계에 포함되거나 자동 연결되지 않습니다.');updateAccount();}
     state.games=records.filter(isPublicGame).map(normalizeGame);
     if(!state.limited&&isLocalDevExperimentEnabled())await window.PlayHubShorts?.loadGamesSummary(api);
     await renderRoute();

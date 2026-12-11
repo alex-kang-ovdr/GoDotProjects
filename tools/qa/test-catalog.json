@@ -6580,6 +6580,24 @@
       "owner": "PlayHub-Platform"
     },
     {
+      "path": "hub/tests/contract.ugc-media-and-impersonation.test.mjs",
+      "tier": "fast",
+      "suites": [
+        "smoke",
+        "component",
+        "hub",
+        "user",
+        "game",
+        "regression"
+      ],
+      "envs": [
+        "local",
+        "dev",
+        "live"
+      ],
+      "owner": "PlayHub-Platform"
+    },
+    {
       "path": "hub/tests/contract.experiments.test.mjs",
       "tier": "fast",
       "suites": [

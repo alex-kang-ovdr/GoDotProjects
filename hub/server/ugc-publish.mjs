@@ -122,8 +122,9 @@ function buildHubGameManifest({ gameId, title, description, release, metadataOve
       indexable: visibility === 'public'
     },
     media: {
-      cover: typeof md.cover === 'string' && !md.cover.includes('..') && !md.cover.startsWith('/') ? md.cover : '',
-      screenshots: Array.isArray(md.screenshots) ? md.screenshots.slice(0, 5) : []
+      cover: typeof md.cover === 'string' && !md.cover.includes('..') && (!md.cover.startsWith('/') || md.cover.startsWith('/ugc-media/')) ? md.cover : '',
+      ...(typeof md.defaultCover === 'string' && !md.defaultCover.includes('..') && !md.defaultCover.startsWith('/') ? { defaultCover: md.defaultCover } : {}),
+      screenshots: Array.isArray(md.screenshots) ? md.screenshots.slice(0, 8) : []
     },
     publishedOn: today,
     updatedOn: today
@@ -877,6 +878,29 @@ export function createUgcPublish({
             visibility,
             nowMs: stamp
           });
+          // Preserve custom uploaded /ugc-media/ cover & screenshots when updating an existing publication
+          const existingForMedia = existingByProject || existingBySlug;
+          if (existingForMedia?.manifest_json) {
+            try {
+              const prevManifest = JSON.parse(existingForMedia.manifest_json);
+              const prevMedia = prevManifest?.media;
+              if (typeof prevMedia?.cover === 'string' && prevMedia.cover.startsWith('/ugc-media/')) {
+                if (gameManifest.media.cover && !gameManifest.media.cover.startsWith('/ugc-media/')) {
+                  gameManifest.media.defaultCover = gameManifest.media.cover;
+                } else if (typeof prevMedia.defaultCover === 'string') {
+                  gameManifest.media.defaultCover = prevMedia.defaultCover;
+                }
+                gameManifest.media.cover = prevMedia.cover;
+              }
+              if (Array.isArray(prevMedia?.screenshots) && prevMedia.screenshots.some(s => typeof s === 'string' && s.startsWith('/ugc-media/'))) {
+                const mergedShots = [...prevMedia.screenshots.filter(s => typeof s === 'string' && s.startsWith('/ugc-media/'))];
+                for (const s of gameManifest.media.screenshots || []) {
+                  if (!mergedShots.includes(s)) mergedShots.push(s);
+                }
+                gameManifest.media.screenshots = mergedShots.slice(0, 8);
+              }
+            } catch {}
+          }
           manifestJson = JSON.stringify(gameManifest);
           deployProfileJson = JSON.stringify(deployProfile);
 

@@ -44,9 +44,9 @@
     "hi": "One-button pixel-art flap arcade with parallax scenery and crisp flight curves."
   },
   "entry": "index.html",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "publishedOn": "2026-11-21",
-  "updatedOn": "2026-11-30",
+  "updatedOn": "2026-12-11",
   "tags": [
     "forge",
     "arcade",
@@ -77,8 +77,10 @@
     "maxSlots": 1
   },
   "media": {
-    "cover": "assets/cover.svg",
-    "screenshots": []
+    "cover": "assets/cover.png",
+    "screenshots": [
+      "assets/cover.png"
+    ]
   },
   "integration": "native-sdk",
   "referenceGame": "PlayForge Template (tappy-chicken)",

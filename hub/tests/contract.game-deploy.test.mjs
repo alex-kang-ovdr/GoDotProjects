@@ -330,3 +330,79 @@ test('GCS LiveGameStorage enforces ifGenerationMatch CAS and translates HTTP 412
     err => err.code === 'CAS_CONFLICT' && err.status === 409
   );
 });
+
+test('Firebase Hosting __session cookie preserves public session for new live-deployed games and isolates admin', async t => {
+  const fx = setupHubFixture({ enabled: true });
+  const { pub: base, adm: adminBase } = await listenApp(fx.app);
+  t.after(async () => { await fx.app.close(); fs.rmSync(fx.dir, { recursive: true, force: true }); });
+
+  // 1. Deploy a brand-new live-only game not present in baked catalog/games.json
+  const { zip, sha256 } = makeGameZip('live-only-tengai');
+  const up = await deployRequest(base, 'POST', '/api/deploy/games/live-only-tengai/uploads', { contentLength: zip.length, sha256 });
+  assert.equal(up.status, 201);
+  const putUrl = `${base}${new URL(up.data.uploadUrl).pathname}${new URL(up.data.uploadUrl).search}`;
+  const putRes = await fetch(putUrl, { method: 'PUT', headers: { 'Content-Type': 'application/zip' }, body: zip });
+  assert.equal(putRes.status, 200);
+  const rel = await deployRequest(base, 'POST', '/api/deploy/games/live-only-tengai/releases', { uploadId: up.data.uploadId, expectedSha256: sha256, channel: 'live' });
+  assert.equal(rel.status, 201);
+
+  // 2. Public /api/session emits both poc_public_session and Firebase __session (Path=/)
+  const s1Res = await fetch(`${base}/api/session`, { headers: { Origin: 'http://127.0.0.1:8080' } });
+  assert.equal(s1Res.status, 200);
+  const setCookies = s1Res.headers.getSetCookie ? s1Res.headers.getSetCookie() : [s1Res.headers.get('set-cookie') || ''];
+  const fbCookie = setCookies.find(c => c.startsWith('__session='));
+  assert.ok(fbCookie && /Path=\/;/.test(fbCookie), `expected __session with Path=/, got: ${JSON.stringify(setCookies)}`);
+  const sessionToken = fbCookie.split(';')[0];
+  const s1 = await s1Res.json();
+
+  // 3. Simulate Firebase Hosting stripping all cookies except __session
+  const s2Res = await fetch(`${base}/api/session`, { headers: { Origin: 'http://127.0.0.1:8080', Cookie: sessionToken } });
+  assert.equal(s2Res.status, 200);
+  const s2 = await s2Res.json();
+  assert.equal(s2.sessionId, s1.sessionId);
+
+  // 4. Launch brand-new live-only game using ONLY __session cookie
+  const playRes = await fetch(`${base}/api/play-sessions`, {
+    method: 'POST',
+    headers: {
+      Origin: 'http://127.0.0.1:8080',
+      Cookie: sessionToken,
+      'Content-Type': 'application/json',
+      'X-CSRF-Token': s2.csrfToken
+    },
+    body: JSON.stringify({ gameId: 'live-only-tengai' })
+  });
+  assert.equal(playRes.status, 201);
+  const play = await playRes.json();
+  assert.equal(play.gameId, 'live-only-tengai');
+  assert.match(play.entryUrl, /^\/live-games\/live-only-tengai\/rel_[a-z0-9_-]+\/index\.html$/);
+
+  // 5. Logout clears __session cookie too
+  const outRes = await fetch(`${base}/api/auth/logout`, {
+    method: 'POST',
+    headers: {
+      Origin: 'http://127.0.0.1:8080',
+      Cookie: sessionToken,
+      'Content-Type': 'application/json',
+      'X-CSRF-Token': s2.csrfToken
+    },
+    body: '{}'
+  });
+  assert.equal(outRes.status, 200);
+  const outCookies = outRes.headers.getSetCookie ? outRes.headers.getSetCookie() : [outRes.headers.get('set-cookie') || ''];
+  assert.ok(outCookies.some(c => c.startsWith('__session=;') && /Max-Age=0/.test(c)), 'logout must clear __session');
+
+  // 6. Admin session must NEVER mirror admin cookie into __session
+  const admRes = await fetch(`${adminBase}/api/admin/session`, { headers: { Origin: 'http://127.0.0.1:8081' } });
+  assert.equal(admRes.status, 200);
+  const admCookies = admRes.headers.getSetCookie ? admRes.headers.getSetCookie() : [admRes.headers.get('set-cookie') || ''];
+  assert.equal(admCookies.some(c => c.startsWith('__session=')), false);
+});
+
+test('Hub user app.js resolves live-games manifest and trusts live-deployed games in fallback mode', () => {
+  const appJs = fs.readFileSync(path.join(hubRoot, 'web', 'user', 'app.js'), 'utf8');
+  assert.match(appJs, /LIVE_GAME_ENTRY_RE/);
+  assert.match(appJs, /function liveManifestUrl\(/);
+  assert.match(appJs, /function trustLiveGames\(/);
+  assert.match(appJs, /\/live-games\/\$\{match\[1\]\}\/\$\{match\[2\]\}\/game\.manifest\.json/);
+});

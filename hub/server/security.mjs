@@ -3,6 +3,7 @@ import { promisify } from 'node:util';
 
 const scrypt = promisify(scryptCallback);
 export const PUBLIC_COOKIE = 'poc_public_session';
+export const FIREBASE_SESSION_COOKIE = '__session';
 export const FORGE_COOKIE = 'poc_forge_session';
 export const ADMIN_COOKIE = 'poc_admin_session';
 export const uid = () => randomUUID();
@@ -23,6 +24,10 @@ export function cookies(req) {
     if (at > 0) { try { result[item.slice(0, at).trim()] = decodeURIComponent(item.slice(at + 1).trim()); } catch {} }
   }
   return result;
+}
+export function publicCookieToken(req) {
+  const parsed = cookies(req);
+  return parsed[PUBLIC_COOKIE] || parsed[FIREBASE_SESSION_COOKIE] || '';
 }
 export function setCookie(res, name, value, secure, maxAge = 2592000, cookiePath = '/api') {
   const line = `${name}=${value}; Path=${cookiePath}; HttpOnly; SameSite=Lax; Max-Age=${maxAge}${secure ? '; Secure' : ''}`;

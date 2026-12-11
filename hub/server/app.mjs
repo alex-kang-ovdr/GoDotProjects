@@ -4,6 +4,7 @@ import { isIP } from 'node:net';
 import { createHubForge, googleIdentityForSession, forgeAccountKey } from './forge-account.mjs';
 import { createCreatorReview } from './creator-review.mjs';
 import { createUgcPublish } from './ugc-publish.mjs';
+import { createUgcMedia } from './ugc-media.mjs';
 import { createGameDeploy } from './game-deploy.mjs';
 import { createAvatarService, mergeGuestAvatar } from './avatar/service.mjs';
 import { createAdminConsole } from './admin-console.mjs';
@@ -37,7 +38,7 @@ import { createHubAgent } from './agent/routes.mjs';
 import { createShorts } from './shorts/routes.mjs';
 import { createDownloads } from './downloads.mjs';
 import { createChangeRequest } from './change-request/routes.mjs';
-import { PUBLIC_COOKIE, FORGE_COOKIE, ADMIN_COOKIE, uid, secret, digest, equal, ApiError, cookies, setCookie, readJson, json, cors, checkPassword, safeString, assertId } from './security.mjs';
+import { PUBLIC_COOKIE, FIREBASE_SESSION_COOKIE, FORGE_COOKIE, ADMIN_COOKIE, uid, secret, digest, equal, ApiError, cookies, publicCookieToken, setCookie, readJson, json, cors, checkPassword, safeString, assertId } from './security.mjs';
 
 const DEFAULT_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const DAY = 86400000;
@@ -108,13 +109,16 @@ export function createApp(input, dependencies = {}) {
     db.prepare('INSERT INTO sessions(id_hash,kind,principal_id,analytics_subject,csrf,admin_authenticated,admin_username,created_at,expires_at,traffic_type,qa_run_id) VALUES(?,?,?,?,?,?,?,?,?,?,?)').run(hash, kind, principal, subject || `a:${uid()}`, csrf, authenticated ? 1 : 0, authenticated ? (config.admin?.username || 'admin') : null, stamp, stamp + ttl,traffic.trafficType || 'live',traffic.qaRunId || null);
     const maxAge = Math.floor(ttl / 1000);
     setCookie(res, cookieName(kind), token, config.secureCookies, maxAge);
-    if (kind === 'public' && (traffic.trafficType || 'live') !== 'qa') {
-      setCookie(res, FORGE_COOKIE, token, config.secureCookies, maxAge, '/forge');
+    if (kind === 'public') {
+      if ((traffic.trafficType || 'live') !== 'qa') {
+        setCookie(res, FORGE_COOKIE, token, config.secureCookies, maxAge, '/forge');
+      }
+      setCookie(res, FIREBASE_SESSION_COOKIE, token, config.secureCookies, maxAge, '/');
     }
     return db.prepare('SELECT * FROM sessions WHERE id_hash=?').get(hash);
   }
   function sessionFor(req, kind) {
-    const token = cookies(req)[cookieName(kind)];
+    const token = kind === 'admin' ? cookies(req)[ADMIN_COOKIE] : publicCookieToken(req);
     if (!token) return null;
     const s = db.prepare('SELECT * FROM sessions WHERE id_hash=? AND kind=?').get(digest(token), kind);
     return s && s.expires_at > now() ? s : null;
@@ -129,15 +133,17 @@ export function createApp(input, dependencies = {}) {
   function revokeSession(s) {
     db.prepare('DELETE FROM sessions WHERE id_hash=?').run(s.id_hash);
     db.prepare('UPDATE play_sessions SET ended_at=COALESCE(ended_at,?) WHERE session_hash=?').run(now(), s.id_hash);
+    try { db.prepare('DELETE FROM admin_creator_impersonations WHERE session_hash=?').run(s.id_hash); } catch {}
   }
   function renewGuestSession(req,res,s) {
     if(!s || !s.principal_id || db.prepare('SELECT kind FROM users WHERE id=?').get(s.principal_id)?.kind!=='guest')return s;
     const stamp=now(),expires=stamp+90*DAY;
     const updated=db.prepare("UPDATE sessions SET expires_at=? WHERE id_hash=? AND kind='public' AND expires_at>?").run(expires,s.id_hash,stamp);
     if(updated.changes!==1)return null;
-    const rawToken=cookies(req)[PUBLIC_COOKIE];
+    const rawToken=publicCookieToken(req);
     setCookie(res,PUBLIC_COOKIE,rawToken,config.secureCookies,90*DAY/1000);
     if (s.traffic_type !== 'qa') setCookie(res,FORGE_COOKIE,rawToken,config.secureCookies,90*DAY/1000,'/forge');
+    setCookie(res,FIREBASE_SESSION_COOKIE,rawToken,config.secureCookies,90*DAY/1000,'/');
     return {...s,expires_at:expires};
   }
   function promote(s,req,res) {
@@ -152,9 +158,10 @@ export function createApp(input, dependencies = {}) {
       const updated=db.prepare('UPDATE sessions SET principal_id=?,expires_at=? WHERE id_hash=? AND expires_at>?').run(userId,expires,current.id_hash,stamp);
       if(updated.changes!==1)throw new ApiError(401,'SESSION_REQUIRED');
     });
-    const rawToken=cookies(req)[PUBLIC_COOKIE];
+    const rawToken=publicCookieToken(req);
     setCookie(res,PUBLIC_COOKIE,rawToken,config.secureCookies,90*DAY/1000);
     if (current.traffic_type !== 'qa') setCookie(res,FORGE_COOKIE,rawToken,config.secureCookies,90*DAY/1000,'/forge');
+    setCookie(res,FIREBASE_SESSION_COOKIE,rawToken,config.secureCookies,90*DAY/1000,'/');
     return { ...current, principal_id: userId,expires_at:expires };
   }
   ensureSsotSchema(db);
@@ -188,6 +195,7 @@ export function createApp(input, dependencies = {}) {
   const forge=createHubForge({config:config.forge,db,requireSession:requireUnsanctionedSession,root:platformRoot,fetchImpl:dependencies.fetch||globalThis.fetch,gateway:forgeGateway});
   const creatorReview=createCreatorReview({config:config.forge,db,requireSession,root:platformRoot,now,audit,forgeGateway});
   const ugcPublish=createUgcPublish({config,db,requireSession,rootDir,now,audit,forgeGateway,artifactStorage:dependencies.artifactStorage||null,env});
+  const ugcMedia=createUgcMedia({config,db,requireSession,hasAdminPrivilege:(s,req)=>hasAdminPrivilege(s,req),now,audit,ugcOrigin:ugcPublish.ugcOrigin});
   const gameDeploy=createGameDeploy({config,rootDir,platformRoot,now,audit,storage:dependencies.liveGameStorage||null,fetchImpl:dependencies.fetch||globalThis.fetch,verifyOidcToken:dependencies.verifyDeployOidcToken||null,env});
   const catalogOptions = {
     ...(ugcPublish.ugcOrigin ? { ugcOrigin: ugcPublish.ugcOrigin } : {}),
@@ -476,6 +484,7 @@ export function createApp(input, dependencies = {}) {
     if (await l10n.publicRoute(req,res,url)) return;
     if (ugcMultiplayer.publicRoute(req,res,url)) return;
     if (await dsControlPlane.publicRoute(req,res,url)) return;
+    if (await ugcMedia.publicRoute(req,res,url)) return;
     if (await ugcPublish.publicRoute(req,res,url)) return;
     if (await creatorReview.publicRoute(req,res,url)) return;
     if (await avatar.publicRoute(req,res,url)) return;
@@ -674,7 +683,7 @@ export function createApp(input, dependencies = {}) {
       json(res,202,answer); return;
     }
     if (path === '/api/auth/logout' && req.method === 'POST') {
-      await readJson(req,4096); revokeSession(s); setCookie(res,PUBLIC_COOKIE,'',config.secureCookies,0); setCookie(res,FORGE_COOKIE,'',config.secureCookies,0,'/forge'); json(res,200,{ok:true}); return;
+      await readJson(req,4096); revokeSession(s); setCookie(res,PUBLIC_COOKIE,'',config.secureCookies,0); setCookie(res,FORGE_COOKIE,'',config.secureCookies,0,'/forge'); setCookie(res,FIREBASE_SESSION_COOKIE,'',config.secureCookies,0,'/'); json(res,200,{ok:true}); return;
     }
     if (path === '/api/auth/merge' && req.method === 'POST') {
       const body = await readJson(req,32768);
@@ -795,6 +804,7 @@ export function createApp(input, dependencies = {}) {
     if (await hubAgent.adminRoute(req,res,url,s)) return;
     if (await shorts.adminRoute(req,res,url,s)) return;
     if (await l10n.adminRoute(req,res,url,s)) return;
+    if (await ugcMedia.adminRoute(req,res,url,s)) return;
     if (await ugcPublish.adminRoute(req,res,url,s)) return;
     if (await adminConsole.adminRoute(req,res,url,s)) return;
     if (await dsControlPlane.adminRoute(req,res,url,s)) return;
@@ -866,7 +876,7 @@ export function createApp(input, dependencies = {}) {
     const body = await readJson(req, 8192);
     const rawCookie = typeof body.cookie === 'string' && body.cookie.length <= 8192 ? body.cookie : '';
     const parsed = cookies({ headers: { cookie: rawCookie } });
-    const token = parsed[FORGE_COOKIE] || parsed[PUBLIC_COOKIE];
+    const token = parsed[FORGE_COOKIE] || parsed[PUBLIC_COOKIE] || parsed[FIREBASE_SESSION_COOKIE];
     if (!token) {
       if (remoteForgeVerify) rate(`forgeverify-anon:${remote}`, 300, 60000);
       json(res, 401, { authenticated: false, error: 'SESSION_REQUIRED' });
@@ -921,6 +931,11 @@ export function createApp(input, dependencies = {}) {
           isUgcAsset = true;
           ugcPublish.serveUgcAsset(req, res, url.pathname);
           return;
+        }
+        if (kind === 'public' && url.pathname.startsWith('/ugc-media/')) {
+          isUgcAsset = true;
+          if (ugcMedia.servePublicMedia(req, res, url.pathname)) return;
+          throw new ApiError(404, 'MEDIA_NOT_FOUND');
         }
         if (kind === 'public' && url.pathname.startsWith('/live-games/')) {
           isUgcAsset = true;
@@ -1007,7 +1022,7 @@ export function createApp(input, dependencies = {}) {
       return null;
     }
   }
-  return { db,cdn,billing,hubAgent,shorts,ugcPublish,ugcMultiplayer,dsControlPlane,avatar,publicHandler,adminHandler,publicServer,adminServer,resolveStoreIdentity,
+  return { db,cdn,billing,hubAgent,shorts,ugcPublish,ugcMedia,ugcMultiplayer,dsControlPlane,avatar,publicHandler,adminHandler,publicServer,adminServer,resolveStoreIdentity,
     issueLocalAdminLoginUrl() {
       return !closed && adminServer.listening && localAdminLogin ? localAdminLogin.issue() : null;
     },

@@ -15,7 +15,7 @@ platform="Web"
 runnable=true
 export_filter="all_resources"
 include_filter="*.json,*.txt,*.cfg"
-exclude_filter="addons/*,.playforge_backups/*,tests/*,saved/*"
+exclude_filter="addons/playforge_platform/*,addons/playforge_remote_control/*,addons/playforge_replay/*,.playforge_backups/*,tests/*,saved/*"
 export_path=""
 script_export_mode=0
 [preset.0.options]
@@ -196,6 +196,12 @@ function buildManifest(template, gameId, today, existingManifest = null) {
   const publishedOn = (isUpdate && typeof existingManifest.publishedOn === 'string' && existingManifest.publishedOn.trim())
     ? existingManifest.publishedOn.trim()
     : today;
+  const preservedCover = typeof existingManifest?.media?.cover === 'string' && /\.(?:png|jpe?g|webp)$/i.test(existingManifest.media.cover.trim())
+    ? existingManifest.media.cover.trim()
+    : 'assets/cover.svg';
+  const preservedScreenshots = Array.isArray(existingManifest?.media?.screenshots)
+    ? existingManifest.media.screenshots.filter(s => typeof s === 'string' && s.trim() && !s.includes('..'))
+    : [];
   return {
     schemaVersion: 1,
     id: gameId,
@@ -214,7 +220,7 @@ function buildManifest(template, gameId, today, existingManifest = null) {
     viewport,
     capabilities: { webgl: true, wasm: true, workers: false, fullscreen: true, pointerLock: false, externalNetwork: [] },
     save: { enabled: true, schemaVersion: 1, maxSlots: 1 },
-    media: { cover: 'assets/cover.svg', screenshots: [] },
+    media: { cover: preservedCover, screenshots: preservedScreenshots },
     integration: 'native-sdk',
     referenceGame: `PlayForge Template (${template.id})`,
     supportedLocales: LOCALES
@@ -396,6 +402,15 @@ export function createForgeTemplatePublisher({
           item.step = 'PlayHub 게임 패키지 및 카탈로그 등록 중';
           const assetsDir = path.join(stageWeb, 'assets');
           fs.mkdirSync(assetsDir, { recursive: true });
+          const existingAssetsDir = path.join(targetWeb, 'assets');
+          if (fs.existsSync(existingAssetsDir)) {
+            for (const entry of fs.readdirSync(existingAssetsDir, { withFileTypes: true })) {
+              if (entry.isFile() && /\.(?:png|jpe?g|webp)$/i.test(entry.name)) {
+                const dst = path.join(assetsDir, entry.name);
+                if (!fs.existsSync(dst)) fs.copyFileSync(path.join(existingAssetsDir, entry.name), dst);
+              }
+            }
+          }
           if (!fs.existsSync(path.join(assetsDir, 'cover.svg'))) {
             fs.writeFileSync(path.join(assetsDir, 'cover.svg'), buildCoverSvg(tpl, item.gameId), 'utf8');
           }

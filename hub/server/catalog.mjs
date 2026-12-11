@@ -4,6 +4,19 @@ import { digest, ApiError } from './security.mjs';
 
 const validId = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
 const localized = value => typeof value === 'string' ? value : value?.ko || value?.en || '';
+function resolveCatalogAssetUrl(baseUrl, rawPath) {
+  const clean = typeof rawPath === 'string' ? rawPath.trim() : '';
+  if (!clean || clean.includes('..')) return '';
+  if (/^\/(?:ugc-media|live-games|play-ugc|games)\//.test(clean)) return clean;
+  return `${baseUrl}${clean}`;
+}
+function resolveCatalogScreenshots(baseUrl, list) {
+  if (!Array.isArray(list)) return [];
+  return list
+    .map(item => resolveCatalogAssetUrl(baseUrl, item))
+    .filter(Boolean)
+    .slice(0, 8);
+}
 export function validGameUpdateDate(value) {
   if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
   const date = new Date(value + 'T00:00:00Z');
@@ -52,7 +65,8 @@ export function readCatalog(rootDir, db, options = {}) {
       enabled: isPublicActive && (override ? override.enabled === 1 : true),
       catalogEnabled: isPublicActive,
       entryUrl: `${baseUrl}${manifest.entry || 'index.html'}`,
-      coverUrl: `${baseUrl}${coverRel}`,
+      coverUrl: resolveCatalogAssetUrl(baseUrl, coverRel),
+      screenshots: resolveCatalogScreenshots(baseUrl, manifest.media?.screenshots),
       controls: Array.isArray(manifest.controls) ? manifest.controls : ['keyboard', 'mouse'],
       orientation: manifest.viewport?.orientation || 'any',
       instructions: localized(manifest.instructions) || '',
@@ -92,6 +106,7 @@ export function readCatalog(rootDir, db, options = {}) {
       enabled: !suppressed && entry.enabled === true && (override ? override.enabled === 1 : true),
       catalogEnabled: !suppressed && entry.enabled === true, entryUrl: `/games/${entry.id}/index.html`,
       coverUrl: `/games/${entry.id}/${manifest.media?.cover || 'assets/cover.svg'}`,
+      screenshots: resolveCatalogScreenshots(`/games/${entry.id}/`, manifest.media?.screenshots),
       controls: manifest.controls || [], orientation: manifest.viewport?.orientation || 'any',
       instructions: localized(manifest.instructions), saveSchemaVersion: manifest.save?.schemaVersion || 1,
       publishedOn: validGameUpdateDate(manifest.publishedOn) ? manifest.publishedOn : undefined,
@@ -121,7 +136,8 @@ export function readCatalog(rootDir, db, options = {}) {
     const rawBaseUrl = String(row.artifact_base_url || '').replace(/\/?$/, '/');
     const ugcOrigin = typeof options?.ugcOrigin === 'string' && options.ugcOrigin ? options.ugcOrigin.replace(/\/+$/, '') : '';
     const baseUrl = ugcOrigin && rawBaseUrl.startsWith('/') ? `${ugcOrigin}${rawBaseUrl}` : rawBaseUrl;
-    const cover = manifest.media?.cover ? `${baseUrl}${manifest.media.cover}` : '';
+    const cover = resolveCatalogAssetUrl(baseUrl, manifest.media?.cover);
+    const screenshots = resolveCatalogScreenshots(baseUrl, manifest.media?.screenshots);
     ugcGames.push({
       id: row.game_id,
       title: localized(manifest.title) || row.game_id,
@@ -132,6 +148,7 @@ export function readCatalog(rootDir, db, options = {}) {
       catalogEnabled: isPublicActive,
       entryUrl: `${baseUrl}${manifest.entry || 'index.html'}`,
       coverUrl: cover,
+      screenshots,
       controls: Array.isArray(manifest.controls) ? manifest.controls : ['keyboard', 'mouse'],
       orientation: manifest.viewport?.orientation || 'any',
       instructions: localized(manifest.instructions) || '',

@@ -44,9 +44,9 @@
     "hi": "2D survival roguelite with auto-fire, weapon evolutions, and boss waves."
   },
   "entry": "index.html",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "publishedOn": "2026-11-21",
-  "updatedOn": "2026-11-30",
+  "updatedOn": "2026-12-11",
   "tags": [
     "forge",
     "action",
@@ -78,8 +78,10 @@
     "maxSlots": 1
   },
   "media": {
-    "cover": "assets/cover.svg",
-    "screenshots": []
+    "cover": "assets/cover.png",
+    "screenshots": [
+      "assets/cover.png"
+    ]
   },
   "integration": "native-sdk",
   "referenceGame": "PlayForge Template (survivor-io)",

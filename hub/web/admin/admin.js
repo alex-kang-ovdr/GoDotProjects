@@ -1,6 +1,7 @@
 import { createSubmissionReview } from './submission-review.js';
 import { createL10nController } from './l10n-views.js';
 import { createStoreController } from './store-views.js';
+import { createCreatorImpersonationController } from './creator-impersonation.js';
 import {
   renderActionQueue,
   renderGameDetail,
@@ -177,7 +178,7 @@ function paintTabBadges() {
 const ALL_PANELS = [
   'metrics-toolbar-wrap', 'hub-live-bar', 'qa-dataset-bar', 'hub-action-queue',
   'overview', 'trends', 'play-funnel', 'retention', 'games', 'game-detail-panel',
-  'submissions', 'community', 'hub-users-panel',
+  'submissions', 'community', 'hub-creators-panel', 'hub-users-panel',
   'system-overview-panel', 'system-config-panel', 'system-access-panel', 'system-backups-panel', 'system-devops-panel', 'system-release-policy-panel', 'errors', 'audit',
   'forge-overview-panel', 'forge-projects-panel', 'forge-builds-panel', 'forge-drive-panel', 'forge-sessions-panel', 'forge-settings-panel',
   'qa-overview-panel', 'qa-runs-panel', 'qa-ai-panel', 'qa-policies-panel', 'qa-run-ids-panel',
@@ -195,6 +196,7 @@ function updatePanelVisibility() {
     else if (view === 'games') { show('metrics-toolbar-wrap', 'hub-live-bar', 'games'); if (selectedGameId) $('game-detail-panel').hidden = false; }
     else if (view === 'submissions') show('submissions');
     else if (view === 'community') show('community');
+    else if (view === 'creators') show('hub-creators-panel');
     else if (view === 'users') show('hub-users-panel');
   } else if (tab === 'system') {
     if (view === 'overview') show('system-overview-panel');
@@ -340,12 +342,14 @@ function showSession(session) {
     updatePanelVisibility();
     submissionReview.start();
     void refreshExperimentalFeatures();
+    void creatorImpersonation.syncBanner();
   } else {
     generation++;
     clearDashboard();
     paintExperimentalButton();
     submissionReview.reset();
     storeController.reset();
+    creatorImpersonation.reset();
   }
 }
 
@@ -970,6 +974,7 @@ async function refreshActiveView() {
       if (['dashboard', 'analytics', 'games'].includes(view)) await refreshMetrics();
       else if (view === 'submissions') submissionReview.reload();
       else if (view === 'community') await refreshCommunity(communityOffset);
+      else if (view === 'creators') await creatorImpersonation.loadView($('hub-creators-panel'), $('impersonation-banner'));
       else if (view === 'users') await refreshHubUsers();
     } else if (tab === 'system') {
       await refreshSystemViews();
@@ -1284,6 +1289,11 @@ const storeController = createStoreController({
   onBadgesChanged: () => { void refreshBadges(); },
   onAuthError: handleAuthError
 });
+const creatorImpersonation = createCreatorImpersonationController({
+  api, apiBase, notice, handleAuthError, kstStamp,
+  onNavigate: (tab, view) => navigate(tab, view)
+});
+creatorImpersonation.bindBanner($('impersonation-banner'));
 
 try {
   let session = await api('/api/admin/session');

@@ -513,8 +513,29 @@ function createGcsLiveGameStorage({
     }
     const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'playhub-gcs-zip-'));
     const zipPath = path.join(tmpDir, `${uploadId}.zip`);
-    const ab = await res.arrayBuffer();
-    fs.writeFileSync(zipPath, Buffer.from(ab));
+    if (res.body && typeof res.body.getReader === 'function') {
+      const out = fs.createWriteStream(zipPath);
+      const reader = res.body.getReader();
+      try {
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          if (value && value.byteLength) {
+            if (!out.write(Buffer.from(value.buffer, value.byteOffset, value.byteLength))) {
+              await new Promise(resolve => out.once('drain', resolve));
+            }
+          }
+        }
+        await new Promise((resolve, reject) => { out.once('error', reject); out.end(resolve); });
+      } catch (err) {
+        try { out.destroy(); } catch {}
+        try { fs.rmSync(tmpDir, { recursive: true, force: true }); } catch {}
+        throw err;
+      }
+    } else {
+      const ab = await res.arrayBuffer();
+      fs.writeFileSync(zipPath, Buffer.from(ab));
+    }
     return {
       zipPath,
       cleanup: () => { try { fs.rmSync(tmpDir, { recursive: true, force: true }); } catch {} }
@@ -542,11 +563,28 @@ function createGcsLiveGameStorage({
       throw Object.assign(new Error('RELEASE_IMMUTABLE_CONFLICT'), { code: 'RELEASE_IMMUTABLE_CONFLICT', status: 409 });
     }
     const files = walkFiles(sourceDir);
-    const concurrency = 8;
+    // Upload large blobs (> 4 MiB, e.g. Godot .wasm/.pck) sequentially to prevent peak RAM OOM on 512 MiB Cloud Run containers.
+    const smallFiles = [];
+    const largeFiles = [];
+    for (const item of files) {
+      const size = fs.statSync(item.full).size;
+      if (size > 4 * 1024 * 1024) largeFiles.push(item);
+      else smallFiles.push(item);
+    }
+    for (const item of largeFiles) {
+      const isHtml = item.rel.toLowerCase().endsWith('.html');
+      await uploadObject(
+        objKey(`live-games/${gameId}/${releaseId}/${item.rel}`),
+        fs.readFileSync(item.full),
+        mimeTypeForAsset(item.rel),
+        { cacheControl: isHtml ? 'no-cache' : 'public, max-age=31536000, immutable' }
+      );
+    }
+    const concurrency = 4;
     let idx = 0;
     async function worker() {
-      while (idx < files.length) {
-        const item = files[idx++];
+      while (idx < smallFiles.length) {
+        const item = smallFiles[idx++];
         const content = fs.readFileSync(item.full);
         const isHtml = item.rel.toLowerCase().endsWith('.html');
         await uploadObject(
@@ -557,7 +595,7 @@ function createGcsLiveGameStorage({
         );
       }
     }
-    await Promise.all(Array.from({ length: Math.min(concurrency, Math.max(1, files.length)) }, () => worker()));
+    await Promise.all(Array.from({ length: Math.min(concurrency, Math.max(1, smallFiles.length)) }, () => worker()));
     await uploadObject(
       metaKey,
       Buffer.from(JSON.stringify({ gameId, releaseId, sha256, ...meta, storedAt: new Date().toISOString() }, null, 2)),

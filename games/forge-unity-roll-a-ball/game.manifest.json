@@ -44,9 +44,9 @@
     "hi": "Official Unity Roll-a-Ball 3D physics tutorial ported to Godot 4.7.2 with YAML-parsed 12 rotating PickUps, LH-to-RH coordinates, and offset Camera3D."
   },
   "entry": "index.html",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "publishedOn": "2026-11-22",
-  "updatedOn": "2026-11-30",
+  "updatedOn": "2026-12-11",
   "tags": [
     "forge",
     "action"
@@ -76,8 +76,10 @@
     "maxSlots": 1
   },
   "media": {
-    "cover": "assets/cover.svg",
-    "screenshots": []
+    "cover": "assets/cover.png",
+    "screenshots": [
+      "assets/cover.png"
+    ]
   },
   "integration": "native-sdk",
   "referenceGame": "PlayForge Template (unity-roll-a-ball)",

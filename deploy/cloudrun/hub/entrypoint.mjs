@@ -993,7 +993,7 @@ if (isDirectExecution) {
       }
     }
 
-    if (pathname.startsWith('/api/') || (ROLE === 'public' && (pathname.startsWith('/play-ugc/') || pathname.startsWith('/live-games/')))) {
+    if (pathname.startsWith('/api/') || (ROLE === 'public' && (pathname.startsWith('/play-ugc/') || pathname.startsWith('/ugc-media/') || pathname.startsWith('/live-games/')))) {
       if (ROLE === 'public') allowCloudRunSameHostOrigin(req, config.userOrigins);
       stripSpoofedHeaders(req);
       if (pathname.startsWith('/api/') && !pathname.startsWith('/api/deploy/')) attachEdgeCompressionAndEtag(req, res, pathname);

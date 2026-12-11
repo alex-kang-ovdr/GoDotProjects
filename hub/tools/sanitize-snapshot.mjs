@@ -135,7 +135,10 @@ export const SCHEMA_ALLOWLIST = Object.freeze({
   shorts_videos: ['id', 'creator_id', 'creator_name', 'game_id', 'project_id', 'title', 'caption', 'hashtags_json', 'prompt', 'flow_prompt', 'style_preset', 'camera_motion', 'storyboard_json', 'engine_id', 'resolved_engine_id', 'engine_model', 'status', 'visibility', 'is_primary', 'progress', 'stage_label', 'error_code', 'error_message', 'video_rel_path', 'poster_rel_path', 'mime_type', 'bytes', 'sha256', 'duration_sec', 'width', 'height', 'aspect_ratio', 'quoted_coins', 'charged_coins', 'billing_hold_id', 'billing_journal_entry_id', 'view_count', 'like_count', 'published_at', 'created_at', 'updated_at'],
   shorts_likes: ['short_id', 'principal_id', 'created_at'],
   shorts_views: ['short_id', 'viewer_key', 'day_bucket', 'created_at'],
-  shorts_idempotency: ['scope', 'idempotency_key', 'principal_id', 'request_hash', 'status_code', 'response_json', 'created_at']
+  shorts_idempotency: ['scope', 'idempotency_key', 'principal_id', 'request_hash', 'status_code', 'response_json', 'created_at'],
+  // UGC Creator Game Media & Admin Act-as-Creator Impersonation
+  ugc_game_media: ['id', 'game_id', 'owner_id', 'role', 'filename', 'mime_type', 'bytes', 'sha256', 'width', 'height', 'sort_order', 'uploaded_by', 'act_as_owner_id', 'created_at'],
+  admin_creator_impersonations: ['session_hash', 'actor_type', 'admin_actor', 'creator_id', 'started_at', 'updated_at']
 });
 
 // High-risk auth, session, token, sensitive payment, giftcard PIN, moderation evidence,
@@ -200,7 +203,9 @@ export const DROP_TABLES = Object.freeze([
   'shorts_idempotency',
   'shorts_views',
   // GamerQA Hub multi-platform run logs
-  'gamerqa_hub_runs'
+  'gamerqa_hub_runs',
+  // Transient admin act-as-creator impersonation sessions
+  'admin_creator_impersonations'
 ]);
 
 export const DEFAULT_PRESERVE_PREFIXES = Object.freeze(['local_', 'dev_', 'qa_']);

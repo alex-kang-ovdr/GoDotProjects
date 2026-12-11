@@ -29,6 +29,7 @@
         {id:'games',label:'게임 카탈로그·공개',title:'게임 카탈로그 및 공개 관리',kind:'관리'},
         {id:'submissions',label:'제출 검수 센터',title:'제출 검수 센터',kind:'검수'},
         {id:'community',label:'커뮤니티·신고',title:'게임 커뮤니티 및 신고 관리',kind:'운영'},
+        {id:'creators',label:'크리에이터 역할·편집',title:'크리에이터 계정 역할 보기 및 UGC 편집',kind:'대리편집'},
         {id:'users',label:'사용자·저장 관리',title:'사용자 및 저장 현황',kind:'관리'}
       ]
     },
