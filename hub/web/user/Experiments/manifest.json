@@ -3,7 +3,7 @@
   "basePath": "/Experiments",
   "devBaseUrl": "https://playhub-dev-2611.web.app/Experiments",
   "branch": "Hub-Experiments",
-  "count": 3,
+  "count": 4,
   "items": [
     {
       "slug": "getting-started",
@@ -36,7 +36,7 @@
         }
       ],
       "fileCount": 3,
-      "totalBytes": 10151,
+      "totalBytes": 11101,
       "hasMetadata": true,
       "warnings": []
     },
@@ -83,6 +83,49 @@
       "warnings": []
     },
     {
+      "slug": "motion-studio-universal",
+      "title": "PlayForge Motion Studio — Universal Web Platform",
+      "summary": "특정 엔진 종속성 없이 Unreal · Unity · Godot · Three.js · 커스텀 C++/Rust 엔진과 연동하는 순수 웹 기반 Motion Studio 도구(5개 저작 탭 · Two-Bone IK · Graph Bake · glTF 2.0/FBX 7.4 익스포트 · 실시간 크로스-탭/HTTP 브리지)",
+      "category": "tool",
+      "status": "active",
+      "tags": [
+        "motion-studio",
+        "engine-agnostic",
+        "gltf",
+        "fbx",
+        "two-bone-ik",
+        "web-tool"
+      ],
+      "author": "Hub-Experiments",
+      "updatedAt": "2026-12-09",
+      "order": 3,
+      "entry": "index.html",
+      "url": "/Experiments/motion-studio-universal/",
+      "devUrl": "https://playhub-dev-2611.web.app/Experiments/motion-studio-universal/",
+      "thumbnail": "/Experiments/motion-studio-universal/thumbnail.png",
+      "pages": [
+        {
+          "path": "index.html",
+          "title": "PlayForge Motion Studio — Engine-Agnostic Universal Web Platform",
+          "url": "/Experiments/motion-studio-universal/"
+        },
+        {
+          "path": "receiver.html",
+          "title": "Live Multi-Engine Receiver — PlayForge Universal Motion Studio",
+          "url": "/Experiments/motion-studio-universal/receiver.html"
+        },
+        {
+          "path": "studio.html",
+          "title": "PlayForge Motion Studio — Engine-Agnostic Universal Web Tool",
+          "url": "/Experiments/motion-studio-universal/studio.html"
+        }
+      ],
+      "fileCount": 14,
+      "totalBytes": 1245759,
+      "hasMetadata": true,
+      "warnings": []
+    },
+    {
       "slug": "MyTubePlayer",
       "title": "MyTubePlayer",
       "summary": "MyTubePlayer Android 앱의 개인정보처리방침",
@@ -113,7 +156,7 @@
         }
       ],
       "fileCount": 4,
-      "totalBytes": 10550,
+      "totalBytes": 10595,
       "hasMetadata": true,
       "warnings": []
     }

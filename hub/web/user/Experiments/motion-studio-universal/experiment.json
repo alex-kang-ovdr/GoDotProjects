@@ -1,0 +1,19 @@
+{
+  "title": "PlayForge Motion Studio — Universal Web Platform",
+  "summary": "특정 엔진 종속성 없이 Unreal · Unity · Godot · Three.js · 커스텀 C++/Rust 엔진과 연동하는 순수 웹 기반 Motion Studio 도구(5개 저작 탭 · Two-Bone IK · Graph Bake · glTF 2.0/FBX 7.4 익스포트 · 실시간 크로스-탭/HTTP 브리지)",
+  "category": "tool",
+  "status": "active",
+  "tags": [
+    "motion-studio",
+    "engine-agnostic",
+    "gltf",
+    "fbx",
+    "two-bone-ik",
+    "web-tool"
+  ],
+  "author": "Hub-Experiments",
+  "updatedAt": "2026-12-09",
+  "order": 3,
+  "entry": "index.html",
+  "thumbnail": "thumbnail.png"
+}

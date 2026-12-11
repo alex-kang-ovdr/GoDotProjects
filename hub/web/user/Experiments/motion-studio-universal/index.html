@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<base href="/Experiments/motion-studio-universal/" />
+<meta name="description" content="PlayForge Motion Studio — 특정 게임 엔진에 종속되지 않고 Unreal, Unity, Godot, Three.js, 커스텀 C++/Rust 엔진과 표준 포맷(glTF 2.0 · ASCII FBX 7.4 · Canonical JSON) 및 실시간 브리지·MCP로 연동하는 범용 웹 기반 모션 저작 도구.">
+<title>PlayForge Motion Studio — Engine-Agnostic Universal Web Platform</title>
+<style>
+:root{--bg:#0e191f;--surface:#15262d;--surface2:#1b3038;--line:#31464d;--text:#e7eee8;--muted:#a6b8bb;--sage:#b3ceaf;--sage-dim:#2c453a;--amber:#d9bd7e;--teal:#6fe3d0;--mono:ui-monospace,SFMono-Regular,Consolas,monospace;--sans:"Pretendard","Noto Sans KR","Noto Sans CJK KR","Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif;--radius:16px}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:90px}body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:16px;line-height:1.8;word-break:keep-all}a{color:inherit;text-decoration:none}button{font:inherit;cursor:pointer}img{display:block;max-width:100%}p,h1,h2,h3,h4,figure{margin:0}p+p{margin-top:14px}strong{font-weight:650}code{font-family:var(--mono);font-size:.87em;color:#d0dfce;overflow-wrap:anywhere}pre{font-family:var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+.wrap{width:min(1380px,calc(100% - 72px));margin-inline:auto}.eyebrow{font:600 11px/1.4 var(--mono);letter-spacing:.17em;color:var(--sage);text-transform:uppercase}.muted{color:var(--muted)}
+.topbar{position:sticky;top:0;z-index:20;border-bottom:1px solid var(--line);background:rgba(14,25,31,.96);backdrop-filter:blur(18px)}.topbar-inner{min-height:70px;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}.brand{display:flex;align-items:center;gap:12px;line-height:1.3;white-space:nowrap}.brand-mark{width:30px;height:34px;position:relative;border:1.5px solid var(--sage);border-radius:2px 11px 2px 2px}.brand-mark:before{content:"";position:absolute;left:7px;top:7px;width:13px;height:7px;border:1.5px solid var(--sage);border-radius:0 5px 5px 0}.brand-mark:after{content:"";position:absolute;left:7px;top:14px;height:10px;border-left:1.5px solid var(--sage)}.brand b{display:block;font-size:13px;letter-spacing:.08em}.brand small{display:block;font:10px/1.5 var(--mono);letter-spacing:.12em;color:var(--sage)}
+.nav{display:flex;gap:16px;align-items:center;font-size:12px;color:#b8c7c8;white-space:nowrap;flex-wrap:wrap}.nav a:hover{color:var(--sage)}.nav .cta-link{border:1px solid #68836b;background:var(--sage-dim);padding:7px 14px;border-radius:6px;color:#edf7eb;font-weight:650}.nav .cta-link:hover{background:#3a5948}
+.hero{padding:54px 0 46px}.hero-meta{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}.version{font:11px/1.6 var(--mono);color:var(--muted)}.hero-grid{display:grid;grid-template-columns:1fr 290px;align-items:end;gap:60px;margin-top:24px}h1{font-size:clamp(34px,4vw,54px);line-height:1.25;letter-spacing:-.05em;font-weight:580}h1 em{color:var(--sage);font-style:normal}.lede{font-size:16px;line-height:1.9;color:var(--muted);max-width:780px;margin-top:20px}.cta-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}.button{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid #68836b;background:var(--sage-dim);color:#e6f2e2;border-radius:7px;padding:11px 18px;font-size:13px;font-weight:600}.button:hover{background:#3a5847}.button.amber{border-color:#8a6f3e;background:#352b1b;color:#f5db9f}.button.amber:hover{background:#4a3c25}.button.secondary{border-color:var(--line);background:transparent;color:var(--muted)}.button.secondary:hover{background:var(--surface2);color:var(--text)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}.chip{display:inline-flex;align-items:center;gap:7px;padding:5px 10px;border:1px solid var(--line);border-radius:5px;font:11px/1.4 var(--mono);color:#c3d0cc}.chip:before{content:"";width:5px;height:5px;background:var(--sage);border-radius:50%}
+.hero-aside{border-left:1px solid var(--line);padding-left:26px}.hero-aside .label{font:10px/1.4 var(--mono);letter-spacing:.15em;color:var(--muted)}.hero-stat{display:flex;align-items:baseline;justify-content:space-between;padding:13px 0;border-bottom:1px solid var(--line)}.hero-stat b{font:400 34px/1.1 var(--mono);color:var(--sage)}.hero-stat span{font-size:12px;color:#c2d0cd}.hero-aside p{font-size:11px;margin-top:14px;color:var(--muted);line-height:1.8}
+.release-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:0 0 40px}.release-card{padding:24px 26px;border:1px solid #425e55;border-radius:12px;background:linear-gradient(135deg,#1b302a,#14272f)}.release-card h2{font-size:18px;font-weight:580;margin:10px 0 8px}.release-card p{font-size:13px;color:var(--muted);line-height:1.85}
+.section{padding:60px 0;border-top:1px solid var(--line)}.section-heading{display:grid;grid-template-columns:1fr minmax(280px,42%);align-items:end;gap:48px;margin-bottom:28px}.section-heading h2{font-size:clamp(24px,2.5vw,35px);line-height:1.38;letter-spacing:-.04em;font-weight:560;margin-top:8px}.section-heading p{font-size:14px;color:var(--muted);line-height:1.85}.section-number{font:11px/1.5 var(--mono);letter-spacing:.12em;color:var(--muted);margin-right:14px}
+.embed-shell{border:1px solid #55765e;border-radius:14px;overflow:hidden;background:#0c171d;box-shadow:0 18px 50px rgba(0,0,0,.38)}.embed-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 18px;background:#13252c;border-bottom:1px solid var(--line);font:12px var(--mono);flex-wrap:wrap}.embed-bar b{color:var(--sage)}.embed-frame{display:block;width:100%;height:700px;border:0;background:#0d181e}
+.table-scroll{overflow:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface)}.workspace-table{width:100%;border-collapse:collapse;text-align:left;font-size:13px}.workspace-table th{font:11px var(--mono);letter-spacing:.1em;color:var(--muted);background:#122229;padding:14px 18px}.workspace-table td{padding:18px;border-top:1px solid var(--line);vertical-align:top;line-height:1.8}.workspace-table td strong{font-size:14px}.status{display:inline-block;font:10px/1.5 var(--mono);padding:3px 8px;border:1px solid #53705d;border-radius:4px;color:var(--sage)}.status.amber{color:var(--amber);border-color:#78633b}
+.pipeline{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.pipeline-card{padding:24px;background:var(--surface);border:1px solid var(--line);border-radius:12px}.pipeline-card .stage{font:11px var(--mono);letter-spacing:.1em;color:var(--sage)}.pipeline-card h3{font-size:21px;font-weight:560;margin-top:12px}.pipeline-card .sub{font:11px var(--mono);color:#90a8ae;margin:6px 0 16px}.pipeline-card p{font-size:13px;color:var(--muted);line-height:1.85}.filetypes{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}.filetypes span{font:11px var(--mono);padding:4px 8px;border-radius:4px;border:1px solid #46605f;color:#bdd2ca}
+.gallery-tabs{display:grid;grid-template-columns:repeat(5,1fr);border:1px solid var(--line);border-radius:10px 10px 0 0;background:#12232a;overflow:hidden}.gallery-tab{color:var(--muted);background:transparent;border:0;border-right:1px solid var(--line);text-align:left;padding:15px 16px;line-height:1.4}.gallery-tab:last-child{border-right:0}.gallery-tab small{display:block;font:10px/1.4 var(--mono);color:#91a6ad;margin-bottom:4px}.gallery-tab span{display:block;font-size:13px;font-weight:560}.gallery-tab[aria-selected="true"]{background:#314b3d;color:#e6f0df;box-shadow:inset 0 -2px var(--sage)}.gallery-tab[aria-selected="true"] small{color:var(--sage)}.capture-panel{border:1px solid var(--line);border-top:0;border-radius:0 0 12px 12px;overflow:hidden;background:#122128}.capture-panel[hidden]{display:none}.capture-frame{background:#111b21;padding:12px}.capture-frame img{width:100%;height:auto;border:1px solid #3b4b4f}.capture-caption{padding:20px 24px}.capture-caption h3{font-size:18px;font-weight:560}.capture-caption p{font-size:13px;color:var(--muted);margin-top:6px}
+.command{border:1px solid var(--line);border-radius:8px;background:#0d1b21;margin-top:20px;overflow:hidden}.command-top{display:flex;align-items:center;justify-content:space-between;padding:9px 14px;border-bottom:1px solid var(--line);font:10px var(--mono);letter-spacing:.08em;color:var(--muted)}.copy{border:0;background:transparent;color:var(--sage);font-size:11px;padding:4px 6px}.command pre{margin:0;padding:16px 18px;font-size:12px;color:#d0dfce;line-height:1.8}
+.footer{padding:30px 0 42px;border-top:1px solid var(--line);color:var(--muted)}.footer-inner{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;flex-wrap:wrap}.footer strong{font-size:12px;color:#c4d2ca;letter-spacing:.06em}.footer p{font-size:12px;line-height:1.8;margin-top:6px}.footer .right{text-align:right;font:10px/1.9 var(--mono)}
+@media(max-width:960px){.wrap{width:calc(100% - 32px)}.hero-grid,.section-heading,.release-grid,.pipeline{grid-template-columns:1fr;gap:22px}.hero-aside{border-left:0;padding-left:0}.embed-frame{height:580px}.gallery-tabs{display:flex;overflow:auto}.gallery-tab{flex:0 0 150px}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="#main">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span><b>PLAYFORGE</b><small>UNIVERSAL MOTION STUDIO · PLAYHUB EXPERIMENTS</small></span>
+    </a>
+    <nav class="nav" aria-label="문서 탐색">
+      <a href="/Experiments/">← Experiments 목록</a>
+      <a href="#live-tool">실행형 웹 도구</a>
+      <a href="#adapters">멀티 엔진 연동</a>
+      <a href="#pipeline">표준 파이프라인</a>
+      <a href="#archive-captures">작업 공간 설계</a>
+      <a href="./receiver.html" target="_blank" rel="noopener">Live Engine Receiver ↗</a>
+      <a class="cta-link" href="./studio.html">웹 Motion Studio 열기 ↗</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+  <section class="hero">
+    <div class="hero-meta">
+      <span class="eyebrow">PLAYHUB EXPERIMENTS / ENGINE-AGNOSTIC UNIVERSAL WEB TOOL</span>
+      <span class="version">UNIVERSAL WEB v1.0 (FROM ARCHIVE v0.3.0)<br>ZERO ENGINE LOCK-IN · OPEN JSON · glTF 2.0 · FBX 7.4 · BROADCAST / HTTP BRIDGE</span>
+    </div>
+    <div class="hero-grid">
+      <div>
+        <h1>어느 엔진이든 연동하는,<br><em>웹 기반 모션 스튜디오.</em></h1>
+        <p class="lede">
+          기존 특정 엔진 종속 애드온 문서를 <strong>엔진 비종속 범용 웹 기반 저작 도구</strong>로 개편해 PlayHub Experiments에 통합했습니다.<br>
+          브라우저에서 즉시 60 FPS로 다중 키 편집·동작 네트워크·Two-Bone IK·이벤트·Agent Review를 수행하고,
+          <strong>Unreal Engine 5 · Unity · Godot 4 · Three.js/WebGPU · 커스텀 C++/Rust 엔진</strong>으로
+          표준 포맷(<code>glTF 2.0</code> · <code>ASCII FBX 7.4</code> · <code>playforge.motion-document/v1</code>) 및 실시간 브리지로 즉시 연동합니다.
+        </p>
+        <div class="cta-row">
+          <a class="button" href="./studio.html">전체 화면 웹 Motion Studio 실행 ↗</a>
+          <a class="button amber" href="#live-tool">페이지 내에서 바로 조작하기 ↓</a>
+          <a class="button secondary" href="./receiver.html" target="_blank" rel="noopener">실시간 엔진 수신기(Receiver) 열기 ↗</a>
+          <a class="button secondary" href="/Experiments/">Experiments 포털 ↗</a>
+        </div>
+        <div class="chips">
+          <span class="chip">ZERO WASM WAIT (&lt;200ms BOOT)</span>
+          <span class="chip">UNREAL · UNITY · GODOT · WEBGL · C++/RUST</span>
+          <span class="chip">CROSS-TAB BROADCAST + HTTP/SSE BRIDGE</span>
+          <span class="chip">glTF 2.0 + ASCII FBX 7.4 + SHA-256 PROVENANCE</span>
+        </div>
+      </div>
+      <aside class="hero-aside">
+        <div class="label">ENGINE-AGNOSTIC CONTRACT</div>
+        <div class="hero-stat"><b>06</b><span>Engine Coordinate Profiles</span></div>
+        <div class="hero-stat"><b>05</b><span>Interactive Web Workspaces</span></div>
+        <div class="hero-stat"><b>03</b><span>Open Export Standards</span></div>
+        <p>정본 스키마(<code>RH · Y-Up · Meter</code>)로 저작하고,<br>대상 엔진에 맞는 좌표계·포맷·브리지로 자동 변환합니다.</p>
+      </aside>
+    </div>
+  </section>
+
+  <div class="release-grid">
+    <article class="release-card">
+      <span class="eyebrow">01 / ZERO ENGINE LOCK-IN</span>
+      <h2>순수 웹 표준으로 즉시 구동</h2>
+      <p>특정 엔진 런타임이나 에디터 설치 없이 브라우저만으로 FK/IK 평가, 다중 키 곡선 편집, 그래프 Bake, 커밋 저널 Review/Fork를 실행합니다.</p>
+    </article>
+    <article class="release-card">
+      <span class="eyebrow">02 / MULTI-ENGINE ADAPTERS</span>
+      <h2>좌표계 자동 변환 &amp; 오픈 포맷</h2>
+      <p>Unreal(LH Z-Up cm), Unity(LH Y-Up m), Godot/glTF/Blender(RH Y-Up m), 커스텀 엔진 프로파일을 즉시 전환하며 <code>.fbx</code>·<code>.gltf</code>·<code>.motion.json</code>을 내려받습니다.</p>
+    </article>
+    <article class="release-card">
+      <span class="eyebrow">03 / LIVE BRIDGE + AGENT MCP</span>
+      <h2>실시간 외부 엔진 동기화 &amp; Agent</h2>
+      <p>정적 환경에서는 <code>BroadcastChannel</code>로 <a href="./receiver.html" target="_blank" rel="noopener" style="color:var(--sage);text-decoration:underline">Live Engine Receiver</a>와 실시간 동기화하고, 로컬 브리지 서버 연결 시 HTTP/SSE로 외부 게임 엔진에 직접 송출합니다.</p>
+    </article>
+  </div>
+
+  <section class="section" id="live-tool" style="padding-top:32px;border-top:0">
+    <div class="section-heading">
+      <div>
+        <span class="eyebrow"><span class="section-number">LIVE</span>INTERACTIVE UNIVERSAL WEB STUDIO</span>
+        <h2>지금 바로 브라우저에서 저작하고 내보내기</h2>
+      </div>
+      <p>상단 드롭다운에서 연동할 게임 엔진(Unreal / Unity / Godot / Three.js / Custom)을 바꾸고, 5개 탭(Assets · Network &amp; IK · Events · Review · Engine Bridge)을 직접 조작해 보세요.</p>
+    </div>
+    <div class="embed-shell">
+      <div class="embed-bar">
+        <span><b>LIVE TOOL</b> · PlayForge Universal Motion Studio (Pure ES Modules · 100% Static Hosting Ready)</span>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <a class="button amber" style="padding:5px 12px;font-size:11px" href="./receiver.html" target="_blank" rel="noopener">실시간 수신기 탭 열기 ↗</a>
+          <a class="button" style="padding:5px 12px;font-size:11px" href="./studio.html" target="_blank" rel="noopener">새 탭 전체 화면으로 열기 ↗</a>
+        </div>
+      </div>
+      <iframe class="embed-frame" src="./studio.html" title="PlayForge Universal Motion Studio Live Web Tool"></iframe>
+    </div>
+  </section>
+
+  <section class="section" id="adapters">
+    <div class="section-heading">
+      <div>
+        <span class="eyebrow"><span class="section-number">01</span>MULTI-ENGINE COMPATIBILITY</span>
+        <h2>어느 엔진이든 동일한 데이터 계약으로 연결</h2>
+      </div>
+      <p>저작 내부 모델은 <code>playforge.motion-document/v1</code>(Right-Handed · Y-Up · Meter · Local TRS) 단일 정본을 유지하고, 출력·브리지 경계에서만 각 엔진의 좌표계와 포맷으로 변환합니다.</p>
+    </div>
+    <div class="table-scroll">
+      <table class="workspace-table">
+        <thead>
+          <tr><th>TARGET ENGINE</th><th>COORDINATE BASIS</th><th>DIRECT EXPORT FORMATS</th><th>LIVE BRIDGE / INTEGRATION</th><th>STATUS</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Unreal Engine 5</strong><br><span class="muted">Control Rig · Sequencer</span></td>
+            <td><code>LH · Z-Up · cm</code><br><code>(x,y,z) → (z·100, x·100, y·100)</code></td>
+            <td><code>ASCII FBX 7.4 (Z-Up cm)</code><br><code>glTF 2.0</code> · <code>.motion.json</code></td>
+            <td>Python Editor Bridge + LiveLink 변환 스니펫 내장</td>
+            <td><span class="status">ADAPTER READY</span></td>
+          </tr>
+          <tr>
+            <td><strong>Unity</strong><br><span class="muted">Animator · Playables · Humanoid</span></td>
+            <td><code>LH · Y-Up · m</code><br><code>(x,y,z) → (-x, y, z)</code></td>
+            <td><code>ASCII FBX 7.4 (LH Y-Up)</code><br><code>glTF 2.0</code> · <code>.motion.json</code></td>
+            <td>C# <code>HttpClient</code> EditorWindow 브리지 + FBX/glTF 스니펫 내장</td>
+            <td><span class="status">ADAPTER READY</span></td>
+          </tr>
+          <tr>
+            <td><strong>Godot 4.x</strong><br><span class="muted">Skeleton3D · AnimationPlayer</span></td>
+            <td><code>RH · Y-Up · m</code><br><code>1:1 Canonical Identity</code></td>
+            <td><code>glTF 2.0</code> · <code>ASCII FBX 7.4</code><br><code>.motion.json</code></td>
+            <td><code>HTTPRequest</code> 브리지 스니펫 + 표준 세션 JSON 100% 호환</td>
+            <td><span class="status">1:1 NATIVE PARITY</span></td>
+          </tr>
+          <tr>
+            <td><strong>Three.js · Babylon · WebGPU</strong><br><span class="muted">Browser / WebXR Runtime</span></td>
+            <td><code>RH · Y-Up · m</code><br><code>1:1 Canonical Identity</code></td>
+            <td><code>glTF 2.0 (Embedded Base64)</code><br><code>.motion.json</code></td>
+            <td><code>BroadcastChannel</code> / <code>EventSource</code> 실시간 포즈 스트림 + <code>GLTFLoader</code></td>
+            <td><span class="status">ZERO-COPY STREAM</span></td>
+          </tr>
+          <tr>
+            <td><strong>Custom Engine (C++ / Rust)</strong><br><span class="muted">Proprietary / Ozz / Havok</span></td>
+            <td><code>Configurable Basis</code><br><code>UpAxis + Handedness + Scale</code></td>
+            <td><code>Canonical .motion.json</code><br><code>glTF 2.0</code> · <code>ASCII FBX 7.4</code></td>
+            <td>Open REST + SSE JSON 스트림 + SHA-256 Provenance Receipt</td>
+            <td><span class="status amber">OPEN CONTRACT</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section" id="pipeline">
+    <div class="section-heading">
+      <div>
+        <span class="eyebrow"><span class="section-number">02</span>OPEN ASSET PIPELINE</span>
+        <h2>엔진 독립 저작부터 표준 파일·실시간 브리지까지</h2>
+      </div>
+      <p>특정 엔진의 바이너리 리소스 포맷에 묶이지 않고, 개방형 스키마와 업계 표준 교환 포맷으로 모든 파이프라인을 연결합니다.</p>
+    </div>
+    <div class="pipeline">
+      <article class="pipeline-card">
+        <span class="stage">01 / CANONICAL AUTHORING</span>
+        <h3>브라우저에서 저작 · 검토</h3>
+        <p class="sub">playforge.motion-document/v1</p>
+        <p>다중 키 편집, 3-Way Speed 블렌드, 상체 마스크 레이어, Analytic Two-Bone IK, 이벤트 타임라인과 불변 커밋 저널(Replay/Fork/Undo)을 순수 웹으로 실행합니다.</p>
+        <div class="filetypes"><span>.motion.json</span><span>Journal Session</span><span>SHA-256</span></div>
+      </article>
+      <article class="pipeline-card">
+        <span class="stage">02 / COORDINATE &amp; BAKE</span>
+        <h3>그래프 Bake &amp; 좌표계 변환</h3>
+        <p class="sub">Deterministic FK + Root Motion</p>
+        <p>네트워크 그래프와 Two-Bone IK 결과를 새 편집 가능 클립으로 Bake하고, 대상 엔진의 <code>UpAxis</code>·<code>Handedness</code>·<code>Root Motion(preserve/in_place/extract)</code>을 적용합니다.</p>
+        <div class="filetypes"><span>RH / LH</span><span>Y-Up / Z-Up</span><span>m / cm</span></div>
+      </article>
+      <article class="pipeline-card">
+        <span class="stage">03 / UNIVERSAL EXPORT &amp; BRIDGE</span>
+        <h3>어느 엔진으로든 즉시 전달</h3>
+        <p class="sub">glTF 2.0 · ASCII FBX 7.4 · Bridge</p>
+        <p>클라이언트에서 직접 <code>.gltf</code>와 <code>.fbx</code>를 생성해 내려받거나, 크로스-탭 <code>BroadcastChannel</code> 및 로컬 HTTP/SSE 브리지로 외부 엔진·AI Agent와 동기화합니다.</p>
+        <div class="filetypes"><span>.gltf 2.0</span><span>.fbx 7.4</span><span>Broadcast / REST</span></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="section" id="archive-captures">
+    <div class="section-heading">
+      <div>
+        <span class="eyebrow"><span class="section-number">03</span>ARCHIVE v0.3 DESIGN BASELINE</span>
+        <h2>원본 아카이브의 5개 작업 공간 설계 계승</h2>
+      </div>
+      <p>최초 첨부 아카이브의 핵심 저작·검토 UX(다중 키, Two-Bone IK, Agent Review, Agent &amp; MCP, FBX 파이프라인)를 특정 엔진 종속 없이 웹 도구로 100% 계승했습니다.</p>
+    </div>
+    <div class="gallery-tabs" role="tablist">
+      <button class="gallery-tab" id="tab-assets" role="tab" aria-selected="true" aria-controls="panel-assets"><small>01 / MULTI-KEY</small><span>Animation Assets</span></button>
+      <button class="gallery-tab" id="tab-network" role="tab" aria-selected="false" aria-controls="panel-network"><small>02 / TWO-BONE IK</small><span>Motion Network</span></button>
+      <button class="gallery-tab" id="tab-review" role="tab" aria-selected="false" aria-controls="panel-review"><small>03 / REPLAY &amp; FORK</small><span>Agent Review</span></button>
+      <button class="gallery-tab" id="tab-agent" role="tab" aria-selected="false" aria-controls="panel-agent"><small>04 / SEMANTIC CMD</small><span>Agent &amp; MCP</span></button>
+      <button class="gallery-tab" id="tab-fbx" role="tab" aria-selected="false" aria-controls="panel-fbx"><small>05 / OPEN PIPELINE</small><span>FBX &amp; glTF</span></button>
+    </div>
+    <figure class="capture-panel" id="panel-assets" role="tabpanel"><div class="capture-frame"><img src="./screenshots/10_multi_key.jpg" alt="다중 키 편집 레퍼런스 캡처"></div><figcaption class="capture-caption"><h3>다중 키 선택·이동·복사·붙여넣기 → 웹 01 탭에서 즉시 실행</h3><p>Ctrl/Shift 다중 선택, 시간 간격 유지 이동, 충돌 검사, 일괄 보간 변경과 원클릭 Undo/Redo를 웹 도구에서 그대로 사용할 수 있습니다.</p></figcaption></figure>
+    <figure class="capture-panel" id="panel-network" role="tabpanel" hidden><div class="capture-frame"><img src="./screenshots/11_two_bone_ik.jpg" alt="Two-Bone IK 레퍼런스 캡처"></div><figcaption class="capture-caption"><h3>Analytic Two-Bone IK Draft Preview &amp; Graph Bake → 웹 02 탭에서 즉시 실행</h3><p>Target·Pole·mm 잔차 기즈모를 3D 뷰포트에서 확인한 뒤 Commit하고, 60프레임 Bake로 새 편집 가능 클립을 생성합니다.</p></figcaption></figure>
+    <figure class="capture-panel" id="panel-review" role="tabpanel" hidden><div class="capture-frame"><img src="./screenshots/15_ik_review.jpg" alt="Agent Review 레퍼런스 캡처"></div><figcaption class="capture-caption"><h3>불변 커밋 저널 · Replay · Fork · 부모 Ghost 비교 → 웹 04 탭에서 즉시 실행</h3><p>과거 커밋의 변경 표와 Amber 부모 포즈 Ghost를 비교하고, 원하는 시점에서 새 분기를 생성해 원본을 보존합니다.</p></figcaption></figure>
+    <figure class="capture-panel" id="panel-agent" role="tabpanel" hidden><div class="capture-frame"><img src="./screenshots/12_agent_changes.jpg" alt="Agent &amp; MCP 레퍼런스 캡처"></div><figcaption class="capture-caption"><h3>Agent Semantic Command Preview → Diff → Apply → 웹 05 탭에서 즉시 실행</h3><p>LLM/외부 스크립트가 보낸 JSON 명령의 변경 전후와 revision을 먼저 검증한 뒤 원자적으로 적용합니다.</p></figcaption></figure>
+    <figure class="capture-panel" id="panel-fbx" role="tabpanel" hidden><div class="capture-frame"><img src="./screenshots/05_fbx_preflight.jpg" alt="FBX 파이프라인 레퍼런스 캡처"></div><figcaption class="capture-caption"><h3>엔진 비종속 ASCII FBX 7.4 · glTF 2.0 · Canonical JSON 출력 → 웹 05 탭에서 즉시 실행</h3><p>특정 엔진 익스포터 없이 브라우저에서 직접 대상 엔진 좌표계에 맞는 FBX/glTF/JSON을 생성합니다.</p></figcaption></figure>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <div>
+      <strong>PLAYFORGE / UNIVERSAL MOTION STUDIO</strong>
+      <p>Engine-Agnostic Web Motion Authoring &amp; Multi-Engine Bridge Platform (PlayHub Experiments).<br>Canonical JSON · glTF 2.0 · ASCII FBX 7.4 · BroadcastChannel / HTTP Bridge · MCP Semantic Commands.</p>
+    </div>
+    <p class="right">UNIVERSAL WEB v1.0 / PLAYHUB EXPERIMENTS<br>UNREAL · UNITY · GODOT · THREE.JS · CUSTOM C++/RUST</p>
+  </div>
+</footer>
+
+<script>
+(()=>{
+  const tabs=[...document.querySelectorAll('.gallery-tab')];
+  const select=(tab)=>{tabs.forEach(t=>{const on=t===tab;t.setAttribute('aria-selected',String(on));document.getElementById(t.getAttribute('aria-controls')).hidden=!on;});};
+  tabs.forEach(t=>t.addEventListener('click',()=>select(t)));
+})();
+</script>
+</body>
+</html>
