@@ -3,7 +3,7 @@
   "basePath": "/Experiments",
   "devBaseUrl": "https://playhub-dev-2611.web.app/Experiments",
   "branch": "Hub-Experiments",
-  "count": 3,
+  "count": 4,
   "items": [
     {
       "slug": "getting-started",
@@ -122,6 +122,41 @@
       ],
       "fileCount": 14,
       "totalBytes": 1240246,
+      "hasMetadata": true,
+      "warnings": []
+    },
+    {
+      "slug": "MyTubePlayer",
+      "title": "MyTubePlayer",
+      "summary": "MyTubePlayer Android 앱의 개인정보처리방침",
+      "category": "report",
+      "status": "active",
+      "tags": [
+        "android",
+        "privacy",
+        "mytubeplayer"
+      ],
+      "author": "",
+      "updatedAt": "2026-12-11",
+      "order": 1000,
+      "entry": "index.html",
+      "url": "/Experiments/MyTubePlayer/",
+      "devUrl": "https://playhub-dev-2611.web.app/Experiments/MyTubePlayer/",
+      "thumbnail": null,
+      "pages": [
+        {
+          "path": "index.html",
+          "title": "MyTubePlayer",
+          "url": "/Experiments/MyTubePlayer/"
+        },
+        {
+          "path": "privacy/index.html",
+          "title": "MyTubePlayer 개인정보처리방침 · Privacy Policy",
+          "url": "/Experiments/MyTubePlayer/privacy/index.html"
+        }
+      ],
+      "fileCount": 4,
+      "totalBytes": 10550,
       "hasMetadata": true,
       "warnings": []
     }
