@@ -82,9 +82,13 @@ test('GET /api/downloads and /api/downloads/:id serve only the 3 items and redir
   assert.equal(items.length, 3);
   assert.deepEqual(items.map((x) => x.id), ['android-hub', 'windows-forge', 'macos-forge']);
 
-  const winForgeRes = await fetch(`http://127.0.0.1:${port}/api/downloads/windows-forge`, { method: 'HEAD' });
-  assert.equal(winForgeRes.status, 200, 'windows-forge should be downloadable');
-  assert.match(String(winForgeRes.headers.get('content-disposition')), /attachment; filename=/);
+  const winForgeRes = await fetch(`http://127.0.0.1:${port}/api/downloads/windows-forge`, { method: 'HEAD', redirect: 'manual' });
+  assert.ok([200, 302].includes(winForgeRes.status), 'windows-forge should stream local binary or redirect to GitHub Release EXE');
+  if (winForgeRes.status === 302) {
+    assert.match(String(winForgeRes.headers.get('location')), /PlayForge-Editor-4\.7\.2-win64\.exe$/);
+  } else {
+    assert.match(String(winForgeRes.headers.get('content-disposition')), /attachment; filename=/);
+  }
 
   const androidRes = await fetch(`http://127.0.0.1:${port}/api/downloads/android-hub`, { method: 'HEAD', redirect: 'manual' });
   assert.ok([200, 302].includes(androidRes.status), 'android-hub should stream local APK or redirect to GitHub Release APK');
