@@ -3,7 +3,7 @@
   "basePath": "/Experiments",
   "devBaseUrl": "https://playhub-dev-2611.web.app/Experiments",
   "branch": "Hub-Experiments",
-  "count": 4,
+  "count": 5,
   "items": [
     {
       "slug": "getting-started",
@@ -122,6 +122,85 @@
       ],
       "fileCount": 14,
       "totalBytes": 1240246,
+      "hasMetadata": true,
+      "warnings": []
+    },
+    {
+      "slug": "unreal-havok-report",
+      "title": "Unreal-Havok vs Chaos 물리 최적화 리포트 (Win 92-TC · ISM · Android)",
+      "summary": "UE 5.6.1 PR #283 (Stage 2~10.1) 실측 벤치마크 — Windows 16T 전체 92-TC 3자 비교 대시보드·9p 리포트·PDF와 ISM 10p(Win64·Z Flip3)·Galaxy S9·Galaxy A20 실기기 리포트 통합본",
+      "category": "report",
+      "status": "active",
+      "tags": [
+        "physics",
+        "unreal",
+        "havok",
+        "chaos",
+        "benchmark",
+        "92-tc",
+        "android"
+      ],
+      "author": "alex.kang",
+      "updatedAt": "2026-12-12",
+      "order": 4,
+      "entry": "index.html",
+      "url": "/Experiments/unreal-havok-report/",
+      "devUrl": "https://playhub-dev-2611.web.app/Experiments/unreal-havok-report/",
+      "thumbnail": "/Experiments/unreal-havok-report/preview/slide_01.png",
+      "pages": [
+        {
+          "path": "index.html",
+          "title": "Unreal-Havok(개선) vs Havok(Stock) vs Chaos — Full 92-TC 성능·안정성 대시보드 (Windows)",
+          "url": "/Experiments/unreal-havok-report/"
+        },
+        {
+          "path": "a20-report/index.html",
+          "title": "Galaxy A20 (A06 대리 실측) — Unreal-Havok vs Unreal-Chaos 1회성 성능 리포트",
+          "url": "/Experiments/unreal-havok-report/a20-report/index.html"
+        },
+        {
+          "path": "a20-report/preview/index.html",
+          "title": "Galaxy A20 (A06 대리) 1회성 리포트 프리뷰",
+          "url": "/Experiments/unreal-havok-report/a20-report/preview/index.html"
+        },
+        {
+          "path": "evidence/index.html",
+          "title": "Win92 Full 92-TC Dashboard — Evidence Screenshots",
+          "url": "/Experiments/unreal-havok-report/evidence/index.html"
+        },
+        {
+          "path": "ism-report/index.html",
+          "title": "Unreal-Havok vs Unreal-Chaos — ISM 대규모 강체 물리 3자 비교 리포트",
+          "url": "/Experiments/unreal-havok-report/ism-report/index.html"
+        },
+        {
+          "path": "ism-report/preview/index.html",
+          "title": "ISM 3-Way Report — Slide Preview Gallery",
+          "url": "/Experiments/unreal-havok-report/ism-report/preview/index.html"
+        },
+        {
+          "path": "preview/index.html",
+          "title": "Windows Full 92-TC PDF 리포트 슬라이드 프리뷰 (9p)",
+          "url": "/Experiments/unreal-havok-report/preview/index.html"
+        },
+        {
+          "path": "report.html",
+          "title": "Windows Full 92-TC — Unreal-Havok(개선) vs Havok(Stock) vs Chaos 1회성 리포트 (9p)",
+          "url": "/Experiments/unreal-havok-report/report.html"
+        },
+        {
+          "path": "s9-report/index.html",
+          "title": "Galaxy S9 (SM-G960N) — Unreal-Havok vs Unreal-Chaos 실측 리포트",
+          "url": "/Experiments/unreal-havok-report/s9-report/index.html"
+        },
+        {
+          "path": "s9-report/preview/index.html",
+          "title": "Galaxy S9 (SM-G960N) 실측 리포트 프리뷰",
+          "url": "/Experiments/unreal-havok-report/s9-report/preview/index.html"
+        }
+      ],
+      "fileCount": 94,
+      "totalBytes": 25253087,
       "hasMetadata": true,
       "warnings": []
     },
