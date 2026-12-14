@@ -35,6 +35,7 @@ data class RemoteGameItem(
     val buildId: String,
     val ageRating: GameAgeRating,
     val allowed: Boolean,
+    val coverUrl: String? = null,
     val entryUrl: String,
     val pckUrl: String?,
     val pckBytes: Long,
@@ -259,6 +260,7 @@ class PlayHubApiClient(private val baseUrl: String) {
             val deployMode = (g["deployMode"] as? String)?.takeIf { it.isNotBlank() } ?: "singleplay"
             val rawWsPath = (mpObj?.get("wsPath") as? String)?.takeIf { it.isNotBlank() }
             val resolvedWsUrl = rawWsPath?.let { resolveWsUrl(it) }
+            val rawCover = (g["coverUrl"] as? String)?.takeIf { it.isNotBlank() }
             val rawEntry = g["entryUrl"] as? String ?: ""
             val rawPck = (androidObj?.get("pckUrl") as? String)?.takeIf { it.isNotBlank() }
             items += RemoteGameItem(
@@ -270,6 +272,7 @@ class PlayHubApiClient(private val baseUrl: String) {
                 buildId = g["buildId"] as? String ?: "1.0.0",
                 ageRating = GameAgeRating.fromCode(g["ageRating"] as? String),
                 allowed = g["allowed"] as? Boolean ?: true,
+                coverUrl = rawCover?.let { resolveUrl(it) },
                 entryUrl = resolveUrl(rawEntry),
                 pckUrl = rawPck?.let { resolveUrl(it) },
                 pckBytes = (androidObj?.get("pckBytes") as? Number)?.toLong() ?: 0L,

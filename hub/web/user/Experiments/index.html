@@ -107,9 +107,11 @@
         <div class="guide-step">
           <div class="step-num">3</div>
           <div>
-            <strong>브랜치 커밋 및 Dev 반영</strong>
-            <pre><code>https://playhub-dev-2611.web.app/Experiments/&lt;폴더명&gt;/</code></pre>
-            <p><code>Hub-Experiments</code> 브랜치에서 관리 후 트렁크(<code>PlayHub-Platform</code>) 반영 시 Dev URL에 게시됩니다.</p>
+            <strong>페이지만 단독 게시 (10초, Hub 재배포 불필요)</strong>
+            <pre><code>git push origin Hub-Experiments
+# 또는 로컬에서 폴더 1개만 즉시 업로드:
+npm run experiments:publish -- &lt;폴더명&gt;</code></pre>
+            <p><code>Hub-Experiments</code>에 푸시하면 <code>deploy-experiments.yml</code>이 GCS 오버레이로 정적 파일만 동기화해 <code>PlayHub-Platform</code> 머지·Hub 재배포 없이 <code>https://playhub-dev-2611.web.app/Experiments/&lt;폴더명&gt;/</code>에 즉시 반영됩니다.</p>
           </div>
         </div>
       </div>

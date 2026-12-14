@@ -59,7 +59,7 @@ function verifyJwt(token, hmacSecret, nowMs) {
   return payload;
 }
 
-export function createMobile({ config, db, rootDir, now, rate, audit, google, sso = null, fetchImpl = globalThis.fetch, ugcPublish = null, ugcMultiplayer = null, verifyMobileGoogleToken, verifyMobileNaverToken, env = process.env }) {
+export function createMobile({ config, db, rootDir, catalogOptions = null, now, rate, audit, google, sso = null, fetchImpl = globalThis.fetch, ugcPublish = null, ugcMultiplayer = null, verifyMobileGoogleToken, verifyMobileNaverToken, env = process.env }) {
   const mobileConfig = config.mobile || {};
   const enabled = mobileConfig.enabled === true;
   if (!enabled) {
@@ -67,6 +67,9 @@ export function createMobile({ config, db, rootDir, now, rate, audit, google, ss
   }
 
   ensureMobileSchema(db);
+  const effectiveCatalogOptions = catalogOptions && Object.keys(catalogOptions).length
+    ? catalogOptions
+    : (config?._catalogOptions || {});
   const jwtSecret = mobileConfig.jwtSecret || env.PLAYHUB_MOBILE_JWT_SECRET || secret();
   const parentalChallenges = new Map();
 
@@ -245,6 +248,25 @@ export function createMobile({ config, db, rootDir, now, rate, audit, google, ss
       resolve(rootDir, 'games', gameId, 'Web', 'index.pck')
     ];
     const pckDiskPath = pckCandidates.find(p => existsSync(p)) || null;
+    if (game?.source === 'live-release') {
+      const liveOverlay = typeof effectiveCatalogOptions?.getLiveOverlay === 'function'
+        ? effectiveCatalogOptions.getLiveOverlay()
+        : (effectiveCatalogOptions?.liveOverlay || null);
+      const liveAndroid = liveOverlay?.games?.[gameId]?.manifest?.android || null;
+      const hasPck = liveAndroid?.runtime === 'godot-pck' || Boolean(pckDiskPath) || manifestAndroid?.runtime === 'godot-pck';
+      const livePckUrl = typeof game.entryUrl === 'string' && game.entryUrl.includes('/')
+        ? game.entryUrl.replace(/\/[^/?#]*(?:[?#].*)?$/, '/index.pck')
+        : null;
+      const pckBytes = Number(liveAndroid?.bundle?.bytes)
+        || (pckDiskPath ? statSync(pckDiskPath).size : (Number(manifestAndroid?.bundle?.bytes) || 0));
+      return {
+        runtime: hasPck ? 'godot-pck' : 'web',
+        requiredEngineVersion: hasPck ? (liveAndroid?.engineVersion || manifestAndroid?.engineVersion || '4.7.2') : null,
+        minAppVersionCode: Number(liveAndroid?.minAppVersionCode || manifestAndroid?.minAppVersionCode) || 1,
+        pckUrl: hasPck ? (liveAndroid?.bundle?.url || livePckUrl || manifestAndroid?.bundle?.url || `/games/${gameId}/index.pck`) : null,
+        pckBytes
+      };
+    }
     const hasPck = Boolean(pckDiskPath) || manifestAndroid?.runtime === 'godot-pck';
     const pckBytes = pckDiskPath ? statSync(pckDiskPath).size : (Number(manifestAndroid?.bundle?.bytes) || 0);
     return {
@@ -300,6 +322,8 @@ export function createMobile({ config, db, rootDir, now, rate, audit, google, ss
 
   const social = createSocial({
     db,
+    rootDir,
+    catalogOptions: effectiveCatalogOptions,
     now,
     rate,
     audit,
@@ -797,7 +821,7 @@ export function createMobile({ config, db, rootDir, now, rate, audit, google, ss
         engineVersion: req.headers['x-playhub-engine-version'] || url.searchParams.get('engineVersion') || '4.7.2',
         appVersionCode: Number(req.headers['x-playhub-app-version-code'] || url.searchParams.get('appVersionCode') || 1)
       };
-      const games = readCatalog(rootDir, db)
+      const games = readCatalog(rootDir, db, effectiveCatalogOptions)
         .filter(g => g.enabled)
         .map(g => enrichMobileGame(g, compliance, clientVersions));
       json(res, 200, {
@@ -814,7 +838,7 @@ export function createMobile({ config, db, rootDir, now, rate, audit, google, ss
       rejectBrowserOrigin(req);
       const auth = bearerPayload(req, true);
       const body = await readJson(req, 4096);
-      const game = findGame(rootDir, db, assertId(body.gameId));
+      const game = findGame(rootDir, db, assertId(body.gameId), true, effectiveCatalogOptions);
       const compliance = getCompliance(auth.user.id);
       const rating = normalizeAgeRating(gameAgeRating(game));
       if (!canPlayAgeRating(compliance.ageTier, rating, compliance.parentalConsentStatus)) {
@@ -860,7 +884,7 @@ export function createMobile({ config, db, rootDir, now, rate, audit, google, ss
     const saveMatch = path.match(/^\/api\/mobile\/saves\/([a-zA-Z0-9_-]+)$/);
     if (saveMatch && req.method === 'GET') {
       const auth = bearerPayload(req, true);
-      const game = findGame(rootDir, db, saveMatch[1], false);
+      const game = findGame(rootDir, db, saveMatch[1], false, effectiveCatalogOptions);
       const slot = url.searchParams.get('slot') || 'main';
       if (!/^[A-Za-z0-9_-]{1,64}$/.test(slot)) throw new ApiError(400, 'SAVE_SLOT_INVALID');
       const row = db.prepare('SELECT * FROM save_slots WHERE principal_id=? AND game_id=? AND slot=?').get(auth.user.id, game.id, slot);
@@ -879,7 +903,7 @@ export function createMobile({ config, db, rootDir, now, rate, audit, google, ss
     if (saveMatch && req.method === 'PUT') {
       rejectBrowserOrigin(req);
       const auth = bearerPayload(req, true);
-      const game = findGame(rootDir, db, saveMatch[1], false);
+      const game = findGame(rootDir, db, saveMatch[1], false, effectiveCatalogOptions);
       const slot = url.searchParams.get('slot') || 'main';
       if (!/^[A-Za-z0-9_-]{1,64}$/.test(slot)) throw new ApiError(400, 'SAVE_SLOT_INVALID');
       const body = await readJson(req, 128 * 1024);

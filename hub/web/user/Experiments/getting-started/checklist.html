@@ -53,7 +53,7 @@
         <li>민감 정보(API 키, 내부 토큰, 미공개 문서)가 포함되어 있지 않은가?</li>
         <li><code>npm run experiments:sync</code> 및 <code>npm run experiments:validate</code>가 에러 0건으로 통과하는가?</li>
         <li><code>npm run check:ownership</code>이 <code>Hub-Experiments</code> 브랜치에서 fail 0건으로 통과하는가?</li>
-        <li><code>Hub-Experiments</code> 변경을 <code>PlayHub-Platform</code>에 반영하면 GitHub Actions(<code>cloudrun-pipeline.yml</code>)가 <code>https://playhub-dev-2611.web.app/Experiments/&lt;slug&gt;/</code>에 자동 배포한다.</li>
+        <li><code>Hub-Experiments</code>에 푸시하면 <code>.github/workflows/deploy-experiments.yml</code>이 <strong>Hub 재배포 없이</strong> <code>gs://playhub-dev-deploy-2611/experiments/</code>로 페이지만 15초 만에 자동 동기화합니다. (로컬에서 즉시 반영하려면 <code>npm run experiments:publish -- &lt;slug&gt;</code>)</li>
       </ul>
     </section>
   </main>

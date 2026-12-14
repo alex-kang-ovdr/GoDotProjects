@@ -43,7 +43,7 @@ class PlayHubApiClientTest {
                         path.startsWith("/api/mobile/catalog") -> Triple(
                             "200 OK",
                             "",
-                            """{"forgeSupported":false,"games":[{"id":"survivor-arena-g2","title":"Survivor Arena G2","description":"3D survival","genre":"action","runtime":"godot-pck","buildId":"2.1.0-abc","ageRating":"12+","allowed":false,"entryUrl":"/games/survivor-arena-g2/index.html","compatibility":{"compatible":false,"reason":"ENGINE_UPDATE_REQUIRED","message":"업데이트 필요"},"android":{"engineVersion":"4.8.0","minAppVersionCode":1,"pckUrl":"/games/survivor-arena-g2/index.pck","pckBytes":1961420}}]}"""
+                            """{"forgeSupported":false,"games":[{"id":"survivor-arena-g2","title":"Survivor Arena G2","description":"3D survival","genre":"action","runtime":"godot-pck","buildId":"2.1.0-abc","ageRating":"12+","allowed":false,"coverUrl":"/games/survivor-arena-g2/assets/platform-cover.png","entryUrl":"/games/survivor-arena-g2/index.html","compatibility":{"compatible":false,"reason":"ENGINE_UPDATE_REQUIRED","message":"업데이트 필요"},"android":{"engineVersion":"4.8.0","minAppVersionCode":1,"pckUrl":"/games/survivor-arena-g2/index.pck","pckBytes":1961420}},{"id":"forge-brawllabs","title":"브롤랩스","description":"Arena","genre":"action","runtime":"godot-pck","buildId":"1.0.0","ageRating":"ALL","allowed":true,"coverUrl":"https://cdn.example.com/brawl/cover.svg","entryUrl":"/games/forge-brawllabs/index.html","android":{"engineVersion":"4.7.2","minAppVersionCode":1,"pckUrl":"/games/forge-brawllabs/index.pck","pckBytes":1024}}]}"""
                         )
                         else -> Triple(
                             "200 OK",
@@ -67,12 +67,14 @@ class PlayHubApiClientTest {
             assertTrue(tokens.isGuest)
 
             val games = client.fetchCatalog(tokens.accessToken, "4.7.2", 1)
-            assertEquals(1, games.size)
+            assertEquals(2, games.size)
             assertEquals("godot-pck", games[0].runtime)
             assertEquals(GameAgeRating.AGE_12, games[0].ageRating)
             assertFalse(games[0].allowed)
             assertEquals("4.8.0", games[0].requiredEngineVersion)
+            assertEquals("$base/games/survivor-arena-g2/assets/platform-cover.png", games[0].coverUrl)
             assertEquals("$base/games/survivor-arena-g2/index.pck", games[0].pckUrl)
+            assertEquals("https://cdn.example.com/brawl/cover.svg", games[1].coverUrl)
 
             val saved = client.writeCloudSave(tokens.accessToken, "survivor-arena-g2", """{"score":777}""", "\"r1\"")
             assertEquals(2, saved.revision)

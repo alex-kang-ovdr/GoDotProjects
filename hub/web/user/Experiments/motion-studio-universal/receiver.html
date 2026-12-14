@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<base href="/Experiments/motion-studio-universal/" />
+<title>Live Multi-Engine Receiver — PlayForge Universal Motion Studio</title>
+<style>
+:root{--bg:#0d181e;--surface:#14252d;--line:#2f454e;--text:#e7efe8;--muted:#9bb0b4;--sage:#b3ceaf;--amber:#e0c07c;--mono:ui-monospace,Consolas,monospace;--sans:"Pretendard","Noto Sans KR",system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.6 var(--sans);padding:24px}
+.wrap{max-width:1080px;margin:0 auto}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.pill{padding:4px 10px;border-radius:999px;font:600 11px var(--mono);background:#243d32;border:1px solid #597e64;color:var(--sage)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:20px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px}
+.card h3{margin:0 0 8px;font-size:14px;color:var(--sage)}
+table{width:100%;border-collapse:collapse;font:12px var(--mono);margin-top:16px;background:var(--surface);border:1px solid var(--line)}
+th,td{padding:8px 10px;border-bottom:1px solid #223640;text-align:left}
+th{background:#112028;color:var(--muted)}
+a{color:var(--sage)}
+@media(max-width:780px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="bar">
+    <div>
+      <h1 style="margin:0;font-size:20px">Live Multi-Engine Receiver</h1>
+      <div style="color:var(--muted);font-size:12px">BroadcastChannel (<code>playforge-motion-universal-v1</code>) 실시간 수신기 · <a href="./studio.html">Studio로 돌아가기</a> · <a href="./index.html">문서</a></div>
+    </div>
+    <span id="rx-pill" class="pill">LISTENING…</span>
+  </div>
+
+  <div class="grid">
+    <div class="card"><h3>Unreal Engine 5 (LH · Z-Up · cm)</h3><div id="ue-out" style="font:12px var(--mono);color:var(--amber)">Studio에서 「엔진 브리지 송출 ↗」을 누르세요.</div></div>
+    <div class="card"><h3>Unity (LH · Y-Up · m)</h3><div id="unity-out" style="font:12px var(--mono);color:var(--sage)">대기 중…</div></div>
+    <div class="card"><h3>Godot 4 / Three.js (RH · Y-Up · m)</h3><div id="rh-out" style="font:12px var(--mono);color:var(--text)">대기 중…</div></div>
+  </div>
+
+  <table>
+    <thead><tr><th>BONE</th><th>CANONICAL (m)</th><th>UNREAL 5 (Z-Up cm)</th><th>UNITY (LH m)</th></tr></thead>
+    <tbody id="bone-tbody"><tr><td colspan="4" style="color:var(--muted)">수신 대기 중… Studio에서 「엔진 브리지 송출 ↗」 버튼을 클릭하면 즉시 반영됩니다.</td></tr></tbody>
+  </table>
+</div>
+<script type="module">
+import { ENGINE_PROFILES, convertPointForEngine } from './motion_core.js';
+const fmt = (p, u) => `(${p[0].toFixed(2)}, ${p[1].toFixed(2)}, ${p[2].toFixed(2)} ${u})`;
+function render(payload) {
+  if (!payload) return;
+  document.getElementById('rx-pill').textContent = `RECEIVED · ${payload.clipName || payload.clipId} @ ${payload.frame}f (${payload.commitId})`;
+  const origins = payload.worldOrigins || {};
+  const sampleBone = origins.UpperLeg_L || origins.Hips || Object.values(origins)[0] || [0, 0, 0];
+  document.getElementById('ue-out').textContent = fmt(convertPointForEngine(sampleBone, ENGINE_PROFILES.unreal), 'cm');
+  document.getElementById('unity-out').textContent = fmt(convertPointForEngine(sampleBone, ENGINE_PROFILES.unity), 'm');
+  document.getElementById('rh-out').textContent = fmt(convertPointForEngine(sampleBone, ENGINE_PROFILES.canonical), 'm');
+  const tbody = document.getElementById('bone-tbody');
+  tbody.innerHTML = '';
+  for (const [bid, pt] of Object.entries(origins).slice(0, 17)) {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${bid}</td><td>${fmt(pt, 'm')}</td><td style="color:var(--amber)">${fmt(convertPointForEngine(pt, ENGINE_PROFILES.unreal), 'cm')}</td><td style="color:var(--sage)">${fmt(convertPointForEngine(pt, ENGINE_PROFILES.unity), 'm')}</td>`;
+    tbody.appendChild(tr);
+  }
+}
+const bc = new BroadcastChannel('playforge-motion-universal-v1');
+bc.onmessage = (ev) => { if (ev.data?.type === 'pose') render(ev.data.payload); };
+try {
+  const cached = localStorage.getItem('playforge_universal_bridge_latest');
+  if (cached) render(JSON.parse(cached));
+} catch (_) {}
+</script>
+</body>
+</html>

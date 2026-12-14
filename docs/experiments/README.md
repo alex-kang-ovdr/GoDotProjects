@@ -38,10 +38,35 @@ npm run experiments:validate
 npm run experiments:list
 ```
 
-## 3. 빌드 및 Dev 배포 흐름
+## 3. 페이지 단독 배포 (Hub 재배포 · 트렁크 머지 불필요)
 
-- `hub/tools/build.mjs` 실행 시 `hub/web/user/Experiments/**`가 `hub/dist/user/Experiments/**`로 복사되며 `manifest.json`도 최신 상태로 자동 재생성된다.
+Cloud Run(`deploy/cloudrun/hub/entrypoint.mjs`)은 Dev 환경에서 `/Experiments/*` 요청을 **GCS 오버레이(`gs://playhub-dev-deploy-2611/experiments/`)**에서 우선 서빙하고, 없는 파일만 컨테이너 내장 정적 파일로 폴백한다. 따라서 **실험 페이지만 단독으로 5~15초 만에 게시**할 수 있다.
+
+### 방법 1 — `Hub-Experiments` 브랜치 푸시 자동 동기화 (권장, ~15초)
+
+```powershell
+git push origin Hub-Experiments
+```
+
+- `.github/workflows/deploy-experiments.yml`이 Docker 빌드 없이 `experiments.mjs sync/validate` → `gcloud storage rsync`만 실행해 `https://playhub-dev-2611.web.app/Experiments/<slug>/`에 즉시 반영한다.
+- GitHub Actions 수동 실행(`workflow_dispatch`)에서 `slug`를 지정하면 특정 하위 폴더 1개만 업로드할 수도 있다.
+
+### 방법 2 — 로컬 CLI로 특정 폴더만 즉시 업로드 (~3~5초)
+
+```powershell
+# 특정 하위 폴더 + manifest.json만 즉시 업로드
+npm run experiments:publish -- AnimationTool
+
+# /Experiments 전체 동기화
+npm run experiments:publish
+
+# 업로드 명령 미리보기 (실제 업로드 없음)
+npm run experiments:publish -- AnimationTool --dry-run
+```
+
+## 4. 지원 확장자 및 빌드 연동
+
+- `hub/tools/build.mjs` 실행 시 `hub/web/user/Experiments/**`가 `hub/dist/user/Experiments/**`로 복사되며 `manifest.json`도 최신 상태로 자동 재생성된다(GCS 장애 시 폴백).
 - `robots.txt`에는 `Disallow: /Experiments/`가 포함되어 검색엔진 인덱싱을 차단한다.
-- Cloud Run(`deploy/cloudrun/hub/entrypoint.mjs`)의 정적 서빙은 아래 확장자를 지원한다:
-  `.html`, `.js`, `.mjs`, `.css`, `.json`, `.svg`, `.png`, `.jpg`, `.jpeg`, `.webp`, `.ico`, `.xml`, `.txt`, `.woff2`, `.mp3`, `.ogg`, `.wasm`, `.pck`
-- `Hub-Experiments` 브랜치에서 커밋·검증 후 트렁크(`PlayHub-Platform`)에 머지·푸시하면 `.github/workflows/cloudrun-pipeline.yml`이 `playhub-hub`를 빌드·배포하여 `https://playhub-dev-2611.web.app/Experiments/<slug>/`로 게시된다.
+- Cloud Run(`deploy/cloudrun/hub/entrypoint.mjs`) 정적/GCS 오버레이 지원 확장자:
+  `.html`, `.js`, `.mjs`, `.css`, `.json`, `.svg`, `.png`, `.jpg`, `.jpeg`, `.webp`, `.gif`, `.ico`, `.xml`, `.txt`, `.md`, `.csv`, `.pdf`, `.woff`, `.woff2`, `.ttf`, `.mp3`, `.ogg`, `.mp4`, `.webm`, `.glb`, `.gltf`, `.wasm`, `.pck`

@@ -15,6 +15,7 @@ import {
   proxyRequest,
   attachEdgeCompressionAndEtag,
   serveStatic,
+  createExperimentsGcsOverlay,
 } from './hub/entrypoint.mjs';
 import { loadMergedCatalog } from '../../store/server/index.mjs';
 import { buildCatalogSqlite, openCatalogSqlite } from '../../store/server/catalog-sqlite.mjs';
@@ -550,4 +551,79 @@ test('injectForgeStoreLinks injects Asset Store entry links idempotently into Fo
   const body = await res.text();
   assert.match(body, /href="\/store\/" data-testid="forge-store-btn"/);
   assert.match(body, /href="\/store\/" data-testid="forge-sidebar-store-link"/);
+});
+
+test('createExperimentsGcsOverlay serves GCS objects first with ETag/no-store CDN headers and falls back cleanly on 404', async t => {
+  const objects = new Map([
+    ['experiments/index.html', '<!doctype html><html><body>GCS Portal</body></html>'],
+    ['experiments/demo-live/index.html', '<!doctype html><html><body>GCS Demo Live</body></html>'],
+    ['experiments/demo-live/data.json', '{"ok":true}'],
+  ]);
+  const overlay = createExperimentsGcsOverlay({
+    bucket: 'playhub-dev-deploy-2611',
+    prefix: 'experiments',
+    getAccessToken: async () => 'test-token',
+    fetchImpl: async (url, opts) => {
+      assert.equal(opts.headers.Authorization, 'Bearer test-token');
+      const m = String(url).match(/\/o\/([^?]+)\?alt=media$/);
+      const key = m ? decodeURIComponent(m[1]) : '';
+      if (!objects.has(key)) return new Response('not found', { status: 404 });
+      return new Response(objects.get(key), { status: 200 });
+    },
+  });
+  assert.ok(overlay);
+
+  const tmpStatic = fs.mkdtempSync(path.join(os.tmpdir(), 'exp-overlay-fallback-'));
+  fs.mkdirSync(path.join(tmpStatic, 'Experiments/baked-only'), { recursive: true });
+  fs.writeFileSync(path.join(tmpStatic, 'Experiments/baked-only/index.html'), '<!doctype html><html><body>Baked Fallback</body></html>', 'utf8');
+
+  const srv = http.createServer((req, res) => {
+    const pathname = new URL(req.url || '/', 'http://localhost').pathname;
+    void overlay.tryServe(req, res, pathname).then(served => {
+      if (!served && !res.headersSent) serveStatic(req, res, fs.realpathSync(tmpStatic));
+    });
+  });
+  await new Promise(resolve => srv.listen(0, '127.0.0.1', resolve));
+  const port = srv.address().port;
+  t.after(async () => {
+    await new Promise(resolve => { srv.close(resolve); srv.closeAllConnections?.(); });
+    fs.rmSync(tmpStatic, { recursive: true, force: true });
+  });
+
+  const base = `http://127.0.0.1:${port}`;
+  const rRoot = await fetch(`${base}/Experiments`);
+  assert.equal(rRoot.status, 200);
+  assert.equal(rRoot.headers.get('x-playhub-experiments-source'), 'gcs');
+  assert.equal(rRoot.headers.get('cdn-cache-control'), 'no-store');
+  assert.match(await rRoot.text(), /GCS Portal/);
+
+  const etag = rRoot.headers.get('etag');
+  assert.ok(etag);
+  const r304 = await fetch(`${base}/Experiments`, { headers: { 'If-None-Match': etag } });
+  assert.equal(r304.status, 304);
+
+  const rSub = await fetch(`${base}/Experiments/demo-live`);
+  assert.equal(rSub.status, 200);
+  assert.match(await rSub.text(), /GCS Demo Live/);
+
+  const rFallback = await fetch(`${base}/Experiments/baked-only/`);
+  assert.equal(rFallback.status, 200);
+  assert.equal(rFallback.headers.get('x-playhub-experiments-source'), null);
+  assert.match(await rFallback.text(), /Baked Fallback/);
+
+  const r404 = await fetch(`${base}/Experiments/missing-exp/`);
+  assert.equal(r404.status, 404);
+  assert.equal(r404.headers.get('cache-control'), 'no-store');
+
+  assert.deepEqual(overlay.resolveRelativeObject('/Experiments/%2e%2e/secret.txt'), { error: 400 });
+  assert.deepEqual(overlay.resolveRelativeObject('/Experiments/.hidden/index.html'), { error: 400 });
+  const rawHiddenStatus = await new Promise((resolve, reject) => {
+    const req = http.request({ hostname: '127.0.0.1', port, path: '/Experiments/.hidden/index.html', method: 'GET' }, res => {
+      res.resume();
+      resolve(res.statusCode);
+    });
+    req.on('error', reject);
+    req.end();
+  });
+  assert.equal(rawHiddenStatus, 400);
 });

@@ -546,3 +546,135 @@ test('Apple auth fail-closed expectedAudiences, 60s JWKS force-refresh cooldown,
   });
   assert.ok(seenSignal instanceof AbortSignal, 'revokeAppleToken must pass AbortSignal.timeout');
 });
+
+test('Mobile catalog, play-sessions, and saves reflect live-overlay covers (e.g., Godot cover.png) and live-only games', async () => {
+  const rootDir = setupFixtureRoot();
+  const overlay = {
+    schemaVersion: 1,
+    casVersion: 1,
+    updatedAt: '2026-12-11T09:00:00Z',
+    games: {
+      'all-game': {
+        status: 'published',
+        visibility: 'public',
+        activeReleaseId: 'rel_20261211_godot1',
+        artifactBaseUrl: '/live-games/all-game/rel_20261211_godot1',
+        artifactSha256: 'abc123def4567890',
+        priority: 220,
+        manifest: {
+          schemaVersion: 1,
+          id: 'all-game',
+          slug: 'all-game',
+          entry: 'index.html',
+          version: '1.2.0',
+          title: { ko: 'All Ages Godot Live', en: 'All Ages Godot Live' },
+          summary: { ko: '라이브 오버레이 고도 게임', en: 'Live overlay Godot game' },
+          tags: ['action', 'godot'],
+          media: { cover: 'assets/cover.png' }
+        }
+      },
+      'live-only-arcade': {
+        status: 'published',
+        visibility: 'public',
+        activeReleaseId: 'rel_20261211_arc01',
+        artifactBaseUrl: '/live-games/live-only-arcade/rel_20261211_arc01',
+        artifactSha256: 'fed987cba6543210',
+        priority: 210,
+        manifest: {
+          schemaVersion: 1,
+          id: 'live-only-arcade',
+          slug: 'live-only-arcade',
+          entry: 'index.html',
+          version: '1.0.0',
+          title: { ko: '라이브 전용 아케이드', en: 'Live Only Arcade' },
+          summary: { ko: 'GCS 단독 배포 게임', en: 'GCS live-only game' },
+          tags: ['arcade'],
+          media: { cover: 'assets/cover.webp' }
+        }
+      },
+      'teen-game': {
+        status: 'unpublished',
+        visibility: 'public'
+      }
+    }
+  };
+  const liveGameStorage = {
+    mode: 'memory',
+    async readOverlay() {
+      return { overlay, generation: '1' };
+    }
+  };
+  const app = createApp(
+    {
+      dataDir: join(rootDir, 'data'),
+      publicHost: '127.0.0.1',
+      publicPort: 0,
+      adminHost: '127.0.0.1',
+      adminPort: 0,
+      userBaseUrl: 'http://127.0.0.1:18130',
+      userOrigins: ['http://127.0.0.1:18130'],
+      adminOrigins: ['http://127.0.0.1:18131'],
+      gameDeploy: { enabled: true },
+      mobile: { enabled: true, jwtSecret: 'test-mobile-overlay-secret-32-bytes!!' }
+    },
+    { rootDir, liveGameStorage }
+  );
+  const addr = await app.listen();
+  const baseUrl = `http://127.0.0.1:${addr.public.port}`;
+  try {
+    // Allow startup async overlay refresh microtask to settle
+    await new Promise(r => setTimeout(r, 30));
+
+    const guest = await reqJson(baseUrl, '/api/mobile/auth/guest', { method: 'POST' });
+    assert.equal(guest.status, 201);
+    const token = guest.data.accessToken;
+    await reqJson(baseUrl, '/api/mobile/age-gate', {
+      method: 'POST',
+      token,
+      body: { birthYear: 1995, birthMonth: 5, regionCode: 'KR' }
+    });
+
+    const cat = await reqJson(baseUrl, '/api/mobile/catalog', { token });
+    assert.equal(cat.status, 200);
+
+    // 1. Live-overlay Godot game serves new cover.png & live index.pck instead of stale static cover.svg
+    const allGame = cat.data.games.find(g => g.id === 'all-game');
+    assert.ok(allGame, 'all-game should be present');
+    assert.equal(allGame.source, 'live-release');
+    assert.equal(allGame.coverUrl, '/live-games/all-game/rel_20261211_godot1/assets/cover.png');
+    assert.equal(allGame.runtime, 'godot-pck');
+    assert.equal(allGame.android.pckUrl, '/live-games/all-game/rel_20261211_godot1/index.pck');
+
+    // 2. Live-only game appears in mobile catalog and supports play-sessions + cloud saves
+    const liveOnly = cat.data.games.find(g => g.id === 'live-only-arcade');
+    assert.ok(liveOnly, 'live-only-arcade should be present in mobile catalog');
+    assert.equal(liveOnly.coverUrl, '/live-games/live-only-arcade/rel_20261211_arc01/assets/cover.webp');
+    assert.equal(liveOnly.runtime, 'web');
+
+    const play = await reqJson(baseUrl, '/api/mobile/play-sessions', {
+      method: 'POST',
+      token,
+      body: { gameId: 'live-only-arcade' }
+    });
+    assert.equal(play.status, 201);
+    assert.equal(play.data.gameId, 'live-only-arcade');
+
+    const savePut = await reqJson(baseUrl, '/api/mobile/saves/live-only-arcade?slot=main', {
+      method: 'PUT',
+      token,
+      headers: { 'If-None-Match': '*' },
+      body: { schemaVersion: 1, payload: { score: 9001 } }
+    });
+    assert.equal(savePut.status, 200);
+
+    const saveGet = await reqJson(baseUrl, '/api/mobile/saves/live-only-arcade?slot=main', { token });
+    assert.equal(saveGet.status, 200);
+    assert.equal(saveGet.data.payload.score, 9001);
+
+    // 3. Unpublished kill-switch suppresses static game on mobile too
+    assert.equal(cat.data.games.find(g => g.id === 'teen-game'), undefined, 'unpublished game must be hidden');
+  } finally {
+    await app.close();
+    rmSync(rootDir, { recursive: true, force: true });
+  }
+});

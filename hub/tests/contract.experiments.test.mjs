@@ -7,6 +7,8 @@ import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import {
   DEFAULT_EXPERIMENTS_DIR,
+  buildPublishPlan,
+  publishExperiments,
   scanExperiments,
   scaffoldExperiment,
   writeExperimentsManifest,
@@ -48,7 +50,7 @@ test('scanExperiments supports zero-config HTML folders, auto-thumbnails, hidden
     'utf8'
   );
   fs.writeFileSync(path.join(zeroDir, 'cover.png'), Buffer.from([0x89, 0x50, 0x4e, 0x47]));
-  fs.writeFileSync(path.join(zeroDir, 'notes.md'), '# raw note', 'utf8');
+  fs.writeFileSync(path.join(zeroDir, 'raw.xyz'), 'unsupported ext', 'utf8');
 
   // Underscore draft folder should be ignored
   const draftDir = path.join(tmpRoot, '_draft');
@@ -72,7 +74,28 @@ test('scanExperiments supports zero-config HTML folders, auto-thumbnails, hidden
   assert.equal(item.thumbnail, '/Experiments/shader-bench/cover.png');
   assert.equal(item.hasMetadata, false);
   assert.equal(item.warnings.length, 1);
-  assert.match(item.warnings[0], /\.md/);
+  assert.match(item.warnings[0], /\.xyz/);
+});
+
+test('buildPublishPlan and publishExperiments --dry-run target single subfolder or full Experiments GCS overlay', () => {
+  const single = buildPublishPlan({
+    experimentsDir: DEFAULT_EXPERIMENTS_DIR,
+    slug: 'AnimationTool',
+  });
+  assert.equal(single.targetUri, 'gs://playhub-dev-deploy-2611/experiments/AnimationTool');
+  assert.equal(single.liveUrl, 'https://playhub-dev-2611.web.app/Experiments/AnimationTool/');
+  assert.equal(single.commands.length, 2);
+  assert.equal(single.commands[0][1], 'rsync');
+  assert.equal(single.commands[1][1], 'cp');
+
+  const full = publishExperiments({
+    experimentsDir: DEFAULT_EXPERIMENTS_DIR,
+    dryRun: true,
+  });
+  assert.equal(full.ok, true);
+  assert.equal(full.dryRun, true);
+  assert.equal(full.targetUri, 'gs://playhub-dev-deploy-2611/experiments');
+  assert.equal(full.commands.length, 1);
 });
 
 test('scaffoldExperiment creates subfolder with base tag and updates manifest.json', t => {
