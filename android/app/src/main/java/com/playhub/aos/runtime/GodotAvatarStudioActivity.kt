@@ -7,6 +7,8 @@ import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.os.Process
 import android.os.SystemClock
 import android.util.Log
@@ -46,6 +48,26 @@ class GodotAvatarStudioActivity : GodotActivity() {
 
     companion object {
         private const val TAG = "PlayHubAvatarBench"
+        internal val activeInstances = AtomicInteger(0)
+        private val killHandler = Handler(Looper.getMainLooper())
+        private var pendingKill: Runnable? = null
+
+        internal fun cancelPendingKill() {
+            pendingKill?.let { killHandler.removeCallbacks(it) }
+            pendingKill = null
+        }
+
+        internal fun scheduleKillIfIdle(delayMs: Long = 160L) {
+            cancelPendingKill()
+            val task = Runnable {
+                if (activeInstances.get() <= 0) {
+                    Process.killProcess(Process.myPid())
+                }
+            }
+            pendingKill = task
+            killHandler.postDelayed(task, delayMs)
+        }
+
         const val EXTRA_EQUIPPED_CSV = "playhub.avatar.equipped_csv"
         const val EXTRA_ACCENT_HEX = "playhub.avatar.accent_hex"
         const val EXTRA_DISPLAY_NAME = "playhub.avatar.display_name"
@@ -113,6 +135,8 @@ class GodotAvatarStudioActivity : GodotActivity() {
     )
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        cancelPendingKill()
+        activeInstances.incrementAndGet()
         onCreateStartMs = SystemClock.elapsedRealtime()
         // Capture extras BEFORE super.onCreate() because GodotActivity clears launch intent extras
         launchStartElapsedMs = intent.getLongExtra(EXTRA_LAUNCH_ELAPSED_MS, onCreateStartMs)
@@ -605,8 +629,8 @@ class GodotAvatarStudioActivity : GodotActivity() {
         }
         setResult(Activity.RESULT_OK, result)
         finish()
-        // Kill isolated :godot_runtime cleanly so Android OS immediately reclaims 100% of Godot memory
-        window.decorView.postDelayed({ Process.killProcess(Process.myPid()) }, 180L)
+        // Kill isolated :godot_avatar cleanly once idle so Android OS reclaims 100% of Godot memory
+        scheduleKillIfIdle(180L)
     }
 
     @Suppress("DEPRECATION")
@@ -615,9 +639,11 @@ class GodotAvatarStudioActivity : GodotActivity() {
     }
 
     override fun onDestroy() {
+        val remaining = activeInstances.decrementAndGet().coerceAtLeast(0)
+        if (remaining == 0) activeInstances.set(0)
         super.onDestroy()
-        if (isFinishing) {
-            window.decorView.postDelayed({ Process.killProcess(Process.myPid()) }, 120L)
+        if (isFinishing && activeInstances.get() <= 0) {
+            scheduleKillIfIdle(120L)
         }
     }
 

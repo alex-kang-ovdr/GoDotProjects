@@ -5,6 +5,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import zlib from 'node:zlib';
 import {
   assertGameId,
   assertReleaseId,
@@ -279,21 +280,38 @@ export function createGameDeploy({
 
   async function serveLiveAsset(req, res, gameId, releaseId, rawAssetPath) {
     if (!store) return false;
-    if (!['GET', 'HEAD'].includes(req.method || '')) {
-      res.writeHead(405, { Allow: 'GET, HEAD' });
+    if (req.method === 'OPTIONS') {
+      res.writeHead(204, {
+        'Access-Control-Allow-Origin': '*',
+        'Access-Control-Allow-Methods': 'GET, HEAD, OPTIONS',
+        'Access-Control-Allow-Headers': 'Range, If-None-Match, If-Modified-Since',
+        'Access-Control-Max-Age': '86400',
+        'X-Content-Type-Options': 'nosniff',
+        'Referrer-Policy': 'no-referrer'
+      });
       res.end();
       return true;
     }
-    const asset = await store.openAsset(gameId, releaseId, rawAssetPath || 'index.html');
+    if (!['GET', 'HEAD'].includes(req.method || '')) {
+      res.writeHead(405, { Allow: 'GET, HEAD, OPTIONS' });
+      res.end();
+      return true;
+    }
+    const isHead = req.method === 'HEAD';
+    const asset = await store.openAsset(gameId, releaseId, rawAssetPath || 'index.html', { headOnly: isHead });
     if (!asset) {
       res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
       res.end('Not found');
       return true;
     }
-    const isHtml = asset.relativePath.toLowerCase().endsWith('.html');
+    const lowerRel = asset.relativePath.toLowerCase();
+    const isHtml = lowerRel.endsWith('.html');
+    // Stream gzip for text/WASM/PCK assets so 38MB+ Godot index.wasm stays well under Cloud Run's 32 MiB HTTP/1.1 response limit.
+    const isCompressible = /\.(?:html|js|mjs|css|json|svg|txt|wasm|pck)$/.test(lowerRel);
+    const acceptEncoding = String(req.headers?.['accept-encoding'] || '');
+    const useGzip = !isHead && isCompressible && acceptEncoding.includes('gzip');
     const headers = {
       'Content-Type': asset.contentType,
-      'Content-Length': asset.size,
       'ETag': asset.etag,
       'X-Content-Type-Options': 'nosniff',
       'Referrer-Policy': 'no-referrer',
@@ -305,16 +323,34 @@ export function createGameDeploy({
     if (isHtml) {
       headers['Content-Security-Policy'] = liveCsp;
     }
+    if (useGzip) {
+      headers['Content-Encoding'] = 'gzip';
+      headers.Vary = 'Accept-Encoding';
+    } else if (Number.isFinite(asset.size) && asset.size >= 0) {
+      headers['Content-Length'] = asset.size;
+    }
     if (req.headers['if-none-match'] === asset.etag) {
       delete headers['Content-Type'];
       delete headers['Content-Length'];
+      delete headers['Content-Encoding'];
       res.writeHead(304, headers);
       res.end();
       return true;
     }
     res.writeHead(200, headers);
-    if (req.method === 'HEAD') res.end();
-    else asset.createStream().pipe(res);
+    if (isHead) {
+      res.end();
+      return true;
+    }
+    const stream = asset.createStream();
+    stream.on('error', () => { if (!res.writableEnded) res.destroy(); });
+    if (useGzip) {
+      const gz = zlib.createGzip({ level: 5 });
+      gz.on('error', () => { if (!res.writableEnded) res.destroy(); });
+      stream.pipe(gz).pipe(res);
+    } else {
+      stream.pipe(res);
+    }
     return true;
   }
 

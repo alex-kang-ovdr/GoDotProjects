@@ -7,9 +7,11 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.Process
+import android.util.Log
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -17,12 +19,15 @@ import android.view.WindowInsets
 import android.view.WindowInsetsController
 import android.view.WindowManager
 import android.webkit.JavascriptInterface
+import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.FrameLayout
 import android.widget.TextView
+import android.widget.Toast
+import java.util.concurrent.atomic.AtomicInteger
 
 /**
  * Isolated HTML5/JS Legacy Game Runtime (:web_runtime) for existing PlayHub Web games.
@@ -30,6 +35,8 @@ import android.widget.TextView
 class WebGameActivity : Activity() {
 
     companion object {
+        private const val TAG = "PlayHubWebGame"
+        private val activeInstances = AtomicInteger(0)
         const val EXTRA_GAME_ID = "playhub.web.game_id"
         const val EXTRA_GAME_TITLE = "playhub.web.game_title"
         const val EXTRA_GAME_URL = "playhub.web.game_url"
@@ -57,15 +64,17 @@ class WebGameActivity : Activity() {
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
+        activeInstances.incrementAndGet()
         super.onCreate(savedInstanceState)
         val gameId = intent.getStringExtra(EXTRA_GAME_ID) ?: "web-game"
         val gameTitle = intent.getStringExtra(EXTRA_GAME_TITLE) ?: gameId
         val rawGameUrl = intent.getStringExtra(EXTRA_GAME_URL) ?: "about:blank"
+        val allowedHost = runCatching { Uri.parse(rawGameUrl).host?.lowercase() }.getOrNull()
         val roomCode = intent.getStringExtra(EXTRA_ROOM_CODE).orEmpty()
         val matchRoomId = intent.getStringExtra(EXTRA_MATCH_ROOM_ID).orEmpty()
         val gameUrl = if (roomCode.isNotBlank() || matchRoomId.isNotBlank()) {
             val sep = if (rawGameUrl.contains("?")) "&" else "?"
-            "${rawGameUrl}${sep}room=${android.net.Uri.encode(roomCode)}&matchRoom=${android.net.Uri.encode(matchRoomId)}&platform=android"
+            "${rawGameUrl}${sep}room=${Uri.encode(roomCode)}&matchRoom=${Uri.encode(matchRoomId)}&platform=android"
         } else rawGameUrl
 
         val root = FrameLayout(this).apply { setBackgroundColor(Color.BLACK) }
@@ -86,7 +95,29 @@ class WebGameActivity : Activity() {
             addJavascriptInterface(PlayHubJsBridge(gameId), "PlayHubNative")
             webViewClient = object : WebViewClient() {
                 override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
-                    // Block arbitrary external navigation out of the game frame
+                    val target = request?.url ?: return true
+                    val scheme = target.scheme?.lowercase()
+                    val host = target.host?.lowercase()
+                    // Allow same-origin in-game reloads/navigation while blocking external links
+                    val sameHost = allowedHost != null && host == allowedHost && (scheme == "https" || scheme == "http")
+                    return !sameHost
+                }
+
+                override fun onRenderProcessGone(view: WebView?, detail: RenderProcessGoneDetail?): Boolean {
+                    val didCrash = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) detail?.didCrash() == true else true
+                    Log.w(TAG, "WebView render process gone for game=$gameId didCrash=$didCrash")
+                    runCatching {
+                        (view?.parent as? ViewGroup)?.removeView(view)
+                        view?.destroy()
+                    }
+                    if (!isFinishing && !isDestroyed) {
+                        Toast.makeText(
+                            this@WebGameActivity,
+                            "웹 게임 렌더러가 재시작되어 허브로 돌아갑니다.",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                        finish()
+                    }
                     return true
                 }
             }
@@ -165,9 +196,18 @@ class WebGameActivity : Activity() {
     }
 
     private fun leaveCleanly() {
-        webView.destroy()
+        runCatching { webView.destroy() }
         finish()
-        Process.killProcess(Process.myPid())
+    }
+
+    override fun onDestroy() {
+        val remaining = activeInstances.decrementAndGet().coerceAtLeast(0)
+        if (remaining == 0) activeInstances.set(0)
+        runCatching { webView.destroy() }
+        super.onDestroy()
+        if (isFinishing && activeInstances.get() <= 0) {
+            Process.killProcess(Process.myPid())
+        }
     }
 
     class PlayHubJsBridge(private val gameId: String) {

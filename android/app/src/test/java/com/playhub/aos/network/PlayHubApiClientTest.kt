@@ -149,4 +149,22 @@ class PlayHubApiClientTest {
             worker.join(1000)
         }
     }
+
+    @Test
+    fun resolvesFirebaseHostingWsPathToCloudRunOrigin() {
+        val fbClient = PlayHubApiClient("https://playhub-dev-2611.web.app")
+        assertEquals(
+            "wss://playhub-hub-88778617121.us-west1.run.app/ws/ugc-mmo",
+            fbClient.resolveWsUrl("/ws/ugc-mmo")
+        )
+        val directClient = PlayHubApiClient("https://playhub-hub-88778617121.us-west1.run.app")
+        assertEquals(
+            "wss://playhub-hub-88778617121.us-west1.run.app/ws/ugc-mmo",
+            directClient.resolveWsUrl("/ws/ugc-mmo")
+        )
+        assertEquals(
+            "wss://custom.example.com/ws/custom",
+            fbClient.resolveWsUrl("wss://custom.example.com/ws/custom")
+        )
+    }
 }

@@ -8,8 +8,9 @@
   const maxSaveLength = 60000;
   const encoder = new TextEncoder();
 
-  // Prevent canvas tainting (SecurityError on getImageData) inside PlayHub's opaque-origin iframe.
-  if (embedded && typeof window.Image === 'function') {
+  // Prevent canvas tainting (SecurityError on getImageData) inside PlayHub's opaque-origin iframe or sandboxed CSP document.
+  const opaqueOrigin = window.origin === 'null' || location.origin === 'null';
+  if ((embedded || opaqueOrigin) && typeof window.Image === 'function') {
     const NativeImage = window.Image;
     window.Image = function PlayHubImage(w, h) {
       const img = arguments.length ? new NativeImage(w, h) : new NativeImage();

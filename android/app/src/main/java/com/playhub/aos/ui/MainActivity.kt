@@ -1,12 +1,14 @@
 package com.playhub.aos.ui
 
 import android.app.Activity
+import android.app.ActivityManager
 import android.app.AlertDialog
 import android.app.Dialog
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
+import android.content.res.Configuration
 import android.graphics.Color
 import android.graphics.PorterDuff
 import android.graphics.Typeface
@@ -15,6 +17,7 @@ import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.Process
 import android.text.Editable
 import android.text.InputType
 import android.text.Spannable
@@ -390,6 +393,7 @@ class MainActivity : Activity() {
 
     override fun onNewIntent(intent: Intent?) {
         super.onNewIntent(intent)
+        if (intent != null) setIntent(intent)
         intent?.data?.let { uri ->
             pendingDeepLinkUri = uri
             processPendingDeepLink()
@@ -634,17 +638,26 @@ class MainActivity : Activity() {
 
     private fun processPendingDeepLink() {
         val uri = pendingDeepLinkUri ?: return
-        pendingDeepLinkUri = null
         val roomCode = uri.getQueryParameter("room")?.trim()?.uppercase()
         val gameId = uri.lastPathSegment?.takeIf { it != "join" && it != "lobby" }
         if (!roomCode.isNullOrBlank()) {
+            pendingDeepLinkUri = null
             joinPartyByCode(roomCode) { party ->
                 val targetId = gameId ?: party.targetGameId
                 val game = targetId?.let { id -> allCatalogGames().find { it.id == id } }
                 if (game != null) openExperienceDetail(game)
             }
         } else if (!gameId.isNullOrBlank()) {
-            allCatalogGames().find { it.id == gameId }?.let { openExperienceDetail(it) }
+            val found = allCatalogGames().find { it.id == gameId }
+            if (found != null) {
+                pendingDeepLinkUri = null
+                openExperienceDetail(found)
+            } else if (remoteCatalog != null) {
+                // Catalog is already synced and gameId does not exist -> clear stale link
+                pendingDeepLinkUri = null
+            }
+        } else {
+            pendingDeepLinkUri = null
         }
     }
 
@@ -3729,12 +3742,13 @@ class MainActivity : Activity() {
             })
         }
 
+        val isLandscape = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
         val sheet = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             background = roundedBg(StitchColors.SURFACE_CONTAINER, StitchColors.OUTLINE_VARIANT, 16)
-            setPadding(dp(16), dp(16), dp(16), dp(16))
+            setPadding(dp(16), dp(14), dp(16), dp(14))
 
-            val thumbWrap = buildGameThumbnail(game, 164, compat, cached)
+            val thumbWrap = buildGameThumbnail(game, if (isLandscape) 104 else 164, compat, cached)
             thumbWrap.addView(FrameLayout(context).apply {
                 background = ovalBg("#CC111315")
                 addView(iconView(R.drawable.ic_close, 18, StitchColors.ON_SURFACE), FrameLayout.LayoutParams(dp(18), dp(18), Gravity.CENTER))
@@ -3806,15 +3820,30 @@ class MainActivity : Activity() {
             })
         }
 
-        val outerWrap = FrameLayout(this).apply {
-            setPadding(dp(16), dp(16), dp(16), dp(24))
+        val maxSheetH = (resources.displayMetrics.heightPixels * 0.88f).toInt()
+        val scrollSheet = ScrollView(this).apply {
+            isVerticalScrollBarEnabled = true
+            isFillViewport = false
             addView(sheet, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        }
+        val outerWrap = FrameLayout(this).apply {
+            setPadding(dp(16), dp(12), dp(16), dp(16))
+            addView(
+                scrollSheet,
+                FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    if (isLandscape) maxSheetH.coerceAtMost(ViewGroup.LayoutParams.WRAP_CONTENT.let { maxSheetH }) else ViewGroup.LayoutParams.WRAP_CONTENT
+                )
+            )
         }
         dialog.setContentView(outerWrap)
         dialog.window?.apply {
             setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
-            setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-            setGravity(Gravity.BOTTOM)
+            setLayout(
+                if (isLandscape) (resources.displayMetrics.widthPixels * 0.72f).toInt().coerceAtLeast(dp(420)) else ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            )
+            setGravity(if (isLandscape) Gravity.CENTER else Gravity.BOTTOM)
         }
         dialog.show()
 
@@ -4010,6 +4039,28 @@ class MainActivity : Activity() {
         }
     }
 
+    private fun terminateIsolatedProcessAndWait(processSuffix: String, timeoutMs: Long = 500L) {
+        val targetName = "${packageName}$processSuffix"
+        val am = getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager ?: return
+        fun runningTargetPids(): List<Int> = runCatching {
+            am.runningAppProcesses
+                ?.filter { it.processName == targetName && it.pid != Process.myPid() }
+                ?.map { it.pid }
+                .orEmpty()
+        }.getOrDefault(emptyList())
+
+        val initialPids = runningTargetPids()
+        if (initialPids.isEmpty()) return
+        for (pid in initialPids) {
+            runCatching { Process.killProcess(pid) }
+        }
+        val deadline = System.currentTimeMillis() + timeoutMs
+        while (System.currentTimeMillis() < deadline) {
+            if (runningTargetPids().isEmpty()) return
+            runCatching { Thread.sleep(25L) }
+        }
+    }
+
     private fun startGodotIsolated(
         game: CatalogGame,
         pckFile: File,
@@ -4031,7 +4082,16 @@ class MainActivity : Activity() {
             matchRoomId = matchRoomId,
             wsUrl = game.multiplayerWsUrl
         )
-        startActivity(intent)
+        // Reclaim any lingering :godot_runtime process (e.g. backgrounded previous game) before launching
+        // so GodotActivity never hits "Force quitting Godot instance" SIGKILL on the new foreground game.
+        ioExecutor.execute {
+            terminateIsolatedProcessAndWait(":godot_runtime", 500L)
+            runOnUiThread {
+                if (!isFinishing && !isDestroyed) {
+                    startActivity(intent)
+                }
+            }
+        }
     }
 
     // ---- Farm Server Cluster Status Dialog (Red / Orange / Yellow / Green) ----
@@ -4306,6 +4366,7 @@ class MainActivity : Activity() {
     }
 
     private fun openGodotAvatarStudio() {
+        releaseInlineGodotPreview()
         val intent = GodotAvatarStudioActivity.createIntent(
             context = this,
             equippedIds = equippedAvatarIds(),
@@ -4313,8 +4374,15 @@ class MainActivity : Activity() {
             displayName = remoteSocialProfile?.displayName ?: profile.displayName,
             handle = remoteSocialProfile?.handle ?: profile.handle
         )
-        @Suppress("DEPRECATION")
-        startActivityForResult(intent, 4702)
+        ioExecutor.execute {
+            terminateIsolatedProcessAndWait(":godot_avatar", 500L)
+            runOnUiThread {
+                if (!isFinishing && !isDestroyed) {
+                    @Suppress("DEPRECATION")
+                    startActivityForResult(intent, 4702)
+                }
+            }
+        }
     }
 
     @Suppress("DEPRECATION")

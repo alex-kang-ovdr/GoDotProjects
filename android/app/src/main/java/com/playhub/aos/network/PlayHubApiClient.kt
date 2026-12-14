@@ -662,12 +662,20 @@ class PlayHubApiClient(private val baseUrl: String) {
         return "$normalizedBase/${pathOrUrl.trimStart('/')}"
     }
 
-    private fun resolveWsUrl(pathOrUrl: String): String {
+    internal fun resolveWsUrl(pathOrUrl: String): String {
         if (pathOrUrl.startsWith("ws://") || pathOrUrl.startsWith("wss://")) return pathOrUrl
+        // Firebase Hosting (*.web.app / *.firebaseapp.com) does not proxy WebSocket upgrades;
+        // route relative /ws/* endpoints directly to the Cloud Run Hub origin.
+        val wsOriginBase = when {
+            normalizedBase.equals("https://playhub-dev-2611.web.app", ignoreCase = true) ||
+                normalizedBase.equals("https://playhub-dev-2611.firebaseapp.com", ignoreCase = true) ->
+                "https://playhub-hub-88778617121.us-west1.run.app"
+            else -> normalizedBase
+        }
         val wsBase = when {
-            normalizedBase.startsWith("https://") -> "wss://" + normalizedBase.removePrefix("https://")
-            normalizedBase.startsWith("http://") -> "ws://" + normalizedBase.removePrefix("http://")
-            else -> "ws://$normalizedBase"
+            wsOriginBase.startsWith("https://") -> "wss://" + wsOriginBase.removePrefix("https://")
+            wsOriginBase.startsWith("http://") -> "ws://" + wsOriginBase.removePrefix("http://")
+            else -> "ws://$wsOriginBase"
         }
         return "$wsBase/${pathOrUrl.trimStart('/')}"
     }

@@ -2,8 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
+import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
+import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import { createApp } from '../server/app.mjs';
 import { createLiveGameStorage } from '../server/live-game-storage.mjs';
@@ -405,4 +407,66 @@ test('Hub user app.js resolves live-games manifest and trusts live-deployed game
   assert.match(appJs, /function liveManifestUrl\(/);
   assert.match(appJs, /function trustLiveGames\(/);
   assert.match(appJs, /\/live-games\/\$\{match\[1\]\}\/\$\{match\[2\]\}\/game\.manifest\.json/);
+});
+
+test('Live-games asset server streams gzip for .wasm/.pck and handles HEAD/OPTIONS cleanly', async () => {
+  const fx = setupHubFixture({ enabled: true });
+  try {
+    const { pub } = await listenApp(fx.app);
+    const manifest = makeSampleManifest('live-godot-wasm', { capabilities: { webgl: true, wasm: true, workers: false, fullscreen: true, pointerLock: false, externalNetwork: [] } });
+    const fakeWasm = Buffer.concat([Buffer.from([0x00, 0x61, 0x73, 0x6d, 0x01, 0x00, 0x00, 0x00]), Buffer.alloc(65536, 0x42)]);
+    const zip = buildZipBuffer([
+      { name: 'game.manifest.json', data: Buffer.from(JSON.stringify(manifest, null, 2)) },
+      { name: 'index.html', data: Buffer.from('<!doctype html><html><body>GODOT</body></html>') },
+      { name: 'index.wasm', data: fakeWasm },
+      { name: 'assets/cover.png', data: Buffer.from('89504e470d0a1a0a0000000d49484452', 'hex') }
+    ]);
+    const sha256 = crypto.createHash('sha256').update(zip).digest('hex');
+
+    const up = await deployRequest(pub, 'POST', '/api/deploy/games/live-godot-wasm/uploads', { contentLength: zip.length, sha256 });
+    assert.equal(up.status, 201);
+    const putUrl = `${pub}${new URL(up.data.uploadUrl).pathname}${new URL(up.data.uploadUrl).search}`;
+    const putRes = await fetch(putUrl, { method: 'PUT', headers: { 'Content-Type': 'application/zip' }, body: zip });
+    assert.equal(putRes.status, 200);
+
+    const rel = await deployRequest(pub, 'POST', '/api/deploy/games/live-godot-wasm/releases', {
+      uploadId: up.data.uploadId,
+      expectedSha256: sha256,
+      channel: 'live'
+    });
+    assert.equal(rel.status, 201);
+    const wasmPath = `${rel.data.artifactBaseUrl}index.wasm`;
+
+    // Raw Node HTTP GET with Accept-Encoding: gzip (inspect wire encoding directly)
+    const port = Number(new URL(pub).port);
+    const wireRes = await new Promise((resolve, reject) => {
+      const req = http.request({ host: '127.0.0.1', port, path: wasmPath, method: 'GET', headers: { 'Accept-Encoding': 'gzip, deflate' } }, res => {
+        const chunks = [];
+        res.on('data', c => chunks.push(c));
+        res.on('end', () => resolve({ status: res.statusCode, headers: res.headers, body: Buffer.concat(chunks) }));
+      });
+      req.on('error', reject);
+      req.end();
+    });
+    assert.equal(wireRes.status, 200);
+    assert.equal(wireRes.headers['content-encoding'], 'gzip');
+    assert.equal(wireRes.headers['access-control-allow-origin'], '*');
+    assert.equal(wireRes.headers['content-type'], 'application/wasm');
+    assert.ok(wireRes.body.length < fakeWasm.length / 4, `expected gzipped wasm << raw, got ${wireRes.body.length} vs ${fakeWasm.length}`);
+    assert.deepEqual(zlib.gunzipSync(wireRes.body), fakeWasm);
+
+    // HEAD request returns exact raw size without Content-Encoding
+    const headRes = await fetch(`${pub}${wasmPath}`, { method: 'HEAD' });
+    assert.equal(headRes.status, 200);
+    assert.equal(Number(headRes.headers.get('content-length')), fakeWasm.length);
+    assert.equal(headRes.headers.get('content-encoding'), null);
+
+    // OPTIONS preflight returns 204 + CORS
+    const optRes = await fetch(`${pub}${wasmPath}`, { method: 'OPTIONS' });
+    assert.equal(optRes.status, 204);
+    assert.equal(optRes.headers.get('access-control-allow-origin'), '*');
+  } finally {
+    await fx.app.close();
+    fs.rmSync(fx.dir, { recursive: true, force: true });
+  }
 });

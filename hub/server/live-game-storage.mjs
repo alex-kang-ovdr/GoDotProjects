@@ -616,16 +616,41 @@ function createGcsLiveGameStorage({
     }
   }
 
-  async function openAsset(gameId, releaseId, rawAssetPath = 'index.html') {
+  async function openAsset(gameId, releaseId, rawAssetPath = 'index.html', { headOnly = false } = {}) {
     assertGameId(gameId);
     assertReleaseId(releaseId);
     const cleaned = normalizeAssetRelativePath(rawAssetPath);
     if (!cleaned) return null;
     const objectName = objKey(`live-games/${gameId}/${releaseId}/${cleaned}`);
+    if (headOnly) {
+      const metaUrl = `https://storage.googleapis.com/storage/v1/b/${encodeURIComponent(bucket)}/o/${encodeURIComponent(objectName)}`;
+      const mres = await gcsRequest(metaUrl, { method: 'GET' });
+      if (mres.status === 404 || !mres.ok) return null;
+      const meta = await mres.json();
+      const size = Number(meta?.size || 0);
+      return {
+        relativePath: cleaned,
+        size: Number.isFinite(size) ? size : 0,
+        contentType: mimeTypeForAsset(cleaned),
+        etag: meta?.etag || `W/"${size.toString(16)}"`,
+        createStream: () => Readable.from(Buffer.alloc(0))
+      };
+    }
     const url = `https://storage.googleapis.com/storage/v1/b/${encodeURIComponent(bucket)}/o/${encodeURIComponent(objectName)}?alt=media`;
     const res = await gcsRequest(url, { method: 'GET' });
     if (res.status === 404) return null;
     if (!res.ok) return null;
+    const headerLen = Number(res.headers.get('content-length'));
+    if (res.body && typeof Readable.fromWeb === 'function') {
+      const size = Number.isFinite(headerLen) && headerLen >= 0 ? headerLen : -1;
+      return {
+        relativePath: cleaned,
+        size,
+        contentType: mimeTypeForAsset(cleaned),
+        etag: res.headers.get('etag') || `W/"${Math.max(size, 0).toString(16)}"`,
+        createStream: () => Readable.fromWeb(res.body)
+      };
+    }
     const buf = Buffer.from(await res.arrayBuffer());
     return {
       relativePath: cleaned,

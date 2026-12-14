@@ -109,15 +109,13 @@ func _build_camera() -> void:
 	_camera.fov = 38.0
 	_camera.near = 0.1
 	_camera.far = 30.0
+	add_child(_camera)
 	if _inline_mode:
 		# Centered 4:3 inline preview stage inside MainActivity Avatar tab
-		_camera.position = Vector3(0.0, 1.15, 3.65)
-		_camera.look_at(Vector3(0.0, 1.02, 0.0), Vector3.UP)
+		_camera.look_at_from_position(Vector3(0.0, 1.15, 3.65), Vector3(0.0, 1.02, 0.0), Vector3.UP)
 	else:
 		# Shift camera target downward so the 3D avatar sits cleanly in the sticky top 46% viewport
-		_camera.position = Vector3(0.0, 0.35, 5.2)
-		_camera.look_at(Vector3(0.0, -0.35, 0.0), Vector3.UP)
-	add_child(_camera)
+		_camera.look_at_from_position(Vector3(0.0, 0.35, 5.2), Vector3(0.0, -0.35, 0.0), Vector3.UP)
 
 func _build_stage() -> void:
 	# Subtle 3D turntable plinth disc beneath avatar feet (positioned in top half of screen)

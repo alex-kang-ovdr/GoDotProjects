@@ -7,6 +7,8 @@ import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.os.Process
 import android.view.Gravity
 import android.view.View
@@ -23,6 +25,7 @@ import org.godotengine.godot.GodotActivity
 import org.godotengine.godot.plugin.GodotPlugin
 import java.io.File
 import java.util.Locale
+import java.util.concurrent.atomic.AtomicInteger
 
 /**
  * Isolated Godot 4.7.2 Native Runtime Activity (runs in android:process=":godot_runtime").
@@ -34,6 +37,26 @@ import java.util.Locale
 class GodotPlayerActivity : GodotActivity() {
 
     companion object {
+        private val activeInstances = AtomicInteger(0)
+        private val processKillHandler = Handler(Looper.getMainLooper())
+        private var pendingKillRunnable: Runnable? = null
+
+        private fun cancelPendingProcessKill() {
+            pendingKillRunnable?.let { processKillHandler.removeCallbacks(it) }
+            pendingKillRunnable = null
+        }
+
+        private fun scheduleProcessKillIfIdle(delayMs: Long = 150L) {
+            cancelPendingProcessKill()
+            val task = Runnable {
+                if (activeInstances.get() <= 0) {
+                    Process.killProcess(Process.myPid())
+                }
+            }
+            pendingKillRunnable = task
+            processKillHandler.postDelayed(task, delayMs)
+        }
+
         const val EXTRA_GAME_ID = "playhub.game_id"
         const val EXTRA_GAME_TITLE = "playhub.game_title"
         const val EXTRA_PCK_PATH = "playhub.pck_path"
@@ -91,6 +114,8 @@ class GodotPlayerActivity : GodotActivity() {
     private var launchWsUrl: String = ""
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        cancelPendingProcessKill()
+        activeInstances.incrementAndGet()
         // Capture all extras BEFORE super.onCreate(), because GodotActivity.sanitizeLaunchIntent() clears intent extras!
         gameId = intent.getStringExtra(EXTRA_GAME_ID) ?: "unknown"
         gameTitle = intent.getStringExtra(EXTRA_GAME_TITLE) ?: gameId
@@ -103,9 +128,10 @@ class GodotPlayerActivity : GodotActivity() {
         launchRoomCode = intent.getStringExtra(EXTRA_ROOM_CODE).orEmpty()
         launchMatchRoomId = intent.getStringExtra(EXTRA_MATCH_ROOM_ID).orEmpty()
         launchWsUrl = intent.getStringExtra(EXTRA_WS_URL).orEmpty()
-        // Persist launch mode, pack path & multiplayer config to app filesDir (user://) for deterministic bootstrap handoff
+        // Persist launch mode, game ID, pack path & multiplayer config to app filesDir (user://) for deterministic bootstrap handoff
         runCatching {
             File(filesDir, "playhub_launch_mode.txt").writeText("game")
+            File(filesDir, "playhub_game_id.txt").writeText(gameId)
             File(filesDir, "playhub_launch.txt").writeText(launchPckPath)
         }
         runCatching {
@@ -248,14 +274,16 @@ class GodotPlayerActivity : GodotActivity() {
     private fun leaveGameCleanly() {
         bridgePlugin?.dispatchHostEvent("host_snapshot")
         finishAndRemoveTask()
-        // Kill isolated :godot_runtime process so the next game launches with clean native C++ state
-        window.decorView.postDelayed({ Process.killProcess(Process.myPid()) }, 150L)
+        // Reclaim isolated :godot_runtime only once no active GodotPlayerActivity instance remains
+        scheduleProcessKillIfIdle(150L)
     }
 
     override fun onDestroy() {
+        val remaining = activeInstances.decrementAndGet().coerceAtLeast(0)
+        if (remaining == 0) activeInstances.set(0)
         super.onDestroy()
-        if (isFinishing) {
-            Process.killProcess(Process.myPid())
+        if (isFinishing && activeInstances.get() <= 0) {
+            scheduleProcessKillIfIdle(120L)
         }
     }
 }

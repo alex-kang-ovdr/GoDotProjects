@@ -81,7 +81,7 @@ func _ready() -> void:
 
 func configure(raw_game_id: String, pck_path: String, game_settings: Dictionary) -> void:
 	var app_name := str(game_settings.get("application/config/name", ""))
-	game_id_norm = ("%s %s %s" % [raw_game_id, pck_path.get_file(), app_name]).to_lower()
+	game_id_norm = ("%s %s %s" % [raw_game_id, pck_path, app_name]).to_lower()
 	profile = _resolve_profile(game_id_norm, game_settings)
 	_setup_profile(profile)
 	active_for_game = profile != "none"
@@ -117,7 +117,7 @@ func _resolve_profile(norm: String, game_settings: Dictionary) -> String:
 		return "stick_shooter"
 	if norm.contains("unity-flappy-bird") or norm.contains("flappy"):
 		return "tap_only"
-	if norm.contains("roblox-") or norm.contains("chaos-obby") or norm.contains("lantai-runtuh") or norm.contains("power-punch") or norm.contains("war-tycoon"):
+	if norm.contains("roblox-") or norm.contains("roblox_") or norm.contains("chaos-obby") or norm.contains("chaos obby") or norm.contains("lantai-runtuh") or norm.contains("lantai runtuh") or norm.contains("power-punch") or norm.contains("power punch") or norm.contains("war-tycoon") or norm.contains("war tycoon"):
 		return "stick_jump"
 	if norm.contains("boss-room") or norm.contains("boss_room"):
 		return "dual_stick_arena"

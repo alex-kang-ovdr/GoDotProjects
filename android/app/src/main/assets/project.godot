@@ -6,6 +6,12 @@ config/name="PlayHub Runtime Bootstrap"
 run/main_scene="res://bootstrap.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 
+[autoload]
+RobloxCompat="*res://autoload_stub.gd"
+GameManager="*res://autoload_stub.gd"
+SoundManager="*res://autoload_stub.gd"
+ActionBus="*res://autoload_stub.gd"
+
 [display]
 window/size/viewport_width=1280
 window/size/viewport_height=720

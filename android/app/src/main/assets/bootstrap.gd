@@ -1,16 +1,18 @@
 extends Control
 
 func _ready() -> void:
-	var launch_mode := "game"
-	if FileAccess.file_exists("user://playhub_launch_mode.txt"):
+	var launch_mode := ""
+	if Engine.has_singleton("PlayHubBridge"):
+		var bridge := Engine.get_singleton("PlayHubBridge")
+		if bridge != null and bridge.has_method("get_launch_mode"):
+			launch_mode = str(bridge.call("get_launch_mode")).strip_edges()
+	if launch_mode.is_empty() and FileAccess.file_exists("user://playhub_launch_mode.txt"):
 		var mf := FileAccess.open("user://playhub_launch_mode.txt", FileAccess.READ)
 		if mf != null:
 			launch_mode = mf.get_as_text().strip_edges()
 			mf.close()
-	if launch_mode.is_empty() and Engine.has_singleton("PlayHubBridge"):
-		var bridge := Engine.get_singleton("PlayHubBridge")
-		if bridge != null:
-			launch_mode = str(bridge.call("get_launch_mode")).strip_edges()
+	if launch_mode.is_empty():
+		launch_mode = "game"
 
 	print("PlayHubBootstrap: launch_mode=", launch_mode)
 	if launch_mode == "avatar_studio":
@@ -161,6 +163,11 @@ func _attach_virtual_gamepad(pck_path: String, settings: Dictionary) -> void:
 			var prof: Variant = JSON.parse_string(str(bridge.call("get_profile")))
 			if prof is Dictionary:
 				game_id = str(prof.get("gameId", ""))
+	if game_id.is_empty() and FileAccess.file_exists("user://playhub_game_id.txt"):
+		var gf := FileAccess.open("user://playhub_game_id.txt", FileAccess.READ)
+		if gf != null:
+			game_id = gf.get_as_text().strip_edges()
+			gf.close()
 	var pad: Node = (script_res as Script).new()
 	pad.name = "PlayHubVirtualGamepad"
 	get_tree().root.add_child(pad)
@@ -168,28 +175,68 @@ func _attach_virtual_gamepad(pck_path: String, settings: Dictionary) -> void:
 		pad.call("configure", game_id, pck_path, settings)
 
 func _register_autoloads(settings: Dictionary) -> void:
+	var root := get_tree().root
+	var autoload_entries: Array[Dictionary] = []
+
+	# Pass 1: Register autoload & global_group entries in ProjectSettings BEFORE loading any game scripts,
+	# so GDScriptAnalyzer resolves exact autoload types even when autoloads reference each other
+	# (e.g. GameManager -> SoundManager).
 	for full_key in settings.keys():
 		var key_str := str(full_key)
+		if key_str.begins_with("global_group/"):
+			ProjectSettings.set_setting(key_str, settings[full_key])
+			continue
 		if not key_str.begins_with("autoload/"):
 			continue
 		var node_name := key_str.trim_prefix("autoload/")
-		if node_name.is_empty() or get_tree().root.get_node_or_null(node_name) != null:
+		if node_name.is_empty():
 			continue
-		var script_path := str(settings[full_key]).trim_prefix("*")
-		if script_path.is_empty() or not ResourceLoader.exists(script_path):
+		var raw_val := str(settings[full_key])
+		var script_path := raw_val.trim_prefix("*")
+		if script_path.is_empty():
+			continue
+		ProjectSettings.set_setting(key_str, raw_val)
+		autoload_entries.append({
+			"name": node_name,
+			"path": script_path,
+		})
+
+	# Pass 2: Load each autoload script/scene and attach it in-place onto any pre-registered stub node
+	# so the exact Node* pointer in GDScriptLanguage::_global_array remains valid and receives _enter_tree/_ready.
+	var activated := 0
+	for entry in autoload_entries:
+		var node_name: String = entry["name"]
+		var script_path: String = entry["path"]
+		if not ResourceLoader.exists(script_path):
+			push_warning("PlayHubBootstrap: autoload missing resource=" + script_path)
 			continue
 		var res: Resource = ResourceLoader.load(script_path)
-		if res is PackedScene:
+		var existing := root.get_node_or_null(node_name)
+		if res is Script:
+			if existing != null:
+				root.remove_child(existing)
+				existing.set_script(res)
+				existing.request_ready()
+				root.add_child(existing)
+				activated += 1
+			else:
+				var inst_obj: Variant = (res as Script).new()
+				if inst_obj is Node:
+					var inst_node: Node = inst_obj
+					inst_node.name = node_name
+					root.add_child(inst_node)
+					activated += 1
+		elif res is PackedScene:
 			var inst: Node = (res as PackedScene).instantiate()
 			if inst != null:
+				if existing != null:
+					root.remove_child(existing)
+					existing.name = node_name + "_stub_unused"
+					root.add_child(existing)
 				inst.name = node_name
-				get_tree().root.add_child(inst)
-		elif res is Script:
-			var inst_obj: Variant = (res as Script).new()
-			if inst_obj is Node:
-				var inst_node: Node = inst_obj
-				inst_node.name = node_name
-				get_tree().root.add_child(inst_node)
+				root.add_child(inst)
+				activated += 1
+	print("PlayHubBootstrap: registered autoloads=", activated, " declared=", autoload_entries.size())
 
 func _mount_and_launch(label: Label) -> void:
 	var pck_path := ""
