@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<base href="/Experiments/unreal-havok-report/s9-report/" />
+<title>Galaxy S9 (SM-G960N) — Unreal-Havok vs Unreal-Chaos 실측 리포트</title>
+<style>
+:root {
+  --bg:#060b16; --panel:#0d1526; --card:#101a2e; --border:#1e293b;
+  --opt:#10b981; --opt-l:#34d399; --stk:#38bdf8; --stk-l:#7dd3fc;
+  --chs:#f43f5e; --chs-l:#fda4af; --warn:#fbbf24; --txt:#f1f5f9; --muted:#94a3b8;
+}
+* { box-sizing:border-box; margin:0; padding:0; }
+body {
+  background:#030712; color:var(--txt);
+  font-family:"Malgun Gothic","Segoe UI",sans-serif;
+  -webkit-print-color-adjust:exact; print-color-adjust:exact;
+}
+.topbar {
+  position:sticky; top:0; z-index:50;
+  display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;
+  padding:10px 24px; background:rgba(6,11,22,0.95); border-bottom:1px solid var(--border);
+  backdrop-filter:blur(8px);
+}
+.topbar h1 { font-size:14px; font-weight:800; display:flex; align-items:center; gap:7px; }
+.nav { display:flex; gap:6px; align-items:center; flex-wrap:wrap; }
+.nav a {
+  padding:5px 10px; border-radius:7px; font-size:12px; font-weight:700;
+  color:#cbd5e1; background:#111c33; text-decoration:none; border:1px solid #1e293b;
+}
+.nav a.cta { background:var(--opt); color:#02160f; border-color:var(--opt); font-weight:800; }
+.os-ico { display:inline-block; vertical-align:-2px; flex-shrink:0; }
+.deck { display:flex; flex-direction:column; align-items:center; gap:20px; padding:18px 0 36px; }
+.slide-wrap { width:1280px; }
+.slide {
+  width:1280px; height:720px; background:linear-gradient(155deg,#081020 0%,#0b1428 60%,#080f1e 100%);
+  border:1px solid #1e293b; border-radius:14px; padding:22px 28px 18px;
+  display:flex; flex-direction:column; gap:12px; position:relative; overflow:hidden;
+  box-shadow:0 18px 46px rgba(0,0,0,0.55);
+}
+.sh { display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #1e293b; padding-bottom:10px; }
+.sh-left { display:flex; align-items:center; gap:10px; }
+.badge {
+  padding:4px 10px; border-radius:999px; font-size:11px; font-weight:800;
+  display:inline-flex; align-items:center; gap:5px; letter-spacing:0.2px;
+  background:rgba(16,185,129,0.14); color:var(--opt-l); border:1px solid rgba(16,185,129,0.45);
+}
+.sh-title { font-size:20px; font-weight:900; letter-spacing:-0.3px; display:flex; align-items:center; gap:7px; }
+.pg { font-size:12px; font-weight:800; color:var(--muted); background:#111c33; padding:4px 10px; border-radius:7px; border:1px solid #1e293b; }
+.body { flex:1; display:flex; flex-direction:column; gap:12px; min-height:0; }
+.takeaway {
+  display:flex; justify-content:space-between; align-items:center; gap:12px;
+  padding:9px 14px; border-radius:9px; background:#0d1a30; border:1px solid #223453;
+  font-size:12.5px; color:#dbeafe;
+}
+.takeaway .meta { font-size:11px; color:var(--muted); white-space:nowrap; }
+.hl-opt { color:var(--opt-l); font-weight:800; }
+.hl-stk { color:var(--stk-l); font-weight:800; }
+.hl-chs { color:var(--chs-l); font-weight:800; }
+.hl-warn { color:var(--warn); font-weight:800; }
+
+.proxy-strip { display:grid; grid-template-columns:1.35fr 1.2fr 1.25fr; gap:10px; }
+.pbox { background:#0d1526; border:1px solid #1e293b; border-radius:10px; padding:10px 14px; }
+.pbox .pk { font-size:10.5px; font-weight:800; color:var(--muted); text-transform:uppercase; letter-spacing:0.3px; margin-bottom:4px; }
+.pbox .pv { font-size:13px; font-weight:800; color:var(--txt); line-height:1.35; }
+.pbox .ps { font-size:11px; color:#94a3b8; margin-top:3px; line-height:1.35; }
+
+.kpi-row { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+.kpi {
+  background:linear-gradient(180deg,#0f1b33 0%,#0b1324 100%);
+  border:1px solid #1f3250; border-radius:12px; padding:13px 16px;
+  display:flex; flex-direction:column; gap:5px;
+}
+.kpi.green { border-color:rgba(16,185,129,0.6); }
+.kpi.blue  { border-color:rgba(56,189,248,0.55); }
+.kpi.amber { border-color:rgba(251,191,36,0.55); }
+.kpi .kl { font-size:11.5px; font-weight:800; color:var(--muted); }
+.kpi .kv { font-size:26px; font-weight:900; letter-spacing:-0.5px; }
+.kpi .kd { font-size:11.5px; color:#cbd5e1; line-height:1.38; }
+
+.s2-charts { display:grid; grid-template-columns:1fr 1fr; gap:12px; height:316px; }
+.tbl-wrap {
+  background:#0d1526; border:1px solid #1e293b; border-radius:10px; padding:8px 12px;
+  flex:1; display:flex; flex-direction:column; justify-content:center;
+}
+table.mtbl { width:100%; border-collapse:collapse; font-size:11.5px; text-align:right; }
+table.mtbl th {
+  color:var(--muted); font-weight:800; font-size:10.5px; padding:5px 7px;
+  border-bottom:1px solid #1e293b; background:#091020;
+}
+table.mtbl td { padding:5.5px 7px; border-bottom:1px solid rgba(30,41,59,0.6); }
+table.mtbl tr:last-child td { border-bottom:none; }
+table.mtbl th.tl, table.mtbl td.tl { text-align:left; }
+table.mtbl .sub { color:var(--muted); font-size:10px; }
+table.mtbl td.opt { color:var(--opt-l); }
+table.mtbl td.stk { color:var(--stk-l); }
+table.mtbl td.chs { color:var(--chs-l); }
+
+.s3-grid { display:grid; grid-template-columns:1.18fr 1fr; gap:14px; flex:1; min-height:0; }
+.verdict-col { display:flex; flex-direction:column; gap:10px; }
+.vcard { background:#0d1526; border:1px solid #1e293b; border-radius:11px; padding:12px 15px; }
+.vcard h3 { font-size:13.5px; font-weight:900; margin-bottom:6px; display:flex; align-items:center; justify-content:space-between; }
+.vcard ul { padding-left:16px; font-size:12px; color:#cbd5e1; line-height:1.55; }
+.vcard li { margin-bottom:3px; }
+.pill { font-size:10.5px; padding:2px 8px; border-radius:999px; font-weight:800; }
+.pill-g { background:rgba(16,185,129,0.18); color:var(--opt-l); }
+.pill-w { background:rgba(251,191,36,0.18); color:var(--warn); }
+.pill-b { background:rgba(56,189,248,0.18); color:var(--stk-l); }
+
+table.ctbl { width:100%; border-collapse:collapse; font-size:11px; margin-top:4px; }
+table.ctbl th, table.ctbl td { padding:4px 6px; border-bottom:1px solid rgba(30,41,59,0.65); text-align:right; }
+table.ctbl th:first-child, table.ctbl td:first-child { text-align:left; }
+table.ctbl th { color:var(--muted); font-size:10px; }
+
+.s4-rows { display:flex; flex-direction:column; gap:10px; flex:1; min-height:0; }
+.s4-band { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; flex:1; min-height:0; }
+.scard {
+  background:#0d1526; border:1.5px solid #1e293b; border-radius:10px; padding:8px 10px;
+  display:flex; flex-direction:column; gap:6px; min-height:0;
+}
+.scard-hd { display:flex; justify-content:space-between; align-items:center; }
+.scard-name { font-size:13px; font-weight:900; }
+.scard-fps { font-size:14px; font-weight:900; }
+.scard-imgs { display:grid; grid-template-columns:1.35fr 1fr; gap:7px; flex:1; min-height:0; align-items:center; }
+.scard-view {
+  width:100%; height:100%; max-height:178px; border-radius:6px; overflow:hidden;
+  border:1px solid #1e293b; background:#050810; display:flex; align-items:center; justify-content:center;
+}
+.scard-view img { width:100%; height:100%; object-fit:cover; display:block; }
+.scard-right { display:flex; flex-direction:column; gap:6px; justify-content:center; }
+.scard-hud { width:100%; border-radius:6px; border:1px solid #26354f; display:block; }
+.scard-meta {
+  font-size:10.5px; color:#cbd5e1; background:#091020; border:1px solid #1e293b;
+  border-radius:6px; padding:5px 7px; line-height:1.45;
+}
+
+@page { size: 1280px 720px; margin: 0; }
+@media print {
+  body { background:#060b16; }
+  .topbar { display:none !important; }
+  .deck { padding:0; gap:0; }
+  .slide-wrap { page-break-after:always; break-after:page; }
+  .slide-wrap:last-child { page-break-after:auto; break-after:auto; }
+  .slide { border-radius:0; border:none; box-shadow:none; }
+}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <h1><svg class="os-ico" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#34d399" d="M17.6 9.48l1.84-3.18c.16-.31.04-.69-.26-.85-.29-.15-.65-.06-.83.22l-1.88 3.24c-1.39-.63-2.96-.98-4.47-.98s-3.08.35-4.47.98L5.65 5.67c-.19-.28-.54-.37-.83-.22-.3.16-.42.54-.26.85L6.4 9.48C3.3 11.25 1.28 14.44 1 18h22c-.28-3.56-2.3-6.75-5.4-8.52zM7 15.25a1.25 1.25 0 110-2.5 1.25 1.25 0 010 2.5zm10 0a1.25 1.25 0 110-2.5 1.25 1.25 0 010 2.5z"/></svg> Galaxy S9 (SM-G960N) — Unreal-Havok vs Unreal-Chaos 실측 리포트 (4p)</h1>
+  <div class="nav">
+    <a href="../">← 92-TC</a>
+    <a href="#s1">1. 요약</a>
+    <a href="#s2">2. 6개 씬 실측</a>
+    <a href="#s3">3. 3.5GB RAM·3종 비교</a>
+    <a href="#s4">4. 실기기 증거 스샷</a>
+    <a href="./preview/">슬라이드 프리뷰</a>
+    <a class="cta" href="./Unreal_Havok_vs_Chaos_S9_Report.pdf">PDF (4p)</a>
+  </div>
+</div>
+
+<div class="deck">
+
+<!-- SLIDE 1 -->
+<div class="slide-wrap" id="s1">
+<section class="slide">
+  <div class="sh">
+    <div class="sh-left">
+      <span class="badge"><svg class="os-ico" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="#34d399" d="M17.6 9.48l1.84-3.18c.16-.31.04-.69-.26-.85-.29-.15-.65-.06-.83.22l-1.88 3.24c-1.39-.63-2.96-.98-4.47-.98s-3.08.35-4.47.98L5.65 5.67c-.19-.28-.54-.37-.83-.22-.3.16-.42.54-.26.85L6.4 9.48C3.3 11.25 1.28 14.44 1 18h22c-.28-3.56-2.3-6.75-5.4-8.52zM7 15.25a1.25 1.25 0 110-2.5 1.25 1.25 0 010 2.5zm10 0a1.25 1.25 0 110-2.5 1.25 1.25 0 010 2.5z"/></svg> ORCA Device Farm · Galaxy S9 실측</span>
+      <h2 class="sh-title">Galaxy S9 (SM-G960N) — Unreal-Havok vs Unreal-Chaos 요약</h2>
+    </div>
+    <span class="pg">01 / 04</span>
+  </div>
+  <div class="body">
+    <div class="proxy-strip">
+      <div class="pbox" style="border-color:rgba(16,185,129,0.5);">
+        <div class="pk" style="color:var(--opt-l);">실측 기기 (ORCA 팜 2288ad1307027ece)</div>
+        <div class="pv">Galaxy S9 (SM-G960N · Android 10 / SDK 29)</div>
+        <div class="ps">Exynos 9810 (4×M3 2.7GHz + 4×A55 1.7GHz) · Mali-G72 MP18<br/>3,610 MB RAM (가용 ~1.67 GB) · 1080×2220 (물리 1440×2960)</div>
+      </div>
+      <div class="pbox">
+        <div class="pk">계측 조건 (18/18 완주)</div>
+        <div class="pv">UnrealPhysicsTest #86–#91 (30Hz × 120t)</div>
+        <div class="ps">4T · Sleep:OFF · Iter:4 · Option A 멀티컬러(1 Draw)<br/>배터리 100% · 실측 온도 <strong>26.3°C → 31.0°C</strong> (저발열 유지)</div>
+      </div>
+      <div class="pbox">
+        <div class="pk">디바이스 포지션 (저·중급 4GB 기준)</div>
+        <div class="pv">A20 (2.7GB) ↔ <strong>S9 (3.5GB)</strong> ↔ Z Flip3 (8GB)</div>
+        <div class="ps">구형 플래그십(2018) 4GB 기기 실성능 확인<br/>중규모 <strong>4,149체 60Hz(16.7ms)</strong> 돌파 여부 검증</div>
+      </div>
+    </div>
+
+    <div class="kpi-row">
+      <div class="kpi green">
+        <div class="kl">실전 중규모 (4,149체 폭파 #89)</div>
+        <div class="kv" style="color:var(--opt-l);">12.6 ms · 61 FPS</div>
+        <div class="kd"><strong>Havok(개선)</strong> 구형 S9에서 <strong>60Hz 예산(16.7ms)</strong> 돌파!<br/>vs <strong>Chaos 63.0ms (15 FPS)</strong> → <span class="hl-opt">5.0× 빠름</span></div>
+      </div>
+      <div class="kpi blue">
+        <div class="kl">극한 부하 (21,319체 폭파 #91)</div>
+        <div class="kv" style="color:var(--stk-l);">61.4 ms vs 313 ms</div>
+        <div class="kd">Chaos 대비 Step <span class="hl-opt">5.1×</span> 빠름 (Chaos Peak 1069ms / 3 FPS)<br/>Havok(기본) 대비 스폰 Build <span class="hl-opt">7.0×↓</span> (66 vs 461ms)</div>
+      </div>
+      <div class="kpi amber">
+        <div class="kl">4GB RAM 안정성 (#90/#91)</div>
+        <div class="kv" style="color:var(--warn);">667~730 MB</div>
+        <div class="kd">Chaos <span class="hl-chs">909~964MB (Δ+517MB)</span> 대비<br/><span class="hl-opt">234~242MB 절감</span> · Sync <span class="hl-opt">2.4×↓</span></div>
+      </div>
+    </div>
+
+    <div style="flex:1;min-height:0;">
+      <svg viewBox="0 0 1190 232" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%;display:block;">
+<rect x="0" y="0" width="1190" height="232" rx="12" fill="#0d1526" stroke="#1e293b"/>
+<text x="20" y="25" fill="#f1f5f9" font-size="13.5" font-weight="800">바디 규모별 물리 Step Mean 비교 (Blast 씬 · 낮을수록 빠름 · 60Hz 16.7ms / 30Hz 33.3ms)</text>
+<rect x="760" y="14" width="12" height="10" rx="2" fill="#10b981"/>
+<text x="777" y="23" fill="#94a3b8" font-size="11.5" font-weight="700">Havok(개선)</text>
+<rect x="895" y="14" width="12" height="10" rx="2" fill="#38bdf8"/>
+<text x="912" y="23" fill="#94a3b8" font-size="11.5" font-weight="700">Havok(기본)</text>
+<rect x="1035" y="14" width="12" height="10" rx="2" fill="#f43f5e"/>
+<text x="1052" y="23" fill="#94a3b8" font-size="11.5" font-weight="700">Chaos (UE 기본)</text>
+<rect x="20" y="38" width="368" height="180" rx="9" fill="#091020" stroke="#1e293b"/>
+<text x="34" y="59" fill="#f1f5f9" font-size="12.5" font-weight="800">#87 · 629체 (소규모)</text>
+<text x="374" y="59" fill="#34d399" font-size="12" font-weight="900" text-anchor="end">Chaos 대비 3.4× 빠름</text>
+<line x1="277.4" y1="70" x2="277.4" y2="196" stroke="#34d399" stroke-width="1.3" stroke-dasharray="4 3"/>
+<text x="277.4" y="210" fill="#34d399" font-size="9.5" font-weight="700" text-anchor="middle">60Hz (16.7ms)</text>
+<text x="32" y="97" fill="#34d399" font-size="11" font-weight="700">Havok(개선)</text>
+<rect x="104" y="80" width="208" height="24" rx="4" fill="#131e33"/>
+<rect x="104" y="80" width="31.1" height="24" rx="4" fill="#10b981"/>
+<text x="141.1" y="96" fill="#f1f5f9" font-size="11.5" font-weight="800">3.0 ms</text>
+<text x="32" y="139" fill="#7dd3fc" font-size="11" font-weight="700">Havok(기본)</text>
+<rect x="104" y="122" width="208" height="24" rx="4" fill="#131e33"/>
+<rect x="104" y="122" width="33.5" height="24" rx="4" fill="#38bdf8"/>
+<text x="143.5" y="138" fill="#f1f5f9" font-size="11.5" font-weight="800">3.2 ms</text>
+<text x="32" y="181" fill="#fda4af" font-size="11" font-weight="700">Chaos</text>
+<rect x="104" y="164" width="208" height="24" rx="4" fill="#131e33"/>
+<rect x="104" y="164" width="105.0" height="24" rx="4" fill="#f43f5e"/>
+<text x="215.0" y="180" fill="#f1f5f9" font-size="11.5" font-weight="800">10.1 ms</text>
+<rect x="412" y="38" width="368" height="180" rx="9" fill="#091020" stroke="#1e293b"/>
+<text x="426" y="59" fill="#f1f5f9" font-size="12.5" font-weight="800">#89 · 4,149체 (실전 중규모)</text>
+<text x="766" y="59" fill="#34d399" font-size="12" font-weight="900" text-anchor="end">Chaos 대비 5.0× 빠름</text>
+<line x1="539.3" y1="70" x2="539.3" y2="196" stroke="#34d399" stroke-width="1.3" stroke-dasharray="4 3"/>
+<text x="539.3" y="210" fill="#34d399" font-size="9.5" font-weight="700" text-anchor="middle">60Hz (16.7ms)</text>
+<text x="424" y="97" fill="#34d399" font-size="11" font-weight="700">Havok(개선)</text>
+<rect x="496" y="80" width="208" height="24" rx="4" fill="#131e33"/>
+<rect x="496" y="80" width="32.7" height="24" rx="4" fill="#10b981"/>
+<text x="534.7" y="96" fill="#f1f5f9" font-size="11.5" font-weight="800">12.6 ms</text>
+<text x="424" y="139" fill="#7dd3fc" font-size="11" font-weight="700">Havok(기본)</text>
+<rect x="496" y="122" width="208" height="24" rx="4" fill="#131e33"/>
+<rect x="496" y="122" width="36.0" height="24" rx="4" fill="#38bdf8"/>
+<text x="538.0" y="138" fill="#f1f5f9" font-size="11.5" font-weight="800">13.9 ms</text>
+<text x="424" y="181" fill="#fda4af" font-size="11" font-weight="700">Chaos</text>
+<rect x="496" y="164" width="208" height="24" rx="4" fill="#131e33"/>
+<rect x="496" y="164" width="163.9" height="24" rx="4" fill="#f43f5e"/>
+<text x="665.9" y="180" fill="#f1f5f9" font-size="11.5" font-weight="800">63.0 ms</text>
+<rect x="804" y="38" width="368" height="180" rx="9" fill="#091020" stroke="#1e293b"/>
+<text x="818" y="59" fill="#f1f5f9" font-size="12.5" font-weight="800">#91 · 21,319체 (극한 부하)</text>
+<text x="1158" y="59" fill="#34d399" font-size="12" font-weight="900" text-anchor="end">Chaos 대비 5.1× 빠름</text>
+<line x1="906.2" y1="70" x2="906.2" y2="196" stroke="#fbbf24" stroke-width="1.3" stroke-dasharray="4 3"/>
+<text x="906.2" y="210" fill="#fbbf24" font-size="9.5" font-weight="700" text-anchor="middle">30Hz (33.3ms)</text>
+<text x="816" y="97" fill="#34d399" font-size="11" font-weight="700">Havok(개선)</text>
+<rect x="888" y="80" width="208" height="24" rx="4" fill="#131e33"/>
+<rect x="888" y="80" width="33.6" height="24" rx="4" fill="#10b981"/>
+<text x="927.6" y="96" fill="#f1f5f9" font-size="11.5" font-weight="800">61.4 ms</text>
+<text x="816" y="139" fill="#7dd3fc" font-size="11" font-weight="700">Havok(기본)</text>
+<rect x="888" y="122" width="208" height="24" rx="4" fill="#131e33"/>
+<rect x="888" y="122" width="36.2" height="24" rx="4" fill="#38bdf8"/>
+<text x="930.2" y="138" fill="#f1f5f9" font-size="11.5" font-weight="800">66.1 ms</text>
+<text x="816" y="181" fill="#fda4af" font-size="11" font-weight="700">Chaos</text>
+<rect x="888" y="164" width="208" height="24" rx="4" fill="#131e33"/>
+<rect x="888" y="164" width="171.5" height="24" rx="4" fill="#f43f5e"/>
+<text x="1065.5" y="180" fill="#f1f5f9" font-size="11.5" font-weight="800">313 ms</text>
+</svg>
+    </div>
+  </div>
+  <div class="takeaway">
+    <div><strong><svg class="os-ico" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="#34d399" d="M17.6 9.48l1.84-3.18c.16-.31.04-.69-.26-.85-.29-.15-.65-.06-.83.22l-1.88 3.24c-1.39-.63-2.96-.98-4.47-.98s-3.08.35-4.47.98L5.65 5.67c-.19-.28-.54-.37-.83-.22-.3.16-.42.54-.26.85L6.4 9.48C3.3 11.25 1.28 14.44 1 18h22c-.28-3.56-2.3-6.75-5.4-8.52zM7 15.25a1.25 1.25 0 110-2.5 1.25 1.25 0 010 2.5zm10 0a1.25 1.25 0 110-2.5 1.25 1.25 0 010 2.5z"/></svg> 핵심 결론:</strong> Galaxy S9에서 <span class="hl-opt">Havok(개선)은 4,149체 60 FPS(12.6ms) 실플레이 달성</span> — 반면 <span class="hl-chs">Chaos는 4,149체 63ms(15 FPS), 21K 313ms(3 FPS · 964MB)</span></div>
+    <span class="meta">SM-G960N 실측 · 26.3–31.0°C · 18/18 완주</span>
+  </div>
+</section>
+</div>
+
+<!-- SLIDE 2 -->
+<div class="slide-wrap" id="s2">
+<section class="slide">
+  <div class="sh">
+    <div class="sh-left">
+      <span class="badge"><svg class="os-ico" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="#34d399" d="M17.6 9.48l1.84-3.18c.16-.31.04-.69-.26-.85-.29-.15-.65-.06-.83.22l-1.88 3.24c-1.39-.63-2.96-.98-4.47-.98s-3.08.35-4.47.98L5.65 5.67c-.19-.28-.54-.37-.83-.22-.3.16-.42.54-.26.85L6.4 9.48C3.3 11.25 1.28 14.44 1 18h22c-.28-3.56-2.3-6.75-5.4-8.52zM7 15.25a1.25 1.25 0 110-2.5 1.25 1.25 0 010 2.5zm10 0a1.25 1.25 0 110-2.5 1.25 1.25 0 010 2.5z"/></svg> 6개 씬 전체 실측 · #86–#91</span>
+      <h2 class="sh-title">Galaxy S9 바디 규모별 Step Mean &amp; 스폰 Build 시간</h2>
+    </div>
+    <span class="pg">02 / 04</span>
+  </div>
+  <div class="body">
+    <div class="s2-charts">
+      <svg viewBox="0 0 582 315" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%;display:block;">
+<rect x="0" y="0" width="582" height="315" rx="12" fill="#0d1526" stroke="#1e293b"/>
+<text x="16" y="23" fill="#f1f5f9" font-size="13.5" font-weight="800">① 물리 Step Mean (ms · 낮을수록 빠름)</text>
+<text x="16" y="39" fill="#94a3b8" font-size="10.5">629체 → 4,149체 → 21,319체 · Chaos 대비 전 구간 3.1×~5.1× 우위</text>
+<line x1="52" y1="269.0" x2="564" y2="269.0" stroke="#1e293b" stroke-width="1"/>
+<text x="46" y="272.5" fill="#94a3b8" font-size="9.5" text-anchor="end">0</text>
+<line x1="52" y1="214.8" x2="564" y2="214.8" stroke="#1e293b" stroke-width="1"/>
+<text x="46" y="218.2" fill="#94a3b8" font-size="9.5" text-anchor="end">90</text>
+<line x1="52" y1="160.5" x2="564" y2="160.5" stroke="#1e293b" stroke-width="1"/>
+<text x="46" y="164.0" fill="#94a3b8" font-size="9.5" text-anchor="end">180</text>
+<line x1="52" y1="106.2" x2="564" y2="106.2" stroke="#1e293b" stroke-width="1"/>
+<text x="46" y="109.8" fill="#94a3b8" font-size="9.5" text-anchor="end">270</text>
+<line x1="52" y1="52.0" x2="564" y2="52.0" stroke="#1e293b" stroke-width="1"/>
+<text x="46" y="55.5" fill="#94a3b8" font-size="9.5" text-anchor="end">360</text>
+<line x1="52" y1="248.9" x2="564" y2="248.9" stroke="#fbbf24" stroke-width="1.2" stroke-dasharray="4 3" opacity="0.8"/>
+<line x1="434" y1="21" x2="456" y2="21" stroke="#fbbf24" stroke-width="1.6" stroke-dasharray="4 2"/>
+<text x="462" y="24.5" fill="#fbbf24" font-size="10" font-weight="800" text-anchor="start">30Hz 33.3ms</text>
+<rect x="63.7" y="266.8" width="18" height="2.2" rx="3" fill="#10b981"/>
+<text x="72.7" y="262.8" fill="#34d399" font-size="8.6" font-weight="800" text-anchor="middle">3.7</text>
+<rect x="85.7" y="266.8" width="18" height="2.2" rx="3" fill="#38bdf8"/>
+<text x="94.7" y="262.8" fill="#7dd3fc" font-size="8.6" font-weight="800" text-anchor="middle">3.6</text>
+<rect x="107.7" y="262.1" width="18" height="6.9" rx="3" fill="#f43f5e"/>
+<text x="116.7" y="258.1" fill="#fda4af" font-size="8.6" font-weight="800" text-anchor="middle">12</text>
+<text x="94.7" y="285" fill="#f1f5f9" font-size="10.5" font-weight="800" text-anchor="middle">#86</text>
+<text x="94.7" y="298" fill="#94a3b8" font-size="9" text-anchor="middle">629 Drop</text>
+<rect x="149.0" y="267.2" width="18" height="2.0" rx="3" fill="#10b981"/>
+<text x="158.0" y="263.2" fill="#34d399" font-size="8.6" font-weight="800" text-anchor="middle">3.0</text>
+<rect x="171.0" y="267.1" width="18" height="2.0" rx="3" fill="#38bdf8"/>
+<text x="180.0" y="263.1" fill="#7dd3fc" font-size="8.6" font-weight="800" text-anchor="middle">3.2</text>
+<rect x="193.0" y="262.9" width="18" height="6.1" rx="3" fill="#f43f5e"/>
+<text x="202.0" y="258.9" fill="#fda4af" font-size="8.6" font-weight="800" text-anchor="middle">10</text>
+<text x="180.0" y="285" fill="#f1f5f9" font-size="10.5" font-weight="800" text-anchor="middle">#87</text>
+<text x="180.0" y="298" fill="#94a3b8" font-size="9" text-anchor="middle">629 Blast</text>
+<rect x="234.3" y="260.9" width="18" height="8.1" rx="3" fill="#10b981"/>
+<text x="243.3" y="256.9" fill="#34d399" font-size="8.6" font-weight="800" text-anchor="middle">13</text>
+<rect x="256.3" y="260.3" width="18" height="8.7" rx="3" fill="#38bdf8"/>
+<text x="265.3" y="256.3" fill="#7dd3fc" font-size="8.6" font-weight="800" text-anchor="middle">14</text>
+<rect x="278.3" y="230.5" width="18" height="38.5" rx="3" fill="#f43f5e"/>
+<text x="287.3" y="226.5" fill="#fda4af" font-size="8.6" font-weight="800" text-anchor="middle">64</text>
+<text x="265.3" y="285" fill="#f1f5f9" font-size="10.5" font-weight="800" text-anchor="middle">#88</text>
+<text x="265.3" y="298" fill="#94a3b8" font-size="9" text-anchor="middle">4.1K Drop</text>
+<rect x="319.7" y="261.4" width="18" height="7.6" rx="3" fill="#10b981"/>
+<text x="328.7" y="257.4" fill="#34d399" font-size="8.6" font-weight="800" text-anchor="middle">13</text>
+<rect x="341.7" y="260.6" width="18" height="8.4" rx="3" fill="#38bdf8"/>
+<text x="350.7" y="256.6" fill="#7dd3fc" font-size="8.6" font-weight="800" text-anchor="middle">14</text>
+<rect x="363.7" y="231.0" width="18" height="38.0" rx="3" fill="#f43f5e"/>
+<text x="372.7" y="227.0" fill="#fda4af" font-size="8.6" font-weight="800" text-anchor="middle">63</text>
+<text x="350.7" y="285" fill="#f1f5f9" font-size="10.5" font-weight="800" text-anchor="middle">#89</text>
+<text x="350.7" y="298" fill="#94a3b8" font-size="9" text-anchor="middle">4.1K Blast</text>
+<rect x="405.0" y="227.8" width="18" height="41.2" rx="3" fill="#10b981"/>
+<text x="414.0" y="223.8" fill="#34d399" font-size="8.6" font-weight="800" text-anchor="middle">68</text>
+<rect x="427.0" y="225.0" width="18" height="44.0" rx="3" fill="#38bdf8"/>
+<text x="436.0" y="221.0" fill="#7dd3fc" font-size="8.6" font-weight="800" text-anchor="middle">73</text>
+<rect x="449.0" y="84.4" width="18" height="184.6" rx="3" fill="#f43f5e"/>
+<text x="458.0" y="80.4" fill="#fda4af" font-size="8.6" font-weight="800" text-anchor="middle">306</text>
+<text x="436.0" y="285" fill="#f1f5f9" font-size="10.5" font-weight="800" text-anchor="middle">#90</text>
+<text x="436.0" y="298" fill="#94a3b8" font-size="9" text-anchor="middle">21K Drop</text>
+<rect x="490.3" y="232.0" width="18" height="37.0" rx="3" fill="#10b981"/>
+<text x="499.3" y="228.0" fill="#34d399" font-size="8.6" font-weight="800" text-anchor="middle">61</text>
+<rect x="512.3" y="229.2" width="18" height="39.8" rx="3" fill="#38bdf8"/>
+<text x="521.3" y="225.2" fill="#7dd3fc" font-size="8.6" font-weight="800" text-anchor="middle">66</text>
+<rect x="534.3" y="80.1" width="18" height="188.9" rx="3" fill="#f43f5e"/>
+<text x="543.3" y="76.1" fill="#fda4af" font-size="8.6" font-weight="800" text-anchor="middle">313</text>
+<text x="521.3" y="285" fill="#f1f5f9" font-size="10.5" font-weight="800" text-anchor="middle">#91</text>
+<text x="521.3" y="298" fill="#94a3b8" font-size="9" text-anchor="middle">21K Blast</text>
+</svg>
+      <svg viewBox="0 0 582 315" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%;display:block;">
+<rect x="0" y="0" width="582" height="315" rx="12" fill="#0d1526" stroke="#1e293b"/>
+<text x="16" y="23" fill="#f1f5f9" font-size="13.5" font-weight="800">② 씬 스폰 Build 시간 (ms · 1프레임 스터터 직결)</text>
+<text x="16" y="39" fill="#94a3b8" font-size="10.5">Havok(개선) 배치 API로 기본 대비 최대 8.5×+ 스폰 히치 단축</text>
+<line x1="52" y1="269.0" x2="564" y2="269.0" stroke="#1e293b" stroke-width="1"/>
+<text x="46" y="272.5" fill="#94a3b8" font-size="9.5" text-anchor="end">0</text>
+<line x1="52" y1="214.8" x2="564" y2="214.8" stroke="#1e293b" stroke-width="1"/>
+<text x="46" y="218.2" fill="#94a3b8" font-size="9.5" text-anchor="end">175</text>
+<line x1="52" y1="160.5" x2="564" y2="160.5" stroke="#1e293b" stroke-width="1"/>
+<text x="46" y="164.0" fill="#94a3b8" font-size="9.5" text-anchor="end">350</text>
+<line x1="52" y1="106.2" x2="564" y2="106.2" stroke="#1e293b" stroke-width="1"/>
+<text x="46" y="109.8" fill="#94a3b8" font-size="9.5" text-anchor="end">525</text>
+<line x1="52" y1="52.0" x2="564" y2="52.0" stroke="#1e293b" stroke-width="1"/>
+<text x="46" y="55.5" fill="#94a3b8" font-size="9.5" text-anchor="end">700</text>
+<line x1="52" y1="238.0" x2="564" y2="238.0" stroke="#fbbf24" stroke-width="1.2" stroke-dasharray="4 3" opacity="0.8"/>
+<line x1="434" y1="21" x2="456" y2="21" stroke="#fbbf24" stroke-width="1.6" stroke-dasharray="4 2"/>
+<text x="462" y="24.5" fill="#fbbf24" font-size="10" font-weight="800" text-anchor="start">히치 경계 100ms</text>
+<rect x="63.7" y="268.1" width="18" height="2.0" rx="3" fill="#10b981"/>
+<text x="72.7" y="264.1" fill="#34d399" font-size="8.6" font-weight="800" text-anchor="middle">3.1</text>
+<rect x="85.7" y="262.7" width="18" height="6.3" rx="3" fill="#38bdf8"/>
+<text x="94.7" y="258.7" fill="#7dd3fc" font-size="8.6" font-weight="800" text-anchor="middle">20</text>
+<rect x="107.7" y="264.0" width="18" height="5.0" rx="3" fill="#f43f5e"/>
+<text x="116.7" y="260.0" fill="#fda4af" font-size="8.6" font-weight="800" text-anchor="middle">16</text>
+<text x="94.7" y="285" fill="#f1f5f9" font-size="10.5" font-weight="800" text-anchor="middle">#86</text>
+<text x="94.7" y="298" fill="#94a3b8" font-size="9" text-anchor="middle">629 Drop</text>
+<rect x="149.0" y="268.3" width="18" height="2.0" rx="3" fill="#10b981"/>
+<text x="158.0" y="264.3" fill="#34d399" font-size="8.6" font-weight="800" text-anchor="middle">2.2</text>
+<rect x="171.0" y="263.3" width="18" height="5.7" rx="3" fill="#38bdf8"/>
+<text x="180.0" y="259.3" fill="#7dd3fc" font-size="8.6" font-weight="800" text-anchor="middle">18</text>
+<rect x="193.0" y="264.1" width="18" height="4.9" rx="3" fill="#f43f5e"/>
+<text x="202.0" y="260.1" fill="#fda4af" font-size="8.6" font-weight="800" text-anchor="middle">16</text>
+<text x="180.0" y="285" fill="#f1f5f9" font-size="10.5" font-weight="800" text-anchor="middle">#87</text>
+<text x="180.0" y="298" fill="#94a3b8" font-size="9" text-anchor="middle">629 Blast</text>
+<rect x="234.3" y="264.5" width="18" height="4.5" rx="3" fill="#10b981"/>
+<text x="243.3" y="260.5" fill="#34d399" font-size="8.6" font-weight="800" text-anchor="middle">15</text>
+<rect x="256.3" y="229.8" width="18" height="39.2" rx="3" fill="#38bdf8"/>
+<text x="265.3" y="225.8" fill="#7dd3fc" font-size="8.6" font-weight="800" text-anchor="middle">127</text>
+<rect x="278.3" y="236.4" width="18" height="32.6" rx="3" fill="#f43f5e"/>
+<text x="287.3" y="232.4" fill="#fda4af" font-size="8.6" font-weight="800" text-anchor="middle">105</text>
+<text x="265.3" y="285" fill="#f1f5f9" font-size="10.5" font-weight="800" text-anchor="middle">#88</text>
+<text x="265.3" y="298" fill="#94a3b8" font-size="9" text-anchor="middle">4.1K Drop</text>
+<rect x="319.7" y="265.1" width="18" height="3.9" rx="3" fill="#10b981"/>
+<text x="328.7" y="261.1" fill="#34d399" font-size="8.6" font-weight="800" text-anchor="middle">13</text>
+<rect x="341.7" y="232.6" width="18" height="36.4" rx="3" fill="#38bdf8"/>
+<text x="350.7" y="228.6" fill="#7dd3fc" font-size="8.6" font-weight="800" text-anchor="middle">117</text>
+<rect x="363.7" y="234.2" width="18" height="34.8" rx="3" fill="#f43f5e"/>
+<text x="372.7" y="230.2" fill="#fda4af" font-size="8.6" font-weight="800" text-anchor="middle">112</text>
+<text x="350.7" y="285" fill="#f1f5f9" font-size="10.5" font-weight="800" text-anchor="middle">#89</text>
+<text x="350.7" y="298" fill="#94a3b8" font-size="9" text-anchor="middle">4.1K Blast</text>
+<rect x="405.0" y="242.9" width="18" height="26.1" rx="3" fill="#10b981"/>
+<text x="414.0" y="238.9" fill="#34d399" font-size="8.6" font-weight="800" text-anchor="middle">84</text>
+<rect x="427.0" y="94.0" width="18" height="175.0" rx="3" fill="#38bdf8"/>
+<text x="436.0" y="90.0" fill="#7dd3fc" font-size="8.6" font-weight="800" text-anchor="middle">565</text>
+<rect x="449.0" y="111.9" width="18" height="157.1" rx="3" fill="#f43f5e"/>
+<text x="458.0" y="107.9" fill="#fda4af" font-size="8.6" font-weight="800" text-anchor="middle">507</text>
+<text x="436.0" y="285" fill="#f1f5f9" font-size="10.5" font-weight="800" text-anchor="middle">#90</text>
+<text x="436.0" y="298" fill="#94a3b8" font-size="9" text-anchor="middle">21K Drop</text>
+<rect x="490.3" y="248.5" width="18" height="20.5" rx="3" fill="#10b981"/>
+<text x="499.3" y="244.5" fill="#34d399" font-size="8.6" font-weight="800" text-anchor="middle">66</text>
+<rect x="512.3" y="126.2" width="18" height="142.8" rx="3" fill="#38bdf8"/>
+<text x="521.3" y="122.2" fill="#7dd3fc" font-size="8.6" font-weight="800" text-anchor="middle">461</text>
+<rect x="534.3" y="148.8" width="18" height="120.2" rx="3" fill="#f43f5e"/>
+<text x="543.3" y="144.8" fill="#fda4af" font-size="8.6" font-weight="800" text-anchor="middle">388</text>
+<text x="521.3" y="285" fill="#f1f5f9" font-size="10.5" font-weight="800" text-anchor="middle">#91</text>
+<text x="521.3" y="298" fill="#94a3b8" font-size="9" text-anchor="middle">21K Blast</text>
+</svg>
+    </div>
+    <div class="tbl-wrap">
+      <table class="mtbl">
+        <thead>
+          <tr>
+            <th class="tl">씬 (동적 박스 수)</th>
+            <th>Havok(개선) Step</th><th>Havok(기본) Step</th><th>Chaos Step</th><th>vs Chaos</th>
+            <th>개선 Build</th><th>기본 Build</th><th>Chaos Build</th><th>Build 단축</th>
+            <th>개선 Sync</th><th>기본 Sync</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td class='tl'><strong>#86 Drop</strong> <span class='sub'>(629)</span></td><td class='opt'><strong>3.7ms</strong></td><td class='stk'>3.6ms</td><td class='chs'>11.5ms</td><td class='opt'><strong>3.1×</strong></td><td class='opt'><strong>3.1ms</strong></td><td class='stk'>20ms</td><td class='chs'>16ms</td><td class='opt'><strong>6.6×</strong></td><td class='opt'>0.05ms</td><td class='stk'>0.17ms</td></tr>
+<tr><td class='tl'><strong>#87 Blast</strong> <span class='sub'>(629)</span></td><td class='opt'><strong>3.0ms</strong></td><td class='stk'>3.2ms</td><td class='chs'>10.1ms</td><td class='opt'><strong>3.4×</strong></td><td class='opt'><strong>2.2ms</strong></td><td class='stk'>18ms</td><td class='chs'>16ms</td><td class='opt'><strong>8.3×</strong></td><td class='opt'>0.04ms</td><td class='stk'>0.22ms</td></tr>
+<tr><td class='tl'><strong>#88 Drop</strong> <span class='sub'>(4,149)</span></td><td class='opt'><strong>13.4ms</strong></td><td class='stk'>14.4ms</td><td class='chs'>63.9ms</td><td class='opt'><strong>4.8×</strong></td><td class='opt'><strong>14.7ms</strong></td><td class='stk'>127ms</td><td class='chs'>105ms</td><td class='opt'><strong>8.6×</strong></td><td class='opt'>0.21ms</td><td class='stk'>0.54ms</td></tr>
+<tr><td class='tl'><strong>#89 Blast</strong> <span class='sub'>(4,149)</span></td><td class='opt'><strong>12.6ms</strong></td><td class='stk'>13.9ms</td><td class='chs'>63.0ms</td><td class='opt'><strong>5.0×</strong></td><td class='opt'><strong>12.5ms</strong></td><td class='stk'>117ms</td><td class='chs'>112ms</td><td class='opt'><strong>9.4×</strong></td><td class='opt'>0.21ms</td><td class='stk'>0.57ms</td></tr>
+<tr><td class='tl'><strong>#90 Drop</strong> <span class='sub'>(21,319)</span></td><td class='opt'><strong>68.4ms</strong></td><td class='stk'>72.9ms</td><td class='chs'>306.2ms</td><td class='opt'><strong>4.5×</strong></td><td class='opt'><strong>84.3ms</strong></td><td class='stk'>565ms</td><td class='chs'>507ms</td><td class='opt'><strong>6.7×</strong></td><td class='opt'>0.92ms</td><td class='stk'>2.23ms</td></tr>
+<tr><td class='tl'><strong>#91 Blast</strong> <span class='sub'>(21,319)</span></td><td class='opt'><strong>61.4ms</strong></td><td class='stk'>66.1ms</td><td class='chs'>313.3ms</td><td class='opt'><strong>5.1×</strong></td><td class='opt'><strong>66.1ms</strong></td><td class='stk'>461ms</td><td class='chs'>388ms</td><td class='opt'><strong>7.0×</strong></td><td class='opt'>0.96ms</td><td class='stk'>2.32ms</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="takeaway">
+    <div><strong>스폰·동기화 효과:</strong> S9 21K 스폰에서 <span class="hl-opt">Havok(개선) 66~84ms</span> vs <span class="hl-stk">기본 461~565ms (6.7~7.0×↓)</span> · Sync도 <span class="hl-opt">0.96ms vs 2.32ms</span></div>
+    <span class="meta">120 ticks · 30Hz · 4T · Sleep:OFF</span>
+  </div>
+</section>
+</div>
+
+<!-- SLIDE 3 -->
+<div class="slide-wrap" id="s3">
+<section class="slide">
+  <div class="sh">
+    <div class="sh-left">
+      <span class="badge"><svg class="os-ico" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="#34d399" d="M17.6 9.48l1.84-3.18c.16-.31.04-.69-.26-.85-.29-.15-.65-.06-.83.22l-1.88 3.24c-1.39-.63-2.96-.98-4.47-.98s-3.08.35-4.47.98L5.65 5.67c-.19-.28-.54-.37-.83-.22-.3.16-.42.54-.26.85L6.4 9.48C3.3 11.25 1.28 14.44 1 18h22c-.28-3.56-2.3-6.75-5.4-8.52zM7 15.25a1.25 1.25 0 110-2.5 1.25 1.25 0 010 2.5zm10 0a1.25 1.25 0 110-2.5 1.25 1.25 0 010 2.5z"/></svg> 3.5GB RAM &amp; Android 3기종 비교</span>
+      <h2 class="sh-title">OS VmRSS 메모리 점유 및 저·중·고사양 3종 실측 포지션</h2>
+    </div>
+    <span class="pg">03 / 04</span>
+  </div>
+  <div class="body">
+    <div class="s3-grid">
+      <div style="height:100%;">
+        <svg viewBox="0 0 640 486" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%;display:block;">
+<rect x="0" y="0" width="640" height="486" rx="12" fill="#0d1526" stroke="#1e293b"/>
+<text x="18" y="26" fill="#f1f5f9" font-size="14" font-weight="800">실기기 OS VmRSS 메모리 점유 (MB · 전체 3,610 MB / 가용 ~1,670 MB)</text>
+<text x="18" y="44" fill="#94a3b8" font-size="11">괄호 수치는 베이스라인 대비 순증(ΔRAM) · 4GB급 저사양 Android LMK 안전 여유 비교</text>
+<line x1="60" y1="428.0" x2="618" y2="428.0" stroke="#1e293b" stroke-width="1"/>
+<text x="52" y="432.0" fill="#94a3b8" font-size="10" text-anchor="end">0 MB</text>
+<line x1="60" y1="361.5" x2="618" y2="361.5" stroke="#1e293b" stroke-width="1"/>
+<text x="52" y="365.5" fill="#94a3b8" font-size="10" text-anchor="end">200 MB</text>
+<line x1="60" y1="294.9" x2="618" y2="294.9" stroke="#1e293b" stroke-width="1"/>
+<text x="52" y="298.9" fill="#94a3b8" font-size="10" text-anchor="end">400 MB</text>
+<line x1="60" y1="228.4" x2="618" y2="228.4" stroke="#1e293b" stroke-width="1"/>
+<text x="52" y="232.4" fill="#94a3b8" font-size="10" text-anchor="end">600 MB</text>
+<line x1="60" y1="161.8" x2="618" y2="161.8" stroke="#1e293b" stroke-width="1"/>
+<text x="52" y="165.8" fill="#94a3b8" font-size="10" text-anchor="end">800 MB</text>
+<line x1="60" y1="95.3" x2="618" y2="95.3" stroke="#1e293b" stroke-width="1"/>
+<text x="52" y="99.3" fill="#94a3b8" font-size="10" text-anchor="end">1000 MB</text>
+<line x1="60" y1="128.5" x2="618" y2="128.5" stroke="#ef4444" stroke-width="1.4" stroke-dasharray="5 3"/>
+<rect x="68" y="108.5" width="204" height="16" rx="4" fill="#1e0b12" stroke="rgba(239,68,68,0.45)"/>
+<text x="76" y="120.5" fill="#fca5a5" font-size="10" font-weight="800" text-anchor="start">4GB 기기 고부하 경계 (~900MB+)</text>
+<rect x="73.8" y="257.3" width="32" height="170.7" rx="4" fill="#10b981"/>
+<text x="89.8" y="242.3" fill="#34d399" font-size="10" font-weight="800" text-anchor="middle">513</text>
+<text x="89.8" y="253.3" fill="#94a3b8" font-size="8.5" text-anchor="middle">(+42)</text>
+<rect x="113.8" y="255.7" width="32" height="172.3" rx="4" fill="#38bdf8"/>
+<text x="129.8" y="240.7" fill="#7dd3fc" font-size="10" font-weight="800" text-anchor="middle">518</text>
+<text x="129.8" y="251.7" fill="#94a3b8" font-size="8.5" text-anchor="middle">(+43)</text>
+<rect x="153.8" y="255.5" width="32" height="172.5" rx="4" fill="#f43f5e"/>
+<text x="169.8" y="240.5" fill="#fda4af" font-size="10" font-weight="800" text-anchor="middle">519</text>
+<text x="169.8" y="251.5" fill="#94a3b8" font-size="8.5" text-anchor="middle">(+56)</text>
+<text x="129.8" y="448" fill="#f1f5f9" font-size="11.5" font-weight="800" text-anchor="middle">629체 (#87)</text>
+<rect x="213.2" y="247.0" width="32" height="181.0" rx="4" fill="#10b981"/>
+<text x="229.2" y="232.0" fill="#34d399" font-size="10" font-weight="800" text-anchor="middle">544</text>
+<text x="229.2" y="243.0" fill="#94a3b8" font-size="8.5" text-anchor="middle">(+73)</text>
+<rect x="253.2" y="243.7" width="32" height="184.3" rx="4" fill="#38bdf8"/>
+<text x="269.2" y="228.7" fill="#7dd3fc" font-size="10" font-weight="800" text-anchor="middle">554</text>
+<text x="269.2" y="239.7" fill="#94a3b8" font-size="8.5" text-anchor="middle">(+79)</text>
+<rect x="293.2" y="225.3" width="32" height="202.7" rx="4" fill="#f43f5e"/>
+<text x="309.2" y="210.3" fill="#fda4af" font-size="10" font-weight="800" text-anchor="middle">609</text>
+<text x="309.2" y="221.3" fill="#94a3b8" font-size="8.5" text-anchor="middle">(+147)</text>
+<text x="269.2" y="448" fill="#f1f5f9" font-size="11.5" font-weight="800" text-anchor="middle">4,149체 (#89)</text>
+<rect x="352.8" y="206.1" width="32" height="221.9" rx="4" fill="#10b981"/>
+<text x="368.8" y="191.1" fill="#34d399" font-size="10" font-weight="800" text-anchor="middle">667</text>
+<text x="368.8" y="202.1" fill="#94a3b8" font-size="8.5" text-anchor="middle">(+191)</text>
+<rect x="392.8" y="197.1" width="32" height="230.9" rx="4" fill="#38bdf8"/>
+<text x="408.8" y="182.1" fill="#7dd3fc" font-size="10" font-weight="800" text-anchor="middle">694</text>
+<text x="408.8" y="193.1" fill="#94a3b8" font-size="8.5" text-anchor="middle">(+212)</text>
+<rect x="432.8" y="125.6" width="32" height="302.4" rx="4" fill="#f43f5e"/>
+<text x="448.8" y="110.6" fill="#fda4af" font-size="10" font-weight="800" text-anchor="middle">909</text>
+<text x="448.8" y="121.6" fill="#94a3b8" font-size="8.5" text-anchor="middle">(+462)</text>
+<text x="408.8" y="448" fill="#f1f5f9" font-size="11.5" font-weight="800" text-anchor="middle">21,319체 (#90)</text>
+<rect x="492.2" y="185.1" width="32" height="242.9" rx="4" fill="#10b981"/>
+<text x="508.2" y="170.1" fill="#34d399" font-size="10" font-weight="800" text-anchor="middle">730</text>
+<text x="508.2" y="181.1" fill="#94a3b8" font-size="8.5" text-anchor="middle">(+254)</text>
+<rect x="532.2" y="176.2" width="32" height="251.8" rx="4" fill="#38bdf8"/>
+<text x="548.2" y="161.2" fill="#7dd3fc" font-size="10" font-weight="800" text-anchor="middle">757</text>
+<text x="548.2" y="172.2" fill="#94a3b8" font-size="8.5" text-anchor="middle">(+275)</text>
+<rect x="572.2" y="107.1" width="32" height="320.9" rx="4" fill="#f43f5e"/>
+<text x="588.2" y="92.1" fill="#fda4af" font-size="10" font-weight="800" text-anchor="middle">964</text>
+<text x="588.2" y="103.1" fill="#94a3b8" font-size="8.5" text-anchor="middle">(+517)</text>
+<text x="548.2" y="448" fill="#f1f5f9" font-size="11.5" font-weight="800" text-anchor="middle">21,319체 (#91)</text>
+<rect x="155" y="467" width="11" height="10" rx="2" fill="#10b981"/>
+<text x="171" y="476" fill="#94a3b8" font-size="10.5" font-weight="700">Havok(개선)</text>
+<rect x="295" y="467" width="11" height="10" rx="2" fill="#38bdf8"/>
+<text x="311" y="476" fill="#94a3b8" font-size="10.5" font-weight="700">Havok(기본)</text>
+<rect x="435" y="467" width="11" height="10" rx="2" fill="#f43f5e"/>
+<text x="451" y="476" fill="#94a3b8" font-size="10.5" font-weight="700">Chaos (최대 964MB)</text>
+</svg>
+      </div>
+      <div class="verdict-col">
+        <div class="vcard" style="border-color:rgba(16,185,129,0.55);">
+          <h3><span>1. Android 3기종 실측 포지션 (#89 / #91 Blast)</span><span class="pill pill-g">전 기종 실측</span></h3>
+          <table class="ctbl">
+            <thead>
+              <tr><th>기기 (RAM)</th><th>#89 개선</th><th>#89 Chaos</th><th>#91 개선</th><th>#91 Chaos</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>Galaxy A20</strong> (2.7GB)</td><td style="color:var(--opt-l);"><strong>25.9ms</strong></td><td style="color:var(--chs-l);">164.8ms</td><td style="color:var(--opt-l);"><strong>109.5ms</strong></td><td style="color:var(--chs-l);">804.1ms</td></tr>
+              <tr style="background:rgba(16,185,129,0.1);"><td><strong>Galaxy S9</strong> (3.5GB)</td><td style="color:var(--opt-l);"><strong>12.6ms</strong></td><td style="color:var(--chs-l);">63.0ms</td><td style="color:var(--opt-l);"><strong>61.4ms</strong></td><td style="color:var(--chs-l);">313.3ms</td></tr>
+              <tr><td><strong>Z Flip3</strong> (8GB)</td><td style="color:var(--opt-l);"><strong>4.3ms</strong></td><td style="color:var(--chs-l);">39.1ms</td><td style="color:var(--opt-l);"><strong>24.1ms</strong></td><td style="color:var(--chs-l);">154.0ms</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="vcard" style="border-color:rgba(251,191,36,0.5);">
+          <h3><span>2. 3.5GB(4GB급) 메모리 여유 비교</span><span class="pill pill-w">Chaos 964MB 도달</span></h3>
+          <ul>
+            <li>21K 부하에서 Chaos는 <strong>VmRSS 964MB (Δ+517MB)</strong>까지 상승해 4GB 기기 백그라운드 압박 구간에 진입합니다.</li>
+            <li>Havok(개선)은 <strong>#90 667MB / #91 730MB</strong>로 최대 <strong>242MB 낮은 메모리</strong>를 유지했습니다.</li>
+          </ul>
+        </div>
+        <div class="vcard" style="border-color:rgba(56,189,248,0.45);">
+          <h3><span>3. S9 실전 프레임·스폰 판정</span><span class="pill pill-b">4.1K 60Hz 달성</span></h3>
+          <ul>
+            <li><strong>4,149체(#89)</strong>: Havok(개선) <strong>12.6ms (61 FPS)</strong> · Build <strong>12.5ms</strong>로 60Hz 예산(16.7ms) 이내 완벽 소화.</li>
+            <li><strong>Option A 멀티컬러</strong>: Mali-G72 MP18에서도 1드로우콜 전 바이옴 색상 정상 렌더링 검증 완료.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="takeaway">
+    <div><strong>4GB급 결론:</strong> Galaxy S9에서 <span class="hl-opt">Havok(개선)은 4,149체 60Hz / ~10,000체 30Hz 실플레이 가능</span> — Chaos는 4,149체부터 15 FPS로 30Hz 불가</div>
+    <span class="meta">SM-G960N (3,610MB RAM · Android 10)</span>
+  </div>
+</section>
+</div>
+
+<!-- SLIDE 4 -->
+<div class="slide-wrap" id="s4">
+<section class="slide">
+  <div class="sh">
+    <div class="sh-left">
+      <span class="badge"><svg class="os-ico" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="#34d399" d="M17.6 9.48l1.84-3.18c.16-.31.04-.69-.26-.85-.29-.15-.65-.06-.83.22l-1.88 3.24c-1.39-.63-2.96-.98-4.47-.98s-3.08.35-4.47.98L5.65 5.67c-.19-.28-.54-.37-.83-.22-.3.16-.42.54-.26.85L6.4 9.48C3.3 11.25 1.28 14.44 1 18h22c-.28-3.56-2.3-6.75-5.4-8.52zM7 15.25a1.25 1.25 0 110-2.5 1.25 1.25 0 010 2.5zm10 0a1.25 1.25 0 110-2.5 1.25 1.25 0 010 2.5z"/></svg> 실기기 증거 스샷 · 1 vs 1 vs 1</span>
+      <h2 class="sh-title">Galaxy S9 실측 화면 — 상단 #89 (4,149체) / 하단 #91 (21,319체)</h2>
+    </div>
+    <span class="pg">04 / 04</span>
+  </div>
+  <div class="body">
+    <div class="s4-rows">
+      <div class="s4-band">
+        <div class="scard" style="border-color:rgba(16,185,129,0.7);">
+          <div class="scard-hd">
+            <span class="scard-name" style="color:var(--opt-l);">#89 Havok(개선) · 4,149체</span>
+            <span class="scard-fps" style="color:var(--opt-l);">61 FPS</span>
+          </div>
+          <div class="scard-imgs">
+            <div class="scard-view"><img src="./img/opt_89_view.png" alt="S9 opt 89"/></div>
+            <div class="scard-right">
+              <img class="scard-hud" src="./img/opt_89_hud.png" alt="S9 opt 89 HUD"/>
+              <div class="scard-meta">Step <strong>12.6ms</strong> · Build <strong>12.5ms</strong><br/>Sync 0.21ms · RAM 544MB</div>
+            </div>
+          </div>
+        </div>
+        <div class="scard" style="border-color:rgba(56,189,248,0.65);">
+          <div class="scard-hd">
+            <span class="scard-name" style="color:var(--stk-l);">#89 Havok(기본) · 4,149체</span>
+            <span class="scard-fps" style="color:var(--stk-l);">55 FPS</span>
+          </div>
+          <div class="scard-imgs">
+            <div class="scard-view"><img src="./img/stk_89_view.png" alt="S9 stk 89"/></div>
+            <div class="scard-right">
+              <img class="scard-hud" src="./img/stk_89_hud.png" alt="S9 stk 89 HUD"/>
+              <div class="scard-meta">Step <strong>13.9ms</strong> · Build <strong style="color:var(--warn);">117ms</strong><br/>Sync 0.57ms · RAM 554MB</div>
+            </div>
+          </div>
+        </div>
+        <div class="scard" style="border-color:rgba(244,63,94,0.75);">
+          <div class="scard-hd">
+            <span class="scard-name" style="color:var(--chs-l);">#89 Chaos · 4,149체</span>
+            <span class="scard-fps" style="color:var(--chs-l);">15 FPS</span>
+          </div>
+          <div class="scard-imgs">
+            <div class="scard-view"><img src="./img/chs_89_view.png" alt="S9 chs 89"/></div>
+            <div class="scard-right">
+              <img class="scard-hud" src="./img/chs_89_hud.png" alt="S9 chs 89 HUD"/>
+              <div class="scard-meta">Step <strong style="color:var(--chs-l);">63.0ms</strong> · Build 112ms<br/>Peak 232ms · RAM 609MB</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="s4-band">
+        <div class="scard" style="border-color:rgba(16,185,129,0.7);">
+          <div class="scard-hd">
+            <span class="scard-name" style="color:var(--opt-l);">#91 Havok(개선) · 21,319체</span>
+            <span class="scard-fps" style="color:var(--opt-l);">15 FPS</span>
+          </div>
+          <div class="scard-imgs">
+            <div class="scard-view"><img src="./img/opt_91_view.png" alt="S9 opt 91"/></div>
+            <div class="scard-right">
+              <img class="scard-hud" src="./img/opt_91_hud.png" alt="S9 opt 91 HUD"/>
+              <div class="scard-meta">Step <strong>61.4ms</strong> · Build <strong>66ms</strong><br/>Sync 0.96ms · RAM 730MB</div>
+            </div>
+          </div>
+        </div>
+        <div class="scard" style="border-color:rgba(56,189,248,0.65);">
+          <div class="scard-hd">
+            <span class="scard-name" style="color:var(--stk-l);">#91 Havok(기본) · 21,319체</span>
+            <span class="scard-fps" style="color:var(--stk-l);">13 FPS</span>
+          </div>
+          <div class="scard-imgs">
+            <div class="scard-view"><img src="./img/stk_91_view.png" alt="S9 stk 91"/></div>
+            <div class="scard-right">
+              <img class="scard-hud" src="./img/stk_91_hud.png" alt="S9 stk 91 HUD"/>
+              <div class="scard-meta">Step <strong>66.1ms</strong> · Build <strong style="color:var(--warn);">461ms</strong><br/>Sync 2.32ms · RAM 757MB</div>
+            </div>
+          </div>
+        </div>
+        <div class="scard" style="border-color:rgba(244,63,94,0.75);">
+          <div class="scard-hd">
+            <span class="scard-name" style="color:var(--chs-l);">#91 Chaos · 21,319체</span>
+            <span class="scard-fps" style="color:var(--chs-l);">3 FPS</span>
+          </div>
+          <div class="scard-imgs">
+            <div class="scard-view"><img src="./img/chs_91_view.png" alt="S9 chs 91"/></div>
+            <div class="scard-right">
+              <img class="scard-hud" src="./img/chs_91_hud.png" alt="S9 chs 91 HUD"/>
+              <div class="scard-meta">Step <strong style="color:var(--chs-l);">313.3ms</strong> · Peak <strong style="color:var(--chs-l);">1069ms</strong><br/>Build 388ms · RAM 964MB</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="takeaway">
+    <div><strong>실기기 시각 증거:</strong> S9 Mali-G72 MP18에서 <span class="hl-opt">Havok(개선) 1드로우콜 멀티컬러</span> 정상 렌더링 확인 · #89 <strong>61 vs 15 FPS</strong>, #91 <strong>15 vs 3 FPS</strong></div>
+    <span class="meta">SM-G960N 1472×720 · Tick 75 캡처</span>
+  </div>
+</section>
+</div>
+
+</div>
+</body>
+</html>

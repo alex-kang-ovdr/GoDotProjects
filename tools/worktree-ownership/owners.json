@@ -38,6 +38,7 @@
     "tools/qa/fast-gate.json",
     "tools/qa/test-catalog.json",
     "tools/worktree-ownership/owners.json",
+    "hub/web/user/Experiments/manifest.json",
     "godot-sdk/playhub_runtime_sdk.gd"
   ],
   "branches": {
@@ -607,6 +608,13 @@
         "hub/tools/experiments.mjs",
         "hub/tests/contract.experiments*.test.mjs",
         "docs/experiments/**"
+      ]
+    },
+    "Hub-Experiments-ReleaseGate": {
+      "role": "PlayHub Dev /Experiments/ReleaseGate 출시 전 모의 검수 워크스페이스 및 2026-12-12 아카이브 리포트 실험 페이지",
+      "owns": [
+        "hub/web/user/Experiments/ReleaseGate/**",
+        "hub/tests/contract.experiments-releasegate.test.mjs"
       ]
     }
   }

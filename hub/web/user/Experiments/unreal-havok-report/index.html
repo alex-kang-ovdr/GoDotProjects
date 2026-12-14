@@ -1,0 +1,598 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<base href="/Experiments/unreal-havok-report/" />
+<title>Unreal-Havok(개선) vs Havok(Stock) vs Chaos — Full 92-TC 성능·안정성 대시보드 (Windows)</title>
+<style>
+:root {
+  --bg: #0b101b; --bg2: #121a2b; --card: #162033; --border: #25344f;
+  --text: #e6edf7; --muted: #94a3b8; --accent: #38bdf8; --green: #22c55e;
+  --green-bg: rgba(34,197,94,0.14); --blue-bg: rgba(56,189,248,0.13);
+  --rose: #fb7185; --rose-bg: rgba(244,63,94,0.15);
+  --amber: #f59e0b; --purple: #a78bfa;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Pretendard", "Malgun Gothic", sans-serif;
+  background: var(--bg); color: var(--text); line-height: 1.55;
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.wrap { max-width: 1460px; margin: 0 auto; padding: 24px 20px 64px; }
+.topbar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 12px; padding: 14px 20px; background: var(--bg2); border-bottom: 1px solid var(--border);
+  position: sticky; top: 0; z-index: 40; backdrop-filter: blur(8px);
+}
+.brand { font-weight: 800; font-size: 16px; letter-spacing: -0.01em; color: #fff; }
+.brand span { color: var(--accent); }
+.nav { display: flex; gap: 8px; flex-wrap: wrap; }
+.nav a {
+  padding: 7px 14px; border-radius: 8px; font-size: 13px; font-weight: 600;
+  border: 1px solid var(--border); background: var(--card); color: var(--text);
+}
+.nav a.active { background: var(--accent); color: #07111e; border-color: var(--accent); }
+.hero {
+  background: linear-gradient(135deg, #101b30 0%, #152540 60%, #0f1c2e 100%);
+  border: 1px solid var(--border); border-radius: 16px; padding: 28px 26px; margin-bottom: 24px;
+}
+.hero h1 { margin: 0 0 8px; font-size: 26px; font-weight: 800; color: #fff; }
+.hero .sub { margin: 0; color: var(--muted); font-size: 14px; }
+.pill-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.pill {
+  font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px;
+  background: var(--blue-bg); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.3);
+}
+.pill.green { background: var(--green-bg); color: #4ade80; border-color: rgba(34,197,94,0.35); }
+.pill.rose { background: var(--rose-bg); color: #fda4af; border-color: rgba(244,63,94,0.35); }
+.kpi-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; margin-bottom: 24px;
+}
+.kpi {
+  background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px;
+}
+.kpi .label { font-size: 12px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; }
+.kpi .val { font-size: 28px; font-weight: 800; color: #4ade80; margin: 6px 0 4px; }
+.kpi .val.blue { color: var(--accent); }
+.kpi .detail { font-size: 13px; color: #cbd5e1; }
+.sec-title {
+  font-size: 18px; font-weight: 700; margin: 28px 0 12px; color: #fff;
+  display: flex; align-items: center; gap: 8px;
+}
+.card {
+  background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; margin-bottom: 18px;
+}
+.badge {
+  display: inline-block; padding: 2px 7px; border-radius: 6px; font-size: 11.5px; font-weight: 700; white-space: nowrap;
+}
+.b-fast { background: rgba(34,197,94,0.18); color: #4ade80; border: 1px solid rgba(34,197,94,0.35); }
+.b-ultra { background: rgba(16,185,129,0.28); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.5); }
+.b-tie { background: rgba(148,163,184,0.16); color: #cbd5e1; }
+.b-slow { background: rgba(245,158,11,0.18); color: #fbbf24; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+th { background: #101827; color: #cbd5e1; font-weight: 700; }
+.table-scroll { max-height: 76vh; overflow: auto; }
+.table-scroll thead th { position: sticky; top: 0; z-index: 10; box-shadow: inset 0 -1px 0 var(--border); }
+tr:hover td { background: rgba(56,189,248,0.05); }
+.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.muted { color: var(--muted); }
+code { background: rgba(15,23,42,0.8); padding: 1px 5px; border-radius: 4px; font-size: 12px; color: #7dd3fc; }
+.controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px; }
+.controls input, .controls select {
+  background: #0f172a; color: #fff; border: 1px solid var(--border); border-radius: 8px;
+  padding: 8px 12px; font-size: 13px;
+}
+.controls input { min-width: 240px; flex: 1; }
+.btn {
+  background: #1e293b; color: #e2e8f0; border: 1px solid var(--border); border-radius: 8px;
+  padding: 7px 12px; font-size: 12.5px; font-weight: 600; cursor: pointer;
+}
+.btn.active { background: var(--accent); color: #07111e; border-color: var(--accent); }
+.table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; background: var(--card); }
+.status-bar { font-size: 12.5px; color: var(--muted); margin-bottom: 8px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+.footer { margin-top: 36px; padding-top: 16px; border-top: 1px solid var(--border); font-size: 12px; color: var(--muted); text-align: center; }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="brand">Unreal 5.6 Physics · <span>Havok(개선) vs Havok(Stock) vs Chaos</span></div>
+  <div class="nav">
+    <a href="/Experiments/">🧪 실험 목록</a>
+    <a href="./" class="active">📊 Full 92-TC 전수 데이터 (Windows)</a>
+    <a href="report.html">📑 1회성 리포트 (9p)</a>
+    <a href="Unreal_Havok_vs_Chaos_Win92_Report.pdf" style="background:#10b981;color:#02160f;border-color:#10b981;">📄 PDF 다운로드</a>
+    <a href="ism-report/">📑 ISM 10p</a>
+    <a href="s9-report/">📱 S9</a>
+    <a href="a20-report/">📱 A20</a>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="hero">
+    <h1>Unreal-Havok(개선) vs Havok(Stock) vs Chaos — Full 92-TC 성능·안정성 대시보드 (Windows)</h1>
+    <p class="sub">UE 5.6.1 Win64 Shipping (PR #283 Stage 2~10.1 · 10커밋) · 13th Gen Intel(R) Core(TM) i9-13900HX · NVIDIA GeForce RTX 4070 Laptop GPU · 16T · 60fps × 480 ticks (8.0초 결정론) · Sleep:OFF · High Prio · Affinity 0xFFFF</p>
+    <div class="pill-row">
+      <span class="pill green">vs Chaos (전 92 TC): 3.51× 가속 (91승 1무 0패 · 합계 8.08×)</span>
+      <span class="pill green">vs Havok Stock (전 92 TC): 1.73× 가속 (91승 1무 0패 · 최대 3.10×)</span>
+      <span class="pill">Heavy 46종 (≥500 바디): vs Chaos 5.94× · vs Stock 1.53× (전승)</span>
+      <span class="pill green">ISM 대규모 6종 (#86~#91): vs Chaos 9.89× (최대 17.68×) · 빌드 5.25×</span>
+      <span class="pill">안정성: 87/92 PASS (Stock 동등 · NaN 0) · Peak RAM -331.9 MB vs Chaos</span>
+    </div>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="kpi">
+      <div class="label">vs UE-Chaos · Windows 16T (92 TC)</div>
+      <div class="val">3.51× FASTER</div>
+      <div class="detail">Chaos <strong>1.310 ms</strong> → Havok(개선) <strong>0.373 ms</strong> (step GM)<br/>
+      <strong>91승 1무 0패 (0패)</strong> · 92-TC 합계 <strong>476.8 → 59.0 ms (8.08×)</strong> · Heavy <strong>5.94×</strong></div>
+    </div>
+    <div class="kpi">
+      <div class="label">vs Havok (Stock) · Windows 16T (92 TC)</div>
+      <div class="val">1.73× FASTER</div>
+      <div class="detail">Stock <strong>0.645 ms</strong> → Havok(개선) <strong>0.373 ms</strong> (step GM)<br/>
+      <strong>91승 1무 0패 (0패)</strong> · 경량 46종 <strong>1.95×</strong> · Stock의 Chaos 대비 21패 전량 역전</div>
+    </div>
+    <div class="kpi">
+      <div class="label">대규모 ISM 6종 (#86~#91 · 최대 21,320 바디)</div>
+      <div class="val">9.89× · 1.87×</div>
+      <div class="detail">Chaos <strong>19.051</strong> / Stock <strong>3.603</strong> → 개선 <strong>1.927 ms</strong> (GM)<br/>
+      빌드 <strong>5.25×</strong> (23.89 → 4.55 ms) · 동기화 <strong>3.11×</strong> · #91 폭발 <strong>17.68×</strong></div>
+    </div>
+    <div class="kpi">
+      <div class="label">안정성 &amp; 메모리 효율 (92-TC 실측)</div>
+      <div class="val blue">87/92 · -332 MB</div>
+      <div class="detail">안정성: 개선 <strong>87/92</strong> = Stock <strong>87/92</strong> (열화 0) &gt; Chaos <strong>82/92</strong> · NaN <strong>0</strong><br/>
+      Peak RAM: Chaos <strong>956.3</strong> / Stock <strong>691.4</strong> → 개선 <strong>624.4 MB</strong></div>
+    </div>
+  </div>
+
+  <div class="sec-title">📈 Chaos vs Havok(Stock) vs Havok(개선) 핵심 지표 비교 (낮을수록 우수)</div>
+  <div class="card">
+    <div style="font-size:12px;color:#94a3b8;margin-bottom:14px;">
+      <span style="display:inline-block;width:12px;height:10px;background:#fb7185;border-radius:2px;margin-right:4px;"></span>UE-Chaos (UE 5.6.1 · C1~C8 병렬화 포함)
+      &nbsp;&nbsp;&nbsp;
+      <span style="display:inline-block;width:12px;height:10px;background:#94a3b8;border-radius:2px;margin-right:4px;"></span>UE-Havok (Stock · CloneWorld·16T 고정·기본 CVar·FBodyInstance)
+      &nbsp;&nbsp;&nbsp;
+      <span style="display:inline-block;width:12px;height:10px;background:#22c55e;border-radius:2px;margin-right:4px;"></span>UE-Havok (개선 · PR #283 Stage 2~10.1)
+    </div>
+    
+    <div style="margin-bottom:15px;">
+      <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;font-size:13px;margin-bottom:5px;">
+        <strong>전체 92-TC (step_mean GM)</strong>
+        <span>
+          <span style="color:#fda4af">Chaos 1.310 ms</span> ·
+          <span class="muted">Stock 0.645 ms</span> →
+          <strong style="color:#4ade80">Havok(개선) 0.373 ms</strong>
+          <span class="badge b-fast" style="margin-left:6px">vs Stock 1.73×</span>
+          <span class="badge b-ultra" style="margin-left:4px">vs Chaos 3.51×</span>
+        </span>
+      </div>
+      <div style="background:#0f172a;border:1px solid #25344f;border-radius:6px;padding:5px;display:flex;flex-direction:column;gap:4px;">
+        <div style="height:9px;width:100.0%;background:linear-gradient(90deg,#e11d48,#fb7185);border-radius:4px;" title="Chaos 1.310 ms"></div>
+        <div style="height:9px;width:49.3%;background:linear-gradient(90deg,#64748b,#94a3b8);border-radius:4px;" title="Havok Stock 0.645 ms"></div>
+        <div style="height:11px;width:28.5%;background:linear-gradient(90deg,#0ea5e9,#22c55e);border-radius:4px;" title="Havok 개선 0.373 ms"></div>
+      </div>
+    </div>
+    <div style="margin-bottom:15px;">
+      <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;font-size:13px;margin-bottom:5px;">
+        <strong>Heavy 46종 (≥500 바디, step_mean GM)</strong>
+        <span>
+          <span style="color:#fda4af">Chaos 4.654 ms</span> ·
+          <span class="muted">Stock 1.200 ms</span> →
+          <strong style="color:#4ade80">Havok(개선) 0.784 ms</strong>
+          <span class="badge b-fast" style="margin-left:6px">vs Stock 1.53×</span>
+          <span class="badge b-ultra" style="margin-left:4px">vs Chaos 5.94×</span>
+        </span>
+      </div>
+      <div style="background:#0f172a;border:1px solid #25344f;border-radius:6px;padding:5px;display:flex;flex-direction:column;gap:4px;">
+        <div style="height:9px;width:100.0%;background:linear-gradient(90deg,#e11d48,#fb7185);border-radius:4px;" title="Chaos 4.654 ms"></div>
+        <div style="height:9px;width:25.8%;background:linear-gradient(90deg,#64748b,#94a3b8);border-radius:4px;" title="Havok Stock 1.200 ms"></div>
+        <div style="height:11px;width:16.8%;background:linear-gradient(90deg,#0ea5e9,#22c55e);border-radius:4px;" title="Havok 개선 0.784 ms"></div>
+      </div>
+    </div>
+    <div style="margin-bottom:15px;">
+      <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;font-size:13px;margin-bottom:5px;">
+        <strong>경량 46종 (<500 바디, step_mean GM)</strong>
+        <span>
+          <span style="color:#fda4af">Chaos 0.369 ms</span> ·
+          <span class="muted">Stock 0.347 ms</span> →
+          <strong style="color:#4ade80">Havok(개선) 0.178 ms</strong>
+          <span class="badge b-fast" style="margin-left:6px">vs Stock 1.95×</span>
+          <span class="badge b-fast" style="margin-left:4px">vs Chaos 2.07×</span>
+        </span>
+      </div>
+      <div style="background:#0f172a;border:1px solid #25344f;border-radius:6px;padding:5px;display:flex;flex-direction:column;gap:4px;">
+        <div style="height:9px;width:100.0%;background:linear-gradient(90deg,#e11d48,#fb7185);border-radius:4px;" title="Chaos 0.369 ms"></div>
+        <div style="height:9px;width:94.1%;background:linear-gradient(90deg,#64748b,#94a3b8);border-radius:4px;" title="Havok Stock 0.347 ms"></div>
+        <div style="height:11px;width:48.3%;background:linear-gradient(90deg,#0ea5e9,#22c55e);border-radius:4px;" title="Havok 개선 0.178 ms"></div>
+      </div>
+    </div>
+    <div style="margin-bottom:15px;">
+      <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;font-size:13px;margin-bottom:5px;">
+        <strong>ISM 대규모 6종 (#86~#91, step_mean GM)</strong>
+        <span>
+          <span style="color:#fda4af">Chaos 19.051 ms</span> ·
+          <span class="muted">Stock 3.603 ms</span> →
+          <strong style="color:#4ade80">Havok(개선) 1.927 ms</strong>
+          <span class="badge b-fast" style="margin-left:6px">vs Stock 1.87×</span>
+          <span class="badge b-ultra" style="margin-left:4px">vs Chaos 9.89×</span>
+        </span>
+      </div>
+      <div style="background:#0f172a;border:1px solid #25344f;border-radius:6px;padding:5px;display:flex;flex-direction:column;gap:4px;">
+        <div style="height:9px;width:100.0%;background:linear-gradient(90deg,#e11d48,#fb7185);border-radius:4px;" title="Chaos 19.051 ms"></div>
+        <div style="height:9px;width:18.9%;background:linear-gradient(90deg,#64748b,#94a3b8);border-radius:4px;" title="Havok Stock 3.603 ms"></div>
+        <div style="height:11px;width:10.1%;background:linear-gradient(90deg,#0ea5e9,#22c55e);border-radius:4px;" title="Havok 개선 1.927 ms"></div>
+      </div>
+    </div>
+    <div style="margin-bottom:15px;">
+      <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;font-size:13px;margin-bottom:5px;">
+        <strong>#34 고층 피라미드 (대규모) (4,651 바디)</strong>
+        <span>
+          <span style="color:#fda4af">Chaos 10.193 ms</span> ·
+          <span class="muted">Stock 1.959 ms</span> →
+          <strong style="color:#4ade80">Havok(개선) 1.203 ms</strong>
+          <span class="badge b-fast" style="margin-left:6px">vs Stock 1.63×</span>
+          <span class="badge b-ultra" style="margin-left:4px">vs Chaos 8.47×</span>
+        </span>
+      </div>
+      <div style="background:#0f172a;border:1px solid #25344f;border-radius:6px;padding:5px;display:flex;flex-direction:column;gap:4px;">
+        <div style="height:9px;width:100.0%;background:linear-gradient(90deg,#e11d48,#fb7185);border-radius:4px;" title="Chaos 10.193 ms"></div>
+        <div style="height:9px;width:19.2%;background:linear-gradient(90deg,#64748b,#94a3b8);border-radius:4px;" title="Havok Stock 1.959 ms"></div>
+        <div style="height:11px;width:11.8%;background:linear-gradient(90deg,#0ea5e9,#22c55e);border-radius:4px;" title="Havok 개선 1.203 ms"></div>
+      </div>
+    </div>
+    <div style="margin-bottom:15px;">
+      <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;font-size:13px;margin-bottom:5px;">
+        <strong>#91 ISM 복셀 폭발 (초대규모 · 21,319 박스) (21,320 바디)</strong>
+        <span>
+          <span style="color:#fda4af">Chaos 118.378 ms</span> ·
+          <span class="muted">Stock 13.563 ms</span> →
+          <strong style="color:#4ade80">Havok(개선) 6.696 ms</strong>
+          <span class="badge b-fast" style="margin-left:6px">vs Stock 2.03×</span>
+          <span class="badge b-ultra" style="margin-left:4px">vs Chaos 17.68×</span>
+        </span>
+      </div>
+      <div style="background:#0f172a;border:1px solid #25344f;border-radius:6px;padding:5px;display:flex;flex-direction:column;gap:4px;">
+        <div style="height:9px;width:100.0%;background:linear-gradient(90deg,#e11d48,#fb7185);border-radius:4px;" title="Chaos 118.378 ms"></div>
+        <div style="height:9px;width:11.5%;background:linear-gradient(90deg,#64748b,#94a3b8);border-radius:4px;" title="Havok Stock 13.563 ms"></div>
+        <div style="height:11px;width:5.7%;background:linear-gradient(90deg,#0ea5e9,#22c55e);border-radius:4px;" title="Havok 개선 6.696 ms"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec-title">📋 측정 환경 및 자원 효율 요약 (Windows 16T · 92-TC 전수 실측)</div>
+  <div class="table-wrap" style="margin-bottom:24px;">
+    <table>
+      <thead>
+        <tr>
+          <th>구분 / 지표</th>
+          <th>측정 조건 (8.0s 결정론)</th>
+          <th class="num">UE-Chaos</th>
+          <th class="num">Havok (Stock)</th>
+          <th class="num">Havok (개선)</th>
+          <th class="num">개선폭 (vs Stock / vs Chaos)</th>
+          <th>비고 / 안정성</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>전체 92-TC (<code>step_mean</code> GM)</strong></td>
+          <td>Win64 16T · 60fps × 480t · Sleep:OFF</td>
+          <td class="num" style="color:#fda4af">1.310 ms</td>
+          <td class="num muted">0.645 ms</td>
+          <td class="num"><strong style="color:#4ade80">0.373 ms</strong></td>
+          <td class="num">
+            <span class="badge b-fast">Stock 1.73× (-42.1%)</span>
+            <span class="badge b-ultra" style="margin-left:4px">Chaos 3.51× (-71.5%)</span>
+          </td>
+          <td>vs Stock 91W/1T/0L · vs Chaos 91W/1T/0L</td>
+        </tr>
+        <tr>
+          <td><strong>전체 92-TC (<code>step_mean</code> 합계)</strong></td>
+          <td>전 92개 씬 1틱 누적 비용</td>
+          <td class="num" style="color:#fda4af">476.8 ms</td>
+          <td class="num muted">99.9 ms</td>
+          <td class="num"><strong style="color:#4ade80">59.0 ms</strong></td>
+          <td class="num">
+            <span class="badge b-fast">Stock 1.69× (-40.9%)</span>
+            <span class="badge b-ultra" style="margin-left:4px">Chaos 8.08× (-87.6%)</span>
+          </td>
+          <td>Stock 대비 -40.8 ms · Chaos 대비 -417.8 ms</td>
+        </tr>
+        <tr>
+          <td><strong>전체 92-TC (<code>phys_mean</code> GM)</strong></td>
+          <td>물리 스텝 + 레이캐스트·로직 포함</td>
+          <td class="num" style="color:#fda4af">1.315 ms</td>
+          <td class="num muted">0.650 ms</td>
+          <td class="num"><strong style="color:#4ade80">0.377 ms</strong></td>
+          <td class="num">
+            <span class="badge b-fast">Stock 1.72× (-42.0%)</span>
+            <span class="badge b-ultra" style="margin-left:4px">Chaos 3.49× (-71.3%)</span>
+          </td>
+          <td>92/92 전수 실측 · NaN 0 · Escaped 0</td>
+        </tr>
+        <tr>
+          <td><strong>Heavy 46종 (≥500 바디, GM)</strong></td>
+          <td>대규모 스택·메시·조인트·래그돌·ISM</td>
+          <td class="num" style="color:#fda4af">4.654 ms</td>
+          <td class="num muted">1.200 ms</td>
+          <td class="num"><strong style="color:#4ade80">0.784 ms</strong></td>
+          <td class="num">
+            <span class="badge b-fast">Stock 1.53× (-34.7%)</span>
+            <span class="badge b-ultra" style="margin-left:4px">Chaos 5.94× (-83.2%)</span>
+          </td>
+          <td>vs Stock 46전 전승 · vs Chaos 46전 전승</td>
+        </tr>
+        <tr>
+          <td><strong>경량 46종 (<500 바디, GM)</strong></td>
+          <td>기본·조인트·차량·캐릭터·레이캐스트</td>
+          <td class="num" style="color:#fda4af">0.369 ms</td>
+          <td class="num muted">0.347 ms</td>
+          <td class="num"><strong style="color:#4ade80">0.178 ms</strong></td>
+          <td class="num">
+            <span class="badge b-fast">Stock 1.95× (-48.7%)</span>
+            <span class="badge b-fast" style="margin-left:4px">Chaos 2.07× (-51.7%)</span>
+          </td>
+          <td>Stock의 Chaos 대비 21패 → Stage 3/9/10으로 전량 역전</td>
+        </tr>
+        <tr>
+          <td><strong>표준 86-TC (<code>#0~#85</code> GM)</strong></td>
+          <td>기존 물리 스위트 86종 기준</td>
+          <td class="num" style="color:#fda4af">1.086 ms</td>
+          <td class="num muted">0.572 ms</td>
+          <td class="num"><strong style="color:#4ade80">0.333 ms</strong></td>
+          <td class="num">
+            <span class="badge b-fast">Stock 1.72× (-41.8%)</span>
+            <span class="badge b-ultra" style="margin-left:4px">Chaos 3.26× (-69.4%)</span>
+          </td>
+          <td>CloneWorld 제거 + 동적 스레드 + 1T 무락 경로</td>
+        </tr>
+        <tr>
+          <td><strong>ISM 대규모 6종 (<code>#86~#91</code> GM)</strong></td>
+          <td>629 ~ 21,319 박스 낙하·폭발</td>
+          <td class="num" style="color:#fda4af">19.051 ms</td>
+          <td class="num muted">3.603 ms</td>
+          <td class="num"><strong style="color:#4ade80">1.927 ms</strong></td>
+          <td class="num">
+            <span class="badge b-fast">Stock 1.87× (-46.5%)</span>
+            <span class="badge b-ultra" style="margin-left:4px">Chaos 9.89× (-89.9%)</span>
+          </td>
+          <td>6전 전승 · #91 최대 17.68× vs Chaos</td>
+        </tr>
+        <tr>
+          <td><strong>ISM 빌드 시간 (<code>#86~#91 build</code>)</strong></td>
+          <td>초기 강체·ISM 생성 비용 GM</td>
+          <td class="num" style="color:#fda4af">20.836 ms</td>
+          <td class="num muted">23.894 ms</td>
+          <td class="num"><strong style="color:#4ade80">4.552 ms</strong></td>
+          <td class="num">
+            <span class="badge b-ultra">Stock 5.25× (-80.9%)</span>
+            <span class="badge b-ultra" style="margin-left:4px">Chaos 4.58× (-78.2%)</span>
+          </td>
+          <td>FHavokInstancedBodyBatch 일괄 생성 (FBodyInstance 우회)</td>
+        </tr>
+        <tr>
+          <td><strong>ISM 동기화 (<code>#86~#91 sync</code>)</strong></td>
+          <td>활성 트랜스폼 → ISM GPU 갱신 GM</td>
+          <td class="num" style="color:#fda4af">0.195 ms</td>
+          <td class="num muted">0.226 ms</td>
+          <td class="num"><strong style="color:#4ade80">0.072 ms</strong></td>
+          <td class="num">
+            <span class="badge b-ultra">Stock 3.11× (-67.9%)</span>
+            <span class="badge b-ultra" style="margin-left:4px">Chaos 2.69× (-62.8%)</span>
+          </td>
+          <td>SIMD 직접 행렬 패킹 + 증분 더티 범위 갱신</td>
+        </tr>
+        <tr>
+          <td><strong>스텝 피크 (전체 92-TC, <code>peak</code> GM)</strong></td>
+          <td>스폰·충돌 최악 프레임 상한</td>
+          <td class="num" style="color:#fda4af">5.691 ms</td>
+          <td class="num muted">1.469 ms</td>
+          <td class="num"><strong style="color:#4ade80">0.914 ms</strong></td>
+          <td class="num">
+            <span class="badge b-fast">Stock 1.61× (-37.8%)</span>
+            <span class="badge b-ultra" style="margin-left:4px">Chaos 6.23× (-83.9%)</span>
+          </td>
+          <td>프레임 드랍·히치 억제 (Chaos 대비 6.23× 안정)</td>
+        </tr>
+        <tr>
+          <td><strong>피크 메모리 (Working Set / Delta)</strong></td>
+          <td>전 92-TC 최대 Working Set (증가분)</td>
+          <td class="num" style="color:#fda4af">956.3 MB <span class="muted">(+597.8)</span></td>
+          <td class="num muted">691.4 MB (+319.2)</td>
+          <td class="num"><strong style="color:#4ade80">624.4 MB (+253.7)</strong></td>
+          <td class="num">
+            <span class="badge b-fast">Stock -67.0 MB</span>
+            <span class="badge b-ultra" style="margin-left:4px">Chaos -331.9 MB</span>
+          </td>
+          <td>미사용 m_secondaryWorld 축소 + FBodyInstance 제거</td>
+        </tr>
+        <tr>
+          <td><strong>결정론 안정성 (8.0s · 480 ticks)</strong></td>
+          <td>NaN · Escaped · 관통(Tunnel) 판정</td>
+          <td class="num" style="color:#fda4af">82/92 PASS</td>
+          <td class="num muted">87/92 PASS</td>
+          <td class="num"><strong style="color:#4ade80">87/92 PASS</strong></td>
+          <td class="num">
+            <span class="badge b-tie">Stock 동등 (열화 0)</span>
+            <span class="badge b-fast" style="margin-left:4px">Chaos 대비 +5 PASS</span>
+          </td>
+          <td>3엔진 모두 NaN 0 · Escaped 0 (Chaos 추가 실패 #12,#42,#48,#60,#61)</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="sec-title">🛠️ PR #283 핵심 개선요소 커밋 요약 (Havok Stock → Stage 10.1, 총 10커밋)</div>
+  <div class="table-wrap" style="margin-bottom:28px;">
+    <table>
+      <thead>
+        <tr>
+          <th style="width:130px">단계</th>
+          <th style="width:185px">핵심 영역</th>
+          <th>주요 최적화·안정화 내용</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Stage 2</strong></td><td><strong>직접 배치 API &amp; 증분 ISM</strong></td><td><code>FHavokInstancedBodyBatch</code>로 UObject/FBodyInstance 경유를 제거하고 <code>hknpBodyManager</code> 일괄 생성·증분 더티 ISM 갱신 적용 (ISM 빌드 <strong>5.25×</strong> 가속)</td></tr>
+        <tr><td><strong>Stage 3</strong></td><td><strong>CloneWorld 제거 (Sync-MT)</strong></td><td><code>p.HavokSyncMultiThreadedStep=1</code>로 <code>m_primaryWorld</code> 직접 MT 스텝 수행, 프레임당 <code>CloneWorld copyFrom</code> 오버헤드 제거</td></tr>
+        <tr><td><strong>Stage 4</strong></td><td><strong>스플리터·트래커 튜닝</strong></td><td>ModificationTracker 비활성화, <code>p.HavokNumSplitterCells=32</code>·<code>p.HavokCollideWorkStealing=0</code> 튜닝, 비스텝 프레임 ISM O(1) 스킵</td></tr>
+        <tr><td><strong>Stage 5–6</strong></td><td><strong>Shipping 호환·런타임 제어</strong></td><td>Win64 Shipping <code>NO_LOGGING</code> 컴파일 호환성 수정, 스레드 수(1T/MT) 및 Sleep(Deactivation) 런타임 스위칭 지원</td></tr>
+        <tr><td><strong>Chaos C1–C8</strong></td><td><strong>Chaos 공정 비교 병렬화</strong></td><td>대규모 스택·충돌 솔버 병렬화 및 O(N²) 병목 제거(동일 PR에 포함 — 강화된 Chaos 기준선과 공정 비교)</td></tr>
+        <tr><td><strong>Stage 7–8</strong></td><td><strong>대규모 강체 ISM 최적화</strong></td><td>3-스피어 STATIC 부분 슬립(<code>p.HavokPartialIslandSleep=3</code>), SIMD 행렬 동기화, 충돌 필터/태스크큐/솔버 상한 및 초기 용량(<code>8192</code>) 최적화</td></tr>
+        <tr><td><strong>Stage 9</strong></td><td><strong>동적 스레드·메모리 절감</strong></td><td><code>p.HavokDynamicThreadScaling=64</code> 기본화, 인스턴스 바디 <code>OnEndStep</code> O(1) 스킵, 미사용 <code>m_secondaryWorld</code> 버퍼 축소</td></tr>
+        <tr><td><strong>Stage 10–10.1</strong></td><td><strong>경량 바닥 최적화 &amp; CVar 복원</strong></td><td>경량 씬 1T 무락 <code>TaskQueue</code>·동기 <code>FGraphEvent</code>/빈 락 제거(Stock 대비 경량 46종 <strong>1.95×</strong>, 최대 <strong>3.10×</strong>) 및 튜닝 CVar 4종 SDK 안전 기본값 복원·INI/런타임 실시간 적용</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="sec-title">🔍 전체 92/92 TC 상세 비교표 (Havok 개선 vs Havok Stock vs Chaos · 한글 데모명)</div>
+  <div class="controls">
+    <input id="q" type="search" placeholder="데모 번호·한글명·영문명·카테고리 검색 (예: 피라미드, 복셀, 레이캐스트, #91)..." />
+    <select id="cat"><option value="">전체 카테고리 (92 TC)</option></select>
+    <button class="btn" id="btnHeavy">Heavy 씬만 (≥500 바디)</button>
+    <button class="btn" id="btnIsm">ISM 대규모 6종만 (#86~#91)</button>
+    <button class="btn" id="btnSortSlow">느린 순 (Havok 개선)</button>
+    <button class="btn" id="btnSortChaos">느린 순 (Chaos)</button>
+    <button class="btn" id="btnSortStk">vs Stock 가속순</button>
+    <button class="btn" id="btnSortChs">vs Chaos 가속순</button>
+    <button class="btn" id="btnSortId">번호순 (#0~#91)</button>
+  </div>
+  <div class="status-bar">
+    <span id="summaryLine">표시 중: 92 / 92 TC</span>
+    <span>비교 기준: <code>step_mean_ms</code> · 배지 기준: 초고속 ≥2.5× · 빠름 ≥1.05× · 동등 0.95~1.05× · 느림 &lt;0.95×</span>
+  </div>
+  <div class="table-wrap table-scroll">
+    <table>
+      <thead>
+        <tr>
+          <th style="width:44px">#</th>
+          <th style="width:112px">카테고리</th>
+          <th>데모명 (한글)</th>
+          <th class="num">바디 수</th>
+          <th class="num">vs Havok (Stock)<br/><span class="muted" style="font-weight:400">Stock → 개선 (배율)</span></th>
+          <th class="num">vs UE-Chaos<br/><span class="muted" style="font-weight:400">Chaos → 개선 (배율)</span></th>
+          <th class="num">빌드 시간 (ms)<br/><span class="muted" style="font-weight:400">Stock → 개선</span></th>
+          <th class="num">스텝 피크 (ms)<br/><span class="muted" style="font-weight:400">Chaos → 개선</span></th>
+          <th class="num">Peak RAM (MB)<br/><span class="muted" style="font-weight:400">개선 / Chaos</span></th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+
+  <div class="footer">
+    Unreal 5.6.1 Physics Optimization Benchmark · Havok(개선 · PR #283 Stage 10.1) vs Havok(Stock) vs Chaos · Windows 16T · Full 92-TC (#0~#91) · Generated 2026-12-08 19:14
+  </div>
+</div>
+
+<script>
+const DEMOS = [{"id": 0, "cat": "기본", "name": "단일 박스 낙하", "en": "#00 A Falling Box", "bodies": 2, "dyn": 1, "ho": 0.0684, "hs": 0.2121, "ch": 0.0909, "ho_p": 0.0685, "hs_p": 0.2123, "ch_p": 0.0911, "ho_pk": 0.198, "hs_pk": 0.401, "ch_pk": 0.462, "ho_b": 0.184, "hs_b": 0.209, "ch_b": 0.228, "ho_sy": 0.0014, "hs_sy": 0.0024, "ch_sy": 0.0017, "ho_fr": 1.085, "hs_fr": 1.369, "ch_fr": 1.253, "ho_m": 396.2, "hs_m": 420.2, "ch_m": 390.3, "ho_md": 25.5, "hs_md": 48.1, "ch_md": 31.8, "ho_ok": 1, "hs_ok": 1, "ch_ok": 1, "ho_nan": 0, "hs_nan": 0, "ch_nan": 0}, {"id": 1, "cat": "기본", "name": "메시 평면 컨벡스 낙하", "en": "#01 Falling Convex Shapes on Mesh", "bodies": 4, "dyn": 4, "ho": 0.0831, "hs": 0.2244, "ch": 0.1303, "ho_p": 0.0833, "hs_p": 0.2246, "ch_p": 0.1304, "ho_pk": 0.199, "hs_pk": 0.567, "ch_pk": 0.45, "ho_b": 0.93, "hs_b": 1.001, "ch_b": 1.133, "ho_sy": 0.0022, "hs_sy": 0.003, "ch_sy": 0.0023, "ho_fr": 1.246, "hs_fr": 1.443, "ch_fr": 1.406, "ho_m": 390.7, "hs_m": 420.3, "ch_m": 389.3, "ho_md": 20.0, "hs_md": 48.2, "ch_md": 30.8, "ho_ok": 1, "hs_ok": 1, "ch_ok": 1, "ho_nan": 0, "hs_nan": 0, "ch_nan": 0}, {"id": 2, "cat": "기본", "name": "반발 계수 비교", "en": "#02 Varying Restitution", "bodies": 6, "dyn": 5, "ho": 0.0713, "hs": 0.208, "ch": 0.0984, "ho_p": 0.0714, "hs_p": 0.2082, "ch_p": 0.0986, "ho_pk": 0.241, "hs_pk": 0.518, "ch_pk": 0.306, "ho_b": 0.172, "hs_b": 0.147, "ch_b": 0.177, "ho_sy": 0.0021, "hs_sy": 0.0032, "ch_sy": 0.0023, "ho_fr": 1.063, "hs_fr": 1.242, "ch_fr": 1.291, "ho_m": 390.4, "hs_m": 418.0, "ch_m": 387.9, "ho_md": 19.8, "hs_md": 45.9, "ch_md": 29.4, "ho_ok": 1, "hs_ok": 1, "ch_ok": 1, "ho_nan": 0, "hs_nan": 0, "ch_nan": 0}, {"id": 3, "cat": "기본", "name": "큐브 마찰력 비교", "en": "#03 Varying Friction (Cubes)", "bodies": 7, "dyn": 5, "ho": 0.0739, "hs": 0.2017, "ch": 0.1307, "ho_p": 0.074, "hs_p": 0.2019, "ch_p": 0.1308, "ho_pk": 0.252, "hs_pk": 0.384, "ch_pk": 0.326, "ho_b": 0.143, "hs_b": 0.173, "ch_b": 0.213, "ho_sy": 0.0022, "hs_sy": 0.0029, "ch_sy": 0.0027, "ho_fr": 1.05, "hs_fr": 1.213, "ch_fr": 1.422, "ho_m": 390.7, "hs_m": 417.4, "ch_m": 385.1, "ho_md": 20.0, "hs_md": 45.3, "ch_md": 26.6, "ho_ok": 1, "hs_ok": 1, "ch_ok": 1, "ho_nan": 0, "hs_nan": 0, "ch_nan": 0}, {"id": 4, "cat": "기본", "name": "판재 마찰력 비교", "en": "#04 Varying Friction (Slabs)", "bodies": 7, "dyn": 5, "ho": 0.0801, "hs": 0.2067, "ch": 0.1232, "ho_p": 0.0802, "hs_p": 0.2068, "ch_p": 0.1234, "ho_pk": 0.556, "hs_pk": 0.38, "ch_pk": 0.753, "ho_b": 0.145, "hs_b": 0.139, "ch_b": 0.151, "ho_sy": 0.0024, "hs_sy": 0.0029, "ch_sy": 0.0024, "ho_fr": 1.107, "hs_fr": 1.222, "ch_fr": 1.286, "ho_m": 390.3, "hs_m": 417.3, "ch_m": 385.2, "ho_md": 19.6, "hs_md": 45.2, "ch_md": 26.6, "ho_ok": 1, "hs_ok": 1, "ch_ok": 1, "ho_nan": 0, "hs_nan": 0, "ch_nan": 0}, {"id": 5, "cat": "기본", "name": "막대 마찰력 비교", "en": "#05 Varying Friction (Poles)", "bodies": 7, "dyn": 5, "ho": 0.0763, "hs": 0.2117, "ch": 0.1231, "ho_p": 0.0765, "hs_p": 0.2119, "ch_p": 0.1233, "ho_pk": 0.27, "hs_pk": 0.368, "ch_pk": 0.31, "ho_b": 0.129, "hs_b": 0.154, "ch_b": 0.146, "ho_sy": 0.0023, "hs_sy": 0.0031, "ch_sy": 0.0027, "ho_fr": 1.089, "hs_fr": 1.261, "ch_fr": 1.376, "ho_m": 389.3, "hs_m": 418.0, "ch_m": 385.4, "ho_md": 18.6, "hs_md": 45.9, "ch_md": 26.9, "ho_ok": 1, "hs_ok": 1, "ch_ok": 1, "ho_nan": 0, "hs_nan": 0, "ch_nan": 0}, {"id": 6, "cat": "기본", "name": "복합 마찰 테스트", "en": "#06 Friction Test (24 Radial Boxes)", "bodies": 25, "dyn": 24, "ho": 0.088, "hs": 0.2231, "ch": 0.2718, "ho_p": 0.0882, "hs_p": 0.2233, "ch_p": 0.2721, "ho_pk": 0.387, "hs_pk": 0.525, "ch_pk": 0.7, "ho_b": 0.243, "hs_b": 0.26, "ch_b": 0.252, "ho_sy": 0.004, "hs_sy": 0.005, "ch_sy": 0.0042, "ho_fr": 1.166, "hs_fr": 1.245, "ch_fr": 1.493, "ho_m": 390.9, "hs_m": 419.0, "ch_m": 386.3, "ho_md": 20.2, "hs_md": 46.9, "ch_md": 27.8, "ho_ok": 1, "hs_ok": 1, "ch_ok": 1, "ho_nan": 0, "hs_nan": 0, "ch_nan": 0}, {"id": 7, "cat": "기본", "name": "경사축 이동 박스", "en": "#07 Tilted Box Along Axis", "bodies": 2, "dyn": 1, "ho": 0.0708, "hs": 0.2145, "ch": 0.0959, "ho_p": 0.071, "hs_p": 0.2148, "ch_p": 0.0961, "ho_pk": 0.2, "hs_pk": 0.369, "ch_pk": 1.642, "ho_b": 0.104, "hs_b": 0.107, "ch_b": 0.097, "ho_sy": 0.0016, "hs_sy": 0.0022, "ch_sy": 0.0018, "ho_fr": 1.113, "hs_fr": 1.29, "ch_fr": 1.336, "ho_m": 386.8, "hs_m": 404.9, "ch_m": 377.4, "ho_md": 16.1, "hs_md": 32.8, "ch_md": 18.9, "ho_ok": 1, "hs_ok": 1, "ch_ok": 1, "ho_nan": 0, "hs_nan": 0, "ch_nan": 0}, {"id": 8, "cat": "기본", "name": "다양한 경사면 마찰", "en": "#08 Friction on Varying Slopes", "bodies": 22, "dyn": 14, "ho": 0.0859, "hs": 0.2376, "ch": 0.1762, "ho_p": 0.0861, "hs_p": 0.2378, "ch_p": 0.1764, "ho_pk": 0.195, "hs_pk": 0.736, "ch_pk": 0.344, "ho_b": 0.182, "hs_b": 0.258, "ch_b": 0.254, "ho_sy": 0.0031, "hs_sy": 0.0045, "ch_sy": 0.0027, "ho_fr": 1.165, "hs_fr": 1.338, "ch_fr": 1.496, "ho_m": 391.4, "hs_m": 415.3, "ch_m": 382.0, "ho_md": 20.7, "hs_md": 43.2, "ch_md": 23.5, "ho_ok": 1, "hs_ok": 1, "ch_ok": 1, "ho_nan": 0, "hs_nan": 0, "ch_nan": 0}, {"id": 9, "cat": "기본", "name": "경사 박스 위 활강", "en": "#09 Sliding Box on Inclined Box", "bodies": 4, "dyn": 2, "ho": 0.077, "hs": 0.2139, "ch": 0.1015, "ho_p": 0.0772, "hs_p": 0.2141, "ch_p": 0.1016, "ho_pk": 0.203, "hs_pk": 0.368, "ch_pk": 0.27, "ho_b": 0.124, "hs_b": 0.142, "ch_b": 0.112, "ho_sy": 0.0018, "hs_sy": 0.0029, "ch_sy": 0.0018, "ho_fr": 1.107, "hs_fr": 1.318, "ch_fr": 1.206, "ho_m": 388.4, "hs_m": 416.8, "ch_m": 381.9, "ho_md": 17.7, "hs_md": 44.7, "ch_md": 23.4, "ho_ok": 1, "hs_ok": 1, "ch_ok": 1, "ho_nan": 0, "hs_nan": 0, "ch_nan": 0}, {"id": 10, "cat": "기본", "name": "경사 평면 위 활강", "en": "#10 Sliding Box on Inclined Plane", "bodies": 3, "dyn": 2, "ho": 0.0785, "hs": 0.2204, "ch": 0.1189, "ho_p": 0.0786, "hs_p": 0.2206, "ch_p": 0.119, "ho_pk": 0.556, "hs_pk": 3.025, "ch_pk": 0.344, "ho_b": 0.269, "hs_b": 0.232, "ch_b": 0.326, "ho_sy": 0.0018, "hs_sy": 0.0025, "ch_sy": 0.0019, "ho_fr": 1.205, "hs_fr": 1.438, "ch_fr": 1.358, "ho_m": 387.9, "hs_m": 411.3, "ch_m": 381.0, "ho_md": 17.2, "hs_md": 39.2, "ch_md": 22.4, "ho_ok": 1, "hs_ok": 1, "ch_ok": 1, "ho_nan": 0, "hs_nan": 0, "ch_nan": 0}, {"id": 11, "cat": "기본", "name": "메시 쐐기 위 활강", "en": "#11 Box Sliding on Wedge on Mesh", "bodies": 4, "dyn": 3, "ho": 0.0816, "hs": 0.2133, "ch": 0.1517, "ho_p": 0.0817, "hs_p": 0.2135, "ch_p": 0.1518, "ho_pk": 0.166, "hs_pk": 0.399, "ch_pk": 0.315, "ho_b": 0.288, "hs_b": 0.389, "ch_b": 0.353, "ho_sy": 0.0021, "hs_sy": 0.0026, "ch_sy": 0.0021, "ho_fr": 1.213, "hs_fr": 1.374, "ch_fr": 1.41, "ho_m": 384.1, "hs_m": 413.7, "ch_m": 384.8, "ho_md": 13.4, "hs_md": 41.6, "ch_md": 26.3, "ho_ok": 1, "hs_ok": 1, "ch_ok": 1, "ho_nan": 0, "hs_nan": 0, "ch_nan": 0}, {"id": 12, "cat": "기본", "name": "관통 복원 테스트", "en": "#12 Penetration Recovery", "bodies": 17, "dyn": 16, "ho": 0.096, "hs": 0.2435, "ch": 0.1743, "ho_p": 0.0962, "hs_p": 0.2436, "ch_p": 0.1745, "ho_pk": 0.19, "hs_pk": 0.585, "ch_pk": 0.551, "ho_b": 0.17, "hs_b": 0.2, "ch_b": 0.164, "ho_sy": 0.0033, "hs_sy": 0.004, "ch_sy": 0.003, "ho_fr": 1.121, "hs_fr": 1.25, "ch_fr": 1.48, "ho_m": 383.4, "hs_m": 414.2, "ch_m": 382.1, "ho_md": 12.7, "hs_md": 42.1, "ch_md": 23.5, "ho_ok": 1, "hs_ok": 1, "ch_ok": 0, "ho_nan": 0, "hs_nan": 0, "ch_nan": 0}, {"id": 13, "cat": "기본", "name": "플런저 압축 (일반)", "en": "#13 Plunger (Normal Quality)", "bodies": 102, "dyn": 100, "ho": 0.3507, "hs": 0.4239, "ch": 0.8806, "ho_p": 0.3542, "hs_p": 0.4284, "ch_p": 0.8843, "ho_pk": 1.122, "hs_pk": 0.923, "ch_pk": 1.367, "ho_b": 0.851, "hs_b": 0.824, "ch_b": 1.029, "ho_sy": 0.0085, "hs_sy": 0.0106, "ch_sy": 0.0057, "ho_fr": 1.472, "hs_fr": 1.465, "ch_fr": 1.926, "ho_m": 392.3, "hs_m": 430.9, "ch_m": 399.7, "ho_md": 21.6, "hs_md": 58.8, "ch_md": 41.2, "ho_ok": 1, "hs_ok": 1, "ch_ok": 1, "ho_nan": 0, "hs_nan": 0, "ch_nan": 0}, {"id": 14, "cat": "기본", "name": "플런저 압축 (CCD)", "en": "#14 Plunger (Critical CCD)", "bodies": 102, "dyn": 100, "ho": 0.337, "hs": 0.4335, "ch": 1.0343, "ho_p": 0.3404, "hs_p": 0.4379, "ch_p": 1.0388, "ho_pk": 0.548, "hs_pk": 0.78, "ch_pk": 1.665, "ho_b": 1.012, "hs_b": 0.814, "ch_b": 1.136, "ho_sy": 0.0086, "hs_sy": 0.0114, "ch_sy": 0.0065, "ho_fr": 1.375, "hs_fr": 1.519, "ch_fr": 2.433, "ho_m": 393.1, "hs_m": 428.9, "ch_m": 404.4, "ho_md": 22.4, "hs_md": 56.8, "ch_md": 45.9, "ho_ok": 1, "hs_ok": 1, "ch_ok": 1, "ho_nan": 0, "hs_nan": 0, "ch_nan": 0}, {"id": 15, "cat": "조인트", "name": "다연결 체인", "en": "#15 30-Link Chain", "bodies": 31, "dyn": 30, "ho": 0.1167, "hs": 0.2549, "ch": 0.2095, "ho_p": 0.1168, "hs_p": 0.255, "ch_p": 0.2096, "ho_pk": 0.767, "hs_pk": 0.556, "ch_pk": 1.33, "ho_b": 0.281, "hs_b": 0.301, "ch_b": 0.324, "ho_sy": 0.0043, "hs_sy": 0.0055, "ch_sy": 0.003, "ho_fr": 1.179, "hs_fr": 1.284, "ch_fr": 1.318, "ho_m": 386.3, "hs_m": 414.6, "ch_m": 399.8, "ho_md": 15.6, "hs_md": 42.5, "ch_md": 41.3, "ho_ok": 1, "hs_ok": 1, "ch_ok": 1, "ho_nan": 0, "hs_nan": 0, "ch_nan": 0}, {"id": 16, "cat": "조인트", "name": "다연결 현수교", "en": "#16 30-Link Suspension Bridge", "bodies": 42, "dyn": 38, "ho": 0.1472, "hs": 0.2984, "ch": 0.331, "ho_p": 0.1474, "hs_p": 0.2987, "ch_p": 0.3314, "ho_pk": 0.312, "hs_pk": 0.59, "ch_pk": 0.891, "ho_b": 0.407, "hs_b": 0.368, "ch_b": 0.357, "ho_sy": 0.0057, "hs_sy": 0.0065, "ch_sy": 0.0042, "ho_fr": 1.243, "hs_fr": 1.592, "ch_fr": 1.894, "ho_m": 387.8, "hs_m": 425.6, "ch_m": 401.4, "ho_md": 17.1, "hs_md": 53.5, "ch_md": 42.9, "ho_ok": 1, "hs_ok": 1, "ch_ok": 1, "ho_nan": 0, "hs_nan": 0, "ch_nan": 0}, {"id": 17, "cat": "조인트", "name": "슬라이더 크랭크", "en": "#17 Slider Crank Mechanism", "bodies": 5, "dyn": 4, "ho": 0.0834, "hs": 0.2261, "ch": 0.1444, "ho_p": 0.0853, "hs_p": 0.2287, "ch_p": 0.1463, "ho_pk": 0.24, "hs_pk": 0.677, "ch_pk": 0.798, "ho_b": 0.21, "hs_b": 0.223, "ch_b": 0.16, "ho_sy": 0.0021, "hs_sy": 0.003, "ch_sy": 0.0029, "ho_fr": 1.129, "hs_fr": 1.262, "ch_fr": 1.625, "ho_m": 387.1, "hs_m": 422.7, "ch_m": 397.8, "ho_md": 16.4, "hs_md": 50.6, "ch_md": 39.2, "ho_ok": 1, "hs_ok": 1, "ch_ok": 1, "ho_nan": 0, "hs_nan": 0, "ch_nan": 0}, {"id": 18, "cat": "조인트", "name": "경량 로프·고중량 박스", "en": "#18 Heavy Box (m=500) on Light Rope", "bodies": 5, "dyn": 3, "ho": 0.0803, "hs": 0.2288, "ch": 0.1275, "ho_p": 0.0805, "hs_p": 0.229, "ch_p": 0.1277, "ho_pk": 0.169, "hs_pk": 0.407, "ch_pk": 1.147, "ho_b": 0.264, "hs_b": 0.209, "ch_b": 0.257, "ho_sy": 0.002, "hs_sy": 0.0028, "ch_sy": 0.0029, "ho_fr": 1.154, "hs_fr": 1.322, "ch_fr": 1.739, "ho_m": 387.9, "hs_m": 421.8, "ch_m": 398.9, "ho_md": 17.2, "hs_md": 49.7, "ch_md": 40.4, "ho_ok": 1, "hs_ok": 1, "ch_ok": 1, "ho_nan": 0, "hs_nan": 0, "ch_nan": 0}, {"id": 19, "cat": "조인트", "name": "구형 관절·고중량 진자", "en": "#19 Heavy Box Swinging on Rope", "bodies": 5, "dyn": 3, "ho": 0.0788, "hs": 0.2201, "ch": 0.107, "ho_p": 0.079, "hs_p": 0.2203, "ch_p": 0.1072, "ho_pk": 0.242, "hs_pk": 0.394, "ch_pk": 0.25, "ho_b": 0.124, "hs_b": 0.132, "ch_b": 0.237, "ho_sy": 0.002, "hs_sy": 0.0027, "ch_sy": 0.0022, "ho_fr": 1.143, "hs_fr": 1.31, "ch_fr": 1.278, "ho_m": 387.5, "hs_m": 422.0, "ch_m": 400.4, "ho_md": 16.8, "hs_md": 49.9, "ch_md": 41.9, "ho_ok": 1, "hs_ok": 1, "ch_ok": 1, "ho_nan": 0, "hs_nan": 0, "ch_nan": 0}, {"id": 20, "cat": "성능·피라미드", "name": "저층 피라미드 (단일)", "en": "#20 1 Pyramid (H=10, 55 Boxes)", "bodies": 56, "dyn": 55, "ho": 0.1427, "hs": 0.3022, "ch": 0.3922, "ho_p": 0.1429, "hs_p": 0.3023, "ch_p": 0.3924, "ho_pk": 0.315, "hs_pk": 0.611, "ch_pk": 0.719, "ho_b": 0.46, "hs_b": 0.344, "ch_b": 0.332, "ho_sy": 0.0063, "hs_sy": 0.0073, "ch_sy": 0.0034, "ho_fr": 1.171, "hs_fr": 1.283, "ch_fr": 1.472, "ho_m": 388.6, "hs_m": 420.0, "ch_m": 399.7, "ho_md": 17.9, "hs_md": 47.9, "ch_md": 41.2, "ho_ok": 1, "hs_ok": 1, "ch_ok": 1, "ho_nan": 0, "hs_nan": 0, "ch_nan": 0}, {"id": 21, "cat": "성능·피라미드", "name": "저층 피라미드 (소수)", "en": "#21 2 Pyramids (H=10, 110 Boxes)", "bodies": 111, "dyn": 110, "ho": 0.2057, "hs": 0.3697, "ch": 0.5888, "ho_p": 0.2059, "hs_p": 0.37, "ch_p": 0.589, "ho_pk": 0.325, "hs_pk": 0.59, "ch_pk": 1.181, "ho_b": 0.56, "hs_b": 0.633, "ch_b": 0.51, "ho_sy": 0.0112, "hs_sy": 0.0146, "ch_sy": 0.0061, "ho_fr": 1.27, "hs_fr": 1.415, "ch_fr": 1.925, "ho_m": 388.7, "hs_m": 421.7, "ch_m": 398.2, "ho_md": 18.0, "hs_md": 49.6, "ch_md": 39.6, "ho_ok": 1, "hs_ok": 1, "ch_ok": 1, "ho_nan": 0, "hs_nan": 0, "ch_nan": 0}, {"id": 22, "cat": "성능·피라미드", "name": "저층 피라미드 (복수)", "en": "#22 3 Pyramids (H=10, 165 Boxes)", "bodies": 166, "dyn": 165, "ho": 0.2454, "hs": 0.4823, "ch": 0.7604, "ho_p": 0.2456, "hs_p": 0.4826, "ch_p": 0.7607, "ho_pk": 1.854, "hs_pk": 1.285, "ch_pk": 1.877, "ho_b": 0.804, "hs_b": 0.917, "ch_b": 0.811, "ho_sy": 0.0148, "hs_sy": 0.0283, "ch_sy": 0.0083, "ho_fr": 1.285, "hs_fr": 1.849, "ch_fr": 2.063, "ho_m": 386.3, "hs_m": 415.5, "ch_m": 393.5, "ho_md": 15.6, "hs_md": 43.4, "ch_md": 35.0, "ho_ok": 1, "hs_ok": 1, "ch_ok": 1, "ho_nan": 0, "hs_nan": 0, "ch_nan": 0}, {"id": 23, "cat": "성능·피라미드", "name": "저층 피라미드 (다수)", "en": "#23 5 Pyramids (H=10, 275 Boxes)", "bodies": 276, "dyn": 275, "ho": 0.3417, "hs": 0.5107, "ch": 0.9703, "ho_p": 0.3419, "hs_p": 0.511, "ch_p": 0.9706, "ho_pk": 2.066, "hs_pk": 0.945, "ch_pk": 5.422, "ho_b": 1.25, "hs_b": 1.71, "ch_b": 1.448, "ho_sy": 0.0221, "hs_sy": 0.0375, "ch_sy": 0.0124, "ho_fr": 1.383, "hs_fr": 1.759, "ch_fr": 2.218, "ho_m": 394.2, "hs_m": 424.3, "ch_m": 398.7, "ho_md": 23.5, "hs_md": 52.2, "ch_md": 40.2, "ho_ok": 1, "hs_ok": 1, "ch_ok": 1, "ho_nan": 0, "hs_nan": 0, "ch_nan": 0}, {"id": 24, "cat": "성능·피라미드", "name": "저층 피라미드 (대규모)", "en": "#24 10 Pyramids (H=10, 550 Boxes)", "bodies": 551, "dyn": 550, "ho": 0.4529, "hs": 0.512, "ch": 1.3158, "ho_p": 0.4532, "hs_p": 0.5122, "ch_p": 1.3161, "ho_pk": 0.966, "hs_pk": 1.032, "ch_pk": 6.298, "ho_b": 2.979, "hs_b": 2.585, "ch_b": 4.48, "ho_sy": 0.0481, "hs_sy": 0.0551, "ch_sy": 0.0222, "ho_fr": 1.667, "hs_fr": 1.589, "ch_fr": 2.247, "ho_m": 404.9, "hs_m": 431.1, "ch_m": 411.7, "ho_md": 34.2, "hs_md": 59.0, "ch_md": 53.1, "ho_ok": 1, "hs_ok": 1, "ch_ok": 1, "ho_nan": 0, "hs_nan": 0, "ch_nan": 0}, {"id": 25, "cat": "성능·피라미드", "name": "중층 피라미드 (단일)", "en": "#25 1 Pyramid (H=20, 210 Boxes)", "bodies": 211, "dyn": 210, "ho": 0.2765, "hs": 0.432, "ch": 1.0451, "ho_p": 0.2767, "hs_p": 0.4322, "ch_p": 1.0453, "ho_pk": 0.607, "hs_pk": 0.703, "ch_pk": 3.405, "ho_b": 1.022, "hs_b": 1.026, "ch_b": 1.118, "ho_sy": 0.016, "hs_sy": 0.021, "ch_sy": 0.0084, "ho_fr": 1.217, "hs_fr": 1.373, "ch_fr": 2.068, "ho_m": 403.7, "hs_m": 425.5, "ch_m": 407.7, "ho_md": 33.0, "hs_md": 53.4, "ch_md": 49.2, "ho_ok": 1, "hs_ok": 1, "ch_ok": 1, "ho_nan": 0, "hs_nan": 0, "ch_nan": 0}, {"id": 26, "cat": "성능·피라미드", "name": "중층 피라미드 (소수)", "en": "#26 2 Pyramids (H=20, 420 Boxes)", "bodies": 421, "dyn": 420, "ho": 0.4026, "hs": 0.5051, "ch": 1.3828, "ho_p": 0.4028, "hs_p": 0.5053, "ch_p": 1.383, "ho_pk": 0.657, "hs_pk": 0.838, "ch_pk": 3.486, "ho_b": 1.804, "hs_b": 1.932, "ch_b": 1.782, "ho_sy": 0.027, "hs_sy": 0.0369, "ch_sy": 0.0153, "ho_fr": 1.347, "hs_fr": 1.45, "ch_fr": 2.184, "ho_m": 400.6, "hs_m": 427.9, "ch_m": 407.6, "ho_md": 29.9, "hs_md": 55.8, "ch_md": 49.0, "ho_ok": 1, "hs_ok": 1, "ch_ok": 1, "ho_nan": 0, "hs_nan": 0, "ch_nan": 0}, {"id": 27, "cat": "성능·피라미드", "name": "중층 피라미드 (복수)", "en": "#27 3 Pyramids (H=20, 630 Boxes)", "bodies": 631, "dyn": 630, "ho": 0.4673, "hs": 0.5974, "ch": 1.7988, "ho_p": 0.4675, "hs_p": 0.5976, "ch_p": 1.7991, "ho_pk": 0.856, "hs_pk": 1.258, "ch_pk": 5.336, "ho_b": 2.603, "hs_b": 3.006, "ch_b": 2.547, "ho_sy": 0.0402, "hs_sy": 0.0562, "ch_sy": 0.0278, "ho_fr": 1.385, "hs_fr": 1.577, "ch_fr": 2.643, "ho_m": 414.9, "hs_m": 429.9, "ch_m": 409.0, "ho_md": 44.2, "hs_md": 57.8, "ch_md": 50.4, "ho_ok": 1, "hs_ok": 1, "ch_ok": 1, "ho_nan": 0, "hs_nan": 0, "ch_nan": 0}, {"id": 28, "cat": "성능·피라미드", "name": "중층 피라미드 (다수)", "en": "#28 5 Pyramids (H=20, 1050 Boxes)", "bodies": 1051, "dyn": 1050, "ho": 0.56, "hs": 0.7032, "ch": 2.6474, "ho_p": 0.5603, "hs_p": 0.7035, "ch_p": 2.6478, "ho_pk": 1.458, "hs_pk": 1.641, "ch_pk": 11.088, "ho_b": 4.999, "hs_b": 4.618, "ch_b": 5.548, "ho_sy": 0.0425, "hs_sy": 0.0438, "ch_sy": 0.0716, "ho_fr": 1.543, "hs_fr": 1.632, "ch_fr": 3.715, "ho_m": 422.0, "hs_m": 437.1, "ch_m": 420.2, "ho_md": 51.3, "hs_md": 65.0, "ch_md": 61.7, "ho_ok": 1, "hs_ok": 1, "ch_ok": 1, "ho_nan": 0, "hs_nan": 0, "ch_nan": 0}, {"id": 29, "cat": "성능·피라미드", "name": "중층 피라미드 (대규모)", "en": "#29 10 Pyramids (H=20, 2100 Boxes)", "bodies": 2101, "dyn": 2100, "ho": 0.7036, "hs": 1.0769, "ch": 4.0842, "ho_p": 0.7039, "hs_p": 1.0772, "ch_p": 4.0847, "ho_pk": 2.298, "hs_pk": 2.996, "ch_pk": 19.165, "ho_b": 9.563, "hs_b": 10.919, "ch_b": 15.089, "ho_sy": 0.0614, "hs_sy": 0.0677, "ch_sy": 0.1072, "ho_fr": 1.821, "hs_fr": 2.122, "ch_fr": 5.275, "ho_m": 436.3, "hs_m": 443.2, "ch_m": 456.2, "ho_md": 65.6, "hs_md": 71.1, "ch_md": 97.7, "ho_ok": 1, "hs_ok": 1, "ch_ok": 1, "ho_nan": 0, "hs_nan": 0, "ch_nan": 0}, {"id": 30, "cat": "성능·피라미드", "name": "고층 피라미드 (단일)", "en": "#30 1 Pyramid (H=30, 465 Boxes)", "bodies": 466, "dyn": 465, "ho": 0.4414, "hs": 0.6271, "ch": 1.9866, "ho_p": 0.4416, "hs_p": 0.6274, "ch_p": 1.9869, "ho_pk": 0.773, "hs_pk": 1.688, "ch_pk": 14.39, "ho_b": 2.043, "hs_b": 2.36, "ch_b": 2.23, "ho_sy": 0.0327, "hs_sy": 0.0678, "ch_sy": 0.0219, "ho_fr": 1.402, "hs_fr": 1.935, "ch_fr": 2.801, "ho_m": 428.3, "hs_m": 424.0, "ch_m": 428.1, "ho_md": 57.6, "hs_md": 51.9, "ch_md": 69.5, "ho_ok": 1, "hs_ok": 1, "ch_ok": 1, "ho_nan": 0, "hs_nan": 0, "ch_nan": 0}, {"id": 31, "cat": "성능·피라미드", "name": "고층 피라미드 (소수)", "en": "#31 2 Pyramids (H=30, 930 Boxes)", "bodies": 931, "dyn": 930, "ho": 0.5639, "hs": 0.7951, "ch": 3.1059, "ho_p": 0.5642, "hs_p": 0.7954, "ch_p": 3.1063, "ho_pk": 1.077, "hs_pk": 2.272, "ch_pk": 7.78, "ho_b": 3.857, "hs_b": 5.542, "ch_b": 4.188, "ho_sy": 0.0657, "hs_sy": 0.1079, "ch_sy": 0.0643, "ho_fr": 1.635, "hs_fr": 2.005, "ch_fr": 4.251, "ho_m": 432.0, "hs_m": 434.0, "ch_m": 436.5, "ho_md": 61.3, "hs_md": 61.9, "ch_md": 77.9, "ho_ok": 1, "hs_ok": 1, "ch_ok": 1, "ho_nan": 0, "hs_nan": 0, "ch_nan": 0}, {"id": 32, "cat": "성능·피라미드", "name": "고층 피라미드 (복수)", "en": "#32 3 Pyramids (H=30, 1395 Boxes)", "bodies": 1396, "dyn": 1395, "ho": 0.6559, "hs": 0.9833, "ch": 4.4574, "ho_p": 0.6561, "hs_p": 0.9837, "ch_p": 4.4579, "ho_pk": 1.622, "hs_pk": 2.007, "ch_pk": 13.618, "ho_b": 6.401, "hs_b": 6.99, "ch_b": 6.48, "ho_sy": 0.05, "hs_sy": 0.0611, "ch_sy": 0.0931, "ho_fr": 1.666, "hs_fr": 1.975, "ch_fr": 5.741, "ho_m": 430.9, "hs_m": 438.1, "ch_m": 440.6, "ho_md": 60.2, "hs_md": 66.0, "ch_md": 82.1, "ho_ok": 1, "hs_ok": 1, "ch_ok": 1, "ho_nan": 0, "hs_nan": 0, "ch_nan": 0}, {"id": 33, "cat": "성능·피라미드", "name": "고층 피라미드 (다수)", "en": "#33 5 Pyramids (H=30, 2325 Boxes)", "bodies": 2326, "dyn": 2325, "ho": 0.7592, "hs": 1.2451, "ch": 5.2517, "ho_p": 0.7595, "hs_p": 1.2454, "ch_p": 5.2521, "ho_pk": 2.404, "hs_pk": 3.742, "ch_pk": 17.643, "ho_b": 11.328, "hs_b": 12.217, "ch_b": 10.323, "ho_sy": 0.0624, "hs_sy": 0.0742, "ch_sy": 0.1124, "ho_fr": 1.781, "hs_fr": 2.175, "ch_fr": 6.434, "ho_m": 435.2, "hs_m": 438.0, "ch_m": 458.1, "ho_md": 64.5, "hs_md": 65.9, "ch_md": 99.6, "ho_ok": 1, "hs_ok": 1, "ch_ok": 1, "ho_nan": 0, "hs_nan": 0, "ch_nan": 0}, {"id": 34, "cat": "성능·피라미드", "name": "고층 피라미드 (대규모)", "en": "#34 10 Pyramids (H=30, 4650 Boxes)", "bodies": 4651, "dyn": 4650, "ho": 1.203, "hs": 1.9591, "ch": 10.1927, "ho_p": 1.2036, "hs_p": 1.9594, "ch_p": 10.1931, "ho_pk": 2.834, "hs_pk": 5.552, "ch_pk": 80.424, "ho_b": 20.939, "hs_b": 21.161, "ch_b": 46.261, "ho_sy": 0.1115, "hs_sy": 0.1123, "ch_sy": 0.1931, "ho_fr": 2.524, "hs_fr": 3.016, "ch_fr": 11.689, "ho_m": 459.5, "hs_m": 457.8, "ch_m": 520.0, "ho_md": 88.8, "hs_md": 85.7, "ch_md": 161.5, "ho_ok": 1, "hs_ok": 1, "ch_ok": 1, "ho_nan": 0, "hs_nan": 0, "ch_nan": 0}, {"id": 35, "cat": "성능·피라미드", "name": "초저층 피라미드 (소수)", "en": "#35 5 Pyramids (H=5, 75 Boxes)", "bodies": 76, "dyn": 75, "ho": 0.1605, "hs": 0.3365, "ch": 0.5485, "ho_p": 0.1607, "hs_p": 0.3367, "ch_p": 0.5488, "ho_pk": 0.594, "hs_pk": 1.919, "ch_pk": 26.105, "ho_b": 0.447, "hs_b": 0.474, "ch_b": 0.727, "ho_sy": 0.0076, "hs_sy": 0.0109, "ch_sy": 0.0056, "ho_fr": 1.208, "hs_fr": 1.36, "ch_fr": 1.847, "ho_m": 452.1, "hs_m": 447.3, "ch_m": 484.6, "ho_md": 81.4, "hs_md": 75.2, "ch_md": 126.1, "ho_ok": 1, "hs_ok": 1, "ch_ok": 1, "ho_nan": 0, "hs_nan": 0, "ch_nan": 0}, {"id": 36, "cat": "성능·피라미드", "name": "초저층 피라미드 (복수)", "en": "#36 10 Pyramids (H=5, 150 Boxes)", "bodies": 151, "dyn": 150, "ho": 0.2153, "hs": 0.377, "ch": 0.7479, "ho_p": 0.2155, "hs_p": 0.3771, "ch_p": 0.7482, "ho_pk": 0.341, "hs_pk": 0.571, "ch_pk": 2.177, "ho_b": 0.713, "hs_b": 0.773, "ch_b": 0.809, "ho_sy": 0.014, "hs_sy": 0.0167, "ch_sy": 0.0097, "ho_fr": 1.221, "hs_fr": 1.359, "ch_fr": 2.211, "ho_m": 449.8, "hs_m": 451.7, "ch_m": 483.5, "ho_md": 79.1, "hs_md": 79.5, "ch_md": 125.0, "ho_ok": 1, "hs_ok": 1, "ch_ok": 1, "ho_nan": 0, "hs_nan": 0, "ch_nan": 0}, {"id": 37, "cat": "성능·피라미드", "name": "초저층 피라미드 (다수)", "en": "#37 20 Pyramids (H=5, 300 Boxes)", "bodies": 301, "dyn": 300, "ho": 0.2947, "hs": 0.4995, "ch": 1.0225, "ho_p": 0.2948, "hs_p": 0.4998, "ch_p": 1.0228, "ho_pk": 0.512, "hs_pk": 0.806, "ch_pk": 4.076, "ho_b": 1.415, "hs_b": 1.503, "ch_b": 1.493, "ho_sy": 0.0232, "hs_sy": 0.0516, "ch_sy": 0.0161, "ho_fr": 1.298, "hs_fr": 1.944, "ch_fr": 2.366, "ho_m": 452.2, "hs_m": 455.1, "ch_m": 470.5, "ho_md": 81.5, "hs_md": 83.0, "ch_md": 112.0, "ho_ok": 1, "hs_ok": 1, "ch_ok": 1, "ho_nan": 0, "hs_nan": 0, "ch_nan": 0}, {"id": 38, "cat": "성능·피라미드", "name": "초저층 피라미드 (대규모)", "en": "#38 30 Pyramids (H=5, 450 Boxes)", "bodies": 451, "dyn": 450, "ho": 0.3506, "hs": 0.5047, "ch": 1.4152, "ho_p": 0.3508, "hs_p": 0.5049, "ch_p": 1.4155, "ho_pk": 0.673, "hs_pk": 1.077, "ch_pk": 6.712, "ho_b": 1.866, "hs_b": 3.733, "ch_b": 2.412, "ho_sy": 0.0359, "hs_sy": 0.058, "ch_sy": 0.0256, "ho_fr": 1.33, "hs_fr": 1.716, "ch_fr": 2.61, "ho_m": 453.0, "hs_m": 452.0, "ch_m": 463.6, "ho_md": 82.3, "hs_md": 79.9, "ch_md": 105.1, "ho_ok": 1, "hs_ok": 1, "ch_ok": 1, "ho_nan": 0, "hs_nan": 0, "ch_nan": 0}, {"id": 39, "cat": "성능·피라미드", "name": "초저층 피라미드 (초대규모)", "en": "#39 50 Pyramids (H=5, 750 Boxes)", "bodies": 751, "dyn": 750, "ho": 0.3794, "hs": 0.5383, "ch": 2.0555, "ho_p": 0.3796, "hs_p": 0.5385, "ch_p": 2.0559, "ho_pk": 0.802, "hs_pk": 1.315, "ch_pk": 6.828, "ho_b": 3.108, "hs_b": 3.786, "ch_b": 3.585, "ho_sy": 0.0594, "hs_sy": 0.0763, "ch_sy": 0.0545, "ho_fr": 1.388, "hs_fr": 1.585, "ch_fr": 3.23, "ho_m": 456.5, "hs_m": 458.9, "ch_m": 471.4, "ho_md": 85.8, "hs_md": 86.8, "ch_md": 112.9, "ho_ok": 1, "hs_ok": 1, "ch_ok": 1, "ho_nan": 0, "hs_nan": 0, "ch_nan": 0}, {"id": 40, "cat": "성능·박스", "name": "대량 박스 낙하", "en": "#40 3200 Falling Boxes (Open Floor)", "bodies": 3201, "dyn": 3200, "ho": 1.0531, "hs": 1.5866, "ch": 7.854, "ho_p": 1.0535, "hs_p": 1.587, "ch_p": 7.8545, "ho_pk": 2.225, "hs_pk": 2.573, "ch_pk": 20.59, "ho_b": 14.148, "hs_b": 15.673, "ch_b": 18.609, "ho_sy": 0.0866, "hs_sy": 0.0897, "ch_sy": 0.1391, "ho_fr": 2.18, "hs_fr": 2.588, "ch_fr": 9.115, "ho_m": 461.9, "hs_m": 466.1, "ch_m": 527.9, "ho_md": 91.2, "hs_md": 93.9, "ch_md": 169.3, "ho_ok": 1, "hs_ok": 1, "ch_ok": 1, "ho_nan": 0, "hs_nan": 0, "ch_nan": 0}, {"id": 41, "cat": "성능·박스", "name": "대량 박스 바구니 낙하", "en": "#41 3200 Falling Boxes in Basket", "bodies": 3205, "dyn": 3200, "ho": 1.0373, "hs": 1.632, "ch": 9.7561, "ho_p": 1.0377, "hs_p": 1.6323, "ch_p": 9.7566, "ho_pk": 2.108, "hs_pk": 3.358, "ch_pk": 35.479, "ho_b": 15.767, "hs_b": 16.595, "ch_b": 15.94, "ho_sy": 0.0843, "hs_sy": 0.09, "ch_sy": 0.1471, "ho_fr": 2.172, "hs_fr": 2.664, "ch_fr": 11.101, "ho_m": 468.5, "hs_m": 471.0, "ch_m": 534.7, "ho_md": 97.8, "hs_md": 98.9, "ch_md": 176.2, "ho_ok": 1, "hs_ok": 1, "ch_ok": 1, "ho_nan": 0, "hs_nan": 0, "ch_nan": 0}, {"id": 42, "cat": "성능·컨벡스", "name": "대량 막대 바구니 낙하 (일반)", "en": "#42 1024 Toothpicks in Basket (Normal)", "bodies": 1029, "dyn": 1024, "ho": 1.1618, "hs": 1.3419, "ch": 5.0038, "ho_p": 1.1621, "hs_p": 1.3422, "ch_p": 5.0043, "ho_pk": 3.816, "hs_pk": 4.479, "ch_pk": 26.103, "ho_b": 4.547, "hs_b": 5.428, "ch_b": 5.858, "ho_sy": 0.0552, "hs_sy": 0.0531, "ch_sy": 0.0807, "ho_fr": 2.205, "hs_fr": 2.329, "ch_fr": 6.141, "ho_m": 466.7, "hs_m": 472.6, "ch_m": 580.2, "ho_md": 96.0, "hs_md": 100.5, "ch_md": 221.7, "ho_ok": 1, "hs_ok": 1, "ch_ok": 0, "ho_nan": 0, "hs_nan": 0, "ch_nan": 0}, {"id": 43, "cat": "성능·컨벡스", "name": "대량 막대 바구니 낙하 (CCD)", "en": "#43 1024 Toothpicks in Basket (CCD)", "bodies": 1029, "dyn": 1024, "ho": 1.1785, "hs": 1.4184, "ch": 7.5614, "ho_p": 1.1789, "hs_p": 1.4187, "ch_p": 7.5619, "ho_pk": 3.896, "hs_pk": 4.243, "ch_pk": 25.222, "ho_b": 5.21, "hs_b": 5.078, "ch_b": 4.648, "ho_sy": 0.0583, "hs_sy": 0.0567, "ch_sy": 0.0942, "ho_fr": 2.329, "hs_fr": 2.401, "ch_fr": 9.076, "ho_m": 466.0, "hs_m": 471.5, "ch_m": 616.4, "ho_md": 95.3, "hs_md": 99.4, "ch_md": 257.9, "ho_ok": 1, "hs_ok": 1, "ch_ok": 1, "ho_nan": 0, "hs_nan": 0, "ch_nan": 0}, {"id": 44, "cat": "성능·컨벡스", "name": "대량 컨벡스 바구니 낙하", "en": "#44 1280 Mixed Convex Shapes in Basket", "bodies": 1285, "dyn": 1280, "ho": 0.7766, "hs": 0.9583, "ch": 5.6553, "ho_p": 0.7769, "hs_p": 0.9586, "ch_p": 5.6557, "ho_pk": 1.501, "hs_pk": 2.029, "ch_pk": 35.853, "ho_b": 11.003, "hs_b": 7.681, "ch_b": 12.343, "ho_sy": 0.0583, "hs_sy": 0.0558, "ch_sy": 0.0915, "ho_fr": 1.939, "hs_fr": 1.941, "ch_fr": 7.116, "ho_m": 465.8, "hs_m": 465.9, "ch_m": 595.8, "ho_md": 95.1, "hs_md": 93.8, "ch_md": 237.3, "ho_ok": 1, "hs_ok": 1, "ch_ok": 1, "ho_nan": 0, "hs_nan": 0, "ch_nan": 0}, {"id": 45, "cat": "성능·컨벡스", "name": "대량 캡슐 바구니 낙하", "en": "#45 1024 Falling Capsules in Basket", "bodies": 1029, "dyn": 1024, "ho": 0.7108, "hs": 0.8239, "ch": 3.8846, "ho_p": 0.7111, "hs_p": 0.8241, "ch_p": 3.8851, "ho_pk": 1.629, "hs_pk": 1.358, "ch_pk": 13.489, "ho_b": 5.175, "hs_b": 4.838, "ch_b": 5.177, "ho_sy": 0.0475, "hs_sy": 0.0518, "ch_sy": 0.0836, "ho_fr": 1.849, "hs_fr": 1.925, "ch_fr": 5.136, "ho_m": 439.6, "hs_m": 444.0, "ch_m": 573.8, "ho_md": 68.8, "hs_md": 71.9, "ch_md": 215.3, "ho_ok": 1, "hs_ok": 1, "ch_ok": 1, "ho_nan": 0, "hs_nan": 0, "ch_nan": 0}, {"id": 46, "cat": "성능·컨벡스", "name": "대량 컨벡스 메시 낙하", "en": "#46 1024 Falling Convex Meshes", "bodies": 1029, "dyn": 1024, "ho": 0.6276, "hs": 0.9183, "ch": 3.7028, "ho_p": 0.6279, "hs_p": 0.9186, "ch_p": 3.7031, "ho_pk": 1.397, "hs_pk": 1.838, "ch_pk": 10.368, "ho_b": 4.516, "hs_b": 5.413, "ch_b": 3.857, "ho_sy": 0.0486, "hs_sy": 0.0605, "ch_sy": 0.0727, "ho_fr": 1.778, "hs_fr": 2.091, "ch_fr": 4.71, "ho_m": 465.2, "hs_m": 466.9, "ch_m": 590.4, "ho_md": 94.5, "hs_md": 94.8, "ch_md": 231.8, "ho_ok": 1, "hs_ok": 1, "ch_ok": 1, "ho_nan": 0, "hs_nan": 0, "ch_nan": 0}, {"id": 47, "cat": "성능·컨벡스", "name": "랜덤 컨벡스 메시 낙하", "en": "#47 1024 Random Convex Meshes in Basket", "bodies": 1029, "dyn": 1024, "ho": 0.6964, "hs": 1.0508, "ch": 5.5888, "ho_p": 0.6967, "hs_p": 1.0511, "ch_p": 5.5893, "ho_pk": 1.615, "hs_pk": 1.668, "ch_pk": 13.501, "ho_b": 6.537, "hs_b": 7.104, "ch_b": 6.36, "ho_sy": 0.0516, "hs_sy": 0.0711, "ch_sy": 0.081, "ho_fr": 1.802, "hs_fr": 2.326, "ch_fr": 6.947, "ho_m": 466.2, "hs_m": 465.1, "ch_m": 592.0, "ho_md": 95.5, "hs_md": 93.0, "ch_md": 233.5, "ho_ok": 1, "hs_ok": 1, "ch_ok": 1, "ho_nan": 0, "hs_nan": 0, "ch_nan": 0}, {"id": 48, "cat": "성능·메시", "name": "메시 위 랜덤 컨벡스 낙하", "en": "#48 1600 Convex Falling Randomly on Mesh", "bodies": 1600, "dyn": 1600, "ho": 0.5619, "hs": 1.2107, "ch": 4.4724, "ho_p": 0.5621, "hs_p": 1.2111, "ch_p": 4.4729, "ho_pk": 1.053, "hs_pk": 1.764, "ch_pk": 19.476, "ho_b": 8.843, "hs_b": 10.687, "ch_b": 14.35, "ho_sy": 0.058, "hs_sy": 0.0958, "ch_sy": 0.0966, "ho_fr": 1.685, "hs_fr": 2.612, "ch_fr": 5.822, "ho_m": 464.0, "hs_m": 465.9, "ch_m": 593.9, "ho_md": 93.3, "hs_md": 93.8, "ch_md": 235.4, "ho_ok": 1, "hs_ok": 1, "ch_ok": 0, "ho_nan": 0, "hs_nan": 0, "ch_nan": 0}, {"id": 49, "cat": "성능·메시", "name": "메시·컨벡스·고중량 낙하 (일반)", "en": "#49 100 Heavy Boxes on 1600 Convex (Normal)", "bodies": 1700, "dyn": 1700, "ho": 0.878, "hs": 1.405, "ch": 5.2812, "ho_p": 0.8782, "hs_p": 1.4056, "ch_p": 5.2816, "ho_pk": 2.412, "hs_pk": 2.992, "ch_pk": 17.954, "ho_b": 8.975, "hs_b": 10.692, "ch_b": 13.936, "ho_sy": 0.0624, "hs_sy": 0.096, "ch_sy": 0.0961, "ho_fr": 1.962, "hs_fr": 2.675, "ch_fr": 6.361, "ho_m": 467.0, "hs_m": 465.9, "ch_m": 608.1, "ho_md": 96.3, "hs_md": 93.8, "ch_md": 249.6, "ho_ok": 0, "hs_ok": 0, "ch_ok": 0, "ho_nan": 0, "hs_nan": 0, "ch_nan": 0}, {"id": 50, "cat": "성능·메시", "name": "메시·컨벡스·고중량 낙하 (CCD)", "en": "#50 100 Heavy Boxes on 1600 Convex (CCD)", "bodies": 1700, "dyn": 1700, "ho": 0.8726, "hs": 1.357, "ch": 8.294, "ho_p": 0.8729, "hs_p": 1.3574, "ch_p": 8.2945, "ho_pk": 2.341, "hs_pk": 3.85, "ch_pk": 24.497, "ho_b": 9.153, "hs_b": 11.631, "ch_b": 17.092, "ho_sy": 0.0623, "hs_sy": 0.0893, "ch_sy": 0.1142, "ho_fr": 2.021, "hs_fr": 2.652, "ch_fr": 9.775, "ho_m": 467.6, "hs_m": 465.0, "ch_m": 606.9, "ho_md": 96.9, "hs_md": 92.9, "ch_md": 248.3, "ho_ok": 0, "hs_ok": 0, "ch_ok": 0, "ho_nan": 0, "hs_nan": 0, "ch_nan": 0}, {"id": 51, "cat": "성능·메시", "name": "불규칙 메시 컨벡스 낙하", "en": "#51 1600 Convex on Irregular Mesh", "bodies": 1600, "dyn": 1600, "ho": 1.2951, "hs": 1.8394, "ch": 8.6928, "ho_p": 1.2955, "hs_p": 1.8398, "ch_p": 8.6933, "ho_pk": 1.885, "hs_pk": 2.631, "ch_pk": 21.749, "ho_b": 8.367, "hs_b": 9.685, "ch_b": 14.362, "ho_sy": 0.0789, "hs_sy": 0.1019, "ch_sy": 0.1035, "ho_fr": 2.48, "hs_fr": 2.986, "ch_fr": 10.122, "ho_m": 470.8, "hs_m": 469.3, "ch_m": 618.2, "ho_md": 100.0, "hs_md": 97.2, "ch_md": 259.7, "ho_ok": 1, "hs_ok": 1, "ch_ok": 1, "ho_nan": 0, "hs_nan": 0, "ch_nan": 0}, {"id": 52, "cat": "성능·메시", "name": "규칙 메시 컨벡스 낙하", "en": "#52 1600 Convex Regularly on Mesh", "bodies": 1600, "dyn": 1600, "ho": 0.7213, "hs": 1.2086, "ch": 5.4685, "ho_p": 0.7216, "hs_p": 1.2095, "ch_p": 5.469, "ho_pk": 1.459, "hs_pk": 2.642, "ch_pk": 18.861, "ho_b": 8.705, "hs_b": 9.321, "ch_b": 14.267, "ho_sy": 0.0665, "hs_sy": 0.0827, "ch_sy": 0.1017, "ho_fr": 2.117, "hs_fr": 2.542, "ch_fr": 6.888, "ho_m": 470.5, "hs_m": 468.7, "ch_m": 601.4, "ho_md": 99.8, "hs_md": 96.6, "ch_md": 242.9, "ho_ok": 1, "hs_ok": 1, "ch_ok": 1, "ho_nan": 0, "hs_nan": 0, "ch_nan": 0}, {"id": 53, "cat": "성능·조인트", "name": "단축 회전 체인 군집 (소규모)", "en": "#53 100 Revolute Joint Chains (L=5)", "bodies": 501, "dyn": 500, "ho": 0.2946, "hs": 0.5398, "ch": 1.4137, "ho_p": 0.2948, "hs_p": 0.5402, "ch_p": 1.414, "ho_pk": 0.783, "hs_pk": 1.679, "ch_pk": 13.454, "ho_b": 3.135, "hs_b": 3.15, "ch_b": 3.412, "ho_sy": 0.0437, "hs_sy": 0.0643, "ch_sy": 0.0368, "ho_fr": 1.384, "hs_fr": 1.77, "ch_fr": 2.62, "ho_m": 460.4, "hs_m": 456.5, "ch_m": 588.1, "ho_md": 89.7, "hs_md": 84.4, "ch_md": 229.6, "ho_ok": 1, "hs_ok": 1, "ch_ok": 1, "ho_nan": 0, "hs_nan": 0, "ch_nan": 0}, {"id": 54, "cat": "성능·조인트", "name": "단축 회전 체인 군집 (대규모)", "en": "#54 400 Revolute Joint Chains (L=5)", "bodies": 2001, "dyn": 2000, "ho": 0.7555, "hs": 1.1212, "ch": 4.4939, "ho_p": 0.7558, "hs_p": 1.1215, "ch_p": 4.4944, "ho_pk": 1.59, "hs_pk": 2.2, "ch_pk": 26.925, "ho_b": 11.398, "hs_b": 12.33, "ch_b": 13.804, "ho_sy": 0.0765, "hs_sy": 0.0702, "ch_sy": 0.1158, "ho_fr": 1.934, "hs_fr": 2.044, "ch_fr": 5.725, "ho_m": 468.6, "hs_m": 474.9, "ch_m": 609.1, "ho_md": 97.9, "hs_md": 102.8, "ch_md": 250.6, "ho_ok": 1, "hs_ok": 1, "ch_ok": 1, "ho_nan": 0, "hs_nan": 0, "ch_nan": 0}, {"id": 55, "cat": "성능·조인트", "name": "장축 회전 체인 군집 (대규모)", "en": "#55 400 Revolute Joint Chains (L=10)", "bodies": 4001, "dyn": 4000, "ho": 1.2415, "hs": 2.1934, "ch": 7.7934, "ho_p": 1.2419, "hs_p": 2.1938, "ch_p": 7.7938, "ho_pk": 2.831, "hs_pk": 4.171, "ch_pk": 77.152, "ho_b": 23.326, "hs_b": 23.661, "ch_b": 31.972, "ho_sy": 0.1141, "hs_sy": 0.128, "ch_sy": 0.1736, "ho_fr": 2.346, "hs_fr": 3.41, "ch_fr": 9.231, "ho_m": 479.5, "hs_m": 485.9, "ch_m": 645.8, "ho_md": 108.8, "hs_md": 113.8, "ch_md": 287.3, "ho_ok": 1, "hs_ok": 1, "ch_ok": 1, "ho_nan": 0, "hs_nan": 0, "ch_nan": 0}, {"id": 56, "cat": "성능·조인트", "name": "단축 구형 체인 군집 (소규모)", "en": "#56 100 Spherical Joint Chains (L=5)", "bodies": 501, "dyn": 400, "ho": 0.3329, "hs": 0.5288, "ch": 1.5052, "ho_p": 0.3331, "hs_p": 0.529, "ch_p": 1.5056, "ho_pk": 0.723, "hs_pk": 2.986, "ch_pk": 56.569, "ho_b": 2.379, "hs_b": 2.654, "ch_b": 2.692, "ho_sy": 0.0363, "hs_sy": 0.0499, "ch_sy": 0.0401, "ho_fr": 1.351, "hs_fr": 1.719, "ch_fr": 2.932, "ho_m": 471.3, "hs_m": 471.4, "ch_m": 602.0, "ho_md": 100.6, "hs_md": 99.3, "ch_md": 243.5, "ho_ok": 1, "hs_ok": 1, "ch_ok": 1, "ho_nan": 0, "hs_nan": 0, "ch_nan": 0}, {"id": 57, "cat": "성능·조인트", "name": "단축 구형 체인 군집 (대규모)", "en": "#57 400 Spherical Joint Chains (L=5)", "bodies": 2001, "dyn": 1600, "ho": 0.6352, "hs": 1.0234, "ch": 4.1587, "ho_p": 0.6354, "hs_p": 1.0238, "ch_p": 4.1592, "ho_pk": 1.438, "hs_pk": 2.241, "ch_pk": 20.009, "ho_b": 8.478, "hs_b": 9.756, "ch_b": 11.869, "ho_sy": 0.063, "hs_sy": 0.068, "ch_sy": 0.1095, "ho_fr": 1.756, "hs_fr": 2.046, "ch_fr": 5.481, "ho_m": 473.6, "hs_m": 476.9, "ch_m": 619.9, "ho_md": 103.0, "hs_md": 104.8, "ch_md": 261.4, "ho_ok": 1, "hs_ok": 1, "ch_ok": 1, "ho_nan": 0, "hs_nan": 0, "ch_nan": 0}, {"id": 58, "cat": "성능·조인트", "name": "장축 구형 체인 군집 (대규모)", "en": "#58 400 Spherical Joint Chains (L=10)", "bodies": 4001, "dyn": 3600, "ho": 0.9972, "hs": 1.721, "ch": 7.7676, "ho_p": 0.9975, "hs_p": 1.7213, "ch_p": 7.7681, "ho_pk": 3.344, "hs_pk": 4.018, "ch_pk": 85.793, "ho_b": 19.889, "hs_b": 21.403, "ch_b": 27.001, "ho_sy": 0.0963, "hs_sy": 0.1136, "ch_sy": 0.1702, "ho_fr": 2.11, "hs_fr": 2.77, "ch_fr": 9.157, "ho_m": 475.8, "hs_m": 480.3, "ch_m": 643.4, "ho_md": 105.1, "hs_md": 108.2, "ch_md": 284.9, "ho_ok": 1, "hs_ok": 1, "ch_ok": 1, "ho_nan": 0, "hs_nan": 0, "ch_nan": 0}, {"id": 59, "cat": "성능·복합체", "name": "행성 주위 복합 소행성", "en": "#59 Compound Asteroids Around Planet", "bodies": 21, "dyn": 21, "ho": 0.164, "hs": 0.2602, "ch": 0.5154, "ho_p": 0.1642, "hs_p": 0.2604, "ch_p": 0.5157, "ho_pk": 0.517, "hs_pk": 1.644, "ch_pk": 48.793, "ho_b": 2.098, "hs_b": 2.006, "ch_b": 1.956, "ho_sy": 0.0279, "hs_sy": 0.0295, "ch_sy": 0.0313, "ho_fr": 1.315, "hs_fr": 1.335, "ch_fr": 1.859, "ho_m": 472.0, "hs_m": 467.3, "ch_m": 612.0, "ho_md": 101.3, "hs_md": 95.2, "ch_md": 253.5, "ho_ok": 1, "hs_ok": 1, "ch_ok": 1, "ho_nan": 0, "hs_nan": 0, "ch_nan": 0}, {"id": 60, "cat": "성능·메시", "name": "요철 평면 컨벡스 낙하 (웰딩)", "en": "#60 1600 Convex on Bumpy Plane (Welding)", "bodies": 1601, "dyn": 1600, "ho": 0.9468, "hs": 1.2559, "ch": 4.2351, "ho_p": 0.9472, "hs_p": 1.2562, "ch_p": 4.2356, "ho_pk": 1.409, "hs_pk": 1.819, "ch_pk": 12.806, "ho_b": 12.192, "hs_b": 12.426, "ch_b": 27.628, "ho_sy": 0.0683, "hs_sy": 0.0755, "ch_sy": 0.1045, "ho_fr": 2.05, "hs_fr": 2.267, "ch_fr": 5.373, "ho_m": 475.0, "hs_m": 481.1, "ch_m": 621.9, "ho_md": 104.3, "hs_md": 108.9, "ch_md": 263.4, "ho_ok": 1, "hs_ok": 1, "ch_ok": 0, "ho_nan": 0, "hs_nan": 0, "ch_nan": 0}, {"id": 61, "cat": "성능·메시", "name": "요철 평면 컨벡스 낙하 (파편)", "en": "#61 1600 Convex on Bumpy Plane (Debris)", "bodies": 1601, "dyn": 1600, "ho": 0.9461, "hs": 1.2806, "ch": 4.1162, "ho_p": 0.9464, "hs_p": 1.2809, "ch_p": 4.1166, "ho_pk": 2.489, "hs_pk": 1.867, "ch_pk": 16.792, "ho_b": 12.704, "hs_b": 13.68, "ch_b": 29.408, "ho_sy": 0.064, "hs_sy": 0.0799, "ch_sy": 0.0966, "ho_fr": 1.965, "hs_fr": 2.307, "ch_fr": 5.178, "ho_m": 473.6, "hs_m": 478.1, "ch_m": 617.4, "ho_md": 102.9, "hs_md": 105.9, "ch_md": 258.9, "ho_ok": 1, "hs_ok": 1, "ch_ok": 0, "ho_nan": 0, "hs_nan": 0, "ch_nan": 0}, {"id": 62, "cat": "성능·메시", "name": "비충돌 AABB 중첩 낙하", "en": "#62 1600 Convex Inside Overlapping AABBs", "bodies": 1601, "dyn": 1600, "ho": 0.46, "hs": 1.1865, "ch": 5.2612, "ho_p": 0.4602, "hs_p": 1.1869, "ch_p": 5.2616, "ho_pk": 0.883, "hs_pk": 2.15, "ch_pk": 16.283, "ho_b": 8.037, "hs_b": 9.062, "ch_b": 10.695, "ho_sy": 0.0571, "hs_sy": 0.1025, "ch_sy": 0.099, "ho_fr": 1.699, "hs_fr": 2.876, "ch_fr": 6.355, "ho_m": 467.8, "hs_m": 471.4, "ch_m": 606.2, "ho_md": 97.1, "hs_md": 99.3, "ch_md": 247.7, "ho_ok": 1, "hs_ok": 1, "ch_ok": 1, "ho_nan": 0, "hs_nan": 0, "ch_nan": 0}, {"id": 63, "cat": "성능·메시", "name": "삼각형 수프 컨벡스 낙하", "en": "#63 1600 Convex in Triangle Soup (Normal)", "bodies": 1605, "dyn": 1600, "ho": 0.5099, "hs": 0.9372, "ch": 3.639, "ho_p": 0.5101, "hs_p": 0.9376, "ch_p": 3.6394, "ho_pk": 0.851, "hs_pk": 2.51, "ch_pk": 18.156, "ho_b": 8.033, "hs_b": 10.493, "ch_b": 10.923, "ho_sy": 0.068, "hs_sy": 0.0786, "ch_sy": 0.093, "ho_fr": 1.805, "hs_fr": 2.249, "ch_fr": 4.694, "ho_m": 479.0, "hs_m": 477.2, "ch_m": 595.1, "ho_md": 108.3, "hs_md": 105.1, "ch_md": 236.6, "ho_ok": 0, "hs_ok": 0, "ch_ok": 0, "ho_nan": 0, "hs_nan": 0, "ch_nan": 0}, {"id": 64, "cat": "성능·메시", "name": "삼각형 수프 컨벡스 낙하 (CCD)", "en": "#64 1600 Convex in Triangle Soup (CCD)", "bodies": 1605, "dyn": 1600, "ho": 0.5423, "hs": 0.889, "ch": 3.4129, "ho_p": 0.5426, "hs_p": 0.8894, "ch_p": 3.4133, "ho_pk": 1.187, "hs_pk": 1.793, "ch_pk": 15.659, "ho_b": 7.724, "hs_b": 9.383, "ch_b": 11.693, "ho_sy": 0.0674, "hs_sy": 0.0722, "ch_sy": 0.1013, "ho_fr": 1.83, "hs_fr": 2.092, "ch_fr": 4.459, "ho_m": 479.5, "hs_m": 478.3, "ch_m": 592.1, "ho_md": 108.8, "hs_md": 106.2, "ch_md": 233.6, "ho_ok": 0, "hs_ok": 0, "ch_ok": 0, "ho_nan": 0, "hs_nan": 0, "ch_nan": 0}, {"id": 65, "cat": "파티클", "name": "파티클 테스트", "en": "#65 Particle Test (Zigzag Planes)", "bodies": 10, "dyn": 0, "ho": 0.1624, "hs": 0.3009, "ch": 0.2458, "ho_p": 0.1718, "hs_p": 0.311, "ch_p": 0.256, "ho_pk": 0.353, "hs_pk": 0.772, "ch_pk": 7.218, "ho_b": 0.269, "hs_b": 0.283, "ch_b": 0.275, "ho_sy": 0.0011, "hs_sy": 0.0015, "ch_sy": 0.0014, "ho_fr": 1.029, "hs_fr": 1.29, "ch_fr": 1.532, "ho_m": 475.2, "hs_m": 462.8, "ch_m": 591.3, "ho_md": 104.5, "hs_md": 90.7, "ch_md": 232.8, "ho_ok": 1, "hs_ok": 1, "ch_ok": 1, "ho_nan": 0, "hs_nan": 0, "ch_nan": 0}, {"id": 66, "cat": "복합체", "name": "단순 복합체 낙하", "en": "#66 Simple Compound Shape Falling", "bodies": 2, "dyn": 1, "ho": 0.1213, "hs": 0.2728, "ch": 0.1261, "ho_p": 0.1215, "hs_p": 0.273, "ch_p": 0.1263, "ho_pk": 0.256, "hs_pk": 0.459, "ch_pk": 0.312, "ho_b": 0.118, "hs_b": 0.123, "ch_b": 0.118, "ho_sy": 0.002, "hs_sy": 0.0027, "ch_sy": 0.002, "ho_fr": 1.185, "hs_fr": 1.394, "ch_fr": 1.354, "ho_m": 468.4, "hs_m": 461.6, "ch_m": 591.0, "ho_md": 97.7, "hs_md": 89.5, "ch_md": 232.4, "ho_ok": 1, "hs_ok": 1, "ch_ok": 1, "ho_nan": 0, "hs_nan": 0, "ch_nan": 0}, {"id": 67, "cat": "복합체", "name": "대량 단순 복합체 낙하", "en": "#67 1024 Simple Compounds in Basket", "bodies": 1029, "dyn": 1024, "ho": 0.8761, "hs": 1.1292, "ch": 3.2579, "ho_p": 0.8764, "hs_p": 1.1296, "ch_p": 3.2583, "ho_pk": 1.99, "hs_pk": 1.969, "ch_pk": 6.139, "ho_b": 9.441, "hs_b": 9.835, "ch_b": 8.298, "ho_sy": 0.0687, "hs_sy": 0.0742, "ch_sy": 0.1219, "ho_fr": 1.968, "hs_fr": 2.21, "ch_fr": 4.342, "ho_m": 483.7, "hs_m": 485.7, "ch_m": 604.5, "ho_md": 113.0, "hs_md": 113.6, "ch_md": 246.0, "ho_ok": 1, "hs_ok": 1, "ch_ok": 1, "ho_nan": 0, "hs_nan": 0, "ch_nan": 0}, {"id": 68, "cat": "복합체", "name": "다수 정교 복합체 낙하", "en": "#68 128 Complicated 10-Part Compounds", "bodies": 133, "dyn": 128, "ho": 0.2891, "hs": 0.4971, "ch": 1.0142, "ho_p": 0.2893, "hs_p": 0.4973, "ch_p": 1.0146, "ho_pk": 0.644, "hs_pk": 1.69, "ch_pk": 7.174, "ho_b": 2.632, "hs_b": 2.702, "ch_b": 2.74, "ho_sy": 0.049, "hs_sy": 0.0597, "ch_sy": 0.053, "ho_fr": 1.438, "hs_fr": 1.714, "ch_fr": 2.281, "ho_m": 471.9, "hs_m": 470.6, "ch_m": 596.1, "ho_md": 101.2, "hs_md": 98.5, "ch_md": 237.6, "ho_ok": 1, "hs_ok": 1, "ch_ok": 1, "ho_nan": 0, "hs_nan": 0, "ch_nan": 0}, {"id": 69, "cat": "레이캐스트", "name": "기본 도형 다중 레이캐스트", "en": "#69 200 Rays on Rotating Convex Shapes", "bodies": 6, "dyn": 5, "ho": 0.1653, "hs": 0.3207, "ch": 0.1814, "ho_p": 0.1681, "hs_p": 0.3238, "ch_p": 0.1846, "ho_pk": 0.652, "hs_pk": 0.715, "ch_pk": 2.682, "ho_b": 0.648, "hs_b": 0.802, "ch_b": 0.474, "ho_sy": 0.0033, "hs_sy": 0.0043, "ch_sy": 0.0029, "ho_fr": 1.548, "hs_fr": 1.666, "ch_fr": 1.671, "ho_m": 475.9, "hs_m": 467.7, "ch_m": 597.1, "ho_md": 105.2, "hs_md": 95.6, "ch_md": 238.5, "ho_ok": 1, "hs_ok": 1, "ch_ok": 1, "ho_nan": 0, "hs_nan": 0, "ch_nan": 0}, {"id": 70, "cat": "레이캐스트", "name": "메시 상단 대량 레이캐스트", "en": "#70 1000 Rays Moving Over 5K-Tri Mesh", "bodies": 0, "dyn": 0, "ho": 1.0332, "hs": 1.2215, "ch": 1.3718, "ho_p": 1.0443, "hs_p": 1.233, "ch_p": 1.3832, "ho_pk": 1.712, "hs_pk": 1.868, "ch_pk": 2.163, "ho_b": 3.387, "hs_b": 3.32, "ch_b": 13.235, "ho_sy": 0.0003, "hs_sy": 0.0004, "ch_sy": 0.0004, "ho_fr": 1.916, "hs_fr": 2.029, "ch_fr": 2.184, "ho_m": 485.8, "hs_m": 470.6, "ch_m": 605.9, "ho_md": 115.0, "hs_md": 98.5, "ch_md": 247.4, "ho_ok": 1, "hs_ok": 1, "ch_ok": 1, "ho_nan": 0, "hs_nan": 0, "ch_nan": 0}, {"id": 71, "cat": "레이캐스트", "name": "메시 횡단 대량 레이캐스트", "en": "#71 1000 Rays Across 20K-Tri Mesh", "bodies": 0, "dyn": 0, "ho": 1.2548, "hs": 1.6268, "ch": 1.8925, "ho_p": 1.2622, "hs_p": 1.6361, "ch_p": 1.9011, "ho_pk": 1.837, "hs_pk": 2.428, "ch_pk": 3.057, "ho_b": 4.065, "hs_b": 4.467, "ch_b": 13.313, "ho_sy": 0.0003, "hs_sy": 0.0004, "ch_sy": 0.0004, "ho_fr": 1.947, "hs_fr": 2.399, "ch_fr": 2.639, "ho_m": 485.0, "hs_m": 472.4, "ch_m": 604.1, "ho_md": 114.3, "hs_md": 100.3, "ch_md": 245.6, "ho_ok": 1, "hs_ok": 1, "ch_ok": 1, "ho_nan": 0, "hs_nan": 0, "ch_nan": 0}, {"id": 72, "cat": "레이캐스트", "name": "메시·원통 대량 레이캐스트", "en": "#72 1000 Rays Across Mesh & 361 Cylinders", "bodies": 361, "dyn": 0, "ho": 0.6593, "hs": 0.8278, "ch": 1.2588, "ho_p": 0.6702, "hs_p": 0.8393, "ch_p": 1.2709, "ho_pk": 1.322, "hs_pk": 1.403, "ch_pk": 2.317, "ho_b": 4.866, "hs_b": 5.479, "ch_b": 14.389, "ho_sy": 0.0047, "hs_sy": 0.0052, "ch_sy": 0.0068, "ho_fr": 1.67, "hs_fr": 1.826, "ch_fr": 2.566, "ho_m": 486.6, "hs_m": 472.5, "ch_m": 607.5, "ho_md": 115.9, "hs_md": 100.4, "ch_md": 249.0, "ho_ok": 1, "hs_ok": 1, "ch_ok": 1, "ho_nan": 0, "hs_nan": 0, "ch_nan": 0}, {"id": 73, "cat": "레이캐스트", "name": "박스 격자 상단 레이캐스트", "en": "#73 1000 Rays Moving Over 3200 Boxes", "bodies": 3200, "dyn": 0, "ho": 0.2604, "hs": 0.4551, "ch": 0.5222, "ho_p": 0.2722, "hs_p": 0.4683, "ch_p": 0.5348, "ho_pk": 0.629, "hs_pk": 1.258, "ch_pk": 12.38, "ho_b": 8.978, "hs_b": 9.559, "ch_b": 9.45, "ho_sy": 0.0275, "hs_sy": 0.0339, "ch_sy": 0.0327, "ho_fr": 1.479, "hs_fr": 1.798, "ch_fr": 1.936, "ho_m": 482.3, "hs_m": 472.7, "ch_m": 599.8, "ho_md": 111.6, "hs_md": 100.6, "ch_md": 241.3, "ho_ok": 1, "hs_ok": 1, "ch_ok": 1, "ho_nan": 0, "hs_nan": 0, "ch_nan": 0}, {"id": 74, "cat": "레이캐스트", "name": "박스 격자 관통 레이캐스트", "en": "#74 1000 Rays Shooting Into 3200 Boxes", "bodies": 3200, "dyn": 0, "ho": 0.4158, "hs": 0.568, "ch": 1.0963, "ho_p": 0.428, "hs_p": 0.5804, "ch_p": 1.1089, "ho_pk": 0.91, "hs_pk": 1.807, "ch_pk": 20.216, "ho_b": 9.95, "hs_b": 12.866, "ch_b": 10.291, "ho_sy": 0.03, "hs_sy": 0.0297, "ch_sy": 0.0321, "ho_fr": 1.606, "hs_fr": 1.768, "ch_fr": 2.152, "ho_m": 479.9, "hs_m": 470.6, "ch_m": 604.7, "ho_md": 109.2, "hs_md": 98.5, "ch_md": 246.2, "ho_ok": 1, "hs_ok": 1, "ch_ok": 1, "ho_nan": 0, "hs_nan": 0, "ch_nan": 0}, {"id": 75, "cat": "충돌필터", "name": "팀 충돌 프로필 테스트", "en": "#75 TeamProfile Collide Test (RGB Floors)", "bodies": 18, "dyn": 15, "ho": 0.1225, "hs": 0.3091, "ch": 0.1725, "ho_p": 0.1238, "hs_p": 0.3107, "ch_p": 0.1739, "ho_pk": 0.304, "hs_pk": 1.11, "ch_pk": 5.561, "ho_b": 0.122, "hs_b": 0.118, "ch_b": 0.096, "ho_sy": 0.0024, "hs_sy": 0.0037, "ch_sy": 0.0023, "ho_fr": 0.959, "hs_fr": 1.422, "ch_fr": 1.214, "ho_m": 476.6, "hs_m": 464.3, "ch_m": 591.7, "ho_md": 105.9, "hs_md": 92.2, "ch_md": 233.1, "ho_ok": 1, "hs_ok": 1, "ch_ok": 1, "ho_nan": 0, "hs_nan": 0, "ch_nan": 0}, {"id": 76, "cat": "충돌필터", "name": "팀 겹침 프로필 테스트", "en": "#76 TeamProfile Overlap Test (RGB Freeze)", "bodies": 81, "dyn": 78, "ho": 0.1269, "hs": 0.276, "ch": 0.1677, "ho_p": 0.1341, "hs_p": 0.284, "ch_p": 0.174, "ho_pk": 0.265, "hs_pk": 0.461, "ch_pk": 0.393, "ho_b": 0.119, "hs_b": 0.13, "ch_b": 0.105, "ho_sy": 0.0059, "hs_sy": 0.0071, "ch_sy": 0.0032, "ho_fr": 1.164, "hs_fr": 1.403, "ch_fr": 1.369, "ho_m": 472.7, "hs_m": 456.4, "ch_m": 587.2, "ho_md": 102.0, "hs_md": 84.3, "ch_md": 228.7, "ho_ok": 0, "hs_ok": 0, "ch_ok": 0, "ho_nan": 0, "hs_nan": 0, "ch_nan": 0}, {"id": 77, "cat": "래그돌", "name": "대규모 래그돌 군중", "en": "#77 Ragdoll Crowd (200 Ragdolls, 2200 Bodies)", "bodies": 2210, "dyn": 2200, "ho": 1.1305, "hs": 1.789, "ch": 5.9827, "ho_p": 1.1311, "hs_p": 1.7897, "ch_p": 5.9834, "ho_pk": 2.837, "hs_pk": 4.39, "ch_pk": 17.72, "ho_b": 25.217, "hs_b": 31.562, "ch_b": 15.279, "ho_sy": 0.0847, "hs_sy": 0.0991, "ch_sy": 0.1276, "ho_fr": 2.222, "hs_fr": 2.823, "ch_fr": 7.193, "ho_m": 494.8, "hs_m": 488.4, "ch_m": 671.4, "ho_md": 124.1, "hs_md": 116.3, "ch_md": 312.8, "ho_ok": 1, "hs_ok": 1, "ch_ok": 1, "ho_nan": 0, "hs_nan": 0, "ch_nan": 0}, {"id": 78, "cat": "래그돌", "name": "고속 차량·래그돌 계단 충돌", "en": "#78 Fast Car Hitting Ragdolls & Stairs", "bodies": 287, "dyn": 266, "ho": 0.607, "hs": 0.5988, "ch": 1.1369, "ho_p": 0.608, "hs_p": 0.5996, "ch_p": 1.1378, "ho_pk": 1.426, "hs_pk": 2.756, "ch_pk": 27.51, "ho_b": 3.694, "hs_b": 4.337, "ch_b": 1.836, "ho_sy": 0.0465, "hs_sy": 0.0416, "ch_sy": 0.0176, "ho_fr": 1.922, "hs_fr": 1.746, "ch_fr": 2.444, "ho_m": 486.4, "hs_m": 477.9, "ch_m": 604.1, "ho_md": 115.7, "hs_md": 105.8, "ch_md": 245.6, "ho_ok": 1, "hs_ok": 1, "ch_ok": 1, "ho_nan": 0, "hs_nan": 0, "ch_nan": 0}, {"id": 79, "cat": "차량", "name": "대규모 레이캐스트 차량 함대", "en": "#79 Raycast Vehicle Fleet (64 Cars, Mesh)", "bodies": 132, "dyn": 128, "ho": 0.3026, "hs": 0.5022, "ch": 0.8179, "ho_p": 0.3516, "hs_p": 0.5568, "ch_p": 0.851, "ho_pk": 0.576, "hs_pk": 0.928, "ch_pk": 2.87, "ho_b": 2.48, "hs_b": 2.347, "ch_b": 3.389, "ho_sy": 0.0217, "hs_sy": 0.0245, "ch_sy": 0.0144, "ho_fr": 1.379, "hs_fr": 1.639, "ch_fr": 2.018, "ho_m": 485.4, "hs_m": 476.0, "ch_m": 601.0, "ho_md": 114.7, "hs_md": 103.9, "ch_md": 242.5, "ho_ok": 1, "hs_ok": 1, "ch_ok": 1, "ho_nan": 0, "hs_nan": 0, "ch_nan": 0}, {"id": 80, "cat": "차량", "name": "다축 관절 트럭 편대", "en": "#80 Articulated 10-Wheel Trucks (16 Trucks)", "bodies": 277, "dyn": 192, "ho": 0.3486, "hs": 0.5463, "ch": 0.8911, "ho_p": 0.357, "hs_p": 0.5573, "ch_p": 0.8972, "ho_pk": 0.649, "hs_pk": 0.996, "ch_pk": 3.026, "ho_b": 2.007, "hs_b": 2.351, "ch_b": 2.003, "ho_sy": 0.0271, "hs_sy": 0.0342, "ch_sy": 0.015, "ho_fr": 1.423, "hs_fr": 1.761, "ch_fr": 2.2, "ho_m": 481.7, "hs_m": 475.5, "ch_m": 596.6, "ho_md": 111.0, "hs_md": 103.3, "ch_md": 238.1, "ho_ok": 1, "hs_ok": 1, "ch_ok": 1, "ho_nan": 0, "hs_nan": 0, "ch_nan": 0}, {"id": 81, "cat": "캐릭터", "name": "대규모 캐릭터 캡슐 군중", "en": "#81 Character Crowd (1024 Capsules on Mesh)", "bodies": 1032, "dyn": 1024, "ho": 1.1294, "hs": 1.4406, "ch": 5.435, "ho_p": 1.3657, "hs_p": 1.6825, "ch_p": 5.5905, "ho_pk": 1.593, "hs_pk": 2.414, "ch_pk": 18.239, "ho_b": 13.546, "hs_b": 13.044, "ch_b": 11.458, "ho_sy": 0.0567, "hs_sy": 0.0559, "ch_sy": 0.0856, "ho_fr": 2.285, "hs_fr": 2.578, "ch_fr": 6.713, "ho_m": 486.6, "hs_m": 482.1, "ch_m": 642.0, "ho_md": 115.9, "hs_md": 110.0, "ch_md": 283.5, "ho_ok": 1, "hs_ok": 1, "ch_ok": 1, "ho_nan": 0, "hs_nan": 0, "ch_nan": 0}, {"id": 82, "cat": "캐릭터", "name": "캐릭터 계단·경사·밀침", "en": "#82 Character Stairs, Slopes & Sweepers", "bodies": 124, "dyn": 60, "ho": 0.3164, "hs": 0.4229, "ch": 0.5763, "ho_p": 0.3317, "hs_p": 0.4406, "ch_p": 0.5861, "ho_pk": 0.725, "hs_pk": 1.399, "ch_pk": 12.228, "ho_b": 1.395, "hs_b": 1.443, "ch_b": 1.325, "ho_sy": 0.0103, "hs_sy": 0.0106, "ch_sy": 0.0068, "ho_fr": 1.524, "hs_fr": 1.594, "ch_fr": 1.84, "ho_m": 477.9, "hs_m": 473.6, "ch_m": 620.9, "ho_md": 107.2, "hs_md": 101.5, "ch_md": 262.3, "ho_ok": 1, "hs_ok": 1, "ch_ok": 1, "ho_nan": 0, "hs_nan": 0, "ch_nan": 0}, {"id": 83, "cat": "파괴", "name": "연결성 벽돌 벽 파괴", "en": "#83 Breakable Anchored 3-Walls (BFS, 720 Bricks)", "bodies": 1042, "dyn": 321, "ho": 0.5233, "hs": 0.5619, "ch": 1.3475, "ho_p": 0.5467, "hs_p": 0.5839, "ch_p": 1.3676, "ho_pk": 0.818, "hs_pk": 0.966, "ch_pk": 3.439, "ho_b": 2.237, "hs_b": 2.335, "ch_b": 2.496, "ho_sy": 0.049, "hs_sy": 0.0362, "ch_sy": 0.0316, "ho_fr": 2.031, "hs_fr": 1.828, "ch_fr": 2.707, "ho_m": 500.4, "hs_m": 504.1, "ch_m": 642.0, "ho_md": 129.7, "hs_md": 132.0, "ch_md": 283.5, "ho_ok": 1, "hs_ok": 1, "ch_ok": 1, "ho_nan": 0, "hs_nan": 0, "ch_nan": 0}, {"id": 84, "cat": "파괴", "name": "다층 건물 구조 붕괴", "en": "#84 Structural Building Collapse (8-Floor Tower)", "bodies": 452, "dyn": 82, "ho": 0.3606, "hs": 0.4525, "ch": 0.7045, "ho_p": 0.3718, "hs_p": 0.463, "ch_p": 0.7152, "ho_pk": 0.946, "hs_pk": 0.887, "ch_pk": 3.966, "ho_b": 1.419, "hs_b": 1.253, "ch_b": 1.654, "ho_sy": 0.0245, "hs_sy": 0.0194, "ch_sy": 0.0159, "ho_fr": 1.668, "hs_fr": 1.611, "ch_fr": 2.191, "ho_m": 487.4, "hs_m": 493.8, "ch_m": 630.5, "ho_md": 116.7, "hs_md": 121.7, "ch_md": 271.9, "ho_ok": 1, "hs_ok": 1, "ch_ok": 1, "ho_nan": 0, "hs_nan": 0, "ch_nan": 0}, {"id": 85, "cat": "파괴", "name": "아치교·보로노이 기둥 파쇄", "en": "#85 Breakable Arch Bridge & Voronoi Pillars", "bodies": 548, "dyn": 293, "ho": 0.4002, "hs": 0.5354, "ch": 1.0202, "ho_p": 0.4212, "hs_p": 0.5529, "ch_p": 1.0367, "ho_pk": 0.77, "hs_pk": 0.926, "ch_pk": 1.775, "ho_b": 2.603, "hs_b": 2.394, "ch_b": 1.555, "ho_sy": 0.0458, "hs_sy": 0.0439, "ch_sy": 0.0176, "ho_fr": 2.006, "hs_fr": 1.869, "ch_fr": 2.372, "ho_m": 496.2, "hs_m": 503.3, "ch_m": 631.7, "ho_md": 125.5, "hs_md": 131.2, "ch_md": 273.1, "ho_ok": 1, "hs_ok": 1, "ch_ok": 1, "ho_nan": 0, "hs_nan": 0, "ch_nan": 0}, {"id": 86, "cat": "대규모·ISM", "name": "ISM 복셀 낙하 (소규모 · 629 박스)", "en": "#86 ISMProfile Size 24 Voxel Drop (629 Boxes)", "bodies": 630, "dyn": 629, "ho": 0.6976, "hs": 0.9509, "ch": 3.266, "ho_p": 0.6982, "hs_p": 0.9516, "ch_p": 3.2669, "ho_pk": 1.09, "hs_pk": 2.194, "ch_pk": 7.262, "ho_b": 0.837, "hs_b": 3.503, "ch_b": 3.343, "ho_sy": 0.022, "hs_sy": 0.1204, "ch_sy": 0.0434, "ho_fr": 1.748, "hs_fr": 2.344, "ch_fr": 4.256, "ho_m": 491.5, "hs_m": 491.7, "ch_m": 614.8, "ho_md": 120.8, "hs_md": 119.6, "ch_md": 256.2, "ho_ok": 1, "hs_ok": 1, "ch_ok": 1, "ho_nan": 0, "hs_nan": 0, "ch_nan": 0}, {"id": 87, "cat": "대규모·ISM", "name": "ISM 복셀 폭발 (소규모 · 629 박스)", "en": "#87 ISMProfile Size 24 Voxel Blast (629 Boxes, t=1.5s)", "bodies": 630, "dyn": 629, "ho": 0.6956, "hs": 1.0407, "ch": 3.223, "ho_p": 0.6962, "hs_p": 1.0416, "ch_p": 3.2239, "ho_pk": 1.288, "hs_pk": 4.711, "ch_pk": 8.186, "ho_b": 0.875, "hs_b": 3.807, "ch_b": 3.378, "ho_sy": 0.0223, "hs_sy": 0.1407, "ch_sy": 0.0437, "ho_fr": 1.751, "hs_fr": 2.514, "ch_fr": 4.252, "ho_m": 492.0, "hs_m": 490.7, "ch_m": 615.6, "ho_md": 121.3, "hs_md": 118.6, "ch_md": 257.1, "ho_ok": 1, "hs_ok": 1, "ch_ok": 1, "ho_nan": 0, "hs_nan": 0, "ch_nan": 0}, {"id": 88, "cat": "대규모·ISM", "name": "ISM 복셀 낙하 (중규모 · 4,149 박스)", "en": "#88 ISMProfile Size 64 Voxel Drop (4,149 Boxes)", "bodies": 4150, "dyn": 4149, "ho": 1.5573, "hs": 3.346, "ch": 19.9425, "ho_p": 1.5581, "hs_p": 3.3471, "ch_p": 19.9434, "ho_pk": 3.754, "hs_pk": 6.282, "ch_pk": 34.879, "ho_b": 4.093, "hs_b": 26.811, "ch_b": 24.665, "ho_sy": 0.0655, "hs_sy": 0.1778, "ch_sy": 0.2015, "ho_fr": 2.638, "hs_fr": 4.971, "ch_fr": 21.241, "ho_m": 487.9, "hs_m": 480.8, "ch_m": 659.9, "ho_md": 117.2, "hs_md": 108.7, "ch_md": 301.3, "ho_ok": 1, "hs_ok": 1, "ch_ok": 1, "ho_nan": 0, "hs_nan": 0, "ch_nan": 0}, {"id": 89, "cat": "대규모·ISM", "name": "ISM 복셀 폭발 (중규모 · 4,149 박스)", "en": "#89 ISMProfile Size 64 Voxel Blast (4,149 Boxes, t=1.5s)", "bodies": 4150, "dyn": 4149, "ho": 1.4763, "hs": 3.2218, "ch": 18.4185, "ho_p": 1.4776, "hs_p": 3.2241, "ch_p": 18.4198, "ho_pk": 3.969, "hs_pk": 7.702, "ch_pk": 50.639, "ho_b": 4.577, "hs_b": 27.613, "ch_b": 21.785, "ho_sy": 0.0634, "hs_sy": 0.1656, "ch_sy": 0.1905, "ho_fr": 2.555, "hs_fr": 4.931, "ch_fr": 19.697, "ho_m": 487.8, "hs_m": 483.9, "ch_m": 648.0, "ho_md": 117.0, "hs_md": 111.8, "ch_md": 289.5, "ho_ok": 1, "hs_ok": 1, "ch_ok": 1, "ho_nan": 0, "hs_nan": 0, "ch_nan": 0}, {"id": 90, "cat": "대규모·ISM", "name": "ISM 복셀 낙하 (초대규모 · 21,319 박스)", "en": "#90 ISMProfile Size 144 Voxel Drop (21,319 Boxes)", "bodies": 21320, "dyn": 21319, "ho": 6.8517, "hs": 15.1256, "ch": 104.4632, "ho_p": 6.8526, "hs_p": 15.1267, "ch_p": 104.4642, "ho_pk": 31.461, "hs_pk": 60.954, "ch_pk": 346.338, "ho_b": 30.917, "hs_b": 155.304, "ch_b": 111.756, "ho_sy": 0.2604, "hs_sy": 0.4914, "ch_sy": 0.8179, "ho_fr": 9.014, "hs_fr": 17.891, "ch_fr": 107.664, "ho_m": 587.7, "hs_m": 646.3, "ch_m": 899.9, "ho_md": 217.0, "hs_md": 274.2, "ch_md": 541.4, "ho_ok": 1, "hs_ok": 1, "ch_ok": 1, "ho_nan": 0, "hs_nan": 0, "ch_nan": 0}, {"id": 91, "cat": "대규모·ISM", "name": "ISM 복셀 폭발 (초대규모 · 21,319 박스)", "en": "#91 ISMProfile Size 144 Voxel Blast (21,319 Boxes, t=1.5s)", "bodies": 21320, "dyn": 21319, "ho": 6.6961, "hs": 13.5629, "ch": 118.3782, "ho_p": 6.6997, "hs_p": 13.5683, "ch_p": 118.3823, "ho_pk": 33.857, "hs_pk": 47.736, "ch_pk": 337.366, "ho_b": 20.979, "hs_b": 121.357, "ch_b": 120.661, "ho_sy": 0.2736, "hs_sy": 0.5365, "ch_sy": 0.9191, "ho_fr": 8.871, "hs_fr": 17.445, "ch_fr": 122.08, "ho_m": 624.4, "hs_m": 691.4, "ch_m": 956.3, "ho_md": 253.7, "hs_md": 319.2, "ch_md": 597.8, "ho_ok": 1, "hs_ok": 1, "ch_ok": 1, "ho_nan": 0, "hs_nan": 0, "ch_nan": 0}];
+const catSel = document.getElementById('cat');
+const cats = [...new Set(DEMOS.map(d => d.cat))];
+cats.forEach(c => {
+  const opt = document.createElement('option');
+  opt.value = c;
+  opt.textContent = c + ' (' + DEMOS.filter(d => d.cat === c).length + ')';
+  catSel.appendChild(opt);
+});
+
+let onlyHeavy = false;
+let onlyIsm = false;
+let sortMode = 'slow';
+
+function fmtPair(base, opt) {
+  const r = base / Math.max(opt, 1e-6);
+  let cls = 'b-tie';
+  if (r >= 2.5) cls = 'b-ultra';
+  else if (r >= 1.05) cls = 'b-fast';
+  else if (r < 0.95) cls = 'b-slow';
+  return `<span class="muted">${base.toFixed(3)}</span> → <strong>${opt.toFixed(3)}</strong> <span class="badge ${cls}">${r.toFixed(2)}×</span>`;
+}
+
+function fmtSimplePair(base, opt, digits) {
+  const r = base / Math.max(opt, 1e-6);
+  const strongColor = r >= 1.2 ? 'style="color:#4ade80"' : '';
+  return `<span class="muted">${base.toFixed(digits)}</span> → <strong ${strongColor}>${opt.toFixed(digits)}</strong>`;
+}
+
+function gm(arr) {
+  if (!arr.length) return 0;
+  let s = 0;
+  for (const v of arr) s += Math.log(Math.max(v, 1e-6));
+  return Math.exp(s / arr.length);
+}
+
+function render() {
+  const q = document.getElementById('q').value.trim().toLowerCase();
+  const c = catSel.value;
+  let list = DEMOS.filter(d => {
+    if (onlyHeavy && d.bodies < 500) return false;
+    if (onlyIsm && d.id < 86) return false;
+    if (c && d.cat !== c) return false;
+    if (q) {
+      const hay = `#${d.id} #${String(d.id).padStart(2,'0')} ${d.cat} ${d.name} ${d.en}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  if (sortMode === 'stk') list.sort((a,b) => (b.hs/b.ho) - (a.hs/a.ho));
+  else if (sortMode === 'chs') list.sort((a,b) => (b.ch/b.ho) - (a.ch/a.ho));
+  else if (sortMode === 'chaos') list.sort((a,b) => b.ch - a.ch);
+  else if (sortMode === 'id') list.sort((a,b) => a.id - b.id);
+  else list.sort((a,b) => b.ho - a.ho);
+
+  const gHo = gm(list.map(d => d.ho));
+  const gHs = gm(list.map(d => d.hs));
+  const gCh = gm(list.map(d => d.ch));
+  document.getElementById('summaryLine').innerHTML = list.length
+    ? `표시 중: <strong>${list.length} / 92 TC</strong> · 선택 집합 GM: Chaos <strong>${gCh.toFixed(3)} ms</strong> / Stock <strong>${gHs.toFixed(3)} ms</strong> → Havok(개선) <strong style="color:#4ade80">${gHo.toFixed(3)} ms</strong> (vs Stock <strong>${(gHs/gHo).toFixed(2)}×</strong> · vs Chaos <strong>${(gCh/gHo).toFixed(2)}×</strong>)`
+    : '표시 중: 0 / 92 TC';
+
+  document.getElementById('tbody').innerHTML = list.map(d => `
+    <tr title="${d.en}">
+      <td class="muted num">#${String(d.id).padStart(2,'0')}</td>
+      <td class="muted">${d.cat}</td>
+      <td>${d.name}</td>
+      <td class="num">${d.bodies.toLocaleString()}</td>
+      <td class="num">${fmtPair(d.hs, d.ho)}</td>
+      <td class="num">${fmtPair(d.ch, d.ho)}</td>
+      <td class="num">${fmtSimplePair(d.hs_b, d.ho_b, 2)}</td>
+      <td class="num">${fmtSimplePair(d.ch_pk, d.ho_pk, 2)}</td>
+      <td class="num"><strong>${d.ho_m.toFixed(0)}</strong> <span class="muted">/ ${d.ch_m.toFixed(0)}</span></td>
+    </tr>`).join('');
+}
+
+document.getElementById('q').addEventListener('input', render);
+catSel.addEventListener('change', render);
+document.getElementById('btnHeavy').addEventListener('click', e => {
+  onlyHeavy = !onlyHeavy;
+  e.target.classList.toggle('active', onlyHeavy);
+  render();
+});
+document.getElementById('btnIsm').addEventListener('click', e => {
+  onlyIsm = !onlyIsm;
+  e.target.classList.toggle('active', onlyIsm);
+  render();
+});
+function setSort(m, btn) {
+  sortMode = m;
+  ['btnSortSlow','btnSortChaos','btnSortStk','btnSortChs','btnSortId'].forEach(id => document.getElementById(id).classList.remove('active'));
+  btn.classList.add('active');
+  render();
+}
+document.getElementById('btnSortSlow').addEventListener('click', e => setSort('slow', e.target));
+document.getElementById('btnSortChaos').addEventListener('click', e => setSort('chaos', e.target));
+document.getElementById('btnSortStk').addEventListener('click', e => setSort('stk', e.target));
+document.getElementById('btnSortChs').addEventListener('click', e => setSort('chs', e.target));
+document.getElementById('btnSortId').addEventListener('click', e => setSort('id', e.target));
+document.getElementById('btnSortSlow').classList.add('active');
+render();
+</script>
+</body>
+</html>

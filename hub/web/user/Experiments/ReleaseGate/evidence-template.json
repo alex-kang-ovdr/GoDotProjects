@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "appId": "playhub",
+  "version": "REPLACE_WITH_RELEASE_VERSION",
+  "build": "REPLACE_WITH_BUILD_OR_COMMIT",
+  "checks": [
+    {"id":"HOST-001","status":"review","platforms":["ios","android"],"method":"ai","evidence":"Record current source paths and observations. Code inspection alone does not establish runtime pass.","ref":"","at":""},
+    {"id":"RUN-001","status":"review","platforms":["ios"],"method":"ci","evidence":"Replace with an actually executed device test: device, OS, build, steps, observed result and log URL. Keep review if not executed.","ref":"","at":""}
+  ]
+}

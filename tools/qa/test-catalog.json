@@ -6612,6 +6612,22 @@
         "dev"
       ],
       "owner": "Hub-Experiments"
+    },
+    {
+      "path": "hub/tests/contract.experiments-releasegate.test.mjs",
+      "tier": "fast",
+      "suites": [
+        "smoke",
+        "component",
+        "hub",
+        "user",
+        "regression"
+      ],
+      "envs": [
+        "local",
+        "dev"
+      ],
+      "owner": "Hub-Experiments-ReleaseGate"
     }
   ]
 }

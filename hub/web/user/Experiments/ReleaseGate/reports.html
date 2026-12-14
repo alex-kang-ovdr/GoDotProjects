@@ -1,0 +1,558 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#13795b">
+  <meta name="description" content="ReleaseGate v9 (2026-12-14 아카이브 · 2026-12-12 검수 결과) MyTubePlayer · PlayHub 자동화 TC · AI 검수 · 회고 리포트 뷰어">
+  <base href="/Experiments/ReleaseGate/">
+  <title>ReleaseGate — 2026-12-12 아카이브 검수 리포트</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <style>
+    :root {
+      --bg: #f6f8f6;
+      --surface: #ffffff;
+      --surface-2: #fbfdfb;
+      --border: #dde6df;
+      --text: #18231c;
+      --muted: #58695e;
+      --accent: #13795b;
+      --accent-soft: #e7f4ee;
+      --accent-border: #a9d7c4;
+      --amber: #9a6700;
+      --amber-soft: #fff8e6;
+      --amber-border: #edd399;
+      --red: #b42318;
+      --red-soft: #fef2f2;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Pretendard", "Malgun Gothic", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 12px 24px;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 16px;
+      color: var(--text);
+    }
+    .brand img { width: 24px; height: 24px; }
+    .brand span { color: var(--accent); }
+    .nav-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn:hover { background: var(--surface-2); text-decoration: none; }
+    .btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .btn.primary:hover { background: #0f644b; }
+    .wrap {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 24px 20px 64px;
+    }
+    .hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+    .eyebrow {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+    .hero h1 {
+      margin: 0 0 8px;
+      font-size: 24px;
+      line-height: 1.3;
+    }
+    .hero p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent-border);
+    }
+    .pill.amber {
+      background: var(--amber-soft);
+      color: var(--amber);
+      border-color: var(--amber-border);
+    }
+    .app-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+    .app-card { margin-bottom: 0; }
+    .card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .card-head h2 {
+      margin: 0 0 4px;
+      font-size: 18px;
+    }
+    .sub {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin: 14px 0;
+    }
+    .kpi {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .kpi small {
+      display: block;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    .kpi strong {
+      display: block;
+      font-size: 20px;
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+    .kpi.pass strong { color: var(--accent); }
+    .kpi.fail strong { color: var(--red); }
+    .kpi.hold strong { color: var(--amber); }
+    .meta-dl {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 8px 14px;
+      margin: 12px 0 0;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 12.5px;
+    }
+    .meta-dl dt { color: var(--muted); font-weight: 600; }
+    .meta-dl dd { margin: 2px 0 0; word-break: break-all; font-family: var(--mono); font-size: 11.5px; }
+    .dl-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+    }
+    .tab-btn {
+      padding: 7px 13px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .doc-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .doc-body {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px 22px;
+      max-height: 74vh;
+      overflow: auto;
+      font-size: 14px;
+      line-height: 1.7;
+    }
+    .doc-body h1 { font-size: 20px; margin: 0 0 12px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+    .doc-body h2 { font-size: 16.5px; margin: 22px 0 8px; color: #0f513d; }
+    .doc-body h3 { font-size: 14.5px; margin: 16px 0 6px; }
+    .doc-body p { margin: 0 0 10px; }
+    .doc-body ul, .doc-body ol { margin: 6px 0 12px; padding-left: 22px; }
+    .doc-body blockquote {
+      margin: 10px 0;
+      padding: 8px 14px;
+      border-left: 3px solid var(--amber-border);
+      background: var(--amber-soft);
+      border-radius: 0 8px 8px 0;
+    }
+    .doc-body code {
+      font-family: var(--mono);
+      font-size: 0.88em;
+      background: #edf2ee;
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+    .doc-body pre {
+      background: #17211b;
+      color: #e6f2ea;
+      padding: 12px 14px;
+      border-radius: 8px;
+      overflow: auto;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+    .doc-body pre code { background: none; padding: 0; color: inherit; }
+    .doc-body table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0;
+      font-size: 12.8px;
+    }
+    .doc-body th, .doc-body td {
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+    }
+    .doc-body th { background: #eef4f0; font-weight: 700; }
+    @media (max-width: 680px) {
+      .kpi-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .topbar { padding: 12px 14px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./">
+      <img src="./favicon.svg" alt="">
+      <div>Release<span>Gate</span> · 2026-12-12 아카이브</div>
+    </a>
+    <nav class="nav-actions">
+      <a class="btn primary" href="./">← ReleaseGate 워크스페이스 열기</a>
+      <a class="btn" href="/Experiments/">← Experiments 목록</a>
+    </nav>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <div class="eyebrow">RELEASEGATE ARCHIVE · VERSION 9 · 2026-12-14</div>
+      <h1>ReleaseGate 2026-12-12 검수 결과 &amp; 회고 아카이브</h1>
+      <p>Google Drive 아카이브(<code>ReleaseGate_2026-12-14_v9.zip</code>)에 보관된 MyTubePlayer · PlayHub 검수 결과, 136개 기본 TC 판정 카탈로그, 자동화 TC · AI 검수 리포트를 그대로 열람·다운로드할 수 있습니다.</p>
+      <div class="pill-row">
+        <span class="pill">배포 버전 v9</span>
+        <span class="pill">Agent API 1.1.0</span>
+        <span class="pill">규칙 2026.12.12-1</span>
+        <span class="pill">기본 TC 136개 (앱 97 · 스토어 39)</span>
+        <span class="pill amber">원본 검수일 2026-12-12 · 실기기 시험 0개 · 두 앱 모두 보류</span>
+      </div>
+    </section>
+
+    <section id="app-cards" class="app-grid" aria-live="polite">
+      <article class="card app-card"><p class="sub">검수 결과 JSON을 불러오는 중…</p></article>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <h2>원본 데이터 · 카탈로그 다운로드</h2>
+          <p class="sub">자동화 TC와 AI 검수 의견은 별도 채널로 유지되며, 원본 APK 바이너리는 포함하지 않습니다.</p>
+        </div>
+      </div>
+      <div class="dl-list">
+        <a class="btn" href="./archive/ReleaseGate-App-Results-20261212.json" download>앱별 검수 요약 JSON</a>
+        <a class="btn" href="./archive/ReleaseGate-TC-Decision-Catalog-20261212.csv" download>136-TC 판정 카탈로그 CSV</a>
+        <a class="btn" href="./archive/ReleaseGate-TC-Decision-Catalog-20261212.json" download>136-TC 판정 카탈로그 JSON</a>
+        <a class="btn" href="./archive/archive-manifest.json" download>아카이브 매니페스트 JSON</a>
+        <a class="btn" href="./archive/SHA256SUMS.txt" download>SHA256SUMS.txt</a>
+        <a class="btn" href="./AGENT-QUICKSTART.md" download>AGENT-QUICKSTART.md</a>
+        <a class="btn" href="./agent-manifest.json" target="_blank" rel="noopener">agent-manifest.json</a>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <h2>아카이브 리포트 문서 뷰어</h2>
+          <p class="sub">회고 문서와 앱별 자동화 TC · AI 검수 리포트를 탭으로 전환해 확인할 수 있습니다.</p>
+        </div>
+      </div>
+      <div class="tabs" id="doc-tabs" role="tablist"></div>
+      <div class="doc-toolbar">
+        <span id="doc-meta">문서를 불러오는 중…</span>
+        <a id="doc-download" class="btn" href="./archive/ReleaseGate-Retrospective-20261212.md" download>원본 Markdown 다운로드</a>
+      </div>
+      <article id="doc-body" class="doc-body">불러오는 중…</article>
+    </section>
+  </main>
+
+  <script type="module">
+    const DOCS = [
+      { id: 'retro', label: '회고 · 판정 계약 (2026-12-12)', path: './archive/ReleaseGate-Retrospective-20261212.md' },
+      { id: 'readme', label: '아카이브 안내 (README)', path: './ARCHIVE-README.md' },
+      { id: 'playhub-tc', label: 'PlayHub 자동화 TC 리포트', path: './archive/PlayHub-Automated-TC-20261212.md' },
+      { id: 'playhub-ai', label: 'PlayHub AI 검수 기록', path: './archive/PlayHub-AI-Review-20261212.md' },
+      { id: 'mytube-tc', label: 'MyTubePlayer 자동화 TC 리포트', path: './archive/MyTubePlayer-Automated-TC-20261212.md' },
+      { id: 'mytube-ai', label: 'MyTubePlayer AI 검수 기록', path: './archive/MyTubePlayer-AI-Review-20261212.md' },
+    ];
+
+    const esc = value => String(value ?? '').replace(/[&<>"']/g, ch => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[ch]));
+
+    function inlineMd(text) {
+      let out = esc(text);
+      out = out.replace(/`([^`]+)`/g, '<code>$1</code>');
+      out = out.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+      out = out.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+      return out;
+    }
+
+    function renderMarkdown(md) {
+      const lines = String(md || '').replace(/\r\n/g, '\n').split('\n');
+      const html = [];
+      let inCode = false;
+      let codeLines = [];
+      let listType = null;
+      let tableRows = [];
+
+      const flushList = () => {
+        if (!listType) return;
+        html.push(`</${listType}>`);
+        listType = null;
+      };
+      const flushTable = () => {
+        if (!tableRows.length) return;
+        const parseRow = row => row.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map(c => c.trim());
+        const head = parseRow(tableRows[0]);
+        const bodyStart = tableRows.length > 1 && /^[\s|:-]+$/.test(tableRows[1]) ? 2 : 1;
+        let tbl = '<table><thead><tr>' + head.map(c => `<th>${inlineMd(c)}</th>`).join('') + '</tr></thead><tbody>';
+        for (let i = bodyStart; i < tableRows.length; i++) {
+          const cols = parseRow(tableRows[i]);
+          tbl += '<tr>' + cols.map(c => `<td>${inlineMd(c)}</td>`).join('') + '</tr>';
+        }
+        tbl += '</tbody></table>';
+        html.push(tbl);
+        tableRows = [];
+      };
+
+      for (const raw of lines) {
+        if (raw.startsWith('```')) {
+          flushList();
+          flushTable();
+          if (inCode) {
+            html.push(`<pre><code>${esc(codeLines.join('\n'))}</code></pre>`);
+            codeLines = [];
+            inCode = false;
+          } else {
+            inCode = true;
+          }
+          continue;
+        }
+        if (inCode) {
+          codeLines.push(raw);
+          continue;
+        }
+        const trimmed = raw.trim();
+        if (trimmed.startsWith('|') && trimmed.endsWith('|')) {
+          flushList();
+          tableRows.push(trimmed);
+          continue;
+        }
+        flushTable();
+        if (!trimmed) {
+          flushList();
+          continue;
+        }
+        const hMatch = trimmed.match(/^(#{1,3})\s+(.+)$/);
+        if (hMatch) {
+          flushList();
+          const lvl = hMatch[1].length;
+          html.push(`<h${lvl}>${inlineMd(hMatch[2])}</h${lvl}>`);
+          continue;
+        }
+        if (trimmed.startsWith('> ')) {
+          flushList();
+          html.push(`<blockquote>${inlineMd(trimmed.slice(2))}</blockquote>`);
+          continue;
+        }
+        const ulMatch = trimmed.match(/^[-*]\s+(.+)$/);
+        if (ulMatch) {
+          if (listType !== 'ul') { flushList(); listType = 'ul'; html.push('<ul>'); }
+          html.push(`<li>${inlineMd(ulMatch[1])}</li>`);
+          continue;
+        }
+        const olMatch = trimmed.match(/^\d+\.\s+(.+)$/);
+        if (olMatch) {
+          if (listType !== 'ol') { flushList(); listType = 'ol'; html.push('<ol>'); }
+          html.push(`<li>${inlineMd(olMatch[1])}</li>`);
+          continue;
+        }
+        flushList();
+        html.push(`<p>${inlineMd(trimmed)}</p>`);
+      }
+      flushList();
+      flushTable();
+      if (inCode) html.push(`<pre><code>${esc(codeLines.join('\n'))}</code></pre>`);
+      return html.join('\n');
+    }
+
+    async function loadSummary() {
+      const container = document.getElementById('app-cards');
+      try {
+        const res = await fetch('./archive/ReleaseGate-App-Results-20261212.json', { cache: 'no-cache' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        container.innerHTML = (data.apps || []).map(app => {
+          const s = app.appSummary || {};
+          const ai = app.aiSummary || {};
+          const gateLabel = app.overallGate === 'ready' ? '출시 준비 완료' : app.overallGate === 'blocked' ? '출시 차단' : '보류 (pending)';
+          return `<article class="card app-card">
+            <div class="card-head">
+              <div>
+                <h2>${esc(app.name)} <span style="font-weight:500;color:var(--muted);font-size:14px">v${esc(app.version)} / ${esc(app.build)}</span></h2>
+                <p class="sub">${esc(app.packageId)} · runtime: <code>${esc(app.runtime)}</code></p>
+              </div>
+              <span class="pill amber">${esc(gateLabel)}</span>
+            </div>
+            <div class="kpi-row">
+              <div class="kpi pass"><small>앱 통과</small><strong>${s.pass ?? 0}</strong></div>
+              <div class="kpi fail"><small>확정 실패</small><strong>${s.fail ?? 0}</strong></div>
+              <div class="kpi hold"><small>앱 보류</small><strong>${s.hold ?? 0}</strong></div>
+              <div class="kpi"><small>실제 실행</small><strong>${s.executed ?? 0}</strong></div>
+            </div>
+            <p class="sub">적용 TC ${s.applicable ?? 0}개 (전체 ${s.total ?? 0} · 해당 없음 ${s.na ?? 0}) · 입력 검증 통과 ${s.inputPass ?? 0} · 실기기 시험 ${app.deviceExecutions ?? 0} · 기존 AI 기록 ${ai.recorded ?? 0}개 (보류 ${ai.hold ?? 0})</p>
+            <dl class="meta-dl">
+              <div><dt>APK SHA-256</dt><dd>${esc(app.artifactSha256 || '-')}</dd></div>
+              <div><dt>검수 기록 시각</dt><dd>${esc(app.reportCreatedAt || data.date)}</dd></div>
+            </dl>
+          </article>`;
+        }).join('');
+      } catch (err) {
+        container.innerHTML = `<article class="card app-card"><p class="sub">검수 결과 JSON 로드 실패: ${esc(err.message)}</p></article>`;
+      }
+    }
+
+    const cache = new Map();
+    async function openDoc(doc) {
+      document.querySelectorAll('#doc-tabs .tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.id === doc.id);
+      });
+      const body = document.getElementById('doc-body');
+      const meta = document.getElementById('doc-meta');
+      const dl = document.getElementById('doc-download');
+      dl.href = doc.path;
+      meta.textContent = `${doc.label} (${doc.path}) 불러오는 중…`;
+      try {
+        let text = cache.get(doc.path);
+        if (text === undefined) {
+          const res = await fetch(doc.path, { cache: 'no-cache' });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          text = await res.text();
+          cache.set(doc.path, text);
+        }
+        body.innerHTML = renderMarkdown(text);
+        body.scrollTop = 0;
+        meta.textContent = `${doc.label} · ${(new Blob([text]).size / 1024).toFixed(1)} KB`;
+      } catch (err) {
+        body.innerHTML = `<p>문서를 불러오지 못했습니다: ${esc(err.message)}</p>`;
+        meta.textContent = `로드 실패 (${doc.path})`;
+      }
+    }
+
+    const tabBox = document.getElementById('doc-tabs');
+    for (const doc of DOCS) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'tab-btn';
+      btn.dataset.id = doc.id;
+      btn.textContent = doc.label;
+      btn.addEventListener('click', () => openDoc(doc));
+      tabBox.append(btn);
+    }
+
+    void loadSummary();
+    void openDoc(DOCS[0]);
+  </script>
+</body>
+</html>

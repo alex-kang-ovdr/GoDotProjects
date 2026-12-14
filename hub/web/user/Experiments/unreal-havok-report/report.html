@@ -1,0 +1,1131 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Windows Full 92-TC — Unreal-Havok(개선) vs Havok(Stock) vs Chaos 1회성 리포트 (9p)</title>
+<style>
+:root {
+  --bg:#060b16; --panel:#0d1526; --card:#101a2e; --border:#1e293b;
+  --opt:#10b981; --opt-l:#34d399; --stk:#38bdf8; --stk-l:#7dd3fc;
+  --chs:#f43f5e; --chs-l:#fda4af; --warn:#fbbf24; --txt:#f1f5f9; --muted:#94a3b8;
+}
+* { box-sizing:border-box; margin:0; padding:0; }
+body {
+  background:#030712; color:var(--txt);
+  font-family:"Malgun Gothic","Segoe UI",sans-serif;
+  -webkit-print-color-adjust:exact; print-color-adjust:exact;
+}
+.topbar {
+  position:sticky; top:0; z-index:50;
+  display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;
+  padding:10px 24px; background:rgba(6,11,22,0.95); border-bottom:1px solid var(--border);
+  backdrop-filter:blur(8px);
+}
+.topbar h1 { font-size:14px; font-weight:800; display:flex; align-items:center; gap:7px; }
+.nav { display:flex; gap:6px; align-items:center; flex-wrap:wrap; }
+.nav a {
+  padding:5px 10px; border-radius:7px; font-size:12px; font-weight:700;
+  color:#cbd5e1; background:#111c33; text-decoration:none; border:1px solid #1e293b;
+}
+.nav a.cta { background:var(--opt); color:#02160f; border-color:var(--opt); font-weight:800; }
+.os-ico { display:inline-block; vertical-align:-2px; flex-shrink:0; }
+.deck { display:flex; flex-direction:column; align-items:center; gap:20px; padding:18px 0 36px; }
+.slide-wrap { width:1280px; }
+.slide {
+  width:1280px; height:720px; background:linear-gradient(155deg,#081020 0%,#0b1428 60%,#080f1e 100%);
+  border:1px solid #1e293b; border-radius:14px; padding:20px 26px 16px;
+  display:flex; flex-direction:column; gap:11px; position:relative; overflow:hidden;
+  box-shadow:0 18px 46px rgba(0,0,0,0.55);
+}
+.slide.slide-app { padding:14px 22px 12px; gap:8px; }
+.sh { display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #1e293b; padding-bottom:8px; }
+.sh.sh-compact { padding-bottom:6px; }
+.sh-left { display:flex; align-items:center; gap:10px; }
+.badge {
+  padding:3.5px 10px; border-radius:999px; font-size:11px; font-weight:800;
+  display:inline-flex; align-items:center; gap:5px; letter-spacing:0.2px;
+  background:rgba(16,185,129,0.14); color:var(--opt-l); border:1px solid rgba(16,185,129,0.45);
+}
+.sh-title { font-size:19px; font-weight:900; letter-spacing:-0.3px; display:flex; align-items:center; gap:7px; }
+.slide-app .sh-title { font-size:16.5px; }
+.pg { font-size:12px; font-weight:800; color:var(--muted); background:#111c33; padding:3.5px 10px; border-radius:7px; border:1px solid #1e293b; }
+.body { flex:1; display:flex; flex-direction:column; gap:11px; min-height:0; }
+.takeaway {
+  display:flex; justify-content:space-between; align-items:center; gap:12px;
+  padding:8px 14px; border-radius:9px; background:#0d1a30; border:1px solid #223453;
+  font-size:12.2px; color:#dbeafe;
+}
+.takeaway.takeaway-sm { padding:6px 12px; font-size:11.2px; }
+.takeaway .meta { font-size:10.5px; color:var(--muted); white-space:nowrap; }
+.hl-opt { color:var(--opt-l); font-weight:800; }
+.hl-stk { color:var(--stk-l); font-weight:800; }
+.hl-chs { color:var(--chs-l); font-weight:800; }
+.hl-warn { color:var(--warn); font-weight:800; }
+
+.proxy-strip { display:grid; grid-template-columns:1.25fr 1.35fr 1.15fr; gap:10px; }
+.pbox { background:#0d1526; border:1px solid #1e293b; border-radius:10px; padding:9px 13px; }
+.pbox .pk { font-size:10px; font-weight:800; color:var(--muted); text-transform:uppercase; letter-spacing:0.3px; margin-bottom:3px; }
+.pbox .pv { font-size:12.8px; font-weight:800; color:var(--txt); line-height:1.32; }
+.pbox .ps { font-size:10.6px; color:#94a3b8; margin-top:3px; line-height:1.35; }
+
+.kpi-row4 { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; }
+.kpi {
+  background:linear-gradient(180deg,#0f1b33 0%,#0b1324 100%);
+  border:1px solid #1f3250; border-radius:11px; padding:11px 14px;
+  display:flex; flex-direction:column; gap:4px;
+}
+.kpi.green { border-color:rgba(16,185,129,0.62); }
+.kpi.blue  { border-color:rgba(56,189,248,0.55); }
+.kpi.amber { border-color:rgba(251,191,36,0.55); }
+.kpi .kl { font-size:10.8px; font-weight:800; color:var(--muted); }
+.kpi .kv { font-size:23px; font-weight:900; letter-spacing:-0.5px; }
+.kpi .kd { font-size:10.8px; color:#cbd5e1; line-height:1.38; }
+
+.s2-grid { display:grid; grid-template-columns:1.48fr 1fr; gap:12px; flex:1; min-height:0; }
+.s3-charts { display:grid; grid-template-columns:1fr 1fr; gap:12px; height:286px; }
+.s4-grid { display:grid; grid-template-columns:1.05fr 1fr; gap:12px; flex:1; min-height:0; }
+
+.verdict-col { display:flex; flex-direction:column; gap:10px; min-height:0; }
+.vcard { background:#0d1526; border:1px solid #1e293b; border-radius:11px; padding:11px 14px; }
+.vcard h3 { font-size:13px; font-weight:900; margin-bottom:6px; display:flex; align-items:center; justify-content:space-between; gap:6px; }
+.vcard ul { padding-left:15px; font-size:11.3px; color:#cbd5e1; line-height:1.5; }
+.vcard li { margin-bottom:2.5px; }
+.pill { font-size:10px; padding:2px 8px; border-radius:999px; font-weight:800; white-space:nowrap; }
+.pill-g { background:rgba(16,185,129,0.18); color:var(--opt-l); }
+.pill-w { background:rgba(251,191,36,0.18); color:var(--warn); }
+.pill-b { background:rgba(56,189,248,0.18); color:var(--stk-l); }
+
+.tbl-wrap {
+  background:#0d1526; border:1px solid #1e293b; border-radius:10px; padding:7px 11px;
+  flex:1; display:flex; flex-direction:column; justify-content:center;
+}
+table.mtbl { width:100%; border-collapse:collapse; font-size:10.8px; text-align:right; font-variant-numeric:tabular-nums; }
+table.mtbl th { color:var(--muted); font-weight:800; font-size:9.8px; padding:4px 6px; border-bottom:1px solid #1e293b; background:#091020; }
+table.mtbl td { padding:4px 6px; border-bottom:1px solid rgba(30,41,59,0.55); }
+table.mtbl tr:last-child td { border-bottom:none; }
+table.mtbl th.tl, table.mtbl td.tl { text-align:left; }
+.sub { color:var(--muted); font-size:9.3px; }
+.opt { color:var(--opt-l); }
+.stk { color:var(--stk-l); }
+.chs { color:var(--chs-l); }
+
+table.ctbl { width:100%; border-collapse:collapse; font-size:10.6px; margin-top:4px; font-variant-numeric:tabular-nums; }
+table.ctbl th, table.ctbl td { padding:3.5px 5px; border-bottom:1px solid rgba(30,41,59,0.65); text-align:right; }
+table.ctbl th.tl, table.ctbl td.tl, table.ctbl th:first-child, table.ctbl td:first-child { text-align:left; }
+table.ctbl th { color:var(--muted); font-size:9.6px; background:#091020; }
+table.ctbl tr:last-child td { border-bottom:none; }
+
+/* Slide 5 visual evidence */
+.s5-rows { display:flex; flex-direction:column; gap:10px; flex:1; min-height:0; }
+.s5-top { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; height:290px; }
+.s5-bot { display:grid; grid-template-columns:1fr 1fr; gap:10px; flex:1; min-height:0; }
+.scard {
+  background:#0d1526; border:1.5px solid #1e293b; border-radius:10px; padding:8px 10px;
+  display:flex; flex-direction:column; gap:6px; min-height:0;
+}
+.scard-hd { display:flex; justify-content:space-between; align-items:center; }
+.scard-name { font-size:12.5px; font-weight:900; }
+.scard-fps { font-size:13.5px; font-weight:900; }
+.scard-imgs { display:grid; grid-template-columns:1.32fr 1fr; gap:7px; flex:1; min-height:0; align-items:center; }
+.scard-view {
+  width:100%; height:100%; max-height:230px; border-radius:6px; overflow:hidden;
+  border:1px solid #1e293b; background:#050810;
+}
+.scard-view img { width:100%; height:100%; object-fit:cover; display:block; }
+.scard-right { display:flex; flex-direction:column; gap:6px; justify-content:center; }
+.scard-hud { width:100%; border-radius:6px; border:1px solid #26354f; display:block; }
+.scard-meta {
+  font-size:10px; color:#cbd5e1; background:#091020; border:1px solid #1e293b;
+  border-radius:6px; padding:5px 7px; line-height:1.42;
+}
+.dcard {
+  background:#0d1526; border:1px solid #223453; border-radius:10px; padding:7px 9px;
+  display:flex; flex-direction:column; gap:5px; min-height:0;
+}
+.dcard-cap { font-size:11px; font-weight:800; color:#e2e8f0; display:flex; justify-content:space-between; }
+.dcard-img { flex:1; min-height:0; border-radius:6px; overflow:hidden; border:1px solid #1e293b; background:#050810; }
+.dcard-img img { width:100%; height:100%; object-fit:cover; object-position:top; display:block; }
+
+/* Appendix 92-TC readable tables (23 rows fit comfortably with breathing room in ~590px) */
+.app-tbl-wrap {
+  flex:1; background:#0d1526; border:1px solid #1e293b; border-radius:9px;
+  padding:6px 10px; overflow:hidden; display:flex; flex-direction:column;
+}
+table.atbl {
+  width:100%; border-collapse:collapse; font-size:10.5px; line-height:1.28;
+  text-align:right; font-variant-numeric:tabular-nums;
+}
+table.atbl th {
+  color:var(--muted); font-weight:800; font-size:9.8px; padding:5px 5px;
+  border-bottom:1px solid #25344f; background:#091020; white-space:nowrap;
+}
+table.atbl td {
+  padding:4.3px 5px; border-bottom:1px solid rgba(30,41,59,0.52); white-space:nowrap;
+}
+table.atbl tr:last-child td { border-bottom:none; }
+table.atbl td.tc-id { color:var(--muted); font-weight:700; text-align:left; }
+table.atbl td.tc-cat { color:#94a3b8; text-align:left; }
+table.atbl td.tc-nm { color:#f1f5f9; font-weight:600; text-align:left; max-width:265px; overflow:hidden; text-overflow:ellipsis; }
+.mb { display:inline-block; padding:1px 6px; border-radius:4px; font-size:9.5px; font-weight:800; }
+.b-u { background:rgba(16,185,129,0.28); color:#6ee7b7; border:1px solid rgba(16,185,129,0.5); }
+.b-f { background:rgba(34,197,94,0.18); color:#4ade80; border:1px solid rgba(34,197,94,0.35); }
+.b-t { background:rgba(148,163,184,0.16); color:#cbd5e1; }
+.b-s { background:rgba(245,158,11,0.18); color:#fbbf24; }
+
+@page { size: 1280px 720px; margin: 0; }
+@media print {
+  body { background:#060b16; }
+  .topbar { display:none !important; }
+  .deck { padding:0; gap:0; }
+  .slide-wrap { page-break-after:always; break-after:page; }
+  .slide-wrap:last-child { page-break-after:auto; break-after:auto; }
+  .slide { border-radius:0; border:none; box-shadow:none; }
+}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <h1><svg class="os-ico" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#38bdf8" d="M3 5.55L10.35 4.5v7.15H3V5.55zm8.25-1.18L21 3v8.65h-9.75V4.37zM3 12.55h7.35v7.1L3 18.6v-6.05zm8.25 0H21V21l-9.75-1.38v-7.07z"/></svg> Windows Full 92-TC — Unreal-Havok(개선) vs Havok(Stock) vs Chaos 1회성 리포트 (9p)</h1>
+  <div class="nav">
+    <a href="#s1">1. 요약</a>
+    <a href="#s2">2. 17개 카테고리</a>
+    <a href="#s3">3. ISM·Heavy</a>
+    <a href="#s4">4. RAM·안정성·PR</a>
+    <a href="#s5">5. 시각 증거</a>
+    <a href="#s6">6~9. 전수 92-TC</a>
+    <a href="./">인터랙티브 표</a>
+    <a href="./preview/">슬라이드 프리뷰</a>
+    <a class="cta" href="./Unreal_Havok_vs_Chaos_Win92_Report.pdf">PDF (9p)</a>
+  </div>
+</div>
+
+<div class="deck">
+
+<!-- SLIDE 1 -->
+<div class="slide-wrap" id="s1">
+<section class="slide">
+  <div class="sh">
+    <div class="sh-left">
+      <span class="badge"><svg class="os-ico" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="#38bdf8" d="M3 5.55L10.35 4.5v7.15H3V5.55zm8.25-1.18L21 3v8.65h-9.75V4.37zM3 12.55h7.35v7.1L3 18.6v-6.05zm8.25 0H21V21l-9.75-1.38v-7.07z"/></svg> Windows 16T · Full 92-TC 전수 실측</span>
+      <h2 class="sh-title">Unreal-Havok(개선) vs Havok(Stock) vs Chaos — 핵심 성능 요약</h2>
+    </div>
+    <span class="pg">01 / 09</span>
+  </div>
+  <div class="body">
+    <div class="proxy-strip">
+      <div class="pbox" style="border-color:rgba(16,185,129,0.5);">
+        <div class="pk" style="color:var(--opt-l);">측정 환경 (Win64 Shipping · 92/92 완주)</div>
+        <div class="pv">13th Gen Intel(R) Core(TM) i9-13900HX · RTX 4070</div>
+        <div class="ps">UE 5.6.1 · 16T · 60fps × 480 ticks (8.0초 결정론)<br/>Sleep:OFF · Iter:4 · High Prio · Affinity 0xFFFF</div>
+      </div>
+      <div class="pbox">
+        <div class="pk">3엔진 공정 비교 구성 (PR #283 Stage 10.1)</div>
+        <div class="pv">Havok(개선) vs Havok(Stock) vs UE-Chaos</div>
+        <div class="ps"><strong>개선:</strong> Stage 2~10.1 (Sync-MT·동적 1T·Batch·CVar 8192/32/0)<br/><strong>Stock:</strong> CloneWorld·16T 고정·기본 CVar · <strong>Chaos:</strong> C1~C8 병렬화</div>
+      </div>
+      <div class="pbox">
+        <div class="pk">전체 92-TC 승패 &amp; 안정성 판정</div>
+        <div class="pv"><span class="hl-opt">vs Chaos 91승 1무 0패</span> · <span class="hl-opt">vs Stock 91승 1무 0패</span></div>
+        <div class="ps">안정성: 개선 <strong>87/92</strong> = Stock <strong>87/92</strong> (열화 0) &gt; Chaos <strong>82/92</strong><br/>3엔진 모두 NaN 0 · Escaped 0 (8.0초 결정론 완주)</div>
+      </div>
+    </div>
+
+    <div class="kpi-row4">
+      <div class="kpi green">
+        <div class="kl">전체 92-TC · vs UE-Chaos</div>
+        <div class="kv" style="color:var(--opt-l);">3.51× FASTER</div>
+        <div class="kd">Chaos <strong>1.310ms</strong> → 개선 <strong>0.373ms</strong> (GM)<br/>92-TC 합계 <strong>476.8 → 59.0ms (8.08×)</strong></div>
+      </div>
+      <div class="kpi green">
+        <div class="kl">전체 92-TC · vs Havok Stock</div>
+        <div class="kv" style="color:var(--opt-l);">1.73× FASTER</div>
+        <div class="kd">Stock <strong>0.645ms</strong> → 개선 <strong>0.373ms</strong> (GM)<br/>경량 46종 <strong>1.95×</strong> · Stock 21패 전량 역전</div>
+      </div>
+      <div class="kpi blue">
+        <div class="kl">대규모 ISM 6종 (#86~#91)</div>
+        <div class="kv" style="color:var(--stk-l);">9.89× · 1.87×</div>
+        <div class="kd">Chaos 19.05 / Stock 3.60 → <strong>1.93ms</strong><br/>#91(21K) <strong>17.68×</strong> · Build <strong>5.25×</strong></div>
+      </div>
+      <div class="kpi amber">
+        <div class="kl">피크 RAM &amp; 최악 히치 억제</div>
+        <div class="kv" style="color:var(--warn);">-332 MB · 6.23×</div>
+        <div class="kd">Peak RAM: <strong>624MB</strong> (Stock 691 / Chaos 956)<br/>Step Peak GM: Chaos 5.69 → <strong>0.91ms</strong></div>
+      </div>
+    </div>
+
+    <div style="flex:1;min-height:0;">
+      <svg viewBox="0 0 1220 268" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%;display:block;">
+<rect x="0" y="0" width="1220" height="268" rx="12" fill="#0d1526" stroke="#1e293b"/>
+<text x="18" y="26" fill="#f1f5f9" font-size="13.8" font-weight="800">규모별 물리 Step Mean 핵심 비교 (낮을수록 빠름 · Windows 16T · 60fps × 480 ticks · Sleep:OFF)</text>
+<rect x="755" y="15" width="12" height="10" rx="2" fill="#10b981"/>
+<text x="772" y="24" fill="#94a3b8" font-size="11.2" font-weight="700">Havok(개선 · PR #283)</text>
+<rect x="925" y="15" width="12" height="10" rx="2" fill="#38bdf8"/>
+<text x="942" y="24" fill="#94a3b8" font-size="11.2" font-weight="700">Havok(Stock)</text>
+<rect x="1055" y="15" width="12" height="10" rx="2" fill="#f43f5e"/>
+<text x="1072" y="24" fill="#94a3b8" font-size="11.2" font-weight="700">UE-Chaos</text>
+<rect x="16" y="40" width="286" height="214" rx="9" fill="#091020" stroke="#1e293b"/>
+<text x="28" y="62" fill="#f1f5f9" font-size="12.5" font-weight="800">전체 92-TC (GM)</text>
+<text x="290" y="62" fill="#34d399" font-size="11.5" font-weight="900" text-anchor="end">Chaos 3.51×</text>
+<text x="26" y="102" fill="#34d399" font-size="10.5" font-weight="700">Havok(개선)</text>
+<rect x="88" y="84" width="146" height="26" rx="4" fill="#131e33"/>
+<rect x="88" y="84" width="35.2" height="26" rx="4" fill="#10b981"/>
+<text x="128.2" y="101" fill="#f1f5f9" font-size="11.2" font-weight="800">0.373</text>
+<text x="26" y="152" fill="#7dd3fc" font-size="10.5" font-weight="700">Havok(Stk)</text>
+<rect x="88" y="134" width="146" height="26" rx="4" fill="#131e33"/>
+<rect x="88" y="134" width="60.8" height="26" rx="4" fill="#38bdf8"/>
+<text x="153.8" y="151" fill="#f1f5f9" font-size="11.2" font-weight="800">0.645</text>
+<text x="26" y="202" fill="#fda4af" font-size="10.5" font-weight="700">UE-Chaos</text>
+<rect x="88" y="184" width="146" height="26" rx="4" fill="#131e33"/>
+<rect x="88" y="184" width="123.4" height="26" rx="4" fill="#f43f5e"/>
+<text x="216.4" y="201" fill="#f1f5f9" font-size="11.2" font-weight="800">1.310</text>
+<text x="28" y="238" fill="#94a3b8" font-size="10.2">vs Stock <tspan fill="#34d399" font-weight="800">1.73×</tspan> · vs Chaos <tspan fill="#34d399" font-weight="800">3.51×</tspan></text>
+<rect x="316" y="40" width="286" height="214" rx="9" fill="#091020" stroke="#1e293b"/>
+<text x="328" y="62" fill="#f1f5f9" font-size="12.5" font-weight="800">Heavy 46종 (≥500체 GM)</text>
+<text x="590" y="62" fill="#34d399" font-size="11.5" font-weight="900" text-anchor="end">Chaos 5.94×</text>
+<text x="326" y="102" fill="#34d399" font-size="10.5" font-weight="700">Havok(개선)</text>
+<rect x="388" y="84" width="146" height="26" rx="4" fill="#131e33"/>
+<rect x="388" y="84" width="20.8" height="26" rx="4" fill="#10b981"/>
+<text x="413.8" y="101" fill="#f1f5f9" font-size="11.2" font-weight="800">0.784</text>
+<text x="326" y="152" fill="#7dd3fc" font-size="10.5" font-weight="700">Havok(Stk)</text>
+<rect x="388" y="134" width="146" height="26" rx="4" fill="#131e33"/>
+<rect x="388" y="134" width="31.9" height="26" rx="4" fill="#38bdf8"/>
+<text x="424.9" y="151" fill="#f1f5f9" font-size="11.2" font-weight="800">1.200</text>
+<text x="326" y="202" fill="#fda4af" font-size="10.5" font-weight="700">UE-Chaos</text>
+<rect x="388" y="184" width="146" height="26" rx="4" fill="#131e33"/>
+<rect x="388" y="184" width="123.5" height="26" rx="4" fill="#f43f5e"/>
+<text x="516.5" y="201" fill="#f1f5f9" font-size="11.2" font-weight="800">4.654</text>
+<text x="328" y="238" fill="#94a3b8" font-size="10.2">vs Stock <tspan fill="#34d399" font-weight="800">1.53×</tspan> · vs Chaos <tspan fill="#34d399" font-weight="800">5.94×</tspan></text>
+<rect x="616" y="40" width="286" height="214" rx="9" fill="#091020" stroke="#1e293b"/>
+<text x="628" y="62" fill="#f1f5f9" font-size="12.5" font-weight="800">경량 46종 (&lt;500체 GM)</text>
+<text x="890" y="62" fill="#34d399" font-size="11.5" font-weight="900" text-anchor="end">Chaos 2.07×</text>
+<text x="626" y="102" fill="#34d399" font-size="10.5" font-weight="700">Havok(개선)</text>
+<rect x="688" y="84" width="146" height="26" rx="4" fill="#131e33"/>
+<rect x="688" y="84" width="57.7" height="26" rx="4" fill="#10b981"/>
+<text x="750.7" y="101" fill="#f1f5f9" font-size="11.2" font-weight="800">0.178</text>
+<text x="626" y="152" fill="#7dd3fc" font-size="10.5" font-weight="700">Havok(Stk)</text>
+<rect x="688" y="134" width="146" height="26" rx="4" fill="#131e33"/>
+<rect x="688" y="134" width="112.5" height="26" rx="4" fill="#38bdf8"/>
+<text x="805.5" y="151" fill="#f1f5f9" font-size="11.2" font-weight="800">0.347</text>
+<text x="626" y="202" fill="#fda4af" font-size="10.5" font-weight="700">UE-Chaos</text>
+<rect x="688" y="184" width="146" height="26" rx="4" fill="#131e33"/>
+<rect x="688" y="184" width="119.6" height="26" rx="4" fill="#f43f5e"/>
+<text x="812.6" y="201" fill="#f1f5f9" font-size="11.2" font-weight="800">0.369</text>
+<text x="628" y="238" fill="#94a3b8" font-size="10.2">vs Stock <tspan fill="#34d399" font-weight="800">1.95×</tspan> · vs Chaos <tspan fill="#34d399" font-weight="800">2.07×</tspan></text>
+<rect x="916" y="40" width="286" height="214" rx="9" fill="#091020" stroke="#1e293b"/>
+<text x="928" y="62" fill="#f1f5f9" font-size="12.5" font-weight="800">#91 21K 복셀 폭발</text>
+<text x="1190" y="62" fill="#34d399" font-size="11.5" font-weight="900" text-anchor="end">Chaos 17.68×</text>
+<text x="926" y="102" fill="#34d399" font-size="10.5" font-weight="700">Havok(개선)</text>
+<rect x="988" y="84" width="146" height="26" rx="4" fill="#131e33"/>
+<rect x="988" y="84" width="7.0" height="26" rx="4" fill="#10b981"/>
+<text x="1000.0" y="101" fill="#f1f5f9" font-size="11.2" font-weight="800">6.696</text>
+<text x="926" y="152" fill="#7dd3fc" font-size="10.5" font-weight="700">Havok(Stk)</text>
+<rect x="988" y="134" width="146" height="26" rx="4" fill="#131e33"/>
+<rect x="988" y="134" width="14.1" height="26" rx="4" fill="#38bdf8"/>
+<text x="1007.1" y="151" fill="#f1f5f9" font-size="11.2" font-weight="800">13.6</text>
+<text x="926" y="202" fill="#fda4af" font-size="10.5" font-weight="700">UE-Chaos</text>
+<rect x="988" y="184" width="146" height="26" rx="4" fill="#131e33"/>
+<rect x="988" y="184" width="123.5" height="26" rx="4" fill="#f43f5e"/>
+<text x="1116.5" y="201" fill="#f1f5f9" font-size="11.2" font-weight="800">118.4</text>
+<text x="928" y="238" fill="#94a3b8" font-size="10.2">vs Stock <tspan fill="#34d399" font-weight="800">2.03×</tspan> · vs Chaos <tspan fill="#34d399" font-weight="800">17.68×</tspan></text>
+</svg>
+    </div>
+  </div>
+  <div class="takeaway">
+    <div><strong><svg class="os-ico" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="#38bdf8" d="M3 5.55L10.35 4.5v7.15H3V5.55zm8.25-1.18L21 3v8.65h-9.75V4.37zM3 12.55h7.35v7.1L3 18.6v-6.05zm8.25 0H21V21l-9.75-1.38v-7.07z"/></svg> 핵심 결론:</strong> Windows 전 92-TC에서 <span class="hl-opt">Havok(개선) Stock 대비 1.73× · Chaos 대비 3.51× (합계 8.08×), 0패 완승</span> — 21K 씬 6.7ms</div>
+    <span class="meta">Win64 Shipping · 92/92 TC 실측 · 2026-12-08 19:14</span>
+  </div>
+</section>
+</div>
+
+<!-- SLIDE 2 -->
+<div class="slide-wrap" id="s2">
+<section class="slide">
+  <div class="sh">
+    <div class="sh-left">
+      <span class="badge"><svg class="os-ico" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="#38bdf8" d="M3 5.55L10.35 4.5v7.15H3V5.55zm8.25-1.18L21 3v8.65h-9.75V4.37zM3 12.55h7.35v7.1L3 18.6v-6.05zm8.25 0H21V21l-9.75-1.38v-7.07z"/></svg> 17개 카테고리 전수 분석</span>
+      <h2 class="sh-title">카테고리별 Step Mean GM &amp; 경량 씬 21패 역전 메커니즘</h2>
+    </div>
+    <span class="pg">02 / 09</span>
+  </div>
+  <div class="body">
+    <div class="s2-grid">
+      <div style="height:100%;min-height:0;">
+        <svg viewBox="0 0 735 520" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%;display:block;">
+<rect x="0" y="0" width="735" height="520" rx="12" fill="#0d1526" stroke="#1e293b"/>
+<text x="16" y="23" fill="#f1f5f9" font-size="13.5" font-weight="800">17개 카테고리별 Step Mean GM (로그 스케일 ms)</text>
+<rect x="505" y="13" width="10" height="9" rx="2" fill="#10b981"/>
+<text x="519" y="21" fill="#94a3b8" font-size="10.2" font-weight="700">개선</text>
+<rect x="565" y="13" width="10" height="9" rx="2" fill="#38bdf8"/>
+<text x="579" y="21" fill="#94a3b8" font-size="10.2" font-weight="700">Stock</text>
+<rect x="634" y="13" width="10" height="9" rx="2" fill="#f43f5e"/>
+<text x="648" y="21" fill="#94a3b8" font-size="10.2" font-weight="700">Chaos</text>
+<line x1="171.2" y1="42" x2="171.2" y2="494" stroke="#1e293b" stroke-width="1"/>
+<text x="171.2" y="510" fill="#94a3b8" font-size="9.5" text-anchor="middle">0.1ms</text>
+<line x1="308.7" y1="42" x2="308.7" y2="494" stroke="#1e293b" stroke-width="1"/>
+<text x="308.7" y="510" fill="#94a3b8" font-size="9.5" text-anchor="middle">0.5ms</text>
+<line x1="368.0" y1="42" x2="368.0" y2="494" stroke="#1e293b" stroke-width="1"/>
+<text x="368.0" y="510" fill="#94a3b8" font-size="9.5" text-anchor="middle">1ms</text>
+<line x1="505.5" y1="42" x2="505.5" y2="494" stroke="#1e293b" stroke-width="1"/>
+<text x="505.5" y="510" fill="#94a3b8" font-size="9.5" text-anchor="middle">5ms</text>
+<line x1="623.9" y1="42" x2="623.9" y2="494" stroke="#1e293b" stroke-width="1"/>
+<text x="623.9" y="510" fill="#94a3b8" font-size="9.5" text-anchor="middle">20ms</text>
+<text x="104" y="62.9" fill="#f1f5f9" font-size="10.3" font-weight="700" text-anchor="end">대규모·ISM (6)</text>
+<rect x="112" y="50.0" width="507.8" height="5.2" rx="2" fill="#f43f5e"/>
+<rect x="112" y="56.2" width="365.5" height="5.2" rx="2" fill="#38bdf8"/>
+<rect x="112" y="62.4" width="312.0" height="5.2" rx="2" fill="#10b981"/>
+<text x="723" y="62.9" fill="#34d399" font-size="10" font-weight="800" text-anchor="end">9.89× / 1.87×</text>
+<rect x="8" y="72.4" width="719" height="26.4" fill="rgba(255,255,255,0.018)"/>
+<text x="104" y="89.2" fill="#f1f5f9" font-size="10.3" font-weight="700" text-anchor="end">성능·박스 (2)</text>
+<rect x="112" y="76.4" width="441.3" height="5.2" rx="2" fill="#f43f5e"/>
+<rect x="112" y="82.6" width="296.6" height="5.2" rx="2" fill="#38bdf8"/>
+<rect x="112" y="88.8" width="259.7" height="5.2" rx="2" fill="#10b981"/>
+<text x="723" y="89.2" fill="#34d399" font-size="10" font-weight="800" text-anchor="end">8.38× / 1.54×</text>
+<text x="104" y="115.6" fill="#f1f5f9" font-size="10.3" font-weight="700" text-anchor="end">성능·컨벡스 (6)</text>
+<rect x="112" y="102.7" width="394.9" height="5.2" rx="2" fill="#f43f5e"/>
+<rect x="112" y="108.9" width="261.3" height="5.2" rx="2" fill="#38bdf8"/>
+<rect x="112" y="115.1" width="240.2" height="5.2" rx="2" fill="#10b981"/>
+<text x="723" y="115.6" fill="#34d399" font-size="10" font-weight="800" text-anchor="end">6.11× / 1.28×</text>
+<rect x="8" y="125.1" width="719" height="26.4" fill="rgba(255,255,255,0.018)"/>
+<text x="104" y="141.9" fill="#f1f5f9" font-size="10.3" font-weight="700" text-anchor="end">성능·메시 (10)</text>
+<rect x="112" y="129.1" width="394.2" height="5.2" rx="2" fill="#f43f5e"/>
+<rect x="112" y="135.3" width="273.9" height="5.2" rx="2" fill="#38bdf8"/>
+<rect x="112" y="141.5" width="229.6" height="5.2" rx="2" fill="#10b981"/>
+<text x="723" y="141.9" fill="#34d399" font-size="10" font-weight="800" text-anchor="end">6.86× / 1.68×</text>
+<text x="104" y="168.3" fill="#f1f5f9" font-size="10.3" font-weight="700" text-anchor="end">성능·조인트 (6)</text>
+<rect x="112" y="155.4" width="366.8" height="5.2" rx="2" fill="#f43f5e"/>
+<rect x="112" y="161.6" width="259.0" height="5.2" rx="2" fill="#38bdf8"/>
+<rect x="112" y="167.8" width="215.5" height="5.2" rx="2" fill="#10b981"/>
+<text x="723" y="168.3" fill="#34d399" font-size="10" font-weight="800" text-anchor="end">5.88× / 1.66×</text>
+<rect x="8" y="177.8" width="719" height="26.4" fill="rgba(255,255,255,0.018)"/>
+<text x="104" y="194.6" fill="#f1f5f9" font-size="10.3" font-weight="700" text-anchor="end">래그돌 (2)</text>
+<rect x="112" y="181.8" width="337.9" height="5.2" rx="2" fill="#f43f5e"/>
+<rect x="112" y="188.0" width="258.9" height="5.2" rx="2" fill="#38bdf8"/>
+<rect x="112" y="194.2" width="239.9" height="5.2" rx="2" fill="#10b981"/>
+<text x="723" y="194.6" fill="#34d399" font-size="10" font-weight="800" text-anchor="end">3.15× / 1.25×</text>
+<text x="104" y="221.0" fill="#f1f5f9" font-size="10.3" font-weight="700" text-anchor="end">캐릭터 (2)</text>
+<rect x="112" y="208.1" width="304.7" height="5.2" rx="2" fill="#f43f5e"/>
+<rect x="112" y="214.3" width="234.8" height="5.2" rx="2" fill="#38bdf8"/>
+<rect x="112" y="220.5" width="212.0" height="5.2" rx="2" fill="#10b981"/>
+<text x="723" y="221.0" fill="#34d399" font-size="10" font-weight="800" text-anchor="end">2.96× / 1.31×</text>
+<rect x="8" y="230.5" width="719" height="26.4" fill="rgba(255,255,255,0.018)"/>
+<text x="104" y="247.3" fill="#f1f5f9" font-size="10.3" font-weight="700" text-anchor="end">성능·피라미드 (20)</text>
+<rect x="112" y="234.5" width="295.8" height="5.2" rx="2" fill="#f43f5e"/>
+<rect x="112" y="240.7" width="211.3" height="5.2" rx="2" fill="#38bdf8"/>
+<rect x="112" y="246.9" width="174.0" height="5.2" rx="2" fill="#10b981"/>
+<text x="723" y="247.3" fill="#34d399" font-size="10" font-weight="800" text-anchor="end">4.16× / 1.55×</text>
+<text x="104" y="273.7" fill="#f1f5f9" font-size="10.3" font-weight="700" text-anchor="end">파괴 (3)</text>
+<rect x="112" y="260.8" width="255.1" height="5.2" rx="2" fill="#f43f5e"/>
+<rect x="112" y="267.0" width="199.2" height="5.2" rx="2" fill="#38bdf8"/>
+<rect x="112" y="273.2" width="182.4" height="5.2" rx="2" fill="#10b981"/>
+<text x="723" y="273.7" fill="#34d399" font-size="10" font-weight="800" text-anchor="end">2.34× / 1.22×</text>
+<rect x="8" y="283.2" width="719" height="26.4" fill="rgba(255,255,255,0.018)"/>
+<text x="104" y="300.0" fill="#f1f5f9" font-size="10.3" font-weight="700" text-anchor="end">차량 (2)</text>
+<rect x="112" y="287.2" width="242.5" height="5.2" rx="2" fill="#f43f5e"/>
+<rect x="112" y="293.4" width="200.7" height="5.2" rx="2" fill="#38bdf8"/>
+<rect x="112" y="299.6" width="159.9" height="5.2" rx="2" fill="#10b981"/>
+<text x="723" y="300.0" fill="#34d399" font-size="10" font-weight="800" text-anchor="end">2.63× / 1.61×</text>
+<text x="104" y="326.4" fill="#f1f5f9" font-size="10.3" font-weight="700" text-anchor="end">레이캐스트 (6)</text>
+<rect x="112" y="313.5" width="240.6" height="5.2" rx="2" fill="#f43f5e"/>
+<rect x="112" y="319.7" width="227.6" height="5.2" rx="2" fill="#38bdf8"/>
+<rect x="112" y="325.9" width="196.4" height="5.2" rx="2" fill="#10b981"/>
+<text x="723" y="326.4" fill="#34d399" font-size="10" font-weight="800" text-anchor="end">1.68× / 1.44×</text>
+<rect x="8" y="335.9" width="719" height="26.4" fill="rgba(255,255,255,0.018)"/>
+<text x="104" y="352.7" fill="#f1f5f9" font-size="10.3" font-weight="700" text-anchor="end">복합체 (3)</text>
+<rect x="112" y="339.9" width="231.0" height="5.2" rx="2" fill="#f43f5e"/>
+<rect x="112" y="346.1" width="202.5" height="5.2" rx="2" fill="#38bdf8"/>
+<rect x="112" y="352.3" width="156.8" height="5.2" rx="2" fill="#10b981"/>
+<text x="723" y="352.7" fill="#34d399" font-size="10" font-weight="800" text-anchor="end">2.38× / 1.71×</text>
+<text x="104" y="379.1" fill="#f1f5f9" font-size="10.3" font-weight="700" text-anchor="end">성능·복합체 (1)</text>
+<rect x="112" y="366.2" width="199.3" height="5.2" rx="2" fill="#f43f5e"/>
+<rect x="112" y="372.4" width="140.9" height="5.2" rx="2" fill="#38bdf8"/>
+<rect x="112" y="378.6" width="101.5" height="5.2" rx="2" fill="#10b981"/>
+<text x="723" y="379.1" fill="#34d399" font-size="10" font-weight="800" text-anchor="end">3.14× / 1.59×</text>
+<rect x="8" y="388.6" width="719" height="26.4" fill="rgba(255,255,255,0.018)"/>
+<text x="104" y="405.5" fill="#f1f5f9" font-size="10.3" font-weight="700" text-anchor="end">파티클 (1)</text>
+<rect x="112" y="392.6" width="136.1" height="5.2" rx="2" fill="#f43f5e"/>
+<rect x="112" y="398.8" width="153.4" height="5.2" rx="2" fill="#38bdf8"/>
+<rect x="112" y="405.0" width="100.7" height="5.2" rx="2" fill="#10b981"/>
+<text x="723" y="405.5" fill="#34d399" font-size="10" font-weight="800" text-anchor="end">1.51× / 1.85×</text>
+<text x="104" y="431.8" fill="#f1f5f9" font-size="10.3" font-weight="700" text-anchor="end">기본 (15)</text>
+<rect x="112" y="418.9" width="105.0" height="5.2" rx="2" fill="#f43f5e"/>
+<rect x="112" y="425.1" width="133.3" height="5.2" rx="2" fill="#38bdf8"/>
+<rect x="112" y="431.3" width="55.8" height="5.2" rx="2" fill="#10b981"/>
+<text x="723" y="431.8" fill="#34d399" font-size="10" font-weight="800" text-anchor="end">1.78× / 2.48×</text>
+<rect x="8" y="441.3" width="719" height="26.4" fill="rgba(255,255,255,0.018)"/>
+<text x="104" y="458.2" fill="#f1f5f9" font-size="10.3" font-weight="700" text-anchor="end">충돌필터 (2)</text>
+<rect x="112" y="445.3" width="104.6" height="5.2" rx="2" fill="#f43f5e"/>
+<rect x="112" y="451.5" width="150.8" height="5.2" rx="2" fill="#38bdf8"/>
+<rect x="112" y="457.7" width="78.1" height="5.2" rx="2" fill="#10b981"/>
+<text x="723" y="458.2" fill="#34d399" font-size="10" font-weight="800" text-anchor="end">1.36× / 2.34×</text>
+<text x="104" y="484.5" fill="#f1f5f9" font-size="10.3" font-weight="700" text-anchor="end">조인트 (5)</text>
+<rect x="112" y="471.6" width="103.9" height="5.2" rx="2" fill="#f43f5e"/>
+<rect x="112" y="477.8" width="135.5" height="5.2" rx="2" fill="#38bdf8"/>
+<rect x="112" y="484.0" width="57.5" height="5.2" rx="2" fill="#10b981"/>
+<text x="723" y="484.5" fill="#34d399" font-size="10" font-weight="800" text-anchor="end">1.72× / 2.49×</text>
+<text x="723" y="37" fill="#94a3b8" font-size="9" text-anchor="end">vs Chaos / Stock</text>
+</svg>
+      </div>
+      <div class="verdict-col">
+        <div class="vcard" style="border-color:rgba(16,185,129,0.55);">
+          <h3><span>1. 전 17개 카테고리 100% 석권</span><span class="pill pill-g">0패 완승</span></h3>
+          <ul>
+            <li><strong>초대규모·Heavy 8개 카테고리</strong>: Chaos 대비 <strong>2.96× ~ 9.89×</strong>, Stock 대비 <strong>1.25× ~ 1.87×</strong> 전승 (<code>대규모·ISM 9.89×</code>, <code>성능·박스 8.38×</code>, <code>성능·메시 6.86×</code>, <code>성능·컨벡스 6.11×</code>).</li>
+            <li><strong>중소규모·기능 9개 카테고리</strong>: 레이캐스트·차량·파괴·복합체·기본·조인트 모두 Chaos 및 Stock 대비 우위 확보 (<strong>유일 무승부:</strong> vs Stock <code>#78</code> 0.99×, vs Chaos <code>#66</code> 1.04×).</li>
+          </ul>
+        </div>
+        <div class="vcard" style="border-color:rgba(56,189,248,0.55);">
+          <h3><span>2. Stock의 Chaos 대비 21패 → 0패 역전</span><span class="pill pill-b">Stage 3·9·10 효과</span></h3>
+          <p style="font-size:10.8px;color:#cbd5e1;margin-bottom:5px;line-height:1.4;">
+            Havok(Stock)은 경량 씬 21종에서 <code>CloneWorld</code> 복사 + 고정 16T 디스패치 오버헤드로 Chaos보다 느렸으나(71승 21패), <strong>Sync-MT + 동적 스레드(64) + 1T 무락 경로</strong>로 4개 경량 카테고리를 전부 역전했습니다.
+          </p>
+          <table class="ctbl">
+            <thead>
+              <tr><th class="tl">역전 카테고리</th><th>Chaos</th><th>Havok(Stock)</th><th>Havok(개선)</th><th>vs Stock</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class='tl'><strong>파티클</strong> (1종)</td><td class='chs'>0.246ms</td><td class='stk'>0.301ms <span class='sub'>(열세)</span></td><td class='opt'><strong>0.162ms</strong></td><td class='opt'><strong>1.85×</strong></td></tr><tr><td class='tl'><strong>기본</strong> (15종)</td><td class='chs'>0.171ms</td><td class='stk'>0.238ms <span class='sub'>(열세)</span></td><td class='opt'><strong>0.096ms</strong></td><td class='opt'><strong>2.48×</strong></td></tr><tr><td class='tl'><strong>충돌필터</strong> (2종)</td><td class='chs'>0.170ms</td><td class='stk'>0.292ms <span class='sub'>(열세)</span></td><td class='opt'><strong>0.125ms</strong></td><td class='opt'><strong>2.34×</strong></td></tr><tr><td class='tl'><strong>조인트</strong> (5종)</td><td class='chs'>0.169ms</td><td class='stk'>0.244ms <span class='sub'>(열세)</span></td><td class='opt'><strong>0.098ms</strong></td><td class='opt'><strong>2.49×</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="vcard" style="border-color:rgba(251,191,36,0.45);">
+          <h3><span>3. 전체 승·무·패 집계 (임계 ±5%)</span><span class="pill pill-w">92-TC 전수</span></h3>
+          <table class="ctbl">
+            <thead>
+              <tr><th class="tl">대진</th><th>전체 92-TC</th><th>Heavy 46종</th><th>ISM 6종</th><th>최대 배율</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="tl"><strong>개선 vs Stock</strong></td><td class="opt"><strong>91승 1무 0패</strong></td><td class="opt"><strong>46전 전승</strong></td><td class="opt"><strong>6전 전승</strong></td><td class="opt"><strong>3.10× (#00)</strong></td></tr>
+              <tr><td class="tl"><strong>개선 vs Chaos</strong></td><td class="opt"><strong>91승 1무 0패</strong></td><td class="opt"><strong>46전 전승</strong></td><td class="opt"><strong>6전 전승</strong></td><td class="opt"><strong>17.68× (#91)</strong></td></tr>
+              <tr><td class="tl">Stock vs Chaos</td><td class="stk">71승 0무 <span class="chs">21패</span></td><td class="stk">46승 0패</td><td class="stk">6승 0패</td><td class="stk">8.73× (#91)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="takeaway">
+    <div><strong>카테고리 결론:</strong> <span class="hl-opt">PR #283은 대규모 씬 가속뿐 아니라 Stock의 약점이었던 경량 씬 21패를 완전히 제거</span>해 전 장르·전 규모에서 Chaos를 압도합니다.</div>
+    <span class="meta">17개 카테고리 · 92개 데모 GM 집계</span>
+  </div>
+</section>
+</div>
+
+<!-- SLIDE 3 -->
+<div class="slide-wrap" id="s3">
+<section class="slide">
+  <div class="sh">
+    <div class="sh-left">
+      <span class="badge"><svg class="os-ico" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="#38bdf8" d="M3 5.55L10.35 4.5v7.15H3V5.55zm8.25-1.18L21 3v8.65h-9.75V4.37zM3 12.55h7.35v7.1L3 18.6v-6.05zm8.25 0H21V21l-9.75-1.38v-7.07z"/></svg> 대규모 ISM 6종 &amp; Heavy 대표 씬</span>
+      <h2 class="sh-title">대규모 강체 ISM (#86~#91) Step·Build 가속 및 Heavy 핵심표</h2>
+    </div>
+    <span class="pg">03 / 09</span>
+  </div>
+  <div class="body">
+    <div class="s3-charts">
+      <svg viewBox="0 0 602 286" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%;display:block;">
+<rect x="0" y="0" width="602" height="286" rx="12" fill="#0d1526" stroke="#1e293b"/>
+<text x="15" y="22" fill="#f1f5f9" font-size="13" font-weight="800">① ISM 6종 물리 Step Mean (ms · 낮을수록 빠름)</text>
+<text x="15" y="37" fill="#94a3b8" font-size="10.2">629 → 4,149 → 21,319 박스 · Chaos 대비 최대 17.68×, Stock 대비 2.21×</text>
+<line x1="48" y1="244.0" x2="586" y2="244.0" stroke="#1e293b" stroke-width="1"/>
+<text x="42" y="247.5" fill="#94a3b8" font-size="9.5" text-anchor="end">0</text>
+<line x1="48" y1="200.4" x2="586" y2="200.4" stroke="#1e293b" stroke-width="1"/>
+<text x="42" y="203.9" fill="#94a3b8" font-size="9.5" text-anchor="end">30</text>
+<line x1="48" y1="156.9" x2="586" y2="156.9" stroke="#1e293b" stroke-width="1"/>
+<text x="42" y="160.4" fill="#94a3b8" font-size="9.5" text-anchor="end">60</text>
+<line x1="48" y1="113.3" x2="586" y2="113.3" stroke="#1e293b" stroke-width="1"/>
+<text x="42" y="116.8" fill="#94a3b8" font-size="9.5" text-anchor="end">90</text>
+<line x1="48" y1="69.8" x2="586" y2="69.8" stroke="#1e293b" stroke-width="1"/>
+<text x="42" y="73.3" fill="#94a3b8" font-size="9.5" text-anchor="end">120</text>
+<line x1="48" y1="219.8" x2="586" y2="219.8" stroke="#fbbf24" stroke-width="1.2" stroke-dasharray="4 3" opacity="0.85"/>
+<line x1="458" y1="19" x2="480" y2="19" stroke="#fbbf24" stroke-width="1.6" stroke-dasharray="4 2"/>
+<text x="486" y="22.5" fill="#fbbf24" font-size="9.6" font-weight="800" text-anchor="start">60Hz 예산 16.7ms</text>
+<rect x="60.3" y="243.0" width="19" height="2.5" rx="3" fill="#10b981"/>
+<text x="69.8" y="239.0" fill="#34d399" font-size="8.6" font-weight="800" text-anchor="middle">0.70</text>
+<rect x="83.3" y="242.6" width="19" height="2.5" rx="3" fill="#38bdf8"/>
+<text x="92.8" y="238.6" fill="#7dd3fc" font-size="8.6" font-weight="800" text-anchor="middle">0.95</text>
+<rect x="106.3" y="239.3" width="19" height="4.7" rx="3" fill="#f43f5e"/>
+<text x="115.8" y="235.3" fill="#fda4af" font-size="8.6" font-weight="800" text-anchor="middle">3.3</text>
+<text x="92.8" y="259" fill="#f1f5f9" font-size="10.2" font-weight="800" text-anchor="middle">#86</text>
+<text x="92.8" y="271" fill="#94a3b8" font-size="8.8" text-anchor="middle">629 낙하</text>
+<rect x="150.0" y="243.0" width="19" height="2.5" rx="3" fill="#10b981"/>
+<text x="159.5" y="239.0" fill="#34d399" font-size="8.6" font-weight="800" text-anchor="middle">0.70</text>
+<rect x="173.0" y="242.5" width="19" height="2.5" rx="3" fill="#38bdf8"/>
+<text x="182.5" y="238.5" fill="#7dd3fc" font-size="8.6" font-weight="800" text-anchor="middle">1.0</text>
+<rect x="196.0" y="239.3" width="19" height="4.7" rx="3" fill="#f43f5e"/>
+<text x="205.5" y="235.3" fill="#fda4af" font-size="8.6" font-weight="800" text-anchor="middle">3.2</text>
+<text x="182.5" y="259" fill="#f1f5f9" font-size="10.2" font-weight="800" text-anchor="middle">#87</text>
+<text x="182.5" y="271" fill="#94a3b8" font-size="8.8" text-anchor="middle">629 폭발</text>
+<rect x="239.7" y="241.7" width="19" height="2.5" rx="3" fill="#10b981"/>
+<text x="249.2" y="237.7" fill="#34d399" font-size="8.6" font-weight="800" text-anchor="middle">1.6</text>
+<rect x="262.7" y="239.1" width="19" height="4.9" rx="3" fill="#38bdf8"/>
+<text x="272.2" y="235.1" fill="#7dd3fc" font-size="8.6" font-weight="800" text-anchor="middle">3.3</text>
+<rect x="285.7" y="215.0" width="19" height="29.0" rx="3" fill="#f43f5e"/>
+<text x="295.2" y="211.0" fill="#fda4af" font-size="8.6" font-weight="800" text-anchor="middle">19.9</text>
+<text x="272.2" y="259" fill="#f1f5f9" font-size="10.2" font-weight="800" text-anchor="middle">#88</text>
+<text x="272.2" y="271" fill="#94a3b8" font-size="8.8" text-anchor="middle">4.1K 낙하</text>
+<rect x="329.3" y="241.9" width="19" height="2.5" rx="3" fill="#10b981"/>
+<text x="338.8" y="237.9" fill="#34d399" font-size="8.6" font-weight="800" text-anchor="middle">1.5</text>
+<rect x="352.3" y="239.3" width="19" height="4.7" rx="3" fill="#38bdf8"/>
+<text x="361.8" y="235.3" fill="#7dd3fc" font-size="8.6" font-weight="800" text-anchor="middle">3.2</text>
+<rect x="375.3" y="217.3" width="19" height="26.7" rx="3" fill="#f43f5e"/>
+<text x="384.8" y="213.3" fill="#fda4af" font-size="8.6" font-weight="800" text-anchor="middle">18.4</text>
+<text x="361.8" y="259" fill="#f1f5f9" font-size="10.2" font-weight="800" text-anchor="middle">#89</text>
+<text x="361.8" y="271" fill="#94a3b8" font-size="8.8" text-anchor="middle">4.1K 폭발</text>
+<rect x="419.0" y="234.1" width="19" height="9.9" rx="3" fill="#10b981"/>
+<text x="428.5" y="230.1" fill="#34d399" font-size="8.6" font-weight="800" text-anchor="middle">6.9</text>
+<rect x="442.0" y="222.0" width="19" height="22.0" rx="3" fill="#38bdf8"/>
+<text x="451.5" y="218.0" fill="#7dd3fc" font-size="8.6" font-weight="800" text-anchor="middle">15.1</text>
+<rect x="465.0" y="92.3" width="19" height="151.7" rx="3" fill="#f43f5e"/>
+<text x="474.5" y="88.3" fill="#fda4af" font-size="8.6" font-weight="800" text-anchor="middle">104</text>
+<text x="451.5" y="259" fill="#f1f5f9" font-size="10.2" font-weight="800" text-anchor="middle">#90</text>
+<text x="451.5" y="271" fill="#94a3b8" font-size="8.8" text-anchor="middle">21K 낙하</text>
+<rect x="508.7" y="234.3" width="19" height="9.7" rx="3" fill="#10b981"/>
+<text x="518.2" y="230.3" fill="#34d399" font-size="8.6" font-weight="800" text-anchor="middle">6.7</text>
+<rect x="531.7" y="224.3" width="19" height="19.7" rx="3" fill="#38bdf8"/>
+<text x="541.2" y="220.3" fill="#7dd3fc" font-size="8.6" font-weight="800" text-anchor="middle">13.6</text>
+<rect x="554.7" y="72.1" width="19" height="171.9" rx="3" fill="#f43f5e"/>
+<text x="564.2" y="68.1" fill="#fda4af" font-size="8.6" font-weight="800" text-anchor="middle">118</text>
+<text x="541.2" y="259" fill="#f1f5f9" font-size="10.2" font-weight="800" text-anchor="middle">#91</text>
+<text x="541.2" y="271" fill="#94a3b8" font-size="8.8" text-anchor="middle">21K 폭발</text>
+</svg>
+      <svg viewBox="0 0 602 286" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%;display:block;">
+<rect x="0" y="0" width="602" height="286" rx="12" fill="#0d1526" stroke="#1e293b"/>
+<text x="15" y="22" fill="#f1f5f9" font-size="13" font-weight="800">② ISM 6종 스폰 Build 시간 (ms · 1프레임 스터터 직결)</text>
+<text x="15" y="37" fill="#94a3b8" font-size="10.2">FHavokInstancedBodyBatch 일괄 생성으로 Stock 대비 GM 5.25× 단축</text>
+<line x1="48" y1="244.0" x2="586" y2="244.0" stroke="#1e293b" stroke-width="1"/>
+<text x="42" y="247.5" fill="#94a3b8" font-size="9.5" text-anchor="end">0</text>
+<line x1="48" y1="195.0" x2="586" y2="195.0" stroke="#1e293b" stroke-width="1"/>
+<text x="42" y="198.5" fill="#94a3b8" font-size="9.5" text-anchor="end">45</text>
+<line x1="48" y1="146.0" x2="586" y2="146.0" stroke="#1e293b" stroke-width="1"/>
+<text x="42" y="149.5" fill="#94a3b8" font-size="9.5" text-anchor="end">90</text>
+<line x1="48" y1="97.0" x2="586" y2="97.0" stroke="#1e293b" stroke-width="1"/>
+<text x="42" y="100.5" fill="#94a3b8" font-size="9.5" text-anchor="end">135</text>
+<line x1="48" y1="48.0" x2="586" y2="48.0" stroke="#1e293b" stroke-width="1"/>
+<text x="42" y="51.5" fill="#94a3b8" font-size="9.5" text-anchor="end">180</text>
+<line x1="48" y1="207.7" x2="586" y2="207.7" stroke="#fbbf24" stroke-width="1.2" stroke-dasharray="4 3" opacity="0.85"/>
+<line x1="458" y1="19" x2="480" y2="19" stroke="#fbbf24" stroke-width="1.6" stroke-dasharray="4 2"/>
+<text x="486" y="22.5" fill="#fbbf24" font-size="9.6" font-weight="800" text-anchor="start">30Hz 1프레임 33.3ms</text>
+<rect x="60.3" y="243.1" width="19" height="2.5" rx="3" fill="#10b981"/>
+<text x="69.8" y="239.1" fill="#34d399" font-size="8.6" font-weight="800" text-anchor="middle">0.84</text>
+<rect x="83.3" y="240.2" width="19" height="3.8" rx="3" fill="#38bdf8"/>
+<text x="92.8" y="236.2" fill="#7dd3fc" font-size="8.6" font-weight="800" text-anchor="middle">3.5</text>
+<rect x="106.3" y="240.4" width="19" height="3.6" rx="3" fill="#f43f5e"/>
+<text x="115.8" y="236.4" fill="#fda4af" font-size="8.6" font-weight="800" text-anchor="middle">3.3</text>
+<text x="92.8" y="259" fill="#f1f5f9" font-size="10.2" font-weight="800" text-anchor="middle">#86</text>
+<text x="92.8" y="271" fill="#94a3b8" font-size="8.8" text-anchor="middle">629 낙하</text>
+<rect x="150.0" y="243.0" width="19" height="2.5" rx="3" fill="#10b981"/>
+<text x="159.5" y="239.0" fill="#34d399" font-size="8.6" font-weight="800" text-anchor="middle">0.88</text>
+<rect x="173.0" y="239.9" width="19" height="4.1" rx="3" fill="#38bdf8"/>
+<text x="182.5" y="235.9" fill="#7dd3fc" font-size="8.6" font-weight="800" text-anchor="middle">3.8</text>
+<rect x="196.0" y="240.3" width="19" height="3.7" rx="3" fill="#f43f5e"/>
+<text x="205.5" y="236.3" fill="#fda4af" font-size="8.6" font-weight="800" text-anchor="middle">3.4</text>
+<text x="182.5" y="259" fill="#f1f5f9" font-size="10.2" font-weight="800" text-anchor="middle">#87</text>
+<text x="182.5" y="271" fill="#94a3b8" font-size="8.8" text-anchor="middle">629 폭발</text>
+<rect x="239.7" y="239.5" width="19" height="4.5" rx="3" fill="#10b981"/>
+<text x="249.2" y="235.5" fill="#34d399" font-size="8.6" font-weight="800" text-anchor="middle">4.1</text>
+<rect x="262.7" y="214.8" width="19" height="29.2" rx="3" fill="#38bdf8"/>
+<text x="272.2" y="210.8" fill="#7dd3fc" font-size="8.6" font-weight="800" text-anchor="middle">27</text>
+<rect x="285.7" y="217.1" width="19" height="26.9" rx="3" fill="#f43f5e"/>
+<text x="295.2" y="213.1" fill="#fda4af" font-size="8.6" font-weight="800" text-anchor="middle">25</text>
+<text x="272.2" y="259" fill="#f1f5f9" font-size="10.2" font-weight="800" text-anchor="middle">#88</text>
+<text x="272.2" y="271" fill="#94a3b8" font-size="8.8" text-anchor="middle">4.1K 낙하</text>
+<rect x="329.3" y="239.0" width="19" height="5.0" rx="3" fill="#10b981"/>
+<text x="338.8" y="235.0" fill="#34d399" font-size="8.6" font-weight="800" text-anchor="middle">4.6</text>
+<rect x="352.3" y="213.9" width="19" height="30.1" rx="3" fill="#38bdf8"/>
+<text x="361.8" y="209.9" fill="#7dd3fc" font-size="8.6" font-weight="800" text-anchor="middle">28</text>
+<rect x="375.3" y="220.3" width="19" height="23.7" rx="3" fill="#f43f5e"/>
+<text x="384.8" y="216.3" fill="#fda4af" font-size="8.6" font-weight="800" text-anchor="middle">22</text>
+<text x="361.8" y="259" fill="#f1f5f9" font-size="10.2" font-weight="800" text-anchor="middle">#89</text>
+<text x="361.8" y="271" fill="#94a3b8" font-size="8.8" text-anchor="middle">4.1K 폭발</text>
+<rect x="419.0" y="210.3" width="19" height="33.7" rx="3" fill="#10b981"/>
+<text x="428.5" y="206.3" fill="#34d399" font-size="8.6" font-weight="800" text-anchor="middle">31</text>
+<rect x="442.0" y="74.9" width="19" height="169.1" rx="3" fill="#38bdf8"/>
+<text x="451.5" y="70.9" fill="#7dd3fc" font-size="8.6" font-weight="800" text-anchor="middle">155</text>
+<rect x="465.0" y="122.3" width="19" height="121.7" rx="3" fill="#f43f5e"/>
+<text x="474.5" y="118.3" fill="#fda4af" font-size="8.6" font-weight="800" text-anchor="middle">112</text>
+<text x="451.5" y="259" fill="#f1f5f9" font-size="10.2" font-weight="800" text-anchor="middle">#90</text>
+<text x="451.5" y="271" fill="#94a3b8" font-size="8.8" text-anchor="middle">21K 낙하</text>
+<rect x="508.7" y="221.2" width="19" height="22.8" rx="3" fill="#10b981"/>
+<text x="518.2" y="217.2" fill="#34d399" font-size="8.6" font-weight="800" text-anchor="middle">21</text>
+<rect x="531.7" y="111.9" width="19" height="132.1" rx="3" fill="#38bdf8"/>
+<text x="541.2" y="107.9" fill="#7dd3fc" font-size="8.6" font-weight="800" text-anchor="middle">121</text>
+<rect x="554.7" y="112.6" width="19" height="131.4" rx="3" fill="#f43f5e"/>
+<text x="564.2" y="108.6" fill="#fda4af" font-size="8.6" font-weight="800" text-anchor="middle">121</text>
+<text x="541.2" y="259" fill="#f1f5f9" font-size="10.2" font-weight="800" text-anchor="middle">#91</text>
+<text x="541.2" y="271" fill="#94a3b8" font-size="8.8" text-anchor="middle">21K 폭발</text>
+</svg>
+    </div>
+    <div class="tbl-wrap">
+      <table class="mtbl">
+        <thead>
+          <tr>
+            <th class="tl">대표 대규모 씬 (ISM 6종 + Heavy 4종)</th>
+            <th>바디 수</th>
+            <th>개선 Step</th><th>Stock Step</th><th>Chaos Step</th>
+            <th>vs Stock</th><th>vs Chaos</th>
+            <th>Build (개선 / Stock)</th>
+            <th>Peak (개선 / Chaos)</th>
+            <th>RAM (개선 / Chaos)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td class='tl'><strong>#86 ISM 복셀 낙하 (소규모 · 629 박스)</strong></td><td>630</td><td class='opt'><strong>0.698</strong></td><td class='stk'>0.951</td><td class='chs'>3.266</td><td class='opt'><strong>1.36×</strong></td><td class='opt'><strong>4.68×</strong></td><td class='opt'><strong>0.8</strong> <span class='sub'>/ 3.5 (4.2×)</span></td><td class='opt'>1.1 <span class='sub'>/ 7</span></td><td><strong>491</strong> <span class='sub'>/ 615</span></td></tr>
+<tr><td class='tl'><strong>#87 ISM 복셀 폭발 (소규모 · 629 박스)</strong></td><td>630</td><td class='opt'><strong>0.696</strong></td><td class='stk'>1.041</td><td class='chs'>3.223</td><td class='opt'><strong>1.50×</strong></td><td class='opt'><strong>4.63×</strong></td><td class='opt'><strong>0.9</strong> <span class='sub'>/ 3.8 (4.4×)</span></td><td class='opt'>1.3 <span class='sub'>/ 8</span></td><td><strong>492</strong> <span class='sub'>/ 616</span></td></tr>
+<tr><td class='tl'><strong>#88 ISM 복셀 낙하 (중규모 · 4,149 박스)</strong></td><td>4,150</td><td class='opt'><strong>1.557</strong></td><td class='stk'>3.346</td><td class='chs'>19.942</td><td class='opt'><strong>2.15×</strong></td><td class='opt'><strong>12.81×</strong></td><td class='opt'><strong>4.1</strong> <span class='sub'>/ 26.8 (6.6×)</span></td><td class='opt'>3.8 <span class='sub'>/ 35</span></td><td><strong>488</strong> <span class='sub'>/ 660</span></td></tr>
+<tr style='background:rgba(16,185,129,0.08);'><td class='tl'><strong>#89 ISM 복셀 폭발 (중규모 · 4,149 박스)</strong></td><td>4,150</td><td class='opt'><strong>1.476</strong></td><td class='stk'>3.222</td><td class='chs'>18.419</td><td class='opt'><strong>2.18×</strong></td><td class='opt'><strong>12.48×</strong></td><td class='opt'><strong>4.6</strong> <span class='sub'>/ 27.6 (6.0×)</span></td><td class='opt'>4.0 <span class='sub'>/ 51</span></td><td><strong>488</strong> <span class='sub'>/ 648</span></td></tr>
+<tr style='background:rgba(16,185,129,0.08);'><td class='tl'><strong>#90 ISM 복셀 낙하 (초대규모 · 21,319 박스)</strong></td><td>21,320</td><td class='opt'><strong>6.852</strong></td><td class='stk'>15.126</td><td class='chs'>104.463</td><td class='opt'><strong>2.21×</strong></td><td class='opt'><strong>15.25×</strong></td><td class='opt'><strong>30.9</strong> <span class='sub'>/ 155.3 (5.0×)</span></td><td class='opt'>31.5 <span class='sub'>/ 346</span></td><td><strong>588</strong> <span class='sub'>/ 900</span></td></tr>
+<tr style='background:rgba(16,185,129,0.08);'><td class='tl'><strong>#91 ISM 복셀 폭발 (초대규모 · 21,319 박스)</strong></td><td>21,320</td><td class='opt'><strong>6.696</strong></td><td class='stk'>13.563</td><td class='chs'>118.378</td><td class='opt'><strong>2.03×</strong></td><td class='opt'><strong>17.68×</strong></td><td class='opt'><strong>21.0</strong> <span class='sub'>/ 121.4 (5.8×)</span></td><td class='opt'>33.9 <span class='sub'>/ 337</span></td><td><strong>624</strong> <span class='sub'>/ 956</span></td></tr>
+<tr><td class='tl'><strong>#34 고층 피라미드 (대규모)</strong></td><td>4,651</td><td class='opt'><strong>1.203</strong></td><td class='stk'>1.959</td><td class='chs'>10.193</td><td class='opt'><strong>1.63×</strong></td><td class='opt'><strong>8.47×</strong></td><td class='opt'><strong>20.9</strong> <span class='sub'>/ 21.2 (1.0×)</span></td><td class='opt'>2.8 <span class='sub'>/ 80</span></td><td><strong>460</strong> <span class='sub'>/ 520</span></td></tr>
+<tr><td class='tl'><strong>#41 대량 박스 바구니 낙하</strong></td><td>3,205</td><td class='opt'><strong>1.037</strong></td><td class='stk'>1.632</td><td class='chs'>9.756</td><td class='opt'><strong>1.57×</strong></td><td class='opt'><strong>9.41×</strong></td><td class='opt'><strong>15.8</strong> <span class='sub'>/ 16.6 (1.1×)</span></td><td class='opt'>2.1 <span class='sub'>/ 35</span></td><td><strong>469</strong> <span class='sub'>/ 535</span></td></tr>
+<tr><td class='tl'><strong>#55 장축 회전 체인 군집 (대규모)</strong></td><td>4,001</td><td class='opt'><strong>1.242</strong></td><td class='stk'>2.193</td><td class='chs'>7.793</td><td class='opt'><strong>1.77×</strong></td><td class='opt'><strong>6.28×</strong></td><td class='opt'><strong>23.3</strong> <span class='sub'>/ 23.7 (1.0×)</span></td><td class='opt'>2.8 <span class='sub'>/ 77</span></td><td><strong>479</strong> <span class='sub'>/ 646</span></td></tr>
+<tr><td class='tl'><strong>#77 대규모 래그돌 군중</strong></td><td>2,210</td><td class='opt'><strong>1.131</strong></td><td class='stk'>1.789</td><td class='chs'>5.983</td><td class='opt'><strong>1.58×</strong></td><td class='opt'><strong>5.29×</strong></td><td class='opt'><strong>25.2</strong> <span class='sub'>/ 31.6 (1.3×)</span></td><td class='opt'>2.8 <span class='sub'>/ 18</span></td><td><strong>495</strong> <span class='sub'>/ 671</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="takeaway">
+    <div><strong>대규모 부하 판정:</strong> 21,320 바디(#90/#91)에서 <span class="hl-opt">Havok(개선) 6.7~6.9ms (Build 21~31ms)</span> — <span class="hl-chs">Chaos 104~118ms (Peak 346ms · 956MB)</span></div>
+    <span class="meta">ISM Sync GM: Stock 0.226ms → 개선 0.072ms (3.11×↓)</span>
+  </div>
+</section>
+</div>
+
+<!-- SLIDE 4 -->
+<div class="slide-wrap" id="s4">
+<section class="slide">
+  <div class="sh">
+    <div class="sh-left">
+      <span class="badge"><svg class="os-ico" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="#38bdf8" d="M3 5.55L10.35 4.5v7.15H3V5.55zm8.25-1.18L21 3v8.65h-9.75V4.37zM3 12.55h7.35v7.1L3 18.6v-6.05zm8.25 0H21V21l-9.75-1.38v-7.07z"/></svg> 메모리 · 히치 · 안정성 · PR #283</span>
+      <h2 class="sh-title">자원 효율, 8.0초 결정론 안정성 및 PR #283 10커밋 요약</h2>
+    </div>
+    <span class="pg">04 / 09</span>
+  </div>
+  <div class="body">
+    <div class="s4-grid">
+      <div style="height:100%;min-height:0;">
+        <svg viewBox="0 0 610 520" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%;display:block;">
+<rect x="0" y="0" width="610" height="520" rx="12" fill="#0d1526" stroke="#1e293b"/>
+<text x="16" y="23" fill="#f1f5f9" font-size="13" font-weight="800">① 부하 규모별 Peak Working Set 메모리 (MB · 괄호 순증 ΔMB)</text>
+<line x1="54" y1="227.0" x2="592" y2="227.0" stroke="#1e293b" stroke-width="1"/>
+<text x="48" y="230.5" fill="#94a3b8" font-size="9.5" text-anchor="end">0</text>
+<line x1="54" y1="183.0" x2="592" y2="183.0" stroke="#1e293b" stroke-width="1"/>
+<text x="48" y="186.5" fill="#94a3b8" font-size="9.5" text-anchor="end">250</text>
+<line x1="54" y1="138.9" x2="592" y2="138.9" stroke="#1e293b" stroke-width="1"/>
+<text x="48" y="142.4" fill="#94a3b8" font-size="9.5" text-anchor="end">500</text>
+<line x1="54" y1="94.9" x2="592" y2="94.9" stroke="#1e293b" stroke-width="1"/>
+<text x="48" y="98.4" fill="#94a3b8" font-size="9.5" text-anchor="end">750</text>
+<line x1="54" y1="50.8" x2="592" y2="50.8" stroke="#1e293b" stroke-width="1"/>
+<text x="48" y="54.3" fill="#94a3b8" font-size="9.5" text-anchor="end">1000</text>
+<rect x="69.8" y="146.0" width="22" height="81.0" rx="3" fill="#10b981"/>
+<text x="80.8" y="134.0" fill="#34d399" font-size="8.8" font-weight="800" text-anchor="middle">460</text>
+<text x="80.8" y="143.5" fill="#94a3b8" font-size="7.6" text-anchor="middle">+89</text>
+<rect x="96.8" y="146.3" width="22" height="80.7" rx="3" fill="#38bdf8"/>
+<text x="107.8" y="134.3" fill="#7dd3fc" font-size="8.8" font-weight="800" text-anchor="middle">458</text>
+<text x="107.8" y="143.8" fill="#94a3b8" font-size="7.6" text-anchor="middle">+86</text>
+<rect x="123.8" y="135.4" width="22" height="91.6" rx="3" fill="#f43f5e"/>
+<text x="134.8" y="123.4" fill="#fda4af" font-size="8.8" font-weight="800" text-anchor="middle">520</text>
+<text x="134.8" y="132.9" fill="#94a3b8" font-size="7.6" text-anchor="middle">+161</text>
+<text x="107.8" y="241" fill="#f1f5f9" font-size="9.5" font-weight="800" text-anchor="middle">#34 피라미드</text>
+<text x="107.8" y="252" fill="#94a3b8" font-size="8.3" text-anchor="middle">(4,651체)</text>
+<rect x="177.4" y="139.8" width="22" height="87.2" rx="3" fill="#10b981"/>
+<text x="188.4" y="127.8" fill="#34d399" font-size="8.8" font-weight="800" text-anchor="middle">495</text>
+<text x="188.4" y="137.3" fill="#94a3b8" font-size="7.6" text-anchor="middle">+124</text>
+<rect x="204.4" y="141.0" width="22" height="86.0" rx="3" fill="#38bdf8"/>
+<text x="215.4" y="129.0" fill="#7dd3fc" font-size="8.8" font-weight="800" text-anchor="middle">488</text>
+<text x="215.4" y="138.5" fill="#94a3b8" font-size="7.6" text-anchor="middle">+116</text>
+<rect x="231.4" y="108.7" width="22" height="118.3" rx="3" fill="#f43f5e"/>
+<text x="242.4" y="96.7" fill="#fda4af" font-size="8.8" font-weight="800" text-anchor="middle">671</text>
+<text x="242.4" y="106.2" fill="#94a3b8" font-size="7.6" text-anchor="middle">+313</text>
+<text x="215.4" y="241" fill="#f1f5f9" font-size="9.5" font-weight="800" text-anchor="middle">#77 래그돌</text>
+<text x="215.4" y="252" fill="#94a3b8" font-size="8.3" text-anchor="middle">(2,205체)</text>
+<rect x="285.0" y="141.1" width="22" height="85.9" rx="3" fill="#10b981"/>
+<text x="296.0" y="129.1" fill="#34d399" font-size="8.8" font-weight="800" text-anchor="middle">488</text>
+<text x="296.0" y="138.6" fill="#94a3b8" font-size="7.6" text-anchor="middle">+117</text>
+<rect x="312.0" y="141.7" width="22" height="85.3" rx="3" fill="#38bdf8"/>
+<text x="323.0" y="129.7" fill="#7dd3fc" font-size="8.8" font-weight="800" text-anchor="middle">484</text>
+<text x="323.0" y="139.2" fill="#94a3b8" font-size="7.6" text-anchor="middle">+112</text>
+<rect x="339.0" y="112.8" width="22" height="114.2" rx="3" fill="#f43f5e"/>
+<text x="350.0" y="100.8" fill="#fda4af" font-size="8.8" font-weight="800" text-anchor="middle">648</text>
+<text x="350.0" y="110.3" fill="#94a3b8" font-size="7.6" text-anchor="middle">+289</text>
+<text x="323.0" y="241" fill="#f1f5f9" font-size="9.5" font-weight="800" text-anchor="middle">#89 ISM 4.1K</text>
+<text x="323.0" y="252" fill="#94a3b8" font-size="8.3" text-anchor="middle">(4,150체)</text>
+<rect x="392.6" y="123.4" width="22" height="103.6" rx="3" fill="#10b981"/>
+<text x="403.6" y="111.4" fill="#34d399" font-size="8.8" font-weight="800" text-anchor="middle">588</text>
+<text x="403.6" y="120.9" fill="#94a3b8" font-size="7.6" text-anchor="middle">+217</text>
+<rect x="419.6" y="113.1" width="22" height="113.9" rx="3" fill="#38bdf8"/>
+<text x="430.6" y="101.1" fill="#7dd3fc" font-size="8.8" font-weight="800" text-anchor="middle">646</text>
+<text x="430.6" y="110.6" fill="#94a3b8" font-size="7.6" text-anchor="middle">+274</text>
+<rect x="446.6" y="68.4" width="22" height="158.6" rx="3" fill="#f43f5e"/>
+<text x="457.6" y="56.4" fill="#fda4af" font-size="8.8" font-weight="800" text-anchor="middle">900</text>
+<text x="457.6" y="65.9" fill="#94a3b8" font-size="7.6" text-anchor="middle">+541</text>
+<text x="430.6" y="241" fill="#f1f5f9" font-size="9.5" font-weight="800" text-anchor="middle">#90 ISM 21K</text>
+<text x="430.6" y="252" fill="#94a3b8" font-size="8.3" text-anchor="middle">(21,320체)</text>
+<rect x="500.2" y="117.0" width="22" height="110.0" rx="3" fill="#10b981"/>
+<text x="511.2" y="105.0" fill="#34d399" font-size="8.8" font-weight="800" text-anchor="middle">624</text>
+<text x="511.2" y="114.5" fill="#94a3b8" font-size="7.6" text-anchor="middle">+254</text>
+<rect x="527.2" y="105.2" width="22" height="121.8" rx="3" fill="#38bdf8"/>
+<text x="538.2" y="93.2" fill="#7dd3fc" font-size="8.8" font-weight="800" text-anchor="middle">691</text>
+<text x="538.2" y="102.7" fill="#94a3b8" font-size="7.6" text-anchor="middle">+319</text>
+<rect x="554.2" y="58.5" width="22" height="168.5" rx="3" fill="#f43f5e"/>
+<text x="565.2" y="46.5" fill="#fda4af" font-size="8.8" font-weight="800" text-anchor="middle">956</text>
+<text x="565.2" y="56.0" fill="#94a3b8" font-size="7.6" text-anchor="middle">+598</text>
+<text x="538.2" y="241" fill="#f1f5f9" font-size="9.5" font-weight="800" text-anchor="middle">#91 ISM 21K</text>
+<text x="538.2" y="252" fill="#94a3b8" font-size="8.3" text-anchor="middle">(21,320체)</text>
+<line x1="16" y1="268" x2="594" y2="268" stroke="#1e293b" stroke-width="1"/>
+<text x="16" y="290" fill="#f1f5f9" font-size="13" font-weight="800">② 최악 프레임 스텝 피크(Step Peak ms · 히치·프레임 드랍 억제)</text>
+<line x1="54" y1="480.0" x2="592" y2="480.0" stroke="#1e293b" stroke-width="1"/>
+<text x="48" y="483.5" fill="#94a3b8" font-size="9.5" text-anchor="end">0</text>
+<line x1="54" y1="434.7" x2="592" y2="434.7" stroke="#1e293b" stroke-width="1"/>
+<text x="48" y="438.2" fill="#94a3b8" font-size="9.5" text-anchor="end">100</text>
+<line x1="54" y1="389.5" x2="592" y2="389.5" stroke="#1e293b" stroke-width="1"/>
+<text x="48" y="393.0" fill="#94a3b8" font-size="9.5" text-anchor="end">200</text>
+<line x1="54" y1="344.2" x2="592" y2="344.2" stroke="#1e293b" stroke-width="1"/>
+<text x="48" y="347.7" fill="#94a3b8" font-size="9.5" text-anchor="end">300</text>
+<line x1="54" y1="472.5" x2="592" y2="472.5" stroke="#fbbf24" stroke-width="1.1" stroke-dasharray="4 3" opacity="0.85"/>
+<line x1="476" y1="286" x2="498" y2="286" stroke="#fbbf24" stroke-width="1.6" stroke-dasharray="4 2"/>
+<text x="504" y="289.5" fill="#fbbf24" font-size="9.2" font-weight="800" text-anchor="start">60Hz (16.7ms)</text>
+<rect x="69.8" y="479.6" width="22" height="2.5" rx="3" fill="#10b981"/>
+<text x="80.8" y="476.1" fill="#34d399" font-size="8.6" font-weight="800" text-anchor="middle">0.9</text>
+<rect x="96.8" y="479.3" width="22" height="2.5" rx="3" fill="#38bdf8"/>
+<text x="107.8" y="475.8" fill="#7dd3fc" font-size="8.6" font-weight="800" text-anchor="middle">1.5</text>
+<rect x="123.8" y="477.4" width="22" height="2.6" rx="3" fill="#f43f5e"/>
+<text x="134.8" y="473.9" fill="#fda4af" font-size="8.6" font-weight="800" text-anchor="middle">5.7</text>
+<text x="107.8" y="495" fill="#f1f5f9" font-size="9.4" font-weight="800" text-anchor="middle">전 92-TC GM</text>
+<rect x="177.4" y="478.7" width="22" height="2.5" rx="3" fill="#10b981"/>
+<text x="188.4" y="475.2" fill="#34d399" font-size="8.6" font-weight="800" text-anchor="middle">2.8</text>
+<rect x="204.4" y="477.5" width="22" height="2.5" rx="3" fill="#38bdf8"/>
+<text x="215.4" y="474.0" fill="#7dd3fc" font-size="8.6" font-weight="800" text-anchor="middle">5.6</text>
+<rect x="231.4" y="443.6" width="22" height="36.4" rx="3" fill="#f43f5e"/>
+<text x="242.4" y="440.1" fill="#fda4af" font-size="8.6" font-weight="800" text-anchor="middle">80</text>
+<text x="215.4" y="495" fill="#f1f5f9" font-size="9.4" font-weight="800" text-anchor="middle">#34 피라미드</text>
+<rect x="285.0" y="478.7" width="22" height="2.5" rx="3" fill="#10b981"/>
+<text x="296.0" y="475.2" fill="#34d399" font-size="8.6" font-weight="800" text-anchor="middle">2.8</text>
+<rect x="312.0" y="478.1" width="22" height="2.5" rx="3" fill="#38bdf8"/>
+<text x="323.0" y="474.6" fill="#7dd3fc" font-size="8.6" font-weight="800" text-anchor="middle">4.2</text>
+<rect x="339.0" y="445.1" width="22" height="34.9" rx="3" fill="#f43f5e"/>
+<text x="350.0" y="441.6" fill="#fda4af" font-size="8.6" font-weight="800" text-anchor="middle">77</text>
+<text x="323.0" y="495" fill="#f1f5f9" font-size="9.4" font-weight="800" text-anchor="middle">#55 회전체인</text>
+<rect x="392.6" y="465.8" width="22" height="14.2" rx="3" fill="#10b981"/>
+<text x="403.6" y="462.3" fill="#34d399" font-size="8.6" font-weight="800" text-anchor="middle">31</text>
+<rect x="419.6" y="452.4" width="22" height="27.6" rx="3" fill="#38bdf8"/>
+<text x="430.6" y="448.9" fill="#7dd3fc" font-size="8.6" font-weight="800" text-anchor="middle">61</text>
+<rect x="446.6" y="323.2" width="22" height="156.8" rx="3" fill="#f43f5e"/>
+<text x="457.6" y="319.7" fill="#fda4af" font-size="8.6" font-weight="800" text-anchor="middle">346</text>
+<text x="430.6" y="495" fill="#f1f5f9" font-size="9.4" font-weight="800" text-anchor="middle">#90 21K낙하</text>
+<rect x="500.2" y="464.7" width="22" height="15.3" rx="3" fill="#10b981"/>
+<text x="511.2" y="461.2" fill="#34d399" font-size="8.6" font-weight="800" text-anchor="middle">34</text>
+<rect x="527.2" y="458.4" width="22" height="21.6" rx="3" fill="#38bdf8"/>
+<text x="538.2" y="454.9" fill="#7dd3fc" font-size="8.6" font-weight="800" text-anchor="middle">48</text>
+<rect x="554.2" y="327.3" width="22" height="152.7" rx="3" fill="#f43f5e"/>
+<text x="565.2" y="323.8" fill="#fda4af" font-size="8.6" font-weight="800" text-anchor="middle">337</text>
+<text x="538.2" y="495" fill="#f1f5f9" font-size="9.4" font-weight="800" text-anchor="middle">#91 21K폭발</text>
+<rect x="150" y="505" width="10" height="8" rx="2" fill="#10b981"/>
+<text x="164" y="512" fill="#94a3b8" font-size="9.8" font-weight="700">Havok(개선)</text>
+<rect x="275" y="505" width="10" height="8" rx="2" fill="#38bdf8"/>
+<text x="289" y="512" fill="#94a3b8" font-size="9.8" font-weight="700">Havok(Stock)</text>
+<rect x="405" y="505" width="10" height="8" rx="2" fill="#f43f5e"/>
+<text x="419" y="512" fill="#94a3b8" font-size="9.8" font-weight="700">UE-Chaos</text>
+</svg>
+      </div>
+      <div class="verdict-col">
+        <div class="vcard" style="border-color:rgba(16,185,129,0.55);">
+          <h3><span>1. 8.0초 결정론 안정성 (480 ticks · Sleep:OFF)</span><span class="pill pill-g">Stock 대비 열화 0</span></h3>
+          <table class="ctbl">
+            <thead>
+              <tr><th class="tl">엔진</th><th>PASS</th><th>NaN</th><th>Escaped</th><th>총 관통(Tunnel)</th><th>비고</th></tr>
+            </thead>
+            <tbody>
+              <tr style="background:rgba(16,185,129,0.1);"><td class="tl"><strong>Havok(개선)</strong></td><td class="opt"><strong>87/92</strong></td><td class="opt">0</td><td class="opt">0</td><td>2,894</td><td class="opt">Stock과 동일 5종 외 전량 PASS</td></tr>
+              <tr><td class="tl">Havok(Stock)</td><td class="stk">87/92</td><td>0</td><td>0</td><td>2,883</td><td>#49,#50,#63,#64,#76 동일</td></tr>
+              <tr><td class="tl">UE-Chaos</td><td class="chs">82/92</td><td>0</td><td>0</td><td class="chs">3,563</td><td class="chs">추가 실패 5종(#12,#42,#48,#60,#61)</td></tr>
+            </tbody>
+          </table>
+          <p style="font-size:10px;color:#94a3b8;margin-top:5px;">※ Havok 공통 5종 중 #63/#64는 얇은 Triangle Soup 낙하, #76은 Overlap 바닥 통과 의도 테스트, #49/#50은 100배 질량비 낙하입니다.</p>
+        </div>
+
+        <div class="vcard" style="border-color:rgba(56,189,248,0.5);flex:1;">
+          <h3><span>2. PR #283 핵심 최적화 10커밋 (Stage 2 ~ 10.1)</span><span class="pill pill-b">엔진 20파일</span></h3>
+          <table class="ctbl" style="font-size:10.1px;">
+            <thead>
+              <tr><th class="tl" style="width:92px">단계</th><th class="tl">핵심 변경 및 검증된 효과</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="tl"><strong>Stage 2</strong></td><td class="tl"><code>FHavokInstancedBodyBatch</code> 일괄 생성·증분 더티 ISM 갱신 (Build <strong>5.25×</strong>)</td></tr>
+              <tr><td class="tl"><strong>Stage 3</strong></td><td class="tl"><code>SyncMultiThreadedStep</code> 직접 MT 스텝으로 프레임당 <code>CloneWorld</code> 제거</td></tr>
+              <tr><td class="tl"><strong>Stage 4</strong></td><td class="tl">ModificationTracker 비활성·Splitter 32·WorkStealing 0·비스텝 O(1) 스킵</td></tr>
+              <tr><td class="tl"><strong>Stage 5–6</strong></td><td class="tl">Win64 Shipping <code>NO_LOGGING</code> 호환, 스레드(1T/MT)·Sleep 런타임 전환</td></tr>
+              <tr><td class="tl"><strong>Chaos C1–8</strong></td><td class="tl">Chaos 스택·솔버 병렬화 및 O(N²) 제거 (강화된 Chaos 기준선으로 공정 비교)</td></tr>
+              <tr><td class="tl"><strong>Stage 7–8</strong></td><td class="tl">3-스피어 STATIC 부분 슬립, SIMD 행렬 패킹(Sync <strong>3.11×</strong>), 필터/큐 최적화</td></tr>
+              <tr><td class="tl"><strong>Stage 9</strong></td><td class="tl">동적 스레드 스케일링(64), <code>OnEndStep</code> O(1) 스킵, <code>m_secondaryWorld</code> 축소</td></tr>
+              <tr><td class="tl"><strong>Stage 10–10.1</strong></td><td class="tl">경량 1T 무락 TaskQueue(최대 <strong>3.10×</strong>), CVar 4종 SDK 기본값 복원·런타임 적용</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="takeaway">
+    <div><strong>메모리 &amp; 안정성 결론:</strong> <span class="hl-opt">Peak RAM 624MB (Chaos 956MB 대비 -332MB · Stock 691MB 대비 -67MB)</span>, 안정성 열화 0건(87/92 PASS = Stock 동등)</div>
+    <span class="meta">PR #283 · sbx/client-monorepo · CI 9/9 PASS</span>
+  </div>
+</section>
+</div>
+
+<!-- SLIDE 5 -->
+<div class="slide-wrap" id="s5">
+<section class="slide">
+  <div class="sh">
+    <div class="sh-left">
+      <span class="badge"><svg class="os-ico" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="#38bdf8" d="M3 5.55L10.35 4.5v7.15H3V5.55zm8.25-1.18L21 3v8.65h-9.75V4.37zM3 12.55h7.35v7.1L3 18.6v-6.05zm8.25 0H21V21l-9.75-1.38v-7.07z"/></svg> 실렌더링 증거 &amp; 대시보드 검증</span>
+      <h2 class="sh-title">Win64 DX11 실측 화면 (#91 · 21,319체) 및 92-TC 대시보드 검증</h2>
+    </div>
+    <span class="pg">05 / 09</span>
+  </div>
+  <div class="body">
+    <div class="s5-rows">
+      <div class="s5-top">
+        <div class="scard" style="border-color:rgba(16,185,129,0.72);">
+          <div class="scard-hd">
+            <span class="scard-name" style="color:var(--opt-l);">#91 Havok(개선) · 21,319체</span>
+            <span class="scard-fps" style="color:var(--opt-l);">6.70 ms</span>
+          </div>
+          <div class="scard-imgs">
+            <div class="scard-view"><img src="./img/win_opt_91_view.png" alt="Win64 Havok Opt #91"/></div>
+            <div class="scard-right">
+              <img class="scard-hud" src="./img/win_opt_91_hud.png" alt="Win64 Opt HUD"/>
+              <div class="scard-meta">
+                Step <strong style="color:var(--opt-l);">6.70ms</strong> (vs Chaos <strong>17.7×</strong>)<br/>
+                Build <strong>21.0ms</strong> · Peak <strong>33.9ms</strong><br/>
+                Sync 0.27ms · RAM <strong>624MB</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="scard" style="border-color:rgba(56,189,248,0.65);">
+          <div class="scard-hd">
+            <span class="scard-name" style="color:var(--stk-l);">#91 Havok(Stock) · 21,319체</span>
+            <span class="scard-fps" style="color:var(--stk-l);">13.56 ms</span>
+          </div>
+          <div class="scard-imgs">
+            <div class="scard-view"><img src="./img/win_stk_91_view.png" alt="Win64 Havok Stock #91"/></div>
+            <div class="scard-right">
+              <img class="scard-hud" src="./img/win_stk_91_hud.png" alt="Win64 Stock HUD"/>
+              <div class="scard-meta">
+                Step <strong>13.56ms</strong> (2.03× 느림)<br/>
+                Build <strong style="color:var(--warn);">121.4ms</strong> · Peak 47.7ms<br/>
+                Sync 0.54ms · RAM 691MB
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="scard" style="border-color:rgba(244,63,94,0.75);">
+          <div class="scard-hd">
+            <span class="scard-name" style="color:var(--chs-l);">#91 UE-Chaos · 21,319체</span>
+            <span class="scard-fps" style="color:var(--chs-l);">118.4 ms</span>
+          </div>
+          <div class="scard-imgs">
+            <div class="scard-view"><img src="./img/win_chs_91_view.png" alt="Win64 Chaos #91"/></div>
+            <div class="scard-right">
+              <img class="scard-hud" src="./img/win_chs_91_hud.png" alt="Win64 Chaos HUD"/>
+              <div class="scard-meta">
+                Step <strong style="color:var(--chs-l);">118.4ms</strong> (60Hz 불가)<br/>
+                Build 120.7ms · Peak <strong style="color:var(--chs-l);">337ms</strong><br/>
+                Sync 0.92ms · RAM <strong style="color:var(--chs-l);">956MB</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="s5-bot">
+        <div class="dcard">
+          <div class="dcard-cap"><span>웹 대시보드 검증 ① — 상단 KPI · 3엔진 비교 차트</span><span class="opt">full_92tc_table.html</span></div>
+          <div class="dcard-img"><img src="./evidence/01_top_hero_kpi_chart.png" alt="Dashboard Top"/></div>
+        </div>
+        <div class="dcard">
+          <div class="dcard-cap"><span>웹 대시보드 검증 ② — 전체 92-TC 한글 상세표 (필터·정렬·0오류)</span><span class="opt">92/92 TC PASS</span></div>
+          <div class="dcard-img"><img src="./evidence/04_full_92tc_table.png" alt="Dashboard Table"/></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="takeaway">
+    <div><strong>시각 검증 완료:</strong> Win64 DX11 <span class="hl-opt">Option A 1-Draw 멀티컬러 렌더링</span> 및 92-TC 한글 인터랙티브 대시보드(콘솔 오류 0 · 오버플로우 0) 동시 확인</div>
+    <span class="meta">1280×800 DX11 실렌더링 + 1480×900 웹 실검증</span>
+  </div>
+</section>
+</div>
+
+
+<!-- SLIDE 6 -->
+<div class="slide-wrap" id="s6">
+<section class="slide slide-app">
+  <div class="sh sh-compact">
+    <div class="sh-left">
+      <span class="badge"><svg class="os-ico" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="#38bdf8" d="M3 5.55L10.35 4.5v7.15H3V5.55zm8.25-1.18L21 3v8.65h-9.75V4.37zM3 12.55h7.35v7.1L3 18.6v-6.05zm8.25 0H21V21l-9.75-1.38v-7.07z"/></svg> 부록 · 전체 92-TC 전수 데이터 (00~22)</span>
+      <h2 class="sh-title">Windows 16T 전수 실측표 — #00 ~ #22 (기본·조인트·저층 피라미드)</h2>
+    </div>
+    <span class="pg">06 / 09</span>
+  </div>
+  <div class="app-tbl-wrap">
+    <table class="atbl">
+      <thead>
+        <tr>
+          <th style="width:34px">#</th>
+          <th style="width:82px;text-align:left">카테고리</th>
+          <th style="text-align:left">데모명 (한글)</th>
+          <th style="width:54px">바디</th>
+          <th style="width:62px">Chaos</th>
+          <th style="width:60px">Stock</th>
+          <th style="width:60px">개선</th>
+          <th style="width:54px">vs Stk</th>
+          <th style="width:58px">vs Chs</th>
+          <th style="width:84px">Build (ms)</th>
+          <th style="width:86px">Peak (ms)</th>
+          <th style="width:74px">RAM(MB)</th>
+          <th style="width:46px;text-align:center">안정</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td class='tc-id'>#00</td><td class='tc-cat'>기본</td><td class='tc-nm'>단일 박스 낙하</td><td>2</td><td class='chs'>0.091</td><td class='stk'>0.212</td><td class='opt'><strong>0.068</strong></td><td><span class='mb b-u'>3.10×</span></td><td><span class='mb b-f'>1.33×</span></td><td><span class='sub'>0.2→</span><strong style='color:var(--opt-l)'>0.2</strong></td><td><span class='sub'>0.5→</span><strong>0.2</strong></td><td><strong>396</strong><span class='sub'>/390</span></td><td style='text-align:center'><span style='color:#34d399;font-weight:800;'>PASS</span></td></tr><tr><td class='tc-id'>#01</td><td class='tc-cat'>기본</td><td class='tc-nm'>메시 평면 컨벡스 낙하</td><td>4</td><td class='chs'>0.130</td><td class='stk'>0.224</td><td class='opt'><strong>0.083</strong></td><td><span class='mb b-u'>2.70×</span></td><td><span class='mb b-f'>1.57×</span></td><td><span class='sub'>1.0→</span><strong style='color:var(--opt-l)'>0.9</strong></td><td><span class='sub'>0.4→</span><strong>0.2</strong></td><td><strong>391</strong><span class='sub'>/389</span></td><td style='text-align:center'><span style='color:#34d399;font-weight:800;'>PASS</span></td></tr><tr><td class='tc-id'>#02</td><td class='tc-cat'>기본</td><td class='tc-nm'>반발 계수 비교</td><td>6</td><td class='chs'>0.098</td><td class='stk'>0.208</td><td class='opt'><strong>0.071</strong></td><td><span class='mb b-u'>2.92×</span></td><td><span class='mb b-f'>1.38×</span></td><td><span class='sub'>0.1→</span><strong style='color:var(--opt-l)'>0.2</strong></td><td><span class='sub'>0.3→</span><strong>0.2</strong></td><td><strong>390</strong><span class='sub'>/388</span></td><td style='text-align:center'><span style='color:#34d399;font-weight:800;'>PASS</span></td></tr><tr><td class='tc-id'>#03</td><td class='tc-cat'>기본</td><td class='tc-nm'>큐브 마찰력 비교</td><td>7</td><td class='chs'>0.131</td><td class='stk'>0.202</td><td class='opt'><strong>0.074</strong></td><td><span class='mb b-u'>2.73×</span></td><td><span class='mb b-f'>1.77×</span></td><td><span class='sub'>0.2→</span><strong style='color:var(--opt-l)'>0.1</strong></td><td><span class='sub'>0.3→</span><strong>0.3</strong></td><td><strong>391</strong><span class='sub'>/385</span></td><td style='text-align:center'><span style='color:#34d399;font-weight:800;'>PASS</span></td></tr><tr><td class='tc-id'>#04</td><td class='tc-cat'>기본</td><td class='tc-nm'>판재 마찰력 비교</td><td>7</td><td class='chs'>0.123</td><td class='stk'>0.207</td><td class='opt'><strong>0.080</strong></td><td><span class='mb b-u'>2.58×</span></td><td><span class='mb b-f'>1.54×</span></td><td><span class='sub'>0.1→</span><strong style='color:var(--opt-l)'>0.1</strong></td><td><span class='sub'>0.8→</span><strong>0.6</strong></td><td><strong>390</strong><span class='sub'>/385</span></td><td style='text-align:center'><span style='color:#34d399;font-weight:800;'>PASS</span></td></tr><tr><td class='tc-id'>#05</td><td class='tc-cat'>기본</td><td class='tc-nm'>막대 마찰력 비교</td><td>7</td><td class='chs'>0.123</td><td class='stk'>0.212</td><td class='opt'><strong>0.076</strong></td><td><span class='mb b-u'>2.77×</span></td><td><span class='mb b-f'>1.61×</span></td><td><span class='sub'>0.2→</span><strong style='color:var(--opt-l)'>0.1</strong></td><td><span class='sub'>0.3→</span><strong>0.3</strong></td><td><strong>389</strong><span class='sub'>/385</span></td><td style='text-align:center'><span style='color:#34d399;font-weight:800;'>PASS</span></td></tr><tr><td class='tc-id'>#06</td><td class='tc-cat'>기본</td><td class='tc-nm'>복합 마찰 테스트</td><td>25</td><td class='chs'>0.272</td><td class='stk'>0.223</td><td class='opt'><strong>0.088</strong></td><td><span class='mb b-u'>2.54×</span></td><td><span class='mb b-u'>3.09×</span></td><td><span class='sub'>0.3→</span><strong style='color:var(--opt-l)'>0.2</strong></td><td><span class='sub'>0.7→</span><strong>0.4</strong></td><td><strong>391</strong><span class='sub'>/386</span></td><td style='text-align:center'><span style='color:#34d399;font-weight:800;'>PASS</span></td></tr><tr><td class='tc-id'>#07</td><td class='tc-cat'>기본</td><td class='tc-nm'>경사축 이동 박스</td><td>2</td><td class='chs'>0.096</td><td class='stk'>0.214</td><td class='opt'><strong>0.071</strong></td><td><span class='mb b-u'>3.03×</span></td><td><span class='mb b-f'>1.35×</span></td><td><span class='sub'>0.1→</span><strong style='color:var(--opt-l)'>0.1</strong></td><td><span class='sub'>1.6→</span><strong>0.2</strong></td><td><strong>387</strong><span class='sub'>/377</span></td><td style='text-align:center'><span style='color:#34d399;font-weight:800;'>PASS</span></td></tr><tr><td class='tc-id'>#08</td><td class='tc-cat'>기본</td><td class='tc-nm'>다양한 경사면 마찰</td><td>22</td><td class='chs'>0.176</td><td class='stk'>0.238</td><td class='opt'><strong>0.086</strong></td><td><span class='mb b-u'>2.77×</span></td><td><span class='mb b-f'>2.05×</span></td><td><span class='sub'>0.3→</span><strong style='color:var(--opt-l)'>0.2</strong></td><td><span class='sub'>0.3→</span><strong>0.2</strong></td><td><strong>391</strong><span class='sub'>/382</span></td><td style='text-align:center'><span style='color:#34d399;font-weight:800;'>PASS</span></td></tr><tr><td class='tc-id'>#09</td><td class='tc-cat'>기본</td><td class='tc-nm'>경사 박스 위 활강</td><td>4</td><td class='chs'>0.102</td><td class='stk'>0.214</td><td class='opt'><strong>0.077</strong></td><td><span class='mb b-u'>2.78×</span></td><td><span class='mb b-f'>1.32×</span></td><td><span class='sub'>0.1→</span><strong style='color:var(--opt-l)'>0.1</strong></td><td><span class='sub'>0.3→</span><strong>0.2</strong></td><td><strong>388</strong><span class='sub'>/382</span></td><td style='text-align:center'><span style='color:#34d399;font-weight:800;'>PASS</span></td></tr><tr><td class='tc-id'>#10</td><td class='tc-cat'>기본</td><td class='tc-nm'>경사 평면 위 활강</td><td>3</td><td class='chs'>0.119</td><td class='stk'>0.220</td><td class='opt'><strong>0.079</strong></td><td><span class='mb b-u'>2.81×</span></td><td><span class='mb b-f'>1.51×</span></td><td><span class='sub'>0.2→</span><strong style='color:var(--opt-l)'>0.3</strong></td><td><span class='sub'>0.3→</span><strong>0.6</strong></td><td><strong>388</strong><span class='sub'>/381</span></td><td style='text-align:center'><span style='color:#34d399;font-weight:800;'>PASS</span></td></tr><tr><td class='tc-id'>#11</td><td class='tc-cat'>기본</td><td class='tc-nm'>메시 쐐기 위 활강</td><td>4</td><td class='chs'>0.152</td><td class='stk'>0.213</td><td class='opt'><strong>0.082</strong></td><td><span class='mb b-u'>2.61×</span></td><td><span class='mb b-f'>1.86×</span></td><td><span class='sub'>0.4→</span><strong style='color:var(--opt-l)'>0.3</strong></td><td><span class='sub'>0.3→</span><strong>0.2</strong></td><td><strong>384</strong><span class='sub'>/385</span></td><td style='text-align:center'><span style='color:#34d399;font-weight:800;'>PASS</span></td></tr><tr><td class='tc-id'>#12</td><td class='tc-cat'>기본</td><td class='tc-nm'>관통 복원 테스트</td><td>17</td><td class='chs'>0.174</td><td class='stk'>0.243</td><td class='opt'><strong>0.096</strong></td><td><span class='mb b-u'>2.54×</span></td><td><span class='mb b-f'>1.82×</span></td><td><span class='sub'>0.2→</span><strong style='color:var(--opt-l)'>0.2</strong></td><td><span class='sub'>0.6→</span><strong>0.2</strong></td><td><strong>383</strong><span class='sub'>/382</span></td><td style='text-align:center'><span style='color:#34d399;font-weight:800;'>PASS*</span></td></tr><tr><td class='tc-id'>#13</td><td class='tc-cat'>기본</td><td class='tc-nm'>플런저 압축 (일반)</td><td>102</td><td class='chs'>0.881</td><td class='stk'>0.424</td><td class='opt'><strong>0.351</strong></td><td><span class='mb b-f'>1.21×</span></td><td><span class='mb b-u'>2.51×</span></td><td><span class='sub'>0.8→</span><strong style='color:var(--opt-l)'>0.9</strong></td><td><span class='sub'>1.4→</span><strong>1.1</strong></td><td><strong>392</strong><span class='sub'>/400</span></td><td style='text-align:center'><span style='color:#34d399;font-weight:800;'>PASS</span></td></tr><tr><td class='tc-id'>#14</td><td class='tc-cat'>기본</td><td class='tc-nm'>플런저 압축 (CCD)</td><td>102</td><td class='chs'>1.034</td><td class='stk'>0.433</td><td class='opt'><strong>0.337</strong></td><td><span class='mb b-f'>1.29×</span></td><td><span class='mb b-u'>3.07×</span></td><td><span class='sub'>0.8→</span><strong style='color:var(--opt-l)'>1.0</strong></td><td><span class='sub'>1.7→</span><strong>0.5</strong></td><td><strong>393</strong><span class='sub'>/404</span></td><td style='text-align:center'><span style='color:#34d399;font-weight:800;'>PASS</span></td></tr><tr><td class='tc-id'>#15</td><td class='tc-cat'>조인트</td><td class='tc-nm'>다연결 체인</td><td>31</td><td class='chs'>0.209</td><td class='stk'>0.255</td><td class='opt'><strong>0.117</strong></td><td><span class='mb b-f'>2.18×</span></td><td><span class='mb b-f'>1.80×</span></td><td><span class='sub'>0.3→</span><strong style='color:var(--opt-l)'>0.3</strong></td><td><span class='sub'>1.3→</span><strong>0.8</strong></td><td><strong>386</strong><span class='sub'>/400</span></td><td style='text-align:center'><span style='color:#34d399;font-weight:800;'>PASS</span></td></tr><tr><td class='tc-id'>#16</td><td class='tc-cat'>조인트</td><td class='tc-nm'>다연결 현수교</td><td>42</td><td class='chs'>0.331</td><td class='stk'>0.298</td><td class='opt'><strong>0.147</strong></td><td><span class='mb b-f'>2.03×</span></td><td><span class='mb b-f'>2.25×</span></td><td><span class='sub'>0.4→</span><strong style='color:var(--opt-l)'>0.4</strong></td><td><span class='sub'>0.9→</span><strong>0.3</strong></td><td><strong>388</strong><span class='sub'>/401</span></td><td style='text-align:center'><span style='color:#34d399;font-weight:800;'>PASS</span></td></tr><tr><td class='tc-id'>#17</td><td class='tc-cat'>조인트</td><td class='tc-nm'>슬라이더 크랭크</td><td>5</td><td class='chs'>0.144</td><td class='stk'>0.226</td><td class='opt'><strong>0.083</strong></td><td><span class='mb b-u'>2.71×</span></td><td><span class='mb b-f'>1.73×</span></td><td><span class='sub'>0.2→</span><strong style='color:var(--opt-l)'>0.2</strong></td><td><span class='sub'>0.8→</span><strong>0.2</strong></td><td><strong>387</strong><span class='sub'>/398</span></td><td style='text-align:center'><span style='color:#34d399;font-weight:800;'>PASS</span></td></tr><tr><td class='tc-id'>#18</td><td class='tc-cat'>조인트</td><td class='tc-nm'>경량 로프·고중량 박스</td><td>5</td><td class='chs'>0.128</td><td class='stk'>0.229</td><td class='opt'><strong>0.080</strong></td><td><span class='mb b-u'>2.85×</span></td><td><span class='mb b-f'>1.59×</span></td><td><span class='sub'>0.2→</span><strong style='color:var(--opt-l)'>0.3</strong></td><td><span class='sub'>1.1→</span><strong>0.2</strong></td><td><strong>388</strong><span class='sub'>/399</span></td><td style='text-align:center'><span style='color:#34d399;font-weight:800;'>PASS</span></td></tr><tr><td class='tc-id'>#19</td><td class='tc-cat'>조인트</td><td class='tc-nm'>구형 관절·고중량 진자</td><td>5</td><td class='chs'>0.107</td><td class='stk'>0.220</td><td class='opt'><strong>0.079</strong></td><td><span class='mb b-u'>2.79×</span></td><td><span class='mb b-f'>1.36×</span></td><td><span class='sub'>0.1→</span><strong style='color:var(--opt-l)'>0.1</strong></td><td><span class='sub'>0.2→</span><strong>0.2</strong></td><td><strong>387</strong><span class='sub'>/400</span></td><td style='text-align:center'><span style='color:#34d399;font-weight:800;'>PASS</span></td></tr><tr><td class='tc-id'>#20</td><td class='tc-cat'>성능·피라미드</td><td class='tc-nm'>저층 피라미드 (단일)</td><td>56</td><td class='chs'>0.392</td><td class='stk'>0.302</td><td class='opt'><strong>0.143</strong></td><td><span class='mb b-f'>2.12×</span></td><td><span class='mb b-u'>2.75×</span></td><td><span class='sub'>0.3→</span><strong style='color:var(--opt-l)'>0.5</strong></td><td><span class='sub'>0.7→</span><strong>0.3</strong></td><td><strong>389</strong><span class='sub'>/400</span></td><td style='text-align:center'><span style='color:#34d399;font-weight:800;'>PASS</span></td></tr><tr><td class='tc-id'>#21</td><td class='tc-cat'>성능·피라미드</td><td class='tc-nm'>저층 피라미드 (소수)</td><td>111</td><td class='chs'>0.589</td><td class='stk'>0.370</td><td class='opt'><strong>0.206</strong></td><td><span class='mb b-f'>1.80×</span></td><td><span class='mb b-u'>2.86×</span></td><td><span class='sub'>0.6→</span><strong style='color:var(--opt-l)'>0.6</strong></td><td><span class='sub'>1.2→</span><strong>0.3</strong></td><td><strong>389</strong><span class='sub'>/398</span></td><td style='text-align:center'><span style='color:#34d399;font-weight:800;'>PASS</span></td></tr><tr><td class='tc-id'>#22</td><td class='tc-cat'>성능·피라미드</td><td class='tc-nm'>저층 피라미드 (복수)</td><td>166</td><td class='chs'>0.760</td><td class='stk'>0.482</td><td class='opt'><strong>0.245</strong></td><td><span class='mb b-f'>1.97×</span></td><td><span class='mb b-u'>3.10×</span></td><td><span class='sub'>0.9→</span><strong style='color:var(--opt-l)'>0.8</strong></td><td><span class='sub'>1.9→</span><strong>1.9</strong></td><td><strong>386</strong><span class='sub'>/394</span></td><td style='text-align:center'><span style='color:#34d399;font-weight:800;'>PASS</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="takeaway takeaway-sm">
+    <div><strong>구간 요약 (#00~#22, 23종):</strong> Step GM Chaos <span class="hl-chs">0.199ms</span> / Stock <span class="hl-stk">0.254ms</span> → Havok(개선) <span class="hl-opt">0.106ms</span> (vs Stock <strong>2.40×</strong> · vs Chaos <strong>1.88×</strong>)</div>
+    <span class="meta">PASS*: Chaos 실패·Havok 통과 · 단위 ms/MB · 480 ticks</span>
+  </div>
+</section>
+</div>
+
+
+<!-- SLIDE 7 -->
+<div class="slide-wrap" id="s7">
+<section class="slide slide-app">
+  <div class="sh sh-compact">
+    <div class="sh-left">
+      <span class="badge"><svg class="os-ico" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="#38bdf8" d="M3 5.55L10.35 4.5v7.15H3V5.55zm8.25-1.18L21 3v8.65h-9.75V4.37zM3 12.55h7.35v7.1L3 18.6v-6.05zm8.25 0H21V21l-9.75-1.38v-7.07z"/></svg> 부록 · 전체 92-TC 전수 데이터 (23~45)</span>
+      <h2 class="sh-title">Windows 16T 전수 실측표 — #23 ~ #45 (피라미드·대량 박스·컨벡스)</h2>
+    </div>
+    <span class="pg">07 / 09</span>
+  </div>
+  <div class="app-tbl-wrap">
+    <table class="atbl">
+      <thead>
+        <tr>
+          <th style="width:34px">#</th>
+          <th style="width:82px;text-align:left">카테고리</th>
+          <th style="text-align:left">데모명 (한글)</th>
+          <th style="width:54px">바디</th>
+          <th style="width:62px">Chaos</th>
+          <th style="width:60px">Stock</th>
+          <th style="width:60px">개선</th>
+          <th style="width:54px">vs Stk</th>
+          <th style="width:58px">vs Chs</th>
+          <th style="width:84px">Build (ms)</th>
+          <th style="width:86px">Peak (ms)</th>
+          <th style="width:74px">RAM(MB)</th>
+          <th style="width:46px;text-align:center">안정</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td class='tc-id'>#23</td><td class='tc-cat'>성능·피라미드</td><td class='tc-nm'>저층 피라미드 (다수)</td><td>276</td><td class='chs'>0.970</td><td class='stk'>0.511</td><td class='opt'><strong>0.342</strong></td><td><span class='mb b-f'>1.49×</span></td><td><span class='mb b-u'>2.84×</span></td><td><span class='sub'>1.7→</span><strong style='color:var(--opt-l)'>1.2</strong></td><td><span class='sub'>5.4→</span><strong>2.1</strong></td><td><strong>394</strong><span class='sub'>/399</span></td><td style='text-align:center'><span style='color:#34d399;font-weight:800;'>PASS</span></td></tr><tr><td class='tc-id'>#24</td><td class='tc-cat'>성능·피라미드</td><td class='tc-nm'>저층 피라미드 (대규모)</td><td>551</td><td class='chs'>1.316</td><td class='stk'>0.512</td><td class='opt'><strong>0.453</strong></td><td><span class='mb b-f'>1.13×</span></td><td><span class='mb b-u'>2.91×</span></td><td><span class='sub'>2.6→</span><strong style='color:var(--opt-l)'>3.0</strong></td><td><span class='sub'>6.3→</span><strong>1.0</strong></td><td><strong>405</strong><span class='sub'>/412</span></td><td style='text-align:center'><span style='color:#34d399;font-weight:800;'>PASS</span></td></tr><tr><td class='tc-id'>#25</td><td class='tc-cat'>성능·피라미드</td><td class='tc-nm'>중층 피라미드 (단일)</td><td>211</td><td class='chs'>1.045</td><td class='stk'>0.432</td><td class='opt'><strong>0.277</strong></td><td><span class='mb b-f'>1.56×</span></td><td><span class='mb b-u'>3.78×</span></td><td><span class='sub'>1.0→</span><strong style='color:var(--opt-l)'>1.0</strong></td><td><span class='sub'>3.4→</span><strong>0.6</strong></td><td><strong>404</strong><span class='sub'>/408</span></td><td style='text-align:center'><span style='color:#34d399;font-weight:800;'>PASS</span></td></tr><tr><td class='tc-id'>#26</td><td class='tc-cat'>성능·피라미드</td><td class='tc-nm'>중층 피라미드 (소수)</td><td>421</td><td class='chs'>1.383</td><td class='stk'>0.505</td><td class='opt'><strong>0.403</strong></td><td><span class='mb b-f'>1.25×</span></td><td><span class='mb b-u'>3.43×</span></td><td><span class='sub'>1.9→</span><strong style='color:var(--opt-l)'>1.8</strong></td><td><span class='sub'>3.5→</span><strong>0.7</strong></td><td><strong>401</strong><span class='sub'>/408</span></td><td style='text-align:center'><span style='color:#34d399;font-weight:800;'>PASS</span></td></tr><tr><td class='tc-id'>#27</td><td class='tc-cat'>성능·피라미드</td><td class='tc-nm'>중층 피라미드 (복수)</td><td>631</td><td class='chs'>1.799</td><td class='stk'>0.597</td><td class='opt'><strong>0.467</strong></td><td><span class='mb b-f'>1.28×</span></td><td><span class='mb b-u'>3.85×</span></td><td><span class='sub'>3.0→</span><strong style='color:var(--opt-l)'>2.6</strong></td><td><span class='sub'>5.3→</span><strong>0.9</strong></td><td><strong>415</strong><span class='sub'>/409</span></td><td style='text-align:center'><span style='color:#34d399;font-weight:800;'>PASS</span></td></tr><tr><td class='tc-id'>#28</td><td class='tc-cat'>성능·피라미드</td><td class='tc-nm'>중층 피라미드 (다수)</td><td>1,051</td><td class='chs'>2.647</td><td class='stk'>0.703</td><td class='opt'><strong>0.560</strong></td><td><span class='mb b-f'>1.26×</span></td><td><span class='mb b-u'>4.73×</span></td><td><span class='sub'>4.6→</span><strong style='color:var(--opt-l)'>5.0</strong></td><td><span class='sub'>11.1→</span><strong>1.5</strong></td><td><strong>422</strong><span class='sub'>/420</span></td><td style='text-align:center'><span style='color:#34d399;font-weight:800;'>PASS</span></td></tr><tr><td class='tc-id'>#29</td><td class='tc-cat'>성능·피라미드</td><td class='tc-nm'>중층 피라미드 (대규모)</td><td>2,101</td><td class='chs'>4.084</td><td class='stk'>1.077</td><td class='opt'><strong>0.704</strong></td><td><span class='mb b-f'>1.53×</span></td><td><span class='mb b-u'>5.80×</span></td><td><span class='sub'>10.9→</span><strong style='color:var(--opt-l)'>9.6</strong></td><td><span class='sub'>19.2→</span><strong>2.3</strong></td><td><strong>436</strong><span class='sub'>/456</span></td><td style='text-align:center'><span style='color:#34d399;font-weight:800;'>PASS</span></td></tr><tr><td class='tc-id'>#30</td><td class='tc-cat'>성능·피라미드</td><td class='tc-nm'>고층 피라미드 (단일)</td><td>466</td><td class='chs'>1.987</td><td class='stk'>0.627</td><td class='opt'><strong>0.441</strong></td><td><span class='mb b-f'>1.42×</span></td><td><span class='mb b-u'>4.50×</span></td><td><span class='sub'>2.4→</span><strong style='color:var(--opt-l)'>2.0</strong></td><td><span class='sub'>14.4→</span><strong>0.8</strong></td><td><strong>428</strong><span class='sub'>/428</span></td><td style='text-align:center'><span style='color:#34d399;font-weight:800;'>PASS</span></td></tr><tr><td class='tc-id'>#31</td><td class='tc-cat'>성능·피라미드</td><td class='tc-nm'>고층 피라미드 (소수)</td><td>931</td><td class='chs'>3.106</td><td class='stk'>0.795</td><td class='opt'><strong>0.564</strong></td><td><span class='mb b-f'>1.41×</span></td><td><span class='mb b-u'>5.51×</span></td><td><span class='sub'>5.5→</span><strong style='color:var(--opt-l)'>3.9</strong></td><td><span class='sub'>7.8→</span><strong>1.1</strong></td><td><strong>432</strong><span class='sub'>/436</span></td><td style='text-align:center'><span style='color:#34d399;font-weight:800;'>PASS</span></td></tr><tr><td class='tc-id'>#32</td><td class='tc-cat'>성능·피라미드</td><td class='tc-nm'>고층 피라미드 (복수)</td><td>1,396</td><td class='chs'>4.457</td><td class='stk'>0.983</td><td class='opt'><strong>0.656</strong></td><td><span class='mb b-f'>1.50×</span></td><td><span class='mb b-u'>6.80×</span></td><td><span class='sub'>7.0→</span><strong style='color:var(--opt-l)'>6.4</strong></td><td><span class='sub'>13.6→</span><strong>1.6</strong></td><td><strong>431</strong><span class='sub'>/441</span></td><td style='text-align:center'><span style='color:#34d399;font-weight:800;'>PASS</span></td></tr><tr><td class='tc-id'>#33</td><td class='tc-cat'>성능·피라미드</td><td class='tc-nm'>고층 피라미드 (다수)</td><td>2,326</td><td class='chs'>5.252</td><td class='stk'>1.245</td><td class='opt'><strong>0.759</strong></td><td><span class='mb b-f'>1.64×</span></td><td><span class='mb b-u'>6.92×</span></td><td><span class='sub'>12.2→</span><strong style='color:var(--opt-l)'>11.3</strong></td><td><span class='sub'>17.6→</span><strong>2.4</strong></td><td><strong>435</strong><span class='sub'>/458</span></td><td style='text-align:center'><span style='color:#34d399;font-weight:800;'>PASS</span></td></tr><tr><td class='tc-id'>#34</td><td class='tc-cat'>성능·피라미드</td><td class='tc-nm'>고층 피라미드 (대규모)</td><td>4,651</td><td class='chs'>10.193</td><td class='stk'>1.959</td><td class='opt'><strong>1.203</strong></td><td><span class='mb b-f'>1.63×</span></td><td><span class='mb b-u'>8.47×</span></td><td><span class='sub'>21.2→</span><strong style='color:var(--opt-l)'>20.9</strong></td><td><span class='sub'>80.4→</span><strong>2.8</strong></td><td><strong>460</strong><span class='sub'>/520</span></td><td style='text-align:center'><span style='color:#34d399;font-weight:800;'>PASS</span></td></tr><tr><td class='tc-id'>#35</td><td class='tc-cat'>성능·피라미드</td><td class='tc-nm'>초저층 피라미드 (소수)</td><td>76</td><td class='chs'>0.548</td><td class='stk'>0.337</td><td class='opt'><strong>0.161</strong></td><td><span class='mb b-f'>2.10×</span></td><td><span class='mb b-u'>3.42×</span></td><td><span class='sub'>0.5→</span><strong style='color:var(--opt-l)'>0.4</strong></td><td><span class='sub'>26.1→</span><strong>0.6</strong></td><td><strong>452</strong><span class='sub'>/485</span></td><td style='text-align:center'><span style='color:#34d399;font-weight:800;'>PASS</span></td></tr><tr><td class='tc-id'>#36</td><td class='tc-cat'>성능·피라미드</td><td class='tc-nm'>초저층 피라미드 (복수)</td><td>151</td><td class='chs'>0.748</td><td class='stk'>0.377</td><td class='opt'><strong>0.215</strong></td><td><span class='mb b-f'>1.75×</span></td><td><span class='mb b-u'>3.47×</span></td><td><span class='sub'>0.8→</span><strong style='color:var(--opt-l)'>0.7</strong></td><td><span class='sub'>2.2→</span><strong>0.3</strong></td><td><strong>450</strong><span class='sub'>/484</span></td><td style='text-align:center'><span style='color:#34d399;font-weight:800;'>PASS</span></td></tr><tr><td class='tc-id'>#37</td><td class='tc-cat'>성능·피라미드</td><td class='tc-nm'>초저층 피라미드 (다수)</td><td>301</td><td class='chs'>1.022</td><td class='stk'>0.499</td><td class='opt'><strong>0.295</strong></td><td><span class='mb b-f'>1.69×</span></td><td><span class='mb b-u'>3.47×</span></td><td><span class='sub'>1.5→</span><strong style='color:var(--opt-l)'>1.4</strong></td><td><span class='sub'>4.1→</span><strong>0.5</strong></td><td><strong>452</strong><span class='sub'>/471</span></td><td style='text-align:center'><span style='color:#34d399;font-weight:800;'>PASS</span></td></tr><tr><td class='tc-id'>#38</td><td class='tc-cat'>성능·피라미드</td><td class='tc-nm'>초저층 피라미드 (대규모)</td><td>451</td><td class='chs'>1.415</td><td class='stk'>0.505</td><td class='opt'><strong>0.351</strong></td><td><span class='mb b-f'>1.44×</span></td><td><span class='mb b-u'>4.04×</span></td><td><span class='sub'>3.7→</span><strong style='color:var(--opt-l)'>1.9</strong></td><td><span class='sub'>6.7→</span><strong>0.7</strong></td><td><strong>453</strong><span class='sub'>/464</span></td><td style='text-align:center'><span style='color:#34d399;font-weight:800;'>PASS</span></td></tr><tr><td class='tc-id'>#39</td><td class='tc-cat'>성능·피라미드</td><td class='tc-nm'>초저층 피라미드 (초대규모)</td><td>751</td><td class='chs'>2.055</td><td class='stk'>0.538</td><td class='opt'><strong>0.379</strong></td><td><span class='mb b-f'>1.42×</span></td><td><span class='mb b-u'>5.42×</span></td><td><span class='sub'>3.8→</span><strong style='color:var(--opt-l)'>3.1</strong></td><td><span class='sub'>6.8→</span><strong>0.8</strong></td><td><strong>457</strong><span class='sub'>/471</span></td><td style='text-align:center'><span style='color:#34d399;font-weight:800;'>PASS</span></td></tr><tr><td class='tc-id'>#40</td><td class='tc-cat'>성능·박스</td><td class='tc-nm'>대량 박스 낙하</td><td>3,201</td><td class='chs'>7.854</td><td class='stk'>1.587</td><td class='opt'><strong>1.053</strong></td><td><span class='mb b-f'>1.51×</span></td><td><span class='mb b-u'>7.46×</span></td><td><span class='sub'>15.7→</span><strong style='color:var(--opt-l)'>14.1</strong></td><td><span class='sub'>20.6→</span><strong>2.2</strong></td><td><strong>462</strong><span class='sub'>/528</span></td><td style='text-align:center'><span style='color:#34d399;font-weight:800;'>PASS</span></td></tr><tr><td class='tc-id'>#41</td><td class='tc-cat'>성능·박스</td><td class='tc-nm'>대량 박스 바구니 낙하</td><td>3,205</td><td class='chs'>9.756</td><td class='stk'>1.632</td><td class='opt'><strong>1.037</strong></td><td><span class='mb b-f'>1.57×</span></td><td><span class='mb b-u'>9.41×</span></td><td><span class='sub'>16.6→</span><strong style='color:var(--opt-l)'>15.8</strong></td><td><span class='sub'>35.5→</span><strong>2.1</strong></td><td><strong>469</strong><span class='sub'>/535</span></td><td style='text-align:center'><span style='color:#34d399;font-weight:800;'>PASS</span></td></tr><tr><td class='tc-id'>#42</td><td class='tc-cat'>성능·컨벡스</td><td class='tc-nm'>대량 막대 바구니 낙하 (일반)</td><td>1,029</td><td class='chs'>5.004</td><td class='stk'>1.342</td><td class='opt'><strong>1.162</strong></td><td><span class='mb b-f'>1.16×</span></td><td><span class='mb b-u'>4.31×</span></td><td><span class='sub'>5.4→</span><strong style='color:var(--opt-l)'>4.5</strong></td><td><span class='sub'>26.1→</span><strong>3.8</strong></td><td><strong>467</strong><span class='sub'>/580</span></td><td style='text-align:center'><span style='color:#34d399;font-weight:800;'>PASS*</span></td></tr><tr><td class='tc-id'>#43</td><td class='tc-cat'>성능·컨벡스</td><td class='tc-nm'>대량 막대 바구니 낙하 (CCD)</td><td>1,029</td><td class='chs'>7.561</td><td class='stk'>1.418</td><td class='opt'><strong>1.179</strong></td><td><span class='mb b-f'>1.20×</span></td><td><span class='mb b-u'>6.42×</span></td><td><span class='sub'>5.1→</span><strong style='color:var(--opt-l)'>5.2</strong></td><td><span class='sub'>25.2→</span><strong>3.9</strong></td><td><strong>466</strong><span class='sub'>/616</span></td><td style='text-align:center'><span style='color:#34d399;font-weight:800;'>PASS</span></td></tr><tr><td class='tc-id'>#44</td><td class='tc-cat'>성능·컨벡스</td><td class='tc-nm'>대량 컨벡스 바구니 낙하</td><td>1,285</td><td class='chs'>5.655</td><td class='stk'>0.958</td><td class='opt'><strong>0.777</strong></td><td><span class='mb b-f'>1.23×</span></td><td><span class='mb b-u'>7.28×</span></td><td><span class='sub'>7.7→</span><strong style='color:var(--opt-l)'>11.0</strong></td><td><span class='sub'>35.9→</span><strong>1.5</strong></td><td><strong>466</strong><span class='sub'>/596</span></td><td style='text-align:center'><span style='color:#34d399;font-weight:800;'>PASS</span></td></tr><tr><td class='tc-id'>#45</td><td class='tc-cat'>성능·컨벡스</td><td class='tc-nm'>대량 캡슐 바구니 낙하</td><td>1,029</td><td class='chs'>3.885</td><td class='stk'>0.824</td><td class='opt'><strong>0.711</strong></td><td><span class='mb b-f'>1.16×</span></td><td><span class='mb b-u'>5.47×</span></td><td><span class='sub'>4.8→</span><strong style='color:var(--opt-l)'>5.2</strong></td><td><span class='sub'>13.5→</span><strong>1.6</strong></td><td><strong>440</strong><span class='sub'>/574</span></td><td style='text-align:center'><span style='color:#34d399;font-weight:800;'>PASS</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="takeaway takeaway-sm">
+    <div><strong>구간 요약 (#23~#45, 23종):</strong> Step GM Chaos <span class="hl-chs">2.618ms</span> / Stock <span class="hl-stk">0.764ms</span> → Havok(개선) <span class="hl-opt">0.533ms</span> (vs Stock <strong>1.43×</strong> · vs Chaos <strong>4.91×</strong>)</div>
+    <span class="meta">PASS*: Chaos 실패·Havok 통과 · 단위 ms/MB · 480 ticks</span>
+  </div>
+</section>
+</div>
+
+
+<!-- SLIDE 8 -->
+<div class="slide-wrap" id="s8">
+<section class="slide slide-app">
+  <div class="sh sh-compact">
+    <div class="sh-left">
+      <span class="badge"><svg class="os-ico" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="#38bdf8" d="M3 5.55L10.35 4.5v7.15H3V5.55zm8.25-1.18L21 3v8.65h-9.75V4.37zM3 12.55h7.35v7.1L3 18.6v-6.05zm8.25 0H21V21l-9.75-1.38v-7.07z"/></svg> 부록 · 전체 92-TC 전수 데이터 (46~68)</span>
+      <h2 class="sh-title">Windows 16T 전수 실측표 — #46 ~ #68 (컨벡스·메시·조인트 군집·파티클·복합체)</h2>
+    </div>
+    <span class="pg">08 / 09</span>
+  </div>
+  <div class="app-tbl-wrap">
+    <table class="atbl">
+      <thead>
+        <tr>
+          <th style="width:34px">#</th>
+          <th style="width:82px;text-align:left">카테고리</th>
+          <th style="text-align:left">데모명 (한글)</th>
+          <th style="width:54px">바디</th>
+          <th style="width:62px">Chaos</th>
+          <th style="width:60px">Stock</th>
+          <th style="width:60px">개선</th>
+          <th style="width:54px">vs Stk</th>
+          <th style="width:58px">vs Chs</th>
+          <th style="width:84px">Build (ms)</th>
+          <th style="width:86px">Peak (ms)</th>
+          <th style="width:74px">RAM(MB)</th>
+          <th style="width:46px;text-align:center">안정</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td class='tc-id'>#46</td><td class='tc-cat'>성능·컨벡스</td><td class='tc-nm'>대량 컨벡스 메시 낙하</td><td>1,029</td><td class='chs'>3.703</td><td class='stk'>0.918</td><td class='opt'><strong>0.628</strong></td><td><span class='mb b-f'>1.46×</span></td><td><span class='mb b-u'>5.90×</span></td><td><span class='sub'>5.4→</span><strong style='color:var(--opt-l)'>4.5</strong></td><td><span class='sub'>10.4→</span><strong>1.4</strong></td><td><strong>465</strong><span class='sub'>/590</span></td><td style='text-align:center'><span style='color:#34d399;font-weight:800;'>PASS</span></td></tr><tr><td class='tc-id'>#47</td><td class='tc-cat'>성능·컨벡스</td><td class='tc-nm'>랜덤 컨벡스 메시 낙하</td><td>1,029</td><td class='chs'>5.589</td><td class='stk'>1.051</td><td class='opt'><strong>0.696</strong></td><td><span class='mb b-f'>1.51×</span></td><td><span class='mb b-u'>8.03×</span></td><td><span class='sub'>7.1→</span><strong style='color:var(--opt-l)'>6.5</strong></td><td><span class='sub'>13.5→</span><strong>1.6</strong></td><td><strong>466</strong><span class='sub'>/592</span></td><td style='text-align:center'><span style='color:#34d399;font-weight:800;'>PASS</span></td></tr><tr><td class='tc-id'>#48</td><td class='tc-cat'>성능·메시</td><td class='tc-nm'>메시 위 랜덤 컨벡스 낙하</td><td>1,600</td><td class='chs'>4.472</td><td class='stk'>1.211</td><td class='opt'><strong>0.562</strong></td><td><span class='mb b-f'>2.15×</span></td><td><span class='mb b-u'>7.96×</span></td><td><span class='sub'>10.7→</span><strong style='color:var(--opt-l)'>8.8</strong></td><td><span class='sub'>19.5→</span><strong>1.1</strong></td><td><strong>464</strong><span class='sub'>/594</span></td><td style='text-align:center'><span style='color:#34d399;font-weight:800;'>PASS*</span></td></tr><tr><td class='tc-id'>#49</td><td class='tc-cat'>성능·메시</td><td class='tc-nm'>메시·컨벡스·고중량 낙하 (일반)</td><td>1,700</td><td class='chs'>5.281</td><td class='stk'>1.405</td><td class='opt'><strong>0.878</strong></td><td><span class='mb b-f'>1.60×</span></td><td><span class='mb b-u'>6.02×</span></td><td><span class='sub'>10.7→</span><strong style='color:var(--opt-l)'>9.0</strong></td><td><span class='sub'>18.0→</span><strong>2.4</strong></td><td><strong>467</strong><span class='sub'>/608</span></td><td style='text-align:center'><span style='color:#fbbf24;font-weight:800;'>TUN</span></td></tr><tr><td class='tc-id'>#50</td><td class='tc-cat'>성능·메시</td><td class='tc-nm'>메시·컨벡스·고중량 낙하 (CCD)</td><td>1,700</td><td class='chs'>8.294</td><td class='stk'>1.357</td><td class='opt'><strong>0.873</strong></td><td><span class='mb b-f'>1.56×</span></td><td><span class='mb b-u'>9.50×</span></td><td><span class='sub'>11.6→</span><strong style='color:var(--opt-l)'>9.2</strong></td><td><span class='sub'>24.5→</span><strong>2.3</strong></td><td><strong>468</strong><span class='sub'>/607</span></td><td style='text-align:center'><span style='color:#fbbf24;font-weight:800;'>TUN</span></td></tr><tr><td class='tc-id'>#51</td><td class='tc-cat'>성능·메시</td><td class='tc-nm'>불규칙 메시 컨벡스 낙하</td><td>1,600</td><td class='chs'>8.693</td><td class='stk'>1.839</td><td class='opt'><strong>1.295</strong></td><td><span class='mb b-f'>1.42×</span></td><td><span class='mb b-u'>6.71×</span></td><td><span class='sub'>9.7→</span><strong style='color:var(--opt-l)'>8.4</strong></td><td><span class='sub'>21.7→</span><strong>1.9</strong></td><td><strong>471</strong><span class='sub'>/618</span></td><td style='text-align:center'><span style='color:#34d399;font-weight:800;'>PASS</span></td></tr><tr><td class='tc-id'>#52</td><td class='tc-cat'>성능·메시</td><td class='tc-nm'>규칙 메시 컨벡스 낙하</td><td>1,600</td><td class='chs'>5.468</td><td class='stk'>1.209</td><td class='opt'><strong>0.721</strong></td><td><span class='mb b-f'>1.68×</span></td><td><span class='mb b-u'>7.58×</span></td><td><span class='sub'>9.3→</span><strong style='color:var(--opt-l)'>8.7</strong></td><td><span class='sub'>18.9→</span><strong>1.5</strong></td><td><strong>470</strong><span class='sub'>/601</span></td><td style='text-align:center'><span style='color:#34d399;font-weight:800;'>PASS</span></td></tr><tr><td class='tc-id'>#53</td><td class='tc-cat'>성능·조인트</td><td class='tc-nm'>단축 회전 체인 군집 (소규모)</td><td>501</td><td class='chs'>1.414</td><td class='stk'>0.540</td><td class='opt'><strong>0.295</strong></td><td><span class='mb b-f'>1.83×</span></td><td><span class='mb b-u'>4.80×</span></td><td><span class='sub'>3.1→</span><strong style='color:var(--opt-l)'>3.1</strong></td><td><span class='sub'>13.5→</span><strong>0.8</strong></td><td><strong>460</strong><span class='sub'>/588</span></td><td style='text-align:center'><span style='color:#34d399;font-weight:800;'>PASS</span></td></tr><tr><td class='tc-id'>#54</td><td class='tc-cat'>성능·조인트</td><td class='tc-nm'>단축 회전 체인 군집 (대규모)</td><td>2,001</td><td class='chs'>4.494</td><td class='stk'>1.121</td><td class='opt'><strong>0.755</strong></td><td><span class='mb b-f'>1.48×</span></td><td><span class='mb b-u'>5.95×</span></td><td><span class='sub'>12.3→</span><strong style='color:var(--opt-l)'>11.4</strong></td><td><span class='sub'>26.9→</span><strong>1.6</strong></td><td><strong>469</strong><span class='sub'>/609</span></td><td style='text-align:center'><span style='color:#34d399;font-weight:800;'>PASS</span></td></tr><tr><td class='tc-id'>#55</td><td class='tc-cat'>성능·조인트</td><td class='tc-nm'>장축 회전 체인 군집 (대규모)</td><td>4,001</td><td class='chs'>7.793</td><td class='stk'>2.193</td><td class='opt'><strong>1.242</strong></td><td><span class='mb b-f'>1.77×</span></td><td><span class='mb b-u'>6.28×</span></td><td><span class='sub'>23.7→</span><strong style='color:var(--opt-l)'>23.3</strong></td><td><span class='sub'>77.2→</span><strong>2.8</strong></td><td><strong>479</strong><span class='sub'>/646</span></td><td style='text-align:center'><span style='color:#34d399;font-weight:800;'>PASS</span></td></tr><tr><td class='tc-id'>#56</td><td class='tc-cat'>성능·조인트</td><td class='tc-nm'>단축 구형 체인 군집 (소규모)</td><td>501</td><td class='chs'>1.505</td><td class='stk'>0.529</td><td class='opt'><strong>0.333</strong></td><td><span class='mb b-f'>1.59×</span></td><td><span class='mb b-u'>4.52×</span></td><td><span class='sub'>2.7→</span><strong style='color:var(--opt-l)'>2.4</strong></td><td><span class='sub'>56.6→</span><strong>0.7</strong></td><td><strong>471</strong><span class='sub'>/602</span></td><td style='text-align:center'><span style='color:#34d399;font-weight:800;'>PASS</span></td></tr><tr><td class='tc-id'>#57</td><td class='tc-cat'>성능·조인트</td><td class='tc-nm'>단축 구형 체인 군집 (대규모)</td><td>2,001</td><td class='chs'>4.159</td><td class='stk'>1.023</td><td class='opt'><strong>0.635</strong></td><td><span class='mb b-f'>1.61×</span></td><td><span class='mb b-u'>6.55×</span></td><td><span class='sub'>9.8→</span><strong style='color:var(--opt-l)'>8.5</strong></td><td><span class='sub'>20.0→</span><strong>1.4</strong></td><td><strong>474</strong><span class='sub'>/620</span></td><td style='text-align:center'><span style='color:#34d399;font-weight:800;'>PASS</span></td></tr><tr><td class='tc-id'>#58</td><td class='tc-cat'>성능·조인트</td><td class='tc-nm'>장축 구형 체인 군집 (대규모)</td><td>4,001</td><td class='chs'>7.768</td><td class='stk'>1.721</td><td class='opt'><strong>0.997</strong></td><td><span class='mb b-f'>1.73×</span></td><td><span class='mb b-u'>7.79×</span></td><td><span class='sub'>21.4→</span><strong style='color:var(--opt-l)'>19.9</strong></td><td><span class='sub'>85.8→</span><strong>3.3</strong></td><td><strong>476</strong><span class='sub'>/643</span></td><td style='text-align:center'><span style='color:#34d399;font-weight:800;'>PASS</span></td></tr><tr><td class='tc-id'>#59</td><td class='tc-cat'>성능·복합체</td><td class='tc-nm'>행성 주위 복합 소행성</td><td>21</td><td class='chs'>0.515</td><td class='stk'>0.260</td><td class='opt'><strong>0.164</strong></td><td><span class='mb b-f'>1.59×</span></td><td><span class='mb b-u'>3.14×</span></td><td><span class='sub'>2.0→</span><strong style='color:var(--opt-l)'>2.1</strong></td><td><span class='sub'>48.8→</span><strong>0.5</strong></td><td><strong>472</strong><span class='sub'>/612</span></td><td style='text-align:center'><span style='color:#34d399;font-weight:800;'>PASS</span></td></tr><tr><td class='tc-id'>#60</td><td class='tc-cat'>성능·메시</td><td class='tc-nm'>요철 평면 컨벡스 낙하 (웰딩)</td><td>1,601</td><td class='chs'>4.235</td><td class='stk'>1.256</td><td class='opt'><strong>0.947</strong></td><td><span class='mb b-f'>1.33×</span></td><td><span class='mb b-u'>4.47×</span></td><td><span class='sub'>12.4→</span><strong style='color:var(--opt-l)'>12.2</strong></td><td><span class='sub'>12.8→</span><strong>1.4</strong></td><td><strong>475</strong><span class='sub'>/622</span></td><td style='text-align:center'><span style='color:#34d399;font-weight:800;'>PASS*</span></td></tr><tr><td class='tc-id'>#61</td><td class='tc-cat'>성능·메시</td><td class='tc-nm'>요철 평면 컨벡스 낙하 (파편)</td><td>1,601</td><td class='chs'>4.116</td><td class='stk'>1.281</td><td class='opt'><strong>0.946</strong></td><td><span class='mb b-f'>1.35×</span></td><td><span class='mb b-u'>4.35×</span></td><td><span class='sub'>13.7→</span><strong style='color:var(--opt-l)'>12.7</strong></td><td><span class='sub'>16.8→</span><strong>2.5</strong></td><td><strong>474</strong><span class='sub'>/617</span></td><td style='text-align:center'><span style='color:#34d399;font-weight:800;'>PASS*</span></td></tr><tr><td class='tc-id'>#62</td><td class='tc-cat'>성능·메시</td><td class='tc-nm'>비충돌 AABB 중첩 낙하</td><td>1,601</td><td class='chs'>5.261</td><td class='stk'>1.187</td><td class='opt'><strong>0.460</strong></td><td><span class='mb b-u'>2.58×</span></td><td><span class='mb b-u'>11.44×</span></td><td><span class='sub'>9.1→</span><strong style='color:var(--opt-l)'>8.0</strong></td><td><span class='sub'>16.3→</span><strong>0.9</strong></td><td><strong>468</strong><span class='sub'>/606</span></td><td style='text-align:center'><span style='color:#34d399;font-weight:800;'>PASS</span></td></tr><tr><td class='tc-id'>#63</td><td class='tc-cat'>성능·메시</td><td class='tc-nm'>삼각형 수프 컨벡스 낙하</td><td>1,605</td><td class='chs'>3.639</td><td class='stk'>0.937</td><td class='opt'><strong>0.510</strong></td><td><span class='mb b-f'>1.84×</span></td><td><span class='mb b-u'>7.14×</span></td><td><span class='sub'>10.5→</span><strong style='color:var(--opt-l)'>8.0</strong></td><td><span class='sub'>18.2→</span><strong>0.9</strong></td><td><strong>479</strong><span class='sub'>/595</span></td><td style='text-align:center'><span style='color:#fbbf24;font-weight:800;'>TUN</span></td></tr><tr><td class='tc-id'>#64</td><td class='tc-cat'>성능·메시</td><td class='tc-nm'>삼각형 수프 컨벡스 낙하 (CCD)</td><td>1,605</td><td class='chs'>3.413</td><td class='stk'>0.889</td><td class='opt'><strong>0.542</strong></td><td><span class='mb b-f'>1.64×</span></td><td><span class='mb b-u'>6.29×</span></td><td><span class='sub'>9.4→</span><strong style='color:var(--opt-l)'>7.7</strong></td><td><span class='sub'>15.7→</span><strong>1.2</strong></td><td><strong>480</strong><span class='sub'>/592</span></td><td style='text-align:center'><span style='color:#fbbf24;font-weight:800;'>TUN</span></td></tr><tr><td class='tc-id'>#65</td><td class='tc-cat'>파티클</td><td class='tc-nm'>파티클 테스트</td><td>10</td><td class='chs'>0.246</td><td class='stk'>0.301</td><td class='opt'><strong>0.162</strong></td><td><span class='mb b-f'>1.85×</span></td><td><span class='mb b-f'>1.51×</span></td><td><span class='sub'>0.3→</span><strong style='color:var(--opt-l)'>0.3</strong></td><td><span class='sub'>7.2→</span><strong>0.4</strong></td><td><strong>475</strong><span class='sub'>/591</span></td><td style='text-align:center'><span style='color:#34d399;font-weight:800;'>PASS</span></td></tr><tr><td class='tc-id'>#66</td><td class='tc-cat'>복합체</td><td class='tc-nm'>단순 복합체 낙하</td><td>2</td><td class='chs'>0.126</td><td class='stk'>0.273</td><td class='opt'><strong>0.121</strong></td><td><span class='mb b-f'>2.25×</span></td><td><span class='mb b-t'>1.04×</span></td><td><span class='sub'>0.1→</span><strong style='color:var(--opt-l)'>0.1</strong></td><td><span class='sub'>0.3→</span><strong>0.3</strong></td><td><strong>468</strong><span class='sub'>/591</span></td><td style='text-align:center'><span style='color:#34d399;font-weight:800;'>PASS</span></td></tr><tr><td class='tc-id'>#67</td><td class='tc-cat'>복합체</td><td class='tc-nm'>대량 단순 복합체 낙하</td><td>1,029</td><td class='chs'>3.258</td><td class='stk'>1.129</td><td class='opt'><strong>0.876</strong></td><td><span class='mb b-f'>1.29×</span></td><td><span class='mb b-u'>3.72×</span></td><td><span class='sub'>9.8→</span><strong style='color:var(--opt-l)'>9.4</strong></td><td><span class='sub'>6.1→</span><strong>2.0</strong></td><td><strong>484</strong><span class='sub'>/605</span></td><td style='text-align:center'><span style='color:#34d399;font-weight:800;'>PASS</span></td></tr><tr><td class='tc-id'>#68</td><td class='tc-cat'>복합체</td><td class='tc-nm'>다수 정교 복합체 낙하</td><td>133</td><td class='chs'>1.014</td><td class='stk'>0.497</td><td class='opt'><strong>0.289</strong></td><td><span class='mb b-f'>1.72×</span></td><td><span class='mb b-u'>3.51×</span></td><td><span class='sub'>2.7→</span><strong style='color:var(--opt-l)'>2.6</strong></td><td><span class='sub'>7.2→</span><strong>0.6</strong></td><td><strong>472</strong><span class='sub'>/596</span></td><td style='text-align:center'><span style='color:#34d399;font-weight:800;'>PASS</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="takeaway takeaway-sm">
+    <div><strong>구간 요약 (#46~#68, 23종):</strong> Step GM Chaos <span class="hl-chs">2.845ms</span> / Stock <span class="hl-stk">0.911ms</span> → Havok(개선) <span class="hl-opt">0.547ms</span> (vs Stock <strong>1.66×</strong> · vs Chaos <strong>5.20×</strong>)</div>
+    <span class="meta">PASS*: Chaos 실패·Havok 통과 · 단위 ms/MB · 480 ticks</span>
+  </div>
+</section>
+</div>
+
+
+<!-- SLIDE 9 -->
+<div class="slide-wrap" id="s9">
+<section class="slide slide-app">
+  <div class="sh sh-compact">
+    <div class="sh-left">
+      <span class="badge"><svg class="os-ico" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="#38bdf8" d="M3 5.55L10.35 4.5v7.15H3V5.55zm8.25-1.18L21 3v8.65h-9.75V4.37zM3 12.55h7.35v7.1L3 18.6v-6.05zm8.25 0H21V21l-9.75-1.38v-7.07z"/></svg> 부록 · 전체 92-TC 전수 데이터 (69~91)</span>
+      <h2 class="sh-title">Windows 16T 전수 실측표 — #69 ~ #91 (레이캐스트·충돌필터·래그돌·차량·캐릭터·파괴·대규모 ISM)</h2>
+    </div>
+    <span class="pg">09 / 09</span>
+  </div>
+  <div class="app-tbl-wrap">
+    <table class="atbl">
+      <thead>
+        <tr>
+          <th style="width:34px">#</th>
+          <th style="width:82px;text-align:left">카테고리</th>
+          <th style="text-align:left">데모명 (한글)</th>
+          <th style="width:54px">바디</th>
+          <th style="width:62px">Chaos</th>
+          <th style="width:60px">Stock</th>
+          <th style="width:60px">개선</th>
+          <th style="width:54px">vs Stk</th>
+          <th style="width:58px">vs Chs</th>
+          <th style="width:84px">Build (ms)</th>
+          <th style="width:86px">Peak (ms)</th>
+          <th style="width:74px">RAM(MB)</th>
+          <th style="width:46px;text-align:center">안정</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td class='tc-id'>#69</td><td class='tc-cat'>레이캐스트</td><td class='tc-nm'>기본 도형 다중 레이캐스트</td><td>6</td><td class='chs'>0.181</td><td class='stk'>0.321</td><td class='opt'><strong>0.165</strong></td><td><span class='mb b-f'>1.94×</span></td><td><span class='mb b-f'>1.10×</span></td><td><span class='sub'>0.8→</span><strong style='color:var(--opt-l)'>0.6</strong></td><td><span class='sub'>2.7→</span><strong>0.7</strong></td><td><strong>476</strong><span class='sub'>/597</span></td><td style='text-align:center'><span style='color:#34d399;font-weight:800;'>PASS</span></td></tr><tr><td class='tc-id'>#70</td><td class='tc-cat'>레이캐스트</td><td class='tc-nm'>메시 상단 대량 레이캐스트</td><td>0</td><td class='chs'>1.372</td><td class='stk'>1.222</td><td class='opt'><strong>1.033</strong></td><td><span class='mb b-f'>1.18×</span></td><td><span class='mb b-f'>1.33×</span></td><td><span class='sub'>3.3→</span><strong style='color:var(--opt-l)'>3.4</strong></td><td><span class='sub'>2.2→</span><strong>1.7</strong></td><td><strong>486</strong><span class='sub'>/606</span></td><td style='text-align:center'><span style='color:#34d399;font-weight:800;'>PASS</span></td></tr><tr><td class='tc-id'>#71</td><td class='tc-cat'>레이캐스트</td><td class='tc-nm'>메시 횡단 대량 레이캐스트</td><td>0</td><td class='chs'>1.893</td><td class='stk'>1.627</td><td class='opt'><strong>1.255</strong></td><td><span class='mb b-f'>1.30×</span></td><td><span class='mb b-f'>1.51×</span></td><td><span class='sub'>4.5→</span><strong style='color:var(--opt-l)'>4.1</strong></td><td><span class='sub'>3.1→</span><strong>1.8</strong></td><td><strong>485</strong><span class='sub'>/604</span></td><td style='text-align:center'><span style='color:#34d399;font-weight:800;'>PASS</span></td></tr><tr><td class='tc-id'>#72</td><td class='tc-cat'>레이캐스트</td><td class='tc-nm'>메시·원통 대량 레이캐스트</td><td>361</td><td class='chs'>1.259</td><td class='stk'>0.828</td><td class='opt'><strong>0.659</strong></td><td><span class='mb b-f'>1.26×</span></td><td><span class='mb b-f'>1.91×</span></td><td><span class='sub'>5.5→</span><strong style='color:var(--opt-l)'>4.9</strong></td><td><span class='sub'>2.3→</span><strong>1.3</strong></td><td><strong>487</strong><span class='sub'>/607</span></td><td style='text-align:center'><span style='color:#34d399;font-weight:800;'>PASS</span></td></tr><tr><td class='tc-id'>#73</td><td class='tc-cat'>레이캐스트</td><td class='tc-nm'>박스 격자 상단 레이캐스트</td><td>3,200</td><td class='chs'>0.522</td><td class='stk'>0.455</td><td class='opt'><strong>0.260</strong></td><td><span class='mb b-f'>1.75×</span></td><td><span class='mb b-f'>2.01×</span></td><td><span class='sub'>9.6→</span><strong style='color:var(--opt-l)'>9.0</strong></td><td><span class='sub'>12.4→</span><strong>0.6</strong></td><td><strong>482</strong><span class='sub'>/600</span></td><td style='text-align:center'><span style='color:#34d399;font-weight:800;'>PASS</span></td></tr><tr><td class='tc-id'>#74</td><td class='tc-cat'>레이캐스트</td><td class='tc-nm'>박스 격자 관통 레이캐스트</td><td>3,200</td><td class='chs'>1.096</td><td class='stk'>0.568</td><td class='opt'><strong>0.416</strong></td><td><span class='mb b-f'>1.37×</span></td><td><span class='mb b-u'>2.64×</span></td><td><span class='sub'>12.9→</span><strong style='color:var(--opt-l)'>9.9</strong></td><td><span class='sub'>20.2→</span><strong>0.9</strong></td><td><strong>480</strong><span class='sub'>/605</span></td><td style='text-align:center'><span style='color:#34d399;font-weight:800;'>PASS</span></td></tr><tr><td class='tc-id'>#75</td><td class='tc-cat'>충돌필터</td><td class='tc-nm'>팀 충돌 프로필 테스트</td><td>18</td><td class='chs'>0.172</td><td class='stk'>0.309</td><td class='opt'><strong>0.122</strong></td><td><span class='mb b-u'>2.52×</span></td><td><span class='mb b-f'>1.41×</span></td><td><span class='sub'>0.1→</span><strong style='color:var(--opt-l)'>0.1</strong></td><td><span class='sub'>5.6→</span><strong>0.3</strong></td><td><strong>477</strong><span class='sub'>/592</span></td><td style='text-align:center'><span style='color:#34d399;font-weight:800;'>PASS</span></td></tr><tr><td class='tc-id'>#76</td><td class='tc-cat'>충돌필터</td><td class='tc-nm'>팀 겹침 프로필 테스트</td><td>81</td><td class='chs'>0.168</td><td class='stk'>0.276</td><td class='opt'><strong>0.127</strong></td><td><span class='mb b-f'>2.17×</span></td><td><span class='mb b-f'>1.32×</span></td><td><span class='sub'>0.1→</span><strong style='color:var(--opt-l)'>0.1</strong></td><td><span class='sub'>0.4→</span><strong>0.3</strong></td><td><strong>473</strong><span class='sub'>/587</span></td><td style='text-align:center'><span style='color:#fbbf24;font-weight:800;'>TUN</span></td></tr><tr><td class='tc-id'>#77</td><td class='tc-cat'>래그돌</td><td class='tc-nm'>대규모 래그돌 군중</td><td>2,210</td><td class='chs'>5.983</td><td class='stk'>1.789</td><td class='opt'><strong>1.131</strong></td><td><span class='mb b-f'>1.58×</span></td><td><span class='mb b-u'>5.29×</span></td><td><span class='sub'>31.6→</span><strong style='color:var(--opt-l)'>25.2</strong></td><td><span class='sub'>17.7→</span><strong>2.8</strong></td><td><strong>495</strong><span class='sub'>/671</span></td><td style='text-align:center'><span style='color:#34d399;font-weight:800;'>PASS</span></td></tr><tr><td class='tc-id'>#78</td><td class='tc-cat'>래그돌</td><td class='tc-nm'>고속 차량·래그돌 계단 충돌</td><td>287</td><td class='chs'>1.137</td><td class='stk'>0.599</td><td class='opt'><strong>0.607</strong></td><td><span class='mb b-t'>0.99×</span></td><td><span class='mb b-f'>1.87×</span></td><td><span class='sub'>4.3→</span><strong style='color:var(--opt-l)'>3.7</strong></td><td><span class='sub'>27.5→</span><strong>1.4</strong></td><td><strong>486</strong><span class='sub'>/604</span></td><td style='text-align:center'><span style='color:#34d399;font-weight:800;'>PASS</span></td></tr><tr><td class='tc-id'>#79</td><td class='tc-cat'>차량</td><td class='tc-nm'>대규모 레이캐스트 차량 함대</td><td>132</td><td class='chs'>0.818</td><td class='stk'>0.502</td><td class='opt'><strong>0.303</strong></td><td><span class='mb b-f'>1.66×</span></td><td><span class='mb b-u'>2.70×</span></td><td><span class='sub'>2.3→</span><strong style='color:var(--opt-l)'>2.5</strong></td><td><span class='sub'>2.9→</span><strong>0.6</strong></td><td><strong>485</strong><span class='sub'>/601</span></td><td style='text-align:center'><span style='color:#34d399;font-weight:800;'>PASS</span></td></tr><tr><td class='tc-id'>#80</td><td class='tc-cat'>차량</td><td class='tc-nm'>다축 관절 트럭 편대</td><td>277</td><td class='chs'>0.891</td><td class='stk'>0.546</td><td class='opt'><strong>0.349</strong></td><td><span class='mb b-f'>1.57×</span></td><td><span class='mb b-u'>2.56×</span></td><td><span class='sub'>2.4→</span><strong style='color:var(--opt-l)'>2.0</strong></td><td><span class='sub'>3.0→</span><strong>0.6</strong></td><td><strong>482</strong><span class='sub'>/597</span></td><td style='text-align:center'><span style='color:#34d399;font-weight:800;'>PASS</span></td></tr><tr><td class='tc-id'>#81</td><td class='tc-cat'>캐릭터</td><td class='tc-nm'>대규모 캐릭터 캡슐 군중</td><td>1,032</td><td class='chs'>5.435</td><td class='stk'>1.441</td><td class='opt'><strong>1.129</strong></td><td><span class='mb b-f'>1.28×</span></td><td><span class='mb b-u'>4.81×</span></td><td><span class='sub'>13.0→</span><strong style='color:var(--opt-l)'>13.5</strong></td><td><span class='sub'>18.2→</span><strong>1.6</strong></td><td><strong>487</strong><span class='sub'>/642</span></td><td style='text-align:center'><span style='color:#34d399;font-weight:800;'>PASS</span></td></tr><tr><td class='tc-id'>#82</td><td class='tc-cat'>캐릭터</td><td class='tc-nm'>캐릭터 계단·경사·밀침</td><td>124</td><td class='chs'>0.576</td><td class='stk'>0.423</td><td class='opt'><strong>0.316</strong></td><td><span class='mb b-f'>1.34×</span></td><td><span class='mb b-f'>1.82×</span></td><td><span class='sub'>1.4→</span><strong style='color:var(--opt-l)'>1.4</strong></td><td><span class='sub'>12.2→</span><strong>0.7</strong></td><td><strong>478</strong><span class='sub'>/621</span></td><td style='text-align:center'><span style='color:#34d399;font-weight:800;'>PASS</span></td></tr><tr><td class='tc-id'>#83</td><td class='tc-cat'>파괴</td><td class='tc-nm'>연결성 벽돌 벽 파괴</td><td>1,042</td><td class='chs'>1.347</td><td class='stk'>0.562</td><td class='opt'><strong>0.523</strong></td><td><span class='mb b-f'>1.07×</span></td><td><span class='mb b-u'>2.58×</span></td><td><span class='sub'>2.3→</span><strong style='color:var(--opt-l)'>2.2</strong></td><td><span class='sub'>3.4→</span><strong>0.8</strong></td><td><strong>500</strong><span class='sub'>/642</span></td><td style='text-align:center'><span style='color:#34d399;font-weight:800;'>PASS</span></td></tr><tr><td class='tc-id'>#84</td><td class='tc-cat'>파괴</td><td class='tc-nm'>다층 건물 구조 붕괴</td><td>452</td><td class='chs'>0.705</td><td class='stk'>0.453</td><td class='opt'><strong>0.361</strong></td><td><span class='mb b-f'>1.25×</span></td><td><span class='mb b-f'>1.95×</span></td><td><span class='sub'>1.3→</span><strong style='color:var(--opt-l)'>1.4</strong></td><td><span class='sub'>4.0→</span><strong>0.9</strong></td><td><strong>487</strong><span class='sub'>/630</span></td><td style='text-align:center'><span style='color:#34d399;font-weight:800;'>PASS</span></td></tr><tr><td class='tc-id'>#85</td><td class='tc-cat'>파괴</td><td class='tc-nm'>아치교·보로노이 기둥 파쇄</td><td>548</td><td class='chs'>1.020</td><td class='stk'>0.535</td><td class='opt'><strong>0.400</strong></td><td><span class='mb b-f'>1.34×</span></td><td><span class='mb b-u'>2.55×</span></td><td><span class='sub'>2.4→</span><strong style='color:var(--opt-l)'>2.6</strong></td><td><span class='sub'>1.8→</span><strong>0.8</strong></td><td><strong>496</strong><span class='sub'>/632</span></td><td style='text-align:center'><span style='color:#34d399;font-weight:800;'>PASS</span></td></tr><tr style='background:rgba(16,185,129,0.09);'><td class='tc-id'>#86</td><td class='tc-cat'>대규모·ISM</td><td class='tc-nm'>ISM 복셀 낙하 (소규모 · 629 박스)</td><td>630</td><td class='chs'>3.266</td><td class='stk'>0.951</td><td class='opt'><strong>0.698</strong></td><td><span class='mb b-f'>1.36×</span></td><td><span class='mb b-u'>4.68×</span></td><td><span class='sub'>3.5→</span><strong style='color:var(--opt-l)'>0.8</strong></td><td><span class='sub'>7.3→</span><strong>1.1</strong></td><td><strong>491</strong><span class='sub'>/615</span></td><td style='text-align:center'><span style='color:#34d399;font-weight:800;'>PASS</span></td></tr><tr style='background:rgba(16,185,129,0.09);'><td class='tc-id'>#87</td><td class='tc-cat'>대규모·ISM</td><td class='tc-nm'>ISM 복셀 폭발 (소규모 · 629 박스)</td><td>630</td><td class='chs'>3.223</td><td class='stk'>1.041</td><td class='opt'><strong>0.696</strong></td><td><span class='mb b-f'>1.50×</span></td><td><span class='mb b-u'>4.63×</span></td><td><span class='sub'>3.8→</span><strong style='color:var(--opt-l)'>0.9</strong></td><td><span class='sub'>8.2→</span><strong>1.3</strong></td><td><strong>492</strong><span class='sub'>/616</span></td><td style='text-align:center'><span style='color:#34d399;font-weight:800;'>PASS</span></td></tr><tr style='background:rgba(16,185,129,0.09);'><td class='tc-id'>#88</td><td class='tc-cat'>대규모·ISM</td><td class='tc-nm'>ISM 복셀 낙하 (중규모 · 4,149 박스)</td><td>4,150</td><td class='chs'>19.942</td><td class='stk'>3.346</td><td class='opt'><strong>1.557</strong></td><td><span class='mb b-f'>2.15×</span></td><td><span class='mb b-u'>12.81×</span></td><td><span class='sub'>26.8→</span><strong style='color:var(--opt-l)'>4.1</strong></td><td><span class='sub'>34.9→</span><strong>3.8</strong></td><td><strong>488</strong><span class='sub'>/660</span></td><td style='text-align:center'><span style='color:#34d399;font-weight:800;'>PASS</span></td></tr><tr style='background:rgba(16,185,129,0.09);'><td class='tc-id'>#89</td><td class='tc-cat'>대규모·ISM</td><td class='tc-nm'>ISM 복셀 폭발 (중규모 · 4,149 박스)</td><td>4,150</td><td class='chs'>18.419</td><td class='stk'>3.222</td><td class='opt'><strong>1.476</strong></td><td><span class='mb b-f'>2.18×</span></td><td><span class='mb b-u'>12.48×</span></td><td><span class='sub'>27.6→</span><strong style='color:var(--opt-l)'>4.6</strong></td><td><span class='sub'>50.6→</span><strong>4.0</strong></td><td><strong>488</strong><span class='sub'>/648</span></td><td style='text-align:center'><span style='color:#34d399;font-weight:800;'>PASS</span></td></tr><tr style='background:rgba(16,185,129,0.09);'><td class='tc-id'>#90</td><td class='tc-cat'>대규모·ISM</td><td class='tc-nm'>ISM 복셀 낙하 (초대규모 · 21,319 박스)</td><td>21,320</td><td class='chs'>104.463</td><td class='stk'>15.126</td><td class='opt'><strong>6.852</strong></td><td><span class='mb b-f'>2.21×</span></td><td><span class='mb b-u'>15.25×</span></td><td><span class='sub'>155.3→</span><strong style='color:var(--opt-l)'>30.9</strong></td><td><span class='sub'>346.3→</span><strong>31.5</strong></td><td><strong>588</strong><span class='sub'>/900</span></td><td style='text-align:center'><span style='color:#34d399;font-weight:800;'>PASS</span></td></tr><tr style='background:rgba(16,185,129,0.09);'><td class='tc-id'>#91</td><td class='tc-cat'>대규모·ISM</td><td class='tc-nm'>ISM 복셀 폭발 (초대규모 · 21,319 박스)</td><td>21,320</td><td class='chs'>118.378</td><td class='stk'>13.563</td><td class='opt'><strong>6.696</strong></td><td><span class='mb b-f'>2.03×</span></td><td><span class='mb b-u'>17.68×</span></td><td><span class='sub'>121.4→</span><strong style='color:var(--opt-l)'>21.0</strong></td><td><span class='sub'>337.4→</span><strong>33.9</strong></td><td><strong>624</strong><span class='sub'>/956</span></td><td style='text-align:center'><span style='color:#34d399;font-weight:800;'>PASS</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="takeaway takeaway-sm">
+    <div><strong>구간 요약 (#69~#91, 23종):</strong> Step GM Chaos <span class="hl-chs">1.985ms</span> / Stock <span class="hl-stk">0.979ms</span> → Havok(개선) <span class="hl-opt">0.629ms</span> (vs Stock <strong>1.56×</strong> · vs Chaos <strong>3.15×</strong>)</div>
+    <span class="meta">PASS*: Chaos 실패·Havok 통과 · 단위 ms/MB · 480 ticks</span>
+  </div>
+</section>
+</div>
+
+
+</div>
+</body>
+</html>
