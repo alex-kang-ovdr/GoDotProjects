@@ -586,6 +586,21 @@
       "owner": "Forge-Games-brawlLabs"
     },
     {
+      "path": "forge/Tests/contract.motion-live-relay.test.mjs",
+      "tier": "fast",
+      "suites": [
+        "smoke",
+        "component",
+        "forge",
+        "regression"
+      ],
+      "envs": [
+        "local",
+        "dev"
+      ],
+      "owner": "PlayHub-Platform"
+    },
+    {
       "path": "forge/Tests/brawllabs-runtime.test.cjs",
       "tier": "integration",
       "suites": [

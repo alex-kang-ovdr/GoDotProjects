@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PlayForge Motion Studio · Live Interop</title>
+  <style>
+    :root {
+      --bg:#0d1420; --surface:#131d2d; --border:#24364e; --text:#e5effa; --muted:#8fa9c7;
+      --emerald:#4bd7af; --amber:#f5a623; --danger:#ef5f6a; --mono:Consolas,monospace;
+    }
+    * { box-sizing: border-box; }
+    body { margin:0; background:var(--bg); color:var(--text); font:12px/1.45 "Plus Jakarta Sans","Noto Sans KR",system-ui,sans-serif; display:flex; flex-direction:column; height:100vh; }
+    header { display:flex; flex-wrap:wrap; align-items:center; gap:6px; padding:8px 10px; background:#0b111a; border-bottom:1px solid var(--border); }
+    .brand { font-weight:800; color:var(--emerald); letter-spacing:0.03em; margin-right:auto; }
+    .btn { padding:4px 9px; border:1px solid var(--border); border-radius:5px; background:#1c2b40; color:var(--text); font:600 11px inherit; cursor:pointer; }
+    .btn:hover { background:#273d59; }
+    .btn.accent { background:#155847; border-color:var(--emerald); color:#b7fce6; }
+    .btn.warn { background:#4e2228; border-color:var(--danger); color:#ffd5d5; }
+    .badge { padding:2px 7px; border-radius:999px; border:1px solid var(--border); font:700 10.5px var(--mono); }
+    .badge.ok { background:#11392f; border-color:var(--emerald); color:#a5fce0; }
+    .badge.warn { background:#3e2c10; border-color:var(--amber); color:#ffe399; }
+    select { padding:3px 6px; border:1px solid var(--border); border-radius:5px; background:#101928; color:var(--text); font:600 11px inherit; }
+    .lockbar { display:flex; flex-wrap:wrap; align-items:center; gap:5px; padding:6px 10px; background:#101928; border-bottom:1px solid var(--border); }
+    .banner { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:6px 10px; background:rgba(245,166,35,.15); border-bottom:1px solid var(--amber); color:#ffe3a8; }
+    .banner[hidden], [hidden] { display:none !important; }
+    main { flex:1; display:grid; grid-template-rows:1fr auto; min-height:0; padding:8px; gap:8px; }
+    .stage { position:relative; background:#090f17; border:1px solid var(--border); border-radius:7px; overflow:hidden; display:flex; flex-direction:column; }
+    canvas { width:100%; height:100%; display:block; }
+    .hud { position:absolute; top:8px; left:8px; display:flex; gap:6px; pointer-events:none; }
+    .controls { display:flex; flex-wrap:wrap; gap:6px; padding:8px; background:var(--surface); border:1px solid var(--border); border-radius:7px; align-items:center; }
+    .controls input[type="text"] { padding:4px 8px; border:1px solid var(--border); border-radius:5px; background:#0d1420; color:var(--text); }
+    footer { padding:5px 10px; background:#0a1018; border-top:1px solid var(--border); display:flex; justify-content:space-between; color:var(--muted); font-size:11px; }
+  </style>
+</head>
+<body>
+  <header>
+    <span class="brand">◆ PLAYFORGE MOTION STUDIO</span>
+    <span id="conn-pill" class="badge">CONNECTING…</span>
+    <span id="rate-pill" class="badge ok">30Hz · bin2</span>
+    <button id="btn-popout" class="btn" type="button" title="독립 창으로 멀티 스튜디오 열기">↗ 새 창</button>
+  </header>
+
+  <section class="lockbar" aria-label="파일당 Collab Lock">
+    <strong style="color:var(--emerald)">파일 Lock:</strong>
+    <select id="lock-file">
+      <option value="RallyPlayer.json">RallyPlayer.json</option>
+      <option value="Locomotion.json">Locomotion.json</option>
+    </select>
+    <span id="lock-pill" class="badge">🔓 UNLOCKED</span>
+    <select id="idle-select" title="지정 시간 동안 업데이트 없으면 자동 lock 해제">
+      <option value="0">자동해제 Off</option>
+      <option value="60">자동해제 1분</option>
+      <option value="180">자동해제 3분</option>
+      <option value="300" selected>자동해제 5분</option>
+      <option value="600">자동해제 10분</option>
+    </select>
+    <button id="btn-acquire" class="btn accent" type="button">잠금 획득</button>
+    <button id="btn-extend" class="btn" type="button" hidden>연장</button>
+    <button id="btn-release" class="btn" type="button" hidden>해제</button>
+    <button id="btn-req-unlock" class="btn" type="button" hidden>해제 요청</button>
+    <button id="btn-force-steal" class="btn warn" type="button" hidden>강제 탈취</button>
+  </section>
+
+  <section id="unlock-banner" class="banner" hidden>
+    <span id="unlock-banner-msg"></span>
+    <div>
+      <button id="btn-yield" class="btn accent" type="button">저장 후 양보</button>
+      <button id="btn-decline" class="btn" type="button">거절</button>
+    </div>
+  </section>
+
+  <main>
+    <div class="stage">
+      <div class="hud">
+        <span id="hud-state" class="badge ok">STATE: Idle</span>
+        <span id="hud-stats" class="badge">tick=0 · 0 bones</span>
+      </div>
+      <canvas id="skeleton-canvas"></canvas>
+    </div>
+    <div class="controls">
+      <button class="btn accent" data-ev="PlayForehand" type="button">⚡ Forehand</button>
+      <button class="btn accent" data-ev="PlayBackhand" type="button">⚡ Backhand</button>
+      <button class="btn" data-ev="Ready" type="button">⟲ Ready</button>
+      <label>속도 <input id="var-speed" type="range" min="0.5" max="2.5" step="0.1" value="1.0" /></label>
+      <button id="btn-reload-graph" class="btn" type="button">↻ PIE 그래프 핫리로드</button>
+    </div>
+  </main>
+
+  <footer>
+    <span id="status-line">PlayForge Web Studio 준비 완료</span>
+    <span id="meta-line">Origin + 128-bit Token + Binary v2</span>
+  </footer>
+
+  <script>
+  (() => {
+    const q = new URLSearchParams(location.search);
+    const projectId = q.get('project') || 'default';
+    const basePath = location.pathname.includes('/forge/') ? '/forge' : '';
+    const studioId = `webstudio_${Math.random().toString(36).slice(2, 8)}`;
+    const studioName = q.get('popup') === '1' ? `Popup Studio (${studioId.slice(-4)})` : `Drawer Studio (${studioId.slice(-4)})`;
+    const bc = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('playforge-motion-live') : null;
+
+    let ws = null;
+    let currentFile = 'RallyPlayer.json';
+    let lockState = { locked: false, lock: null, idle_remaining_ms: -1 };
+    let pendingReq = null;
+    let lastFrame = { state: 'Idle', tick: 0, global_pose: [] };
+
+    const el = (id) => document.getElementById(id);
+    const setStatus = (m) => { el('status-line').textContent = m; };
+
+    function decodePoseV2(buf) {
+      const dv = new DataView(buf);
+      if (dv.byteLength < 36 || dv.getUint16(0, true) !== 0x4D53 || dv.getUint8(2) !== 2) return null;
+      const flags = dv.getUint8(3);
+      const quant = (flags & 1) !== 0;
+      const hasGlobal = (flags & 2) !== 0;
+      const hasLocal = (flags & 4) !== 0;
+      const tick = dv.getUint32(8, true);
+      const boneCount = dv.getUint16(12, true);
+      const stateLen = dv.getUint16(14, true);
+      const posScale = dv.getFloat32(16, true) || 8.0;
+      let off = 20;
+      const state = stateLen > 0 ? new TextDecoder().decode(new Uint8Array(buf, off, stateLen)) : '';
+      off += stateLen + 16;
+      if (hasLocal) off += boneCount * (quant ? 13 : 28);
+      const global_pose = [];
+      if (hasGlobal) {
+        for (let i = 0; i < boneCount * 3; i++) {
+          global_pose.push(quant ? (dv.getInt16(off, true) / 32767) * posScale : dv.getFloat32(off, true));
+          off += quant ? 2 : 4;
+        }
+      }
+      return { type: 'frame', tick, state, boneCount, global_pose };
+    }
+
+    function sendWs(msg) {
+      if (ws && ws.readyState === WebSocket.OPEN) {
+        ws.send(JSON.stringify(msg));
+        return true;
+      }
+      return false;
+    }
+
+    function renderLockUi() {
+      const lock = lockState.lock;
+      const isLocked = Boolean(lockState.locked && lock);
+      const isMine = isLocked && lock.owner_id === studioId;
+      const pill = el('lock-pill');
+      if (isMine) {
+        const rem = lockState.idle_remaining_ms >= 0 ? ` · ${Math.ceil(lockState.idle_remaining_ms / 1000)}s` : '';
+        pill.className = 'badge ok';
+        pill.textContent = `🔒 WRITER (t=${lock.fencing_token})${rem}`;
+      } else if (isLocked) {
+        pill.className = 'badge warn';
+        pill.textContent = `🔒 RO · ${lock.owner_name || lock.owner_id}`;
+      } else {
+        pill.className = 'badge';
+        pill.textContent = '🔓 UNLOCKED';
+      }
+      el('btn-acquire').hidden = isLocked;
+      el('btn-extend').hidden = !isMine;
+      el('btn-release').hidden = !isMine;
+      el('btn-req-unlock').hidden = !isLocked || isMine;
+      el('btn-force-steal').hidden = !isLocked || isMine;
+    }
+
+    function drawSkeleton() {
+      const c = el('skeleton-canvas');
+      const r = c.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      c.width = Math.max(200, Math.floor(r.width * dpr));
+      c.height = Math.max(160, Math.floor(r.height * dpr));
+      const ctx = c.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.fillStyle = '#090f17';
+      ctx.fillRect(0, 0, r.width, r.height);
+      const gp = lastFrame.global_pose || [];
+      ctx.strokeStyle = 'rgba(75,215,175,0.22)';
+      ctx.beginPath();
+      ctx.moveTo(20, r.height * 0.78);
+      ctx.lineTo(r.width - 20, r.height * 0.78);
+      ctx.stroke();
+      const count = Math.floor(gp.length / 3);
+      ctx.fillStyle = '#4bd7af';
+      for (let i = 0; i < count; i++) {
+        const x = r.width * 0.5 + gp[i * 3] * 110;
+        const y = r.height * 0.78 - gp[i * 3 + 1] * 110;
+        ctx.beginPath();
+        ctx.arc(x, y, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      el('hud-state').textContent = `STATE: ${lastFrame.state || 'Idle'}`;
+      el('hud-stats').textContent = `tick=${lastFrame.tick || 0} · ${count} bones`;
+    }
+
+    async function connectRelay() {
+      try {
+        const res = await fetch(`${basePath}/api/motion-live/session?room=${encodeURIComponent(projectId)}`);
+        const data = await res.json();
+        if (!data.ok || !data.token) throw new Error('session token failed');
+        const wsProto = location.protocol === 'https:' ? 'wss:' : 'ws:';
+        const url = `${wsProto}//${location.host}${basePath}/motion-live?room=${encodeURIComponent(data.room)}&token=${encodeURIComponent(data.token)}`;
+        ws = new WebSocket(url);
+        ws.binaryType = 'arraybuffer';
+        ws.onopen = () => {
+          el('conn-pill').className = 'badge ok';
+          el('conn-pill').textContent = `WS LIVE (${data.room})`;
+          sendWs({ type: 'hello', studio_id: studioId, studio_name: studioName });
+          sendWs({ type: 'subscribe', instance_id: 'PIE_0', pose_format: 'global', hz: 30 });
+          sendWs({ type: 'lock_status_query', file: currentFile });
+          setStatus('PlayForge Motion Live Relay 연결됨');
+        };
+        ws.onmessage = (ev) => {
+          if (ev.data instanceof ArrayBuffer) {
+            const dec = decodePoseV2(ev.data);
+            if (dec) {
+              lastFrame = dec;
+              drawSkeleton();
+            }
+            return;
+          }
+          try {
+            const msg = JSON.parse(ev.data);
+            if (msg.type === 'frame') {
+              lastFrame = msg;
+              drawSkeleton();
+            } else if (msg.type === 'lock_status' && msg.file === currentFile) {
+              lockState = msg;
+              renderLockUi();
+            } else if (msg.type === 'lock_acquire_result' && msg.file === currentFile && msg.ok) {
+              lockState = msg;
+              renderLockUi();
+            } else if (msg.type === 'lock_request_release' && msg.file === currentFile && lockState.lock?.owner_id === studioId) {
+              pendingReq = msg;
+              el('unlock-banner-msg').textContent = `${msg.requester_name}님이 '${msg.file}' 잠금 해제를 요청했습니다.`;
+              el('unlock-banner').hidden = false;
+            } else if (msg.type === 'lock_release_response' && msg.file === currentFile && msg.requester_id === studioId) {
+              if (msg.accepted) {
+                setStatus('소유자가 잠금을 양보했습니다. 잠금을 획득합니다.');
+                const sec = Number(el('idle-select').value || 300);
+                sendWs({ type: 'lock_acquire', file: currentFile, owner_id: studioId, owner_name: studioName, idle_auto_release: sec > 0, idle_timeout_sec: sec });
+              } else {
+                setStatus('소유자가 해제 요청을 거절했습니다. 필요 시 [강제 탈취] 가능');
+              }
+            } else if (msg.type === 'lock_stolen' && msg.file === currentFile) {
+              setStatus(`잠금 강제 탈취됨: ${msg.new_owner_name} (token=${msg.fencing_token})`);
+              sendWs({ type: 'lock_status_query', file: currentFile });
+            } else if (msg.type === 'lock_auto_released' && msg.file === currentFile) {
+              setStatus(`유휴 자동 잠금 해제: ${msg.file}`);
+              sendWs({ type: 'lock_status_query', file: currentFile });
+            }
+          } catch { /* ignore */ }
+        };
+        ws.onclose = () => {
+          el('conn-pill').className = 'badge warn';
+          el('conn-pill').textContent = 'RECONNECTING';
+        };
+      } catch (err) {
+        el('conn-pill').className = 'badge warn';
+        el('conn-pill').textContent = 'BROADCAST ONLY';
+        setStatus(`릴레이 대기: ${err.message}`);
+      }
+    }
+
+    el('btn-popout').addEventListener('click', () => {
+      window.open(`${location.pathname}?project=${encodeURIComponent(projectId)}&popup=1`, '_blank', 'width=720,height=640');
+    });
+    el('lock-file').addEventListener('change', (e) => {
+      currentFile = e.target.value;
+      sendWs({ type: 'lock_status_query', file: currentFile });
+    });
+    el('btn-acquire').addEventListener('click', () => {
+      const sec = Number(el('idle-select').value || 300);
+      sendWs({ type: 'lock_acquire', file: currentFile, owner_id: studioId, owner_name: studioName, idle_auto_release: sec > 0, idle_timeout_sec: sec });
+    });
+    el('btn-extend').addEventListener('click', () => sendWs({ type: 'lock_touch', file: currentFile, owner_id: studioId }));
+    el('btn-release').addEventListener('click', () => sendWs({ type: 'lock_release', file: currentFile, owner_id: studioId, reason: 'manual' }));
+    el('btn-req-unlock').addEventListener('click', () => {
+      sendWs({ type: 'lock_request_release', file: currentFile, requester_id: studioId, requester_name: studioName, reason: 'Edit request' });
+      setStatus('해제 요청 전송됨');
+    });
+    el('btn-force-steal').addEventListener('click', () => {
+      const sec = Number(el('idle-select').value || 300);
+      sendWs({ type: 'lock_force_steal', file: currentFile, owner_id: studioId, owner_name: studioName, idle_auto_release: sec > 0, idle_timeout_sec: sec });
+    });
+    el('idle-select').addEventListener('change', (e) => {
+      const sec = Number(e.target.value || 0);
+      sendWs({ type: 'lock_config', file: currentFile, owner_id: studioId, idle_auto_release: sec > 0, idle_timeout_sec: sec });
+    });
+    el('btn-yield').addEventListener('click', () => {
+      sendWs({ type: 'lock_release_response', file: currentFile, request_id: pendingReq?.request_id || '', owner_id: studioId, requester_id: pendingReq?.requester_id || '', accepted: true });
+      el('unlock-banner').hidden = true;
+      pendingReq = null;
+    });
+    el('btn-decline').addEventListener('click', () => {
+      sendWs({ type: 'lock_release_response', file: currentFile, request_id: pendingReq?.request_id || '', owner_id: studioId, requester_id: pendingReq?.requester_id || '', accepted: false });
+      el('unlock-banner').hidden = true;
+      pendingReq = null;
+    });
+    document.querySelectorAll('[data-ev]').forEach((btn) => btn.addEventListener('click', () => {
+      const msg = { type: 'raise_event', event: btn.dataset.ev };
+      sendWs(msg);
+      bc?.postMessage({ source: studioId, ...msg });
+      setStatus(`이벤트 발송: ${btn.dataset.ev}`);
+    }));
+    el('var-speed').addEventListener('input', (e) => {
+      const msg = { type: 'set_variable', id: 'rally_speed', value: Number(e.target.value) };
+      sendWs(msg);
+      bc?.postMessage({ source: studioId, ...msg });
+    });
+    el('btn-reload-graph').addEventListener('click', () => {
+      const msg = { type: 'reload_graph', instance_id: 'PIE_0' };
+      sendWs(msg);
+      bc?.postMessage({ source: studioId, ...msg });
+      setStatus('PIE 그래프 핫리로드 전송');
+    });
+    document.addEventListener('visibilitychange', () => {
+      const throttled = Boolean(document.hidden);
+      el('rate-pill').className = `badge ${throttled ? 'warn' : 'ok'}`;
+      el('rate-pill').textContent = throttled ? '5Hz · throttled' : '30Hz · bin2';
+      sendWs({ type: 'subscribe', instance_id: 'PIE_0', pose_format: throttled ? 'none' : 'global', hz: throttled ? 5 : 30 });
+    });
+    if (bc) {
+      bc.onmessage = (ev) => {
+        if (ev.data?.type === 'frame') {
+          lastFrame = ev.data;
+          drawSkeleton();
+        }
+      };
+    }
+
+    drawSkeleton();
+    connectRelay();
+  })();
+  </script>
+</body>
+</html>

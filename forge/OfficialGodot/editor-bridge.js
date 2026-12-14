@@ -48,6 +48,7 @@
   const blenderDrawer = document.getElementById('blender-drawer');
   const portingDrawer = document.getElementById('porting-drawer');
   const shortsDrawer = document.getElementById('shorts-drawer');
+  const motionDrawer = document.getElementById('motion-drawer');
   const actionButtons = document.querySelectorAll('#actions [data-action]');
   const pieAvatarToggleButton = document.getElementById('pie-avatar-toggle');
   const collaborationButton = document.querySelector('#actions [data-action="collaboration"]');
@@ -475,6 +476,7 @@
     const nextOpen = forceOpen === null ? blenderDrawer.hidden : Boolean(forceOpen);
     if (nextOpen && portingDrawer) portingDrawer.hidden = true;
     if (nextOpen && shortsDrawer) shortsDrawer.hidden = true;
+    if (nextOpen && motionDrawer) toggleMotionDrawer(false);
     if (nextOpen && !blenderDrawer.getAttribute('src')) {
       blenderDrawer.src = forgePath(`/OfficialGodot/blender-studio.html?embedded=1&project=${encodeURIComponent(projectId)}`);
     }
@@ -485,6 +487,7 @@
     const nextOpen = forceOpen === null ? portingDrawer.hidden : Boolean(forceOpen);
     if (nextOpen && blenderDrawer) blenderDrawer.hidden = true;
     if (nextOpen && shortsDrawer) shortsDrawer.hidden = true;
+    if (nextOpen && motionDrawer) toggleMotionDrawer(false);
     if (nextOpen && !portingDrawer.getAttribute('src')) {
       portingDrawer.src = forgePath(`/OfficialGodot/porting-studio.html?embedded=1&project=${encodeURIComponent(projectId)}`);
     }
@@ -495,12 +498,46 @@
     const nextOpen = forceOpen === null ? shortsDrawer.hidden : Boolean(forceOpen);
     if (nextOpen && blenderDrawer) blenderDrawer.hidden = true;
     if (nextOpen && portingDrawer) portingDrawer.hidden = true;
+    if (nextOpen && motionDrawer) toggleMotionDrawer(false);
     if (nextOpen && !shortsDrawer.getAttribute('src')) {
       const pname = encodeURIComponent(projectLabel?.textContent || '');
       shortsDrawer.src = forgePath(`/OfficialGodot/shorts-studio.html?embedded=1&project=${encodeURIComponent(projectId)}&projectName=${pname}`);
     }
     shortsDrawer.hidden = !nextOpen;
   }
+  function toggleMotionDrawer(forceOpen = null) {
+    if (!motionDrawer) return;
+    const nextOpen = forceOpen === null ? motionDrawer.hidden : Boolean(forceOpen);
+    if (nextOpen && blenderDrawer) blenderDrawer.hidden = true;
+    if (nextOpen && portingDrawer) portingDrawer.hidden = true;
+    if (nextOpen && shortsDrawer) shortsDrawer.hidden = true;
+    if (nextOpen && !motionDrawer.getAttribute('src')) {
+      motionDrawer.src = forgePath(`/OfficialGodot/motion-studio.html?embedded=1&project=${encodeURIComponent(projectId)}`);
+    }
+    motionDrawer.hidden = !nextOpen;
+    gameOverlay?.classList.toggle('motion-split', nextOpen);
+  }
+  function openMotionStudioPopup() {
+    const popupUrl = forgePath(`/OfficialGodot/motion-studio.html?popup=1&project=${encodeURIComponent(projectId)}`);
+    window.open(popupUrl, '_blank', 'width=720,height=640');
+  }
+  const motionLiveBc = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('playforge-motion-live') : null;
+  const inboundToGodotQueue = [];
+  if (motionLiveBc) {
+    motionLiveBc.onmessage = (ev) => {
+      if (ev.data) inboundToGodotQueue.push(ev.data);
+    };
+  }
+  window.__playforgeMotionBus = {
+    emitFromGodot: (jsonStr) => {
+      try {
+        const msg = typeof jsonStr === 'string' ? JSON.parse(jsonStr) : jsonStr;
+        motionLiveBc?.postMessage(msg);
+      } catch { /* ignore */ }
+    },
+    drainToGodot: () => inboundToGodotQueue.splice(0, inboundToGodotQueue.length),
+    openPopup: openMotionStudioPopup,
+  };
   function captureEditorCanvasFrame() {
     const activeCanvas = (gameOverlay && gameOverlay.style.display === 'block' && gameCanvas?.width > 0)
       ? gameCanvas
@@ -537,6 +574,10 @@
     }
     if (action === 'shorts') {
       toggleShortsDrawer();
+      return;
+    }
+    if (action === 'motion-studio') {
+      toggleMotionDrawer();
       return;
     }
     notify('activity', { kind: 'step', clickLabel: ({home:'내 프로젝트',versions:'버전 기록',publish:'배포',collaboration:'협업 현황'})[action] || button.textContent, x: event.clientX / window.innerWidth, y: event.clientY / window.innerHeight });

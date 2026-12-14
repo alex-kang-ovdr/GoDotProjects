@@ -12,6 +12,7 @@ const { attachBrawlLabs } = require('./Tools/brawllabs-multiplayer.cjs');
 const { attachFortressWar } = require('./Tools/fortress-multiplayer.cjs');
 const { attachTappyChickenMmo } = require('./Tools/tappy-chicken-mmo-multiplayer.cjs');
 const { attachCaptainForeverMmo } = require('./Tools/captain-forever-mmo-multiplayer.cjs');
+const { attachMotionLiveRelay } = require('./Tools/motion-live-relay.cjs');
 const { createOriginPolicy, requestOrigin } = require('./Tools/origin-policy.cjs');
 const { exportGodotProject, exportPlatformGodotProject } = require('./Tools/export-godot-project.cjs');
 const { BuildQueue, resolveBuildProfile } = require('./Tools/build-queue.cjs');
@@ -889,6 +890,7 @@ function createServer(options = {}) {
         brawllabsMultiplayer: true,
         fortressWarMultiplayer: true,
         tappyChickenMmoMultiplayer: true,
+        motionLiveRelay: true,
         multiplayerTestWorkspace: 1,
         nativeGameIframe: 1,
         hubAuth: Boolean(hubAuth),
@@ -1157,6 +1159,12 @@ function createServer(options = {}) {
         const metadata = captainForeverMmo.metadata(captainMmoRoomRoute[1]);
         return metadata ? json(200, { ok: true, room: metadata }) : json(404, { ok: false, error: 'Room not found' });
       }
+      if (routePath === '/api/motion-live/session' && (req.method === 'GET' || req.method === 'POST')) {
+        if (!originAllowed(req)) return json(403, { ok: false, error: 'Foreign origin' });
+        const room = parsedUrl.searchParams.get('room') || 'default';
+        const issued = motionLive.issueSessionToken(room);
+        return json(200, { ok: true, ...issued, wsPath: '/motion-live' });
+      }
       if (routePath === '/api/export/godot-project.zip' && req.method === 'GET') {
         const activeStudio = getStudioFor(auth?.accountKey);
         const document = activeStudio.store.snapshot();
@@ -1373,6 +1381,7 @@ function createServer(options = {}) {
   const fortressWar = attachFortressWar(upgradeBus, { originAllowed, validateBuild: validateTemplateBuild('fortress-war') });
   const tappyChickenMmo = attachTappyChickenMmo(upgradeBus, { originAllowed, validateBuild: validateTemplateBuild('tappy-chicken-mmo') });
   const captainForeverMmo = attachCaptainForeverMmo(upgradeBus, { originAllowed, validateBuild: validateTemplateBuild('captain-forever-mmo') });
+  const motionLive = attachMotionLiveRelay(upgradeBus, { originAllowed });
 
   server.on('upgrade', async (req, socket, head) => {
     req.url = stripBasePath(req.url || '');
@@ -1380,7 +1389,8 @@ function createServer(options = {}) {
       socket.end('HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n');
       return;
     }
-    const multiplayerRoute = req.url === '/brawllabs' || req.url === '/fortress-war' || req.url === '/tappy-chicken-mmo' || req.url === '/captain-forever-mmo';
+    const upgradePath = new URL(req.url || '/', 'http://localhost').pathname;
+    const multiplayerRoute = req.url === '/brawllabs' || req.url === '/fortress-war' || req.url === '/tappy-chicken-mmo' || req.url === '/captain-forever-mmo' || upgradePath === '/motion-live';
     if (!hubAuth) {
       if (multiplayerRoute) upgradeBus.emit('upgrade', req, socket, head);
       else socket.destroy();
@@ -1408,6 +1418,7 @@ function createServer(options = {}) {
     fortressWar.close();
     tappyChickenMmo.close();
     captainForeverMmo.close();
+    motionLive.close();
     platformApi?.close?.();
     for (const entry of accountPlatforms.values()) entry.api.close?.();
     accountPlatforms.clear();
