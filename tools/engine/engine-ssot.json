@@ -6,8 +6,8 @@
   "submodulePath": "godot-engine",
   "upstreamBaseVersion": "4.7.2-stable",
   "upstreamBaseCommit": "ed1daf0bf001b61586d9930840f2f1394092c079",
-  "pinnedForkCommit": "0d82b7435e9179b63159ecd0b8c6e77a89403055",
-  "releaseTag": "playforge-4.7.2-0d82b743",
+  "pinnedForkCommit": "2f72c8ee57eb02f7acafe75a4d64b9b50ef9ecd0",
+  "releaseTag": "playforge-4.7.2-2f72c8ee",
   "requiredForkSymbols": [
     "PlayForgePlatform",
     "playforge-core-pack"
