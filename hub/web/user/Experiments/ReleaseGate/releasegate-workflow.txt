@@ -1,0 +1,29 @@
+name: PlayHub release review
+on:
+  workflow_dispatch:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  release-review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      # Place the kit's releasegate/ directory at your repository root.
+      # Update playhub-profile.json for the exact submission build.
+      # Run the repository's actual build/device jobs and produce evidence.json.
+      # Then add: --evidence path/to/evidence.json
+      # This template never substitutes code-check success for device-test success.
+      - name: Evaluate official-policy and PlayHub test cases
+        run: node releasegate/runner.mjs --profile releasegate/playhub-profile.json --out releasegate/release-report.json --reports-dir releasegate/reports --junit releasegate/release-report.xml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: releasegate-review
+          path: |
+            releasegate/release-report.json
+            releasegate/release-report.xml
+            releasegate/reports/

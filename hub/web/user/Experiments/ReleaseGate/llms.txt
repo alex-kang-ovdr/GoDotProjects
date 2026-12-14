@@ -1,0 +1,11 @@
+# ReleaseGate
+
+AI prerelease review for PlayHub, MyTubePlayer, JavaScript apps, Forge games and Android APKs.
+
+- [Agent tool schemas](./agent-manifest.json)
+- [CLI and MCP quickstart](./AGENT-QUICKSTART.md)
+- [Automation README](./automation-readme.md)
+- [2026-12-12 Archived Review Reports](./reports.html)
+- [Archive Overview](./ARCHIVE-README.md)
+
+Use the browser workspace at `/Experiments/ReleaseGate/` to assemble `automation-kit.zip` client-side, or run the local CLI / stdio MCP for actual APK bytes. Automated TC, AI and human evidence remain separate. Outputs bind to the exact build and listing snapshot. No application execution, store submission, model call or browser-workspace synchronization is performed.

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#13795b">
+  <meta name="description" content="App Store, Google Play, 토스 미니앱의 리젝 사례를 테스트 케이스로. 출시 전 모의 검수와 근거 기반 재검수를 시작하세요.">
+  <base href="/Experiments/ReleaseGate/">
+  <title>ReleaseGate — 출시 전 모의 검수</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./listing.css">
+  <style>
+    .review-scope{padding:18px 22px;margin-bottom:20px}.scope-heading{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}.scope-heading h2{font-size:1rem}.scope-heading p,.scope-note{font-size:.8125rem;color:#65736a;line-height:1.6}.scope-heading p{margin-top:5px}.scope-options{display:flex;gap:7px;flex-wrap:wrap}.scope-options [aria-pressed="true"]{border-color:#188866;box-shadow:inset 0 0 0 1px #188866}.scope-gates{display:flex;gap:16px 24px;flex-wrap:wrap;padding:14px 0 10px;font-size:.875rem}.scope-gates>span{display:flex;gap:9px;align-items:center}.scope-note{margin:0}.decision-legend{display:flex;gap:10px 18px;flex-wrap:wrap;font-size:.8125rem;margin:0 0 20px;color:#526357}.decision-legend>span{display:flex;align-items:center;gap:7px}.decision-legend>p{width:100%;font-size:.8125rem;line-height:1.6}.decision-detail{margin:16px 0 22px;border:1px solid #dfe8e2;border-radius:8px;padding:16px;background:#fbfdfb;font-size:.875rem;line-height:1.65}.decision-detail.compact{margin:12px 0;padding:12px;font-size:.8125rem}.decision-reason{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.decision-reason code,.issue-reason code{font-size:.75rem;overflow-wrap:anywhere;word-break:break-word;color:#415c4a}.decision-reason>span{font-size:.75rem;color:#6b796f}.decision-next{margin-top:12px}.decision-next p{margin:4px 0 0}.decision-clearance{margin-top:14px;padding:11px 12px;border-left:3px solid #b59142;background:#fffaf0}.decision-clearance h4,.decision-criteria h4,.criteria-evidence h4{font-size:.875rem;margin:0 0 7px;font-weight:650}.decision-detail ul{margin:5px 0 0;padding-left:20px}.decision-detail li{margin-top:4px;overflow-wrap:anywhere}.decision-detail .decision-clearance p{margin:4px 0 0}.criteria-disclosure{margin-top:14px}.criteria-disclosure>summary{cursor:pointer;font-weight:650;color:#28684d;padding:3px 0}.decision-criteria{display:grid;gap:14px;margin-top:16px}.decision-criteria>div{padding-left:12px;border-left:3px solid #4a9574}.decision-criteria>div:nth-child(2){border-color:#ce7569}.decision-criteria>div:nth-child(3){border-color:#b59142}.criteria-evidence{margin-top:16px}.criteria-na,.criteria-missing{margin-top:15px}.issue-reason{margin-top:6px}.issue-next{font-size:.78rem;color:#65736a;line-height:1.6;margin-top:5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.channel-metric-note{padding:0 22px 18px;color:#65736a;font-size:.8125rem;line-height:1.65}.tc-detail-link{text-align:left;white-space:normal;font-size:.875rem;line-height:1.6}.agent-decision-guide{padding:0 22px 22px;font-size:.875rem;line-height:1.75;color:#526357}.agent-decision-guide p+p{margin-top:12px}.print-summary.channel-stats{padding:0}
+    .billing-evidence-fields{border:1px solid #dfe8e2;border-radius:8px;padding:14px 16px;background:#fbfdfb}.billing-evidence-fields>summary{cursor:pointer;font-size:.875rem;font-weight:650;color:#28684d}.billing-evidence-fields>p{margin:11px 0 16px;line-height:1.7}.billing-evidence-fields .form-grid{gap:17px}.billing-evidence-fields input[name="billingArtifactSha256"]{font-family:ui-monospace,monospace;font-size:.8125rem}
+    .exp-top-link{font-size:.78rem;padding:5px 10px;white-space:nowrap}
+    @media(max-width:760px){.exp-top-link{display:none}.review-scope{padding:17px}.scope-options{width:100%}.scope-options .btn{flex:1;justify-content:center}.scope-gates{gap:10px}.decision-detail{padding:13px}.decision-legend{gap:9px 13px}.agent-decision-guide{padding-inline:18px}.channel-metric-note{padding-inline:18px}}
+    @media print{.decision-detail{font-size:8pt;padding:7px;margin:7px 0;background:white;border-color:#ccc}.decision-detail h4{font-size:8pt}.decision-detail .decision-reason code{font-size:7pt}.decision-clearance{background:white}.decision-detail p,.decision-detail li{font-size:8pt}.channel-stats{font-size:9pt;gap:8px 14px}}
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">본문으로 이동</a>
+  <div id="app"></div>
+  <div id="overlay-root"></div>
+  <div id="toast-root" aria-live="polite"></div>
+  <script type="module" src="./app.mjs"></script>
+</body>
+</html>

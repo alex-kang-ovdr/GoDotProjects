@@ -1,0 +1,19 @@
+{
+  "title": "ReleaseGate — 출시 전 모의 검수 & 2026-12-12 아카이브",
+  "summary": "App Store · Google Play · 토스 미니앱 리젝 사례 기반 136개 TC 출시 전 모의 검수 워크스페이스(APK/ZIP 브라우저 정적 분석 · 스토어 출시 자료 · CLI/MCP 키트)와 MyTubePlayer · PlayHub 2026-12-12 아카이브 검수 리포트",
+  "category": "tool",
+  "status": "active",
+  "tags": [
+    "releasegate",
+    "app-review",
+    "qa",
+    "android-apk",
+    "store-listing",
+    "mcp"
+  ],
+  "author": "alex.kang",
+  "updatedAt": "2026-12-14",
+  "order": 5,
+  "entry": "index.html",
+  "thumbnail": "thumbnail.png"
+}

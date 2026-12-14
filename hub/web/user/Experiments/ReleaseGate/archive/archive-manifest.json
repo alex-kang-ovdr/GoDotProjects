@@ -1,0 +1,406 @@
+{
+  "schemaVersion": 1,
+  "archiveDate": "2026-12-14",
+  "timezone": "Asia/Seoul",
+  "reviewDate": "2026-12-12",
+  "site": {
+    "projectId": "appgprj_6b1b3d0046108191838ee45faff537bc",
+    "versionNumber": 9,
+    "versionId": "appgprj_6b1b3d0046108191838ee45faff537bc~appgver_1f3f376b8d588191ad4e12b2c7a0550b",
+    "commitSha": "ff89d48583004538264d7e35d87012ba8ca68185",
+    "url": "https://releasegate-app-review-ak.taru00.chatgpt.site"
+  },
+  "ruleset": "2026.12.12-1",
+  "caseCount": 136,
+  "appCaseCount": 97,
+  "listingCaseCount": 39,
+  "newReviewRun": false,
+  "originalApkBinariesIncluded": false,
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 2462,
+      "sha256": "78e3830eaa4f0f6fb851d5d38044f2b2d8018d4c46eb22a143842af524a92631"
+    },
+    {
+      "path": "reports/MyTubePlayer-AI-Review-20261212.md",
+      "bytes": 49812,
+      "sha256": "8dc73f7251646f5ce55339d35b3a28aa0c60cba5772e2556d94c453ecf49302f"
+    },
+    {
+      "path": "reports/MyTubePlayer-Automated-TC-20261212.md",
+      "bytes": 186468,
+      "sha256": "42f41067bab242723f8cde67aa4da13d0b1e48b26458d098ebe8cc16c239f7b8"
+    },
+    {
+      "path": "reports/PlayHub-AI-Review-20261212.md",
+      "bytes": 52486,
+      "sha256": "a14c4a1f5b47127872b10d72b254230c6bb090aa588ed1ae9b4f05d6d9fe7707"
+    },
+    {
+      "path": "reports/PlayHub-Automated-TC-20261212.md",
+      "bytes": 192819,
+      "sha256": "a5b130971b7d8d197f208dde963cb5d816c849f6410d747c068488d9d26954ba"
+    },
+    {
+      "path": "reports/ReleaseGate-App-Results-20261212.json",
+      "bytes": 66436,
+      "sha256": "53a7d3f6a581f68fa7a9519bc5400462152d5d79b6a59fbbde7538e42bd99a87"
+    },
+    {
+      "path": "reports/ReleaseGate-Evidence-20261212.zip",
+      "bytes": 1289619,
+      "sha256": "5152720a2c9e373249c67013d4f1bb865b643483233833834171b0f3a198f21e"
+    },
+    {
+      "path": "reports/ReleaseGate-Retrospective-20261212.md",
+      "bytes": 21327,
+      "sha256": "2a6032b3b1720cd255f3c1d482ea5ba649f3283a67bed52285b51940cc6145e1"
+    },
+    {
+      "path": "reports/ReleaseGate-TC-Decision-Catalog-20261212.csv",
+      "bytes": 245333,
+      "sha256": "da2c326ea1cb8ca2018f2463b88568262327f754673a008fd5a08c3554556318"
+    },
+    {
+      "path": "reports/ReleaseGate-TC-Decision-Catalog-20261212.json",
+      "bytes": 439432,
+      "sha256": "5cf77697796a6abad0caaf596d6bfe60f32952f8f11d2a33788eaa6d2a56777e"
+    },
+    {
+      "path": "source/.gitignore",
+      "bytes": 76,
+      "sha256": "5e985a3dabc6bf71659c3873d02080a628f414b5ec161093ba58802450fa2138"
+    },
+    {
+      "path": "source/.openai/hosting.json",
+      "bytes": 90,
+      "sha256": "1d3c3f65d7c6dde4932d2679012750c950ac0451cc97de5f85b8a47998828c29"
+    },
+    {
+      "path": "source/automation/AGENT-QUICKSTART.md",
+      "bytes": 6547,
+      "sha256": "ec847d5c33c4bde6303d7a0b75e7bd01352426337149b3b16cbc095e860377d9"
+    },
+    {
+      "path": "source/automation/README.md",
+      "bytes": 16214,
+      "sha256": "508a8c7e850a0b1610c28ed9d4e3073a0d10994854b316fb9af8a10e2acb7b25"
+    },
+    {
+      "path": "source/automation/VALIDATION.md",
+      "bytes": 9910,
+      "sha256": "09ec5718b018ff29eb58a091eda07620011e51bae65f84c60e05c6e0145bb8b5"
+    },
+    {
+      "path": "source/automation/releasegate.yml",
+      "bytes": 1137,
+      "sha256": "43792b1b808938f2ab0e3d5b882c92762cb15c898e1c0f785b5720406faf3f17"
+    },
+    {
+      "path": "source/dist/AGENT-QUICKSTART.md",
+      "bytes": 6547,
+      "sha256": "ec847d5c33c4bde6303d7a0b75e7bd01352426337149b3b16cbc095e860377d9"
+    },
+    {
+      "path": "source/dist/acceptance-checks.mjs",
+      "bytes": 5448,
+      "sha256": "454757c8767b120a52657a3efb165003bb3aaab760821ecb06f026c95e3aa343"
+    },
+    {
+      "path": "source/dist/agent-api.mjs",
+      "bytes": 24092,
+      "sha256": "df53e52a1f16a6b0aa8d0c9702162b134eaa19f816c79d3f90ec6e5e7261d301"
+    },
+    {
+      "path": "source/dist/agent-local.mjs",
+      "bytes": 7217,
+      "sha256": "8dc66102ef409908e89016f06c3bad2c59de0b294ea27cbdd0028e15c52bed72"
+    },
+    {
+      "path": "source/dist/agent-manifest.json",
+      "bytes": 11300,
+      "sha256": "132931c37ceb7daff62ce48027c87e47a8aa1aa2ab3426a23562411a3d937289"
+    },
+    {
+      "path": "source/dist/agent-panel.mjs",
+      "bytes": 8483,
+      "sha256": "a2ecbef93ffbfb93e922a41539b4b06c6c8df6f1c359895312d40e8e41c50abb"
+    },
+    {
+      "path": "source/dist/android-check.mjs",
+      "bytes": 26501,
+      "sha256": "b299e0727a05129c13d05c21d9950d01e81b13ba9af16c604fdcff5239161c94"
+    },
+    {
+      "path": "source/dist/app.mjs",
+      "bytes": 83999,
+      "sha256": "e5bac201cc6d2c704c74da062e37e4d5652157a8285ac9e51b5698d45e1776cd"
+    },
+    {
+      "path": "source/dist/artifact-analyzer.mjs",
+      "bytes": 55148,
+      "sha256": "5f543c0b91d523993d8b2acd874c1669e7931036a12099d933d37b9946871c74"
+    },
+    {
+      "path": "source/dist/artifact-binding.mjs",
+      "bytes": 3530,
+      "sha256": "0387ace0a8c5e115d9a82c37038352060fd32968a2bd953b647617eaeef1ce4a"
+    },
+    {
+      "path": "source/dist/artifact-panel.mjs",
+      "bytes": 9770,
+      "sha256": "c3681a28cfe7ad0d6cde06c884504752916006bb2c922c314512fd105fa728af"
+    },
+    {
+      "path": "source/dist/artifact-runner.mjs",
+      "bytes": 3411,
+      "sha256": "da7025e07a67c4c1fd72bed300810d64dc846a17e304e7e844335f9790ce141a"
+    },
+    {
+      "path": "source/dist/automation-kit.zip",
+      "bytes": 419561,
+      "sha256": "1988bde7b931de817cf2a0fe035959f4aa0a3c9e669260a891ec667bcc4bb278"
+    },
+    {
+      "path": "source/dist/decision-contract.mjs",
+      "bytes": 13495,
+      "sha256": "13f3623224eaa0fa97241a6c52771428ae57f6033cd00dfb43310e9b12050f92"
+    },
+    {
+      "path": "source/dist/engine.mjs",
+      "bytes": 29105,
+      "sha256": "6d2f1648c930fe448f67504774797951f9401283148e4d374b6f960ff103b274"
+    },
+    {
+      "path": "source/dist/evidence-template.json",
+      "bytes": 604,
+      "sha256": "a5a3f60c0778b87b6985e00a22f8c19c11bda09aba208b43c78b1ccce8000166"
+    },
+    {
+      "path": "source/dist/extended-rules.mjs",
+      "bytes": 25914,
+      "sha256": "0ed0e8945967f6e69820b3038bfdef0d38489b98c7c416fd968e822964220872"
+    },
+    {
+      "path": "source/dist/favicon.svg",
+      "bytes": 320,
+      "sha256": "069e0419b930d7fdd7f4751dc6392e410413d7a3c455d2b4c6c438e48353311a"
+    },
+    {
+      "path": "source/dist/forge-profile.json",
+      "bytes": 933,
+      "sha256": "326a60839868b040784933a080ea6c7b302e444e7088dfc9cdea0e7f8628b68d"
+    },
+    {
+      "path": "source/dist/index.html",
+      "bytes": 4654,
+      "sha256": "31831e69e6cdf9a244d53b4b2005a8d3301ff1e527a953b85a569e5f161fed4d"
+    },
+    {
+      "path": "source/dist/javascript-profile.json",
+      "bytes": 940,
+      "sha256": "12981fa8a6a441618996c72b1d2c30f04f5d94252ed72429378002dc6eede0e6"
+    },
+    {
+      "path": "source/dist/listing-image.mjs",
+      "bytes": 11987,
+      "sha256": "e3067d041f3c611d5e7c97f4559ecd2ffd4eb4da07ee349ed8223b9bf0aae7e0"
+    },
+    {
+      "path": "source/dist/listing-package.mjs",
+      "bytes": 14107,
+      "sha256": "2096fb6e186312113bc46ede806d2c2b255b977ebad5f1ef2adabf35a903669a"
+    },
+    {
+      "path": "source/dist/listing-panel.mjs",
+      "bytes": 34993,
+      "sha256": "9b9a4bf184182e8d05a70a27b177d30d57dcacc1ecc99dc761db348af3fff18f"
+    },
+    {
+      "path": "source/dist/listing-storage.mjs",
+      "bytes": 1648,
+      "sha256": "529404dc14a094f4f4a8754c25df5db348ae643a8d20379bf91776b7cd4e921c"
+    },
+    {
+      "path": "source/dist/listing.css",
+      "bytes": 11002,
+      "sha256": "810d4f6bf3f23b7619c7cfd5dd2bf720f7850b3ccb6a82218d8fa52955d3c94c"
+    },
+    {
+      "path": "source/dist/llms.txt",
+      "bytes": 589,
+      "sha256": "1bd9af0dceee1b60014e927a7da59475d3b843704463a81bf746e4f33cd8e79e"
+    },
+    {
+      "path": "source/dist/mcp-protocol.mjs",
+      "bytes": 13662,
+      "sha256": "96f238abcd93b1b78c3b2e30e1a4d5863312083533cc102229cc4697f682253e"
+    },
+    {
+      "path": "source/dist/mcp-server.mjs",
+      "bytes": 7243,
+      "sha256": "5f491cbfac9cdbe3e334edef1d7fbbf12e677e14558e7f9c0a6ca47cad92c6b5"
+    },
+    {
+      "path": "source/dist/mytubeplayer-profile.json",
+      "bytes": 946,
+      "sha256": "233654f20efc79760e933bed7988ed07e46843961bc426fb8e35e2a8b70b9428"
+    },
+    {
+      "path": "source/dist/playhub-profile.json",
+      "bytes": 942,
+      "sha256": "5be64b888aa71050faa5efefe69842197488d220b99327fb3daa22b07cb019fc"
+    },
+    {
+      "path": "source/dist/releasegate.mjs",
+      "bytes": 11799,
+      "sha256": "b40af93ef9c53a6eb9133185b8a092d3d46c4761d8f16fcb14baaf7cf41cd9ca"
+    },
+    {
+      "path": "source/dist/report-channels.mjs",
+      "bytes": 14697,
+      "sha256": "140b0e50f80bc5e52d746ffb013d32febc702404be970190db40a5908a0d810b"
+    },
+    {
+      "path": "source/dist/report-panel.mjs",
+      "bytes": 14679,
+      "sha256": "bcf463c994ae46833d6db88dbd48df966d97a1f4453da7d4b3788bc98813fafc"
+    },
+    {
+      "path": "source/dist/retrospective-rules.mjs",
+      "bytes": 26152,
+      "sha256": "9b0e1b0cf1d86acd2008864442ed4d3cdeb1548bf5de7b1160596a86409ffb9a"
+    },
+    {
+      "path": "source/dist/rules.mjs",
+      "bytes": 44236,
+      "sha256": "839a86ff3c900277b9814d10e2e538ed725b603287572803c5da15b2ebdeec0e"
+    },
+    {
+      "path": "source/dist/runner.mjs",
+      "bytes": 8497,
+      "sha256": "fa22c8f47948fd99666ae88767c40b034454e3156ef34957c6b2230833eac8a7"
+    },
+    {
+      "path": "source/dist/store-listing.mjs",
+      "bytes": 41305,
+      "sha256": "44cac6e9326d0823e530ef6c3c2330469e2056c50151ef5a3531dfd12a151b39"
+    },
+    {
+      "path": "source/dist/styles.css",
+      "bytes": 35822,
+      "sha256": "73c2dc91b9f0c79aefcceaf803e021705982af0f2c8a06c915daa0b1520ec350"
+    },
+    {
+      "path": "source/package-lock.json",
+      "bytes": 14489,
+      "sha256": "e9e0872b063da3ae5cd274ff6d927e59fff554e2b83fe5b6b227477f52318919"
+    },
+    {
+      "path": "source/package.json",
+      "bytes": 315,
+      "sha256": "2165e269bbc7fcf28f41b3fc509dbc9fbefa636635e184408bea2856f696c32b"
+    },
+    {
+      "path": "source/scripts/build-agent-site.mjs",
+      "bytes": 5785,
+      "sha256": "af77258781968093230c99fd78fe443a87304002d90502ba36e6ad07d0a4a238"
+    },
+    {
+      "path": "source/scripts/preview-agent-site.mjs",
+      "bytes": 1620,
+      "sha256": "a83249417e6c2630754e75509e8da22342123f0a5c3875524c2bd2b50a9f81ad"
+    },
+    {
+      "path": "source/tests/agent-api.test.mjs",
+      "bytes": 18263,
+      "sha256": "5b7b9590419dafef2b3b42260273842ad385f24b4cede8e83b5b41542f10a470"
+    },
+    {
+      "path": "source/tests/agent-cli.test.mjs",
+      "bytes": 11259,
+      "sha256": "382eae4276e8db84794b12fcb35b206df7c3e2ece4d2f9084aff33fe3c7b1a45"
+    },
+    {
+      "path": "source/tests/agent-worker.test.mjs",
+      "bytes": 4413,
+      "sha256": "f66eac488570b734c8aa26a2e94330c3a28c5b991ec1d4613f2ff0468cd599de"
+    },
+    {
+      "path": "source/tests/android-check.test.mjs",
+      "bytes": 13096,
+      "sha256": "3e04ab4e78a9b069923c7d82652404a8ce2ea8cdd281a6fb0e01d60e43d5f612"
+    },
+    {
+      "path": "source/tests/artifact-analyzer.test.mjs",
+      "bytes": 13283,
+      "sha256": "434ab9a8611bf1dcdd5e1d009a5db50c712d2ad394d8e6eb1829179ec659afaa"
+    },
+    {
+      "path": "source/tests/artifact-fixtures.mjs",
+      "bytes": 10176,
+      "sha256": "e9e850b7f6330b9e39c4f6e6fe1bb578877574cdc23c8a76e2c59e9abd1f287c"
+    },
+    {
+      "path": "source/tests/artifact-integration.test.mjs",
+      "bytes": 7303,
+      "sha256": "78386d091d2079c66ba6c20d6b42adb38cceee7f6c85a4b633e4fa5db39ad6d0"
+    },
+    {
+      "path": "source/tests/decision-contract.test.mjs",
+      "bytes": 11176,
+      "sha256": "51924ac58126b69a1360c8400b2f9a7742b47027e4bac150491a5e8ecd51993c"
+    },
+    {
+      "path": "source/tests/listing-image.test.mjs",
+      "bytes": 8547,
+      "sha256": "383541762c8cee4399d0bac272680f0f4232d77f6064953140574188082af701"
+    },
+    {
+      "path": "source/tests/listing-integration.test.mjs",
+      "bytes": 8585,
+      "sha256": "80e3f1088a6b6bc8738abbe30bff06657cf6dc6af3b16157c12e73815b119c0c"
+    },
+    {
+      "path": "source/tests/listing-package.test.mjs",
+      "bytes": 9643,
+      "sha256": "91f352f22328fb1433c9d05574dfd58329a6a0fb694877856df7f1ecb5b7cd9b"
+    },
+    {
+      "path": "source/tests/mcp-protocol.test.mjs",
+      "bytes": 8368,
+      "sha256": "64f2241157e923471a5847db15507dc9e61db4fa6c6e1f3692b6b82fad12f3e7"
+    },
+    {
+      "path": "source/tests/mcp-stdio.test.mjs",
+      "bytes": 5813,
+      "sha256": "06121d4ef14ea3853172fa62d00f8ea096ad349b4c580fc9c7ca05404380f757"
+    },
+    {
+      "path": "source/tests/report-channels.test.mjs",
+      "bytes": 11252,
+      "sha256": "98a686e309d83bd7b9a94307d461850a13a07abaac372e72f1b29637d5f4dd68"
+    },
+    {
+      "path": "source/tests/retro-apk.test.mjs",
+      "bytes": 5353,
+      "sha256": "5dd2cd58bef7a663c289a0fd9b0c7981e90cea36ea43c3fe47f0ea60087bf59f"
+    },
+    {
+      "path": "source/tests/scope-regression.test.mjs",
+      "bytes": 9226,
+      "sha256": "ce24e93ade85efae555aed636a89e2e21ed371a80064f56f701a64acc1ee3205"
+    },
+    {
+      "path": "source/tests/store-listing.test.mjs",
+      "bytes": 18493,
+      "sha256": "57d0e28999dd492b7f68eca9448d37dff60256433f32049bc43a1df7dd1613cf"
+    },
+    {
+      "path": "source/worker/index.mjs",
+      "bytes": 1585,
+      "sha256": "ee108b2f22b9b1b796fdda17d710b1a5157051a73d200d5514c2fb0bb6d4f141"
+    }
+  ]
+}

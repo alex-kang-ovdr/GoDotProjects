@@ -3,7 +3,7 @@
   "basePath": "/Experiments",
   "devBaseUrl": "https://playhub-dev-2611.web.app/Experiments",
   "branch": "Hub-Experiments",
-  "count": 5,
+  "count": 6,
   "items": [
     {
       "slug": "getting-started",
@@ -36,7 +36,7 @@
         }
       ],
       "fileCount": 3,
-      "totalBytes": 10879,
+      "totalBytes": 11101,
       "hasMetadata": true,
       "warnings": []
     },
@@ -78,7 +78,7 @@
         }
       ],
       "fileCount": 9,
-      "totalBytes": 162415,
+      "totalBytes": 166210,
       "hasMetadata": true,
       "warnings": []
     },
@@ -121,7 +121,7 @@
         }
       ],
       "fileCount": 14,
-      "totalBytes": 1240246,
+      "totalBytes": 1245759,
       "hasMetadata": true,
       "warnings": []
     },
@@ -200,7 +200,45 @@
         }
       ],
       "fileCount": 94,
-      "totalBytes": 25253087,
+      "totalBytes": 25257974,
+      "hasMetadata": true,
+      "warnings": []
+    },
+    {
+      "slug": "ReleaseGate",
+      "title": "ReleaseGate — 출시 전 모의 검수 & 2026-12-12 아카이브",
+      "summary": "App Store · Google Play · 토스 미니앱 리젝 사례 기반 136개 TC 출시 전 모의 검수 워크스페이스(APK/ZIP 브라우저 정적 분석 · 스토어 출시 자료 · CLI/MCP 키트)와 MyTubePlayer · PlayHub 2026-12-12 아카이브 검수 리포트",
+      "category": "tool",
+      "status": "active",
+      "tags": [
+        "releasegate",
+        "app-review",
+        "qa",
+        "android-apk",
+        "store-listing",
+        "mcp"
+      ],
+      "author": "alex.kang",
+      "updatedAt": "2026-12-14",
+      "order": 5,
+      "entry": "index.html",
+      "url": "/Experiments/ReleaseGate/",
+      "devUrl": "https://playhub-dev-2611.web.app/Experiments/ReleaseGate/",
+      "thumbnail": "/Experiments/ReleaseGate/thumbnail.png",
+      "pages": [
+        {
+          "path": "index.html",
+          "title": "ReleaseGate — 출시 전 모의 검수",
+          "url": "/Experiments/ReleaseGate/"
+        },
+        {
+          "path": "reports.html",
+          "title": "ReleaseGate — 2026-12-12 아카이브 검수 리포트",
+          "url": "/Experiments/ReleaseGate/reports.html"
+        }
+      ],
+      "fileCount": 55,
+      "totalBytes": 2071891,
       "hasMetadata": true,
       "warnings": []
     },
@@ -216,7 +254,7 @@
         "mytubeplayer"
       ],
       "author": "",
-      "updatedAt": "2026-12-11",
+      "updatedAt": "2026-12-14",
       "order": 1000,
       "entry": "index.html",
       "url": "/Experiments/MyTubePlayer/",
@@ -235,7 +273,7 @@
         }
       ],
       "fileCount": 4,
-      "totalBytes": 10502,
+      "totalBytes": 10595,
       "hasMetadata": true,
       "warnings": []
     }

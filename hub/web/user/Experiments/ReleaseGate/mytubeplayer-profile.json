@@ -1,0 +1,45 @@
+{
+  "id": "mytubeplayer",
+  "name": "MyTubeplayer",
+  "product": "general",
+  "version": "",
+  "build": "",
+  "platforms": [
+    "android"
+  ],
+  "formFactor": "mobile",
+  "submission": "new",
+  "region": "KR",
+  "runtime": "unconfirmed",
+  "metadata": {
+    "title": "MyTubeplayer",
+    "description": "",
+    "privacyUrl": "",
+    "supportUrl": "",
+    "deletionUrl": "",
+    "launcherName": "",
+    "locale": "ko-KR"
+  },
+  "features": {
+    "accounts": "unknown",
+    "login": "unknown",
+    "social": "unknown",
+    "ugc": "unknown",
+    "digital": "unknown",
+    "subscription": "unknown",
+    "restore": "unknown",
+    "tracking": "unknown",
+    "permissions": "unknown",
+    "ads": "unknown",
+    "rewardAds": "unknown",
+    "sharing": "unknown",
+    "game": "unknown",
+    "analytics": "unknown",
+    "multiplayer": "unknown",
+    "miniApps": "unknown",
+    "youtube": "unknown"
+  },
+  "answers": {},
+  "artifacts": {},
+  "checks": {}
+}
