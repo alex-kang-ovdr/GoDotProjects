@@ -44,9 +44,9 @@
     "hi": "3D voxel sandbox with procedural chunks, mining, crafting, and creatures."
   },
   "entry": "index.html",
-  "version": "1.3.0",
+  "version": "1.3.1",
   "publishedOn": "2026-11-22",
-  "updatedOn": "2026-12-11",
+  "updatedOn": "2026-12-14",
   "tags": [
     "forge",
     "sandbox",
@@ -68,7 +68,7 @@
     "wasm": true,
     "workers": false,
     "fullscreen": true,
-    "pointerLock": false,
+    "pointerLock": true,
     "externalNetwork": []
   },
   "save": {

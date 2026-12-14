@@ -3,7 +3,7 @@
 // - Internal S2S API:  /internal/v1/hub-agent/* (loopback + X-PlayHub-Internal-Secret, used by PlayForge)
 // - Loopback Admin API:/api/admin/hub-agent/* (authenticated admin session + CSRF)
 
-import { ApiError, PUBLIC_COOKIE, FORGE_COOKIE, cookies, digest, json, readJson } from '../security.mjs';
+import { ApiError, PUBLIC_COOKIE, FIREBASE_SESSION_COOKIE, FORGE_COOKIE, cookies, digest, json, readJson } from '../security.mjs';
 import { hasActiveSanction } from '../ssot/sanctions.mjs';
 import { createHubGeminiProvider } from './gemini-provider.mjs';
 import { createHubAgentService } from './service.mjs';
@@ -130,7 +130,7 @@ export function createHubAgent({
       const body = await readJson(req, 16 * 1024);
       const rawCookie = typeof body.cookie === 'string' && body.cookie.length <= 8192 ? body.cookie : '';
       const parsed = cookies({ headers: { cookie: rawCookie } });
-      const token = parsed[FORGE_COOKIE] || parsed[PUBLIC_COOKIE];
+      const token = parsed[FORGE_COOKIE] || parsed[PUBLIC_COOKIE] || parsed[FIREBASE_SESSION_COOKIE];
       if (!token) {
         json(res, 200, { authenticated: false });
         return true;
