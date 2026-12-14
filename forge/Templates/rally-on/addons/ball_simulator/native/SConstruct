@@ -1,0 +1,34 @@
+#!/usr/bin/env python
+import os
+from pathlib import Path
+
+native_dir = Path(Dir(".").srcnode().abspath)
+addon_dir = native_dir.parent
+
+default_godot_cpp = Path(r"D:\Github\GoDotProjects-worktrees\godot-ball-simulator-plugin\third_party\godot-cpp")
+godot_cpp_dir = Path(os.environ.get("GODOT_CPP_PATH", str(default_godot_cpp)))
+if not (godot_cpp_dir / "SConstruct").exists():
+    raise RuntimeError(f"godot-cpp not found at {godot_cpp_dir}. Set GODOT_CPP_PATH.")
+
+env = SConscript(str(godot_cpp_dir / "SConstruct"), exports={"api_version": "4.7"})
+env.Append(CPPPATH=[str(native_dir / "include"), str(native_dir / "src" / "godot")])
+
+build_root = Path(os.environ.get("BALL_SIM_BUILD_DIR", r"D:\Github\GoDotProjects-worktrees\.build\rally-on-ball-simulator"))
+build_root.mkdir(parents=True, exist_ok=True)
+env.VariantDir(str(build_root / "src"), str(native_dir / "src"), duplicate=0)
+
+sources = [
+    str(build_root / "src" / "core" / "particle_solver.cpp"),
+    str(build_root / "src" / "core" / "ball_simulator_core.cpp"),
+    str(build_root / "src" / "godot" / "ball_simulator_component_3d.cpp"),
+    str(build_root / "src" / "godot" / "register_types.cpp"),
+]
+
+bin_dir = addon_dir / "bin"
+bin_dir.mkdir(parents=True, exist_ok=True)
+library = env.SharedLibrary(
+    str(bin_dir / f"ball_simulator{env['suffix']}{env['SHLIBSUFFIX']}"),
+    source=sources,
+)
+env.NoCache(library)
+Default(library)

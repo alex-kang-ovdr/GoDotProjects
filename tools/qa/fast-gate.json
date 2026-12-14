@@ -9,6 +9,7 @@
     "forge/Tests/build-queue-reuse.test.cjs",
     "forge/Tests/cloud-origin.test.cjs",
     "forge/Tests/contract.editor-source-workspace.test.cjs",
+    "forge/Tests/contract.rally-on-migration.test.cjs",
     "forge/Tests/deployment-zip-archive.test.cjs",
     "forge/Tests/drive-retention-policy.test.cjs",
     "forge/Tests/drive-snapshot-store.test.cjs",

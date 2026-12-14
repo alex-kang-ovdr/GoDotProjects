@@ -616,6 +616,16 @@
         "hub/web/user/Experiments/ReleaseGate/**",
         "hub/tests/contract.experiments-releasegate.test.mjs"
       ]
+    },
+    "Forge-GameDev-RallyOn": {
+      "role": "랠리온(Rally On) 3D 테니스 Godot 템플릿·웹 빌드 이관 (Google Drive 이관본)",
+      "owns": [
+        "references/rally-on/**",
+        "forge/Templates/rally-on/**",
+        "forge/Tests/contract.rally-on-migration.test.cjs",
+        "forge/Tests/rally-on.godot.test.cjs",
+        "games/forge-rally-on/**"
+      ]
     }
   }
 }

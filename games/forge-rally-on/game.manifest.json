@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 1,
+  "id": "forge-rally-on",
+  "slug": "forge-rally-on",
+  "deployMode": "singleplay",
+  "title": {
+    "ko": "랠리온 | Rally On (3D 테니스)",
+    "en": "Rally On (3D Tennis)",
+    "ja": "Rally On (3D Tennis)",
+    "zh-CN": "Rally On (3D Tennis)",
+    "fr": "Rally On (3D Tennis)",
+    "es": "Rally On (3D Tennis)",
+    "pt-BR": "Rally On (3D Tennis)",
+    "hi": "Rally On (3D Tennis)"
+  },
+  "summary": {
+    "ko": "OVERDARE Sandbox BallSimulator(Wasm/GDExtension) 60Hz 물리, MotionStudio 15개 선수 모션 그래프, 0.5배 하이라이트 재생 및 파워샷·슬라이스·로브·스매시 스킬 드릴을 지원하는 Godot 4.7.2 3D 단식 테니스 게임입니다.",
+    "en": "3D singles tennis game built with Godot 4.7.2 and OVERDARE Sandbox BallSimulator (Wasm/GDExtension), featuring 60Hz ball physics, a 15-state motion graph, 0.5x highlight replay, and power/slice/lob/smash shot drills.",
+    "ja": "3D singles tennis game built with Godot 4.7.2 and OVERDARE Sandbox BallSimulator (Wasm/GDExtension), featuring 60Hz ball physics, a 15-state motion graph, 0.5x highlight replay, and power/slice/lob/smash shot drills.",
+    "zh-CN": "3D singles tennis game built with Godot 4.7.2 and OVERDARE Sandbox BallSimulator (Wasm/GDExtension), featuring 60Hz ball physics, a 15-state motion graph, 0.5x highlight replay, and power/slice/lob/smash shot drills.",
+    "fr": "3D singles tennis game built with Godot 4.7.2 and OVERDARE Sandbox BallSimulator (Wasm/GDExtension), featuring 60Hz ball physics, a 15-state motion graph, 0.5x highlight replay, and power/slice/lob/smash shot drills.",
+    "es": "3D singles tennis game built with Godot 4.7.2 and OVERDARE Sandbox BallSimulator (Wasm/GDExtension), featuring 60Hz ball physics, a 15-state motion graph, 0.5x highlight replay, and power/slice/lob/smash shot drills.",
+    "pt-BR": "3D singles tennis game built with Godot 4.7.2 and OVERDARE Sandbox BallSimulator (Wasm/GDExtension), featuring 60Hz ball physics, a 15-state motion graph, 0.5x highlight replay, and power/slice/lob/smash shot drills.",
+    "hi": "3D singles tennis game built with Godot 4.7.2 and OVERDARE Sandbox BallSimulator (Wasm/GDExtension), featuring 60Hz ball physics, a 15-state motion graph, 0.5x highlight replay, and power/slice/lob/smash shot drills."
+  },
+  "instructions": {
+    "ko": "Space를 길게 눌렀다 떼어 서브·타격하고 방향키나 마우스·터치 드래그로 조준하세요. Shift로 슬라이스, Ctrl로 로브, M으로 자동 이동 보조 전환, WASD로 수동 이동, B로 물리 A/B 전환, P/Esc 일시 정지, R 재시작.",
+    "en": "Hold and release Space to serve or return, aim with arrow keys or mouse/touch drag. Shift for slice, Ctrl for lob, M for auto-move assist, WASD to move manually, B to toggle A/B physics, P/Esc to pause, R to restart.",
+    "ja": "Hold and release Space to serve or return, aim with arrow keys or mouse/touch drag. Shift for slice, Ctrl for lob, M for auto-move assist, WASD to move manually, B to toggle A/B physics, P/Esc to pause, R to restart.",
+    "zh-CN": "Hold and release Space to serve or return, aim with arrow keys or mouse/touch drag. Shift for slice, Ctrl for lob, M for auto-move assist, WASD to move manually, B to toggle A/B physics, P/Esc to pause, R to restart.",
+    "fr": "Hold and release Space to serve or return, aim with arrow keys or mouse/touch drag. Shift for slice, Ctrl for lob, M for auto-move assist, WASD to move manually, B to toggle A/B physics, P/Esc to pause, R to restart.",
+    "es": "Hold and release Space to serve or return, aim with arrow keys or mouse/touch drag. Shift for slice, Ctrl for lob, M for auto-move assist, WASD to move manually, B to toggle A/B physics, P/Esc to pause, R to restart.",
+    "pt-BR": "Hold and release Space to serve or return, aim with arrow keys or mouse/touch drag. Shift for slice, Ctrl for lob, M for auto-move assist, WASD to move manually, B to toggle A/B physics, P/Esc to pause, R to restart.",
+    "hi": "Hold and release Space to serve or return, aim with arrow keys or mouse/touch drag. Shift for slice, Ctrl for lob, M for auto-move assist, WASD to move manually, B to toggle A/B physics, P/Esc to pause, R to restart."
+  },
+  "rules": {
+    "ko": "단식 테니스 규칙(서브 박스·폴트·더블 폴트·렛·듀스·어드밴티지·서브 교대)과 60Hz 공 물리(중력·항력·마그누스 회전·2바운스 판정)를 구현한 3D 테니스 게임입니다.",
+    "en": "3D singles tennis game implementing singles court rules (service box, fault, double fault, let, deuce, advantage, serve rotation) and 60Hz ball physics (gravity, drag, Magnus spin, two-bounce detection).",
+    "ja": "3D singles tennis game implementing singles court rules (service box, fault, double fault, let, deuce, advantage, serve rotation) and 60Hz ball physics (gravity, drag, Magnus spin, two-bounce detection).",
+    "zh-CN": "3D singles tennis game implementing singles court rules (service box, fault, double fault, let, deuce, advantage, serve rotation) and 60Hz ball physics (gravity, drag, Magnus spin, two-bounce detection).",
+    "fr": "3D singles tennis game implementing singles court rules (service box, fault, double fault, let, deuce, advantage, serve rotation) and 60Hz ball physics (gravity, drag, Magnus spin, two-bounce detection).",
+    "es": "3D singles tennis game implementing singles court rules (service box, fault, double fault, let, deuce, advantage, serve rotation) and 60Hz ball physics (gravity, drag, Magnus spin, two-bounce detection).",
+    "pt-BR": "3D singles tennis game implementing singles court rules (service box, fault, double fault, let, deuce, advantage, serve rotation) and 60Hz ball physics (gravity, drag, Magnus spin, two-bounce detection).",
+    "hi": "3D singles tennis game implementing singles court rules (service box, fault, double fault, let, deuce, advantage, serve rotation) and 60Hz ball physics (gravity, drag, Magnus spin, two-bounce detection)."
+  },
+  "entry": "index.html",
+  "version": "1.0.0",
+  "publishedOn": "2026-12-14",
+  "updatedOn": "2026-12-14",
+  "tags": [
+    "forge",
+    "sports",
+    "tennis",
+    "3d",
+    "simulation"
+  ],
+  "controls": [
+    "keyboard",
+    "mouse",
+    "touch"
+  ],
+  "viewport": {
+    "width": 1440,
+    "height": 900,
+    "orientation": "landscape",
+    "resize": "responsive"
+  },
+  "capabilities": {
+    "webgl": true,
+    "wasm": true,
+    "workers": false,
+    "fullscreen": true,
+    "pointerLock": false,
+    "externalNetwork": []
+  },
+  "save": {
+    "enabled": false,
+    "schemaVersion": 1,
+    "maxSlots": 1
+  },
+  "media": {
+    "cover": "assets/cover.png",
+    "screenshots": [
+      "assets/rally-serve.png",
+      "assets/rally-toss.png",
+      "assets/rally-rally.png"
+    ]
+  },
+  "integration": "native-sdk",
+  "referenceGame": "PlayForge Template (rally-on)",
+  "supportedLocales": [
+    "ko",
+    "en",
+    "ja",
+    "zh-CN",
+    "fr",
+    "es",
+    "pt-BR",
+    "hi"
+  ]
+}

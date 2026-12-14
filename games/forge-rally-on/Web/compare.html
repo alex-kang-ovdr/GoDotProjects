@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0f14">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23ccf958'/%3E%3Cpath d='M1 14Q16 14 18 31M14 1Q16 18 31 18' stroke='%23101820' fill='none' stroke-width='3'/%3E%3C/svg%3E">
+<title>BallSimulator vs 레거시 볼 물리 — Side-by-Side 게임성 호환 검증 실험실</title>
+<link rel="stylesheet" href="compare.css">
+</head>
+<body>
+<header>
+  <div class="wrap topbar">
+    <div class="brand">
+      <svg viewBox="0 0 40 40" aria-hidden="true">
+        <circle cx="20" cy="20" r="18" fill="currentColor"/>
+        <path d="M2 18C12 17 23 27 22 38M18 2C17 12 28 23 38 22" fill="none" stroke="#0c1014" stroke-width="3.2"/>
+      </svg>
+      <span>BallSimulator Lab</span>
+      <small>레거시 포팅 게임성 호환 검증 (물리량 튜닝)</small>
+    </div>
+    <div id="wasmStatus" class="status-pill"><i></i><span>ball_simulator.wasm 로딩 중...</span></div>
+    <div class="top-actions">
+      <button id="btnRunBatch" class="primary" disabled>전체 50 TC 일괄 검증</button>
+      <button id="btnRunOrigStats" disabled>원작 1,000샷 통계 재현</button>
+      <button id="btnExportJson" disabled>JSON 리포트 저장</button>
+      <a class="nav-link" href="index.html">← 랠리온 3D 게임</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- Mode Switcher & Gameplay Compatibility Banner -->
+  <section class="mode-bar" aria-label="비교 검증 모드 선택">
+    <div class="mode-switch" role="group" aria-label="비교 모드">
+      <button id="btnModeCompat" class="primary" data-mode="compat">게임성 호환 모드 (게임 로직 + BallSimParams 튜닝)</button>
+      <button id="btnModeRaw" data-mode="raw">동일 Raw 입력 모드 (순수 엔진 수식 대조)</button>
+    </div>
+    <div class="compat-banner">
+      <span id="compatBadge" class="compat-score pass">검증 대기 중...</span>
+      <span id="compatStats" style="font-family:Consolas,'Malgun Gothic',monospace;color:#b8cade"></span>
+    </div>
+  </section>
+
+  <!-- Scenario Presets -->
+  <section class="preset-bar" aria-label="실험 시나리오 프리셋">
+    <span class="preset-label" id="presetLabel">RallyOn 샷 프리셋</span>
+    <div id="presetButtons" style="display:flex;gap:7px;flex-wrap:wrap"></div>
+    <p id="presetDesc" class="preset-desc">동일한 게임 의도(출발점·목표 착지점·비행 틱·스핀)에 대해 게임 로직 물리량 튜닝만으로 BallSimulator와 레거시 게임성의 호환성을 검증합니다.</p>
+  </section>
+
+  <!-- Synchronized Side-by-Side 3D Viewports -->
+  <section class="viewport-grid" aria-label="Side-by-Side 3D 궤적 시뮬레이션 비교">
+    <article class="sim-card bs">
+      <div class="sim-head">
+        <div class="sim-title">
+          <span class="dot bs"></span>
+          <span>OVERDARE Sandbox BallSimulator</span>
+          <span class="badge bs">순수 Wasm · 물리량 튜닝 연동</span>
+        </div>
+        <div class="seg" role="group" aria-label="BallSimulator 마찰 솔버 선택">
+          <button id="btnSolver2d" class="bs-active" data-solver="0">2D 마찰</button>
+          <button id="btnSolver3d" data-solver="1">3D 입자</button>
+        </div>
+      </div>
+      <div class="canvas-wrap" id="wrapBs">
+        <canvas id="canvasBs" width="760" height="475" aria-label="OVERDARE BallSimulator 3D 궤적 뷰포트"></canvas>
+        <div class="hud-overlay" id="hudBs">계산 대기 중...</div>
+        <div class="cam-hint">드래그: 동기화 카메라 회전 · 휠: 줌</div>
+      </div>
+      <div class="sim-foot">
+        <span id="modelBs">모델: <strong>Master-Mono 1:1 (코어 무수정 · BallSimParams 튜닝)</strong></span>
+        <span id="footBs">스냅샷 — · 바운스 —</span>
+      </div>
+    </article>
+
+    <article class="sim-card leg">
+      <div class="sim-head">
+        <div class="sim-title">
+          <span class="dot leg"></span>
+          <span>레거시 RallyOn (Legacy Flight)</span>
+          <span class="badge leg">원본 기준 게임성 · 고정 2차 항력</span>
+        </div>
+        <span class="badge warn" id="legModeBadge">원본 9-iter 타깃 솔버</span>
+      </div>
+      <div class="canvas-wrap" id="wrapLeg">
+        <canvas id="canvasLeg" width="760" height="475" aria-label="레거시 볼 물리 3D 궤적 뷰포트"></canvas>
+        <div class="hud-overlay" id="hudLeg">계산 대기 중...</div>
+        <div class="cam-hint">드래그: 동기화 카메라 회전 · 휠: 줌</div>
+      </div>
+      <div class="sim-foot">
+        <span>모델: <strong>구 singles.gd Flight.tick() (-0.045·v|v| + 하드코딩 네트/바닥)</strong></span>
+        <span id="footLeg">스냅샷 — · 바운스 —</span>
+      </div>
+    </article>
+  </section>
+
+  <!-- Synchronized Playback & Camera Bar -->
+  <section class="transport-bar" aria-label="동기화 재생 및 카메라 제어">
+    <button id="btnPlay" class="primary">일시 정지</button>
+    <button id="btnReplay">처음부터</button>
+    <button id="btnStepPrev" title="이전 틱 (-1/60s)">-1틱</button>
+    <button id="btnStepNext" title="다음 틱 (+1/60s)">+1틱</button>
+    <div class="seg" id="rateSeg" role="group" aria-label="재생 배속">
+      <button data-rate="0.25">0.25×</button>
+      <button data-rate="0.5" class="active">0.5×</button>
+      <button data-rate="1">1×</button>
+    </div>
+    <div class="scrubber-wrap">
+      <input id="scrubber" type="range" min="0" max="259" value="0" aria-label="시뮬레이션 틱 탐색">
+      <span id="tickReadout" class="tick-readout">T 000 (0.000s)</span>
+    </div>
+    <div class="seg" id="camSeg" role="group" aria-label="카메라 프리셋">
+      <button data-cam="side" class="active">사이드</button>
+      <button data-cam="court3d">코트 3D</button>
+      <button data-cam="top">탑다운</button>
+      <button data-cam="net">네트 근접</button>
+    </div>
+    <button id="btnGhost" aria-pressed="true" title="상대 엔진 궤적을 점선으로 겹쳐 표시">고스트 오버레이</button>
+    <button id="btnNormals" aria-pressed="true" title="바운스 지점과 충돌 법선 표시">바운스 마커</button>
+  </section>
+
+  <!-- KPI Quantitative Comparison -->
+  <section class="kpi-grid" aria-label="정량 호환성 지표">
+    <div class="kpi-card">
+      <div class="k-label">1차 바운스 착지 오차 (Δ Land)</div>
+      <div class="k-val c-lime" id="kpiLandDelta">—</div>
+      <div class="k-sub" id="kpiLandSub">BS — / Legacy —</div>
+    </div>
+    <div class="kpi-card">
+      <div class="k-label" id="kpiTimingLabel">착지 · 리턴 타점 타이밍 차</div>
+      <div class="k-val" id="kpiMaxDelta">—</div>
+      <div class="k-sub" id="kpiMaxSub">착지틱 · 타점틱 비교</div>
+    </div>
+    <div class="kpi-card">
+      <div class="k-label">최고 · 바운스 후 정점 높이</div>
+      <div class="k-val" id="kpiApex">—</div>
+      <div class="k-sub" id="kpiApexSub">BS — / Legacy —</div>
+    </div>
+    <div class="kpi-card">
+      <div class="k-label">네트 통과 높이 (Z = 0m)</div>
+      <div class="k-val" id="kpiNetClear">—</div>
+      <div class="k-sub" id="kpiNetSub">네트 중앙 높이 0.914 m</div>
+    </div>
+    <div class="kpi-card">
+      <div class="k-label">발사 구속 · 자동 튜닝 항력</div>
+      <div class="k-val" id="kpiPostBounce">—</div>
+      <div class="k-sub" id="kpiPostBounceSub">게임 로직 튜닝량</div>
+    </div>
+    <div class="kpi-card">
+      <div class="k-label">코트 판정 · 호환성 판정</div>
+      <div class="k-val" id="kpiVerdict">—</div>
+      <div class="k-sub" id="kpiVerdictSub">충돌체·규칙 결과</div>
+    </div>
+  </section>
+
+  <!-- Interactive Tuning Controls + Live Charts -->
+  <section class="workspace-grid">
+    <div class="panel" aria-label="게임 의도 입력 및 BallSimParams 물리량 튜닝">
+      <h2>
+        <span id="ctrlHeading">게임 의도 (shot_plan 입력) &amp; 물리량 튜닝</span>
+        <button id="btnResetParams" style="min-height:26px;padding:2px 9px;font-size:11.5px">프리셋 기본값</button>
+      </h2>
+
+      <!-- Gameplay Compat Mode Inputs -->
+      <div id="compatInputs" class="ctrl-grid">
+        <div class="ctrl-row">
+          <label>목표 착지 X <span id="valTgtX">-2.50 m</span></label>
+          <input id="inTgtX" type="range" min="-5.0" max="5.0" step="0.1" value="-2.5">
+        </div>
+        <div class="ctrl-row">
+          <label>목표 착지 Z <span id="valTgtZ">-9.15 m</span></label>
+          <input id="inTgtZ" type="range" min="-13.0" max="13.0" step="0.15" value="-9.15">
+        </div>
+        <div class="ctrl-row">
+          <label>목표 비행 시간 (Ticks) <span id="valTicks">70 ticks</span></label>
+          <input id="inTicks" type="range" min="28" max="140" step="1" value="70">
+        </div>
+        <div class="ctrl-row">
+          <label>샷 스핀 (+탑 / -슬라이스) <span id="valGameSpin">+820 RPM</span></label>
+          <input id="inGameSpin" type="range" min="-1500" max="1800" step="20" value="820">
+        </div>
+        <div class="ctrl-row">
+          <label>타점 X <span id="valCStartX">0.80 m</span></label>
+          <input id="inCStartX" type="range" min="-4.0" max="4.0" step="0.1" value="0.8">
+        </div>
+        <div class="ctrl-row">
+          <label>타점 높이 Y <span id="valCStartY">1.15 m</span></label>
+          <input id="inCStartY" type="range" min="0.35" max="3.00" step="0.05" value="1.15">
+        </div>
+        <div class="ctrl-row full">
+          <label>타점 Z (내 코트 + / CPU -) <span id="valCStartZ">10.70 m</span></label>
+          <input id="inCStartZ" type="range" min="-12.5" max="12.5" step="0.2" value="10.7">
+        </div>
+      </div>
+
+      <!-- Raw Engine Comparison Inputs -->
+      <div id="rawInputs" class="ctrl-grid" hidden>
+        <div class="ctrl-row">
+          <label>초기 구속 <span id="valSpeed">84 km/h</span></label>
+          <input id="inSpeed" type="range" min="10" max="200" step="1" value="84">
+        </div>
+        <div class="ctrl-row">
+          <label>발사 고각 (Pitch) <span id="valPitch">10.5°</span></label>
+          <input id="inPitch" type="range" min="-15" max="60" step="0.5" value="10.5">
+        </div>
+        <div class="ctrl-row">
+          <label>좌우 각도 (Yaw) <span id="valYaw">0.0°</span></label>
+          <input id="inYaw" type="range" min="-25" max="25" step="0.5" value="0">
+        </div>
+        <div class="ctrl-row">
+          <label>초기 스핀 <span id="valSpin">1800 RPM</span></label>
+          <input id="inSpin" type="range" min="0" max="3500" step="20" value="1800">
+        </div>
+        <div class="ctrl-row">
+          <label>스핀 축 (Forward Space)</label>
+          <select id="inSpinType">
+            <option value="topspin">탑스핀 (-X 축 · 하강 딥)</option>
+            <option value="backspin">백스핀/슬라이스 (+X 축 · 부양)</option>
+            <option value="sidespin_l">사이드스핀 좌 (+Y 축 · 우커브)</option>
+            <option value="sidespin_r">사이드스핀 우 (-Y 축 · 좌커브)</option>
+            <option value="flat">무회전 (Flat)</option>
+          </select>
+        </div>
+        <div class="ctrl-row">
+          <label>발사 높이 Y <span id="valStartY">1.15 m</span></label>
+          <input id="inStartY" type="range" min="0.15" max="3.00" step="0.05" value="1.15">
+        </div>
+        <div class="ctrl-row">
+          <label>발사 위치 X <span id="valStartX">0.00 m</span></label>
+          <input id="inStartX" type="range" min="-4.0" max="4.0" step="0.1" value="0">
+        </div>
+        <div class="ctrl-row">
+          <label>발사 위치 Z <span id="valStartZ">11.00 m</span></label>
+          <input id="inStartZ" type="range" min="1.5" max="13.0" step="0.25" value="11">
+        </div>
+      </div>
+
+      <h3>게임 로직 BallSimParams 튜닝 (애드온 코어 무수정)</h3>
+      <div class="ctrl-grid">
+        <div class="ctrl-row">
+          <label>속도비례 항력 계수 <span id="valDampCoeff">0.048</span></label>
+          <input id="inDampCoeff" type="range" min="0.000" max="0.090" step="0.002" value="0.048">
+        </div>
+        <div class="ctrl-row">
+          <label>각속도 감쇠 <span id="valDampAng">0.45</span></label>
+          <input id="inDampAng" type="range" min="0.00" max="1.20" step="0.02" value="0.45">
+        </div>
+        <div class="ctrl-row">
+          <label>Magnus 가중치 <span id="valMagnus">0.00022</span></label>
+          <input id="inMagnus" type="range" min="0.00000" max="0.00120" step="0.00002" value="0.00022">
+        </div>
+        <div class="ctrl-row">
+          <label>반발계수 (공=코트) <span id="valRest">0.86</span></label>
+          <input id="inRest" type="range" min="0.30" max="0.98" step="0.01" value="0.86">
+        </div>
+        <div class="ctrl-row">
+          <label>마찰계수 Friction <span id="valFric">0.22</span></label>
+          <input id="inFric" type="range" min="0.02" max="0.80" step="0.01" value="0.22">
+        </div>
+        <div class="ctrl-row">
+          <label>구름 마찰 Crr <span id="valRoll">0.10</span></label>
+          <input id="inRoll" type="range" min="0.01" max="0.50" step="0.01" value="0.10">
+        </div>
+        <div class="ctrl-row">
+          <label>중력 (cm/s²) <span id="valGrav">980</span></label>
+          <input id="inGrav" type="range" min="300" max="1600" step="10" value="980">
+        </div>
+        <div class="ctrl-row">
+          <label>시뮬레이션 틱 (60Hz) <span id="valSteps">260</span></label>
+          <input id="inSteps" type="range" min="90" max="360" step="10" value="260">
+        </div>
+      </div>
+
+      <div class="legacy-fixed-box" id="tuningExplain">
+        <strong>게임성 호환 튜닝 원리 (singles.gd · court.gd):</strong><br>
+        <code>BallSimulator</code> 코어는 원본 그대로 유지하고, 게임 로직이 샷 평균 속도에 비례한
+        <code>damping_linear = clamp(0.048·v_avg, 0.38, 0.98)</code>, <code>restitution = ground.bounce = 0.86</code>,
+        <code>friction = 0.22</code>, <code>magnus = 0.00022</code>를 <code>BallSimParams</code>로 전달한 뒤,
+        <code>SimulationBall.simulate()</code> 바운스 결과로 5회 이내 목표 착지 보정을 수행해 레거시 게임성을 재현합니다.
+      </div>
+    </div>
+
+    <!-- Live Telemetry Charts -->
+    <div class="charts-stack">
+      <div class="chart-card">
+        <div class="chart-head">
+          <h3>높이 Y(t) (m) &amp; 좌우 커브 X(t) (m) 궤적 프로파일</h3>
+          <div class="legend">
+            <span><i style="background:var(--bs)"></i>BallSimulator Y</span>
+            <span><i style="background:var(--leg)"></i>Legacy Y</span>
+            <span><i style="background:#8ceeff;opacity:0.65"></i>BS X (점선)</span>
+            <span><i style="background:#ffe09e;opacity:0.65"></i>Legacy X (점선)</span>
+          </div>
+        </div>
+        <canvas id="chartHeight" class="chart-canvas" width="840" height="162"></canvas>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-head">
+          <h3>구속 감쇠 Speed(t) (km/h) &amp; 스핀 변화 Spin(t) (RPM)</h3>
+          <div class="legend">
+            <span><i style="background:var(--bs)"></i>BS 구속</span>
+            <span><i style="background:var(--leg)"></i>Legacy 구속</span>
+            <span><i style="background:#a58cff"></i>BS 스핀 (우축)</span>
+            <span><i style="background:#ff8ca8"></i>Legacy 스핀 (우축)</span>
+          </div>
+        </div>
+        <canvas id="chartSpeed" class="chart-canvas" width="840" height="162"></canvas>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-head">
+          <h3>3D 위치 이격 거리 ‖P_BS(t) - P_Legacy(t)‖ (cm)</h3>
+          <div class="legend">
+            <span><i style="background:var(--lime)"></i>프레임별 3D 오차 (cm)</span>
+            <span><i style="background:#ffffff66"></i>현재 재생 시점</span>
+          </div>
+        </div>
+        <canvas id="chartDiff" class="chart-canvas" width="840" height="162"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <!-- Automated Batch Verification Matrix -->
+  <section class="panel" aria-label="전체 50 TC 일괄 호환성 검증 결과표">
+    <h2>
+      <span id="batchTitle">자동화 50 TC RallyOn 게임성 호환성 검증 매트릭스</span>
+      <span id="batchSummary" class="badge bs">초기 실행 대기</span>
+    </h2>
+    <div id="catStats" class="cat-stats"></div>
+    <div id="filterBar" class="filter-bar" role="group" aria-label="카테고리 필터"></div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>TC</th>
+            <th>카테고리</th>
+            <th>시나리오</th>
+            <th>입력 조건</th>
+            <th>BS 판정 (콜라이더)</th>
+            <th>Legacy 판정</th>
+            <th class="num">착지 Δ (cm)</th>
+            <th class="num">착지 틱 (BS/Leg)</th>
+            <th class="num">리턴 타점 (BS/Leg)</th>
+            <th class="num">바운스 정점 (BS/Leg)</th>
+            <th>호환성 판정</th>
+          </tr>
+        </thead>
+        <tbody id="batchBody"></tbody>
+      </table>
+    </div>
+    <p class="diff-note" id="batchNote">
+      * 50개 TC(9개 카테고리: 드라이브·슬라이스·서브·로브·스매시·네트 충돌·<strong>네트 상단/렛</strong>·라인/아웃·CPU 양방향) 중 어느 행을 클릭해도 위 Side-by-Side 3D 뷰포트와 텔레메트리 차트에 즉시 로드됩니다.
+      <strong>호환성 PASS 기준:</strong> ① 코트 규칙 판정 100% 일치(`WINNER`/`OUT`/`NET`/`LET`) 및 네트 테이프 접촉 여부 일치, ② 일반 코트 샷 착지 오차 ≤ 10 cm · 착지 틱 ≤ 2틱 · 리턴 타점 ≤ 8틱, ③ 네트 상단 걸림 넘김(`TAPE`)/서브 `LET` 착지 오차 ≤ 30 cm · 착지 틱 ≤ 15틱.
+      상단에서 <strong>동일 Raw 입력 모드</strong>로 전환하면 튜닝 보정 전 두 엔진 수식 자체의 차이도 즉시 비교할 수 있습니다.
+    </p>
+  </section>
+
+  <!-- Original RallyOn Code Statistical Gameplay Reproduction (1,000 shots + Net-Cord Band Sweep) -->
+  <section class="panel" id="origStatsPanel" aria-label="원작 코드 분석 1,000샷 통계 게임성 재현 검증">
+    <h2>
+      <span>원작 코드(shot_plan.gd · singles.gd) 분석 기반 1,000샷 통계 게임성 재현 검증</span>
+      <span id="origStatsSummary" class="badge bs">계산 대기 중...</span>
+    </h2>
+    <div id="origStatsChips" class="cat-stats"></div>
+    <div class="table-wrap" style="max-height:none">
+      <table>
+        <thead>
+          <tr>
+            <th>샷 패밀리 (원작 shot_plan.gd 분포)</th>
+            <th class="num">샘플 (N)</th>
+            <th class="num">판정 일치율</th>
+            <th class="num">평균 착지 Δ (cm)</th>
+            <th class="num">평균 구속 (BS / Leg)</th>
+            <th class="num">평균 비행 틱 (BS / Leg)</th>
+            <th class="num">네트 통과 높이 Y (BS / Leg)</th>
+            <th class="num">바운스 정점 Y (BS / Leg)</th>
+            <th>결과 분포 (BS vs Leg)</th>
+          </tr>
+        </thead>
+        <tbody id="origStatsBody"></tbody>
+      </table>
+    </div>
+    <p class="diff-note">
+      * 원작 <code>shot_plan.gd</code>의 플레이어/CPU 조준 편차(<code>spread</code>), <code>power(0.12~1.0)</code>, <code>ticks</code> 공식과 <code>main.gd</code> 타점 높이(서브 2.66m · 드라이브/슬라이스/로브 0.74~1.30m · 스매시 2.55~2.90m)를 1:1 재현한 시드 고정 1,000샷을 순수 <code>ball_simulator.wasm</code>과 레거시 <code>Flight</code>에 동일 실행해 실시간 통계 일치도를 검증합니다.
+    </p>
+
+    <h3 style="margin-top:14px">네트 상단 경계 통과 프로파일 (Z = 0m, 0.87m ~ 0.96m · 순수 3D 베벨 TennisNetTape 콜라이더)</h3>
+    <div class="table-wrap" style="max-height:none">
+      <table>
+        <thead>
+          <tr>
+            <th class="num">네트 도달 높이 Y</th>
+            <th class="num">중앙 네트 대비 ΔY</th>
+            <th>구간 성격</th>
+            <th>BS 판정 (3D 콜라이더)</th>
+            <th>Legacy 판정 (하드코딩)</th>
+            <th class="num">통과 후 Vy (BS / Leg)</th>
+            <th class="num">통과 후 구속 (BS / Leg)</th>
+            <th class="num">착지 Z (BS / Leg)</th>
+            <th class="num">착지 Δ (cm)</th>
+          </tr>
+        </thead>
+        <tbody id="netSweepBody"></tbody>
+      </table>
+    </div>
+    <p class="diff-note">
+      * 원작 일반 <code>shot_plan.gd</code> 샷은 최소 네트 통과 높이가 <code>≥ 1.40 m</code>로 설계되어 있으나, 저고도 강타·짧은 서브에서 발생하는 <code>0.881 ~ 0.947 m</code> 네트 상단 걸림 넘김을 <strong>애드온 코어 무수정</strong> 원칙으로 재현하기 위해 <code>court.gd</code>의 <code>TennisNetTape</code>을 <code>1.8°</code> 대칭 베벨 3D <code>BoxShape3D</code>(<code>bounce=0.0, friction=0.72</code>)로 조율했습니다.
+    </p>
+  </section>
+
+  <!-- Physics Model Comparison Reference -->
+  <section class="panel" aria-label="물리 수식 및 아키텍처 대조표">
+    <h2><span>물리 수식 · 포팅 호환성 설계 대조표 (BallSimulator vs Legacy)</span></h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>항목</th>
+            <th>OVERDARE Sandbox BallSimulator (코어 무수정 + 게임 로직 튜닝)</th>
+            <th>레거시 RallyOn 볼 물리 (Legacy Flight)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>공기 저항 (Drag)</strong></td>
+            <td>코어 선형 감쇠 <code>v *= (1 - k·dt)</code> 유지 · 게임 로직이 샷 속도에 맞춰 <code>k = clamp(0.048·v_avg, 0.38, 0.98)</code> 튜닝</td>
+            <td>고정 2차 항력 <code>v += (-0.045 · v · |v|) · dt</code>, <code>rpm *= 0.98/tick</code></td>
+          </tr>
+          <tr>
+            <td><strong>목표 착지·타이밍 보정</strong></td>
+            <td>해석적 감쇠 탄도 초기값 + 순수 <code>SimulationBall.simulate()</code> 바운스 피드백(≤5회) → 평균 착지 오차 <code>~1.8 cm</code></td>
+            <td>커스텀 <code>Flight</code> 적분 9회 반복 루프로 목표 착지점 보정</td>
+          </tr>
+          <tr>
+            <td><strong>Magnus 회전력</strong></td>
+            <td>정식 감산형 <code>w_m · (ω_eff × v_eff)</code> (<code>w_m = 0.00022</code> 튜닝; 탑스핀 하강·백스핀 부양 방향 정확)</td>
+            <td><code>cross(rpm, drag) · 1e-5</code> (<code>drag = -v|v|</code>로 인해 오른손 좌표계 수직 부호 반전)</td>
+          </tr>
+          <tr>
+            <td><strong>지면 바운스 · 리턴 높이</strong></td>
+            <td>2D 쿨롱 / 3D 입자 마찰 솔버 + <code>restitution = ground.bounce = 0.86</code>, <code>friction = 0.22</code> 튜닝</td>
+            <td>고정 계수 휴리스틱 (<code>v.y *= -0.985</code>, <code>v *= 0.85</code>) + 2바운스 즉시 중단</td>
+          </tr>
+          <tr>
+            <td><strong>네트 · 장애물 충돌</strong></td>
+            <td>씬의 실제 3D <code>StaticBody3D</code> OBB 콜라이더 스윕 (애드온 내 게임 상수 0건)</td>
+            <td>물리 코드에 테니스 네트 치수 하드코딩 (<code>0.914 + 0.156·|x|/6.325</code>)</td>
+          </tr>
+          <tr>
+            <td><strong>네트 상단 걸림 · 서브 LET</strong></td>
+            <td><code>court.gd</code> 대칭 <code>1.8°</code> 베벨 3D <code>TennisNetTape</code> (<code>bounce=0.0, friction=0.72</code>)로 감속·살짝 튕겨 넘김 및 <code>LET</code> 자연 재현</td>
+            <td><code>height - R ≤ y ≤ height + R</code> 구간에서 <code>v *= 0.82; v.y = 1.1</code> 강제 치환</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap">
+  <span>OVERDARE Sandbox BallSimulator 1:1 Wasm (`ball_simulator.wasm` 78.9 KB) · 애드온 코어 무수정 · 게임 로직 물리량 튜닝 호환 검증</span>
+  <span><a href="index.html">랠리온 3D 매치</a> · <a href="/evidence/index.html">증거 갤러리</a></span>
+</footer>
+
+<script src="ball_simulator_wasm_bridge.js"></script>
+<script src="compare.js"></script>
+</body>
+</html>
