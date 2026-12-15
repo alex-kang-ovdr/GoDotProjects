@@ -1,0 +1,146 @@
+name: PR Auto-Label & QA Label Guard
+
+# 범용 2축(도메인 + 횡단 역할) 자동 라벨러 & QA 라벨 게이트 (.github/ci-guards.json 기반).
+# 1) ci-guards.json의 autoLabel.domains(제품/도메인 축), autoLabel.roles(DevOps/ServerOps/AI/QA 등 역할 축),
+#    autoLabel.sizes(변경량 size/XS~XL)에 따라 PR 라벨을 자동 부착한다.
+# 2) 'qa required' 라벨이 붙은 PR은 'qa passed' 라벨이 함께 있어야 통과한다.
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+
+permissions:
+  pull-requests: write
+  issues: write
+  contents: read
+
+concurrency:
+  group: pr-auto-label-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  label-and-qa-guard:
+    name: pr-label-guard
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Auto-label domains, roles, size, and check QA label gate
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const pr = context.payload.pull_request;
+            const { owner, repo } = context.repo;
+
+            function globToRe(pattern) {
+              const norm = String(pattern || '').replace(/\\/g, '/').replace(/^\.\//, '');
+              const escaped = norm
+                .replace(/[.+^${}()|[\]\\]/g, (c) => `\\${c}`)
+                .replace(/\*\*\//g, '\u0001')
+                .replace(/\*\*/g, '\u0000')
+                .replace(/\*/g, '[^/]*')
+                .replace(/\?/g, '[^/]')
+                .replace(/\u0001/g, '(?:.*/)?')
+                .replace(/\u0000/g, '.*');
+              return new RegExp(`^${escaped}$`);
+            }
+
+            function matchesRule(file, rule) {
+              const inc = (rule.include || []).map(globToRe);
+              const exc = (rule.exclude || []).map(globToRe);
+              return inc.some((re) => re.test(file)) && !exc.some((re) => re.test(file));
+            }
+
+            async function loadConfig() {
+              for (const ref of [pr.head?.sha, pr.base?.sha].filter(Boolean)) {
+                try {
+                  const res = await github.rest.repos.getContent({ owner, repo, path: '.github/ci-guards.json', ref });
+                  if (res.data && res.data.content) {
+                    return JSON.parse(Buffer.from(res.data.content, 'base64').toString('utf8').replace(/^\uFEFF/, ''));
+                  }
+                } catch {}
+              }
+              return {};
+            }
+
+            const cfg = await loadConfig();
+            const domainRules = cfg.autoLabel?.domains || [];
+            const roleRules = cfg.autoLabel?.roles || [
+              { label: 'role:devops', color: '0052cc', include: ['.github/**', 'tools/ci/**', 'deploy/**', '**/Dockerfile*'] },
+              { label: 'role:qa', color: 'c2e0c6', include: ['**/*.test.*', '**/*.spec.*', 'tests/**'] },
+              { label: 'role:context-docs', color: 'e99695', include: ['AGENTS.md', 'CLAUDE.md', 'GEMINI.md', '.agents/skills/**', '.claude/skills/**'] },
+            ];
+            const sizeSpecs = cfg.autoLabel?.sizes || [
+              { label: 'size/XS', max: 20, color: 'c2e0c6' },
+              { label: 'size/S', max: 100, color: '70d6ff' },
+              { label: 'size/M', max: 400, color: 'fbca04' },
+              { label: 'size/L', max: 1200, color: 'f97316' },
+              { label: 'size/XL', max: null, color: 'd93f0b' },
+            ];
+
+            const files = await github.paginate(github.rest.pulls.listFiles, {
+              owner, repo, pull_number: pr.number, per_page: 100,
+            });
+            const filenames = files.map((f) => f.filename);
+            const totalLines = files.reduce((sum, f) => sum + (f.additions || 0) + (f.deletions || 0), 0);
+
+            const matchedDomains = domainRules.filter((r) => filenames.some((f) => matchesRule(f, r)));
+            const matchedRoles = roleRules.filter((r) => filenames.some((f) => matchesRule(f, r)));
+            const desiredSize =
+              sizeSpecs.find((s) => s.max == null || totalLines <= s.max) || sizeSpecs[sizeSpecs.length - 1];
+            const desiredSpecs = [...matchedDomains, ...matchedRoles, desiredSize];
+
+            const isForkPr = pr.head && pr.head.repo && pr.head.repo.full_name !== `${owner}/${repo}`;
+            if (!isForkPr) {
+              const repoLabels = await github.paginate(github.rest.issues.listLabelsForRepo, { owner, repo, per_page: 100 });
+              const existingRepoLabels = new Set(repoLabels.map((l) => l.name.toLowerCase()));
+              for (const spec of desiredSpecs) {
+                if (!existingRepoLabels.has(spec.label.toLowerCase())) {
+                  try {
+                    await github.rest.issues.createLabel({
+                      owner,
+                      repo,
+                      name: spec.label,
+                      color: spec.color || 'ededed',
+                      description: (spec.description || '').slice(0, 100),
+                    });
+                    existingRepoLabels.add(spec.label.toLowerCase());
+                  } catch (e) {
+                    core.info(`Label create skipped (${spec.label}): ${e.message}`);
+                  }
+                }
+              }
+
+              const currentLabels = (pr.labels || []).map((l) => l.name);
+              const currentLower = new Set(currentLabels.map((n) => n.toLowerCase()));
+              const toAdd = desiredSpecs.map((s) => s.label).filter((l) => !currentLower.has(l.toLowerCase()));
+              if (toAdd.length > 0) {
+                await github.rest.issues.addLabels({ owner, repo, issue_number: pr.number, labels: toAdd });
+                core.info(`Added labels: ${toAdd.join(', ')}`);
+              }
+
+              for (const cur of currentLabels) {
+                if (cur.startsWith('size/') && cur !== desiredSize.label) {
+                  try {
+                    await github.rest.issues.removeLabel({ owner, repo, issue_number: pr.number, name: cur });
+                  } catch (e) {
+                    core.info(`Stale size label removal skipped (${cur}): ${e.message}`);
+                  }
+                }
+              }
+            } else {
+              core.info('Fork PR detected — skipping label mutations.');
+            }
+
+            const freshLabels = (await github.rest.issues.listLabelsOnIssue({
+              owner, repo, issue_number: pr.number, per_page: 100,
+            })).data.map((l) => l.name.trim().toLowerCase());
+
+            const hasQaRequired = freshLabels.includes('qa required') || freshLabels.includes('qa-required');
+            const hasQaPassed = freshLabels.includes('qa passed') || freshLabels.includes('qa-passed');
+            if (hasQaRequired && !hasQaPassed) {
+              core.setFailed("PR에 'qa required' 라벨이 붙어 있습니다. QA 완료 후 'qa passed' 라벨을 함께 부착해 주세요.");
+            } else {
+              core.info(
+                `Label & QA gate OK (domains=[${matchedDomains.map((d) => d.label).join(', ')}], roles=[${matchedRoles.map((r) => r.label).join(', ')}], size=${desiredSize.label}).`
+              );
+            }

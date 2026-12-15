@@ -1,0 +1,96 @@
+name: do-not-merge
+
+# 범용 머지 보류 가드 (GitHub.com / GHE 공용, 프로젝트 설정 불필요).
+# PR에 'do not merge' / 'do-not-merge' / 'dnm' / 'wip' 라벨이 붙어 있거나 제목이 [WIP]/[DNM]으로 시작하면
+# PR head SHA에 'do-not-merge' commit status를 failure로 기록해 실수 머지를 차단한다.
+# workflow_dispatch로 현재 열린 모든 PR의 상태를 일괄 갱신할 수 있다.
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened, labeled, unlabeled, ready_for_review]
+  workflow_dispatch:
+
+permissions:
+  pull-requests: read
+  statuses: write
+
+concurrency:
+  group: do-not-merge-${{ github.event.pull_request.number || 'all-open-prs' }}
+  cancel-in-progress: true
+
+jobs:
+  evaluate:
+    name: do-not-merge-evaluate
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Write do-not-merge commit status
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const CONTEXT = 'do-not-merge';
+            const BLOCKING_LABELS = new Set(['do not merge', 'do-not-merge', 'dnm', 'wip']);
+            const BLOCKING_TITLE = /^\s*\[(?:wip|dnm|do[\s-]?not[\s-]?merge)\]/i;
+            const { owner, repo } = context.repo;
+            const target_url = `${context.serverUrl}/${owner}/${repo}/actions/runs/${context.runId}`;
+
+            async function evaluate(pr) {
+              const names = (pr.labels || []).map((l) => l.name);
+              const matchedLabel = names.find((n) => BLOCKING_LABELS.has(n.trim().toLowerCase()));
+              const matchedTitle = BLOCKING_TITLE.test(pr.title || '');
+              const blocked = Boolean(matchedLabel || matchedTitle);
+
+              let description = "'do not merge' 라벨 및 [WIP]/[DNM] 접두어가 없습니다.";
+              if (matchedLabel) {
+                description = `'${matchedLabel}' 라벨이 붙어 있습니다. 라벨을 제거하면 다시 판정합니다.`;
+              } else if (matchedTitle) {
+                description = 'PR 제목에 [WIP]/[DNM] 접두어가 있어 머지가 차단되었습니다.';
+              }
+
+              await github.rest.repos.createCommitStatus({
+                owner,
+                repo,
+                sha: pr.head.sha,
+                context: CONTEXT,
+                target_url,
+                state: blocked ? 'failure' : 'success',
+                description,
+              });
+              core.info(`#${pr.number} ${pr.head.sha.slice(0, 10)} ${blocked ? 'failure' : 'success'} [${names.join(', ')}]`);
+              return blocked;
+            }
+
+            if (context.eventName === 'pull_request') {
+              const { data: pr } = await github.rest.pulls.get({
+                owner,
+                repo,
+                pull_number: context.payload.pull_request.number,
+              });
+              if (pr.state !== 'open') {
+                core.info(`#${pr.number} is ${pr.state}. Skipped.`);
+                return;
+              }
+              await evaluate(pr);
+              return;
+            }
+
+            const prs = await github.paginate(github.rest.pulls.list, {
+              owner,
+              repo,
+              state: 'open',
+              per_page: 100,
+            });
+            let blocked = 0;
+            let failed = 0;
+            for (const pr of prs) {
+              try {
+                if (await evaluate(pr)) blocked += 1;
+              } catch (e) {
+                failed += 1;
+                core.warning(`#${pr.number}: ${e.message}`);
+              }
+            }
+            core.info(`Open PRs: ${prs.length}, blocked: ${blocked}, failed to write: ${failed}`);
+            if (failed > 0) {
+              core.setFailed(`${failed} PR(s) did not get a do-not-merge status.`);
+            }

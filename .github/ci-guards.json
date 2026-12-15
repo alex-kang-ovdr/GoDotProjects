@@ -1,0 +1,288 @@
+{
+  "schemaVersion": 1,
+  "project": "GoDotProjects (PlayHub-Platform)",
+  "description": "프로젝트 고유 CI 가드 설정. 워크플로우(.github/workflows/*)와 검사기(tools/ci/*)는 프로젝트 중립이며, 타 SW 저장소에서는 이 파일만 교체하거나 생략(범용 기본값 적용)해 재사용한다.",
+  "branches": {
+    "defaultBase": [
+      "PlayHub-Platform",
+      "origin/PlayHub-Platform",
+      "main",
+      "origin/main",
+      "master",
+      "origin/master"
+    ],
+    "trunk": "PlayHub-Platform",
+    "blockedBase": [
+      "main"
+    ],
+    "allowBlockedLabel": "allow-main-target"
+  },
+  "prTitle": {
+    "pattern": "^(?:(?:\\[(?:Admin|Hub|Forge|GD-Ext|GD-Core|Game|WebGame|GodotGame|DevOps|ServerOps|AI|Script|Tool|QA|CI|Docs|[A-Z]{2,10}-[0-9]+)\\])+(?:\\s+(?:feat|fix|docs|refactor|chore|merge|ci|test|perf|build):)?|(?:feat|fix|docs|refactor|chore|ci|test|perf|build)(?:\\([a-zA-Z0-9_./-]+\\))?!)?:?\\s+\\S+",
+    "hint": "`[영역/역할태그] 요약` (`[Hub]`, `[Forge]`, `[Admin]`, `[GD-Core]`, `[GD-Ext]`, `[Game]`, `[WebGame]`, `[GodotGame]`, `[DevOps]`, `[ServerOps]`, `[AI]`, `[Script]`, `[Tool]`, `[QA]`, `[CI]`, `[Docs]`), `[티켓-123] 요약`, 또는 Conventional Commits(`feat(scope): 요약`) 형식"
+  },
+  "contextDocs": {
+    "approvers": [
+      "alex-kang-ovdr"
+    ],
+    "protectedPaths": [
+      "AGENTS.md",
+      "**/AGENTS.md",
+      "CLAUDE.md",
+      "**/CLAUDE.md",
+      "GEMINI.md",
+      "**/GEMINI.md",
+      ".agents/skills/**",
+      ".claude/skills/**",
+      "tools/worktree-ownership/owners.json",
+      ".github/ci-guards.json",
+      ".github/workflows/**"
+    ],
+    "ssotPointers": [
+      {
+        "file": "CLAUDE.md",
+        "mustInclude": "AGENTS.md"
+      },
+      {
+        "file": "GEMINI.md",
+        "mustInclude": "AGENTS.md"
+      }
+    ],
+    "optionalVerifyCommands": [
+      {
+        "whenExists": "tools/agent-skills/sync-skills.mjs",
+        "command": "node tools/agent-skills/sync-skills.mjs --check"
+      }
+    ]
+  },
+  "codeRules": {
+    "skipDirs": [
+      "references/",
+      "artifacts/",
+      "node_modules/",
+      "dist/",
+      "build/",
+      "hub/dist/",
+      "forge/Saved/",
+      "tools/Gamer/.venv",
+      "tools/Gamer/models/"
+    ],
+    "localhostCheckGlobs": [
+      "games/*/Web/**/*.js",
+      "games/*/Web/**/*.mjs",
+      "games/*/Web/**/*.cjs",
+      "games/*/Web/**/*.html",
+      "games/*/Web/**/*.css",
+      "games/*/Web/**/*.json"
+    ],
+    "pairedFiles": [
+      {
+        "files": [
+          "hub/tools/restore-data.mjs",
+          "hub/tools/sanitize-snapshot.mjs"
+        ],
+        "reason": "DB 테이블·스냅샷 스키마 변경 시 restore-data.mjs와 sanitize-snapshot.mjs를 함께 갱신하세요 (ServerOps)."
+      },
+      {
+        "files": [
+          "games/catalog.json",
+          "games/manifest.json"
+        ],
+        "reason": "게임 카탈로그와 매니페스트의 ID·버전 동기화를 확인하세요."
+      }
+    ]
+  },
+  "commitSplit": {
+    "groups": [
+      {
+        "name": "godot-engine",
+        "description": "고도 게임 엔진 서브모듈 포인터 갱신은 플랫폼·게임 코드와 별도 커밋으로 분리",
+        "isolatedPaths": [
+          "godot-engine"
+        ],
+        "companionPaths": [
+          ".gitmodules",
+          "tools/engine/**",
+          "tools/aos/godot-*.lock.json",
+          "tools/ios/godot-*.lock.json",
+          "tools/desktop/godot-*.lock.json"
+        ],
+        "recommendedTag": "[GD-Core]",
+        "optionalVerifyCommand": {
+          "whenExists": "tools/engine/check-engine-ssot.mjs",
+          "command": "node tools/engine/check-engine-ssot.mjs"
+        }
+      }
+    ]
+  },
+  "autoLabel": {
+    "domains": [
+      {
+        "label": "domain:hub",
+        "color": "1d76db",
+        "description": "게임 플레이용 허브 플랫폼 (Hub · Store · Mobile/Desktop 클라이언트)",
+        "include": [
+          "hub/**",
+          "store/**",
+          "android/**",
+          "ios/**",
+          "contracts/**",
+          "native/**",
+          "tools/aos/**",
+          "tools/ios/**",
+          "tools/desktop/**"
+        ]
+      },
+      {
+        "label": "domain:forge",
+        "color": "0e8a16",
+        "description": "게임 제작용 포지 플랫폼 (Forge 서버·웹 에디터·Godot SDK·애드온)",
+        "include": [
+          "forge/**",
+          "godot-sdk/**",
+          "tools/forge/**",
+          "tools/ugc-shared/**"
+        ],
+        "exclude": [
+          "forge/Templates/**"
+        ]
+      },
+      {
+        "label": "domain:godot-engine",
+        "color": "d93f0b",
+        "description": "고도 게임 엔진 (godot-engine 포크 서브모듈 · 빌드 프로파일 · 엔진 SSOT)",
+        "include": [
+          "godot-engine",
+          ".gitmodules",
+          "tools/engine/**",
+          "tools/forge/web_editor_release_slim.py",
+          "tools/forge/web_template_release.py",
+          "tools/aos/custom.py",
+          "tools/desktop/custom.py",
+          "tools/aos/godot-*.lock.json",
+          "tools/ios/godot-*.lock.json",
+          "ISMProfile/**"
+        ]
+      },
+      {
+        "label": "domain:web-game",
+        "color": "fbca04",
+        "description": "웹 기반 게임 (HTML5/JS/Canvas/Three.js 웹 게임 · 카탈로그)",
+        "include": [
+          "games/**",
+          "tools/local-games/**"
+        ],
+        "exclude": [
+          "games/forge-*/**"
+        ]
+      },
+      {
+        "label": "domain:godot-game",
+        "color": "5319e7",
+        "description": "고도 기반 게임 (Forge 템플릿 · Godot 포팅/export 게임 · .tscn/.gd)",
+        "include": [
+          "forge/Templates/**",
+          "games/forge-*/**",
+          "**/project.godot",
+          "**/*.tscn",
+          "**/*.tres"
+        ],
+        "exclude": [
+          "godot-engine/**",
+          "godot-sdk/**",
+          "forge/Godot/**"
+        ]
+      }
+    ],
+    "roles": [
+      {
+        "label": "role:devops",
+        "color": "0052cc",
+        "description": "DevOps · CI/CD · 워크트리 소유권 · 빌드·배포 파이프라인",
+        "include": [
+          ".github/**",
+          "tools/ci/**",
+          "tools/devops/**",
+          "tools/build/**",
+          "tools/build-version/**",
+          "tools/worktree-ownership/**",
+          "deploy/**",
+          "tests/deployment/**",
+          "package.json",
+          ".nvmrc"
+        ]
+      },
+      {
+        "label": "role:serverops",
+        "color": "006b75",
+        "description": "ServerOps · 서버 운영 · DB 스냅샷/복구 · 데디케이티드 서버 · 클라우드 런타임",
+        "include": [
+          "hub/tools/restore-data.mjs",
+          "hub/tools/sanitize-snapshot.mjs",
+          "hub/server/admin-console.mjs",
+          "hub/server/runtime-config.mjs",
+          "hub/server/version-compat.mjs",
+          "forge/Tools/dedicated-server/**",
+          "forge/Tools/multiplayer-server.cjs",
+          "forge/Tools/build-queue.cjs",
+          "deploy/cloudrun/**",
+          "deploy/vm/**",
+          "deploy/cloudflare/**"
+        ]
+      },
+      {
+        "label": "role:ai-tools",
+        "color": "7057ff",
+        "description": "AI 생성 도구 · 에이전트 스킬 · 엔진/게임 컨버터 · GamerQA AI 플레이",
+        "include": [
+          "tools/Gamer/**",
+          "tools/UnityConverter/**",
+          "tools/RobloxConverter/**",
+          "tools/agent-skills/**",
+          ".agents/**",
+          ".claude/**",
+          "forge/Tools/tripo-pipeline/**",
+          "forge/Tools/shorts-pipeline/**",
+          "forge/Tools/hub-agent-bridge.cjs",
+          "forge/Godot/addons/playforge_tripo/**",
+          "forge/OfficialGodot/tripo-studio.*",
+          "forge/OfficialGodot/shorts-*",
+          "forge/OfficialGodot/porting-studio.*"
+        ]
+      },
+      {
+        "label": "role:qa",
+        "color": "c2e0c6",
+        "description": "QA 자동화 · 테스트 카탈로그 · 회귀 테스트",
+        "include": [
+          "tools/qa/**",
+          "**/*.test.mjs",
+          "**/*.test.cjs",
+          "**/*.test.js"
+        ]
+      },
+      {
+        "label": "role:context-docs",
+        "color": "e99695",
+        "description": "에이전트 규칙 · 스킬 · 컨텍스트 SSOT 문서",
+        "include": [
+          "AGENTS.md",
+          "**/AGENTS.md",
+          "CLAUDE.md",
+          "**/CLAUDE.md",
+          "GEMINI.md",
+          "**/GEMINI.md",
+          ".agents/skills/**",
+          ".claude/skills/**"
+        ]
+      }
+    ],
+    "sizes": [
+      { "label": "size/XS", "max": 20,   "color": "c2e0c6" },
+      { "label": "size/S",  "max": 100,  "color": "70d6ff" },
+      { "label": "size/M",  "max": 400,  "color": "fbca04" },
+      { "label": "size/L",  "max": 1200, "color": "f97316" },
+      { "label": "size/XL", "max": null, "color": "d93f0b" }
+    ]
+  }
+}

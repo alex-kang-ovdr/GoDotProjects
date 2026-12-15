@@ -1,0 +1,173 @@
+name: Context Docs Guard
+
+# 범용 에이전트 규칙·컨텍스트·워크플로우 보호 가드 (.github/ci-guards.json 기반).
+# 보호 경로(AGENTS.md, CLAUDE.md, GEMINI.md, .agents/skills/**, .claude/skills/**, .github/workflows/** 등)
+# 변경 PR에 대해:
+# 1) 지정 승인자(레포 오너 + ci-guards.json approvers + 리포 변수 CONTEXT_DOCS_APPROVERS) 승인 검증 (본인 PR 자동 통과)
+# 2) 설정된 ssotPointers 및 optionalVerifyCommands(파일 존재 시에만) 무결성 검증
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  pull_request_review:
+    types: [submitted, dismissed]
+
+permissions:
+  pull-requests: read
+  contents: read
+
+concurrency:
+  group: context-docs-guard-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  context-docs-guard:
+    name: context-docs-guard
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check protected paths and approver review
+        id: guard
+        env:
+          EXTRA_APPROVERS: ${{ vars.CONTEXT_DOCS_APPROVERS || '' }}
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const pr = context.payload.pull_request;
+            const { owner, repo } = context.repo;
+
+            function globToRe(pattern) {
+              const norm = String(pattern || '').replace(/\\/g, '/').replace(/^\.\//, '');
+              const escaped = norm
+                .replace(/[.+^${}()|[\]\\]/g, (c) => `\\${c}`)
+                .replace(/\*\*\//g, '\u0001')
+                .replace(/\*\*/g, '\u0000')
+                .replace(/\*/g, '[^/]*')
+                .replace(/\?/g, '[^/]')
+                .replace(/\u0001/g, '(?:.*/)?')
+                .replace(/\u0000/g, '.*');
+              return new RegExp(`^${escaped}$`);
+            }
+
+            async function loadConfig() {
+              for (const ref of [pr.base?.sha, pr.head?.sha].filter(Boolean)) {
+                try {
+                  const res = await github.rest.repos.getContent({ owner, repo, path: '.github/ci-guards.json', ref });
+                  if (res.data && res.data.content) {
+                    return JSON.parse(Buffer.from(res.data.content, 'base64').toString('utf8').replace(/^\uFEFF/, ''));
+                  }
+                } catch {}
+              }
+              return {};
+            }
+
+            const cfg = await loadConfig();
+            const protectedGlobs = cfg.contextDocs?.protectedPaths || [
+              'AGENTS.md', '**/AGENTS.md',
+              'CLAUDE.md', '**/CLAUDE.md',
+              'GEMINI.md', '**/GEMINI.md',
+              '.agents/skills/**', '.claude/skills/**', '.claude/rules/**',
+              '.github/ci-guards.json', '.github/workflows/**',
+            ];
+            const protectedRes = protectedGlobs.map(globToRe);
+
+            const approvers = new Set([owner.toLowerCase()]);
+            for (const a of cfg.contextDocs?.approvers || []) {
+              if (a && a.trim()) approvers.add(a.trim().toLowerCase());
+            }
+            for (const a of (process.env.EXTRA_APPROVERS || '').split(',')) {
+              if (a && a.trim()) approvers.add(a.trim().toLowerCase());
+            }
+
+            const files = await github.paginate(github.rest.pulls.listFiles, {
+              owner, repo, pull_number: pr.number, per_page: 100,
+            });
+            const touched = files.map((f) => f.filename).filter((n) => protectedRes.some((re) => re.test(n)));
+            core.setOutput('touched_count', String(touched.length));
+            if (touched.length === 0) {
+              core.info('보호 경로 변경 없음 — 통과');
+              return;
+            }
+
+            core.info('보호 경로 변경 파일:\n' + touched.join('\n'));
+            await core.summary
+              .addHeading('Context Docs Guard — 보호 경로 변경 감지')
+              .addList(touched)
+              .write();
+
+            const author = (pr.user?.login || '').toLowerCase();
+            if (approvers.has(author)) {
+              core.info(`PR 작성자(${pr.user.login})가 승인자 목록에 포함됨 — 승인 게이트 통과`);
+              return;
+            }
+
+            const reviews = await github.paginate(github.rest.pulls.listReviews, {
+              owner, repo, pull_number: pr.number, per_page: 100,
+            });
+            const latestByUser = {};
+            for (const r of reviews) {
+              if (r.user && ['APPROVED', 'CHANGES_REQUESTED', 'DISMISSED'].includes(r.state)) {
+                latestByUser[r.user.login.toLowerCase()] = r.state;
+              }
+            }
+            if ([...approvers].some((a) => latestByUser[a] === 'APPROVED')) {
+              core.info('승인자 리뷰 확인 — 통과');
+              return;
+            }
+
+            core.setFailed(
+              `보호된 컨텍스트·규칙·CI 문서 변경(${touched.length}개 파일)은 승인자(${[...approvers].map((a) => '@' + a).join(', ')})의 승인이 필요합니다.`
+            );
+
+      - name: Checkout for optional SSOT integrity checks
+        if: steps.guard.outputs.touched_count != '0'
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 1
+          submodules: false
+          lfs: false
+
+      - name: Detect Node version
+        if: steps.guard.outputs.touched_count != '0'
+        id: nodever
+        run: |
+          if [ -f .nvmrc ]; then
+            echo "version=$(tr -d ' \r\n' < .nvmrc)" >> "$GITHUB_OUTPUT"
+          else
+            echo "version=24" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Setup Node.js
+        if: steps.guard.outputs.touched_count != '0'
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ steps.nodever.outputs.version }}
+
+      - name: Run configured SSOT pointers & optional verification commands
+        if: steps.guard.outputs.touched_count != '0'
+        run: |
+          set -euo pipefail
+          node --input-type=module -e "
+            import fs from 'node:fs';
+            import { execSync } from 'node:child_process';
+            import { loadCiGuardsConfig } from './tools/ci/ci-guards-config.mjs';
+            const { config } = loadCiGuardsConfig();
+            for (const p of config.contextDocs?.ssotPointers || []) {
+              if (!p.file || !fs.existsSync(p.file)) continue;
+              const body = fs.readFileSync(p.file, 'utf8');
+              if (p.mustInclude && !body.includes(p.mustInclude)) {
+                console.error(p.file + ' must reference ' + p.mustInclude);
+                process.exit(1);
+              }
+              console.log('[context-docs-guard] SSOT pointer OK: ' + p.file + ' -> ' + p.mustInclude);
+            }
+            for (const item of config.contextDocs?.optionalVerifyCommands || []) {
+              if (item.whenExists && !fs.existsSync(item.whenExists)) {
+                console.log('[context-docs-guard] skip (missing ' + item.whenExists + '): ' + item.command);
+                continue;
+              }
+              console.log('[context-docs-guard] run: ' + item.command);
+              execSync(item.command, { stdio: 'inherit' });
+            }
+          "

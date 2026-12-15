@@ -1,0 +1,238 @@
+name: PR Hygiene & Merge Guard
+
+# 범용 PR 품질·머지 가드 (GitHub.com / GHE 공용).
+# 프로젝트 고유 설정은 .github/ci-guards.json에서 읽으며, 파일이 없는 일반 SW 저장소에서는
+# Conventional Commits / 태그 PR 제목 + 타깃 차단 없음 + Backward Compatibility/Dependency 검증 기본값으로 동작한다.
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened, ready_for_review, labeled, unlabeled]
+
+permissions:
+  pull-requests: write
+  issues: write
+  contents: read
+
+concurrency:
+  group: pr-hygiene-${{ github.event.pull_request.number || github.head_ref }}
+  cancel-in-progress: true
+
+jobs:
+  pr-title-check:
+    name: pr-title-check
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Validate PR title format and sync sticky comment
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const pr = context.payload.pull_request;
+            const { owner, repo } = context.repo;
+            const MARKER = '<!-- ci-guard:pr-title-error -->';
+
+            async function loadConfig() {
+              for (const ref of [pr.base?.sha, pr.head?.sha].filter(Boolean)) {
+                try {
+                  const res = await github.rest.repos.getContent({ owner, repo, path: '.github/ci-guards.json', ref });
+                  if (res.data && res.data.content) {
+                    return JSON.parse(Buffer.from(res.data.content, 'base64').toString('utf8').replace(/^\uFEFF/, ''));
+                  }
+                } catch {}
+              }
+              return {};
+            }
+
+            const cfg = await loadConfig();
+            const defaultPattern =
+              '^(?:(?:feat|fix|docs|refactor|chore|ci|test|perf|build|style|revert)(?:\\([a-zA-Z0-9_./-]+\\))?!?|\\[(?:[A-Z]{2,10}-[0-9]+|[A-Za-z][A-Za-z0-9_-]{1,20})\\](?:\\s*(?:\\[[A-Za-z0-9_-]+\\]))*(?:\\s+(?:feat|fix|docs|refactor|chore|ci|test|perf|build):)?):?\\s+\\S+';
+            const titleRe = new RegExp(cfg.prTitle?.pattern || defaultPattern);
+            const hint =
+              cfg.prTitle?.hint ||
+              'Conventional Commits (`feat(scope): 요약`, `fix: 요약`) 또는 `[태그]/[티켓-123] 요약` 형식';
+
+            const title = (pr.title || '').trim();
+            const comments = await github.paginate(github.rest.issues.listComments, {
+              owner, repo, issue_number: pr.number, per_page: 100,
+            });
+            const existing = comments.find((c) => (c.body || '').includes(MARKER));
+
+            if (titleRe.test(title)) {
+              core.info(`PR title valid: ${title}`);
+              if (existing) {
+                await github.rest.issues.deleteComment({ owner, repo, comment_id: existing.id });
+              }
+              return;
+            }
+
+            const body = [
+              MARKER,
+              '### ❌ PR 제목 형식 확인 필요',
+              `현재 제목: \`${title}\``,
+              '',
+              `권장 형식: ${hint}`,
+            ].join('\n');
+
+            if (existing) {
+              await github.rest.issues.updateComment({ owner, repo, comment_id: existing.id, body });
+            } else {
+              await github.rest.issues.createComment({ owner, repo, issue_number: pr.number, body });
+            }
+            core.setFailed(`PR title does not match configured convention: ${title}`);
+
+  base-branch-guard:
+    name: base-branch-guard
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Guard configured trunk target branch
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const pr = context.payload.pull_request;
+            const { owner, repo } = context.repo;
+            const MARKER = '<!-- ci-guard:base-branch-error -->';
+
+            async function loadConfig() {
+              for (const ref of [pr.base?.sha, pr.head?.sha].filter(Boolean)) {
+                try {
+                  const res = await github.rest.repos.getContent({ owner, repo, path: '.github/ci-guards.json', ref });
+                  if (res.data && res.data.content) {
+                    return JSON.parse(Buffer.from(res.data.content, 'base64').toString('utf8').replace(/^\uFEFF/, ''));
+                  }
+                } catch {}
+              }
+              return {};
+            }
+
+            const cfg = await loadConfig();
+            const blockedBases = cfg.branches?.blockedBase || [];
+            const trunk = cfg.branches?.trunk || context.payload.repository?.default_branch || 'main';
+            const allowLabel = (cfg.branches?.allowBlockedLabel || 'allow-protected-target').toLowerCase();
+
+            const baseRef = pr.base?.ref || '';
+            const labels = (pr.labels || []).map((l) => l.name.trim().toLowerCase());
+            const blocked = blockedBases.includes(baseRef) && !labels.includes(allowLabel);
+
+            const comments = await github.paginate(github.rest.issues.listComments, {
+              owner, repo, issue_number: pr.number, per_page: 100,
+            });
+            const existing = comments.find((c) => (c.body || '').includes(MARKER));
+
+            if (!blocked) {
+              core.info(`Base branch '${baseRef}' allowed (blockedBase=[${blockedBases.join(', ')}]).`);
+              if (existing) {
+                await github.rest.issues.deleteComment({ owner, repo, comment_id: existing.id });
+              }
+              return;
+            }
+
+            const body = [
+              MARKER,
+              `### ⚠️ 통합 트렁크 타깃 확인 필요 (\`${baseRef}\` → \`${trunk}\`)`,
+              `이 저장소의 기본 통합 트렁크는 **\`${trunk}\`** 이며, \`${baseRef}\` 대상 PR은 기본 차단됩니다.`,
+              '',
+              `- 일반 기능 PR이라면 base 브랜치를 \`${trunk}\`으로 변경해 주세요.`,
+              `- 의도적인 \`${baseRef}\` 반영 PR이라면 \`${allowLabel}\` 라벨을 부착해 주세요.`,
+            ].join('\n');
+
+            if (existing) {
+              await github.rest.issues.updateComment({ owner, repo, comment_id: existing.id, body });
+            } else {
+              await github.rest.issues.createComment({ owner, repo, issue_number: pr.number, body });
+            }
+            core.setFailed(`PR targets blocked base branch '${baseRef}' without '${allowLabel}' label.`);
+
+  compat-and-dependency-check:
+    name: compat-and-dependency-check
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Validate Backward Compatibility section and Dependency PRs
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const pr = context.payload.pull_request;
+            const prBody = (pr.body || '').replace(/\r\n/g, '\n');
+            const MARKER = '<!-- ci-guard:compat-dep-error -->';
+            const { owner, repo } = context.repo;
+            const serverOrigin = (context.serverUrl || 'https://github.com').replace(/\/+$/, '');
+            const escapedOrigin = serverOrigin.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+            function extractSection(body, headingRegex) {
+              const lines = body.split('\n');
+              let inSec = false;
+              const out = [];
+              for (const line of lines) {
+                if (/^##\s+/.test(line)) {
+                  if (inSec) break;
+                  if (headingRegex.test(line)) {
+                    inSec = true;
+                    continue;
+                  }
+                } else if (inSec) {
+                  out.push(line);
+                }
+              }
+              return { found: inSec, text: out.join('\n') };
+            }
+
+            const errors = [];
+
+            const compat = extractSection(prBody, /^##\s+.*Backward Compatibility/i);
+            if (compat.found && !/^\s*-\s*\[[xX]\]/m.test(compat.text)) {
+              errors.push('`## ⚠️ Backward Compatibility` 섹션에 최소 1개 이상의 항목을 체크(`- [x]`)해 주세요.');
+            }
+
+            const dep = extractSection(prBody, /^##\s+.*Dependency/i);
+            if (dep.found) {
+              const cleaned = dep.text.replace(/<!--[\s\S]*?-->/g, '');
+              const urlRe = new RegExp(`${escapedOrigin}/([^/\\s]+)/([^/\\s]+)/pull/(\\d+)`, 'g');
+              const seen = new Set();
+              let m;
+              while ((m = urlRe.exec(cleaned)) !== null) {
+                const [, depOwner, depRepo, depNum] = m;
+                const key = `${depOwner}/${depRepo}#${depNum}`;
+                if (seen.has(key)) continue;
+                seen.add(key);
+                if (depOwner === owner && depRepo === repo && Number(depNum) === pr.number) continue;
+                try {
+                  const { data: depPr } = await github.rest.pulls.get({
+                    owner: depOwner,
+                    repo: depRepo,
+                    pull_number: Number(depNum),
+                  });
+                  if (!depPr.merged) {
+                    errors.push(`미병합 선행 의존 PR: ${serverOrigin}/${depOwner}/${depRepo}/pull/${depNum} (현재 상태: \`${depPr.state}\`)`);
+                  }
+                } catch (err) {
+                  core.warning(`의존 PR 조회 건너뜀 (${key}): ${err.message}`);
+                }
+              }
+            }
+
+            const comments = await github.paginate(github.rest.issues.listComments, {
+              owner, repo, issue_number: pr.number, per_page: 100,
+            });
+            const existing = comments.find((c) => (c.body || '').includes(MARKER));
+
+            if (errors.length === 0) {
+              core.info('Backward Compatibility & Dependency checks passed.');
+              if (existing) {
+                await github.rest.issues.deleteComment({ owner, repo, comment_id: existing.id });
+              }
+              return;
+            }
+
+            const body = [
+              MARKER,
+              '### ❌ PR 호환성 / 선행 의존 PR 확인 필요',
+              ...errors.map((e) => `- ${e}`),
+            ].join('\n');
+
+            if (existing) {
+              await github.rest.issues.updateComment({ owner, repo, comment_id: existing.id, body });
+            } else {
+              await github.rest.issues.createComment({ owner, repo, issue_number: pr.number, body });
+            }
+            core.setFailed(errors.join('\n'));
