@@ -18,14 +18,7 @@ function loadShared(name) {
 }
 
 function tryLoadWs() {
-  const candidates = [
-    'ws',
-    path.resolve(__dirname, '../../forge/node_modules/ws'),
-  ];
-  for (const cand of candidates) {
-    try { return require(cand); } catch { /* next */ }
-  }
-  return null;
+  try { return require('ws'); } catch { return null; }
 }
 
 const {
