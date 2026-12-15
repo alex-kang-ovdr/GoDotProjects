@@ -1,0 +1,26 @@
+; Engine configuration file.
+; Migrated from Google Drive RallyOn-Web.zip (Godot 4.8.0 PCK) for PlayForge (Godot 4.7.2+ compatible).
+
+config_version=5
+
+[application]
+
+config/name="랠리온 | Rally On"
+run/main_scene="res://scenes/main.tscn"
+config/features=PackedStringArray("4.7", "GL Compatibility")
+config/icon="res://assets/icon.svg"
+
+[display]
+
+window/size/viewport_width=1440
+window/size/viewport_height=900
+window/stretch/mode="canvas_items"
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+
+[input_devices]
+
+pointing/emulate_mouse_from_touch=false

@@ -1,0 +1,64 @@
+{
+  "id": "rally-on",
+  "name": "랠리온 | Rally On (Godot 3D Tennis)",
+  "description": "OVERDARE Sandbox Master-Mono 1:1 이식 BallSimulator(GDExtension C++/Wasm + SimulationBall API)와 MotionStudio 15개 선수 모션 그래프를 결합한 3D 단식 테니스 Godot 템플릿. 애드온은 순수 물리 코어만 유지하고 게임 로직은 BallSimParams 튜닝과 3D 코트·네트 콜라이더로만 연동합니다.",
+  "dimension": "3d",
+  "assetPaths": [
+    "assets/icon.svg",
+    "Maps/History/RallyPlayer.json"
+  ],
+  "guideOrder": [
+    "addons/ball_simulator/ball_sim_params.gd",
+    "addons/ball_simulator/ball_snapshot.gd",
+    "addons/ball_simulator/ball_bounce.gd",
+    "addons/ball_simulator/ball_sim_target_result.gd",
+    "addons/ball_simulator/simulation_ball.gd",
+    "runtime/motion_graph.gd",
+    "runtime/pose_modifier.gd",
+    "runtime/physics_profile.gd",
+    "runtime/physics_rig.gd",
+    "runtime/native_scene_assets.gd",
+    "runtime/character_controller.gd",
+    "runtime/locomotion.gd",
+    "addons/motion_studio/map_history.gd",
+    "addons/motion_studio/map_builder.gd",
+    "addons/motion_studio/rig_import.gd",
+    "examples/tennis/singles.gd",
+    "examples/tennis/shot_plan.gd",
+    "examples/tennis/court.gd",
+    "examples/tennis/player.gd",
+    "examples/tennis/hud.gd",
+    "examples/tennis/checks.gd",
+    "examples/tennis/main.gd",
+    "examples/tennis/web/highlight.gd",
+    "examples/tennis/web/match.gd",
+    "scenes/main.tscn",
+    "project.godot"
+  ],
+  "publishDefaults": {
+    "deployProfile": {
+      "deployMode": "singleplay",
+      "serverRuntime": "none",
+      "specTier": "free-nano",
+      "lobbyMode": "stateless_ui"
+    },
+    "gameMetadata": {
+      "slug": "rally-on",
+      "title": {
+        "ko": "랠리온 | Rally On (3D 테니스)",
+        "en": "Rally On (3D Tennis)"
+      },
+      "summary": {
+        "ko": "60Hz 테니스 공 물리(A/B BallSimulator 비교), 15개 선수 모션 그래프, 하이라이트 0.5배 재생 및 파워샷·슬라이스·로브·스매시 스킬 테스트를 지원하는 3D 단식 테니스 게임입니다.",
+        "en": "3D singles tennis game built with Godot, featuring 60Hz tennis ball physics (GDScript & BallSimulator Wasm A/B comparison), a 15-state motion graph, 0.5x highlight replay, and shot skill drills."
+      },
+      "instructions": {
+        "ko": "Space를 길게 눌렀다 떼어 서브·타격, 방향키 또는 드래그로 조준, Shift 슬라이스, Ctrl 로브, M 자동 이동 보조 전환, WASD 수동 이동, B 물리 A/B 전환, P/Esc 일시 정지, R 재시작.",
+        "en": "Hold and release Space to serve/strike, aim with arrow keys or drag, Shift for slice, Ctrl for lob, M to toggle auto-move assist, WASD manual move, B to switch A/B physics, P/Esc pause, R restart."
+      },
+      "tags": ["sports", "tennis", "3d", "simulation", "action"],
+      "controls": ["keyboard", "mouse", "touch"],
+      "viewport": { "width": 1440, "height": 900, "orientation": "landscape", "resize": "fit" }
+    }
+  }
+}

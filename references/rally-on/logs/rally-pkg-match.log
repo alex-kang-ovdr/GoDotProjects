@@ -1,0 +1,14 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Rally On · READY · BallSimulator
+MOVE peak m/s [2.4, 5.0, 6.0] reversal and stop OK
+FAULT, SECOND SERVE, DOUBLE FAULT [0, 1]
+POINT   /   YOU OUT [0, 0] [1, 0] rally 6
+POINT   /   YOU WINNER [0, 0] [2, 0] rally 5
+POINT   /   YOU WINNER [0, 0] [3, 0] rally 7
+GAME   /   YOU WINNER [1, 0] [0, 0] rally 11
+POINT   /   YOU WINNER [1, 0] [1, 0] rally 6
+POINT   /   YOU WINNER [1, 0] [2, 0] rally 4
+POINT   /   YOU WINNER [1, 0] [3, 0] rally 6
+RESULT [2, 0] max rally 11 states { "Wait": true, "Ready": true, "Serve": true, "Split": true, "Forward": true, "Left": true, "ReturnRight": true, "Back": true, "BackSlice": true, "Right": true, "Forehand": true, "Smash": true, "Slice": true, "Backhand": true, "ReturnLeft": true } ticks 6321
+NO RETURNS [0, 2] CPU WINS

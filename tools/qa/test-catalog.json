@@ -6684,6 +6684,35 @@
         "live"
       ],
       "owner": "PlayHub-MultiplayerDecouple"
+    },
+    {
+      "path": "forge/Tests/contract.rally-on-migration.test.cjs",
+      "tier": "fast",
+      "suites": [
+        "smoke",
+        "component",
+        "forge",
+        "game"
+      ],
+      "envs": [
+        "local",
+        "dev"
+      ],
+      "owner": "Forge-GameDev-RallyOn"
+    },
+    {
+      "path": "forge/Tests/rally-on.godot.test.cjs",
+      "tier": "integration",
+      "suites": [
+        "godot",
+        "forge",
+        "game"
+      ],
+      "envs": [
+        "local",
+        "dev"
+      ],
+      "owner": "Forge-GameDev-RallyOn"
     }
   ]
 }
