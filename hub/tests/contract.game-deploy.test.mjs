@@ -9,7 +9,49 @@ import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import { createApp } from '../server/app.mjs';
 import { createLiveGameStorage } from '../server/live-game-storage.mjs';
-import { buildAuthHeaders, buildZipBuffer } from '../../tools/deploy-game.mjs';
+import { buildAuthHeaders, buildReleaseIdempotencyKey, buildZipBuffer } from '../../tools/deploy-game.mjs';
+import { localRequest } from '../../tools/game-workbench.mjs';
+import { uploadDevStaging } from '../../tools/deploy-game.mjs';
+
+test('Dev staging resumes only a matching, unexpired upload and prevents overwrites', async () => {
+  const id = 'test-game';
+  const upload = {gameId:id, uploadId:'upl_0123456789abcdef'};
+  const bundle = {zip:Buffer.from('test'), sha256:'a'.repeat(64)};
+  const args = {target:'https://playhub-hub-88778617121.us-west1.run.app', id, upload, bundle};
+  const meta = {...upload, expectedSha256:bundle.sha256, expiresAtMs:Date.now()+60000, maxBytes:4};
+  const writes = [];
+  const request = async (url, options) => {
+    if (!options.method) return Response.json(meta);
+    assert.equal(url.pathname, '/upload/storage/v1/b/playhub-dev-deploy-2611/o');
+    assert.equal(url.searchParams.get('ifGenerationMatch'), '0');
+    assert.equal(url.searchParams.get('name'), 'live-games/staging/test-game/upl_0123456789abcdef.zip');
+    writes.push(options.body);
+    return Response.json({});
+  };
+  const run = (patch = {}) => uploadDevStaging({...args,...patch}, request, async () => 'test');
+  await run();
+  await assert.rejects(run({target:'https://example.org'}), /Invalid Dev/);
+  for (const patch of [{maxBytes:3}, {expectedSha256:'bad'}, {expiresAtMs:0}]) {
+    const saved = {...meta};
+    Object.assign(meta,patch);
+    await assert.rejects(run(), /session mismatch/);
+    Object.assign(meta,saved);
+  }
+  assert.deepEqual(writes,[bundle.zip]);
+});
+
+test('game workbench accepts only same-origin loopback JSON without forwarding', () => {
+  const host = '127.0.0.1:18360';
+  const headers = { host, origin: 'http://' + host, 'content-type': 'application/json' };
+  const allowed = (patch, remoteAddress = '127.0.0.1') =>
+    localRequest({ headers: { ...headers, ...patch }, socket: { remoteAddress } }, 18360);
+  assert.equal(allowed({}), true);
+  for (const patch of [{origin: 'https://example.org'}, {host: 'other'}, {'cf-ray': 'abc'},
+    {'x-forwarded-for': '127.0.0.1'}, {'content-type': 'text/plain'}, {origin: undefined}]) {
+    assert.equal(allowed(patch), false);
+  }
+  assert.equal(allowed({}, '192.0.2.1'), false);
+});
 
 const hubRoot = fileURLToPath(new URL('..', import.meta.url));
 const platformRoot = path.resolve(hubRoot, '..');
@@ -134,6 +176,58 @@ test('Game-Only Live Deploy API is fail-closed when disabled and rejects unauthe
   } finally {
     await f2.app.close();
     fs.rmSync(f2.dir, { recursive: true, force: true });
+  }
+});
+
+test('deploy-game release idempotency keys distinguish uploads of the same bundle', async () => {
+  const fx = setupHubFixture({ enabled: true });
+  try {
+    const { pub } = await listenApp(fx.app);
+    const { zip, sha256 } = makeGameZip('same-bundle-retry');
+
+    async function uploadBundle() {
+      const upload = await deployRequest(pub, 'POST', '/api/deploy/games/same-bundle-retry/uploads', {
+        contentLength: zip.length,
+        sha256
+      });
+      assert.equal(upload.status, 201);
+      const putUrl = `${pub}${new URL(upload.data.uploadUrl).pathname}${new URL(upload.data.uploadUrl).search}`;
+      const putRes = await fetch(putUrl, { method: 'PUT', headers: { 'Content-Type': 'application/zip' }, body: zip });
+      assert.equal(putRes.status, 200);
+      return upload.data.uploadId;
+    }
+
+    const firstUploadId = await uploadBundle();
+    const firstKey = buildReleaseIdempotencyKey('same-bundle-retry', sha256, firstUploadId);
+    const releaseBody = { uploadId: firstUploadId, expectedSha256: sha256, channel: 'live' };
+    const firstRelease = await deployRequest(pub, 'POST', '/api/deploy/games/same-bundle-retry/releases', releaseBody, {
+      idempotencyKey: firstKey
+    });
+    assert.equal(firstRelease.status, 201);
+
+    // A retry of the same release request remains idempotent after staging has been removed.
+    const retriedRelease = await deployRequest(pub, 'POST', '/api/deploy/games/same-bundle-retry/releases', releaseBody, {
+      idempotencyKey: firstKey
+    });
+    assert.equal(retriedRelease.status, 201);
+    assert.equal(retriedRelease.data.releaseId, firstRelease.data.releaseId);
+
+    // A fresh upload of identical bytes receives its own key, so it is not mistaken for
+    // a conflicting replay of the first upload's request.
+    const secondUploadId = await uploadBundle();
+    const secondKey = buildReleaseIdempotencyKey('same-bundle-retry', sha256, secondUploadId);
+    assert.notEqual(secondUploadId, firstUploadId);
+    assert.notEqual(secondKey, firstKey);
+    const secondRelease = await deployRequest(pub, 'POST', '/api/deploy/games/same-bundle-retry/releases', {
+      uploadId: secondUploadId,
+      expectedSha256: sha256,
+      channel: 'live'
+    }, { idempotencyKey: secondKey });
+    assert.equal(secondRelease.status, 201);
+    assert.notEqual(secondRelease.data.releaseId, firstRelease.data.releaseId);
+  } finally {
+    await fx.app.close();
+    fs.rmSync(fx.dir, { recursive: true, force: true });
   }
 });
 

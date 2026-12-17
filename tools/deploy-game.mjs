@@ -14,6 +14,8 @@
  *   node tools/deploy-game.mjs --target <url> --list
  */
 import crypto from 'node:crypto';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
@@ -146,6 +148,10 @@ export function buildAuthHeaders({ method, pathname, bodyBuf, secret = '', oidcT
   return headers;
 }
 
+export function buildReleaseIdempotencyKey(gameId, sha256, uploadId) {
+  return `cli-${gameId}-${sha256.slice(0, 16)}-${uploadId}`;
+}
+
 async function apiJson({ target, method, pathname, body = undefined, secret = '', oidcToken = '', idempotencyKey = '' }) {
   const bodyBuf = body === undefined ? Buffer.alloc(0) : Buffer.from(JSON.stringify(body), 'utf8');
   const headers = {
@@ -168,6 +174,32 @@ async function apiJson({ target, method, pathname, body = undefined, secret = ''
     throw err;
   }
   return data;
+}
+
+// Cloud Run may reject a large proxy PUT before the Hub can read it.
+// Only resume a Hub-issued Dev session, never overwrite an existing object.
+export async function uploadDevStaging({target, id, upload, bundle}, request = fetch, getToken = async () => {
+  const win = process.platform === 'win32';
+  const result = await promisify(execFile)(win ? 'powershell.exe' : 'gcloud',
+    win ? ['-NoProfile','-NonInteractive','-Command','gcloud.cmd auth print-access-token; exit $LASTEXITCODE'] : ['auth','print-access-token'],
+    { windowsHide:true, timeout:30000 });
+  return result.stdout.trim();
+}) {
+  if (target !== 'https://playhub-hub-88778617121.us-west1.run.app' ||
+      !/^[a-z][a-z0-9-]*$/.test(id) || id !== upload.gameId ||
+      !/^upl_[a-f0-9]{16,40}$/.test(upload.uploadId)) throw Error('Invalid Dev staging session');
+  const key = 'live-games/staging/' + id + '/' + upload.uploadId;
+  const api = 'storage.googleapis.com/storage/v1/b/playhub-dev-deploy-2611/o';
+  const headers = {Authorization:'Bearer ' + await getToken()};
+  const meta = await request('https://' + api + '/' + encodeURIComponent(key + '.meta.json') + '?alt=media', {headers});
+  if (!meta.ok) throw Error('Dev staging metadata HTTP ' + meta.status);
+  const session = await meta.json();
+  if (session.gameId !== id || session.uploadId !== upload.uploadId || session.expectedSha256 !== bundle.sha256 ||
+      !(session.expiresAtMs > Date.now()) || !(session.maxBytes >= bundle.zip.length)) throw Error('Dev staging session mismatch');
+  const url = new URL('https://' + api.replace('.com/storage/', '.com/upload/storage/'));
+  url.search = new URLSearchParams({uploadType:'media',name:key + '.zip',ifGenerationMatch:'0'});
+  const result = await request(url, {method:'POST',headers:{...headers,'Content-Type':'application/zip'},body:bundle.zip});
+  if (!result.ok) throw Error('Dev staging upload HTTP ' + result.status);
 }
 
 function parseArgs(argv) {
@@ -261,7 +293,10 @@ async function main() {
     headers: upload.requiredHeaders || { 'Content-Type': 'application/zip' },
     body: bundle.zip
   });
-  if (!putRes.ok) {
+  if (putRes.status === 413 && target === 'https://playhub-hub-88778617121.us-west1.run.app' &&
+      new URL(putUrl).pathname === '/api/deploy/games/_staging/' + upload.uploadId) {
+    await uploadDevStaging({target,id:opts.id,upload,bundle});
+  } else if (!putRes.ok) {
     throw new Error(`Staging PUT failed (${putRes.status}): ${await putRes.text()}`);
   }
 
@@ -278,7 +313,7 @@ async function main() {
     },
     secret: opts.secret,
     oidcToken: opts.oidcToken,
-    idempotencyKey: `cli-${opts.id}-${bundle.sha256.slice(0, 16)}`
+    idempotencyKey: buildReleaseIdempotencyKey(opts.id, bundle.sha256, upload.uploadId)
   });
   console.log(JSON.stringify(release, null, 2));
 }

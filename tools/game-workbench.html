@@ -1,0 +1,66 @@
+<div class="card" id="game-only">
+  <div class="card-head">
+    <h2 class="card-title">게임만 배포 · Google Dev</h2>
+    <button class="btn sm" id="game-refresh" type="button">패키지 새로고침</button>
+  </div>
+  <div style="padding:12px 16px">
+    <p>Hub와 Forge는 그대로 유지됩니다. 스테이지 검증 후 각 게임을 Dev 라이브로 전환할 수 있습니다. 이 작업은 실제 서버에 반영됩니다.</p>
+    <div id="game-rows" aria-live="polite"></div>
+  </div>
+</div>
+<script type="module">
+const rows = document.getElementById('game-rows');
+const refresh = document.getElementById('game-refresh');
+async function request(body) {
+  const r = await fetch('/api/game-only', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const data = await r.json();
+  if (!r.ok) throw Error(data.error || r.status);
+  return data;
+}
+async function loadGames() {
+  try {
+    const {games} = await request({action:'list'});
+    rows.textContent = games.length ? '' : 'PlayHub-Platform/artifacts/game-deploy/<게임 ID>에 Web 및 game.manifest.json을 준비하세요.';
+    for (const game of games) {
+      const row = document.createElement('div');
+      row.style.cssText = 'display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:12px 0;border-top:1px solid #8884';
+      const name = document.createElement('strong');
+      name.textContent = game.title + ' · ' + game.version;
+      name.style.flex = '1 1 235px';
+      const status = document.createElement('span');
+      status.textContent = game.staged ? '검증 완료 · ' + game.staged : game.live ? 'Dev 라이브 · ' + game.live : '준비됨';
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'btn sm';
+      let releaseId = game.staged;
+      button.textContent = releaseId ? 'Dev 라이브 전환' : '스테이지 검증';
+      const repeat = document.createElement('button');
+      repeat.className = 'btn sm';
+      repeat.textContent = '다시 검증';
+      repeat.style.display = releaseId ? '' : 'none';
+      repeat.onclick = () => { releaseId = undefined; button.click(); };
+      button.onclick = async () => {
+        const action = releaseId ? 'activate' : 'stage';
+        repeat.disabled = button.disabled = refresh.disabled = true;
+        status.textContent = releaseId ? 'Dev 라이브 전환 중…' : '인증 · 업로드 · 서버 검증 중…';
+        try {
+          const result = await request({action,id:game.id,releaseId});
+          releaseId = result.releaseId;
+          status.textContent = (action === 'stage' ? '검증 완료' : 'Dev 라이브') + ' · ' + releaseId + ' · ' + result.files + ' files';
+          status.title = result.sha;
+          button.textContent = action === 'stage' ? 'Dev 라이브 전환' : '완료';
+          button.disabled = action === 'activate';
+        } catch(e) { status.textContent = e.message; button.disabled = false; }
+        finally {
+          repeat.style.display = releaseId && !button.disabled ? '' : 'none';
+          repeat.disabled = refresh.disabled = false;
+        }
+      };
+      row.append(name,status,repeat,button);
+      rows.append(row);
+    }
+  } catch(e) { rows.textContent = e.message; }
+}
+refresh.onclick = loadGames;
+loadGames();
+</script>

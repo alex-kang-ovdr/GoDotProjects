@@ -1,0 +1,85 @@
+// Local-only adapter for the PlayHub DevOps dashboard. Never expose a deploy credential to the page.
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { promisify } from 'node:util';
+import { execFile } from 'node:child_process';
+import { collectGameBundle } from './deploy-game.mjs';
+
+const execute = promisify(execFile);
+const here = path.dirname(fileURLToPath(import.meta.url));
+const target = 'https://playhub-hub-88778617121.us-west1.run.app';
+const account = 'github-ci-deployer@playhub-dev-2611.iam.gserviceaccount.com';
+const incoming = path.resolve(here, '../artifacts/game-deploy');
+const staged = new Map();
+let busy = false;
+
+async function cloud(args) {
+  const { stdout } = await execute('powershell.exe', ['-NoProfile','-NonInteractive','-Command',
+    'gcloud.cmd ' + args + '; exit $LASTEXITCODE'], { windowsHide:true, timeout:45000 });
+  return stdout.trim();
+}
+
+async function credentials() {
+  const service = JSON.parse(await cloud('run services describe playhub-hub --region us-west1 --project playhub-dev-2611 --format=json'));
+  const vars = service.spec.template.spec.containers[0].env;
+  const origin = vars.find(v => v.name === 'PLAYHUB_GAME_DEPLOY_OIDC_AUDIENCE')?.value ||
+    vars.find(v => v.name === 'PLAYHUB_PUBLIC_ORIGIN')?.value;
+  if (![service.status.url, target].includes(origin) || !origin) throw Error('Dev 인증 대상 주소를 확인하세요.');
+  return cloud('auth print-identity-token --include-email --impersonate-service-account=' + account + ' --audiences=' + origin);
+}
+
+function packages() {
+  if (!fs.existsSync(incoming)) return [];
+  return fs.readdirSync(incoming, {withFileTypes:true}).filter(d => d.isDirectory() && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(d.name)).map(d => {
+    const dir = path.join(incoming, d.name);
+    const read = name => fs.lstatSync(path.join(dir,name));
+    if (!read('game.manifest.json').isFile() || !read('Web').isDirectory() || !read('Web/index.html').isFile()) throw Error('패키지 구조 오류 ' + d.name);
+    const {id, title, version} = JSON.parse(fs.readFileSync(path.join(dir,'game.manifest.json'),'utf8'));
+    if (id !== d.name) throw Error('게임 ID 불일치 ' + d.name);
+    return {id, title:title.ko, version};
+  });
+}
+
+export function localRequest(req, port) {
+  return req.socket.remoteAddress === '127.0.0.1' && req.headers.host === '127.0.0.1:' + port &&
+    req.headers.origin === 'http://' + req.headers.host && req.headers['content-type'] === 'application/json' &&
+    !req.headers['cf-ray'] && !req.headers['x-forwarded-for'] && !req.headers.forwarded;
+}
+
+export async function gameAction({action, id, releaseId}) {
+  if (action === 'list') {
+    const games = packages();
+    const live = await fetch(target + '/api/games', {signal:AbortSignal.timeout(5000)})
+      .then(r => r.ok ? r.json() : null).catch(() => null);
+    for (const game of games) {
+      const entry = live?.games?.find(g => g.id === game.id);
+      game.live = entry?.entryUrl?.match(/\/(rel_[a-z0-9_]+)\//)?.[1];
+      game.staged = staged.get(game.id)?.releaseId;
+    }
+    return {games};
+  }
+  if (busy) throw Error('다른 배포가 진행 중입니다.');
+  if (!['stage','activate'].includes(action) || !packages().some(g => g.id === id)) throw Error('게임 또는 작업을 확인하세요.');
+  busy = true;
+  try {
+    const dir = path.join(incoming,id);
+    const bundle = collectGameBundle(dir);
+    const prior = staged.get(id);
+    if (action === 'activate' && (!prior || releaseId !== prior.releaseId || prior.sha !== bundle.sha256)) throw Error('변경된 패키지를 다시 검증하세요.');
+    const token = await credentials();
+    const args = action === 'stage' ? ['--game-dir', dir, '--stage-only'] : ['--activate',releaseId];
+    const {stdout} = await execute(process.execPath,[path.join(here,'deploy-game.mjs'),'--target',target,'--id',id,...args],{
+      windowsHide:true,timeout:240000,env:{...process.env, PLAYHUB_GAME_DEPLOY_SECRET:'',PLAYHUB_GAME_DEPLOY_OIDC_TOKEN:token}
+    }).catch(e => {
+      const reason = e.stderr?.match(/FAILED: (.*)/)?.[1] || '배포 CLI 실행 실패';
+      throw Error(reason.replace(/https?:\/\/\S+/g,'[URL]').slice(0,360));
+    });
+    const data = JSON.parse(stdout);
+    if (action === 'stage') {
+      if (data.validation?.sha256 !== bundle.sha256 || !data.releaseId) throw Error('서버 검증 SHA-256 불일치');
+      staged.set(id,{releaseId:data.releaseId,sha:bundle.sha256});
+    } else staged.delete(id);
+    return {id,releaseId:data.releaseId || data.activeReleaseId || releaseId,sha:bundle.sha256,files:bundle.entriesCount,action};
+  } finally { busy = false; }
+}
