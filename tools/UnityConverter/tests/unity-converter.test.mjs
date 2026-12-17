@@ -443,11 +443,28 @@ test('Deterministic Unity pipeline produces valid Unified IR v0.1, idempotent co
   assert.equal(bossIr.source.engine, 'unity');
   assert.equal(bossIr.units.coordinate_system, 'godot_3d');
 
-  compileUnityResourcesDeterministic(bossDir);
-  const secondPass = compileUnityResourcesDeterministic(bossDir);
-  assert.equal(secondPass.filesWritten, 0, 'Deterministic compiler must be byte-identical idempotent');
-  assert.ok(fs.existsSync(path.join(bossDir, 'assets', 'materials', 'env_deco_boss_arena.tres')));
-  assert.ok(fs.existsSync(path.join(bossDir, 'assets', 'shaders', 'env_deco_boss_arena_rune_pulse.gdshader')));
+  // 추적 중인 ported 폴더를 직접 쓰지 않도록 임시 사본에서 컴파일한다(텍스처는 git 제외 로컬 생성물).
+  const bossTmp = fs.mkdtempSync(path.join(os.tmpdir(), 'unity-boss-room-compile-'));
+  try {
+    fs.cpSync(path.join(bossDir, 'extracted'), path.join(bossTmp, 'extracted'), { recursive: true });
+    const localTextures = path.join(bossDir, 'assets', 'textures');
+    if (fs.existsSync(localTextures)) fs.cpSync(localTextures, path.join(bossTmp, 'assets', 'textures'), { recursive: true });
+    compileUnityResourcesDeterministic(bossTmp);
+    const secondPass = compileUnityResourcesDeterministic(bossTmp);
+    assert.equal(secondPass.filesWritten, 0, 'Deterministic compiler must be byte-identical idempotent');
+    // 텍스처 유무와 무관하게 커밋된 머티리얼·셰이더와 바이트 단위로 같아야 한다(텍스처 참조 퇴화 방지).
+    for (const sub of ['materials', 'shaders']) {
+      const committedDir = path.join(bossDir, 'assets', sub);
+      for (const name of fs.readdirSync(committedDir)) {
+        const norm = p => fs.readFileSync(p, 'utf8').replace(/\r\n/g, '\n');
+        assert.equal(norm(path.join(bossTmp, 'assets', sub, name)), norm(path.join(committedDir, name)), `Compiled ${sub}/${name} drifted from committed output`);
+      }
+    }
+    assert.ok(fs.existsSync(path.join(bossTmp, 'assets', 'materials', 'env_deco_boss_arena.tres')));
+    assert.ok(fs.existsSync(path.join(bossTmp, 'assets', 'shaders', 'env_deco_boss_arena_rune_pulse.gdshader')));
+  } finally {
+    fs.rmSync(bossTmp, { recursive: true, force: true });
+  }
 
   // Verify compressed JPG comparison boards exist and stay lightweight (< 600 KB)
   for (const jpg of ['compare_game6_boss_room_before_after.jpg', 'compare_game6_boss_room_full_loop.jpg']) {
