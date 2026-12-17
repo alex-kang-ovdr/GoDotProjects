@@ -62,7 +62,11 @@ export function compileUnityResourcesDeterministic(portedDir) {
     const addTex = (resPath) => {
       if (!resPath) return null;
       const relLocal = resPath.replace(/^res:\/\//, '');
-      if (!fs.existsSync(path.join(portedDir, relLocal))) return null;
+      // 변환 텍스처 폴더는 git에서 제외되므로(로컬 생성물), 폴더 자체가 없는 머신에서는
+      // spec을 정본으로 보고 참조를 유지한다. 폴더가 있는데 파일만 없을 때(변환 실패)만 참조를 뺀다.
+      // 이렇게 해야 텍스처 유무와 무관하게 같은 .tres가 나오고, 텍스처 없는 머신에서 추적 파일이 퇴화하지 않는다.
+      const texFile = path.join(portedDir, relLocal);
+      if (!fs.existsSync(texFile) && fs.existsSync(path.dirname(texFile))) return null;
       const id = `${nextId}_tex`;
       nextId++;
       extLines.push(`[ext_resource type="Texture2D" path="${resPath}" id="${id}"]`);
