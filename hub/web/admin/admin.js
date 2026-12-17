@@ -24,6 +24,7 @@ import {
   renderQaPolicies,
   renderQaRunIdsTable
 } from './domain-views.js';
+import { renderCohortInsights, renderInsightAlerts } from './cohort-insights-view.js';
 
 let localLoginToken = window.takePlayHubLocalAdminToken?.();
 const config = window.PLAYHUB_ADMIN_CONFIG || {};
@@ -176,7 +177,7 @@ function paintTabBadges() {
 }
 
 const ALL_PANELS = [
-  'metrics-toolbar-wrap', 'hub-live-bar', 'qa-dataset-bar', 'hub-action-queue',
+  'metrics-toolbar-wrap', 'hub-live-bar', 'qa-dataset-bar', 'hub-action-queue', 'hub-insight-alerts', 'cohort-insights',
   'overview', 'trends', 'play-funnel', 'retention', 'games', 'game-detail-panel',
   'submissions', 'community', 'hub-creators-panel', 'hub-users-panel',
   'system-overview-panel', 'system-config-panel', 'system-access-panel', 'system-backups-panel', 'system-devops-panel', 'system-release-policy-panel', 'errors', 'audit',
@@ -191,8 +192,8 @@ function updatePanelVisibility() {
   for (const id of ALL_PANELS) $(id).hidden = true;
   const show = (...ids) => ids.forEach(id => { $(id).hidden = false; });
   if (tab === 'hub') {
-    if (view === 'dashboard') show('hub-action-queue', 'metrics-toolbar-wrap', 'hub-live-bar', 'overview', 'trends');
-    else if (view === 'analytics') show('metrics-toolbar-wrap', 'hub-live-bar', 'play-funnel', 'retention');
+    if (view === 'dashboard') show('hub-action-queue', 'hub-insight-alerts', 'metrics-toolbar-wrap', 'hub-live-bar', 'overview', 'trends');
+    else if (view === 'analytics') show('metrics-toolbar-wrap', 'hub-live-bar', 'play-funnel', 'retention', 'cohort-insights');
     else if (view === 'games') { show('metrics-toolbar-wrap', 'hub-live-bar', 'games'); if (selectedGameId) $('game-detail-panel').hidden = false; }
     else if (view === 'submissions') show('submissions');
     else if (view === 'community') show('community');
@@ -219,7 +220,7 @@ function updatePanelVisibility() {
     else if (view === 'runs') show('qa-runs-panel');
     else if (view === 'ai') show('qa-ai-panel');
     else if (view === 'policies') show('qa-policies-panel');
-    else if (view === 'metrics') show('metrics-toolbar-wrap', 'qa-dataset-bar', 'overview', 'play-funnel', 'retention', 'games', 'qa-run-ids-panel');
+    else if (view === 'metrics') show('metrics-toolbar-wrap', 'qa-dataset-bar', 'overview', 'play-funnel', 'retention', 'cohort-insights', 'games', 'qa-run-ids-panel');
   } else if (tab === 'l10n') {
     show(`l10n-${view}-panel`);
   } else if (tab === 'store') {
@@ -931,8 +932,24 @@ async function refreshHubUsers() {
   renderHubUsers($('hub-users-panel'), usersCache, { number, kstStamp });
 }
 
+let cohortRequest = 0;
+async function refreshCohortInsights() {
+  if (!authenticated) return;
+  const reqId = ++cohortRequest, token = generation;
+  const params = new URLSearchParams({ dataset });
+  if (dataset !== 'demo') { if (filters.from) params.set('from', filters.from); if (filters.to) params.set('to', filters.to); }
+  let data = null;
+  try { data = await api('/api/admin/hub/cohort-insights?' + params); }
+  catch (error) { if (handleAuthError(error)) return; }
+  if (token !== generation || reqId !== cohortRequest || !authenticated) return;
+  if (data && data.dataset !== dataset) data = null;
+  renderCohortInsights($('cohort-insights'), data);
+  renderInsightAlerts($('hub-insight-alerts'), data, { onOpen: () => navigate('hub', 'analytics') });
+}
+
 async function refreshMetrics() {
   if (!authenticated) return;
+  void refreshCohortInsights();
   let query;
   try { query = Rules.metricsQuery(dataset, filters); }
   catch (error) { notice(error.message, true); return; }

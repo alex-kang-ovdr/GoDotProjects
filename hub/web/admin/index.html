@@ -124,6 +124,7 @@
 
       <!-- HUB: Action Queue (Dashboard) -->
       <section id="hub-action-queue" class="action-queue" aria-label="운영 처리 대기" hidden></section>
+      <section id="hub-insight-alerts" class="panel insight-alerts" aria-label="AI 인사이트 알림" data-testid="hub-insight-alerts" hidden></section>
 
       <!-- SHARED METRICS PANELS (Hub Dashboard / Analytics / Games & QA Metrics) -->
       <section id="overview" class="metrics" aria-label="핵심 지표" hidden></section>
@@ -165,6 +166,15 @@
           </div>
         </details>
         <p class="panel-foot">D7은 정확히 7일 뒤 날짜의 재플레이입니다. 대상 날짜 종료 후 24시간이 지나지 않은 코호트는 집계 대기로 표시합니다. 기간 필터는 최초 유효 플레이일에 적용하고 재방문은 이후 전체 이력에서 확인합니다.</p>
+      </section>
+
+      <section id="cohort-insights" class="panel" aria-labelledby="cohort-insights-title" data-testid="cohort-insights" hidden>
+        <div class="section-heading">
+          <div><p class="eyebrow">NEW USER FIRST 24H</p><h2 id="cohort-insights-title">신규 첫 24시간 참여 × 리텐션</h2></div>
+          <span class="muted" data-cohort-scope>Asia/Seoul · 첫 접촉 주간 코호트</span>
+        </div>
+        <div data-cohort-body></div>
+        <p class="panel-foot">기간 필터는 첫 접촉일(KST)에 적용하며 비워 두면 최근 140일입니다. TS는 첫 접촉 시각부터 정확히 24시간 안의 서버 검증 활성 시간이고 0분 신규를 포함합니다. 주차 내 전원이 성숙하지 않은 리텐션은 '미성숙'으로 비워 둡니다. 알림은 규칙 기반으로 직접 계산하며 원천 데이터를 외부로 보내지 않습니다.</p>
       </section>
 
       <section id="games" class="panel" aria-labelledby="games-title" hidden>

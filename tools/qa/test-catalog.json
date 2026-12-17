@@ -4870,6 +4870,19 @@
       "owner": "PlayHub-Admin"
     },
     {
+      "path": "hub/tests/admin-console-cohort-insights.test.mjs",
+      "tier": "fast",
+      "suites": [
+        "hub",
+        "component"
+      ],
+      "envs": [
+        "local",
+        "dev"
+      ],
+      "owner": "PlayHub-Admin"
+    },
+    {
       "path": "hub/tests/admin-console.test.mjs",
       "tier": "fast",
       "suites": [

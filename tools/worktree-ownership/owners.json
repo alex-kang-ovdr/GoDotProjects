@@ -84,9 +84,12 @@
         "hub/web/admin/submission-review.js",
         "hub/server/admin-console.mjs",
         "hub/server/store-admin.mjs",
+        "hub/server/cohort-insights.mjs",
+        "hub/web/admin/cohort-insights-view.js",
         "hub/tests/admin-console*.mjs",
         "hub/tests/store-admin*.mjs",
-        "docs/ADMIN_PAGE_PLAN.md"
+        "docs/ADMIN_PAGE_PLAN.md",
+        "docs/discovery/**"
       ]
     },
     "PlayHub-L10N": {
