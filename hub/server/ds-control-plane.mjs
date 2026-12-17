@@ -3,28 +3,11 @@
 // - Internal routes (/internal/v1/multiplayer/ds/*): guarded by verifyInternalAccess (loopback + internal secret).
 // - Public routes (/api/multiplayer/ds/*): player-facing JoinTicket/Resume bound strictly to verified Hub session principal_id.
 // - Admin routes (/api/admin/multiplayer/ds/*): read-only session visibility with zero signing-key exposure.
-import path from 'node:path';
-import { createRequire } from 'node:module';
-import { fileURLToPath } from 'node:url';
+import { loadJoinTicketService } from './forge-gateway.mjs';
 import { ApiError, json, readJson } from './security.mjs';
 
-const require = createRequire(import.meta.url);
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const SESSION_ID_RE = /^[A-Za-z0-9:._-]{1,64}$/;
 const RESERVATION_ID_RE = /^[A-Za-z0-9:._-]{1,64}$/;
-
-function loadJoinTicketService(platformRoot) {
-  const candidates = [
-    platformRoot && path.resolve(platformRoot, 'forge/Tools/dedicated-server/join-ticket-service.cjs'),
-    path.resolve(__dirname, '../../forge/Tools/dedicated-server/join-ticket-service.cjs'),
-  ].filter(Boolean);
-  for (const p of candidates) {
-    try {
-      return require(p);
-    } catch { /* try next */ }
-  }
-  throw new Error('Cannot locate forge/Tools/dedicated-server/join-ticket-service.cjs');
-}
 
 function assertSessionId(raw) {
   const id = decodeURIComponent(String(raw || ''));

@@ -23,6 +23,12 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
+export function loadJoinTicketService(platformRoot) {
+  const relative = 'forge/Tools/dedicated-server/join-ticket-service.cjs';
+  const configured = platformRoot && path.resolve(platformRoot, relative);
+  if (configured && fs.existsSync(configured)) return require(configured);
+  return require('../../forge/Tools/dedicated-server/join-ticket-service.cjs');
+}
 const MAX_BODY_BYTES = 10 * 1024 * 1024;
 const MAX_PACKAGE_BYTES = 64 * 1024 * 1024;
 const SHA256_HEX_RE = /^[a-f0-9]{64}$/;

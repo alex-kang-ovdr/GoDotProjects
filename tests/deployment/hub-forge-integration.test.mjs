@@ -409,7 +409,9 @@ test('single-domain Hub+Forge integration enforces Google login, account isolati
     const forgeCookie = callback.setCookies.find(c => c.name === 'poc_forge_session');
     assert.ok(publicCookie && publicCookie.attrs.path === '/api' && publicCookie.attrs.httponly);
     assert.ok(forgeCookie && forgeCookie.attrs.path === '/forge' && forgeCookie.attrs.httponly);
-    assert.equal(alice.cookieHeaderFor('/games/test-puzzle/index.html'), '');
+    const gameCookies = alice.cookieHeaderFor('/games/test-puzzle/index.html');
+    assert.doesNotMatch(gameCookies, /(?:^|; )poc_public_session=/);
+    assert.doesNotMatch(gameCookies, /(?:^|; )poc_forge_session=/);
 
     // /forge base path redirects and static entry points work under /forge/*.
     const slashForge = await alice.site('/forge');

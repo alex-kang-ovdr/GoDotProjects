@@ -1511,6 +1511,8 @@
   function isPublicGame(game){return game.enabled!==false&&/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/.test(game.id);}
   function normalizeGame(game){
     const manifest=state.allMetadata.get(game.id)||{};
+    const liveUrl=liveManifestUrl(game.id,game.entryUrl);
+    const hasCurrentManifest=state.allMetadata.has(game.id)&&(!liveUrl||manifest.__sourceUrl===liveUrl);
     const localize=value=>typeof value==='string'?value:value?.ko||value?.en||'';
     const assetRoot=`/games/${game.id}/`;
     const rawApiCover=typeof game.coverUrl==='string'?game.coverUrl.trim():'';
@@ -1537,7 +1539,7 @@
       deployMode:game.deployMode||manifest.deployMode||'singleplay',
       controls:Array.isArray(game.controls)?game.controls:Array.isArray(manifest.controls)?manifest.controls:[],
       orientation:game.orientation||manifest.viewport?.orientation,
-      pointerLock:game.pointerLock===true||manifest.capabilities?.pointerLock===true,
+      pointerLock:hasCurrentManifest?manifest.capabilities?.pointerLock===true:game.pointerLock===true,
       entryUrl:typeof game.entryUrl==='string'?game.entryUrl:undefined,
       cover:resolvedCover,
       screenshots:resolvedScreenshots,

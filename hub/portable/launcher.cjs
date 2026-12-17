@@ -7,7 +7,7 @@ const zlib=require('node:zlib');
 const sea=require('node:sea');
 const {pathToFileURL}=require('node:url');
 
-const LIMITS=Object.freeze({compressed:32*1024*1024,json:128*1024*1024,total:64*1024*1024,file:16*1024*1024,files:4000});
+const LIMITS=Object.freeze({compressed:48*1024*1024,json:128*1024*1024,total:64*1024*1024,file:16*1024*1024,files:4000});
 const sha256=bytes=>crypto.createHash('sha256').update(bytes).digest('hex');
 function ensure(condition,message){if(!condition)throw new Error(message);}
 function safeRelative(value){

@@ -280,9 +280,16 @@ export function scanExperiments({
     const unsupportedExts = new Set();
     let totalBytes = 0;
     for (const file of walked.files) {
-      totalBytes += file.size;
-      if (file.rel === 'experiment.json') continue;
       const ext = path.extname(file.rel).toLowerCase();
+      // Manifest sizes describe the LF checkout published by Linux CI.
+      if (/^\.(?:html?|css|m?js|json|md|txt|csv|svg)$/.test(ext)) {
+        const data = fs.readFileSync(file.full);
+        totalBytes += data.length;
+        for (let i = 1; i < data.length; i++) {
+          if (data[i] === 10 && data[i - 1] === 13) totalBytes--;
+        }
+      } else totalBytes += file.size;
+      if (file.rel === 'experiment.json') continue;
       if (!CLOUDRUN_SUPPORTED_EXTS.has(ext)) {
         unsupportedExts.add(ext || '(no-ext)');
       }

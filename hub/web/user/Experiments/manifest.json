@@ -36,7 +36,7 @@
         }
       ],
       "fileCount": 3,
-      "totalBytes": 11101,
+      "totalBytes": 10879,
       "hasMetadata": true,
       "warnings": []
     },
@@ -78,7 +78,7 @@
         }
       ],
       "fileCount": 9,
-      "totalBytes": 166210,
+      "totalBytes": 162415,
       "hasMetadata": true,
       "warnings": []
     },
@@ -121,7 +121,7 @@
         }
       ],
       "fileCount": 14,
-      "totalBytes": 1245759,
+      "totalBytes": 1240246,
       "hasMetadata": true,
       "warnings": []
     },
@@ -200,7 +200,7 @@
         }
       ],
       "fileCount": 94,
-      "totalBytes": 25257974,
+      "totalBytes": 25253087,
       "hasMetadata": true,
       "warnings": []
     },
@@ -238,7 +238,7 @@
         }
       ],
       "fileCount": 55,
-      "totalBytes": 2093015,
+      "totalBytes": 2071754,
       "hasMetadata": true,
       "warnings": []
     },
@@ -273,7 +273,7 @@
         }
       ],
       "fileCount": 4,
-      "totalBytes": 10595,
+      "totalBytes": 10502,
       "hasMetadata": true,
       "warnings": []
     }

@@ -78,6 +78,8 @@ jobs:
   aos-build-and-verify:
     name: Android Unit Tests, APK Build & 5-Gate Security/Size Check
     runs-on: ubuntu-latest
+    env:
+      HAS_FIREBASE_APP: ${{ secrets.FIREBASE_ANDROID_APP_ID_TEST != '' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -256,7 +258,7 @@ jobs:
 
       - name: Authenticate to Google Cloud (WIF OIDC) for Firebase App Distribution
         id: gcp_auth
-        if: steps.build_apk.outputs.distribute == 'true' && steps.build_apk.outputs.config == 'test' && secrets.FIREBASE_ANDROID_APP_ID_TEST != ''
+        if: steps.build_apk.outputs.distribute == 'true' && steps.build_apk.outputs.config == 'test' && env.HAS_FIREBASE_APP == 'true'
         uses: google-github-actions/auth@v2
         with:
           workload_identity_provider: projects/88778617121/locations/global/workloadIdentityPools/github-actions-pool/providers/github-oidc
@@ -264,7 +266,7 @@ jobs:
           token_format: access_token
 
       - name: Distribute APK to Firebase App Distribution (Android App Tester)
-        if: steps.build_apk.outputs.distribute == 'true' && steps.build_apk.outputs.config == 'test' && secrets.FIREBASE_ANDROID_APP_ID_TEST != ''
+        if: steps.build_apk.outputs.distribute == 'true' && steps.build_apk.outputs.config == 'test' && env.HAS_FIREBASE_APP == 'true'
         env:
           FIREBASE_ACCESS_TOKEN: ${{ steps.gcp_auth.outputs.access_token }}
           FIREBASE_ANDROID_APP_ID_TEST: ${{ secrets.FIREBASE_ANDROID_APP_ID_TEST }}

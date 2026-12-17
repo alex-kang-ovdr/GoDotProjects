@@ -55,6 +55,16 @@ test('only a manifest opting into pointer lock grants it to the opaque game ifra
   }
 });
 
+test('live pointer lock follows the current release instead of a cached baked manifest',()=>{
+  const {portal}=setup();
+  const id='harbor-run',entryUrl='/live-games/harbor-run/rel_20261217_abc123/index.html';
+  portal.state.allMetadata.set(id,{capabilities:{pointerLock:true}});
+  assert.equal(portal.normalizeGame({id,entryUrl,pointerLock:false}).pointerLock,false);
+  assert.equal(portal.normalizeGame({id,entryUrl,pointerLock:true}).pointerLock,true);
+  portal.state.allMetadata.set(id,{__sourceUrl:entryUrl.replace('index.html','game.manifest.json'),capabilities:{pointerLock:false}});
+  assert.equal(portal.normalizeGame({id,entryUrl,pointerLock:true}).pointerLock,false);
+});
+
 test('public cards render the API or static-manifest release date and hide expired badges',()=>{
   const {context,portal}=setup();
   vm.runInContext("Date.now=()=>Date.parse('2026-11-17T00:00:00Z')",context);
@@ -198,7 +208,8 @@ test('renderBrowse sorts by displayed localized title in English mode',async()=>
   assert.deepEqual(order,['falling-blocks','mines-grid','slide-puzzle']);
 });
 test('renderCreator adapts sign-in prompt to enabled auth providers when Google is disabled',()=>{
-  const {portal,elements}=setup();
+  const {context,portal,elements}=setup();
+  context.PlayHubDevDemoUI={isEnabled:()=>true};
   portal.setSession({kind:'guest',csrfToken:'session-A',googleEnabled:false,naverEnabled:false,emailEnabled:true});
   portal.renderCreator();
   const html=elements.get('app').innerHTML;

@@ -37,6 +37,19 @@ test('repository Experiments directory scans cleanly and manifest.json is synchr
   assert.ok(starter.pages.some(p => p.path === 'checklist.html'));
 });
 
+test('experiment sizes normalize CRLF in text and preserve binary bytes', t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'playhub-exp-eol-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const dir = path.join(root, 'sample');
+  fs.mkdirSync(dir);
+  const html = '<title>샘플</title>\n<p>test</p>\n';
+  fs.writeFileSync(path.join(dir, 'cover.png'), Buffer.from([0, 13, 10, 255]));
+  for (const eol of ['\n','\r\n']) {
+    fs.writeFileSync(path.join(dir, 'index.html'), html.replaceAll('\n', eol));
+    assert.equal(scanExperiments({experimentsDir:root}).manifest.items[0].totalBytes, Buffer.byteLength(html)+4);
+  }
+});
+
 test('scanExperiments supports zero-config HTML folders, auto-thumbnails, hidden folders, and unsupported-ext warnings', t => {
   const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'playhub-exp-scan-'));
   t.after(() => fs.rmSync(tmpRoot, { recursive: true, force: true }));

@@ -50,12 +50,17 @@ test('two real starts serve identical deployed files with no build tools or sour
   const root=path.join(workspace,'hub');
   const repoRoot=path.resolve(project,'..');
   for(const name of ['server','shared'])fs.cpSync(path.join(project,name),path.join(root,name),{recursive:true});
+  // Runtime dependencies copied explicitly by deploy/cloudrun/hub/Dockerfile.
+  const model='web/user/change-request/model.mjs';
+  write(root,model,fs.readFileSync(path.join(project,model)));
   const repoUgcShared=path.join(repoRoot,'tools','ugc-shared');
   if(fs.existsSync(repoUgcShared))fs.cpSync(repoUgcShared,path.join(workspace,'tools','ugc-shared'),{recursive:true});
   // forge-gateway.mjs unconditionally requires ../../forge/Tools/internal-api.cjs in default local mode.
   const forgeToolsSrc=path.join(repoRoot,'forge','Tools');
   const forgeToolsDest=path.join(workspace,'forge','Tools');
   fs.mkdirSync(forgeToolsDest,{recursive:true});
+  const ticket='dedicated-server/join-ticket-service.cjs';
+  write(forgeToolsDest,ticket,fs.readFileSync(path.join(forgeToolsSrc,ticket)));
   for(const entry of fs.readdirSync(forgeToolsSrc,{withFileTypes:true})){
     if(entry.isFile()&&entry.name.endsWith('.cjs'))fs.copyFileSync(path.join(forgeToolsSrc,entry.name),path.join(forgeToolsDest,entry.name));
   }
@@ -87,5 +92,8 @@ test('two real starts serve identical deployed files with no build tools or sour
     }finally{if(child.exitCode===null)child.kill();await exited;}
   }
   assert.deepEqual(watched.map(file=>({text:fs.readFileSync(file,'utf8'),mtime:fs.statSync(file).mtimeMs})),before);
-  for(const name of ['web','games','.dist-previous','tools/build.mjs','tools/sync-locales.mjs','tools/sync-webgames.mjs'])assert.equal(fs.existsSync(path.join(root,name)),false);
+  const webFiles=fs.readdirSync(path.join(root,'web'),{recursive:true,withFileTypes:true})
+    .filter(entry=>entry.isFile()).map(entry=>path.relative(root,path.join(entry.parentPath,entry.name)));
+  assert.deepEqual(webFiles,[path.normalize(model)]);
+  for(const name of ['games','.dist-previous','tools/build.mjs','tools/sync-locales.mjs','tools/sync-webgames.mjs'])assert.equal(fs.existsSync(path.join(root,name)),false);
 });
