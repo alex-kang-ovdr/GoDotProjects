@@ -271,6 +271,7 @@ jobs:
           FIREBASE_ACCESS_TOKEN: ${{ steps.gcp_auth.outputs.access_token }}
           FIREBASE_ANDROID_APP_ID_TEST: ${{ secrets.FIREBASE_ANDROID_APP_ID_TEST }}
           FIREBASE_TESTER_GROUPS: ${{ inputs.tester_groups || 'internal-qa' }}
-          FIREBASE_RELEASE_NOTES: ${{ inputs.release_notes || format('PlayHub AOS ({0} @ {1}) — run #{2}', github.ref_name, github.sha, github.run_number) }}
+          FIREBASE_RELEASE_NOTES: >-
+            ${{ inputs.release_notes || format('PlayHub AOS ({0} @ {1}) — run #{2}', github.ref_name, github.sha, github.run_number) }}
         run: |
           node tools/aos/distribute-app-tester.mjs --apk "${{ steps.build_apk.outputs.apk_path }}"
