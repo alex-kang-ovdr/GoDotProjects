@@ -10,7 +10,31 @@ import { fileURLToPath } from 'node:url';
 import { createApp } from '../server/app.mjs';
 import { createLiveGameStorage } from '../server/live-game-storage.mjs';
 import { buildAuthHeaders, buildReleaseIdempotencyKey, buildZipBuffer } from '../../tools/deploy-game.mjs';
-import { localRequest } from '../../tools/game-workbench.mjs';
+import { importGameHistory, localRequest, recordGameJob } from '../../tools/game-workbench.mjs';
+
+test('standalone game jobs report progress, redact failures and deduplicate server history', async t => {
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),'game-history-'));
+  t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+  const jobs=new Map(), states=[], logs=[];
+  const supervisor={
+    store:{getJobLogPath:id=>path.join(root,id),getJob:id=>jobs.get(id),listJobs:()=>[...jobs.values()]},
+    _updateJob(job,patch){ Object.assign(job,patch); jobs.set(job.jobId,job); states.push(job.status); },
+    _appendLog(id,line){ logs.push(line); }
+  };
+  const game={id:'sample',title:'Sample',version:'1.1.0'};
+  const result={releaseId:'rel_20261217_12345678',casVersion:42,files:3,sha:'a'.repeat(64)};
+  await recordGameJob(supervisor,game,'stage',async()=>result);
+  await assert.rejects(recordGameJob(supervisor,game,'activate',async()=>{throw Error('HTTP 403 secret-example');}));
+  assert.deepEqual(states,['running','succeeded','running','failed']);
+  assert.doesNotMatch(JSON.stringify([logs,...jobs.values()]),/secret-example/);
+  const event={...result,createdAt:'2026-12-17T02:10:00Z',sha256:result.sha};
+  const history=[{...event,action:'publish_stage'},{...event,action:'activate',casVersion:43}];
+  assert.equal(importGameHistory(supervisor,game,history),1);
+  assert.equal(importGameHistory(supervisor,game,history),0);
+  assert.equal(jobs.size,3);
+  assert.equal([...jobs.values()].some(j=>j.pipelineRunId),false);
+  assert.match(fs.readFileSync(jobs.get('game-history-sample-43').logPath,'utf8'),/rel_20261217_12345678/);
+});
 import { uploadDevStaging } from '../../tools/deploy-game.mjs';
 
 test('Dev staging resumes only a matching, unexpired upload and prevents overwrites', async () => {

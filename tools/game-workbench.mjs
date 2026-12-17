@@ -1,5 +1,6 @@
 // Local-only adapter for the PlayHub DevOps dashboard. Never expose a deploy credential to the page.
 import fs from 'node:fs';
+import { randomUUID } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
@@ -47,7 +48,62 @@ export function localRequest(req, port) {
     !req.headers['cf-ray'] && !req.headers['x-forwarded-for'] && !req.headers.forwarded;
 }
 
-export async function gameAction({action, id, releaseId}) {
+const labels = {stage:'스테이지 검증',activate:'라이브 전환',live:'라이브 배포',rollback:'롤백'};
+
+function makeJob(supervisor, game, action, at, jobId = 'game-' + randomUUID()) {
+  return {
+    jobId, ownerPid:process.pid, category:'deploy', kind:'game-' + action, dryRun:false,
+    label:['게임만 배포',game.title,game.version,labels[action]].filter(Boolean).join(' · '),
+    params:{id:game.id,action}, stage:'Google Dev · ' + game.id,
+    createdAt:at, startedAt:at, finishedAt:null, elapsedSec:0, progressPct:0,
+    status:'running', logPath:supervisor.store.getJobLogPath(jobId)
+  };
+}
+
+export async function recordGameJob(supervisor, game, action, executeAction) {
+  const job = makeJob(supervisor,game,action,new Date().toISOString());
+  supervisor._updateJob(job,{});
+  supervisor._appendLog(job.jobId,job.label + ' · ' + job.stage);
+  let result;
+  try {
+    result = await executeAction();
+  } catch (error) {
+    // Do not persist command output, signed URLs or credentials.
+    const code = error.message?.match(/(?:HTTP |failed \()(\d{3})/)?.[1];
+    const reason = code ? 'HTTP ' + code : '배포 실패 · 패키지 및 인증 상태 확인';
+    supervisor._updateJob(job,{status:'failed',finishedAt:new Date().toISOString(),error:reason,exitCode:1,stage:job.stage+' · '+reason});
+    supervisor._appendLog(job.jobId,reason);
+    throw error;
+  }
+  supervisor._updateJob(job,{status:'succeeded',progressPct:100,finishedAt:new Date().toISOString(),
+    stage:job.stage+' · '+result.releaseId,exitCode:0,result});
+  supervisor._appendLog(job.jobId,result.releaseId+' · SHA-256 '+result.sha+' · '+result.files+' files');
+  return result;
+}
+
+export function importGameHistory(supervisor, game, history) {
+  let count = 0;
+  const actions = new Map([['publish_stage','stage'],['activate','activate'],['publish_live','live'],['rollback','rollback']]);
+  for (const event of history) {
+    const action = actions.get(event.action);
+    const {releaseId,createdAt,casVersion,sha256} = event;
+    if (!action || !/^rel_[a-z0-9_]+$/.test(releaseId) || !Number.isSafeInteger(casVersion) || !Number.isFinite(Date.parse(createdAt))) continue;
+    const jobId = 'game-history-' + game.id + '-' + casVersion;
+    if (supervisor.store.getJob(jobId) || supervisor.store.listJobs().some(j =>
+      j.kind === 'game-'+action && j.params?.id === game.id && j.result?.casVersion === casVersion)) continue;
+    const at = new Date(createdAt).toISOString();
+    const job = makeJob(supervisor,{...game,version:event.manifest?.version},action,at,jobId);
+    const sha = /^[a-f0-9]{64}$/.test(sha256) ? sha256 : '';
+    Object.assign(job,{status:'succeeded',startedAt:null,finishedAt:at,elapsedSec:null,progressPct:100,
+      stage:job.stage+' · '+releaseId+' · 서버 이력',result:{releaseId,sha,casVersion},exitCode:0});
+    fs.writeFileSync(job.logPath,[at,job.label,job.stage,'SHA-256 '+sha].join('\n')+'\n');
+    supervisor._updateJob(job,{});
+    count++;
+  }
+  return count;
+}
+
+export async function gameAction({action, id, releaseId}, supervisor) {
   if (action === 'list') {
     const games = packages();
     const live = await fetch(target + '/api/games', {signal:AbortSignal.timeout(5000)})
@@ -60,9 +116,27 @@ export async function gameAction({action, id, releaseId}) {
     return {games};
   }
   if (busy) throw Error('다른 배포가 진행 중입니다.');
-  if (!['stage','activate'].includes(action) || !packages().some(g => g.id === id)) throw Error('게임 또는 작업을 확인하세요.');
+  if (action === 'history') {
+    const token = await credentials();
+    let count = 0;
+    for (const game of packages()) {
+      const r = await fetch(target+'/api/deploy/games/'+game.id+'/releases',{
+        headers:{Authorization:'Bearer '+token},signal:AbortSignal.timeout(15000),redirect:'error'
+      });
+      if (!r.ok) throw Error('배포 이력 조회 실패 HTTP '+r.status);
+      count += importGameHistory(supervisor,game,(await r.json()).history);
+    }
+    return {count};
+  }
+  const game = packages().find(g=>g.id===id);
+  if (!['stage','activate'].includes(action) || !game) throw Error('게임 또는 작업을 확인하세요.');
   busy = true;
   try {
+    return await recordGameJob(supervisor,game,action,()=>deployGame({action,id,releaseId}));
+  } finally { busy = false; }
+}
+
+async function deployGame({action,id,releaseId}) {
     const dir = path.join(incoming,id);
     const bundle = collectGameBundle(dir);
     const prior = staged.get(id);
@@ -80,6 +154,5 @@ export async function gameAction({action, id, releaseId}) {
       if (data.validation?.sha256 !== bundle.sha256 || !data.releaseId) throw Error('서버 검증 SHA-256 불일치');
       staged.set(id,{releaseId:data.releaseId,sha:bundle.sha256});
     } else staged.delete(id);
-    return {id,releaseId:data.releaseId || data.activeReleaseId || releaseId,sha:bundle.sha256,files:bundle.entriesCount,action};
-  } finally { busy = false; }
+    return {id,releaseId:data.releaseId || data.activeReleaseId || releaseId,sha:bundle.sha256,files:bundle.entriesCount,action,casVersion:data.casVersion};
 }

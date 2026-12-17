@@ -1,16 +1,35 @@
+<style>
+  #jq-list [data-id^="game-"]:is([data-jq="retry-job"],[data-jq="cancel-job"]) {display:none}
+  #jq-list .pipe-job-card:has([data-id^="game-"]) :is(.pipe-job-label,.pipe-job-params) {white-space:normal;overflow-wrap:anywhere}
+</style>
 <div class="card" id="game-only">
   <div class="card-head">
     <h2 class="card-title">게임만 배포 · Google Dev</h2>
+    <button class="btn sm" id="game-history" type="button">배포 이력 불러오기</button>
     <button class="btn sm" id="game-refresh" type="button">패키지 새로고침</button>
   </div>
   <div style="padding:12px 16px">
     <p>Hub와 Forge는 그대로 유지됩니다. 스테이지 검증 후 각 게임을 Dev 라이브로 전환할 수 있습니다. 이 작업은 실제 서버에 반영됩니다.</p>
     <div id="game-rows" aria-live="polite"></div>
+    <div id="game-history-status" role="status"></div>
   </div>
 </div>
 <script type="module">
 const rows = document.getElementById('game-rows');
 const refresh = document.getElementById('game-refresh');
+const historyButton = document.getElementById('game-history');
+historyButton.onclick = async () => {
+  const status = document.getElementById('game-history-status');
+  historyButton.disabled = true;
+  status.textContent = 'Google Dev 배포 이력 조회 중…';
+  try {
+    const {count} = await request({action:'history'});
+    status.textContent = '히스토리에 ' + count + '건 추가 · 기존 기록은 유지됩니다.';
+    document.querySelector('[data-dock="jobs"]').click();
+    document.getElementById('btn-jobs-refresh').click();
+  } catch (e) { status.textContent = e.message; }
+  finally { historyButton.disabled = false; }
+};
 async function request(body) {
   const r = await fetch('/api/game-only', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
   const data = await r.json();
