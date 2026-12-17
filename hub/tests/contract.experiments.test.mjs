@@ -28,6 +28,10 @@ test('repository Experiments directory scans cleanly and manifest.json is synchr
   assert.ok(fs.existsSync(manifestPath), 'manifest.json must exist');
   const diskManifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
   assert.deepEqual(diskManifest, result.manifest);
+  for (const item of result.manifest.items) {
+    const meta = JSON.parse(fs.readFileSync(path.join(DEFAULT_EXPERIMENTS_DIR,item.slug,'experiment.json'),'utf8').replace(/^\uFEFF/,''));
+    assert.equal(meta.updatedAt,item.updatedAt,item.slug+' needs a stable publication date independent of checkout time');
+  }
 
   const starter = result.manifest.items.find(item => item.slug === 'getting-started');
   assert.ok(starter, 'getting-started sample folder should exist');
