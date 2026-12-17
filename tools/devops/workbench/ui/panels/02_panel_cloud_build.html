@@ -1,0 +1,81 @@
+  <section class="panel" id="panel-cloud-build" data-panel="cloud-build">
+    <div class="card">
+      <div class="card-head">
+        <h2 class="card-title">
+          <span>클라우드 빌드 · CI 워크플로우</span>
+          <span class="info-tip" tabindex="0" data-tip="각 타일에서 즉시 실행하거나 하단 [파이프라인 편집기]에 추가해 병렬·순차 DAG로 조합할 수 있습니다.">ⓘ</span>
+        </h2>
+        <div class="dock-toolbar-group">
+          <span class="pill info nodot" id="cb-ref-badge" data-tip="상단 헤더에서 선택된 기본 Git Ref입니다. 클라우드 빌드 디스패치 시 --ref 인자로 전달됩니다.">Ref: PlayHub-Platform</span>
+        </div>
+      </div>
+
+      <div class="form-bar" style="margin-bottom:10px;">
+        <div class="field">
+          <label for="cb-aos-config">AOS 빌드 단계</label>
+          <select id="cb-aos-config" data-tip="Android APK 빌드 구성을 선택합니다. test는 QA 영구 서명, release는 배포용, debug/dev는 개발용입니다.">
+            <option value="test">test (QA 서명)</option>
+            <option value="release">release</option>
+            <option value="debug">debug</option>
+            <option value="dev">dev</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="cb-aos-groups">App Tester 그룹</label>
+          <input type="text" id="cb-aos-groups" value="internal-qa" placeholder="internal-qa" data-tip="Firebase App Distribution(Android App Tester)에 배포할 테스터 그룹 별칭(콤마 구분)입니다.">
+        </div>
+        <div class="field">
+          <label for="cb-aos-notes">AOS 릴리스 노트</label>
+          <input type="text" id="cb-aos-notes" value="" placeholder="선택 입력" data-tip="Android App Tester 앱 설치 화면에 표시할 릴리스 노트 문구입니다.">
+        </div>
+        <div class="field">
+          <label for="cb-skip-stages">Daily CI 스킵 스테이지</label>
+          <input type="text" id="cb-skip-stages" value="" placeholder="예: forge_tests" data-tip="결정론적 데일리 CI 실행 시 건너뛸 스테이지 ID 목록(콤마 구분)입니다.">
+        </div>
+        <label class="small" style="display:flex;align-items:center;gap:5px;padding-bottom:6px;cursor:pointer;" data-tip="데일리 CI 완료 후 Source ZIP과 리포트를 비공개 GCS 버킷(gs://playhub-daily-ci-2611)에 동기화합니다.">
+          <input type="checkbox" id="cb-upload-gcs" checked> GCS 아카이브
+        </label>
+        <label class="small" style="display:flex;align-items:center;gap:5px;padding-bottom:6px;cursor:pointer;" data-tip="Android APK 빌드·5-Gate 검증 통과 시 Firebase App Distribution으로 자동 업로드합니다.">
+          <input type="checkbox" id="cb-aos-distribute" checked> App Tester 배포
+        </label>
+      </div>
+
+      <div class="grid3" id="cloud-build-tiles"></div>
+    </div>
+
+    <details class="fold-card">
+      <summary data-tip="manual-build-test.mjs를 호출해 특정 Ref의 격리 빌드·테스트 명령어와 예상 URL 패턴을 JSON으로 미리 생성합니다.">
+        <span>수동 빌드 · 배포 격리 플랜 미리보기 <span class="info-tip" tabindex="0" data-tip="manual-build-test.mjs 기반으로 특정 Ref의 격리 빌드·테스트 명령어와 예상 URL 패턴을 JSON으로 미리 확인합니다.">ⓘ</span></span>
+        <span class="small muted">펼치기</span>
+      </summary>
+      <div class="form-bar" style="margin-bottom:8px;">
+        <div class="field">
+          <label for="plan-ref-input">대상 Ref / SHA</label>
+          <input type="text" id="plan-ref-input" value="HEAD" data-tip="격리 빌드 플랜을 생성할 Git 브랜치명 또는 커밋 SHA입니다.">
+        </div>
+        <div class="field">
+          <label for="plan-build-target">빌드 대상</label>
+          <select id="plan-build-target" data-tip="빌드 실행 주체(무료 GitHub Actions / 로컬 격리 워크트리 / 레거시 GCP Cloud Build)를 선택합니다.">
+            <option value="github-actions">github-actions ($0)</option>
+            <option value="local">local (로컬 격리)</option>
+            <option value="cloudbuild">cloudbuild (레거시)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="plan-test-target">테스트 대상</label>
+          <select id="plan-test-target" data-tip="빌드 후 검증 방식(Dev 0% 트래픽 태그 / Dev 100% 승격 / 로컬 격리 프리뷰 / 없음)을 선택합니다.">
+            <option value="dev-tag">dev-tag (0% 태그)</option>
+            <option value="dev-promote">dev-promote (Dev 100%)</option>
+            <option value="local-preview">local-preview (:18280)</option>
+            <option value="none">none</option>
+          </select>
+        </div>
+        <div class="field" style="flex:0 1 100px;">
+          <label for="plan-port-input">로컬 포트</label>
+          <input type="number" id="plan-port-input" value="18280" min="1024" max="60000" data-tip="local-preview 모드에서 사용할 격리 시작 포트 번호입니다(기본 포트 8080/4177 충돌 자동 차단).">
+        </div>
+        <button class="btn primary" id="btn-gen-plan" type="button" data-tip="선택한 Ref·빌드·테스트 옵션으로 격리 실행 명령어와 예상 URL을 계산해 아래에 표시합니다(실제 실행 없음).">플랜 생성</button>
+      </div>
+      <pre class="log-console" id="manual-plan-output" style="max-height:220px;border-radius:8px;">옵션을 선택하고 [플랜 생성]을 누르면 격리 실행 플랜이 표시됩니다.</pre>
+    </details>
+  </section>

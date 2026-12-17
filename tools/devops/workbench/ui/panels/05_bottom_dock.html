@@ -1,0 +1,251 @@
+<div id="log-splitter" data-tip="위아래로 드래그해 하단 도크 높이를 조절합니다. 더블클릭하면 기본 높이(270px)로 초기화됩니다.">
+  <div class="splitter-thumb"></div>
+</div>
+
+<section class="log-dock" id="log-dock">
+  <div class="log-tabs-bar">
+    <div class="log-tabs" id="log-tabs" role="tablist">
+      <button class="log-tab active" data-dock="pipeline" role="tab" data-tip="좌→우 Stage 컬럼 보드에서 병렬/순차 DAG 파이프라인을 드래그&드롭으로 편집·저장·실행합니다.">
+        <span>파이프라인 편집기</span>
+        <span class="tab-count" id="pipe-tab-count">0</span>
+      </button>
+      <button class="log-tab" data-dock="jobs" role="tab" data-tip="실행 중이거나 완료된 파이프라인 및 단독 작업의 큐·진행률·히스토리를 조회하고 재실행/취소합니다.">
+        <span class="ltab-ind" id="jobs-tab-ind"></span>
+        <span>작업 큐 · 히스토리</span>
+        <span class="tab-count" id="jobs-tab-badge">0</span>
+      </button>
+      <button class="log-tab" data-dock="active-log" role="tab" data-tip="선택한 작업의 실시간 SSE 스트리밍 로그를 프리셋(Error/Warn+/GHA/Deploy) 및 정규식으로 필터링해 봅니다.">
+        <span class="ltab-ind" id="log-tab-ind"></span>
+        <span>Active Job 로그</span>
+      </button>
+      <button class="log-tab" data-dock="gha-detail" role="tab" data-tip="상단 모니터링 테이블에서 클릭한 GitHub Actions 실행의 Job 및 Step별 상세 진행 상태를 표시합니다.">
+        <span>GitHub Actions 상세</span>
+      </button>
+      <button class="log-tab" data-dock="activity" role="tab" data-tip="파이프라인 실행, 단독 작업 실행, 프리셋 저장 등 워크벤치 활동 감사 이력을 시간순으로 표시합니다.">
+        <span>활동 이벤트</span>
+      </button>
+    </div>
+    <div class="small mono muted" id="dock-status-summary" data-tip="현재 실행 중인 작업 수, 저장된 파이프라인 이력 수 및 마지막 상태 동기화 시각입니다.">준비됨</div>
+  </div>
+
+  <div class="log-content-frame" id="log-body">
+    <!-- Pane 1: Stage-Column DAG Pipeline Editor -->
+    <div class="dock-pane active" id="pane-pipeline" data-dock-pane="pipeline">
+      <div class="dock-toolbar">
+        <div class="dock-toolbar-group">
+          <select id="pipe-preset-select" data-tip="8종 기본 내장 프리셋 또는 사용자가 저장한 파이프라인 프리셋을 불러옵니다." style="max-width:190px;"></select>
+          <input type="text" id="pipe-name-input" placeholder="파이프라인 이름" data-tip="현재 파이프라인 이름입니다. 기존 프리셋 이름과 같으면 덮어쓰기, 새 이름이면 신규 프리셋으로 저장됩니다." style="width:165px;max-width:100%;">
+          <button class="btn sm" id="btn-pipe-save" type="button" data-mutating="1" data-tip="현재 스테이지 구성을 프리셋 저장소(artifacts/daily-builds/workbench-state/presets.json)에 저장합니다.">저장</button>
+          <button class="btn sm" id="btn-pipe-delete" type="button" data-mutating="1" data-tip="선택된 사용자 프리셋을 삭제하거나 기본 내장 프리셋을 목록에서 숨깁니다.">삭제</button>
+          <button class="btn sm ghost" id="btn-pipe-reset-builtins" type="button" data-mutating="1" data-tip="수정·숨김 처리된 기본 내장 프리셋 8종을 초기 상태로 되돌립니다.">기본 복원</button>
+        </div>
+        <div class="dock-toolbar-group">
+          <label class="small" style="display:flex;align-items:center;gap:4px;cursor:pointer;" data-tip="선행 스테이지가 실패하면 실행 중인 형제 작업을 중단하고 하위 스테이지를 자동 건너뜁니다.">
+            <input type="checkbox" id="pipe-failfast-check" checked> Fail-fast
+          </label>
+          <span class="pill info nodot" id="pipe-stats-pill" data-tip="스테이지 수, 활성 작업 수 및 병렬(max)/순차(sum) 기준 예상 총 소요 시간(ETA)입니다.">0 stages · 0 jobs · ETA 0s</span>
+          <button class="btn sm" id="btn-pipe-add-stage" type="button" data-tip="오른쪽 끝에 새 빈 Stage 컬럼을 추가합니다. 작업 카드를 드래그해 배치할 수 있습니다.">+ 스테이지</button>
+          <button class="btn sm primary" id="btn-pipe-run" type="button" data-mutating="1" data-tip="현재 편집 중인 DAG 파이프라인을 실행합니다(상단 Dry-Run 토글 상태에 따라 검증 또는 LIVE 실행).">▶ 실행</button>
+          <button class="btn sm err" id="btn-pipe-cancel" type="button" data-mutating="1" disabled data-tip="현재 실행 중인 파이프라인과 모든 하위 프로세스 트리를 즉시 취소합니다.">⏹ 취소</button>
+          <button class="btn sm ghost" id="btn-pipe-clear" type="button" data-tip="편집 보드의 모든 스테이지를 비워 새 파이프라인을 처음부터 구성합니다.">초기화</button>
+        </div>
+      </div>
+
+      <div class="pipe-stages-scroll">
+        <div class="pipe-stages-host" id="pipe-board"></div>
+      </div>
+    </div>
+
+    <!-- Pane 2: Job Queue & Run History -->
+    <div class="dock-pane" id="pane-jobs" data-dock-pane="jobs">
+      <div class="dock-toolbar">
+        <div class="dock-toolbar-group" id="jobs-filter-chips">
+          <button class="filter-chip active" data-jfilter="all" data-tip="모든 상태의 파이프라인 및 단독 작업 이력을 표시합니다.">전체 <span id="jf-cnt-all">0</span></button>
+          <button class="filter-chip" data-jfilter="running" data-tip="현재 실행 중이거나 큐에서 대기 중인 작업만 표시합니다.">실행 중 <span id="jf-cnt-running">0</span></button>
+          <button class="filter-chip" data-jfilter="succeeded" data-tip="정상 완료(성공)된 파이프라인·작업만 표시합니다.">성공 <span id="jf-cnt-succeeded">0</span></button>
+          <button class="filter-chip" data-jfilter="failed" data-tip="오류 또는 비정상 종료(실패)된 항목만 필터링합니다.">실패 <span id="jf-cnt-failed">0</span></button>
+          <button class="filter-chip" data-jfilter="cancelled" data-tip="사용자 취소 또는 프로세스 종료로 중단된 항목만 표시합니다.">취소 <span id="jf-cnt-cancelled">0</span></button>
+        </div>
+        <div class="dock-toolbar-group">
+          <input type="search" id="jobs-search-input" placeholder="작업 검색..." data-tip="파이프라인 이름, 작업 ID, 스텝 종류(kind)로 실시간 검색합니다." style="width:145px;max-width:100%;">
+          <button class="btn sm ok" id="btn-jobs-smoke" type="button" data-mutating="1" data-tip="외부 변경 없이 3-Stage 병렬·순차 DAG 실행과 로그·히스토리를 즉시 테스트합니다.">⚡ DAG 스모크</button>
+          <button class="btn sm" id="btn-jobs-expand" type="button" data-tip="작업 큐의 모든 파이프라인·단독 작업 히스토리 그룹을 한 번에 펼칩니다.">펼치기</button>
+          <button class="btn sm" id="btn-jobs-collapse" type="button" data-tip="작업 큐의 모든 히스토리 그룹을 접어 요약 행만 봅니다.">접기</button>
+          <button class="btn sm" id="btn-jobs-refresh" type="button" data-tip="서버에서 작업 큐와 파이프라인 실행 상태를 즉시 다시 불러옵니다.">갱신</button>
+        </div>
+      </div>
+      <div class="jq-list" id="jq-list"></div>
+    </div>
+
+    <!-- Pane 3: Live Active Job Log Viewer -->
+    <div class="dock-pane" id="pane-active-log" data-dock-pane="active-log">
+      <div class="dock-toolbar" id="log-filter-bar">
+        <div class="dock-toolbar-group">
+          <span class="small mono" id="active-log-title" data-tip="현재 로그를 보고 있는 작업의 이름과 jobId입니다.">선택된 작업 없음</span>
+          <button class="filter-chip active" data-lpreset="all" data-tip="필터 없이 전체 로그 라인을 표시합니다.">전체</button>
+          <button class="filter-chip" data-lpreset="error" data-tip="Error, Fail, Fatal, Exception, Assert 키워드가 포함된 오류 라인만 추려 봅니다.">Error</button>
+          <button class="filter-chip" data-lpreset="warn" data-tip="Warning 이상(Warn + Error) 라인만 필터링합니다.">Warn+</button>
+          <button class="filter-chip" data-lpreset="gha" data-tip="GitHub Actions(gh workflow run) 관련 로그 라인만 표시합니다.">GHA</button>
+          <button class="filter-chip" data-lpreset="deploy" data-tip="Cloud Run 배포·Stage·카나리·롤백·스모크·프리뷰 로그만 표시합니다.">Deploy</button>
+        </div>
+        <div class="dock-toolbar-group">
+          <input type="search" id="log-search-input" placeholder="RegExp 필터..." data-tip="정규식(RegExp) 또는 키워드로 로그를 실시간 필터링합니다(문법 오류 시 빨간 테두리 표시)." style="width:145px;max-width:100%;">
+          <span class="small mono muted" id="log-filter-count" data-tip="현재 필터링된 라인 수 / 전체 버퍼 라인 수입니다.">0 lines</span>
+          <button class="btn sm" id="btn-log-autoscroll" type="button" data-tip="새 실시간 로그가 도착할 때 콘솔 맨 아래로 자동 스크롤할지 전환합니다.">자동 스크롤 ON</button>
+          <button class="btn sm" id="btn-log-copy-errors" type="button" data-tip="Error/Warn 라인과 앞뒤 ±1줄 문맥을 클립보드에 복사합니다.">오류 복사</button>
+        </div>
+      </div>
+      <pre class="log-console" id="log-view">작업 큐에서 [로그]를 클릭하면 실시간 스트리밍 로그가 여기에 표시됩니다.</pre>
+    </div>
+
+    <!-- Pane 4: GitHub Actions Run Detail -->
+    <div class="dock-pane" id="pane-gha-detail" data-dock-pane="gha-detail">
+      <div class="dock-toolbar">
+        <div class="dock-toolbar-group">
+          <strong id="gha-detail-title">GitHub Actions 실행을 선택하세요</strong>
+          <span class="small mono muted" id="gha-detail-meta"></span>
+        </div>
+        <div class="dock-toolbar-group">
+          <a class="btn sm" id="gha-detail-ext" href="#" target="_blank" rel="noopener noreferrer" style="display:none;" data-tip="선택한 GitHub Actions 실행 페이지를 새 탭에서 엽니다.">GitHub에서 열기</a>
+        </div>
+      </div>
+      <div class="jq-list" id="gha-detail-body">
+        <div class="muted small">상단 [상태 모니터링] 탭에서 워크플로우 실행 행을 클릭하면 Job·Step 진행률이 표시됩니다.</div>
+      </div>
+    </div>
+
+    <!-- Pane 5: Activity Events -->
+    <div class="dock-pane" id="pane-activity" data-dock-pane="activity">
+      <div class="jq-list" id="activity-list"></div>
+    </div>
+  </div>
+</section>
+
+<!-- Step Parameter Editor Modal -->
+<dialog class="wb-modal" id="step-edit-modal">
+  <div class="modal-head">
+    <span id="step-edit-title">스텝 파라미터 편집</span>
+    <button class="btn sm ghost" id="btn-step-edit-close" type="button" data-tip="변경 사항을 저장하지 않고 모달을 닫습니다.">✕</button>
+  </div>
+  <div class="modal-body" id="step-edit-body"></div>
+  <div class="modal-foot">
+    <button class="btn sm" id="btn-step-edit-cancel" type="button" data-tip="수정을 취소하고 이전 파라미터를 유지합니다.">취소</button>
+    <button class="btn sm primary" id="btn-step-edit-save" type="button" data-tip="수정한 스텝 이름과 파라미터를 파이프라인 카드에 즉시 반영합니다.">적용</button>
+  </div>
+</dialog>
+
+<!-- Duplicate Job Guard Modal -->
+<dialog class="wb-modal" id="pipe-dup-modal">
+  <div class="modal-head">
+    <span>동일 작업이 이미 파이프라인에 있습니다</span>
+    <button class="btn sm ghost" id="btn-dup-close" type="button" data-tip="중복 추가를 취소하고 닫습니다.">✕</button>
+  </div>
+  <div class="modal-body" id="pipe-dup-body"></div>
+  <div class="modal-foot">
+    <button class="btn sm" id="btn-dup-cancel" type="button" data-tip="추가하지 않고 기존 파이프라인을 유지합니다.">닫기</button>
+    <button class="btn sm primary" id="btn-dup-force" type="button" data-tip="동일한 파라미터의 작업이라도 의도적으로 중복 추가합니다.">그래도 추가</button>
+  </div>
+</dialog>
+
+<!-- Reinforced Release Guard Modal (Production Checklist + Typed Phrase + Rollback Guide) -->
+<dialog class="wb-modal wide" id="release-guard-modal">
+  <div class="modal-head" style="background:var(--err-bg);color:var(--err-fg);">
+    <span id="rg-title">⚠ RELEASE 프로덕션 실행 확인 절차</span>
+    <button class="btn sm ghost" id="btn-rg-close" type="button" data-tip="Release 실행을 취소하고 팝업을 닫습니다.">✕</button>
+  </div>
+  <div class="modal-body" id="rg-body">
+    <div class="guard-alert" id="rg-alert-box"></div>
+    <div class="guard-summary-grid" id="rg-summary-grid"></div>
+    <div id="rg-validation-warn" class="guard-alert" style="display:none;"></div>
+
+    <div class="guard-checklist" id="rg-checklist">
+      <div class="small" style="font-weight:700;color:var(--fg-2);">필수 확인 체크리스트 (모두 체크해야 실행 가능)</div>
+      <label>
+        <input type="checkbox" class="rg-chk" id="rg-chk-1">
+        <span>QA 스테이징(<code>promote-qa</code>) 및 스모크 검증을 완료했으며, 불변 이미지 태그/리비전명을 재확인했습니다.</span>
+      </label>
+      <label>
+        <input type="checkbox" class="rg-chk" id="rg-chk-2">
+        <span>카나리 트래픽 비율(<code>10% → 50% → 100%</code>) 및 업데이트 정책(<code>optional</code>/<code>force</code>)이 릴리스 계획과 일치합니다.</span>
+      </label>
+      <label>
+        <input type="checkbox" class="rg-chk" id="rg-chk-3">
+        <span>장애 발생 시 즉시 되돌릴 직전 정상 리비전명과 <strong>1초 즉시 롤백 가이드</strong>를 숙지했습니다.</span>
+      </label>
+    </div>
+
+    <div class="guard-phrase-box" id="rg-phrase-box">
+      <label for="rg-phrase-input" class="small" style="font-weight:700;">
+        최종 안전 확인: 아래 입력란에 <code id="rg-expected-phrase">RELEASE</code> 를 정확히 입력하세요.
+      </label>
+      <input type="text" id="rg-phrase-input" autocomplete="off" placeholder="확인 문구 입력..." data-tip="오조작 방지를 위해 지정된 영문 대문자 문구를 직접 입력해야 실행 버튼이 활성화됩니다.">
+    </div>
+  </div>
+  <div class="modal-foot" style="justify-content:space-between;flex-wrap:wrap;">
+    <button class="btn sm warn" id="btn-rg-rollback-guide" type="button" data-tip="Release 장애 대응 및 1초 즉시 롤백 절차 가이드를 엽니다.">📖 롤백 가이드 확인</button>
+    <div style="display:flex;gap:6px;">
+      <button class="btn sm" id="btn-rg-cancel" type="button" data-tip="프로덕션 실행을 중단하고 닫습니다.">취소</button>
+      <button class="btn sm err" id="btn-rg-confirm" type="button" disabled data-tip="체크리스트와 확인 문구가 일치하면 활성화됩니다.">🚀 Release 실행</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- Dedicated Release Rollback Guide Modal -->
+<dialog class="wb-modal wide" id="rollback-guide-modal">
+  <div class="modal-head" style="background:var(--warn-bg);color:var(--warn-fg);">
+    <span>📖 Release 프로덕션 1초 즉시 롤백 & 장애 대응 가이드</span>
+    <button class="btn sm ghost" id="btn-rbg-close" type="button" data-tip="롤백 가이드 팝업을 닫습니다.">✕</button>
+  </div>
+  <div class="modal-body">
+    <div class="guard-alert dry">
+      <strong>즉시 롤백 판단 기준 (배포 후 30초 내 점검)</strong><br>
+      • <code>/api/version</code> 또는 <code>/api/session</code> HTTP 5xx / 타임아웃 발생<br>
+      • 로그인·결제·Forge 세션 연동 실패 또는 <code>update_policy=force</code> 강업 차단 오적용
+    </div>
+
+    <div class="guide-step">
+      <strong>1단계 · 직전 정상 Cloud Run 리비전명 조회</strong>
+      <div class="guide-cmd-row">
+        <span id="rbg-cmd-list">gcloud run revisions list --service=playhub-hub --project=playhub-release-2611 --region=us-west1 --limit=5</span>
+        <button class="btn sm" data-copy-cmd="rbg-cmd-list" type="button" data-tip="직전 리비전 조회 명령어를 클립보드에 복사합니다.">복사</button>
+      </div>
+    </div>
+
+    <div class="guide-step">
+      <strong>2단계 · GitHub Actions 1초 즉시 롤백 실행 (권장)</strong>
+      <div class="small muted">워크벤치의 [RELEASE 프로덕션 트랙 → Release 1초 즉시 롤백] 또는 아래 CLI 실행:</div>
+      <div class="guide-cmd-row">
+        <span id="rbg-cmd-gh">gh workflow run cloudrun-pipeline.yml --repo alex-kang-ovdr/GoDotProjects --ref PlayHub-Platform -f action=rollback -f rollback_env=live -f target=hub -f rollback_revision=&lt;PREV_REVISION&gt;</span>
+        <button class="btn sm" data-copy-cmd="rbg-cmd-gh" type="button" data-tip="GitHub Actions 롤백 명령어를 클립보드에 복사합니다.">복사</button>
+      </div>
+    </div>
+
+    <div class="guide-step">
+      <strong>3단계 · GitHub Actions 장애 시 GCP 직접 비상 트래픽 복구</strong>
+      <div class="guide-cmd-row">
+        <span id="rbg-cmd-gcloud">gcloud run services update-traffic playhub-hub --project=playhub-release-2611 --region=us-west1 --to-revisions=&lt;PREV_REVISION&gt;=100 --quiet</span>
+        <button class="btn sm" data-copy-cmd="rbg-cmd-gcloud" type="button" data-tip="GCP 직접 트래픽 복구 비상 명령어를 클립보드에 복사합니다.">복사</button>
+      </div>
+    </div>
+
+    <div class="guide-step">
+      <strong>4단계 · 롤백 직후 복구 확인</strong>
+      <div class="small">
+        1) 상단 <strong>[상태 모니터링]</strong>에서 라이브 스모크 실행으로 HTTP 200 및 이전 <code>buildId</code> 복구 확인<br>
+        2) 강업(<code>force</code>) 문제였다면 <code>update_policy=optional</code>로 재배포 전까지 트래픽 유지<br>
+        3) 실패 로그를 <strong>Active Job 로그 → 오류 복사</strong>로 확보해 원인 분석 후 재승격
+      </div>
+    </div>
+  </div>
+  <div class="modal-foot" style="justify-content:space-between;flex-wrap:wrap;">
+    <button class="btn sm err" id="btn-rbg-focus-rollback" type="button" data-tip="가이드를 닫고 배포 탭의 롤백 리비전명 입력란으로 즉시 이동합니다.">롤백 리비전 입력란으로 이동</button>
+    <button class="btn sm primary" id="btn-rbg-ok" type="button" data-tip="가이드를 닫습니다.">확인</button>
+  </div>
+</dialog>
+
+<div id="wb-tooltip" role="tooltip"></div>
+
+<div id="action-snackbar" role="status" aria-live="polite">
+  <span id="snackbar-text"></span>
+  <button class="btn sm primary" id="snackbar-cta" type="button" style="display:none;"></button>
+</div>

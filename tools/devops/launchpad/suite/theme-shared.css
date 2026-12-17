@@ -1,0 +1,81 @@
+/* Shared Theme & Density Variables for PlayForge Unified Suite */
+:root,
+[data-theme="dark"] {
+  --bg: #0c0f16;
+  --bg-elev: #131823;
+  --bg-card: #171d2b;
+  --bg-card-hover: #1d2536;
+  --bg-input: #0e131d;
+  --border: #273146;
+  --border-strong: #374766;
+  --text: #e6edf8;
+  --text-muted: #93a3be;
+  --text-dim: #667794;
+  --code-bg: #06090f;
+  --code-text: #7dd3fc;
+}
+
+[data-theme="light"] {
+  --bg: #f3f5f9;
+  --bg-elev: #ffffff;
+  --bg-card: #f8fafc;
+  --bg-card-hover: #eef2f7;
+  --bg-input: #ffffff;
+  --border: #d5dde9;
+  --border-strong: #b6c3d6;
+  --text: #0f172a;
+  --text-muted: #475569;
+  --text-dim: #64748b;
+  --code-bg: #0f172a;
+  --code-text: #7dd3fc;
+}
+
+[data-theme="midnight"] {
+  --bg: #060913;
+  --bg-elev: #0c1224;
+  --bg-card: #111a33;
+  --bg-card-hover: #172344;
+  --bg-input: #080d1b;
+  --border: #1e2d52;
+  --border-strong: #2e457a;
+  --text: #eef4ff;
+  --text-muted: #8ea5d1;
+  --text-dim: #5c74a3;
+  --code-bg: #04070f;
+  --code-text: #93c5fd;
+}
+
+[data-accent="blue"]    { --accent: #3b82f6; --blue: #3b82f6; --accent-soft: rgba(59, 130, 246, 0.16); }
+[data-accent="emerald"] { --accent: #10b981; --blue: #10b981; --accent-soft: rgba(16, 185, 129, 0.16); }
+[data-accent="violet"]  { --accent: #8b5cf6; --blue: #8b5cf6; --accent-soft: rgba(139, 92, 246, 0.16); }
+[data-accent="amber"]   { --accent: #f59e0b; --blue: #f59e0b; --accent-soft: rgba(245, 158, 11, 0.16); }
+[data-accent="rose"]    { --accent: #f43f5e; --blue: #f43f5e; --accent-soft: rgba(244, 63, 94, 0.16); }
+
+[data-density="compact"] { font-size: 12px; }
+[data-density="normal"]  { font-size: 13px; }
+[data-density="large"]   { font-size: 14px; }
+
+[data-theme="light"] .topbar {
+  background: rgba(255, 255, 255, 0.94) !important;
+}
+[data-theme="light"] .btn {
+  background: #ffffff;
+  color: #0f172a;
+}
+[data-theme="light"] .btn:hover:not(:disabled) {
+  background: #eef2f7;
+}
+[data-theme="light"] .btn-primary,
+[data-theme="light"] .btn-green,
+[data-theme="light"] .btn-launch {
+  color: #ffffff;
+}
+[data-theme="light"] .cmd-box,
+[data-theme="light"] .log-console,
+[data-theme="light"] .log-box {
+  background: #0f172a;
+  color: #e2e8f0;
+}
+[data-theme="light"] .url-input {
+  color: #1d4ed8;
+}

@@ -1,0 +1,4638 @@
+<!doctype html>
+<html lang="ko" data-theme="claude-light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PlayHub-DevOps 빌드+쿡+배포 워크벤치</title>
+<style>
+/* === styles/01_tokens_base.css === */
+/* PlayHub DevOps Workbench — 6-Theme Palette & Base Shell (OVDR Workbench adapted) */
+
+:root,
+html[data-theme="claude-light"] {
+  --bg-1: #f6f2eb;
+  --bg-2: #fffdf9;
+  --bg-3: #f2ece2;
+  --tile-bg: #faf6ef;
+  --input-bg: #ffffff;
+  --fg-1: #26211c;
+  --fg-2: #64594e;
+  --bd-1: #dfd6c9;
+  --bd-2: #c4b6a4;
+  --btn-bg: #fffdf9;
+  --btn-primary-bg: #c96442;
+  --btn-primary-bd: #ad5133;
+  --btn-primary-fg: #ffffff;
+  --btn-ok-bg: #1f7a53;
+  --btn-warn-bg: #b45309;
+  --btn-err-bg: #c53030;
+  --info-bg: #fbeee8;
+  --info-fg: #a84829;
+  --info-bd: #ecc3b2;
+  --ok-bg: #e7f6ee;
+  --ok-fg: #166534;
+  --ok-bd: #b7e4ca;
+  --warn-bg: #fef3c7;
+  --warn-fg: #92400e;
+  --warn-bd: #f4d38a;
+  --err-bg: #fee2e2;
+  --err-fg: #991b1b;
+  --err-bd: #f5b4b4;
+  --muted-bg: #efe9df;
+  --muted-fg: #5d5349;
+  --dock-bg: #efe9df;
+  --dock-bar: #fbf8f2;
+  --dock-col: #fffdf9;
+  --dock-card: #faf6ef;
+  --log-bg: #1e1b18;
+  --log-fg: #ede6dc;
+  --swatch-a: #f6f2eb;
+  --swatch-b: #c96442;
+  --font-ui: -apple-system, BlinkMacSystemFont, "Segoe UI", "Malgun Gothic", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Consolas, "Cascadia Mono", monospace;
+}
+
+html[data-theme="claude-dark"] {
+  --bg-1: #191715;
+  --bg-2: #221f1c;
+  --bg-3: #2a2622;
+  --tile-bg: #25221e;
+  --input-bg: #13110f;
+  --fg-1: #f4efe8;
+  --fg-2: #a89d91;
+  --bd-1: #38322c;
+  --bd-2: #50473f;
+  --btn-bg: #2c2723;
+  --btn-primary-bg: #d97757;
+  --btn-primary-bd: #ea9a7d;
+  --btn-primary-fg: #1a120e;
+  --btn-ok-bg: #2b8a5b;
+  --btn-warn-bg: #c27803;
+  --btn-err-bg: #d14343;
+  --info-bg: rgba(217, 119, 87, 0.16);
+  --info-fg: #f0a489;
+  --info-bd: rgba(217, 119, 87, 0.42);
+  --ok-bg: rgba(43, 138, 91, 0.18);
+  --ok-fg: #7ce0aa;
+  --ok-bd: rgba(43, 138, 91, 0.45);
+  --warn-bg: rgba(194, 120, 3, 0.2);
+  --warn-fg: #fbbf24;
+  --warn-bd: rgba(251, 191, 36, 0.42);
+  --err-bg: rgba(209, 67, 67, 0.2);
+  --err-fg: #fca5a5;
+  --err-bd: rgba(248, 113, 113, 0.45);
+  --muted-bg: #2e2925;
+  --muted-fg: #b2a699;
+  --dock-bg: #141210;
+  --dock-bar: #1f1c19;
+  --dock-col: #23201c;
+  --dock-card: #282420;
+  --log-bg: #100e0d;
+  --log-fg: #eae3d8;
+  --swatch-a: #191715;
+  --swatch-b: #d97757;
+}
+
+html[data-theme="vscode-light"] {
+  --bg-1: #f3f3f3;
+  --bg-2: #ffffff;
+  --bg-3: #e8e8e8;
+  --tile-bg: #f8f8f8;
+  --input-bg: #ffffff;
+  --fg-1: #1f1f1f;
+  --fg-2: #5c5c5c;
+  --bd-1: #d4d4d4;
+  --bd-2: #b5b5b5;
+  --btn-bg: #ffffff;
+  --btn-primary-bg: #007acc;
+  --btn-primary-bd: #005a9e;
+  --btn-primary-fg: #ffffff;
+  --btn-ok-bg: #16825d;
+  --btn-warn-bg: #b87300;
+  --btn-err-bg: #c72e2e;
+  --info-bg: #e7f3fb;
+  --info-fg: #005a9e;
+  --info-bd: #b3d8f2;
+  --ok-bg: #e6f6ef;
+  --ok-fg: #146c43;
+  --ok-bd: #a9dfc6;
+  --warn-bg: #fef6e4;
+  --warn-fg: #8c5600;
+  --warn-bd: #f0d08a;
+  --err-bg: #fdeaea;
+  --err-fg: #a11f1f;
+  --err-bd: #f2b4b4;
+  --muted-bg: #ebebeb;
+  --muted-fg: #555555;
+  --dock-bg: #eaeaea;
+  --dock-bar: #f8f8f8;
+  --dock-col: #ffffff;
+  --dock-card: #f7f7f7;
+  --log-bg: #1e1e1e;
+  --log-fg: #d4d4d4;
+  --swatch-a: #f3f3f3;
+  --swatch-b: #007acc;
+}
+
+html[data-theme="vscode-dark"] {
+  --bg-1: #181818;
+  --bg-2: #1f1f1f;
+  --bg-3: #252526;
+  --tile-bg: #222224;
+  --input-bg: #141414;
+  --fg-1: #e6e6e6;
+  --fg-2: #9d9d9d;
+  --bd-1: #323234;
+  --bd-2: #47474b;
+  --btn-bg: #2a2a2d;
+  --btn-primary-bg: #007acc;
+  --btn-primary-bd: #3794ff;
+  --btn-primary-fg: #ffffff;
+  --btn-ok-bg: #16825d;
+  --btn-warn-bg: #b87300;
+  --btn-err-bg: #c72e2e;
+  --info-bg: rgba(0, 122, 204, 0.18);
+  --info-fg: #4fc1ff;
+  --info-bd: rgba(55, 148, 255, 0.42);
+  --ok-bg: rgba(22, 130, 93, 0.22);
+  --ok-fg: #73e2b7;
+  --ok-bd: rgba(22, 130, 93, 0.48);
+  --warn-bg: rgba(184, 115, 0, 0.22);
+  --warn-fg: #f7c96b;
+  --warn-bd: rgba(247, 201, 107, 0.42);
+  --err-bg: rgba(199, 46, 46, 0.22);
+  --err-fg: #f99696;
+  --err-bd: rgba(249, 150, 150, 0.44);
+  --muted-bg: #2b2b2e;
+  --muted-fg: #a3a3a8;
+  --dock-bg: #141414;
+  --dock-bar: #1e1e1e;
+  --dock-col: #222224;
+  --dock-card: #252528;
+  --log-bg: #101010;
+  --log-fg: #dcdcdc;
+  --swatch-a: #181818;
+  --swatch-b: #007acc;
+}
+
+html[data-theme="codex-light"] {
+  --bg-1: #f0f5f4;
+  --bg-2: #ffffff;
+  --bg-3: #e4eeec;
+  --tile-bg: #f6faf9;
+  --input-bg: #ffffff;
+  --fg-1: #102124;
+  --fg-2: #4b656b;
+  --bd-1: #cddcd9;
+  --bd-2: #a8c2bd;
+  --btn-bg: #ffffff;
+  --btn-primary-bg: #0f8b6d;
+  --btn-primary-bd: #0b6f57;
+  --btn-primary-fg: #ffffff;
+  --btn-ok-bg: #15803d;
+  --btn-warn-bg: #b45309;
+  --btn-err-bg: #dc2626;
+  --info-bg: #e4f7f2;
+  --info-fg: #0b6f57;
+  --info-bd: #9fdcca;
+  --ok-bg: #e7f7ed;
+  --ok-fg: #15803d;
+  --ok-bd: #a7e3bd;
+  --warn-bg: #fef3c7;
+  --warn-fg: #92400e;
+  --warn-bd: #f5d27a;
+  --err-bg: #fee2e2;
+  --err-fg: #b91c1c;
+  --err-bd: #f6b0b0;
+  --muted-bg: #e6efed;
+  --muted-fg: #4b656b;
+  --dock-bg: #e5eeec;
+  --dock-bar: #f5faf9;
+  --dock-col: #ffffff;
+  --dock-card: #f5f9f8;
+  --log-bg: #0b1218;
+  --log-fg: #e2edf5;
+  --swatch-a: #f0f5f4;
+  --swatch-b: #0f8b6d;
+}
+
+html[data-theme="codex-dark"] {
+  --bg-1: #0b0f14;
+  --bg-2: #11171f;
+  --bg-3: #17202b;
+  --tile-bg: #131b24;
+  --input-bg: #080b10;
+  --fg-1: #ecf2f8;
+  --fg-2: #8b9cb0;
+  --bd-1: #223041;
+  --bd-2: #33475e;
+  --btn-bg: #18222e;
+  --btn-primary-bg: #10a37f;
+  --btn-primary-bd: #34d399;
+  --btn-primary-fg: #041b15;
+  --btn-ok-bg: #15803d;
+  --btn-warn-bg: #b45309;
+  --btn-err-bg: #dc2626;
+  --info-bg: rgba(16, 163, 127, 0.16);
+  --info-fg: #5eead4;
+  --info-bd: rgba(52, 211, 153, 0.38);
+  --ok-bg: rgba(21, 128, 61, 0.22);
+  --ok-fg: #86efac;
+  --ok-bd: rgba(74, 222, 128, 0.38);
+  --warn-bg: rgba(180, 83, 9, 0.22);
+  --warn-fg: #fcd34d;
+  --warn-bd: rgba(251, 191, 36, 0.38);
+  --err-bg: rgba(220, 38, 38, 0.22);
+  --err-fg: #fca5a5;
+  --err-bd: rgba(248, 113, 113, 0.42);
+  --muted-bg: #1a2431;
+  --muted-fg: #90a2b7;
+  --dock-bg: #080c11;
+  --dock-bar: #0f151d;
+  --dock-col: #111821;
+  --dock-card: #141e2a;
+  --log-bg: #06090d;
+  --log-fg: #dde7f2;
+  --swatch-a: #0b0f14;
+  --swatch-b: #10a37f;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+  background: var(--bg-1);
+  color: var(--fg-1);
+  font-family: var(--font-ui);
+  font-size: 12.5px;
+  line-height: 1.45;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  width: 100%;
+  max-width: 1420px;
+  margin: 0 auto;
+  padding: 8px 12px 10px;
+  gap: 7px;
+  overflow: hidden;
+}
+
+.top-fixed {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.header-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  background: var(--bg-2);
+  border: 1px solid var(--bd-1);
+  border-radius: 10px;
+  padding: 8px 12px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+
+.brand-block {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.brand-dot {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-fg);
+  font-weight: 800;
+  font-size: 13px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  letter-spacing: -0.04em;
+}
+
+.brand-title {
+  font-size: 14.5px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.brand-meta {
+  font-size: 11.5px;
+  color: var(--fg-2);
+  font-family: var(--font-mono);
+}
+
+.header-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+/* Status Pills — flat, non-clickable affordance */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  border: 1px solid var(--bd-1);
+  background: var(--muted-bg);
+  color: var(--muted-fg);
+  cursor: default;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.pill::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  flex-shrink: 0;
+}
+
+.pill.ok { background: var(--ok-bg); color: var(--ok-fg); border-color: var(--ok-bd); }
+.pill.warn { background: var(--warn-bg); color: var(--warn-fg); border-color: var(--warn-bd); }
+.pill.err { background: var(--err-bg); color: var(--err-fg); border-color: var(--err-bd); }
+.pill.info { background: var(--info-bg); color: var(--info-fg); border-color: var(--info-bd); }
+.pill.nodot::before { display: none; }
+
+/* Inputs — recessed affordance */
+input[type="text"],
+input[type="number"],
+input[type="search"],
+input[type="password"],
+select {
+  background: var(--input-bg);
+  color: var(--fg-1);
+  border: 1px solid var(--bd-1);
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-family: var(--font-ui);
+  font-size: 12px;
+  max-width: 100%;
+  min-width: 0;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.1);
+  outline: none;
+}
+
+input:focus, select:focus {
+  border-color: var(--btn-primary-bg);
+}
+
+/* Buttons — elevated tactile affordance */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 7px;
+  border: 1px solid var(--bd-2);
+  background: var(--btn-bg);
+  color: var(--fg-1);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  max-width: 100%;
+  white-space: normal;
+  text-align: center;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  transition: transform 0.08s ease, border-color 0.12s ease, opacity 0.12s ease;
+}
+
+.btn:hover:not(:disabled) {
+  transform: translateY(-0.5px);
+  border-color: var(--btn-primary-bg);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn.sm { padding: 3px 7px; font-size: 11px; border-radius: 6px; }
+.btn.primary { background: var(--btn-primary-bg); border-color: var(--btn-primary-bd); color: var(--btn-primary-fg); }
+.btn.ok { background: var(--btn-ok-bg); border-color: var(--btn-ok-bg); color: #fff; }
+.btn.warn { background: var(--btn-warn-bg); border-color: var(--btn-warn-bg); color: #fff; }
+.btn.err { background: var(--btn-err-bg); border-color: var(--btn-err-bg); color: #fff; }
+.btn.ghost { background: transparent; border-color: var(--bd-1); box-shadow: none; }
+
+.theme-swatch {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  border: 1px solid var(--bd-2);
+  background: linear-gradient(135deg, var(--swatch-a) 50%, var(--swatch-b) 50%);
+  display: inline-block;
+}
+
+.dryrun-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 9px;
+  border-radius: 7px;
+  border: 1px solid var(--ok-bd);
+  background: var(--ok-bg);
+  color: var(--ok-fg);
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  user-select: none;
+}
+
+.dryrun-toggle.live-mode {
+  background: var(--err-bg);
+  color: var(--err-fg);
+  border-color: var(--err-bd);
+}
+
+.dryrun-toggle input { margin: 0; cursor: pointer; }
+
+.ro-banner {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: var(--warn-bg);
+  color: var(--warn-fg);
+  border: 1px solid var(--warn-bd);
+  border-radius: 8px;
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.ro-banner.visible { display: flex; }
+
+/* Top Tabs — wrap cleanly without horizontal scroll */
+.top-tabs {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  background: var(--bg-2);
+  border: 1px solid var(--bd-1);
+  border-radius: 9px;
+  padding: 4px;
+}
+
+.top-tab {
+  flex: 0 1 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--fg-2);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.top-tab:hover { color: var(--fg-1); background: var(--bg-3); }
+
+.top-tab.active {
+  background: var(--info-bg);
+  color: var(--info-fg);
+  border-color: var(--info-bd);
+}
+
+/* Main Scrollable Workspace */
+.main-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-right: 2px;
+}
+
+.panel { display: none; flex-direction: column; gap: 10px; min-width: 0; }
+.panel.active { display: flex; }
+
+.card {
+  background: var(--bg-2);
+  border: 1px solid var(--bd-1);
+  border-radius: 10px;
+  padding: 11px 12px;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.card-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* Inline Tooltip Trigger Badge */
+.info-tip {
+  display: inline-grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 1px solid var(--bd-2);
+  background: var(--bg-3);
+  color: var(--fg-2);
+  font-size: 10.5px;
+  font-weight: 700;
+  font-style: normal;
+  line-height: 1;
+  cursor: help;
+  flex-shrink: 0;
+  user-select: none;
+  transition: border-color 0.12s ease, color 0.12s ease, background 0.12s ease;
+}
+
+.info-tip:hover,
+.info-tip:focus-visible {
+  border-color: var(--btn-primary-bg);
+  background: var(--info-bg);
+  color: var(--info-fg);
+  outline: none;
+}
+
+#wb-tooltip {
+  position: fixed;
+  z-index: 1200;
+  display: none;
+  max-width: min(340px, calc(100vw - 24px));
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: var(--fg-1);
+  color: var(--bg-2);
+  font-size: 11.5px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28);
+  pointer-events: none;
+}
+
+#wb-tooltip.visible { display: block; }
+
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); gap: 10px; }
+.grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(235px, 100%), 1fr)); gap: 8px; }
+.grid4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 8px; }
+
+/* Dual-Action Job Tiles — compact, verbose details in tooltip */
+.job-tile {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: var(--tile-bg);
+  border: 1px solid var(--bd-1);
+  border-radius: 9px;
+  padding: 9px 10px;
+  gap: 7px;
+  min-width: 0;
+}
+
+.job-tile.destructive {
+  border-color: var(--err-bd);
+}
+
+.job-tile-top {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.job-tile-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.job-tile-title {
+  font-weight: 700;
+  font-size: 12.5px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+.job-tile-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--fg-2);
+  overflow-wrap: anywhere;
+}
+
+.job-tile-actions {
+  display: grid;
+  grid-template-columns: 1fr 1.25fr;
+  gap: 6px;
+  padding-top: 7px;
+  border-top: 1px dashed var(--bd-1);
+}
+
+/* Fold Card */
+details.fold-card {
+  background: var(--bg-2);
+  border: 1px solid var(--bd-1);
+  border-radius: 10px;
+  padding: 10px 12px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+details.fold-card > summary {
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 13px;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+details.fold-card > summary::-webkit-details-marker { display: none; }
+details.fold-card[open] > summary { margin-bottom: 10px; }
+
+/* Tables — zero horizontal scroll, clean wrapping */
+.table-wrap { width: 100%; max-width: 100%; overflow-x: hidden; }
+table { width: 100%; border-collapse: collapse; font-size: 12px; table-layout: auto; }
+th, td {
+  border-bottom: 1px solid var(--bd-1);
+  padding: 6px 7px;
+  text-align: left;
+  vertical-align: middle;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+th { font-size: 11px; color: var(--fg-2); font-weight: 700; }
+tr.clickable:hover { background: var(--bg-3); cursor: pointer; }
+code { font-family: var(--font-mono); font-size: 11px; background: var(--bg-3); padding: 1px 4px; border-radius: 4px; overflow-wrap: anywhere; }
+a { color: var(--info-fg); text-decoration: none; overflow-wrap: anywhere; }
+a:hover { text-decoration: underline; }
+
+.form-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 8px 10px;
+  background: var(--bg-3);
+  border: 1px solid var(--bd-1);
+  border-radius: 8px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex: 1 1 130px;
+  min-width: 0;
+}
+
+.field label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--fg-2);
+}
+
+.mono { font-family: var(--font-mono); }
+.muted { color: var(--fg-2); }
+.small { font-size: 11px; }
+
+
+/* === styles/02_monitor_and_dock.css === */
+/* PlayHub DevOps Workbench — Monitor KPIs, Splitter, Pipeline Board, Job Queue & Dock */
+
+.kpi-card {
+  background: var(--tile-bg);
+  border: 1px solid var(--bd-1);
+  border-radius: 9px;
+  padding: 9px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.kpi-label { font-size: 11px; color: var(--fg-2); font-weight: 600; display: flex; align-items: center; gap: 5px; }
+.kpi-val { font-size: 14.5px; font-weight: 800; letter-spacing: -0.02em; display: flex; align-items: center; flex-wrap: wrap; gap: 6px; min-width: 0; }
+.kpi-sub { font-size: 11px; color: var(--fg-2); font-family: var(--font-mono); overflow-wrap: anywhere; }
+
+.env-card {
+  background: var(--tile-bg);
+  border: 1px solid var(--bd-1);
+  border-radius: 9px;
+  padding: 9px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.env-card-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px; }
+.env-card-meta { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 8px; font-size: 11px; font-family: var(--font-mono); color: var(--fg-2); overflow-wrap: anywhere; }
+.env-card-meta strong { color: var(--fg-1); }
+
+/* Drag-Resizable Splitter */
+#log-splitter {
+  flex: 0 0 12px;
+  cursor: ns-resize;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+  touch-action: none;
+}
+
+#log-splitter .splitter-thumb {
+  width: 54px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--bd-2);
+  transition: background 0.15s ease, width 0.15s ease;
+}
+
+#log-splitter:hover .splitter-thumb,
+#log-splitter.dragging .splitter-thumb {
+  background: var(--btn-primary-bg);
+  width: 78px;
+}
+
+/* Bottom Persistent Dock */
+.log-dock {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  background: var(--dock-bg);
+  border: 1px solid var(--bd-1);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.log-tabs-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  background: var(--dock-bar);
+  border-bottom: 1px solid var(--bd-1);
+  padding: 4px 8px;
+  overflow-x: hidden;
+}
+
+.log-tabs {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.log-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--fg-2);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.log-tab:hover { background: var(--bg-3); color: var(--fg-1); }
+.log-tab.active { background: var(--info-bg); color: var(--info-fg); border-color: var(--info-bd); }
+
+.tab-count {
+  font-size: 10.5px;
+  font-family: var(--font-mono);
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--bg-3);
+  color: var(--fg-1);
+}
+
+.ltab-ind { display: none; }
+.ltab-ind.busy {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 2px solid var(--info-bd);
+  border-top-color: var(--btn-primary-bg);
+  animation: spin 0.75s linear infinite;
+}
+.ltab-ind.live {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--btn-ok-bg);
+  animation: pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+@media (prefers-reduced-motion: reduce) {
+  .ltab-ind.busy, .ltab-ind.live { animation: none; }
+}
+
+.log-content-frame {
+  height: 270px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--dock-bg);
+}
+
+.dock-pane {
+  display: none;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+}
+
+.dock-pane.active { display: flex; }
+
+/* Pipeline Editor Toolbar & Stage-Column Board */
+.dock-toolbar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 6px 10px;
+  background: var(--dock-bar);
+  border-bottom: 1px solid var(--bd-1);
+}
+
+.dock-toolbar-group {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pipe-stages-scroll {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 8px 10px;
+}
+
+.pipe-stages-host {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 6px 4px;
+  width: 100%;
+  min-width: 0;
+}
+
+.pipe-stage-gap {
+  flex: 0 0 18px;
+  min-height: 44px;
+  align-self: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--fg-2);
+  font-weight: 700;
+  font-size: 12px;
+  border-radius: 7px;
+  border: 1px dashed transparent;
+  transition: background 0.12s ease, border-color 0.12s ease;
+}
+
+.pipe-stage-gap.drag-over {
+  flex: 0 0 34px;
+  background: var(--info-bg);
+  border-color: var(--btn-primary-bg);
+  color: var(--info-fg);
+}
+
+.pipe-stage-col {
+  flex: 1 1 215px;
+  min-width: 190px;
+  max-width: 100%;
+  background: var(--dock-col);
+  border: 1px solid var(--bd-1);
+  border-radius: 9px;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: border-color 0.12s ease, box-shadow 0.12s ease;
+}
+
+.pipe-stage-col.drag-over {
+  border-color: var(--btn-primary-bg);
+  box-shadow: 0 0 0 2px var(--info-bg);
+}
+
+.pipe-stage-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding-bottom: 5px;
+  border-bottom: 1px solid var(--bd-1);
+  cursor: grab;
+  user-select: none;
+}
+
+.pipe-stage-title {
+  font-size: 11.5px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.pipe-mode-btn {
+  padding: 2px 6px;
+  border-radius: 5px;
+  border: 1px solid var(--bd-2);
+  background: var(--bg-3);
+  color: var(--fg-1);
+  font-size: 10.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.pipe-mode-btn.seq { background: var(--info-bg); color: var(--info-fg); border-color: var(--info-bd); }
+
+.pipe-jobs-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pipe-seq-arrow {
+  text-align: center;
+  font-size: 11px;
+  color: var(--fg-2);
+  line-height: 1;
+  margin: -3px 0;
+}
+
+.pipe-job-card {
+  background: var(--dock-card);
+  border: 1px solid var(--bd-1);
+  border-radius: 7px;
+  padding: 7px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  cursor: grab;
+}
+
+.pipe-job-card.disabled {
+  opacity: 0.55;
+  border-style: dashed;
+}
+
+.pipe-job-card.st-running { border-color: var(--btn-primary-bg); }
+.pipe-job-card.st-succeeded { border-color: var(--ok-bd); }
+.pipe-job-card.st-failed { border-color: var(--err-bd); }
+
+.pipe-job-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.pipe-job-label {
+  font-size: 11.5px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.pipe-seq-no {
+  display: inline-grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: var(--info-bg);
+  color: var(--info-fg);
+  font-size: 10px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.pipe-job-params {
+  font-size: 10.5px;
+  font-family: var(--font-mono);
+  color: var(--fg-2);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.pipe-job-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+/* Progress Bar */
+.prog-track {
+  width: 100%;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--bg-3);
+  overflow: hidden;
+}
+
+.prog-fill {
+  height: 100%;
+  background: var(--btn-primary-bg);
+  transition: width 0.2s ease;
+}
+
+.prog-fill.ok { background: var(--btn-ok-bg); }
+.prog-fill.err { background: var(--btn-err-bg); }
+.prog-fill.warn { background: var(--btn-warn-bg); }
+
+/* Job Queue & Run History */
+.jq-list {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+details.jq-run-group {
+  background: var(--dock-col);
+  border: 1px solid var(--bd-1);
+  border-radius: 9px;
+  overflow: hidden;
+  min-width: 0;
+}
+
+details.jq-run-group > summary {
+  padding: 7px 10px;
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  background: var(--dock-bar);
+}
+
+details.jq-run-group > summary::-webkit-details-marker { display: none; }
+
+.jq-run-meta {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.jq-run-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.jq-run-lane {
+  padding: 8px 10px;
+  overflow-x: hidden;
+  border-top: 1px solid var(--bd-1);
+}
+
+.jq-standalone-grid {
+  padding: 8px 10px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr));
+  gap: 8px;
+  border-top: 1px solid var(--bd-1);
+}
+
+.filter-chip {
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--bd-1);
+  background: var(--bg-2);
+  color: var(--fg-2);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.filter-chip.active {
+  background: var(--info-bg);
+  color: var(--info-fg);
+  border-color: var(--info-bd);
+}
+
+/* Live Log Console */
+.log-console {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  overflow-x: hidden;
+  margin: 0;
+  padding: 8px 10px;
+  background: var(--log-bg);
+  color: var(--log-fg);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.log-line-err { color: #fca5a5; }
+.log-line-warn { color: #fcd34d; }
+.log-line-ok { color: #86efac; }
+.log-search-invalid { border-color: var(--btn-err-bg) !important; }
+
+/* Modals & Snackbar */
+dialog.wb-modal {
+  padding: 0;
+  border: 1px solid var(--bd-2);
+  border-radius: 11px;
+  background: var(--bg-2);
+  color: var(--fg-1);
+  max-width: 520px;
+  width: min(520px, 94vw);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
+}
+
+dialog.wb-modal::backdrop { background: rgba(0, 0, 0, 0.45); }
+
+.modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--bd-1);
+  font-weight: 700;
+}
+
+.modal-body {
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 68vh;
+  overflow-y: auto;
+}
+
+.modal-foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  padding: 10px 14px;
+  border-top: 1px solid var(--bd-1);
+  background: var(--bg-3);
+}
+
+#action-snackbar {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 999;
+  display: none;
+  align-items: center;
+  gap: 10px;
+  background: var(--fg-1);
+  color: var(--bg-2);
+  padding: 8px 13px;
+  border-radius: 9px;
+  font-size: 12px;
+  font-weight: 600;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28);
+  max-width: min(460px, 92vw);
+}
+
+#action-snackbar.visible { display: flex; }
+
+.gha-step-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 6px;
+  font-size: 11px;
+  background: var(--bg-3);
+  border: 1px solid var(--bd-1);
+}
+
+/* Dev vs Release Track Differentiation */
+.deploy-tracks-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.deploy-track {
+  background: var(--bg-2);
+  border: 1px solid var(--bd-1);
+  border-radius: 10px;
+  padding: 11px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
+}
+
+.deploy-track-dev {
+  border-left: 5px solid var(--btn-ok-bg);
+}
+
+.deploy-track-release {
+  border: 1.5px solid var(--err-bd);
+  border-left: 5px solid var(--btn-err-bg);
+  background: linear-gradient(180deg, var(--err-bg) 0%, var(--bg-2) 64px);
+}
+
+.track-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 7px;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.track-banner.dev {
+  background: var(--ok-bg);
+  color: var(--ok-fg);
+  border: 1px solid var(--ok-bd);
+}
+
+.track-banner.release {
+  background: var(--err-bg);
+  color: var(--err-fg);
+  border: 1px solid var(--err-bd);
+}
+
+.track-step-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 6px;
+  border-radius: 5px;
+  font-size: 10.5px;
+  font-weight: 700;
+  font-family: var(--font-mono);
+}
+
+.track-step-badge.dev { background: var(--ok-bg); color: var(--ok-fg); border: 1px solid var(--ok-bd); }
+.track-step-badge.release { background: var(--err-bg); color: var(--err-fg); border: 1px solid var(--err-bd); }
+
+.deploy-track-release .job-tile {
+  border-color: var(--err-bd);
+}
+
+.rel-guard-toggles {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.rel-toggle-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: 7px;
+  border: 1px solid var(--err-bd);
+  background: var(--err-bg);
+  color: var(--err-fg);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  user-select: none;
+}
+
+.rel-toggle-pill.off {
+  background: var(--muted-bg);
+  color: var(--muted-fg);
+  border-color: var(--bd-2);
+}
+
+.rel-toggle-pill input { margin: 0; cursor: pointer; }
+
+/* Reinforced Release Guard & Rollback Guide Modals */
+dialog.wb-modal.wide {
+  max-width: 620px;
+  width: min(620px, 95vw);
+}
+
+.guard-alert {
+  padding: 9px 11px;
+  border-radius: 8px;
+  border: 1px solid var(--err-bd);
+  background: var(--err-bg);
+  color: var(--err-fg);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.guard-alert.dry {
+  border-color: var(--warn-bd);
+  background: var(--warn-bg);
+  color: var(--warn-fg);
+}
+
+.guard-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr));
+  gap: 6px;
+  padding: 8px 10px;
+  background: var(--bg-3);
+  border: 1px solid var(--bd-1);
+  border-radius: 8px;
+  font-size: 11.5px;
+  font-family: var(--font-mono);
+}
+
+.guard-checklist {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 9px 10px;
+  background: var(--tile-bg);
+  border: 1px solid var(--bd-1);
+  border-radius: 8px;
+}
+
+.guard-checklist label {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  cursor: pointer;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.guard-phrase-box {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 9px 10px;
+  background: var(--bg-3);
+  border: 1px solid var(--err-bd);
+  border-radius: 8px;
+}
+
+.guide-step {
+  padding: 9px 10px;
+  background: var(--tile-bg);
+  border: 1px solid var(--bd-1);
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.guide-cmd-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  background: var(--log-bg);
+  color: var(--log-fg);
+  padding: 6px 8px;
+  border-radius: 6px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+
+/* === styles/03_responsive.css === */
+/* Responsive layout — wrap everything cleanly with zero horizontal scroll */
+
+@media (max-width: 768px) {
+  .app-shell { padding: 6px 8px 8px; }
+  .grid2, .grid3, .grid4 { grid-template-columns: 1fr; }
+  .top-tabs, .log-tabs { flex-wrap: wrap; overflow-x: hidden; }
+  .btn, input, select { min-height: 34px; }
+  #log-splitter { flex: 0 0 18px; }
+  .log-content-frame { height: 220px; }
+  .pipe-stage-col { flex: 1 1 100%; min-width: 0; }
+  .pipe-stage-gap { flex: 0 0 100%; min-height: 22px; }
+}
+</style>
+</head>
+<body>
+<div class="app-shell">
+<!-- === panels/00_header_shell.html === -->
+<div class="top-fixed">
+  <header class="header-card">
+    <div class="brand-block">
+      <div class="brand-dot" aria-hidden="true">PH</div>
+      <div>
+        <div class="brand-title">
+          <span>PlayHub-DevOps 빌드+쿡+배포 워크벤치</span>
+          <span class="pill info nodot" id="wb-mode-pill" data-tip="현재 서버 보안 모드입니다. LOCAL은 127.0.0.1 로컬 제어 허용, READONLY는 모든 실행·편집을 차단합니다.">LOCAL</span>
+        </div>
+        <div class="brand-meta" id="repo-meta" data-tip="현재 워크트리 브랜치, HEAD 커밋 SHA 및 연동 GitHub 저장소입니다.">브랜치 로딩 중...</div>
+      </div>
+    </div>
+
+    <div class="header-controls">
+      <select id="global-ref-select" data-tip="클라우드 빌드·배포·프리뷰 실행 시 기본으로 사용할 Git 브랜치 또는 Ref를 선택합니다." aria-label="기본 대상 Git Ref"></select>
+
+      <label class="dryrun-toggle" id="global-dryrun-wrap" data-tip="ON(안전 모드): 실제 클라우드 빌드/배포를 트리거하지 않고 파라미터·명령어·DAG 흐름만 검증합니다.\nOFF(LIVE 모드): 실제 GitHub Actions·Cloud Run·로컬 명령을 실행합니다.">
+        <input type="checkbox" id="global-dryrun-check" checked>
+        <span id="global-dryrun-label">Dry-Run 안전</span>
+      </label>
+
+      <span class="pill" id="preflight-pill" data-tip="로컬 CLI 및 인증 도구(node24, git, gh, gcloud, python) 준비 현황입니다. [환경 · 브랜치 · 아카이브] 탭에서 상세 확인 가능합니다.">CLI 점검중</span>
+      <span class="pill" id="sse-pill" data-tip="서버 실시간 이벤트 스트림(/api/events) 연결 상태입니다. 연결 시 로그와 작업 진행률이 즉시 반영됩니다.">SSE 연결중</span>
+
+      <button class="btn sm" id="btn-theme-toggle" type="button" data-tip="6종 테마(Claude Light/Dark, VS Code Light/Dark, Codex Light/Dark)를 순환 전환하며 브라우저에 저장합니다.">
+        <span class="theme-swatch"></span>
+        <span id="theme-label">Claude Light</span>
+      </button>
+
+      <button class="btn sm" id="btn-refresh" type="button" data-tip="라이브 Cloud Run 프로브, GitHub Actions 워크플로우, CLI 도구, 데일리 브리핑 및 작업 큐 상태를 강제 갱신합니다.">새로고침</button>
+    </div>
+  </header>
+
+  <div class="ro-banner" id="ro-notice">
+    <span>읽기 전용(Read-Only) 모드입니다. 클라우드 빌드·배포 실행 및 프리셋 저장이 비활성화되었습니다.</span>
+    <span class="mono small">Loopback 전용 보호</span>
+  </div>
+
+  <nav class="top-tabs" id="top-tabs" role="tablist">
+    <button class="top-tab active" data-tab="monitor" role="tab" aria-selected="true" data-tip="라이브 Cloud Run/Hosting 헬스·버전, GitHub Actions 실시간 현황, 오전 데일리 브리핑 및 로컬 프리뷰를 모니터링합니다.">상태 모니터링</button>
+    <button class="top-tab" data-tab="cloud-build" role="tab" aria-selected="false" data-tip="GitHub Actions(Daily CI, Fast Gate, Android APK, iOS IPA, Linux DS), 레거시 GCP Cloud Build, 로컬 Gate·결정론적 CI를 실행하거나 파이프라인에 추가합니다.">클라우드 빌드</button>
+    <button class="top-tab" data-tab="deploy" role="tab" aria-selected="false" data-tip="Cloud Run Dev 배포, Stage 무중단 전환, QA/Live 카나리 승격, 1초 즉시 롤백, AR 정리, VM 배포 및 로컬 격리 프리뷰를 제어합니다.">배포 · 릴리스</button>
+    <button class="top-tab" data-tab="env-refs" role="tab" aria-selected="false" data-tip="로컬 CLI/인증 도구 상태 점검, Git 브랜치·커밋 Ref 빠른 선택, 데일리 빌드 아카이브 리포트(HTML/JSON)를 조회합니다.">환경 · 브랜치 · 아카이브</button>
+  </nav>
+</div>
+
+<main class="main-scroll" id="main-scroll">
+
+
+<!-- === panels/01_panel_monitor.html === -->
+  <section class="panel active" id="panel-monitor" data-panel="monitor">
+    <div class="grid4" id="monitor-kpi-grid"></div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2 class="card-title">
+          <span>라이브 Cloud Run & Hosting 엔드포인트</span>
+          <span class="info-tip" tabindex="0" data-tip="실시간 /api/version 버전·빌드코드·레이턴시 프로브 및 원클릭 스모크를 실행합니다.">ⓘ</span>
+        </h2>
+        <div class="dock-toolbar-group">
+          <button class="btn sm" id="btn-probe-all-live" type="button" data-tip="Dev Cloud Run, Stage 0% 카나리, Firebase Hosting 3개 엔드포인트의 /api/version을 즉시 다시 측정합니다.">라이브 재프로브</button>
+        </div>
+      </div>
+      <div class="grid3" id="live-endpoints-grid"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2 class="card-title">
+          <span>GitHub Actions 워크플로우 현황</span>
+          <span class="pill nodot" id="gha-repo-pill" data-tip="실시간 워크플로우 이력을 조회 중인 GitHub 저장소입니다.">alex-kang-ovdr/GoDotProjects</span>
+          <span class="info-tip" tabindex="0" data-tip="행을 클릭하면 하단 [GitHub Actions 상세] 탭에 Job·Step 실시간 진행률이 표시됩니다. 각 행에 마우스를 올리면 커밋 메시지와 이벤트가 표시됩니다.">ⓘ</span>
+        </h2>
+        <div class="dock-toolbar-group">
+          <select id="gha-workflow-filter" aria-label="워크플로우 필터" data-tip="특정 GitHub Actions 워크플로우 이름만 골라 봅니다.">
+            <option value="">전체 워크플로우</option>
+          </select>
+          <button class="btn sm" id="btn-refresh-gha" type="button" data-tip="GitHub Actions API에서 최신 워크플로우 실행 목록을 다시 불러옵니다.">GHA 갱신</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>워크플로우</th>
+              <th>상태</th>
+              <th>브랜치 · 커밋</th>
+              <th>시각</th>
+              <th>링크</th>
+            </tr>
+          </thead>
+          <tbody id="gha-runs-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">
+            <span>오전 데일리 브리핑</span>
+            <span class="pill" id="briefing-verdict-pill" data-tip="오늘(KST) 기준 데일리 CI 종합 판정(PASS / FAIL / PARTIAL / MISSED_TODAY)입니다.">-</span>
+            <span class="info-tip" tabindex="0" data-tip="최근 데일리 CI 매니페스트(Read-Only) 판정 결과와 우선 확인 액션을 표시합니다.">ⓘ</span>
+          </h2>
+          <div class="dock-toolbar-group">
+            <span class="small mono muted" id="briefing-date-meta"></span>
+            <button class="btn sm" id="btn-briefing-run-daily" type="button" data-mutating="1" data-tip="로컬 결정론적 데일리 CI + 리포트 갱신을 즉시 실행해 오늘자 브리핑을 최신화합니다.">오늘 CI 실행</button>
+          </div>
+        </div>
+        <div id="briefing-body"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">
+            <span>로컬 격리 프리뷰</span>
+            <span class="info-tip" tabindex="0" data-tip="포트 18280+ 및 detached 워크트리로 격리 기동된 로컬 프리뷰 서버를 중지·정리합니다.">ⓘ</span>
+          </h2>
+        </div>
+        <div id="local-previews-body"></div>
+      </div>
+    </div>
+  </section>
+
+
+<!-- === panels/02_panel_cloud_build.html === -->
+  <section class="panel" id="panel-cloud-build" data-panel="cloud-build">
+    <div class="card">
+      <div class="card-head">
+        <h2 class="card-title">
+          <span>클라우드 빌드 · CI 워크플로우</span>
+          <span class="info-tip" tabindex="0" data-tip="각 타일에서 즉시 실행하거나 하단 [파이프라인 편집기]에 추가해 병렬·순차 DAG로 조합할 수 있습니다.">ⓘ</span>
+        </h2>
+        <div class="dock-toolbar-group">
+          <span class="pill info nodot" id="cb-ref-badge" data-tip="상단 헤더에서 선택된 기본 Git Ref입니다. 클라우드 빌드 디스패치 시 --ref 인자로 전달됩니다.">Ref: PlayHub-Platform</span>
+        </div>
+      </div>
+
+      <div class="form-bar" style="margin-bottom:10px;">
+        <div class="field">
+          <label for="cb-aos-config">AOS 빌드 단계</label>
+          <select id="cb-aos-config" data-tip="Android APK 빌드 구성을 선택합니다. test는 QA 영구 서명, release는 배포용, debug/dev는 개발용입니다.">
+            <option value="test">test (QA 서명)</option>
+            <option value="release">release</option>
+            <option value="debug">debug</option>
+            <option value="dev">dev</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="cb-aos-groups">App Tester 그룹</label>
+          <input type="text" id="cb-aos-groups" value="internal-qa" placeholder="internal-qa" data-tip="Firebase App Distribution(Android App Tester)에 배포할 테스터 그룹 별칭(콤마 구분)입니다.">
+        </div>
+        <div class="field">
+          <label for="cb-aos-notes">AOS 릴리스 노트</label>
+          <input type="text" id="cb-aos-notes" value="" placeholder="선택 입력" data-tip="Android App Tester 앱 설치 화면에 표시할 릴리스 노트 문구입니다.">
+        </div>
+        <div class="field">
+          <label for="cb-skip-stages">Daily CI 스킵 스테이지</label>
+          <input type="text" id="cb-skip-stages" value="" placeholder="예: forge_tests" data-tip="결정론적 데일리 CI 실행 시 건너뛸 스테이지 ID 목록(콤마 구분)입니다.">
+        </div>
+        <label class="small" style="display:flex;align-items:center;gap:5px;padding-bottom:6px;cursor:pointer;" data-tip="데일리 CI 완료 후 Source ZIP과 리포트를 비공개 GCS 버킷(gs://playhub-daily-ci-2611)에 동기화합니다.">
+          <input type="checkbox" id="cb-upload-gcs" checked> GCS 아카이브
+        </label>
+        <label class="small" style="display:flex;align-items:center;gap:5px;padding-bottom:6px;cursor:pointer;" data-tip="Android APK 빌드·5-Gate 검증 통과 시 Firebase App Distribution으로 자동 업로드합니다.">
+          <input type="checkbox" id="cb-aos-distribute" checked> App Tester 배포
+        </label>
+      </div>
+
+      <div class="grid3" id="cloud-build-tiles"></div>
+    </div>
+
+    <details class="fold-card">
+      <summary data-tip="manual-build-test.mjs를 호출해 특정 Ref의 격리 빌드·테스트 명령어와 예상 URL 패턴을 JSON으로 미리 생성합니다.">
+        <span>수동 빌드 · 배포 격리 플랜 미리보기 <span class="info-tip" tabindex="0" data-tip="manual-build-test.mjs 기반으로 특정 Ref의 격리 빌드·테스트 명령어와 예상 URL 패턴을 JSON으로 미리 확인합니다.">ⓘ</span></span>
+        <span class="small muted">펼치기</span>
+      </summary>
+      <div class="form-bar" style="margin-bottom:8px;">
+        <div class="field">
+          <label for="plan-ref-input">대상 Ref / SHA</label>
+          <input type="text" id="plan-ref-input" value="HEAD" data-tip="격리 빌드 플랜을 생성할 Git 브랜치명 또는 커밋 SHA입니다.">
+        </div>
+        <div class="field">
+          <label for="plan-build-target">빌드 대상</label>
+          <select id="plan-build-target" data-tip="빌드 실행 주체(무료 GitHub Actions / 로컬 격리 워크트리 / 레거시 GCP Cloud Build)를 선택합니다.">
+            <option value="github-actions">github-actions ($0)</option>
+            <option value="local">local (로컬 격리)</option>
+            <option value="cloudbuild">cloudbuild (레거시)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="plan-test-target">테스트 대상</label>
+          <select id="plan-test-target" data-tip="빌드 후 검증 방식(Dev 0% 트래픽 태그 / Dev 100% 승격 / 로컬 격리 프리뷰 / 없음)을 선택합니다.">
+            <option value="dev-tag">dev-tag (0% 태그)</option>
+            <option value="dev-promote">dev-promote (Dev 100%)</option>
+            <option value="local-preview">local-preview (:18280)</option>
+            <option value="none">none</option>
+          </select>
+        </div>
+        <div class="field" style="flex:0 1 100px;">
+          <label for="plan-port-input">로컬 포트</label>
+          <input type="number" id="plan-port-input" value="18280" min="1024" max="60000" data-tip="local-preview 모드에서 사용할 격리 시작 포트 번호입니다(기본 포트 8080/4177 충돌 자동 차단).">
+        </div>
+        <button class="btn primary" id="btn-gen-plan" type="button" data-tip="선택한 Ref·빌드·테스트 옵션으로 격리 실행 명령어와 예상 URL을 계산해 아래에 표시합니다(실제 실행 없음).">플랜 생성</button>
+      </div>
+      <pre class="log-console" id="manual-plan-output" style="max-height:220px;border-radius:8px;">옵션을 선택하고 [플랜 생성]을 누르면 격리 실행 플랜이 표시됩니다.</pre>
+    </details>
+  </section>
+
+
+<!-- === panels/03_panel_deploy.html === -->
+  <section class="panel" id="panel-deploy" data-panel="deploy">
+    <div class="card">
+      <div class="card-head">
+        <h2 class="card-title">
+          <span>배포 공통 파라미터</span>
+          <span class="info-tip" tabindex="0" data-tip="아래 Dev 트랙과 Release(프로덕션) 트랙 모두 동일한 파라미터 구성을 공유하며, 각 트랙은 환경·경고·확인 절차가 명확히 분리되어 동작합니다.">ⓘ</span>
+        </h2>
+        <div class="dock-toolbar-group">
+          <button class="btn sm ghost" id="btn-deploy-filter-all" data-dtrack-filter="all" type="button" data-tip="Dev 트랙과 Release 프로덕션 트랙을 모두 표시합니다.">전체 보기</button>
+          <button class="btn sm" id="btn-deploy-filter-dev" data-dtrack-filter="dev" type="button" data-tip="Dev 개발 환경 배포·스테이징 전환 트랙만 집중해서 봅니다.">DEV 전용</button>
+          <button class="btn sm err" id="btn-deploy-filter-release" data-dtrack-filter="release" type="button" data-tip="Release 프로덕션 승격·카나리·롤백 트랙만 집중해서 봅니다.">RELEASE 전용</button>
+        </div>
+      </div>
+
+      <div class="form-bar">
+        <div class="field">
+          <label for="dep-target">컴포넌트 대상</label>
+          <select id="dep-target" data-tip="배포 또는 전환할 대상 서비스(Hub+Forge 동시 / Hub 단독 / Forge 단독)를 선택합니다. 롤백 시에는 단일 대상만 적용됩니다.">
+            <option value="both">both (Hub + Forge)</option>
+            <option value="hub">hub (PlayHub)</option>
+            <option value="forge">forge (PlayForge)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="dep-image-tag">불변 이미지 태그</label>
+          <input type="text" id="dep-image-tag" placeholder="예: sha-80d898b" data-tip="QA 승격, Release Live 승격, VM 배포 시 재빌드 없이 승격할 Artifact Registry 불변 이미지 태그(예: sha-80d898b)입니다.">
+        </div>
+        <div class="field" style="flex:0 1 115px;">
+          <label for="dep-canary">카나리 비율</label>
+          <select id="dep-canary" data-tip="Dev Stage 전환 또는 Release Live 승격 시 신규 리비전으로 라우팅할 트래픽 비율(10% / 50% / 100%)입니다.">
+            <option value="10">10% 카나리</option>
+            <option value="50">50% 카나리</option>
+            <option value="100" selected>100% 전체</option>
+          </select>
+        </div>
+        <div class="field" style="flex:0 1 120px;">
+          <label for="dep-policy">업데이트 정책</label>
+          <select id="dep-policy" data-tip="클라이언트 버전 정책: optional(선택 업데이트) 또는 force(강제 업데이트 차단)를 지정합니다.">
+            <option value="optional">optional (선업)</option>
+            <option value="force">force (강업)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="dep-force-targets">강업 타깃</label>
+          <input type="text" id="dep-force-targets" placeholder="all 또는 hub,aos,ios" data-tip="update_policy=force일 때 강제 업데이트를 적용할 타깃 목록(all, hub, forge-web, aos, ios, forge-desktop, godot-server)입니다.">
+        </div>
+        <div class="field">
+          <label for="dep-rb-rev">롤백 리비전명</label>
+          <input type="text" id="dep-rb-rev" placeholder="playhub-hub-00042-abc" data-tip="트래픽 100%를 즉시 되돌릴 정확한 Cloud Run 리비전 이름(소문자·숫자·하이픈)을 입력합니다.">
+        </div>
+        <div class="field" style="flex:0 1 95px;">
+          <label for="dep-preview-port">프리뷰 포트</label>
+          <input type="number" id="dep-preview-port" value="18280" min="1024" max="60000" data-tip="로컬 격리 프리뷰 시작 시 할당할 기본 포트입니다(user: +0, adminUi: +1, api: +10/+11).">
+        </div>
+      </div>
+    </div>
+
+    <div class="deploy-tracks-wrap">
+      <!-- Track 1: DEV Environment -->
+      <div class="deploy-track deploy-track-dev" id="deploy-track-dev">
+        <div class="card-head" style="margin-bottom:0;">
+          <h2 class="card-title">
+            <span class="pill ok">DEV 개발 트랙</span>
+            <span>Dev 빌드 · 스테이징 · Dev 라이브 전환</span>
+            <span class="info-tip" tabindex="0" data-tip="대상 프로젝트: playhub-dev-2611 / forge-dev-2611 (us-west1). 내부 개발·테스트 환경이며 보호 토글 2종의 기본값은 OFF입니다(필요 시 ON으로 전환 가능).">ⓘ</span>
+          </h2>
+          <div class="dock-toolbar-group">
+            <div class="rel-guard-toggles">
+              <label class="rel-toggle-pill off" id="dev-destructive-guard-wrap" data-tip="Dev 트랙 기본값 OFF: ON으로 켜면 Dev 라이브 전환·롤백 시 3단계 체크리스트와 확인 문구(DEV/ROLLBACK) 입력을 강제합니다.">
+                <input type="checkbox" id="dev-destructive-guard-check">
+                <span id="dev-destructive-guard-label">파괴적 액션 보호 OFF</span>
+              </label>
+              <label class="rel-toggle-pill off" id="dev-warn-popup-wrap" data-tip="Dev 트랙 기본값 OFF: ON으로 켜면 Dev 트랙 실행 전에도 경고·파라미터 요약·롤백 가이드 팝업을 표시합니다.">
+                <input type="checkbox" id="dev-warn-popup-check">
+                <span id="dev-warn-popup-label">경고 안내 팝업 OFF</span>
+              </label>
+            </div>
+            <button class="btn sm" id="btn-open-dev-rollback-guide" type="button" data-tip="롤백 판단 기준, 리비전 조회 명령어 및 1초 즉시 롤백 비상 절차를 팝업으로 엽니다.">📖 Dev 롤백 가이드</button>
+          </div>
+        </div>
+        <div class="track-banner dev">
+          <span>[1] Dev 스테이지 배포 (~4m 20s) → [2] Dev 라이브 전환 (~45s) → [3] Dev 1초 롤백 (~30s) · 보조</span>
+          <span class="small mono">playhub-dev-2611 · forge-dev-2611</span>
+        </div>
+        <div class="grid3" id="deploy-tiles-dev"></div>
+      </div>
+
+      <!-- Track 2: RELEASE Production Environment -->
+      <div class="deploy-track deploy-track-release" id="deploy-track-release">
+        <div class="card-head" style="margin-bottom:0;">
+          <h2 class="card-title">
+            <span class="pill err">RELEASE 프로덕션 트랙</span>
+            <span>Release 스테이지 배포 · 라이브 전환 · 긴급 롤백</span>
+            <span class="info-tip" tabindex="0" data-tip="대상 프로젝트: playhub-release-2611 / forge-release-2611 (us-west1). Dev와 동일한 [1] 스테이지 배포(0% stage 슬롯) → [2] 라이브 전환(카나리/100%) → [3] 1초 즉시 롤백 구조이며, 보호 토글 2종의 기본값이 ON입니다.">ⓘ</span>
+          </h2>
+          <div class="dock-toolbar-group">
+            <div class="rel-guard-toggles">
+              <label class="rel-toggle-pill" id="rel-destructive-guard-wrap" data-tip="기본값 ON: Release 프로덕션 실행 시 3단계 필수 체크리스트와 확인 문구(RELEASE/ROLLBACK) 직접 입력을 강제합니다. OFF로 끄면 체크리스트·문구 입력을 생략합니다.">
+                <input type="checkbox" id="rel-destructive-guard-check" checked>
+                <span id="rel-destructive-guard-label">파괴적 액션 보호 ON</span>
+              </label>
+              <label class="rel-toggle-pill" id="rel-warn-popup-wrap" data-tip="기본값 ON: Release 트랙 실행 전 경고 배너·파라미터 영향 요약·롤백 가이드 안내 팝업을 표시합니다. OFF로 끄면 일반 안내 팝업을 건너뜁니다.">
+                <input type="checkbox" id="rel-warn-popup-check" checked>
+                <span id="rel-warn-popup-label">경고 안내 팝업 ON</span>
+              </label>
+            </div>
+            <button class="btn sm err" id="btn-open-rollback-guide" type="button" data-tip="프로덕션 이상 징후 판단 기준, 직전 정상 리비전 조회 명령어 및 1초 즉시 롤백 비상 절차를 팝업으로 엽니다.">📖 Release 롤백 가이드</button>
+          </div>
+        </div>
+        <div class="track-banner release">
+          <span>⚠ [1] Release 스테이지 배포 (~55s) → [2] Release 라이브 전환 (~45s) → [3] Release 1초 롤백 (~30s) · 보조</span>
+          <span class="small mono">playhub-release-2611 · forge-release-2611</span>
+        </div>
+        <div class="grid3" id="deploy-tiles-release"></div>
+      </div>
+    </div>
+  </section>
+
+
+<!-- === panels/04_panel_env_refs.html === -->
+  <section class="panel" id="panel-env-refs" data-panel="env-refs">
+    <div class="card">
+      <div class="card-head">
+        <h2 class="card-title">
+          <span>CLI · 인증 · 런타임 환경</span>
+          <span class="info-tip" tabindex="0" data-tip="클라우드 빌드·배포 실행 전 로컬 도구(node24, gh, gcloud, git, python) 설치 및 인증 준비 상태를 점검합니다.">ⓘ</span>
+        </h2>
+        <button class="btn sm" id="btn-recheck-tools" type="button" data-tip="로컬 CLI 도구 버전 및 GitHub CLI(gh) 인증 상태를 즉시 다시 확인합니다.">도구 재점검</button>
+      </div>
+      <div class="grid3" id="toolchain-grid"></div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">
+            <span>브랜치 · 최근 커밋</span>
+            <span class="info-tip" tabindex="0" data-tip="행을 선택하면 상단 기본 Git Ref와 배포 이미지 태그(sha-xxxxxxx)에 자동 반영됩니다.">ⓘ</span>
+          </h2>
+        </div>
+        <div class="table-wrap" style="max-height:240px;overflow-y:auto;">
+          <table>
+            <thead>
+              <tr><th>브랜치 / 커밋</th><th>액션</th></tr>
+            </thead>
+            <tbody id="git-refs-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">
+            <span>데일리 빌드 아카이브</span>
+            <span class="info-tip" tabindex="0" data-tip="로컬 artifacts/daily-builds에 기록된 데일리 CI 리포트(HTML/JSON)와 Google Drive 아카이브 이력입니다.">ⓘ</span>
+          </h2>
+          <button class="btn sm" id="btn-run-nightly-archive" type="button" data-tip="데일리 리포트 확정·Google Drive SHA-256 아카이브·14일/90일 보존 GC 스텝을 파이프라인 편집기에 추가합니다.">+ 아카이브/GC 추가</button>
+        </div>
+        <div class="table-wrap" style="max-height:240px;overflow-y:auto;">
+          <table>
+            <thead>
+              <tr><th>실행 ID</th><th>상태</th><th>커밋</th><th>리포트</th></tr>
+            </thead>
+            <tbody id="daily-builds-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+
+<!-- === panels/05_bottom_dock.html === -->
+<div id="log-splitter" data-tip="위아래로 드래그해 하단 도크 높이를 조절합니다. 더블클릭하면 기본 높이(270px)로 초기화됩니다.">
+  <div class="splitter-thumb"></div>
+</div>
+
+<section class="log-dock" id="log-dock">
+  <div class="log-tabs-bar">
+    <div class="log-tabs" id="log-tabs" role="tablist">
+      <button class="log-tab active" data-dock="pipeline" role="tab" data-tip="좌→우 Stage 컬럼 보드에서 병렬/순차 DAG 파이프라인을 드래그&드롭으로 편집·저장·실행합니다.">
+        <span>파이프라인 편집기</span>
+        <span class="tab-count" id="pipe-tab-count">0</span>
+      </button>
+      <button class="log-tab" data-dock="jobs" role="tab" data-tip="실행 중이거나 완료된 파이프라인 및 단독 작업의 큐·진행률·히스토리를 조회하고 재실행/취소합니다.">
+        <span class="ltab-ind" id="jobs-tab-ind"></span>
+        <span>작업 큐 · 히스토리</span>
+        <span class="tab-count" id="jobs-tab-badge">0</span>
+      </button>
+      <button class="log-tab" data-dock="active-log" role="tab" data-tip="선택한 작업의 실시간 SSE 스트리밍 로그를 프리셋(Error/Warn+/GHA/Deploy) 및 정규식으로 필터링해 봅니다.">
+        <span class="ltab-ind" id="log-tab-ind"></span>
+        <span>Active Job 로그</span>
+      </button>
+      <button class="log-tab" data-dock="gha-detail" role="tab" data-tip="상단 모니터링 테이블에서 클릭한 GitHub Actions 실행의 Job 및 Step별 상세 진행 상태를 표시합니다.">
+        <span>GitHub Actions 상세</span>
+      </button>
+      <button class="log-tab" data-dock="activity" role="tab" data-tip="파이프라인 실행, 단독 작업 실행, 프리셋 저장 등 워크벤치 활동 감사 이력을 시간순으로 표시합니다.">
+        <span>활동 이벤트</span>
+      </button>
+    </div>
+    <div class="small mono muted" id="dock-status-summary" data-tip="현재 실행 중인 작업 수, 저장된 파이프라인 이력 수 및 마지막 상태 동기화 시각입니다.">준비됨</div>
+  </div>
+
+  <div class="log-content-frame" id="log-body">
+    <!-- Pane 1: Stage-Column DAG Pipeline Editor -->
+    <div class="dock-pane active" id="pane-pipeline" data-dock-pane="pipeline">
+      <div class="dock-toolbar">
+        <div class="dock-toolbar-group">
+          <select id="pipe-preset-select" data-tip="8종 기본 내장 프리셋 또는 사용자가 저장한 파이프라인 프리셋을 불러옵니다." style="max-width:190px;"></select>
+          <input type="text" id="pipe-name-input" placeholder="파이프라인 이름" data-tip="현재 파이프라인 이름입니다. 기존 프리셋 이름과 같으면 덮어쓰기, 새 이름이면 신규 프리셋으로 저장됩니다." style="width:165px;max-width:100%;">
+          <button class="btn sm" id="btn-pipe-save" type="button" data-mutating="1" data-tip="현재 스테이지 구성을 프리셋 저장소(artifacts/daily-builds/workbench-state/presets.json)에 저장합니다.">저장</button>
+          <button class="btn sm" id="btn-pipe-delete" type="button" data-mutating="1" data-tip="선택된 사용자 프리셋을 삭제하거나 기본 내장 프리셋을 목록에서 숨깁니다.">삭제</button>
+          <button class="btn sm ghost" id="btn-pipe-reset-builtins" type="button" data-mutating="1" data-tip="수정·숨김 처리된 기본 내장 프리셋 8종을 초기 상태로 되돌립니다.">기본 복원</button>
+        </div>
+        <div class="dock-toolbar-group">
+          <label class="small" style="display:flex;align-items:center;gap:4px;cursor:pointer;" data-tip="선행 스테이지가 실패하면 실행 중인 형제 작업을 중단하고 하위 스테이지를 자동 건너뜁니다.">
+            <input type="checkbox" id="pipe-failfast-check" checked> Fail-fast
+          </label>
+          <span class="pill info nodot" id="pipe-stats-pill" data-tip="스테이지 수, 활성 작업 수 및 병렬(max)/순차(sum) 기준 예상 총 소요 시간(ETA)입니다.">0 stages · 0 jobs · ETA 0s</span>
+          <button class="btn sm" id="btn-pipe-add-stage" type="button" data-tip="오른쪽 끝에 새 빈 Stage 컬럼을 추가합니다. 작업 카드를 드래그해 배치할 수 있습니다.">+ 스테이지</button>
+          <button class="btn sm primary" id="btn-pipe-run" type="button" data-mutating="1" data-tip="현재 편집 중인 DAG 파이프라인을 실행합니다(상단 Dry-Run 토글 상태에 따라 검증 또는 LIVE 실행).">▶ 실행</button>
+          <button class="btn sm err" id="btn-pipe-cancel" type="button" data-mutating="1" disabled data-tip="현재 실행 중인 파이프라인과 모든 하위 프로세스 트리를 즉시 취소합니다.">⏹ 취소</button>
+          <button class="btn sm ghost" id="btn-pipe-clear" type="button" data-tip="편집 보드의 모든 스테이지를 비워 새 파이프라인을 처음부터 구성합니다.">초기화</button>
+        </div>
+      </div>
+
+      <div class="pipe-stages-scroll">
+        <div class="pipe-stages-host" id="pipe-board"></div>
+      </div>
+    </div>
+
+    <!-- Pane 2: Job Queue & Run History -->
+    <div class="dock-pane" id="pane-jobs" data-dock-pane="jobs">
+      <div class="dock-toolbar">
+        <div class="dock-toolbar-group" id="jobs-filter-chips">
+          <button class="filter-chip active" data-jfilter="all" data-tip="모든 상태의 파이프라인 및 단독 작업 이력을 표시합니다.">전체 <span id="jf-cnt-all">0</span></button>
+          <button class="filter-chip" data-jfilter="running" data-tip="현재 실행 중이거나 큐에서 대기 중인 작업만 표시합니다.">실행 중 <span id="jf-cnt-running">0</span></button>
+          <button class="filter-chip" data-jfilter="succeeded" data-tip="정상 완료(성공)된 파이프라인·작업만 표시합니다.">성공 <span id="jf-cnt-succeeded">0</span></button>
+          <button class="filter-chip" data-jfilter="failed" data-tip="오류 또는 비정상 종료(실패)된 항목만 필터링합니다.">실패 <span id="jf-cnt-failed">0</span></button>
+          <button class="filter-chip" data-jfilter="cancelled" data-tip="사용자 취소 또는 프로세스 종료로 중단된 항목만 표시합니다.">취소 <span id="jf-cnt-cancelled">0</span></button>
+        </div>
+        <div class="dock-toolbar-group">
+          <input type="search" id="jobs-search-input" placeholder="작업 검색..." data-tip="파이프라인 이름, 작업 ID, 스텝 종류(kind)로 실시간 검색합니다." style="width:145px;max-width:100%;">
+          <button class="btn sm ok" id="btn-jobs-smoke" type="button" data-mutating="1" data-tip="외부 변경 없이 3-Stage 병렬·순차 DAG 실행과 로그·히스토리를 즉시 테스트합니다.">⚡ DAG 스모크</button>
+          <button class="btn sm" id="btn-jobs-expand" type="button" data-tip="작업 큐의 모든 파이프라인·단독 작업 히스토리 그룹을 한 번에 펼칩니다.">펼치기</button>
+          <button class="btn sm" id="btn-jobs-collapse" type="button" data-tip="작업 큐의 모든 히스토리 그룹을 접어 요약 행만 봅니다.">접기</button>
+          <button class="btn sm" id="btn-jobs-refresh" type="button" data-tip="서버에서 작업 큐와 파이프라인 실행 상태를 즉시 다시 불러옵니다.">갱신</button>
+        </div>
+      </div>
+      <div class="jq-list" id="jq-list"></div>
+    </div>
+
+    <!-- Pane 3: Live Active Job Log Viewer -->
+    <div class="dock-pane" id="pane-active-log" data-dock-pane="active-log">
+      <div class="dock-toolbar" id="log-filter-bar">
+        <div class="dock-toolbar-group">
+          <span class="small mono" id="active-log-title" data-tip="현재 로그를 보고 있는 작업의 이름과 jobId입니다.">선택된 작업 없음</span>
+          <button class="filter-chip active" data-lpreset="all" data-tip="필터 없이 전체 로그 라인을 표시합니다.">전체</button>
+          <button class="filter-chip" data-lpreset="error" data-tip="Error, Fail, Fatal, Exception, Assert 키워드가 포함된 오류 라인만 추려 봅니다.">Error</button>
+          <button class="filter-chip" data-lpreset="warn" data-tip="Warning 이상(Warn + Error) 라인만 필터링합니다.">Warn+</button>
+          <button class="filter-chip" data-lpreset="gha" data-tip="GitHub Actions(gh workflow run) 관련 로그 라인만 표시합니다.">GHA</button>
+          <button class="filter-chip" data-lpreset="deploy" data-tip="Cloud Run 배포·Stage·카나리·롤백·스모크·프리뷰 로그만 표시합니다.">Deploy</button>
+        </div>
+        <div class="dock-toolbar-group">
+          <input type="search" id="log-search-input" placeholder="RegExp 필터..." data-tip="정규식(RegExp) 또는 키워드로 로그를 실시간 필터링합니다(문법 오류 시 빨간 테두리 표시)." style="width:145px;max-width:100%;">
+          <span class="small mono muted" id="log-filter-count" data-tip="현재 필터링된 라인 수 / 전체 버퍼 라인 수입니다.">0 lines</span>
+          <button class="btn sm" id="btn-log-autoscroll" type="button" data-tip="새 실시간 로그가 도착할 때 콘솔 맨 아래로 자동 스크롤할지 전환합니다.">자동 스크롤 ON</button>
+          <button class="btn sm" id="btn-log-copy-errors" type="button" data-tip="Error/Warn 라인과 앞뒤 ±1줄 문맥을 클립보드에 복사합니다.">오류 복사</button>
+        </div>
+      </div>
+      <pre class="log-console" id="log-view">작업 큐에서 [로그]를 클릭하면 실시간 스트리밍 로그가 여기에 표시됩니다.</pre>
+    </div>
+
+    <!-- Pane 4: GitHub Actions Run Detail -->
+    <div class="dock-pane" id="pane-gha-detail" data-dock-pane="gha-detail">
+      <div class="dock-toolbar">
+        <div class="dock-toolbar-group">
+          <strong id="gha-detail-title">GitHub Actions 실행을 선택하세요</strong>
+          <span class="small mono muted" id="gha-detail-meta"></span>
+        </div>
+        <div class="dock-toolbar-group">
+          <a class="btn sm" id="gha-detail-ext" href="#" target="_blank" rel="noopener noreferrer" style="display:none;" data-tip="선택한 GitHub Actions 실행 페이지를 새 탭에서 엽니다.">GitHub에서 열기</a>
+        </div>
+      </div>
+      <div class="jq-list" id="gha-detail-body">
+        <div class="muted small">상단 [상태 모니터링] 탭에서 워크플로우 실행 행을 클릭하면 Job·Step 진행률이 표시됩니다.</div>
+      </div>
+    </div>
+
+    <!-- Pane 5: Activity Events -->
+    <div class="dock-pane" id="pane-activity" data-dock-pane="activity">
+      <div class="jq-list" id="activity-list"></div>
+    </div>
+  </div>
+</section>
+
+<!-- Step Parameter Editor Modal -->
+<dialog class="wb-modal" id="step-edit-modal">
+  <div class="modal-head">
+    <span id="step-edit-title">스텝 파라미터 편집</span>
+    <button class="btn sm ghost" id="btn-step-edit-close" type="button" data-tip="변경 사항을 저장하지 않고 모달을 닫습니다.">✕</button>
+  </div>
+  <div class="modal-body" id="step-edit-body"></div>
+  <div class="modal-foot">
+    <button class="btn sm" id="btn-step-edit-cancel" type="button" data-tip="수정을 취소하고 이전 파라미터를 유지합니다.">취소</button>
+    <button class="btn sm primary" id="btn-step-edit-save" type="button" data-tip="수정한 스텝 이름과 파라미터를 파이프라인 카드에 즉시 반영합니다.">적용</button>
+  </div>
+</dialog>
+
+<!-- Duplicate Job Guard Modal -->
+<dialog class="wb-modal" id="pipe-dup-modal">
+  <div class="modal-head">
+    <span>동일 작업이 이미 파이프라인에 있습니다</span>
+    <button class="btn sm ghost" id="btn-dup-close" type="button" data-tip="중복 추가를 취소하고 닫습니다.">✕</button>
+  </div>
+  <div class="modal-body" id="pipe-dup-body"></div>
+  <div class="modal-foot">
+    <button class="btn sm" id="btn-dup-cancel" type="button" data-tip="추가하지 않고 기존 파이프라인을 유지합니다.">닫기</button>
+    <button class="btn sm primary" id="btn-dup-force" type="button" data-tip="동일한 파라미터의 작업이라도 의도적으로 중복 추가합니다.">그래도 추가</button>
+  </div>
+</dialog>
+
+<!-- Reinforced Release Guard Modal (Production Checklist + Typed Phrase + Rollback Guide) -->
+<dialog class="wb-modal wide" id="release-guard-modal">
+  <div class="modal-head" style="background:var(--err-bg);color:var(--err-fg);">
+    <span id="rg-title">⚠ RELEASE 프로덕션 실행 확인 절차</span>
+    <button class="btn sm ghost" id="btn-rg-close" type="button" data-tip="Release 실행을 취소하고 팝업을 닫습니다.">✕</button>
+  </div>
+  <div class="modal-body" id="rg-body">
+    <div class="guard-alert" id="rg-alert-box"></div>
+    <div class="guard-summary-grid" id="rg-summary-grid"></div>
+    <div id="rg-validation-warn" class="guard-alert" style="display:none;"></div>
+
+    <div class="guard-checklist" id="rg-checklist">
+      <div class="small" style="font-weight:700;color:var(--fg-2);">필수 확인 체크리스트 (모두 체크해야 실행 가능)</div>
+      <label>
+        <input type="checkbox" class="rg-chk" id="rg-chk-1">
+        <span>QA 스테이징(<code>promote-qa</code>) 및 스모크 검증을 완료했으며, 불변 이미지 태그/리비전명을 재확인했습니다.</span>
+      </label>
+      <label>
+        <input type="checkbox" class="rg-chk" id="rg-chk-2">
+        <span>카나리 트래픽 비율(<code>10% → 50% → 100%</code>) 및 업데이트 정책(<code>optional</code>/<code>force</code>)이 릴리스 계획과 일치합니다.</span>
+      </label>
+      <label>
+        <input type="checkbox" class="rg-chk" id="rg-chk-3">
+        <span>장애 발생 시 즉시 되돌릴 직전 정상 리비전명과 <strong>1초 즉시 롤백 가이드</strong>를 숙지했습니다.</span>
+      </label>
+    </div>
+
+    <div class="guard-phrase-box" id="rg-phrase-box">
+      <label for="rg-phrase-input" class="small" style="font-weight:700;">
+        최종 안전 확인: 아래 입력란에 <code id="rg-expected-phrase">RELEASE</code> 를 정확히 입력하세요.
+      </label>
+      <input type="text" id="rg-phrase-input" autocomplete="off" placeholder="확인 문구 입력..." data-tip="오조작 방지를 위해 지정된 영문 대문자 문구를 직접 입력해야 실행 버튼이 활성화됩니다.">
+    </div>
+  </div>
+  <div class="modal-foot" style="justify-content:space-between;flex-wrap:wrap;">
+    <button class="btn sm warn" id="btn-rg-rollback-guide" type="button" data-tip="Release 장애 대응 및 1초 즉시 롤백 절차 가이드를 엽니다.">📖 롤백 가이드 확인</button>
+    <div style="display:flex;gap:6px;">
+      <button class="btn sm" id="btn-rg-cancel" type="button" data-tip="프로덕션 실행을 중단하고 닫습니다.">취소</button>
+      <button class="btn sm err" id="btn-rg-confirm" type="button" disabled data-tip="체크리스트와 확인 문구가 일치하면 활성화됩니다.">🚀 Release 실행</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- Dedicated Release Rollback Guide Modal -->
+<dialog class="wb-modal wide" id="rollback-guide-modal">
+  <div class="modal-head" style="background:var(--warn-bg);color:var(--warn-fg);">
+    <span>📖 Release 프로덕션 1초 즉시 롤백 & 장애 대응 가이드</span>
+    <button class="btn sm ghost" id="btn-rbg-close" type="button" data-tip="롤백 가이드 팝업을 닫습니다.">✕</button>
+  </div>
+  <div class="modal-body">
+    <div class="guard-alert dry">
+      <strong>즉시 롤백 판단 기준 (배포 후 30초 내 점검)</strong><br>
+      • <code>/api/version</code> 또는 <code>/api/session</code> HTTP 5xx / 타임아웃 발생<br>
+      • 로그인·결제·Forge 세션 연동 실패 또는 <code>update_policy=force</code> 강업 차단 오적용
+    </div>
+
+    <div class="guide-step">
+      <strong>1단계 · 직전 정상 Cloud Run 리비전명 조회</strong>
+      <div class="guide-cmd-row">
+        <span id="rbg-cmd-list">gcloud run revisions list --service=playhub-hub --project=playhub-release-2611 --region=us-west1 --limit=5</span>
+        <button class="btn sm" data-copy-cmd="rbg-cmd-list" type="button" data-tip="직전 리비전 조회 명령어를 클립보드에 복사합니다.">복사</button>
+      </div>
+    </div>
+
+    <div class="guide-step">
+      <strong>2단계 · GitHub Actions 1초 즉시 롤백 실행 (권장)</strong>
+      <div class="small muted">워크벤치의 [RELEASE 프로덕션 트랙 → Release 1초 즉시 롤백] 또는 아래 CLI 실행:</div>
+      <div class="guide-cmd-row">
+        <span id="rbg-cmd-gh">gh workflow run cloudrun-pipeline.yml --repo alex-kang-ovdr/GoDotProjects --ref PlayHub-Platform -f action=rollback -f rollback_env=live -f target=hub -f rollback_revision=&lt;PREV_REVISION&gt;</span>
+        <button class="btn sm" data-copy-cmd="rbg-cmd-gh" type="button" data-tip="GitHub Actions 롤백 명령어를 클립보드에 복사합니다.">복사</button>
+      </div>
+    </div>
+
+    <div class="guide-step">
+      <strong>3단계 · GitHub Actions 장애 시 GCP 직접 비상 트래픽 복구</strong>
+      <div class="guide-cmd-row">
+        <span id="rbg-cmd-gcloud">gcloud run services update-traffic playhub-hub --project=playhub-release-2611 --region=us-west1 --to-revisions=&lt;PREV_REVISION&gt;=100 --quiet</span>
+        <button class="btn sm" data-copy-cmd="rbg-cmd-gcloud" type="button" data-tip="GCP 직접 트래픽 복구 비상 명령어를 클립보드에 복사합니다.">복사</button>
+      </div>
+    </div>
+
+    <div class="guide-step">
+      <strong>4단계 · 롤백 직후 복구 확인</strong>
+      <div class="small">
+        1) 상단 <strong>[상태 모니터링]</strong>에서 라이브 스모크 실행으로 HTTP 200 및 이전 <code>buildId</code> 복구 확인<br>
+        2) 강업(<code>force</code>) 문제였다면 <code>update_policy=optional</code>로 재배포 전까지 트래픽 유지<br>
+        3) 실패 로그를 <strong>Active Job 로그 → 오류 복사</strong>로 확보해 원인 분석 후 재승격
+      </div>
+    </div>
+  </div>
+  <div class="modal-foot" style="justify-content:space-between;flex-wrap:wrap;">
+    <button class="btn sm err" id="btn-rbg-focus-rollback" type="button" data-tip="가이드를 닫고 배포 탭의 롤백 리비전명 입력란으로 즉시 이동합니다.">롤백 리비전 입력란으로 이동</button>
+    <button class="btn sm primary" id="btn-rbg-ok" type="button" data-tip="가이드를 닫습니다.">확인</button>
+  </div>
+</dialog>
+
+<div id="wb-tooltip" role="tooltip"></div>
+
+<div id="action-snackbar" role="status" aria-live="polite">
+  <span id="snackbar-text"></span>
+  <button class="btn sm primary" id="snackbar-cta" type="button" style="display:none;"></button>
+</div>
+</div>
+<script>
+// === js/01_core_state.js ===
+// PlayHub DevOps Workbench — Core State, HTTP/SSE Bridge, Theme, Toast & Guards
+
+const THEMES = [
+  { id: 'claude-light', label: 'Claude Light' },
+  { id: 'claude-dark', label: 'Claude Dark' },
+  { id: 'vscode-light', label: 'VS Code Light' },
+  { id: 'vscode-dark', label: 'VS Code Dark' },
+  { id: 'codex-light', label: 'Codex Light' },
+  { id: 'codex-dark', label: 'Codex Dark' },
+];
+
+const WB = {
+  access: { mode: 'local', readOnly: false, canMutate: true },
+  steps: [],
+  stepMap: new Map(),
+  etaByKind: {},
+  presets: [],
+  monitor: null,
+  queue: { runningCount: 0, runningPipelineCount: 0, totalCount: 0, jobs: [], pipelines: [] },
+  activity: [],
+  globalRef: 'PlayHub-Platform',
+  dryRun: true,
+  devDestructiveGuard: false,
+  devWarnPopup: false,
+  releaseDestructiveGuard: true,
+  releaseWarnPopup: true,
+  activeTab: 'monitor',
+  activeDock: 'pipeline',
+  selectedJobId: null,
+  selectedPipelineRunId: null,
+  activeLogLines: [],
+  logPreset: 'all',
+  logSearch: '',
+  logAutoScroll: true,
+  jobFilter: 'all',
+  jobSearch: '',
+  ghaWorkflowFilter: '',
+  sseConnected: false,
+  pollTimer: null,
+  sseRefreshTimer: null,
+  snackbarTimer: null,
+  pendingLiveAction: null,
+};
+
+function $(id) { return document.getElementById(id); }
+
+function esc(value) {
+  return String(value ?? '').replace(/[&<>"']/g, (ch) => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;',
+  }[ch]));
+}
+
+function fmtSec(sec) {
+  const n = Number(sec);
+  if (!Number.isFinite(n) || n < 0) return '0s';
+  if (n < 60) return `${n < 10 ? n.toFixed(1) : Math.round(n)}s`;
+  const m = Math.floor(n / 60);
+  const s = Math.round(n % 60);
+  return `${m}m ${s}s`;
+}
+
+function fmtTimeShort(iso) {
+  if (!iso) return '—';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return String(iso).slice(0, 16);
+  const pad = (v) => String(v).padStart(2, '0');
+  return `${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+}
+
+function statusPillClass(status) {
+  const s = String(status || '').toLowerCase();
+  if (['succeeded', 'success', 'pass', 'completed', 'ok', 'healthy'].includes(s)) return 'ok';
+  if (['running', 'queued', 'in_progress', 'pending', 'starting'].includes(s)) return 'info';
+  if (['failed', 'failure', 'error', 'fail'].includes(s)) return 'err';
+  if (['cancelled', 'skipped', 'warn', 'partial', 'missed_today'].includes(s)) return 'warn';
+  return '';
+}
+
+function statusLabelKo(status) {
+  const map = {
+    pending: '대기',
+    queued: '큐 대기',
+    running: '실행 중',
+    succeeded: '성공',
+    failed: '실패',
+    cancelled: '취소',
+    skipped: '건너뜀',
+    in_progress: '진행 중',
+    completed: '완료',
+    success: '성공',
+    failure: '실패',
+  };
+  return map[String(status || '').toLowerCase()] || String(status || '—');
+}
+
+async function apiJson(url, opts = {}) {
+  const res = await fetch(url, {
+    credentials: 'same-origin',
+    headers: { 'Content-Type': 'application/json', ...(opts.headers || {}) },
+    ...opts,
+  });
+  const text = await res.text();
+  let data = null;
+  try { data = JSON.parse(text); } catch { data = { raw: text }; }
+  if (!res.ok) {
+    throw new Error(data?.error || `HTTP ${res.status}`);
+  }
+  return data;
+}
+
+function showSnackbar(message, ctaLabel = null, ctaFn = null, durationMs = 3600) {
+  const bar = $('action-snackbar');
+  const txt = $('snackbar-text');
+  const btn = $('snackbar-cta');
+  if (!bar || !txt || !btn) return;
+  txt.textContent = message;
+  if (ctaLabel && typeof ctaFn === 'function') {
+    btn.textContent = ctaLabel;
+    btn.style.display = 'inline-flex';
+    btn.onclick = () => {
+      bar.classList.remove('visible');
+      ctaFn();
+    };
+  } else {
+    btn.style.display = 'none';
+    btn.onclick = null;
+  }
+  bar.classList.add('visible');
+  clearTimeout(WB.snackbarTimer);
+  WB.snackbarTimer = setTimeout(() => bar.classList.remove('visible'), durationMs);
+}
+
+function applyTheme(themeId) {
+  const found = THEMES.find((t) => t.id === themeId) || THEMES[0];
+  document.documentElement.setAttribute('data-theme', found.id);
+  localStorage.setItem('playhub_devops_theme', found.id);
+  const lbl = $('theme-label');
+  if (lbl) lbl.textContent = found.label;
+}
+
+function cycleTheme() {
+  const curr = document.documentElement.getAttribute('data-theme') || 'claude-light';
+  const idx = THEMES.findIndex((t) => t.id === curr);
+  const next = THEMES[(idx + 1) % THEMES.length];
+  applyTheme(next.id);
+}
+
+function setActiveTab(tabId) {
+  WB.activeTab = tabId;
+  document.querySelectorAll('#top-tabs .top-tab').forEach((btn) => {
+    const on = btn.dataset.tab === tabId;
+    btn.classList.toggle('active', on);
+    btn.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+  document.querySelectorAll('.panel').forEach((p) => {
+    p.classList.toggle('active', p.dataset.panel === tabId);
+  });
+}
+
+function setActiveDock(dockId) {
+  WB.activeDock = dockId;
+  document.querySelectorAll('#log-tabs .log-tab').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.dock === dockId);
+  });
+  document.querySelectorAll('.dock-pane').forEach((pane) => {
+    pane.classList.toggle('active', pane.dataset.dockPane === dockId);
+  });
+}
+
+function updateDryRunUi() {
+  const wrap = $('global-dryrun-wrap');
+  const chk = $('global-dryrun-check');
+  const lbl = $('global-dryrun-label');
+  if (!wrap || !chk || !lbl) return;
+  chk.checked = WB.dryRun;
+  wrap.classList.toggle('live-mode', !WB.dryRun);
+  lbl.textContent = WB.dryRun ? 'Dry-Run 안전' : 'LIVE 실행 모드';
+}
+
+function applyReadOnlyGuards() {
+  const ro = Boolean(WB.access?.readOnly || !WB.access?.canMutate);
+  const banner = $('ro-notice');
+  if (banner) banner.classList.toggle('visible', ro);
+  const modePill = $('wb-mode-pill');
+  if (modePill) {
+    modePill.textContent = String(WB.access?.mode || 'local').toUpperCase();
+    modePill.className = `pill nodot ${ro ? 'warn' : 'info'}`;
+  }
+  document.querySelectorAll('[data-mutating="1"]').forEach((el) => {
+    if (ro) {
+      if (!el.hasAttribute('data-ro-orig')) el.setAttribute('data-ro-orig', el.disabled ? '1' : '0');
+      el.disabled = true;
+    } else if (el.hasAttribute('data-ro-orig')) {
+      el.disabled = el.getAttribute('data-ro-orig') === '1';
+      el.removeAttribute('data-ro-orig');
+    }
+  });
+}
+
+function updateReleaseGuardTogglesUi() {
+  const syncToggle = (wrapId, chkId, lblId, isOn, baseText) => {
+    const wrap = $(wrapId);
+    const chk = $(chkId);
+    const lbl = $(lblId);
+    if (!wrap || !chk || !lbl) return;
+    chk.checked = isOn;
+    wrap.classList.toggle('off', !isOn);
+    lbl.textContent = isOn ? `${baseText} ON` : `${baseText} OFF`;
+  };
+  syncToggle('dev-destructive-guard-wrap', 'dev-destructive-guard-check', 'dev-destructive-guard-label', WB.devDestructiveGuard, '파괴적 액션 보호');
+  syncToggle('dev-warn-popup-wrap', 'dev-warn-popup-check', 'dev-warn-popup-label', WB.devWarnPopup, '경고 안내 팝업');
+  syncToggle('rel-destructive-guard-wrap', 'rel-destructive-guard-check', 'rel-destructive-guard-label', WB.releaseDestructiveGuard, '파괴적 액션 보호');
+  syncToggle('rel-warn-popup-wrap', 'rel-warn-popup-check', 'rel-warn-popup-label', WB.releaseWarnPopup, '경고 안내 팝업');
+}
+
+function isReleaseStep(kind, params = {}) {
+  if (['cloudrun_deploy_release_stage', 'cloudrun_publish_release_stage', 'cloudrun_promote_qa', 'cloudrun_promote_live', 'cloudrun_deploy_vm'].includes(kind)) return true;
+  if (kind === 'cloudrun_rollback' && (params?.rollback_env || 'live') === 'live') return true;
+  return false;
+}
+
+function isDevDeployStep(kind, params = {}) {
+  if (['cloudrun_deploy_dev', 'cloudrun_publish_stage', 'cloudrun_prune_ar', 'local_preview_start'].includes(kind)) return true;
+  if (kind === 'cloudrun_rollback' && params?.rollback_env === 'dev') return true;
+  return false;
+}
+
+function isDestructiveStepForTrack(track, kind, params = {}) {
+  if (track === 'release') {
+    if (['cloudrun_publish_release_stage', 'cloudrun_promote_live', 'cloudrun_deploy_vm'].includes(kind)) return true;
+    if (kind === 'cloudrun_rollback' && (params?.rollback_env || 'live') === 'live') return true;
+    return false;
+  }
+  return ['cloudrun_publish_stage', 'cloudrun_rollback', 'cloudrun_prune_ar'].includes(kind);
+}
+
+function openRollbackGuideModal() {
+  $('rollback-guide-modal')?.showModal();
+}
+
+function openReleaseGuardModal({
+  title,
+  track = 'release',
+  kind = '',
+  params = {},
+  isPipeline = false,
+  releaseStepLabels = [],
+  onConfirm,
+}) {
+  const isRel = track === 'release';
+  const isDry = Boolean(WB.dryRun);
+  const guardEnabled = isRel ? WB.releaseDestructiveGuard : WB.devDestructiveGuard;
+  const popupEnabled = isRel ? WB.releaseWarnPopup : WB.devWarnPopup;
+  const destructive = isPipeline || isDestructiveStepForTrack(track, kind, params);
+  const needStrictGuard = !isDry && destructive && guardEnabled;
+  const needPopup = popupEnabled || needStrictGuard;
+
+  if (!needPopup) {
+    return onConfirm();
+  }
+
+  const modal = $('release-guard-modal');
+  if (!modal) return onConfirm();
+
+  const isRollback = kind === 'cloudrun_rollback';
+  const expectedPhrase = isRollback ? 'ROLLBACK' : isRel ? 'RELEASE' : 'DEV';
+  const trackTag = isRel ? 'RELEASE 프로덕션' : 'DEV 개발';
+  const projectLabel = isRel ? 'playhub-release-2611 / forge-release-2611' : 'playhub-dev-2611 / forge-dev-2611';
+
+  WB.pendingLiveAction = onConfirm;
+  WB.rgExpectedPhrase = expectedPhrase;
+  WB.rgRequireStrict = needStrictGuard;
+  WB.rgIsDry = isDry;
+
+  const titleEl = $('rg-title');
+  if (titleEl) {
+    titleEl.textContent = isDry
+      ? `⚠ [${trackTag} Dry-Run 사전검토] ${title}`
+      : `${isRel ? '🚨' : '⚠'} [${trackTag} 실행 확인] ${title}`;
+  }
+
+  const alertBox = $('rg-alert-box');
+  if (alertBox) {
+    alertBox.className = isDry || !isRel ? 'guard-alert dry' : 'guard-alert';
+    alertBox.innerHTML = isDry
+      ? `<strong>${esc(trackTag)} · Dry-Run 안전 모드 사전 검토</strong><br>실제 클라우드 트래픽은 변경되지 않으며, 파라미터와 롤백 절차를 사전에 점검합니다.`
+      : isRollback
+        ? `<strong>${isRel ? '🚨 LIVE 프로덕션' : '⚠ DEV 환경'} 1초 즉시 롤백 경고</strong><br><code>${esc(projectLabel)}</code> 트래픽 100%가 지정된 리비전으로 즉시 전환됩니다.`
+        : `<strong>${isRel ? '🚨 LIVE 프로덕션 릴리스 경고' : '⚠ DEV 배포/전환 안내'}</strong><br>대상 프로젝트(<code>${esc(projectLabel)}</code>)에 배포·전환 작업이 실행됩니다. 이상 발생 시 <strong>롤백 가이드</strong> 절차로 1초 내 복구하세요.`;
+  }
+
+  // Summary Grid & Required Field Validation
+  const summaryEl = $('rg-summary-grid');
+  const warnEl = $('rg-validation-warn');
+  const missing = [];
+  if (!isPipeline) {
+    if (['cloudrun_deploy_release_stage', 'cloudrun_promote_qa', 'cloudrun_promote_live', 'cloudrun_deploy_vm'].includes(kind) && !String(params.image_tag || '').trim()) {
+      missing.push('불변 이미지 태그(image_tag)가 비어 있습니다. [배포 공통 파라미터] 또는 [브랜치·커밋]에서 태그를 지정하세요.');
+    }
+    if (kind === 'cloudrun_rollback' && !String(params.rollback_revision || '').trim()) {
+      missing.push('롤백 대상 리비전명(rollback_revision)이 비어 있습니다. [롤백 가이드] 1단계 명령어로 리비전명을 조회해 입력하세요.');
+    }
+  }
+
+  if (summaryEl) {
+    const items = isPipeline
+      ? [
+          ['실행 유형', `${trackTag} 포함 DAG 파이프라인`],
+          ['실행 모드', isDry ? 'Dry-Run (시뮬레이션)' : `${trackTag} LIVE`],
+          ['포함 스텝', releaseStepLabels.join(', ') || '—'],
+          ['대상 프로젝트', projectLabel],
+        ]
+      : [
+          ['대상 환경', `${trackTag} (${projectLabel})`],
+          ['실행 모드', isDry ? 'Dry-Run (시뮬레이션)' : 'LIVE 실행'],
+          ['컴포넌트', params.target || 'both'],
+          ['이미지 태그', params.image_tag || '—'],
+          ['카나리 비율', params.canary_percent ? `${params.canary_percent}%` : '—'],
+          ['업데이트 정책', `${params.update_policy || 'optional'}${params.force_targets ? ` (${params.force_targets})` : ''}`],
+          ...(isRollback ? [['롤백 리비전', params.rollback_revision || '(미입력)']] : []),
+        ];
+    summaryEl.innerHTML = items.map(([k, v]) => `<div><span class="muted">${esc(k)}:</span> <strong>${esc(v)}</strong></div>`).join('');
+  }
+
+  WB.rgHasMissing = missing.length > 0;
+  if (warnEl) {
+    if (missing.length) {
+      warnEl.style.display = 'block';
+      warnEl.innerHTML = `<strong>필수 입력값 누락</strong><br>${missing.map((m) => `• ${esc(m)}`).join('<br>')}`;
+    } else {
+      warnEl.style.display = 'none';
+      warnEl.innerHTML = '';
+    }
+  }
+
+  // Checklist & Phrase requirements (enforced strictly when destructive guard is ON in LIVE mode)
+  const checklistEl = $('rg-checklist');
+  const phraseBox = $('rg-phrase-box');
+  const phraseInp = $('rg-phrase-input');
+  const expectedEl = $('rg-expected-phrase');
+  const confirmBtn = $('btn-rg-confirm');
+
+  if (expectedEl) expectedEl.textContent = expectedPhrase;
+  if (phraseInp) {
+    phraseInp.value = '';
+    phraseInp.placeholder = `${expectedPhrase} 입력`;
+  }
+  document.querySelectorAll('.rg-chk').forEach((c) => { c.checked = false; });
+
+  if (checklistEl) checklistEl.style.display = needStrictGuard ? 'flex' : 'none';
+  if (phraseBox) phraseBox.style.display = needStrictGuard ? 'flex' : 'none';
+  if (confirmBtn) {
+    confirmBtn.textContent = isDry
+      ? `▶ ${isRel ? 'Release' : 'Dev'} Dry-Run 검증 실행`
+      : isRollback ? `🚨 ${isRel ? 'LIVE' : 'DEV'} 1초 즉시 롤백 실행` : `🚀 ${isRel ? 'RELEASE 프로덕션' : 'DEV'} 실행`;
+  }
+
+  updateReleaseGuardButtonState();
+  modal.showModal();
+}
+
+function updateReleaseGuardButtonState() {
+  const confirmBtn = $('btn-rg-confirm');
+  if (!confirmBtn) return;
+  if (WB.rgHasMissing) {
+    confirmBtn.disabled = true;
+    return;
+  }
+  if (!WB.rgRequireStrict) {
+    confirmBtn.disabled = false;
+    return;
+  }
+  const allChecked = [...document.querySelectorAll('.rg-chk')].every((c) => c.checked);
+  const typed = ($('rg-phrase-input')?.value || '').trim().toUpperCase();
+  confirmBtn.disabled = !(allChecked && typed === WB.rgExpectedPhrase);
+}
+
+function scheduleSseRefresh() {
+  if (WB.sseRefreshTimer) return;
+  WB.sseRefreshTimer = setTimeout(() => {
+    WB.sseRefreshTimer = null;
+    refreshAll(false);
+  }, 240);
+}
+
+function connectSse() {
+  const pill = $('sse-pill');
+  if (typeof EventSource === 'undefined') {
+    if (pill) { pill.textContent = 'Poll 모드'; pill.className = 'pill warn'; }
+    return;
+  }
+  const es = new EventSource('/api/events', { withCredentials: true });
+  es.addEventListener('hello', () => {
+    WB.sseConnected = true;
+    if (pill) { pill.textContent = 'SSE 실시간'; pill.className = 'pill ok'; }
+    resetAdaptivePoll();
+  });
+  es.addEventListener('log', (ev) => {
+    try {
+      const env = JSON.parse(ev.data);
+      const p = env.payload || {};
+      if (p.jobId && p.jobId === WB.selectedJobId && typeof appendLiveSseLogLine === 'function') {
+        appendLiveSseLogLine(p.line || '');
+      }
+    } catch { /* ignore */ }
+  });
+  for (const evType of ['job', 'pipeline', 'activity']) {
+    es.addEventListener(evType, () => scheduleSseRefresh());
+  }
+  es.onerror = () => {
+    WB.sseConnected = false;
+    if (pill) { pill.textContent = 'SSE 재연결중'; pill.className = 'pill warn'; }
+    resetAdaptivePoll();
+  };
+}
+
+function resetAdaptivePoll() {
+  if (WB.pollTimer) clearInterval(WB.pollTimer);
+  const ms = WB.sseConnected ? 15000 : 3500;
+  WB.pollTimer = setInterval(() => refreshAll(false), ms);
+}
+
+function initTooltipSystem() {
+  const tipEl = $('wb-tooltip');
+  if (!tipEl) return;
+  let activeTarget = null;
+
+  const positionTooltip = (anchor) => {
+    const rect = anchor.getBoundingClientRect();
+    tipEl.style.left = '0px';
+    tipEl.style.top = '0px';
+    tipEl.classList.add('visible');
+    const tw = tipEl.offsetWidth;
+    const th = tipEl.offsetHeight;
+    const pad = 10;
+    let left = rect.left + rect.width / 2 - tw / 2;
+    left = Math.max(pad, Math.min(window.innerWidth - tw - pad, left));
+    let top = rect.top - th - 8;
+    if (top < pad) top = rect.bottom + 8;
+    if (top + th > window.innerHeight - pad) top = Math.max(pad, window.innerHeight - th - pad);
+    tipEl.style.left = `${Math.round(left)}px`;
+    tipEl.style.top = `${Math.round(top)}px`;
+  };
+
+  const showTip = (target) => {
+    let text = target?.getAttribute('data-tip');
+    if (!text && target?.hasAttribute('title')) {
+      text = target.getAttribute('title');
+      if (text) {
+        target.setAttribute('data-tip', text);
+        target.removeAttribute('title');
+      }
+    }
+    if (!text) return;
+    activeTarget = target;
+    tipEl.textContent = text;
+    positionTooltip(target);
+  };
+
+  const hideTip = () => {
+    activeTarget = null;
+    tipEl.classList.remove('visible');
+  };
+
+  document.addEventListener('mouseover', (ev) => {
+    const t = ev.target?.closest?.('[data-tip],[title]');
+    if (t) showTip(t);
+    else if (activeTarget) hideTip();
+  });
+  document.addEventListener('mouseout', (ev) => {
+    if (!activeTarget) return;
+    const related = ev.relatedTarget?.closest?.('[data-tip],[title]');
+    if (related !== activeTarget) hideTip();
+  });
+  document.addEventListener('focusin', (ev) => {
+    const t = ev.target?.closest?.('[data-tip],[title]');
+    if (t) showTip(t);
+  });
+  document.addEventListener('focusout', () => hideTip());
+  window.addEventListener('scroll', hideTip, true);
+  window.addEventListener('resize', hideTip);
+}
+
+
+// === js/02_pipeline_editor.js ===
+// PlayHub DevOps Workbench — Left-to-Right Stage-Column DAG Pipeline Editor
+// Mirrors OVDR Workbench 03_pipeline_board.js: DnD cards/stages/gaps, parallel/sequential toggle,
+// smart phase auto-placement, duplicate guard, inline parameter modal, preset CRUD & live run status.
+
+const PIPE_DRAFT_KEY = 'playhub_devops_pipeline_draft_v1';
+
+const PipeEditor = {
+  presetId: '',
+  name: '[P01] Dev 풀 배포 + 라이브 스모크 검증',
+  failFast: true,
+  stages: [],
+  jobSeq: 10,
+  stageSeq: 10,
+  dirty: false,
+  dragPayload: null,
+  pendingDup: null,
+  editingRef: null, // { stageIdx, jobIdx }
+};
+
+function cloneObj(o) {
+  return JSON.parse(JSON.stringify(o));
+}
+
+function savePipeDraft() {
+  try {
+    localStorage.setItem(PIPE_DRAFT_KEY, JSON.stringify({
+      presetId: PipeEditor.presetId,
+      name: PipeEditor.name,
+      failFast: PipeEditor.failFast,
+      stages: PipeEditor.stages,
+      jobSeq: PipeEditor.jobSeq,
+      stageSeq: PipeEditor.stageSeq,
+    }));
+  } catch { /* ignore */ }
+}
+
+function loadPipeDraftOrDefault() {
+  try {
+    const raw = localStorage.getItem(PIPE_DRAFT_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && Array.isArray(parsed.stages) && parsed.stages.length) {
+        PipeEditor.presetId = parsed.presetId || '';
+        PipeEditor.name = parsed.name || '커스텀 파이프라인';
+        PipeEditor.failFast = parsed.failFast !== false;
+        PipeEditor.stages = parsed.stages;
+        PipeEditor.jobSeq = Number(parsed.jobSeq) || 20;
+        PipeEditor.stageSeq = Number(parsed.stageSeq) || 20;
+        PipeEditor.dirty = false;
+        return;
+      }
+    }
+  } catch { /* ignore */ }
+
+  if (WB.presets.length) {
+    loadPresetIntoEditor(WB.presets[0].id, false);
+  }
+}
+
+function markPipeDirty(dirty = true) {
+  PipeEditor.dirty = dirty;
+  const btn = $('btn-pipe-save');
+  if (btn) btn.textContent = dirty ? '저장*' : '저장';
+  savePipeDraft();
+}
+
+function loadPresetIntoEditor(presetId, toast = true) {
+  const p = WB.presets.find((x) => x.id === presetId);
+  if (!p) return;
+  PipeEditor.presetId = p.id;
+  PipeEditor.name = p.name;
+  PipeEditor.failFast = p.failFast !== false;
+  PipeEditor.stages = cloneObj(p.stages || []);
+  PipeEditor.dirty = false;
+  syncPipeToolbar();
+  renderPipeBoard();
+  savePipeDraft();
+  if (toast) showSnackbar(`프리셋 '${p.name}' 불러옴`);
+}
+
+function loadPipelineRunIntoEditor(pipelineRunId) {
+  const run = (WB.queue?.pipelines || []).find((p) => p.pipelineRunId === pipelineRunId);
+  if (!run) return;
+  const buckets = new Map();
+  for (const n of run.nodes || []) {
+    const idx = Number.isInteger(n.uiStage) ? n.uiStage : Number.isInteger(n.stageIndex) ? n.stageIndex : 0;
+    if (!buckets.has(idx)) {
+      buckets.set(idx, { id: `st${idx + 1}`, mode: n.stageMode === 'sequential' ? 'sequential' : 'parallel', jobs: [] });
+    }
+    const st = buckets.get(idx);
+    if (n.stageMode === 'sequential') st.mode = 'sequential';
+    st.jobs.push({
+      id: n.id,
+      label: n.label,
+      kind: n.kind,
+      params: cloneObj(n.params || {}),
+      enabled: n.enabled !== false,
+    });
+  }
+  PipeEditor.presetId = '';
+  PipeEditor.name = run.name || '히스토리 파이프라인';
+  PipeEditor.failFast = run.failFast !== false;
+  PipeEditor.stages = [...buckets.entries()].sort((a, b) => a[0] - b[0]).map(([, s]) => s);
+  WB.selectedPipelineRunId = run.pipelineRunId;
+  markPipeDirty(false);
+  syncPipeToolbar();
+  renderPipeBoard();
+  setActiveDock('pipeline');
+  showSnackbar(`'${run.name}' 히스토리 구성을 파이프라인 편집기로 불러왔습니다.`);
+}
+
+function stagesToBackendNodes(stages) {
+  const nodes = [];
+  let prevEnabledIds = [];
+  for (let sIdx = 0; sIdx < stages.length; sIdx++) {
+    const st = stages[sIdx];
+    const mode = st.mode === 'sequential' ? 'sequential' : 'parallel';
+    const enabledIds = [];
+    let seqPrev = null;
+    for (const j of st.jobs || []) {
+      const enabled = j.enabled !== false;
+      let dependsOn = [];
+      if (enabled) {
+        if (mode === 'sequential') {
+          dependsOn = seqPrev ? [seqPrev] : [...prevEnabledIds];
+          seqPrev = j.id;
+        } else {
+          dependsOn = [...prevEnabledIds];
+        }
+        enabledIds.push(j.id);
+      }
+      nodes.push({
+        id: j.id,
+        label: j.label,
+        kind: j.kind,
+        params: cloneObj(j.params || {}),
+        dependsOn,
+        enabled,
+        uiStage: sIdx,
+        stageMode: mode,
+      });
+    }
+    if (enabledIds.length) {
+      prevEnabledIds = mode === 'sequential' ? [enabledIds[enabledIds.length - 1]] : enabledIds;
+    }
+  }
+  return nodes;
+}
+
+function computeStageEtaSec(stage) {
+  const enabled = (stage?.jobs || []).filter((j) => j && j.enabled !== false);
+  if (!enabled.length) return 0;
+  const etas = enabled.map((j) => Number(WB.etaByKind[j.kind] ?? 15));
+  return Math.round(stage.mode === 'sequential' ? etas.reduce((a, b) => a + b, 0) : Math.max(...etas));
+}
+
+function estimateEditorEtaSec() {
+  let total = 0;
+  for (const st of PipeEditor.stages) {
+    total += computeStageEtaSec(st);
+  }
+  return Math.round(total);
+}
+
+function jobSignature(kind, params) {
+  const p = params && typeof params === 'object' ? params : {};
+  const keys = Object.keys(p).sort();
+  return `${kind}::${keys.map((k) => `${k}=${JSON.stringify(p[k])}`).join('&')}`;
+}
+
+function addJobToPipeline(kind, params = {}, customLabel = null, { forceDuplicate = false } = {}) {
+  const spec = WB.stepMap.get(kind);
+  if (!spec) {
+    showSnackbar(`알 수 없는 작업 유형: ${kind}`);
+    return;
+  }
+  const mergedParams = { ...(spec.defaultParams || {}), ...(params || {}) };
+  const label = customLabel || spec.label;
+  const sig = jobSignature(kind, mergedParams);
+
+  if (!forceDuplicate) {
+    const exists = PipeEditor.stages.some((st) =>
+      (st.jobs || []).some((j) => jobSignature(j.kind, j.params) === sig),
+    );
+    if (exists) {
+      PipeEditor.pendingDup = { kind, params: mergedParams, label };
+      const body = $('pipe-dup-body');
+      if (body) {
+        body.innerHTML = `<p style="margin:0;"><strong>${esc(label)}</strong> 작업이 동일한 파라미터로 이미 파이프라인에 존재합니다.</p><p class="small mono muted" style="margin:0;">${esc(JSON.stringify(mergedParams))}</p>`;
+      }
+      $('pipe-dup-modal')?.showModal();
+      return;
+    }
+  }
+
+  const newJob = {
+    id: `n${++PipeEditor.jobSeq}`,
+    label,
+    kind,
+    params: mergedParams,
+    enabled: true,
+  };
+
+  // Smart phase-ordered placement (mirrors OVDR Workbench)
+  const targetPhase = Number(spec.phase ?? 50);
+  let placed = false;
+  for (let i = 0; i < PipeEditor.stages.length; i++) {
+    const st = PipeEditor.stages[i];
+    const firstSpec = st.jobs[0] ? WB.stepMap.get(st.jobs[0].kind) : null;
+    const stPhase = Number(firstSpec?.phase ?? 50);
+    if (stPhase === targetPhase && st.mode === 'parallel') {
+      st.jobs.push(newJob);
+      placed = true;
+      break;
+    }
+    if (stPhase > targetPhase) {
+      PipeEditor.stages.splice(i, 0, {
+        id: `st${++PipeEditor.stageSeq}`,
+        mode: spec.category === 'deploy' ? 'sequential' : 'parallel',
+        jobs: [newJob],
+      });
+      placed = true;
+      break;
+    }
+  }
+  if (!placed) {
+    PipeEditor.stages.push({
+      id: `st${++PipeEditor.stageSeq}`,
+      mode: spec.category === 'deploy' ? 'sequential' : 'parallel',
+      jobs: [newJob],
+    });
+  }
+
+  markPipeDirty(true);
+  renderPipeBoard();
+  setActiveDock('pipeline');
+  showSnackbar(`'${label}' 파이프라인에 추가됨`, '실행', () => runCurrentPipeline());
+}
+
+function summarizeParams(params) {
+  const entries = Object.entries(params || {}).filter(([, v]) => v !== '' && v !== null && v !== undefined && v !== false);
+  if (!entries.length) return '기본 설정';
+  return entries.slice(0, 3).map(([k, v]) => `${k}=${String(v)}`).join(' · ');
+}
+
+function syncPipeToolbar() {
+  const sel = $('pipe-preset-select');
+  if (sel) {
+    const opts = ['<option value="">-- 프리셋 선택 --</option>'];
+    for (const p of WB.presets) {
+      const tag = p.builtin ? (p.overridden ? ' [수정됨]' : '') : ' [사용자]';
+      opts.push(`<option value="${esc(p.id)}" ${p.id === PipeEditor.presetId ? 'selected' : ''}>${esc(p.name)}${tag}</option>`);
+    }
+    sel.innerHTML = opts.join('');
+  }
+  const nameInp = $('pipe-name-input');
+  if (nameInp && document.activeElement !== nameInp) nameInp.value = PipeEditor.name;
+  const ff = $('pipe-failfast-check');
+  if (ff) ff.checked = PipeEditor.failFast;
+
+  const jobCount = PipeEditor.stages.reduce((acc, s) => acc + (s.jobs || []).length, 0);
+  const enabledCount = PipeEditor.stages.reduce((acc, s) => acc + (s.jobs || []).filter((j) => j.enabled !== false).length, 0);
+  const eta = estimateEditorEtaSec();
+  const stats = $('pipe-stats-pill');
+  if (stats) stats.textContent = `${PipeEditor.stages.length} stages · ${enabledCount}/${jobCount} jobs · ETA ~${fmtSec(eta)}`;
+  const tabCnt = $('pipe-tab-count');
+  if (tabCnt) tabCnt.textContent = String(enabledCount);
+
+  const activePipe = getLinkedActivePipeline();
+  const cancelBtn = $('btn-pipe-cancel');
+  if (cancelBtn) cancelBtn.disabled = !activePipe || activePipe.status !== 'running';
+}
+
+function getLinkedActivePipeline() {
+  const pipes = WB.queue?.pipelines || [];
+  if (WB.selectedPipelineRunId) {
+    const exact = pipes.find((p) => p.pipelineRunId === WB.selectedPipelineRunId);
+    if (exact) return exact;
+  }
+  return pipes.find((p) => p.status === 'running') || null;
+}
+
+function renderPipeBoard() {
+  syncPipeToolbar();
+  const host = $('pipe-board');
+  if (!host) return;
+
+  if (!PipeEditor.stages.length) {
+    host.innerHTML = `<div class="muted small" style="padding:18px;">파이프라인이 비어 있습니다. 상단 탭의 작업 타일에서 <strong>+ 파이프라인에 추가</strong>를 누르거나 좌측 <strong>프리셋</strong>을 선택하세요.</div>`;
+    return;
+  }
+
+  const linkedPipe = getLinkedActivePipeline();
+  const nodeStateMap = new Map();
+  if (linkedPipe && linkedPipe.name === PipeEditor.name) {
+    for (const n of linkedPipe.nodes || []) nodeStateMap.set(n.id, n);
+  }
+
+  const chunks = [];
+  chunks.push(`<div class="pipe-stage-gap" data-gap-idx="0" title="여기에 드롭해 첫 번째 스테이지 생성">+</div>`);
+
+  PipeEditor.stages.forEach((stage, sIdx) => {
+    const isSeq = stage.mode === 'sequential';
+    const stageEta = computeStageEtaSec(stage);
+    const cards = (stage.jobs || []).map((job, jIdx) => {
+      const live = nodeStateMap.get(job.id);
+      const spec = WB.stepMap.get(job.kind);
+      const jobEta = Number(WB.etaByKind[job.kind] ?? spec?.etaSec ?? 15);
+      const stCls = live ? `st-${live.status}` : '';
+      const disabledCls = job.enabled === false ? 'disabled' : '';
+      const liveBadge = live
+        ? `<span class="pill ${statusPillClass(live.status)}">${esc(statusLabelKo(live.status))}${live.elapsedSec ? ` ${fmtSec(live.elapsedSec)}` : ''}</span>`
+        : `<span class="pill nodot">${esc(spec?.category || 'step')}</span>`;
+      const etaLabel = live && live.status === 'running'
+        ? `경과 ${fmtSec(live.elapsedSec || 0)} / 예상 ~${fmtSec(jobEta)}`
+        : `예상 ~${fmtSec(jobEta)}`;
+      const logBtn = live?.jobId
+        ? `<button class="btn sm ghost" data-act="open-job-log" data-job-id="${esc(live.jobId)}" data-tip="이 스텝의 실시간 실행 로그를 Active Job 로그 탭에서 엽니다." type="button">로그</button>`
+        : '';
+      const seqArrow = isSeq && jIdx > 0 ? `<div class="pipe-seq-arrow">↓</div>` : '';
+
+      const tipText = [
+        spec?.description || '',
+        `Kind: ${job.kind}`,
+        `예상 소요: ~${fmtSec(jobEta)}`,
+        `Params: ${JSON.stringify(job.params || {})}`,
+      ].filter(Boolean).join('\n');
+
+      return `${seqArrow}
+        <div class="pipe-job-card ${stCls} ${disabledCls}" draggable="true" data-stage-idx="${sIdx}" data-job-idx="${jIdx}">
+          <div class="pipe-job-top">
+            <label class="pipe-job-label" style="cursor:pointer;">
+              <input type="checkbox" data-act="toggle-job" data-s="${sIdx}" data-j="${jIdx}" data-tip="체크 해제 시 이 스텝은 삭제되지 않고 실행에서만 건너뜁니다." ${job.enabled !== false ? 'checked' : ''}>
+              ${isSeq ? `<span class="pipe-seq-no">${jIdx + 1}</span>` : ''}
+              <span>${esc(job.label)}</span>
+              <span class="info-tip" tabindex="0" data-tip="${esc(tipText)}">ⓘ</span>
+            </label>
+            <button class="btn sm ghost" data-act="del-job" data-s="${sIdx}" data-j="${jIdx}" data-tip="이 작업을 현재 파이프라인에서 제거합니다." type="button" style="padding:1px 5px;">×</button>
+          </div>
+          <div class="pipe-job-params" data-tip="${esc(tipText)}">${esc(summarizeParams(job.params))}</div>
+          ${live ? `<div class="prog-track"><div class="prog-fill ${statusPillClass(live.status)}" style="width:${live.progressPct || 0}%"></div></div>` : ''}
+          <div class="pipe-job-foot">
+            <div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap;">
+              ${liveBadge}
+              <span class="small mono muted" data-tip="이 스텝의 예상 소요 시간입니다.">${esc(etaLabel)}</span>
+            </div>
+            <div style="display:flex;gap:4px;">
+              ${logBtn}
+              <button class="btn sm ghost" data-act="edit-job" data-s="${sIdx}" data-j="${jIdx}" data-tip="이 스텝의 표시 이름과 실행 파라미터(Ref, 대상, 카나리 비율 등)를 편집합니다." type="button">⚙ 편집</button>
+            </div>
+          </div>
+        </div>`;
+    }).join('');
+
+    chunks.push(`
+      <div class="pipe-stage-col" data-stage-idx="${sIdx}">
+        <div class="pipe-stage-head" draggable="true" data-stage-drag="${sIdx}" data-tip="드래그해 스테이지 실행 순서를 좌우로 재배치할 수 있습니다.">
+          <div class="pipe-stage-title">
+            <span class="muted">⋮⋮</span>
+            <span>Stage ${sIdx + 1}</span>
+            <span class="pill nodot info" data-tip="${isSeq ? '순차 스테이지 예상 소요 (활성 스텝 합계)' : '병렬 스테이지 예상 소요 (활성 스텝 최대값)'}">~${fmtSec(stageEta)}</span>
+          </div>
+          <div style="display:flex;gap:4px;align-items:center;">
+            <button class="pipe-mode-btn ${isSeq ? 'seq' : ''}" data-act="toggle-mode" data-s="${sIdx}" type="button" data-tip="${isSeq ? '현재 순차 실행(위→아래 차례대로 실행). 클릭하면 병렬 실행으로 전환합니다.' : '현재 병렬 실행(동시 실행). 클릭하면 순차 실행으로 전환합니다.'}">${isSeq ? '→ 순차' : '∥ 병렬'}</button>
+            <button class="btn sm ghost" data-act="del-stage" data-s="${sIdx}" type="button" data-tip="이 Stage 컬럼과 내부 작업을 모두 제거합니다." style="padding:1px 5px;">×</button>
+          </div>
+        </div>
+        <div class="pipe-jobs-list">${cards || '<div class="muted small" style="padding:8px;text-align:center;">여기로 작업 드롭</div>'}</div>
+      </div>
+    `);
+    chunks.push(`<div class="pipe-stage-gap" data-gap-idx="${sIdx + 1}" data-tip="작업 카드를 여기에 드롭하면 새 Stage 컬럼으로 분할 삽입됩니다.">${sIdx < PipeEditor.stages.length - 1 ? '→' : '+'}</div>`);
+  });
+
+  host.innerHTML = chunks.join('');
+  wirePipeBoardDnD(host);
+}
+
+function wirePipeBoardDnD(host) {
+  host.querySelectorAll('.pipe-job-card').forEach((card) => {
+    card.addEventListener('dragstart', (ev) => {
+      ev.stopPropagation();
+      PipeEditor.dragPayload = {
+        type: 'job',
+        fromStage: Number(card.dataset.stageIdx),
+        fromJob: Number(card.dataset.jobIdx),
+      };
+      ev.dataTransfer.effectAllowed = 'move';
+    });
+  });
+
+  host.querySelectorAll('.pipe-stage-head').forEach((head) => {
+    head.addEventListener('dragstart', (ev) => {
+      PipeEditor.dragPayload = {
+        type: 'stage',
+        fromStage: Number(head.dataset.stageDrag),
+      };
+      ev.dataTransfer.effectAllowed = 'move';
+    });
+  });
+
+  host.querySelectorAll('.pipe-stage-col').forEach((col) => {
+    col.addEventListener('dragover', (ev) => {
+      if (!PipeEditor.dragPayload) return;
+      ev.preventDefault();
+      col.classList.add('drag-over');
+    });
+    col.addEventListener('dragleave', () => col.classList.remove('drag-over'));
+    col.addEventListener('drop', (ev) => {
+      ev.preventDefault();
+      col.classList.remove('drag-over');
+      const d = PipeEditor.dragPayload;
+      PipeEditor.dragPayload = null;
+      if (!d) return;
+      const toStage = Number(col.dataset.stageIdx);
+      if (d.type === 'job') {
+        if (d.fromStage === toStage) return;
+        const [moved] = PipeEditor.stages[d.fromStage].jobs.splice(d.fromJob, 1);
+        if (!moved) return;
+        PipeEditor.stages[toStage].jobs.push(moved);
+        PipeEditor.stages = PipeEditor.stages.filter((s) => s.jobs.length > 0);
+        markPipeDirty(true);
+        renderPipeBoard();
+      } else if (d.type === 'stage' && d.fromStage !== toStage) {
+        const [movedStage] = PipeEditor.stages.splice(d.fromStage, 1);
+        PipeEditor.stages.splice(toStage, 0, movedStage);
+        markPipeDirty(true);
+        renderPipeBoard();
+      }
+    });
+  });
+
+  host.querySelectorAll('.pipe-stage-gap').forEach((gap) => {
+    gap.addEventListener('dragover', (ev) => {
+      if (!PipeEditor.dragPayload) return;
+      ev.preventDefault();
+      gap.classList.add('drag-over');
+    });
+    gap.addEventListener('dragleave', () => gap.classList.remove('drag-over'));
+    gap.addEventListener('drop', (ev) => {
+      ev.preventDefault();
+      gap.classList.remove('drag-over');
+      const d = PipeEditor.dragPayload;
+      PipeEditor.dragPayload = null;
+      if (!d) return;
+      let insertIdx = Number(gap.dataset.gapIdx);
+      if (d.type === 'job') {
+        const src = PipeEditor.stages[d.fromStage];
+        const [moved] = src.jobs.splice(d.fromJob, 1);
+        if (!moved) return;
+        PipeEditor.stages.splice(insertIdx, 0, {
+          id: `st${++PipeEditor.stageSeq}`,
+          mode: 'parallel',
+          jobs: [moved],
+        });
+        PipeEditor.stages = PipeEditor.stages.filter((s) => s.jobs.length > 0);
+        markPipeDirty(true);
+        renderPipeBoard();
+      } else if (d.type === 'stage') {
+        const [movedStage] = PipeEditor.stages.splice(d.fromStage, 1);
+        if (d.fromStage < insertIdx) insertIdx--;
+        PipeEditor.stages.splice(insertIdx, 0, movedStage);
+        markPipeDirty(true);
+        renderPipeBoard();
+      }
+    });
+  });
+}
+
+function openStepEditModal(sIdx, jIdx) {
+  const job = PipeEditor.stages[sIdx]?.jobs?.[jIdx];
+  if (!job) return;
+  const spec = WB.stepMap.get(job.kind);
+  PipeEditor.editingRef = { sIdx, jIdx };
+  $('step-edit-title').textContent = `스텝 파라미터 편집 — ${spec?.shortLabel || job.kind}`;
+  const body = $('step-edit-body');
+
+  const fields = [];
+  fields.push(`
+    <div class="field">
+      <label for="se-label">작업 표시 이름</label>
+      <input type="text" id="se-label" value="${esc(job.label)}">
+    </div>
+  `);
+
+  for (const f of spec?.paramSchema || []) {
+    const val = job.params?.[f.key] ?? spec?.defaultParams?.[f.key] ?? '';
+    if (f.type === 'boolean') {
+      fields.push(`
+        <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+          <input type="checkbox" data-se-key="${esc(f.key)}" data-se-type="boolean" ${val ? 'checked' : ''}>
+          <span>${esc(f.label)}</span>
+        </label>
+      `);
+    } else if (f.type === 'select') {
+      const opts = (f.options || []).map((o) => `<option value="${esc(o)}" ${String(val) === String(o) ? 'selected' : ''}>${esc(o)}</option>`).join('');
+      fields.push(`
+        <div class="field">
+          <label>${esc(f.label)}</label>
+          <select data-se-key="${esc(f.key)}" data-se-type="select">${opts}</select>
+        </div>
+      `);
+    } else {
+      fields.push(`
+        <div class="field">
+          <label>${esc(f.label)}</label>
+          <input type="${f.type === 'number' ? 'number' : 'text'}" data-se-key="${esc(f.key)}" data-se-type="${esc(f.type)}" value="${esc(val)}" placeholder="${esc(f.placeholder || '')}">
+        </div>
+      `);
+    }
+  }
+  body.innerHTML = fields.join('');
+  $('step-edit-modal')?.showModal();
+}
+
+function saveStepEditModal() {
+  const ref = PipeEditor.editingRef;
+  if (!ref) return;
+  const job = PipeEditor.stages[ref.sIdx]?.jobs?.[ref.jIdx];
+  if (!job) return;
+  const lbl = $('se-label')?.value?.trim();
+  if (lbl) job.label = lbl;
+  document.querySelectorAll('#step-edit-body [data-se-key]').forEach((el) => {
+    const k = el.dataset.seKey;
+    const t = el.dataset.seType;
+    if (t === 'boolean') job.params[k] = Boolean(el.checked);
+    else if (t === 'number') job.params[k] = Number(el.value);
+    else job.params[k] = el.value;
+  });
+  markPipeDirty(true);
+  renderPipeBoard();
+  $('step-edit-modal')?.close();
+  showSnackbar(`'${job.label}' 파라미터 반영됨`);
+}
+
+async function runCurrentPipeline() {
+  if (!PipeEditor.stages.length) {
+    showSnackbar('실행할 파이프라인 작업이 없습니다.');
+    return;
+  }
+  const releaseSteps = [];
+  const devDeploySteps = [];
+  for (const st of PipeEditor.stages) {
+    for (const j of st.jobs || []) {
+      if (j.enabled === false) continue;
+      if (isReleaseStep(j.kind, j.params)) releaseSteps.push(j.label || j.kind);
+      else if (isDevDeployStep(j.kind, j.params)) devDeploySteps.push(j.label || j.kind);
+    }
+  }
+  const exec = async () => {
+    try {
+      const nodes = stagesToBackendNodes(PipeEditor.stages);
+      const res = await apiJson('/api/pipelines/run', {
+        method: 'POST',
+        body: JSON.stringify({
+          name: PipeEditor.name || '커스텀 파이프라인',
+          nodes,
+          failFast: PipeEditor.failFast,
+          dryRun: WB.dryRun,
+          maxParallel: 4,
+        }),
+      });
+      WB.selectedPipelineRunId = res.pipeline.pipelineRunId;
+      setActiveDock('jobs');
+      showSnackbar(`${WB.dryRun ? '[Dry-Run] ' : ''}파이프라인 '${res.pipeline.name}' 실행 시작`, '편집기 보기', () => setActiveDock('pipeline'));
+      await refreshAll(false);
+    } catch (err) {
+      showSnackbar(`파이프라인 실행 실패: ${err.message}`, null, null, 5000);
+    }
+  };
+  if (releaseSteps.length > 0) {
+    openReleaseGuardModal({
+      title: `파이프라인 '${PipeEditor.name}'`,
+      track: 'release',
+      isPipeline: true,
+      releaseStepLabels: releaseSteps,
+      onConfirm: exec,
+    });
+  } else if (devDeploySteps.length > 0) {
+    openReleaseGuardModal({
+      title: `파이프라인 '${PipeEditor.name}'`,
+      track: 'dev',
+      isPipeline: true,
+      releaseStepLabels: devDeploySteps,
+      onConfirm: exec,
+    });
+  } else {
+    await exec();
+  }
+}
+
+async function saveCurrentPreset() {
+  try {
+    const name = ($('pipe-name-input')?.value || PipeEditor.name || '').trim();
+    if (!name) return showSnackbar('프리셋 이름을 입력하세요.');
+    PipeEditor.name = name;
+    const res = await apiJson('/api/presets', {
+      method: 'POST',
+      body: JSON.stringify({
+        id: PipeEditor.presetId || undefined,
+        name,
+        failFast: PipeEditor.failFast,
+        stages: PipeEditor.stages,
+      }),
+    });
+    WB.presets = res.presets || WB.presets;
+    PipeEditor.presetId = res.saved?.id || '';
+    markPipeDirty(false);
+    syncPipeToolbar();
+    showSnackbar(`프리셋 '${name}' 저장 완료`);
+  } catch (err) {
+    showSnackbar(`프리셋 저장 실패: ${err.message}`);
+  }
+}
+
+async function deleteCurrentPreset() {
+  if (!PipeEditor.presetId) return showSnackbar('삭제할 저장된 프리셋이 선택되지 않았습니다.');
+  try {
+    const res = await apiJson(`/api/presets/${encodeURIComponent(PipeEditor.presetId)}`, { method: 'DELETE' });
+    WB.presets = res.presets || [];
+    PipeEditor.presetId = '';
+    syncPipeToolbar();
+    showSnackbar('프리셋이 삭제(또는 숨김 처리)되었습니다.');
+  } catch (err) {
+    showSnackbar(`프리셋 삭제 실패: ${err.message}`);
+  }
+}
+
+async function resetBuiltinPresets() {
+  try {
+    const res = await apiJson('/api/presets/reset', { method: 'POST', body: '{}' });
+    WB.presets = res.presets || [];
+    if (WB.presets.length) loadPresetIntoEditor(WB.presets[0].id, false);
+    showSnackbar('기본 내장 프리셋 8종이 복원되었습니다.');
+  } catch (err) {
+    showSnackbar(`기본 복원 실패: ${err.message}`);
+  }
+}
+
+function wirePipeEditorEvents() {
+  $('pipe-preset-select')?.addEventListener('change', (ev) => {
+    if (ev.target.value) loadPresetIntoEditor(ev.target.value, true);
+  });
+  $('pipe-name-input')?.addEventListener('input', (ev) => {
+    PipeEditor.name = ev.target.value;
+    markPipeDirty(true);
+  });
+  $('pipe-failfast-check')?.addEventListener('change', (ev) => {
+    PipeEditor.failFast = Boolean(ev.target.checked);
+    markPipeDirty(true);
+  });
+  $('btn-pipe-save')?.addEventListener('click', saveCurrentPreset);
+  $('btn-pipe-delete')?.addEventListener('click', deleteCurrentPreset);
+  $('btn-pipe-reset-builtins')?.addEventListener('click', resetBuiltinPresets);
+  $('btn-pipe-run')?.addEventListener('click', runCurrentPipeline);
+  $('btn-pipe-cancel')?.addEventListener('click', async () => {
+    const active = getLinkedActivePipeline();
+    if (!active) return;
+    await apiJson(`/api/pipelines/${encodeURIComponent(active.pipelineRunId)}/cancel`, { method: 'POST', body: '{}' });
+    showSnackbar(`파이프라인 '${active.name}' 취소 요청됨`);
+    await refreshAll(false);
+  });
+  $('btn-pipe-add-stage')?.addEventListener('click', () => {
+    PipeEditor.stages.push({ id: `st${++PipeEditor.stageSeq}`, mode: 'parallel', jobs: [] });
+    markPipeDirty(true);
+    renderPipeBoard();
+  });
+  $('btn-pipe-clear')?.addEventListener('click', () => {
+    PipeEditor.presetId = '';
+    PipeEditor.name = '새 파이프라인';
+    PipeEditor.stages = [];
+    markPipeDirty(true);
+    renderPipeBoard();
+  });
+
+  $('pipe-board')?.addEventListener('click', (ev) => {
+    const target = ev.target.closest('[data-act]');
+    if (!target) return;
+    const act = target.dataset.act;
+    const s = Number(target.dataset.s);
+    const j = Number(target.dataset.j);
+    if (act === 'toggle-mode') {
+      const st = PipeEditor.stages[s];
+      if (!st) return;
+      st.mode = st.mode === 'sequential' ? 'parallel' : 'sequential';
+      markPipeDirty(true);
+      renderPipeBoard();
+    } else if (act === 'del-stage') {
+      PipeEditor.stages.splice(s, 1);
+      markPipeDirty(true);
+      renderPipeBoard();
+    } else if (act === 'del-job') {
+      PipeEditor.stages[s]?.jobs?.splice(j, 1);
+      PipeEditor.stages = PipeEditor.stages.filter((st) => st.jobs.length > 0);
+      markPipeDirty(true);
+      renderPipeBoard();
+    } else if (act === 'toggle-job') {
+      const job = PipeEditor.stages[s]?.jobs?.[j];
+      if (job) {
+        job.enabled = Boolean(target.checked);
+        markPipeDirty(true);
+        renderPipeBoard();
+      }
+    } else if (act === 'edit-job') {
+      openStepEditModal(s, j);
+    } else if (act === 'open-job-log') {
+      openJobLogViewer(target.dataset.jobId);
+    }
+  });
+
+  $('btn-step-edit-close')?.addEventListener('click', () => $('step-edit-modal')?.close());
+  $('btn-step-edit-cancel')?.addEventListener('click', () => $('step-edit-modal')?.close());
+  $('btn-step-edit-save')?.addEventListener('click', saveStepEditModal);
+
+  $('btn-dup-close')?.addEventListener('click', () => $('pipe-dup-modal')?.close());
+  $('btn-dup-cancel')?.addEventListener('click', () => $('pipe-dup-modal')?.close());
+  $('btn-dup-force')?.addEventListener('click', () => {
+    $('pipe-dup-modal')?.close();
+    if (PipeEditor.pendingDup) {
+      const { kind, params, label } = PipeEditor.pendingDup;
+      PipeEditor.pendingDup = null;
+      addJobToPipeline(kind, params, label, { forceDuplicate: true });
+    }
+  });
+}
+
+
+// === js/03_job_queue.js ===
+// PlayHub DevOps Workbench — Job Queue, Run History & Live Filtered Log Viewer
+// Mirrors OVDR Workbench 01_core_bridge.js queue & log filter architecture.
+
+function matchesJobFilter(status) {
+  const f = WB.jobFilter;
+  if (f === 'all') return true;
+  if (f === 'running') return status === 'running' || status === 'queued' || status === 'pending';
+  return status === f;
+}
+
+function renderJobQueue() {
+  const listEl = $('jq-list');
+  if (!listEl) return;
+
+  const jobs = WB.queue?.jobs || [];
+  const pipelines = WB.queue?.pipelines || [];
+  const standaloneJobs = jobs.filter((j) => !j.pipelineRunId);
+
+  // Update badge & spinner indicator
+  const runningCount = Number(WB.queue?.runningCount || 0) + Number(WB.queue?.runningPipelineCount || 0);
+  const badge = $('jobs-tab-badge');
+  if (badge) badge.textContent = String(pipelines.length + standaloneJobs.length);
+  const ind = $('jobs-tab-ind');
+  if (ind) ind.className = runningCount > 0 ? 'ltab-ind busy' : 'ltab-ind';
+
+  // Filter counts across top-level entries (pipelines + standalone jobs)
+  const topStatuses = [
+    ...pipelines.map((p) => p.status),
+    ...standaloneJobs.map((j) => j.status),
+  ];
+  const cnt = { all: topStatuses.length, running: 0, succeeded: 0, failed: 0, cancelled: 0 };
+  for (const s of topStatuses) {
+    if (s === 'running' || s === 'queued') cnt.running++;
+    else if (s === 'succeeded') cnt.succeeded++;
+    else if (s === 'failed') cnt.failed++;
+    else if (s === 'cancelled') cnt.cancelled++;
+  }
+  for (const [k, v] of Object.entries(cnt)) {
+    const el = $(`jf-cnt-${k}`);
+    if (el) el.textContent = String(v);
+  }
+
+  const q = (WB.jobSearch || '').trim().toLowerCase();
+  const entries = [];
+
+  for (const p of pipelines) {
+    if (!matchesJobFilter(p.status)) continue;
+    if (q) {
+      const hay = `${p.name} ${p.pipelineRunId} ${(p.nodes || []).map((n) => `${n.label} ${n.kind}`).join(' ')}`.toLowerCase();
+      if (!hay.includes(q)) continue;
+    }
+    entries.push({ type: 'pipeline', ts: p.createdAt || '', item: p });
+  }
+
+  const filteredStandalone = standaloneJobs.filter((j) => {
+    if (!matchesJobFilter(j.status)) return false;
+    if (!q) return true;
+    return `${j.label} ${j.kind} ${j.jobId} ${j.stage || ''}`.toLowerCase().includes(q);
+  });
+
+  if (filteredStandalone.length) {
+    entries.push({
+      type: 'standalone-group',
+      ts: filteredStandalone[0].createdAt || '',
+      items: filteredStandalone,
+    });
+  }
+
+  entries.sort((a, b) => String(b.ts).localeCompare(String(a.ts)));
+
+  if (!entries.length) {
+    listEl.innerHTML = `<div class="muted small" style="padding:14px;">표시할 작업 이력이 없습니다. 우측 상단의 <strong>⚡ DAG 스모크</strong>로 파이프라인 실행·로그·히스토리를 즉시 테스트해 보세요.</div>`;
+    return;
+  }
+
+  // Preserve open state across refreshes
+  const openIds = new Set();
+  listEl.querySelectorAll('details.jq-run-group[open]').forEach((d) => {
+    if (d.dataset.gid) openIds.add(d.dataset.gid);
+  });
+
+  const html = entries.map((entry, idx) => {
+    if (entry.type === 'pipeline') {
+      const p = entry.item;
+      const gid = p.pipelineRunId;
+      const isOpen = openIds.size ? openIds.has(gid) : idx === 0 || p.status === 'running';
+      const stagesMap = new Map();
+      for (const n of p.nodes || []) {
+        const sIdx = Number.isInteger(n.uiStage) ? n.uiStage : Number.isInteger(n.stageIndex) ? n.stageIndex : 0;
+        if (!stagesMap.has(sIdx)) stagesMap.set(sIdx, []);
+        stagesMap.get(sIdx).push(n);
+      }
+      let pipeEtaTotal = 0;
+      const laneHtml = [...stagesMap.entries()].sort((a, b) => a[0] - b[0]).map(([sIdx, nodes], colPos, arr) => {
+        const isSeqStage = nodes.some((n) => n.stageMode === 'sequential');
+        const enabledEtas = nodes.filter((n) => n.enabled !== false).map((n) => Number(WB.etaByKind[n.kind] ?? 15));
+        const stageEta = enabledEtas.length ? Math.round(isSeqStage ? enabledEtas.reduce((a, b) => a + b, 0) : Math.max(...enabledEtas)) : 0;
+        pipeEtaTotal += stageEta;
+        const cards = nodes.map((n) => {
+          const nEta = Number(WB.etaByKind[n.kind] ?? 15);
+          const remSec = n.status === 'running' ? Math.max(0, Math.round(nEta - Number(n.elapsedSec || 0))) : null;
+          const timeStr = n.status === 'running'
+            ? `경과 ${fmtSec(n.elapsedSec || 0)} · 예상 ~${fmtSec(nEta)}${remSec > 0 ? ` (남은 ~${fmtSec(remSec)})` : ''}`
+            : n.elapsedSec
+              ? `소요 ${fmtSec(n.elapsedSec)} · 예상 ~${fmtSec(nEta)}`
+              : `예상 ~${fmtSec(nEta)}`;
+          return `
+          <div class="pipe-job-card st-${esc(n.status)} ${n.enabled === false ? 'disabled' : ''}" style="cursor:default;">
+            <div class="pipe-job-top">
+              <span class="pipe-job-label">${esc(n.label)}</span>
+              <span class="pill ${statusPillClass(n.status)}">${esc(statusLabelKo(n.status))}</span>
+            </div>
+            <div class="pipe-job-params">${esc(n.stage || '')} · ${esc(timeStr)}</div>
+            <div class="prog-track"><div class="prog-fill ${statusPillClass(n.status)}" style="width:${n.progressPct || 0}%"></div></div>
+            <div class="pipe-job-foot">
+              <span class="small mono muted">${esc(n.kind)}</span>
+              <div style="display:flex;gap:4px;">
+                ${n.jobId ? `<button class="btn sm ghost" data-jq="log" data-id="${esc(n.jobId)}" data-tip="이 스텝의 전체 출력 로그를 Active Job 로그 탭에서 확인합니다." type="button">로그</button>` : ''}
+                ${n.jobId && (n.status === 'running' || n.status === 'queued') ? `<button class="btn sm err" data-jq="cancel-job" data-id="${esc(n.jobId)}" data-mutating="1" data-tip="실행 중인 이 스텝 프로세스를 즉시 중단합니다." type="button">취소</button>` : ''}
+              </div>
+            </div>
+          </div>
+        `;
+        }).join('');
+        return `
+          <div class="pipe-stage-col" style="flex:1 1 200px;min-width:180px;">
+            <div class="pipe-stage-title" style="padding-bottom:4px;border-bottom:1px solid var(--bd-1);justify-content:space-between;">
+              <span>Stage ${sIdx + 1} (${isSeqStage ? '순차' : '병렬'})</span>
+              <span class="pill nodot info" data-tip="Stage ${sIdx + 1} 예상 소요 시간">예상 ~${fmtSec(stageEta)}</span>
+            </div>
+            <div class="pipe-jobs-list">${cards}</div>
+          </div>
+          ${colPos < arr.length - 1 ? '<div class="pipe-stage-gap" style="min-height:36px;">→</div>' : ''}
+        `;
+      }).join('');
+
+      return `
+        <details class="jq-run-group" data-gid="${esc(gid)}" ${isOpen ? 'open' : ''}>
+          <summary>
+            <div class="jq-run-meta">
+              ${p.status === 'running' ? '<span class="ltab-ind busy"></span>' : ''}
+              <span class="pill ${statusPillClass(p.status)}">${esc(statusLabelKo(p.status))}</span>
+              <strong>${esc(p.name)}</strong>
+              <span class="pill nodot ${p.dryRun ? 'ok' : 'err'}">${p.dryRun ? 'Dry-Run' : 'LIVE'}</span>
+              <span class="small mono muted">${p.completedCount}/${p.enabledCount} 작업 · 소요 ${fmtSec(p.elapsedSec)} / 예상 ~${fmtSec(pipeEtaTotal)} · ${fmtTimeShort(p.createdAt)}</span>
+            </div>
+            <div class="jq-run-actions">
+              <button class="btn sm" data-jq="inspect-pipe" data-id="${esc(gid)}" data-tip="이 히스토리 실행의 스테이지·노드 구성을 [파이프라인 편집기]로 복원해 수정하거나 다시 실행합니다." type="button">파이프라인 보기</button>
+              <button class="btn sm" data-jq="retry-pipe" data-id="${esc(gid)}" data-mutating="1" data-tip="현재 상단 Dry-Run/LIVE 모드로 이 파이프라인을 동일 구성으로 재실행합니다." type="button">재실행</button>
+              ${p.status === 'running' ? `<button class="btn sm err" data-jq="cancel-pipe" data-id="${esc(gid)}" data-mutating="1" data-tip="실행 중인 파이프라인과 모든 하위 작업을 즉시 취소합니다." type="button">전체 취소</button>` : ''}
+            </div>
+          </summary>
+          <div class="prog-track"><div class="prog-fill ${statusPillClass(p.status)}" style="width:${p.progressPct || 0}%"></div></div>
+          <div class="jq-run-lane"><div class="pipe-stages-host">${laneHtml}</div></div>
+        </details>
+      `;
+    }
+
+    // Standalone jobs group
+    const gid = 'standalone-jobs';
+    const isOpen = openIds.size ? openIds.has(gid) : idx === 0;
+    const cards = entry.items.map((j) => {
+      const jEta = Number(WB.etaByKind[j.kind] ?? 15);
+      return `
+      <div class="pipe-job-card st-${esc(j.status)}" style="cursor:default;">
+        <div class="pipe-job-top">
+          <span class="pipe-job-label">${esc(j.label)}</span>
+          <span class="pill ${statusPillClass(j.status)}">${esc(statusLabelKo(j.status))}</span>
+        </div>
+        <div class="pipe-job-params">${esc(j.stage || '')} · ${j.elapsedSec == null ? "" : "소요 " + fmtSec(j.elapsedSec) + " · "}${j.kind.startsWith("game-") ? "" : "예상 ~" + fmtSec(jEta) + " · "}${fmtTimeShort(j.createdAt)}</div>
+        <div class="prog-track"><div class="prog-fill ${statusPillClass(j.status)}" style="width:${j.progressPct || 0}%"></div></div>
+        <div class="pipe-job-foot">
+          <span class="pill nodot ${j.dryRun ? 'ok' : 'err'}">${j.dryRun ? 'Dry-Run' : 'LIVE'}</span>
+          <div style="display:flex;gap:4px;">
+            <button class="btn sm ghost" data-jq="log" data-id="${esc(j.jobId)}" data-tip="이 단독 작업의 로그를 Active Job 로그 탭에서 확인합니다." type="button">로그</button>
+            <button class="btn sm ghost" data-jq="retry-job" data-id="${esc(j.jobId)}" data-mutating="1" data-tip="현재 상단 Dry-Run/LIVE 모드로 이 작업을 동일 파라미터로 재실행합니다." type="button">재실행</button>
+            ${(j.status === 'running' || j.status === 'queued') ? `<button class="btn sm err" data-jq="cancel-job" data-id="${esc(j.jobId)}" data-mutating="1" data-tip="실행 중인 이 작업을 즉시 취소합니다." type="button">취소</button>` : ''}
+          </div>
+        </div>
+      </div>
+    `;
+    }).join('');
+
+    return `
+      <details class="jq-run-group" data-gid="${gid}" ${isOpen ? 'open' : ''}>
+        <summary>
+          <div class="jq-run-meta">
+            <span class="pill nodot">단독 실행 작업</span>
+            <strong>${entry.items.length}건</strong>
+          </div>
+        </summary>
+        <div class="jq-standalone-grid">${cards}</div>
+      </details>
+    `;
+  }).join('');
+
+  listEl.innerHTML = html;
+  applyReadOnlyGuards();
+}
+
+async function openJobLogViewer(jobId) {
+  if (!jobId) return;
+  WB.selectedJobId = jobId;
+  setActiveDock('active-log');
+  const job = (WB.queue?.jobs || []).find((j) => j.jobId === jobId);
+  const titleEl = $('active-log-title');
+  if (titleEl) {
+    titleEl.textContent = job ? `${job.label} (${job.jobId})` : jobId;
+  }
+  const ind = $('log-tab-ind');
+  if (ind) ind.className = job && job.status === 'running' ? 'ltab-ind busy' : 'ltab-ind';
+
+  try {
+    const data = await apiJson(`/api/jobs/${encodeURIComponent(jobId)}/logs?tail=500`);
+    WB.activeLogLines = Array.isArray(data.lines) ? data.lines : [];
+    renderFilteredLogs();
+  } catch (err) {
+    WB.activeLogLines = [`ERROR: 로그 로드 실패 — ${err.message}`];
+    renderFilteredLogs();
+  }
+}
+
+function appendLiveSseLogLine(line) {
+  WB.activeLogLines.push(String(line));
+  if (WB.activeLogLines.length > 600) WB.activeLogLines.shift();
+  renderFilteredLogs();
+}
+
+function renderFilteredLogs() {
+  const view = $('log-view');
+  const cnt = $('log-filter-count');
+  const searchInp = $('log-search-input');
+  if (!view) return;
+
+  let lines = WB.activeLogLines || [];
+  if (WB.logPreset === 'error') {
+    lines = lines.filter((l) => /error|fail|fatal|exception|assert/i.test(l));
+  } else if (WB.logPreset === 'warn') {
+    lines = lines.filter((l) => /error|fail|fatal|warn|exception/i.test(l));
+  } else if (WB.logPreset === 'gha') {
+    lines = lines.filter((l) => /github-actions|workflow|gh\s/i.test(l));
+  } else if (WB.logPreset === 'deploy') {
+    lines = lines.filter((l) => /cloudrun|deploy|stage|canary|rollback|live-smoke|preview/i.test(l));
+  }
+
+  let rx = null;
+  if (WB.logSearch.trim()) {
+    try {
+      rx = new RegExp(WB.logSearch.trim(), 'i');
+      searchInp?.classList.remove('log-search-invalid');
+    } catch {
+      searchInp?.classList.add('log-search-invalid');
+    }
+  } else {
+    searchInp?.classList.remove('log-search-invalid');
+  }
+  if (rx) lines = lines.filter((l) => rx.test(l));
+
+  if (cnt) cnt.textContent = `${lines.length} / ${WB.activeLogLines.length} lines`;
+  if (!lines.length) {
+    view.textContent = WB.selectedJobId ? '(필터 조건에 일치하는 로그 라인이 없습니다)' : '작업 큐에서 [로그]를 클릭하면 실시간 스트리밍 로그가 여기에 표시됩니다.';
+    return;
+  }
+
+  view.innerHTML = lines.map((l) => {
+    const cls = /error|fail|fatal/i.test(l) ? 'log-line-err' : /warn/i.test(l) ? 'log-line-warn' : /pass|completed|ready|ok/i.test(l) ? 'log-line-ok' : '';
+    return cls ? `<span class="${cls}">${esc(l)}</span>` : esc(l);
+  }).join('\n');
+
+  if (WB.logAutoScroll) {
+    view.scrollTop = view.scrollHeight;
+  }
+}
+
+function copyErrorLinesWithContext() {
+  const all = WB.activeLogLines || [];
+  const picked = new Set();
+  all.forEach((line, idx) => {
+    if (/error|fail|fatal|warn|exception|assert/i.test(line)) {
+      if (idx > 0) picked.add(idx - 1);
+      picked.add(idx);
+      if (idx + 1 < all.length) picked.add(idx + 1);
+    }
+  });
+  const text = [...picked].sort((a, b) => a - b).map((i) => all[i]).join('\n');
+  if (!text) return showSnackbar('복사할 오류/경고 구간이 없습니다.');
+  navigator.clipboard?.writeText(text).then(
+    () => showSnackbar(`오류/경고 구간 ${picked.size}줄 복사 완료`),
+    () => showSnackbar('클립보드 복사에 실패했습니다.'),
+  );
+}
+
+function wireJobQueueEvents() {
+  $('jobs-filter-chips')?.addEventListener('click', (ev) => {
+    const chip = ev.target.closest('[data-jfilter]');
+    if (!chip) return;
+    WB.jobFilter = chip.dataset.jfilter;
+    document.querySelectorAll('#jobs-filter-chips .filter-chip').forEach((c) => {
+      c.classList.toggle('active', c.dataset.jfilter === WB.jobFilter);
+    });
+    renderJobQueue();
+  });
+
+  $('jobs-search-input')?.addEventListener('input', (ev) => {
+    WB.jobSearch = ev.target.value;
+    renderJobQueue();
+  });
+
+  $('btn-jobs-expand')?.addEventListener('click', () => {
+    document.querySelectorAll('#jq-list details.jq-run-group').forEach((d) => { d.open = true; });
+  });
+  $('btn-jobs-collapse')?.addEventListener('click', () => {
+    document.querySelectorAll('#jq-list details.jq-run-group').forEach((d) => { d.open = false; });
+  });
+  $('btn-jobs-refresh')?.addEventListener('click', () => refreshAll(true));
+
+  $('btn-jobs-smoke')?.addEventListener('click', async () => {
+    const smokePreset = WB.presets.find((p) => p.id === 'p08_workbench_dag_smoke');
+    if (!smokePreset) return showSnackbar('스모크 프리셋을 찾을 수 없습니다.');
+    const nodes = stagesToBackendNodes(smokePreset.stages);
+    const res = await apiJson('/api/pipelines/run', {
+      method: 'POST',
+      body: JSON.stringify({
+        name: smokePreset.name,
+        nodes,
+        failFast: true,
+        dryRun: true,
+        maxParallel: 4,
+      }),
+    });
+    WB.selectedPipelineRunId = res.pipeline.pipelineRunId;
+    showSnackbar('DAG 스모크 파이프라인(3-Stage 병렬·순차) 실행 시작');
+    await refreshAll(false);
+  });
+
+  $('jq-list')?.addEventListener('click', async (ev) => {
+    const btn = ev.target.closest('[data-jq]');
+    if (!btn) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    const act = btn.dataset.jq;
+    const id = btn.dataset.id;
+    try {
+      if (act === 'log') {
+        await openJobLogViewer(id);
+      } else if (act === 'inspect-pipe') {
+        loadPipelineRunIntoEditor(id);
+      } else if (act === 'cancel-job') {
+        await apiJson(`/api/jobs/${encodeURIComponent(id)}/cancel`, { method: 'POST', body: '{}' });
+        showSnackbar('작업 취소 요청됨');
+        await refreshAll(false);
+      } else if (act === 'cancel-pipe') {
+        await apiJson(`/api/pipelines/${encodeURIComponent(id)}/cancel`, { method: 'POST', body: '{}' });
+        showSnackbar('파이프라인 전체 취소 요청됨');
+        await refreshAll(false);
+      } else if (act === 'retry-job') {
+        await apiJson(`/api/jobs/${encodeURIComponent(id)}/retry`, { method: 'POST', body: JSON.stringify({ dryRun: WB.dryRun }) });
+        showSnackbar('작업을 재실행합니다.');
+        await refreshAll(false);
+      } else if (act === 'retry-pipe') {
+        const res = await apiJson(`/api/pipelines/${encodeURIComponent(id)}/retry`, { method: 'POST', body: JSON.stringify({ dryRun: WB.dryRun }) });
+        WB.selectedPipelineRunId = res.pipeline.pipelineRunId;
+        showSnackbar('파이프라인을 재실행합니다.');
+        await refreshAll(false);
+      }
+    } catch (err) {
+      showSnackbar(`요청 실패: ${err.message}`);
+    }
+  });
+
+  // Log Filter Bar
+  $('log-filter-bar')?.addEventListener('click', (ev) => {
+    const chip = ev.target.closest('[data-lpreset]');
+    if (!chip) return;
+    WB.logPreset = chip.dataset.lpreset;
+    document.querySelectorAll('#log-filter-bar .filter-chip').forEach((c) => {
+      c.classList.toggle('active', c.dataset.lpreset === WB.logPreset);
+    });
+    renderFilteredLogs();
+  });
+
+  $('log-search-input')?.addEventListener('input', (ev) => {
+    WB.logSearch = ev.target.value;
+    renderFilteredLogs();
+  });
+
+  $('btn-log-autoscroll')?.addEventListener('click', () => {
+    WB.logAutoScroll = !WB.logAutoScroll;
+    $('btn-log-autoscroll').textContent = WB.logAutoScroll ? '자동 스크롤 ON' : '자동 스크롤 OFF';
+  });
+
+  $('btn-log-copy-errors')?.addEventListener('click', copyErrorLinesWithContext);
+}
+
+
+// === js/04_panels_and_boot.js ===
+// PlayHub DevOps Workbench — Panels Renderer, Dual-Action Tiles, Splitter & Boot
+
+const CLOUD_BUILD_KINDS = [
+  'gha_daily_ci',
+  'gha_fast_gate',
+  'gha_aos_build',
+  'gha_ios_build',
+  'gha_linux_ds',
+  'gcp_cloudbuild_daily',
+  'preflight_gate',
+  'deterministic_ci',
+];
+
+const DEV_DEPLOY_CARDS = [
+  { kind: 'cloudrun_deploy_dev', track: 'dev', stepBadge: 'DEV 1단계', title: 'Dev 스테이지 배포 (빌드 · 0% 슬롯)', envOverride: {} },
+  { kind: 'cloudrun_publish_stage', track: 'dev', stepBadge: 'DEV 2단계', title: 'Dev 라이브 카나리 / 100% 전환', envOverride: {} },
+  { kind: 'cloudrun_rollback', track: 'dev', stepBadge: 'DEV 3단계', title: 'Dev 1초 즉시 롤백', envOverride: { rollback_env: 'dev' } },
+  { kind: 'local_preview_start', track: 'dev', stepBadge: 'DEV 보조', title: '로컬 격리 프리뷰 (:18280)', envOverride: {} },
+  { kind: 'cloudrun_prune_ar', track: 'dev', stepBadge: 'DEV 정리', title: 'Artifact Registry 오래된 태그 정리', envOverride: {} },
+];
+
+const RELEASE_DEPLOY_CARDS = [
+  { kind: 'cloudrun_deploy_release_stage', track: 'release', stepBadge: 'RELEASE 1단계', title: 'Release 스테이지 배포 (0% stage 슬롯)', envOverride: {} },
+  { kind: 'cloudrun_publish_release_stage', track: 'release', stepBadge: 'RELEASE 2단계', title: 'Release 라이브 카나리 / 100% 전환', envOverride: {} },
+  { kind: 'cloudrun_rollback', track: 'release', stepBadge: 'RELEASE 3단계', title: 'Release 1초 즉시 롤백', envOverride: { rollback_env: 'live' } },
+  { kind: 'cloudrun_deploy_vm', track: 'release', stepBadge: 'RELEASE 보조', title: 'Single-VM 프로덕션 배포', envOverride: {} },
+  { kind: 'cloudrun_prune_ar', track: 'release', stepBadge: 'RELEASE 정리', title: 'Artifact Registry 오래된 태그 정리', envOverride: {} },
+];
+
+function collectParamsForKind(kind) {
+  const ref = WB.globalRef || 'PlayHub-Platform';
+  switch (kind) {
+    case 'gha_daily_ci':
+      return {
+        ref,
+        upload_gcs: Boolean($('cb-upload-gcs')?.checked),
+        skip_stages: $('cb-skip-stages')?.value?.trim() || '',
+        waitForCompletion: false,
+      };
+    case 'gha_aos_build':
+      return {
+        ref,
+        config: $('cb-aos-config')?.value || 'test',
+        distribute_app_tester: Boolean($('cb-aos-distribute')?.checked),
+        tester_groups: $('cb-aos-groups')?.value?.trim() || 'internal-qa',
+        release_notes: $('cb-aos-notes')?.value?.trim() || '',
+        waitForCompletion: false,
+      };
+    case 'gha_fast_gate':
+    case 'gha_ios_build':
+    case 'gha_linux_ds':
+      return { ref, waitForCompletion: false };
+    case 'gcp_cloudbuild_daily':
+      return { ref, project: 'playhub-dev-2611', region: 'us-west1', archiveBucket: 'playhub-daily-ci-2611', deployDevTag: false };
+    case 'preflight_gate':
+      return { branch: WB.monitor?.git?.branch || 'PlayHub-Platform', includeFastQa: true };
+    case 'deterministic_ci':
+      return { mode: 'local', skipStages: $('cb-skip-stages')?.value?.trim() || '', withBrowser: false };
+    case 'cloudrun_deploy_dev':
+      return {
+        ref,
+        target: $('dep-target')?.value || 'both',
+        update_policy: $('dep-policy')?.value || 'optional',
+        force_targets: $('dep-force-targets')?.value?.trim() || '',
+        waitForCompletion: false,
+      };
+    case 'cloudrun_publish_stage':
+      return {
+        ref,
+        target: $('dep-target')?.value || 'both',
+        canary_percent: $('dep-canary')?.value || '100',
+        waitForCompletion: false,
+      };
+    case 'cloudrun_deploy_release_stage':
+      return {
+        ref,
+        target: $('dep-target')?.value || 'both',
+        image_tag: $('dep-image-tag')?.value?.trim() || '',
+        update_policy: $('dep-policy')?.value || 'optional',
+        force_targets: $('dep-force-targets')?.value?.trim() || '',
+        waitForCompletion: false,
+      };
+    case 'cloudrun_publish_release_stage':
+      return {
+        ref,
+        target: $('dep-target')?.value || 'both',
+        canary_percent: $('dep-canary')?.value || '10',
+        waitForCompletion: false,
+      };
+    case 'cloudrun_promote_qa':
+      return {
+        ref,
+        target: $('dep-target')?.value || 'both',
+        image_tag: $('dep-image-tag')?.value?.trim() || '',
+        update_policy: $('dep-policy')?.value || 'optional',
+        force_targets: $('dep-force-targets')?.value?.trim() || '',
+        waitForCompletion: false,
+      };
+    case 'cloudrun_promote_live':
+      return {
+        ref,
+        target: $('dep-target')?.value || 'both',
+        image_tag: $('dep-image-tag')?.value?.trim() || '',
+        canary_percent: $('dep-canary')?.value || '10',
+        update_policy: $('dep-policy')?.value || 'optional',
+        force_targets: $('dep-force-targets')?.value?.trim() || '',
+        waitForCompletion: false,
+      };
+    case 'cloudrun_rollback': {
+      const selTarget = $('dep-target')?.value || 'hub';
+      return {
+        ref,
+        rollback_env: 'live',
+        target: selTarget === 'forge' ? 'forge' : 'hub',
+        rollback_revision: $('dep-rb-rev')?.value?.trim() || '',
+        waitForCompletion: false,
+      };
+    }
+    case 'cloudrun_prune_ar':
+      return { ref, waitForCompletion: false };
+    case 'cloudrun_deploy_vm':
+      return { ref, image_tag: $('dep-image-tag')?.value?.trim() || '', waitForCompletion: false };
+    case 'local_preview_start':
+      return { ref, basePort: Number($('dep-preview-port')?.value) || 18280, useDetachedWorktree: true };
+    default:
+      return {};
+  }
+}
+
+async function runStandaloneStep(kind, paramsOverride = null, labelOverride = null, track = null) {
+  const spec = WB.stepMap.get(kind);
+  const params = paramsOverride || collectParamsForKind(kind);
+  const label = labelOverride || spec?.label || kind;
+
+  const exec = async () => {
+    try {
+      const res = await apiJson('/api/jobs', {
+        method: 'POST',
+        body: JSON.stringify({ kind, label, params, dryRun: WB.dryRun }),
+      });
+      await refreshAll(false);
+      await openJobLogViewer(res.job.jobId);
+      showSnackbar(`${WB.dryRun ? '[Dry-Run] ' : ''}'${label}' 실행 시작`);
+    } catch (err) {
+      showSnackbar(`실행 실패: ${err.message}`, null, null, 5000);
+    }
+  };
+
+  if (track === 'release' || isReleaseStep(kind, params)) {
+    openReleaseGuardModal({
+      title: label,
+      track: 'release',
+      kind,
+      params,
+      onConfirm: exec,
+    });
+  } else if (track === 'dev' || isDevDeployStep(kind, params)) {
+    openReleaseGuardModal({
+      title: label,
+      track: 'dev',
+      kind,
+      params,
+      onConfirm: exec,
+    });
+  } else {
+    await exec();
+  }
+}
+
+function renderDeployTrackCards(containerId, cards) {
+  const el = $(containerId);
+  if (!el) return;
+  el.innerHTML = cards.map((card, idx) => {
+    const spec = WB.stepMap.get(card.kind);
+    if (!spec) return '';
+    const isRel = card.track === 'release';
+    const tipText = [
+      `[${card.stepBadge}] ${card.title}`,
+      spec.description,
+      spec.workflowFile ? `워크플로우: .github/workflows/${spec.workflowFile}` : '',
+      isRel ? '⚠ RELEASE 프로덕션 트랙: 실행 시 체크리스트 + 확인 문구 + 롤백 가이드 팝업이 표시됩니다.' : 'DEV 개발 트랙: playhub-dev-2611 / forge-dev-2611 대상입니다.',
+    ].filter(Boolean).join('\n');
+    const overrideJson = esc(JSON.stringify(card.envOverride || {}));
+    return `
+      <div class="job-tile ${isRel ? 'destructive' : ''}">
+        <div class="job-tile-top">
+          <div class="job-tile-head">
+            <div class="job-tile-title">
+              <span class="track-step-badge ${card.track}">${esc(card.stepBadge)}</span>
+              <span>${esc(card.title)}</span>
+              <span class="info-tip" tabindex="0" data-tip="${esc(tipText)}">ⓘ</span>
+            </div>
+            <span class="pill nodot ${isRel ? 'err' : 'ok'}">${isRel ? 'RELEASE' : 'DEV'}</span>
+          </div>
+          <div class="job-tile-meta">
+            <span class="pill nodot info" data-tip="이 단계의 예상 소요 시간입니다.">예상 ~${fmtSec(spec.etaSec)}</span>
+            ${spec.workflowFile ? `<span>· ${esc(spec.workflowFile)}</span>` : ''}
+          </div>
+        </div>
+        <div class="job-tile-actions">
+          <button class="btn sm ${isRel ? 'err' : 'primary'}" data-deploy-run="${esc(card.kind)}" data-deploy-track="${esc(card.track)}" data-deploy-title="${esc(card.title)}" data-deploy-override="${overrideJson}" data-mutating="1" data-tip="${isRel ? '강화된 Release 확인 모달(체크리스트·확인 문구·롤백 가이드)을 거쳐 실행합니다.' : 'Dev 개발 환경 대상으로 즉시 실행합니다.'}" type="button">${isRel ? '⚠ 실행 검토' : '▶ 실행'}</button>
+          <button class="btn sm" data-deploy-add="${esc(card.kind)}" data-deploy-track="${esc(card.track)}" data-deploy-title="${esc(card.title)}" data-deploy-override="${overrideJson}" data-tip="현재 파라미터와 함께 하단 [파이프라인 편집기]에 추가합니다." type="button">+ 파이프라인</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+  applyReadOnlyGuards();
+}
+
+function renderDualActionTiles(containerId, kinds) {
+  const el = $(containerId);
+  if (!el) return;
+  el.innerHTML = kinds.map((kind) => {
+    const spec = WB.stepMap.get(kind);
+    if (!spec) return '';
+    const tipText = [
+      spec.description,
+      spec.workflowFile ? `워크플로우: .github/workflows/${spec.workflowFile}` : '',
+      `예상 소요: ~${fmtSec(spec.etaSec)}`,
+    ].filter(Boolean).join('\n');
+    return `
+      <div class="job-tile ${spec.destructive ? 'destructive' : ''}">
+        <div class="job-tile-top">
+          <div class="job-tile-head">
+            <div class="job-tile-title">
+              <span>${esc(spec.shortLabel || spec.label)}</span>
+              <span class="info-tip" tabindex="0" data-tip="${esc(tipText)}">ⓘ</span>
+            </div>
+            <span class="pill nodot ${spec.destructive ? 'err' : spec.mutatesCloud ? 'info' : 'ok'}">${spec.destructive ? '주의' : spec.mutatesCloud ? 'Cloud' : 'Local'}</span>
+          </div>
+          <div class="job-tile-meta">
+            <span class="pill nodot info" data-tip="이 단계의 예상 소요 시간입니다.">예상 ~${fmtSec(spec.etaSec)}</span>
+            ${spec.workflowFile ? `<span>· ${esc(spec.workflowFile)}</span>` : ''}
+          </div>
+        </div>
+        <div class="job-tile-actions">
+          <button class="btn sm ${spec.destructive ? 'warn' : 'primary'}" data-tile-run="${esc(kind)}" data-mutating="1" data-tip="${esc(spec.description)}\n클릭하면 단독 작업으로 즉시 실행합니다." type="button">▶ 실행</button>
+          <button class="btn sm" data-tile-add="${esc(kind)}" data-tip="현재 입력된 파라미터와 함께 하단 [파이프라인 편집기]에 자동 단계 배치로 추가합니다." type="button">+ 파이프라인</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+  applyReadOnlyGuards();
+}
+
+function renderMonitorPanel() {
+  const m = WB.monitor;
+  if (!m) return;
+
+  // Header metadata
+  const repoMeta = $('repo-meta');
+  if (repoMeta) {
+    repoMeta.textContent = `${m.git?.branch || '—'} @ ${m.git?.shortCommit || '—'} · ${m.githubRepo}`;
+  }
+  const cbRef = $('cb-ref-badge');
+  if (cbRef) cbRef.textContent = `Ref: ${WB.globalRef}`;
+
+  // Global ref dropdown
+  const refSel = $('global-ref-select');
+  if (refSel) {
+    const branches = (m.refs?.branches || []).map((b) => b.name);
+    const ordered = [...new Set(['PlayHub-Platform', m.git?.branch, ...branches].filter(Boolean))];
+    const sig = ordered.join('|');
+    if (refSel.dataset.sig !== sig) {
+      refSel.dataset.sig = sig;
+      refSel.innerHTML = ordered.map((b) => `<option value="${esc(b)}">${esc(b)}</option>`).join('');
+    }
+    refSel.value = ordered.includes(WB.globalRef) ? WB.globalRef : ordered[0] || 'PlayHub-Platform';
+    WB.globalRef = refSel.value;
+  }
+
+  // Preflight CLI Pill
+  const tools = m.tools || [];
+  const okTools = tools.filter((t) => t.ok).length;
+  const pf = $('preflight-pill');
+  if (pf) {
+    pf.textContent = `CLI ${okTools}/${tools.length} 준비`;
+    pf.className = `pill ${okTools >= 4 ? 'ok' : 'warn'}`;
+  }
+
+  // KPI strip
+  const devEp = (m.liveEndpoints || []).find((e) => e.id === 'dev-hub');
+  const stageEp = (m.liveEndpoints || []).find((e) => e.id === 'stage-hub');
+  const latestRun = (m.gha?.runs || [])[0];
+  const kpi = $('monitor-kpi-grid');
+  if (kpi) {
+    kpi.innerHTML = `
+      <div class="kpi-card">
+        <div class="kpi-label">Dev Cloud Run 상태</div>
+        <div class="kpi-val">
+          <span class="pill ${devEp?.ok ? 'ok' : 'err'}">${devEp?.ok ? 'HEALTHY' : 'OFFLINE'}</span>
+          <span>${devEp?.latencyMs ? `${devEp.latencyMs}ms` : '—'}</span>
+        </div>
+        <div class="kpi-sub">${esc(devEp?.buildId || devEp?.error || '미확인')}</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Stage 슬롯 (0% 카나리)</div>
+        <div class="kpi-val">
+          <span class="pill ${stageEp?.ok ? 'ok' : 'warn'}">${stageEp?.ok ? 'READY' : 'UNREACHABLE'}</span>
+          <span>${stageEp?.latencyMs ? `${stageEp.latencyMs}ms` : '—'}</span>
+        </div>
+        <div class="kpi-sub">${esc(stageEp?.buildCode || stageEp?.error || '—')}</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">최신 GitHub Actions</div>
+        <div class="kpi-val">
+          <span class="pill ${statusPillClass(latestRun?.conclusion || latestRun?.status)}">${esc(statusLabelKo(latestRun?.conclusion || latestRun?.status || '—'))}</span>
+          <span style="font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(latestRun?.name || '없음')}</span>
+        </div>
+        <div class="kpi-sub">${latestRun ? `${esc(latestRun.branch)} @ ${esc(latestRun.sha)}` : esc(m.gha?.error || '—')}</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">작업 큐 · 오늘 데일리</div>
+        <div class="kpi-val">
+          <span class="pill ${statusPillClass(m.briefing?.verdict)}">${esc(m.briefing?.verdict || '—')}</span>
+          <span>실행중 ${WB.queue?.runningCount || 0}건</span>
+        </div>
+        <div class="kpi-sub">KST ${esc(m.briefing?.todayKst || '')} · 프리뷰 ${(m.previews || []).filter((p) => p.alive).length}개 활성</div>
+      </div>
+    `;
+  }
+
+  // Live Endpoints Grid
+  const epGrid = $('live-endpoints-grid');
+  if (epGrid) {
+    epGrid.innerHTML = (m.liveEndpoints || []).map((ep) => {
+      const epTip = [
+        `URL: ${ep.baseUrl}`,
+        `Build ID: ${ep.buildId || '—'}`,
+        `Build Code: ${ep.buildCode || '—'}`,
+        `Channel: ${ep.channel || ep.env} · Policy: ${ep.updatePolicy || '—'}`,
+        ep.error ? `오류: ${ep.error}` : `응답: HTTP ${ep.status} (${ep.latencyMs}ms)`,
+      ].join('\n');
+      return `
+      <div class="env-card">
+        <div class="env-card-head">
+          <strong style="display:inline-flex;align-items:center;gap:5px;">
+            <span>${esc(ep.name)}</span>
+            <span class="info-tip" tabindex="0" data-tip="${esc(epTip)}">ⓘ</span>
+          </strong>
+          <span class="pill ${ep.ok ? 'ok' : 'err'}">${ep.ok ? `${ep.status} · ${ep.latencyMs}ms` : esc(ep.error || 'FAIL')}</span>
+        </div>
+        <div class="env-card-meta">
+          <div>Code: <strong>${esc(ep.buildCode || '—')}</strong></div>
+          <div>Policy: <strong>${esc(ep.updatePolicy || '—')}</strong></div>
+        </div>
+        <div class="job-tile-actions">
+          <button class="btn sm primary" data-live-smoke-run="${esc(ep.baseUrl)}" data-live-smoke-env="${esc(ep.env)}" data-mutating="1" data-tip="대상 URL의 /api/version, /api/session, /api/billing, /api/store, /forge/api/session을 일괄 HTTP 스모크 검증합니다." type="button">▶ 스모크</button>
+          <button class="btn sm" data-live-smoke-add="${esc(ep.baseUrl)}" data-live-smoke-env="${esc(ep.env)}" data-tip="배포 후 사후 검증 스텝으로 하단 [파이프라인 편집기]에 추가합니다." type="button">+ 파이프라인</button>
+        </div>
+      </div>
+    `;
+    }).join('');
+  }
+
+  // GitHub Actions Runs Table
+  const wfFilter = $('gha-workflow-filter');
+  const runs = m.gha?.runs || [];
+  if (wfFilter) {
+    const names = [...new Set(runs.map((r) => r.name).filter(Boolean))];
+    const prevVal = WB.ghaWorkflowFilter;
+    wfFilter.innerHTML = ['<option value="">전체 워크플로우</option>', ...names.map((n) => `<option value="${esc(n)}" ${n === prevVal ? 'selected' : ''}>${esc(n)}</option>`)].join('');
+  }
+  const tbody = $('gha-runs-tbody');
+  if (tbody) {
+    const filtered = WB.ghaWorkflowFilter ? runs.filter((r) => r.name === WB.ghaWorkflowFilter) : runs;
+    if (!filtered.length) {
+      tbody.innerHTML = `<tr><td colspan="5" class="muted">${esc(m.gha?.error || '조회된 GitHub Actions 실행 이력이 없습니다.')}</td></tr>`;
+    } else {
+      tbody.innerHTML = filtered.map((r) => {
+        const st = r.status === 'completed' ? (r.conclusion || 'completed') : r.status;
+        const rowTip = [
+          `${r.name} #${r.runNumber}`,
+          `커밋: ${r.commitMessage || '—'}`,
+          `이벤트: ${r.event || '—'} · 실행자: ${r.actor || '—'}`,
+          `브랜치: ${r.branch} @ ${r.sha}`,
+        ].join('\n');
+        return `
+          <tr class="clickable" data-gha-run="${esc(r.id)}" data-gha-name="${esc(r.name)}" data-gha-url="${esc(r.htmlUrl || '')}" data-tip="${esc(rowTip)}">
+            <td><strong>${esc(r.name)}</strong> <span class="small mono muted">#${esc(r.runNumber)}</span></td>
+            <td><span class="pill ${statusPillClass(st)}">${esc(statusLabelKo(st))}</span></td>
+            <td class="mono small">${esc(r.branch)} <code>${esc(r.sha)}</code></td>
+            <td class="small mono">${fmtTimeShort(r.createdAt)}</td>
+            <td><a class="btn sm ghost" href="${esc(r.htmlUrl || '#')}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">열기</a></td>
+          </tr>
+        `;
+      }).join('');
+    }
+  }
+
+  // Morning Briefing
+  const bv = $('briefing-verdict-pill');
+  if (bv) {
+    bv.textContent = m.briefing?.verdict || '—';
+    bv.className = `pill ${statusPillClass(m.briefing?.verdict)}`;
+  }
+  const bd = $('briefing-date-meta');
+  if (bd) bd.textContent = `KST ${m.briefing?.todayKst || ''} · 마지막 ${m.briefing?.manifestDate || '없음'}`;
+  const bBody = $('briefing-body');
+  if (bBody) {
+    const runId = m.briefing?.runId;
+    const acts = (m.briefing?.actions || []).map((a) => `<li>${esc(a)}</li>`).join('');
+    const fails = (m.briefing?.failingStages || []).map((f) => {
+      const logUrl = runId && f.logFile ? `/runs/${encodeURIComponent(runId)}/${f.logFile.split('/').map(encodeURIComponent).join('/')}` : null;
+      return `<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-top:6px;padding:6px 8px;background:var(--err-bg);border:1px solid var(--err-bd);border-radius:7px;">
+        <div class="small"><code>${esc(f.id)}</code> <strong>${esc(f.title)}</strong> — ${esc(f.lastLine || f.message)}</div>
+        ${logUrl ? `<a class="btn sm" href="${esc(logUrl)}" target="_blank" rel="noopener noreferrer" data-tip="실패한 스테이지 로그 원문을 새 탭에서 엽니다.">로그 열기</a>` : ''}
+      </div>`;
+    }).join('');
+    const repLink = runId
+      ? `<div style="margin-top:8px;"><a class="btn sm ghost" href="/runs/${encodeURIComponent(runId)}/DAILY_REPORT.html" target="_blank" rel="noopener noreferrer" data-tip="최신 데일리 빌드 전체 HTML 리포트를 엽니다.">전체 DAILY_REPORT.html 열기</a></div>`
+      : '';
+    bBody.innerHTML = `<ul style="margin:0;padding-left:18px;">${acts || '<li>액션 없음</li>'}</ul>${fails}${repLink}`;
+  }
+
+  // Local Previews
+  const lpBody = $('local-previews-body');
+  if (lpBody) {
+    const list = m.previews || [];
+    if (!list.length) {
+      lpBody.innerHTML = `<div class="muted small">실행 중인 로컬 격리 프리뷰가 없습니다. [배포 · 릴리스] 탭에서 시작할 수 있습니다.</div>`;
+    } else {
+      lpBody.innerHTML = list.map((p) => `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--bd-1);">
+          <div>
+            <span class="pill ${p.alive ? 'ok' : 'warn'}">${p.alive ? 'RUNNING' : esc(p.status || 'STOPPED')}</span>
+            <strong class="mono small">${esc(p.runId)}</strong>
+            ${p.urls?.user ? `<a class="small mono" href="${esc(p.urls.user)}" target="_blank" rel="noopener noreferrer">${esc(p.urls.user)}</a>` : ''}
+          </div>
+          <div style="display:flex;gap:4px;">
+            <button class="btn sm" data-prev-act="stop" data-prev-id="${esc(p.runId)}" data-mutating="1" data-tip="실행 중인 로컬 프리뷰 서버 프로세스만 안전하게 중지합니다(체크아웃·로그 보존)." type="button">중지</button>
+            <button class="btn sm err" data-prev-act="cleanup" data-prev-id="${esc(p.runId)}" data-mutating="1" data-tip="로컬 프리뷰 서버를 중지하고 임시 detached 워크트리와 데이터를 모두 정리합니다." type="button">정리</button>
+          </div>
+        </div>
+      `).join('');
+    }
+  }
+}
+
+function renderEnvRefsPanel() {
+  const m = WB.monitor;
+  if (!m) return;
+
+  const tg = $('toolchain-grid');
+  if (tg) {
+    tg.innerHTML = (m.tools || []).map((t) => `
+      <div class="env-card">
+        <div class="env-card-head">
+          <strong>${esc(t.label)}</strong>
+          <span class="pill ${t.ok ? 'ok' : t.warn ? 'warn' : 'err'}">${t.ok ? 'READY' : t.warn ? 'AUTH' : 'MISSING'}</span>
+        </div>
+        <div class="small mono muted">${esc(t.detail || '—')}</div>
+      </div>
+    `).join('');
+  }
+
+  const rt = $('git-refs-tbody');
+  if (rt) {
+    const rows = [];
+    for (const b of (m.refs?.branches || []).slice(0, 12)) {
+      const tip = `${b.name} (${b.shortCommit})\n${b.subject || ''}`;
+      rows.push(`
+        <tr data-tip="${esc(tip)}">
+          <td class="mono"><strong>${esc(b.name)}</strong> <code>${esc(b.shortCommit)}</code></td>
+          <td><button class="btn sm" data-pick-ref="${esc(b.name)}" data-pick-sha="${esc(b.shortCommit)}" data-tip="이 브랜치를 기본 Git Ref로, sha-${esc(b.shortCommit)}를 배포 이미지 태그로 반영합니다." type="button">선택</button></td>
+        </tr>
+      `);
+    }
+    for (const c of (m.refs?.commits || []).slice(0, 10)) {
+      const tip = `${c.shortCommit} (${c.author})\n${c.subject || ''}`;
+      rows.push(`
+        <tr data-tip="${esc(tip)}">
+          <td class="mono"><code>${esc(c.shortCommit)}</code> <span class="small muted">${esc(c.author)}</span></td>
+          <td><button class="btn sm ghost" data-pick-ref="${esc(c.shortCommit)}" data-pick-sha="${esc(c.shortCommit)}" data-tip="이 커밋 SHA(${esc(c.shortCommit)})를 기본 Ref와 이미지 태그에 적용합니다." type="button">SHA 적용</button></td>
+        </tr>
+      `);
+    }
+    rt.innerHTML = rows.join('') || '<tr><td colspan="2" class="muted">Git 이력 없음</td></tr>';
+  }
+
+  const dt = $('daily-builds-tbody');
+  if (dt) {
+    const builds = m.dailyBuilds || [];
+    if (!builds.length) {
+      dt.innerHTML = '<tr><td colspan="4" class="muted">데일리 빌드 이력이 없습니다.</td></tr>';
+    } else {
+      dt.innerHTML = builds.map((b) => {
+        const rep = b.reportFile ? `<a href="/runs/${encodeURIComponent(b.dirName)}/${encodeURIComponent(b.reportFile)}" target="_blank" rel="noopener noreferrer">HTML</a>` : '—';
+        const js = `<a href="/runs/${encodeURIComponent(b.dirName)}/${encodeURIComponent(b.manifestFile)}" target="_blank" rel="noopener noreferrer">JSON</a>`;
+        const bTip = `Run ID: ${b.runId}\n아카이브: ${b.archiveStatus}\n브랜치: ${b.branch} (${b.commit})\n완료: ${b.finishedAt || '—'}`;
+        return `
+          <tr data-tip="${esc(bTip)}">
+            <td class="mono small"><strong>${esc(b.runId)}</strong></td>
+            <td><span class="pill ${statusPillClass(b.overallStatus)}">${esc(b.overallStatus)}</span></td>
+            <td class="mono small"><code>${esc(b.commit)}</code></td>
+            <td class="small">${rep} · ${js}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+  }
+}
+
+function renderActivityPane() {
+  const el = $('activity-list');
+  if (!el) return;
+  const list = [...(WB.activity || [])].reverse();
+  if (!list.length) {
+    el.innerHTML = '<div class="muted small" style="padding:10px;">기록된 활동 이벤트가 없습니다.</div>';
+    return;
+  }
+  el.innerHTML = list.map((a) => `
+    <div style="display:flex;justify-content:space-between;gap:8px;padding:6px 8px;background:var(--dock-col);border:1px solid var(--bd-1);border-radius:7px;">
+      <div>
+        <span class="pill nodot info">${esc(a.tool)}</span>
+        <strong style="margin-left:6px;">${esc(a.summary)}</strong>
+      </div>
+      <span class="small mono muted">${fmtTimeShort(a.ts)}</span>
+    </div>
+  `).join('');
+}
+
+async function openGhaRunDetail(runId, runName, htmlUrl) {
+  setActiveDock('gha-detail');
+  $('gha-detail-title').textContent = `${runName} (#${runId})`;
+  $('gha-detail-meta').textContent = 'Job · Step 로딩 중...';
+  const ext = $('gha-detail-ext');
+  if (ext) {
+    ext.href = htmlUrl || '#';
+    ext.style.display = htmlUrl ? 'inline-flex' : 'none';
+  }
+  const body = $('gha-detail-body');
+  body.innerHTML = '<div class="muted small">GitHub Actions API에서 Job/Step 상태를 가져오는 중...</div>';
+
+  try {
+    const data = await apiJson(`/api/monitor/gha-run/${encodeURIComponent(runId)}`);
+    if (!data.ok) {
+      $('gha-detail-meta').textContent = data.error || '조회 실패';
+      body.innerHTML = `<div class="muted small">${esc(data.error || '조회할 수 없습니다.')}</div>`;
+      return;
+    }
+    $('gha-detail-meta').textContent = `${data.jobs.length}개 Job · ${fmtTimeShort(data.checkedAt)}`;
+    body.innerHTML = data.jobs.map((j) => {
+      const st = j.status === 'completed' ? (j.conclusion || 'completed') : j.status;
+      const steps = (j.steps || []).map((s) => {
+        const sst = s.status === 'completed' ? (s.conclusion || 'completed') : s.status;
+        return `<span class="gha-step-pill"><span class="pill ${statusPillClass(sst)}" style="padding:1px 5px;">${esc(s.number)}</span> ${esc(s.name)}</span>`;
+      }).join('');
+      return `
+        <div class="env-card">
+          <div class="env-card-head">
+            <strong>${esc(j.name)}</strong>
+            <span class="pill ${statusPillClass(st)}">${esc(statusLabelKo(st))}</span>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:5px;">${steps || '<span class="muted small">스텝 없음</span>'}</div>
+        </div>
+      `;
+    }).join('');
+  } catch (err) {
+    body.innerHTML = `<div class="muted small">오류: ${esc(err.message)}</div>`;
+  }
+}
+
+async function refreshAll(force = false) {
+  try {
+    const data = await apiJson(`/api/poll${force ? '?force=1' : ''}`);
+    WB.access = data.access || WB.access;
+    WB.steps = data.steps || [];
+    WB.stepMap = new Map(WB.steps.map((s) => [s.kind, s]));
+    WB.etaByKind = data.etaByKind || {};
+    WB.presets = data.presets || [];
+    WB.monitor = data.monitor || null;
+    WB.queue = data.queue || WB.queue;
+    WB.activity = data.activity || [];
+
+    if (!PipeEditor.stages.length && !localStorage.getItem(PIPE_DRAFT_KEY)) {
+      loadPipeDraftOrDefault();
+    }
+
+    renderMonitorPanel();
+    renderDualActionTiles('cloud-build-tiles', CLOUD_BUILD_KINDS);
+    renderDeployTrackCards('deploy-tiles-dev', DEV_DEPLOY_CARDS);
+    renderDeployTrackCards('deploy-tiles-release', RELEASE_DEPLOY_CARDS);
+    renderEnvRefsPanel();
+    renderPipeBoard();
+    renderJobQueue();
+    renderActivityPane();
+    applyReadOnlyGuards();
+
+    const summary = $('dock-status-summary');
+    if (summary) {
+      summary.textContent = `실행중 ${WB.queue.runningCount} · 파이프라인 ${WB.queue.pipelines.length} · 갱신 ${fmtTimeShort(data.ts)}`;
+    }
+  } catch (err) {
+    showSnackbar(`상태 갱신 오류: ${err.message}`);
+  }
+}
+
+function wireSplitter() {
+  const splitter = $('log-splitter');
+  const body = $('log-body');
+  if (!splitter || !body) return;
+  const saved = Number(localStorage.getItem('playhub_devops_dock_height'));
+  if (Number.isFinite(saved) && saved >= 120 && saved <= 650) {
+    body.style.height = `${saved}px`;
+  }
+  let dragging = false;
+  let startY = 0;
+  let startH = 270;
+
+  splitter.addEventListener('pointerdown', (ev) => {
+    dragging = true;
+    startY = ev.clientY;
+    startH = body.getBoundingClientRect().height;
+    splitter.classList.add('dragging');
+    splitter.setPointerCapture(ev.pointerId);
+  });
+  splitter.addEventListener('pointermove', (ev) => {
+    if (!dragging) return;
+    const maxH = Math.round(window.innerHeight * 0.72);
+    const nextH = Math.max(120, Math.min(maxH, startH + (startY - ev.clientY)));
+    body.style.height = `${nextH}px`;
+  });
+  const endDrag = () => {
+    if (!dragging) return;
+    dragging = false;
+    splitter.classList.remove('dragging');
+    localStorage.setItem('playhub_devops_dock_height', String(Math.round(body.getBoundingClientRect().height)));
+  };
+  splitter.addEventListener('pointerup', endDrag);
+  splitter.addEventListener('pointercancel', endDrag);
+  splitter.addEventListener('dblclick', () => {
+    body.style.height = '270px';
+    localStorage.setItem('playhub_devops_dock_height', '270');
+  });
+}
+
+function wireGlobalEvents() {
+  $('top-tabs')?.addEventListener('click', (ev) => {
+    const btn = ev.target.closest('.top-tab');
+    if (btn) setActiveTab(btn.dataset.tab);
+  });
+  $('log-tabs')?.addEventListener('click', (ev) => {
+    const btn = ev.target.closest('.log-tab');
+    if (btn) setActiveDock(btn.dataset.dock);
+  });
+  $('btn-theme-toggle')?.addEventListener('click', cycleTheme);
+  $('btn-refresh')?.addEventListener('click', () => refreshAll(true));
+  $('btn-probe-all-live')?.addEventListener('click', () => refreshAll(true));
+  $('btn-refresh-gha')?.addEventListener('click', () => refreshAll(true));
+  $('btn-recheck-tools')?.addEventListener('click', () => refreshAll(true));
+
+  $('global-ref-select')?.addEventListener('change', (ev) => {
+    WB.globalRef = ev.target.value;
+    const cbRef = $('cb-ref-badge');
+    if (cbRef) cbRef.textContent = `Ref: ${WB.globalRef}`;
+    showSnackbar(`기본 Git Ref를 '${WB.globalRef}'(으)로 전환했습니다.`);
+  });
+
+  $('global-dryrun-check')?.addEventListener('change', (ev) => {
+    WB.dryRun = Boolean(ev.target.checked);
+    updateDryRunUi();
+    showSnackbar(WB.dryRun ? 'Dry-Run 안전 모드 활성화 (클라우드 변경 없음)' : 'LIVE 실행 모드 활성화 (실제 워크플로우 실행)');
+  });
+
+  $('gha-workflow-filter')?.addEventListener('change', (ev) => {
+    WB.ghaWorkflowFilter = ev.target.value;
+    renderMonitorPanel();
+  });
+
+  // Delegated clicks inside main-scroll (tiles, live smoke, GHA rows, git refs, previews)
+  $('main-scroll')?.addEventListener('click', async (ev) => {
+    const depRun = ev.target.closest('[data-deploy-run]');
+    if (depRun) {
+      const kind = depRun.dataset.deployRun;
+      const track = depRun.dataset.deployTrack;
+      const title = depRun.dataset.deployTitle;
+      let ov = {};
+      try { ov = JSON.parse(depRun.dataset.deployOverride || '{}'); } catch { ov = {}; }
+      const params = { ...collectParamsForKind(kind), ...ov };
+      await runStandaloneStep(kind, params, title, track);
+      return;
+    }
+    const depAdd = ev.target.closest('[data-deploy-add]');
+    if (depAdd) {
+      const kind = depAdd.dataset.deployAdd;
+      const title = depAdd.dataset.deployTitle;
+      let ov = {};
+      try { ov = JSON.parse(depAdd.dataset.deployOverride || '{}'); } catch { ov = {}; }
+      const params = { ...collectParamsForKind(kind), ...ov };
+      addJobToPipeline(kind, params, title);
+      return;
+    }
+    const dFilter = ev.target.closest('[data-dtrack-filter]');
+    if (dFilter) {
+      const mode = dFilter.dataset.dtrackFilter;
+      const devCard = $('deploy-track-dev');
+      const relCard = $('deploy-track-release');
+      if (devCard) devCard.style.display = mode === 'release' ? 'none' : 'flex';
+      if (relCard) relCard.style.display = mode === 'dev' ? 'none' : 'flex';
+      return;
+    }
+    const runBtn = ev.target.closest('[data-tile-run]');
+    if (runBtn) {
+      await runStandaloneStep(runBtn.dataset.tileRun);
+      return;
+    }
+    const addBtn = ev.target.closest('[data-tile-add]');
+    if (addBtn) {
+      const kind = addBtn.dataset.tileAdd;
+      const params = collectParamsForKind(kind);
+      addJobToPipeline(kind, params);
+      return;
+    }
+    const smokeRun = ev.target.closest('[data-live-smoke-run]');
+    if (smokeRun) {
+      await runStandaloneStep('live_smoke_verify', {
+        envName: smokeRun.dataset.liveSmokeEnv,
+        baseUrl: smokeRun.dataset.liveSmokeRun,
+      }, `라이브 스모크 (${smokeRun.dataset.liveSmokeEnv})`);
+      return;
+    }
+    const smokeAdd = ev.target.closest('[data-live-smoke-add]');
+    if (smokeAdd) {
+      addJobToPipeline('live_smoke_verify', {
+        envName: smokeAdd.dataset.liveSmokeEnv,
+        baseUrl: smokeAdd.dataset.liveSmokeAdd,
+      }, `라이브 스모크 (${smokeAdd.dataset.liveSmokeEnv})`);
+      return;
+    }
+    const ghaRow = ev.target.closest('[data-gha-run]');
+    if (ghaRow) {
+      await openGhaRunDetail(ghaRow.dataset.ghaRun, ghaRow.dataset.ghaName, ghaRow.dataset.ghaUrl);
+      return;
+    }
+    const pickRef = ev.target.closest('[data-pick-ref]');
+    if (pickRef) {
+      const ref = pickRef.dataset.pickRef;
+      const sha = pickRef.dataset.pickSha;
+      WB.globalRef = ref;
+      if ($('plan-ref-input')) $('plan-ref-input').value = ref;
+      if ($('dep-image-tag') && sha) $('dep-image-tag').value = `sha-${sha}`;
+      const cbRef = $('cb-ref-badge');
+      if (cbRef) cbRef.textContent = `Ref: ${ref}`;
+      showSnackbar(`Ref='${ref}', 이미지 태그='sha-${sha}' 반영됨`);
+      return;
+    }
+    const prevBtn = ev.target.closest('[data-prev-act]');
+    if (prevBtn) {
+      try {
+        await apiJson(`/api/previews/${encodeURIComponent(prevBtn.dataset.prevId)}/${prevBtn.dataset.prevAct}`, { method: 'POST', body: '{}' });
+        showSnackbar(`로컬 프리뷰 ${prevBtn.dataset.prevAct} 완료`);
+        await refreshAll(true);
+      } catch (err) {
+        showSnackbar(`프리뷰 제어 실패: ${err.message}`);
+      }
+    }
+  });
+
+  $('btn-run-nightly-archive')?.addEventListener('click', () => {
+    addJobToPipeline('local_nightly_archive', { fallbackLocalDeterministic: false, skipArchive: false, prune: true });
+  });
+
+  $('btn-briefing-run-daily')?.addEventListener('click', () => {
+    runStandaloneStep('local_nightly_archive', {
+      fallbackLocalDeterministic: true,
+      skipArchive: true,
+      prune: false,
+    }, '오늘 로컬 데일리 CI + 브리핑 갱신');
+  });
+
+  $('btn-gen-plan')?.addEventListener('click', async () => {
+    try {
+      const plan = await apiJson('/api/plan/manual', {
+        method: 'POST',
+        body: JSON.stringify({
+          ref: $('plan-ref-input')?.value?.trim() || 'HEAD',
+          buildTarget: $('plan-build-target')?.value || 'github-actions',
+          testTarget: $('plan-test-target')?.value || 'dev-tag',
+          localBasePort: Number($('plan-port-input')?.value) || 18280,
+        }),
+      });
+      $('manual-plan-output').textContent = JSON.stringify(plan, null, 2);
+      showSnackbar(`수동 빌드 플랜 생성됨 (${plan.runId})`);
+    } catch (err) {
+      $('manual-plan-output').textContent = `ERROR: ${err.message}`;
+    }
+  });
+
+  // Dev Track Guard Toggles (Default OFF for fast dev iteration)
+  $('dev-destructive-guard-check')?.addEventListener('change', (ev) => {
+    WB.devDestructiveGuard = Boolean(ev.target.checked);
+    updateReleaseGuardTogglesUi();
+    showSnackbar(WB.devDestructiveGuard
+      ? 'Dev 파괴적 액션 보호 ON (체크리스트 + 확인 문구 적용)'
+      : 'Dev 파괴적 액션 보호 OFF (빠른 개발 실행)');
+  });
+
+  $('dev-warn-popup-check')?.addEventListener('change', (ev) => {
+    WB.devWarnPopup = Boolean(ev.target.checked);
+    updateReleaseGuardTogglesUi();
+    showSnackbar(WB.devWarnPopup
+      ? 'Dev 경고 안내 팝업 ON'
+      : 'Dev 경고 안내 팝업 OFF');
+  });
+
+  // Release Track Guard Toggles (Default ON for Release safety)
+  $('rel-destructive-guard-check')?.addEventListener('change', (ev) => {
+    WB.releaseDestructiveGuard = Boolean(ev.target.checked);
+    updateReleaseGuardTogglesUi();
+    showSnackbar(WB.releaseDestructiveGuard
+      ? 'Release 파괴적 액션 보호 ON (체크리스트 + 확인 문구 필수)'
+      : '⚠ Release 파괴적 액션 보호 OFF (체크리스트·문구 입력 생략)');
+  });
+
+  $('rel-warn-popup-check')?.addEventListener('change', (ev) => {
+    WB.releaseWarnPopup = Boolean(ev.target.checked);
+    updateReleaseGuardTogglesUi();
+    showSnackbar(WB.releaseWarnPopup
+      ? 'Release 경고 안내 팝업 ON (영향 범위·롤백 가이드 표시)'
+      : '⚠ Release 경고 안내 팝업 OFF (일반 안내 팝업 생략)');
+  });
+
+  // Reinforced Release Guard Modal + Rollback Guide Modal
+  $('btn-open-dev-rollback-guide')?.addEventListener('click', openRollbackGuideModal);
+  $('btn-open-rollback-guide')?.addEventListener('click', openRollbackGuideModal);
+  $('btn-rg-rollback-guide')?.addEventListener('click', openRollbackGuideModal);
+  $('btn-rg-close')?.addEventListener('click', () => $('release-guard-modal')?.close());
+  $('btn-rg-cancel')?.addEventListener('click', () => $('release-guard-modal')?.close());
+  document.querySelectorAll('.rg-chk').forEach((chk) => {
+    chk.addEventListener('change', updateReleaseGuardButtonState);
+  });
+  $('rg-phrase-input')?.addEventListener('input', updateReleaseGuardButtonState);
+  $('btn-rg-confirm')?.addEventListener('click', async () => {
+    $('release-guard-modal')?.close();
+    const fn = WB.pendingLiveAction;
+    WB.pendingLiveAction = null;
+    if (typeof fn === 'function') await fn();
+  });
+
+  $('btn-rbg-close')?.addEventListener('click', () => $('rollback-guide-modal')?.close());
+  $('btn-rbg-ok')?.addEventListener('click', () => $('rollback-guide-modal')?.close());
+  $('btn-rbg-focus-rollback')?.addEventListener('click', () => {
+    $('rollback-guide-modal')?.close();
+    $('release-guard-modal')?.close();
+    setActiveTab('deploy');
+    const relCard = $('deploy-track-release');
+    if (relCard) relCard.style.display = 'flex';
+    const inp = $('dep-rb-rev');
+    if (inp) {
+      inp.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      inp.focus();
+    }
+    showSnackbar('롤백 리비전명 입력란으로 이동했습니다.');
+  });
+  $('rollback-guide-modal')?.addEventListener('click', (ev) => {
+    const copyBtn = ev.target.closest('[data-copy-cmd]');
+    if (!copyBtn) return;
+    const text = $(copyBtn.dataset.copyCmd)?.textContent?.trim();
+    if (!text) return;
+    navigator.clipboard?.writeText(text).then(
+      () => showSnackbar('명령어가 클립보드에 복사되었습니다.'),
+      () => showSnackbar('복사에 실패했습니다.'),
+    );
+  });
+}
+
+async function boot() {
+  applyTheme(localStorage.getItem('playhub_devops_theme') || 'claude-light');
+  updateDryRunUi();
+  updateReleaseGuardTogglesUi();
+  initTooltipSystem();
+  wireSplitter();
+  wireGlobalEvents();
+  wirePipeEditorEvents();
+  wireJobQueueEvents();
+  loadPipeDraftOrDefault();
+  await refreshAll(true);
+  connectSse();
+  resetAdaptivePoll();
+}
+
+window.addEventListener('DOMContentLoaded', boot);
+</script>
+</body>
+</html>

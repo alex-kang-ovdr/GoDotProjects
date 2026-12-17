@@ -1,0 +1,47 @@
+<div class="top-fixed">
+  <header class="header-card">
+    <div class="brand-block">
+      <div class="brand-dot" aria-hidden="true">PH</div>
+      <div>
+        <div class="brand-title">
+          <span>PlayHub-DevOps 빌드+쿡+배포 워크벤치</span>
+          <span class="pill info nodot" id="wb-mode-pill" data-tip="현재 서버 보안 모드입니다. LOCAL은 127.0.0.1 로컬 제어 허용, READONLY는 모든 실행·편집을 차단합니다.">LOCAL</span>
+        </div>
+        <div class="brand-meta" id="repo-meta" data-tip="현재 워크트리 브랜치, HEAD 커밋 SHA 및 연동 GitHub 저장소입니다.">브랜치 로딩 중...</div>
+      </div>
+    </div>
+
+    <div class="header-controls">
+      <select id="global-ref-select" data-tip="클라우드 빌드·배포·프리뷰 실행 시 기본으로 사용할 Git 브랜치 또는 Ref를 선택합니다." aria-label="기본 대상 Git Ref"></select>
+
+      <label class="dryrun-toggle" id="global-dryrun-wrap" data-tip="ON(안전 모드): 실제 클라우드 빌드/배포를 트리거하지 않고 파라미터·명령어·DAG 흐름만 검증합니다.\nOFF(LIVE 모드): 실제 GitHub Actions·Cloud Run·로컬 명령을 실행합니다.">
+        <input type="checkbox" id="global-dryrun-check" checked>
+        <span id="global-dryrun-label">Dry-Run 안전</span>
+      </label>
+
+      <span class="pill" id="preflight-pill" data-tip="로컬 CLI 및 인증 도구(node24, git, gh, gcloud, python) 준비 현황입니다. [환경 · 브랜치 · 아카이브] 탭에서 상세 확인 가능합니다.">CLI 점검중</span>
+      <span class="pill" id="sse-pill" data-tip="서버 실시간 이벤트 스트림(/api/events) 연결 상태입니다. 연결 시 로그와 작업 진행률이 즉시 반영됩니다.">SSE 연결중</span>
+
+      <button class="btn sm" id="btn-theme-toggle" type="button" data-tip="6종 테마(Claude Light/Dark, VS Code Light/Dark, Codex Light/Dark)를 순환 전환하며 브라우저에 저장합니다.">
+        <span class="theme-swatch"></span>
+        <span id="theme-label">Claude Light</span>
+      </button>
+
+      <button class="btn sm" id="btn-refresh" type="button" data-tip="라이브 Cloud Run 프로브, GitHub Actions 워크플로우, CLI 도구, 데일리 브리핑 및 작업 큐 상태를 강제 갱신합니다.">새로고침</button>
+    </div>
+  </header>
+
+  <div class="ro-banner" id="ro-notice">
+    <span>읽기 전용(Read-Only) 모드입니다. 클라우드 빌드·배포 실행 및 프리셋 저장이 비활성화되었습니다.</span>
+    <span class="mono small">Loopback 전용 보호</span>
+  </div>
+
+  <nav class="top-tabs" id="top-tabs" role="tablist">
+    <button class="top-tab active" data-tab="monitor" role="tab" aria-selected="true" data-tip="라이브 Cloud Run/Hosting 헬스·버전, GitHub Actions 실시간 현황, 오전 데일리 브리핑 및 로컬 프리뷰를 모니터링합니다.">상태 모니터링</button>
+    <button class="top-tab" data-tab="cloud-build" role="tab" aria-selected="false" data-tip="GitHub Actions(Daily CI, Fast Gate, Android APK, iOS IPA, Linux DS), 레거시 GCP Cloud Build, 로컬 Gate·결정론적 CI를 실행하거나 파이프라인에 추가합니다.">클라우드 빌드</button>
+    <button class="top-tab" data-tab="deploy" role="tab" aria-selected="false" data-tip="Cloud Run Dev 배포, Stage 무중단 전환, QA/Live 카나리 승격, 1초 즉시 롤백, AR 정리, VM 배포 및 로컬 격리 프리뷰를 제어합니다.">배포 · 릴리스</button>
+    <button class="top-tab" data-tab="env-refs" role="tab" aria-selected="false" data-tip="로컬 CLI/인증 도구 상태 점검, Git 브랜치·커밋 Ref 빠른 선택, 데일리 빌드 아카이브 리포트(HTML/JSON)를 조회합니다.">환경 · 브랜치 · 아카이브</button>
+  </nav>
+</div>
+
+<main class="main-scroll" id="main-scroll">

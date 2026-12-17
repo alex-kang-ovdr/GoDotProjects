@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { createApp } from '../server/app.mjs';
 import { createLiveGameStorage } from '../server/live-game-storage.mjs';
 import { buildAuthHeaders, buildReleaseIdempotencyKey, buildZipBuffer } from '../../tools/deploy-game.mjs';
-import { importGameHistory, localRequest, recordGameJob } from '../../tools/game-workbench.mjs';
+import { importGameHistory, localRequest, recordGameJob } from '../../tools/devops/deploy/game-workbench.mjs';
 
 test('standalone game jobs report progress, redact failures and deduplicate server history', async t => {
   const root=fs.mkdtempSync(path.join(os.tmpdir(),'game-history-'));

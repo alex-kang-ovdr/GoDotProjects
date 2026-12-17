@@ -1,0 +1,12 @@
+/* Responsive layout — wrap everything cleanly with zero horizontal scroll */
+
+@media (max-width: 768px) {
+  .app-shell { padding: 6px 8px 8px; }
+  .grid2, .grid3, .grid4 { grid-template-columns: 1fr; }
+  .top-tabs, .log-tabs { flex-wrap: wrap; overflow-x: hidden; }
+  .btn, input, select { min-height: 34px; }
+  #log-splitter { flex: 0 0 18px; }
+  .log-content-frame { height: 220px; }
+  .pipe-stage-col { flex: 1 1 100%; min-width: 0; }
+  .pipe-stage-gap { flex: 0 0 100%; min-height: 22px; }
+}

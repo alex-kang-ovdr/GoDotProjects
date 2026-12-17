@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark" data-accent="blue" data-density="normal">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PlayHub 워크벤치 · Godot · PlayHub · DevOps</title>
+  <link rel="stylesheet" href="/suite-assets/theme-shared.css" />
+  <link rel="stylesheet" href="/suite-assets/suite.css" />
+</head>
+<body>
+  <div class="shell">
+    <header class="shell-bar">
+      <div class="shell-brand">
+        <div class="shell-logo">PH</div>
+        <span class="shell-title">PlayHub 워크벤치</span>
+      </div>
+
+      <nav class="shell-tabs" role="tablist">
+        <button class="shell-tab active" data-tab="godot" role="tab">
+          <span class="tab-dot ok" id="dot-godot"></span>
+          <span>🎮 Godot 데모</span>
+        </button>
+        <button class="shell-tab" data-tab="playhub" role="tab">
+          <span class="tab-dot" id="dot-playhub"></span>
+          <span>🚀 PlayHub</span>
+        </button>
+        <button class="shell-tab" data-tab="devops" role="tab">
+          <span class="tab-dot" id="dot-devops"></span>
+          <span>🔧 빌드·쿡·배포</span>
+        </button>
+      </nav>
+
+      <div class="shell-actions">
+        <button class="icon-btn" id="btnQuickTheme" title="테마 전환 (다크 / 라이트 / 미드나잇)">🌙</button>
+        <button class="icon-btn" id="btnReloadTab" title="현재 탭 새로고침">↻</button>
+        <button class="icon-btn" id="btnOpenExt" title="현재 탭 새 창으로 열기">↗</button>
+        <button class="icon-btn" id="btnOpenSettings" title="테마 및 공용 설정">⚙ 설정</button>
+      </div>
+    </header>
+
+    <main class="shell-stage">
+      <section class="tab-pane active" id="pane-godot">
+        <iframe class="tab-frame" id="frame-godot" src="/godot"></iframe>
+      </section>
+
+      <section class="tab-pane" id="pane-playhub">
+        <div class="pane-overlay" id="overlay-playhub">
+          <strong>🚀 PlayHub Launchpad 서버(:18495) 대기 중</strong>
+          <div id="msg-playhub" style="font-size:12px;color:var(--text-muted);">서버 상태를 확인하고 있습니다...</div>
+          <button class="icon-btn" id="btnStartPlayhub">▶ PlayHub 서버 기동</button>
+        </div>
+        <iframe class="tab-frame" id="frame-playhub" data-src="http://127.0.0.1:18495/"></iframe>
+      </section>
+
+      <section class="tab-pane" id="pane-devops">
+        <div class="pane-overlay" id="overlay-devops">
+          <strong>🔧 빌드·쿡·배포 Workbench 서버(:18360) 대기 중</strong>
+          <div id="msg-devops" style="font-size:12px;color:var(--text-muted);">서버 상태를 확인하고 있습니다...</div>
+          <button class="icon-btn" id="btnStartDevops">▶ Workbench 서버 기동</button>
+        </div>
+        <iframe class="tab-frame" id="frame-devops" data-src="http://127.0.0.1:18360/"></iframe>
+      </section>
+    </main>
+  </div>
+
+  <!-- Unified Shared Settings Drawer -->
+  <div class="drawer-backdrop" id="settingsDrawer">
+    <aside class="drawer">
+      <div class="drawer-head">
+        <div class="drawer-title">⚙ 공용 설정 & 테마</div>
+        <button class="icon-btn" id="btnCloseSettings">✕</button>
+      </div>
+
+      <div class="setting-group">
+        <div class="setting-label">테마 (모든 탭 통합 적용)</div>
+        <div class="seg-row" id="themeSeg">
+          <button class="seg-btn" data-theme-val="dark">🌙 다크</button>
+          <button class="seg-btn" data-theme-val="light">☀️ 라이트</button>
+          <button class="seg-btn" data-theme-val="midnight">🌌 미드나잇</button>
+          <button class="seg-btn" data-theme-val="system">💻 시스템</button>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <div class="setting-label">강조 색상 (Accent)</div>
+        <div class="swatch-row" id="accentSwatches">
+          <button class="swatch" data-accent-val="blue" style="background:#3b82f6" title="Blue"></button>
+          <button class="swatch" data-accent-val="emerald" style="background:#10b981" title="Emerald"></button>
+          <button class="swatch" data-accent-val="violet" style="background:#8b5cf6" title="Violet"></button>
+          <button class="swatch" data-accent-val="amber" style="background:#f59e0b" title="Amber"></button>
+          <button class="swatch" data-accent-val="rose" style="background:#f43f5e" title="Rose"></button>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <div class="setting-label">화면 밀도 / 글꼴 크기</div>
+        <div class="seg-row" id="densitySeg">
+          <button class="seg-btn" data-density-val="compact">컴팩트</button>
+          <button class="seg-btn" data-density-val="normal">표준</button>
+          <button class="seg-btn" data-density-val="large">크게</button>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <div class="setting-label">기본 시작 탭 & 공용 실행 기본값</div>
+        <div class="setting-field">
+          <label>열 때 기본 탭</label>
+          <select id="optDefaultTab">
+            <option value="last">마지막 열었던 탭 기억</option>
+            <option value="godot">🎮 Godot 데모</option>
+            <option value="playhub">🚀 PlayHub</option>
+            <option value="devops">🔧 빌드·쿡·배포</option>
+          </select>
+        </div>
+        <div class="setting-field">
+          <label>Godot 기본 CMD 실행 방식</label>
+          <select id="optDefaultTerm">
+            <option value="window">🪟 새 Windows CMD 창</option>
+            <option value="embedded">🖥 내장 콘솔</option>
+            <option value="detached">🚀 백그라운드</option>
+          </select>
+        </div>
+        <div class="setting-field">
+          <label>Godot 기본 창 해상도</label>
+          <select id="optDefaultRes">
+            <option value="1280x720">1280x720</option>
+            <option value="1600x900">1600x900</option>
+            <option value="1920x1080">1920x1080</option>
+            <option value="960x540">960x540</option>
+          </select>
+        </div>
+        <label class="checkbox-row">
+          <input type="checkbox" id="optAutoStart" />
+          탭 전환 시 꺼진 백엔드 자동 기동 (Single Instance)
+        </label>
+      </div>
+
+      <div class="setting-group">
+        <div class="setting-label">통합 백엔드 상태 (Single Instance)</div>
+        <div id="servicesList" style="display:flex;flex-direction:column;gap:6px;"></div>
+        <button class="icon-btn" id="btnCheckServices" style="justify-content:center;">↻ 서비스 상태 재확인</button>
+      </div>
+    </aside>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script type="module" src="/suite-assets/suite.js"></script>
+</body>
+</html>

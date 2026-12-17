@@ -6371,6 +6371,13 @@
       "owner": "PlayHub-DevOps"
     },
     {
+      "path": "tools/devops/tests/workbench.test.mjs",
+      "tier": "fast",
+      "suites": ["component", "system"],
+      "envs": ["local", "dev"],
+      "owner": "PlayHub-DevOps"
+    },
+    {
       "path": "tools/ios/verify-ipa.test.mjs",
       "tier": "fast",
       "suites": [

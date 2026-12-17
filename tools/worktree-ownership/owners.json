@@ -239,8 +239,9 @@
       ]
     },
     "PlayHub-DevOps": {
-      "role": "CI 데일리 빌드(Google Cloud Build) · AI 검증 리포트 · Google Drive 아카이브 · 수동 배포 도구",
+      "role": "PlayHub 워크벤치 · 런치패드 · 빌드 및 배포 도구 개발 (최종 통합은 PlayHub-Platform)",
       "owns": [
+        "Run_PlayHubWorkbench.cmd",
         "tools/devops/**",
         "docs/devops/**",
         "artifacts/daily-builds/**"

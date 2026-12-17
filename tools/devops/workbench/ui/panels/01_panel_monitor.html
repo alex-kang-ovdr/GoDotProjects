@@ -1,0 +1,73 @@
+  <section class="panel active" id="panel-monitor" data-panel="monitor">
+    <div class="grid4" id="monitor-kpi-grid"></div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2 class="card-title">
+          <span>라이브 Cloud Run & Hosting 엔드포인트</span>
+          <span class="info-tip" tabindex="0" data-tip="실시간 /api/version 버전·빌드코드·레이턴시 프로브 및 원클릭 스모크를 실행합니다.">ⓘ</span>
+        </h2>
+        <div class="dock-toolbar-group">
+          <button class="btn sm" id="btn-probe-all-live" type="button" data-tip="Dev Cloud Run, Stage 0% 카나리, Firebase Hosting 3개 엔드포인트의 /api/version을 즉시 다시 측정합니다.">라이브 재프로브</button>
+        </div>
+      </div>
+      <div class="grid3" id="live-endpoints-grid"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2 class="card-title">
+          <span>GitHub Actions 워크플로우 현황</span>
+          <span class="pill nodot" id="gha-repo-pill" data-tip="실시간 워크플로우 이력을 조회 중인 GitHub 저장소입니다.">alex-kang-ovdr/GoDotProjects</span>
+          <span class="info-tip" tabindex="0" data-tip="행을 클릭하면 하단 [GitHub Actions 상세] 탭에 Job·Step 실시간 진행률이 표시됩니다. 각 행에 마우스를 올리면 커밋 메시지와 이벤트가 표시됩니다.">ⓘ</span>
+        </h2>
+        <div class="dock-toolbar-group">
+          <select id="gha-workflow-filter" aria-label="워크플로우 필터" data-tip="특정 GitHub Actions 워크플로우 이름만 골라 봅니다.">
+            <option value="">전체 워크플로우</option>
+          </select>
+          <button class="btn sm" id="btn-refresh-gha" type="button" data-tip="GitHub Actions API에서 최신 워크플로우 실행 목록을 다시 불러옵니다.">GHA 갱신</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>워크플로우</th>
+              <th>상태</th>
+              <th>브랜치 · 커밋</th>
+              <th>시각</th>
+              <th>링크</th>
+            </tr>
+          </thead>
+          <tbody id="gha-runs-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">
+            <span>오전 데일리 브리핑</span>
+            <span class="pill" id="briefing-verdict-pill" data-tip="오늘(KST) 기준 데일리 CI 종합 판정(PASS / FAIL / PARTIAL / MISSED_TODAY)입니다.">-</span>
+            <span class="info-tip" tabindex="0" data-tip="최근 데일리 CI 매니페스트(Read-Only) 판정 결과와 우선 확인 액션을 표시합니다.">ⓘ</span>
+          </h2>
+          <div class="dock-toolbar-group">
+            <span class="small mono muted" id="briefing-date-meta"></span>
+            <button class="btn sm" id="btn-briefing-run-daily" type="button" data-mutating="1" data-tip="로컬 결정론적 데일리 CI + 리포트 갱신을 즉시 실행해 오늘자 브리핑을 최신화합니다.">오늘 CI 실행</button>
+          </div>
+        </div>
+        <div id="briefing-body"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">
+            <span>로컬 격리 프리뷰</span>
+            <span class="info-tip" tabindex="0" data-tip="포트 18280+ 및 detached 워크트리로 격리 기동된 로컬 프리뷰 서버를 중지·정리합니다.">ⓘ</span>
+          </h2>
+        </div>
+        <div id="local-previews-body"></div>
+      </div>
+    </div>
+  </section>

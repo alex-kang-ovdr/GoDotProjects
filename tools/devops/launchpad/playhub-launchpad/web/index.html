@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PlayHub Launchpad · Web + AOS</title>
+  <link rel="stylesheet" href="/assets/styles.css" />
+  <link rel="stylesheet" href="/suite-theme.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-row">
+      <div class="brand">
+        <div class="brand-icon">P</div>
+        <div>
+          <div class="brand-title">PlayHub Launchpad</div>
+          <div class="brand-sub">Hub · Hub-Admin · Forge · AOS Emulator & Device (Single Instance)</div>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-sm" id="btnSyncGcp" title="gcloud로 Cloud Run 실제 URL 자동 조회">☁️ GCP URL 동기화</button>
+        <button class="btn btn-sm" id="btnProbeEnv" title="현재 선택 환경 상태 점검">🩺 상태 확인</button>
+        <button class="btn btn-sm" id="btnRefreshAll" title="전체 상태 및 디바이스 새로고침">↻ 새로고침</button>
+      </div>
+    </div>
+
+    <div class="env-tabs" id="envTabs"></div>
+  </header>
+
+  <main class="page">
+    <!-- 1. Web Services Matrix -->
+    <section class="section-card">
+      <div class="section-head">
+        <div>
+          <div class="section-title" id="envSectionTitle">🌐 웹 서비스 (Hub · Hub-Admin · Forge)</div>
+          <div class="section-desc" id="envSectionDesc"></div>
+        </div>
+        <div class="btn-row" id="localQuickActions"></div>
+      </div>
+
+      <div class="service-grid" id="serviceGrid"></div>
+
+      <!-- Inline Embedded Viewer -->
+      <div class="viewer-wrap" id="viewerWrap">
+        <div class="viewer-bar">
+          <strong id="viewerTitle" style="font-size:12px;">내장 뷰</strong>
+          <span class="viewer-url" id="viewerUrl"></span>
+          <div class="btn-row">
+            <button class="btn btn-sm" id="btnViewerReload">↻</button>
+            <button class="btn btn-sm" id="btnViewerExternal">↗ 새 창</button>
+            <button class="btn btn-sm btn-danger" id="btnViewerClose">✕ 닫기</button>
+          </div>
+        </div>
+        <iframe class="viewer-frame" id="viewerFrame" src="about:blank"></iframe>
+      </div>
+    </section>
+
+    <!-- 2. PlayHub AOS App (Emulator & Physical Device) -->
+    <section class="section-card">
+      <div class="section-head">
+        <div>
+          <div class="section-title">🤖 PlayHub AOS 앱 실행 (에뮬레이터 & 실물 디바이스)</div>
+          <div class="section-desc" id="aosSummary">ADB / AVD / APK 스캔 중...</div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-sm" id="btnRefreshAos">↻ 디바이스 스캔</button>
+        </div>
+      </div>
+
+      <div class="aos-grid" id="aosTargetsGrid"></div>
+
+      <div class="aos-controls" id="aosControls"></div>
+    </section>
+
+    <!-- 3. Task & Live Console -->
+    <section class="section-card">
+      <div class="section-head">
+        <div class="section-title">🖥 실행 작업 & 실시간 로그</div>
+        <button class="btn btn-sm" id="btnClearTasks">🧹 완료 이력 삭제</button>
+      </div>
+      <div id="tasksList" style="display:flex;flex-direction:column;gap:6px;"></div>
+      <div id="taskLogWrap" style="display:none;flex-direction:column;gap:5px;">
+        <div id="taskLogTitle" style="font-family:var(--font-mono);font-size:11px;color:var(--text-muted);"></div>
+        <div class="log-box" id="taskLogBox"></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+  <script type="module" src="/assets/app.js"></script>
+</body>
+</html>

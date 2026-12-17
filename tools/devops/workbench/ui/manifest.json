@@ -1,0 +1,22 @@
+{
+  "head": "head.html",
+  "styles": [
+    "styles/01_tokens_base.css",
+    "styles/02_monitor_and_dock.css",
+    "styles/03_responsive.css"
+  ],
+  "panels": [
+    "panels/00_header_shell.html",
+    "panels/01_panel_monitor.html",
+    "panels/02_panel_cloud_build.html",
+    "panels/03_panel_deploy.html",
+    "panels/04_panel_env_refs.html",
+    "panels/05_bottom_dock.html"
+  ],
+  "scripts": [
+    "js/01_core_state.js",
+    "js/02_pipeline_editor.js",
+    "js/03_job_queue.js",
+    "js/04_panels_and_boot.js"
+  ]
+}

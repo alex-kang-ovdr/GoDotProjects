@@ -1,0 +1,50 @@
+  <section class="panel" id="panel-env-refs" data-panel="env-refs">
+    <div class="card">
+      <div class="card-head">
+        <h2 class="card-title">
+          <span>CLI · 인증 · 런타임 환경</span>
+          <span class="info-tip" tabindex="0" data-tip="클라우드 빌드·배포 실행 전 로컬 도구(node24, gh, gcloud, git, python) 설치 및 인증 준비 상태를 점검합니다.">ⓘ</span>
+        </h2>
+        <button class="btn sm" id="btn-recheck-tools" type="button" data-tip="로컬 CLI 도구 버전 및 GitHub CLI(gh) 인증 상태를 즉시 다시 확인합니다.">도구 재점검</button>
+      </div>
+      <div class="grid3" id="toolchain-grid"></div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">
+            <span>브랜치 · 최근 커밋</span>
+            <span class="info-tip" tabindex="0" data-tip="행을 선택하면 상단 기본 Git Ref와 배포 이미지 태그(sha-xxxxxxx)에 자동 반영됩니다.">ⓘ</span>
+          </h2>
+        </div>
+        <div class="table-wrap" style="max-height:240px;overflow-y:auto;">
+          <table>
+            <thead>
+              <tr><th>브랜치 / 커밋</th><th>액션</th></tr>
+            </thead>
+            <tbody id="git-refs-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">
+            <span>데일리 빌드 아카이브</span>
+            <span class="info-tip" tabindex="0" data-tip="로컬 artifacts/daily-builds에 기록된 데일리 CI 리포트(HTML/JSON)와 Google Drive 아카이브 이력입니다.">ⓘ</span>
+          </h2>
+          <button class="btn sm" id="btn-run-nightly-archive" type="button" data-tip="데일리 리포트 확정·Google Drive SHA-256 아카이브·14일/90일 보존 GC 스텝을 파이프라인 편집기에 추가합니다.">+ 아카이브/GC 추가</button>
+        </div>
+        <div class="table-wrap" style="max-height:240px;overflow-y:auto;">
+          <table>
+            <thead>
+              <tr><th>실행 ID</th><th>상태</th><th>커밋</th><th>리포트</th></tr>
+            </thead>
+            <tbody id="daily-builds-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>

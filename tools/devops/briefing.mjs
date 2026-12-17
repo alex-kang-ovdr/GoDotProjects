@@ -131,6 +131,7 @@ export async function generateMorningBriefing({
       status: s.status,
       exitCode: s.exitCode ?? null,
       message: s.message || '',
+      logFile: s.logFile || null,
       lastLine: s.tail ? s.tail.split(/\r?\n/).filter(Boolean).slice(-1)[0] || '' : '',
     }));
 

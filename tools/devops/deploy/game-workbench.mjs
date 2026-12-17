@@ -5,13 +5,13 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { execFile } from 'node:child_process';
-import { collectGameBundle } from './deploy-game.mjs';
+import { collectGameBundle } from '../../deploy-game.mjs';
 
 const execute = promisify(execFile);
-const here = path.dirname(fileURLToPath(import.meta.url));
+const toolsDir = fileURLToPath(new URL('../../',import.meta.url));
 const target = 'https://playhub-hub-88778617121.us-west1.run.app';
 const account = 'github-ci-deployer@playhub-dev-2611.iam.gserviceaccount.com';
-const incoming = path.resolve(here, '../artifacts/game-deploy');
+const incoming = path.resolve(toolsDir, '../artifacts/game-deploy');
 const staged = new Map();
 let busy = false;
 
@@ -43,8 +43,19 @@ function packages() {
 }
 
 export function localRequest(req, port) {
-  return req.socket.remoteAddress === '127.0.0.1' && req.headers.host === '127.0.0.1:' + port &&
-    req.headers.origin === 'http://' + req.headers.host && req.headers['content-type'] === 'application/json' &&
+  const remoteAddress = String(req.socket.remoteAddress || '').toLowerCase();
+  const normalizedRemote = remoteAddress.startsWith('::ffff:') ? remoteAddress.slice(7) : remoteAddress;
+  if (!['127.0.0.1', '::1'].includes(normalizedRemote)) return false;
+
+  const hostHeader = String(req.headers.host || '');
+  let requestUrl;
+  try { requestUrl = new URL(`http://${hostHeader}`); } catch { return false; }
+  const hostname = requestUrl.hostname.toLowerCase();
+  const loopbackHosts = new Set(['127.0.0.1', 'localhost', '[::1]']);
+  const requestPort = requestUrl.port ? Number(requestUrl.port) : 80;
+  return loopbackHosts.has(hostname) && requestPort === Number(port) &&
+    !requestUrl.username && !requestUrl.password && !requestUrl.pathname.slice(1) && !requestUrl.search && !requestUrl.hash &&
+    req.headers.origin === `http://${hostHeader}` && req.headers['content-type'] === 'application/json' &&
     !req.headers['cf-ray'] && !req.headers['x-forwarded-for'] && !req.headers.forwarded;
 }
 
@@ -143,7 +154,7 @@ async function deployGame({action,id,releaseId}) {
     if (action === 'activate' && (!prior || releaseId !== prior.releaseId || prior.sha !== bundle.sha256)) throw Error('변경된 패키지를 다시 검증하세요.');
     const token = await credentials();
     const args = action === 'stage' ? ['--game-dir', dir, '--stage-only'] : ['--activate',releaseId];
-    const {stdout} = await execute(process.execPath,[path.join(here,'deploy-game.mjs'),'--target',target,'--id',id,...args],{
+    const {stdout} = await execute(process.execPath,[path.join(toolsDir,'deploy-game.mjs'),'--target',target,'--id',id,...args],{
       windowsHide:true,timeout:240000,env:{...process.env, PLAYHUB_GAME_DEPLOY_SECRET:'',PLAYHUB_GAME_DEPLOY_OIDC_TOKEN:token}
     }).catch(e => {
       const reason = e.stderr?.match(/FAILED: (.*)/)?.[1] || '배포 CLI 실행 실패';
