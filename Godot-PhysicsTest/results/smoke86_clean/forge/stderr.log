@@ -1,0 +1,6 @@
+ERROR: Could not load global script cache.
+   at: ProjectSettings::get_global_class_list (core\config\project_settings.cpp:1458)
+ERROR: Pages in use exist at exit in PagedAllocator: class RasterizerSceneDummy::GeometryInstanceDummy
+   at: PagedAllocator<class RasterizerSceneDummy::GeometryInstanceDummy,0,4096>::~PagedAllocator (.\core/templates/paged_allocator.h:170)
+WARNING: 4 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: ObjectDB::cleanup (core\object\object.cpp:2556)

@@ -1,0 +1,15 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[GODOT_BENCH_START] engine=Havok 2025 platform=Windows cpu=32 threads=8 sleep=0 demos=[34, 41, 42, 45, 46, 71, 77, 81, 83, 85]
+[GODOT_BENCH] demo=34 engine=Havok 2025 platform=Windows threads=8 sleep=0 ticks=180 bodies=4651 dyn=4650 | phys_mean=1.372 p50=1.153 p95=2.351 peak=9.356 ms | step_mean=1.365 p50=1.146 peak=9.352 ms | sync=0.000 ms | frame=6.933 ms | build=12.70 ms
+[GODOT_BENCH] demo=41 engine=Havok 2025 platform=Windows threads=8 sleep=0 ticks=180 bodies=3205 dyn=3200 | phys_mean=1.863 p50=0.637 p95=9.548 peak=26.688 ms | step_mean=1.830 p50=0.631 peak=26.390 ms | sync=0.000 ms | frame=6.955 ms | build=28.16 ms
+[GODOT_BENCH] demo=42 engine=Havok 2025 platform=Windows threads=8 sleep=0 ticks=180 bodies=1029 dyn=1024 | phys_mean=1.015 p50=0.613 p95=1.973 peak=19.402 ms | step_mean=1.004 p50=0.609 peak=18.956 ms | sync=0.000 ms | frame=6.928 ms | build=10.29 ms
+[GODOT_BENCH] demo=45 engine=Havok 2025 platform=Windows threads=8 sleep=0 ticks=180 bodies=1029 dyn=1024 | phys_mean=0.713 p50=0.518 p95=1.106 peak=11.165 ms | step_mean=0.708 p50=0.513 peak=11.159 ms | sync=0.000 ms | frame=6.901 ms | build=8.37 ms
+[GODOT_BENCH] demo=46 engine=Havok 2025 platform=Windows threads=8 sleep=0 ticks=180 bodies=1029 dyn=1024 | phys_mean=2.523 p50=0.666 p95=11.921 peak=56.595 ms | step_mean=2.510 p50=0.661 peak=56.593 ms | sync=0.000 ms | frame=7.371 ms | build=2.80 ms
+[GODOT_BENCH] demo=71 engine=Havok 2025 platform=Windows threads=8 sleep=0 ticks=180 bodies=1 dyn=0 | phys_mean=0.560 p50=0.415 p95=1.107 peak=3.087 ms | step_mean=0.062 p50=0.054 peak=0.450 ms | sync=0.000 ms | frame=7.006 ms | build=52.40 ms
+[GODOT_BENCH] demo=77 engine=Havok 2025 platform=Windows threads=8 sleep=0 ticks=180 bodies=1108 dyn=1100 | phys_mean=0.657 p50=0.616 p95=0.945 peak=2.412 ms | step_mean=0.650 p50=0.608 peak=2.406 ms | sync=0.000 ms | frame=6.901 ms | build=10.57 ms
+[GODOT_BENCH] demo=81 engine=Havok 2025 platform=Windows threads=8 sleep=0 ticks=180 bodies=1033 dyn=1024 | phys_mean=2.090 p50=2.144 p95=4.062 peak=11.247 ms | step_mean=0.540 p50=0.488 peak=2.963 ms | sync=0.000 ms | frame=6.905 ms | build=14.74 ms
+[GODOT_BENCH] demo=83 engine=Havok 2025 platform=Windows threads=8 sleep=0 ticks=180 bodies=724 dyn=426 | phys_mean=1.060 p50=0.852 p95=1.946 peak=7.594 ms | step_mean=0.566 p50=0.466 peak=6.109 ms | sync=0.000 ms | frame=6.910 ms | build=4.38 ms
+[GODOT_BENCH] demo=85 engine=Havok 2025 platform=Windows threads=8 sleep=0 ticks=180 bodies=453 dyn=236 | phys_mean=1.314 p50=0.483 p95=5.374 peak=42.304 ms | step_mean=0.697 p50=0.283 peak=16.051 ms | sync=0.000 ms | frame=7.068 ms | build=14.66 ms
+[GODOT_BENCH_CSV] D:\Github\GoDotProjects\Godot-PhysicsTest\results\opt2_win\Havok_8T/summary.csv
+[GODOT_BENCH_DONE] count=10 engine=Havok 2025 platform=Windows threads=8

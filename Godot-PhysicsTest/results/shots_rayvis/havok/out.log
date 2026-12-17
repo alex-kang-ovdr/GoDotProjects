@@ -1,0 +1,8 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.60 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 4070 Laptop GPU
+
+[GODOT_BENCH_START] engine=Havok 2025 platform=Windows cpu=32 threads=16 sleep=0 demos=[71]
+[GODOT_BENCH_SHOT] D:\Github\GoDotProjects\Godot-PhysicsTest\results\shots_rayvis\havok/godot_demo_71.png
+[GODOT_BENCH] demo=71 engine=Havok 2025 platform=Windows threads=16 sleep=0 ticks=90 bodies=1 dyn=0 | phys_mean=0.586 p50=0.542 p95=0.886 peak=1.264 ms | step_mean=0.128 p50=0.090 peak=0.816 ms | sync=0.467 ms | frame=2.664 ms | build=67.97 ms
+[GODOT_BENCH_CSV] D:\Github\GoDotProjects\Godot-PhysicsTest\results\shots_rayvis\havok/summary.csv
+[GODOT_BENCH_DONE] count=1 engine=Havok 2025 platform=Windows threads=16

@@ -1,0 +1,7 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Flight telemetry: mass 51.00, inertia 592.81, forward speed 26.09, turn 1.369 rad
+Evasion: shot 9.100s, strafe 3.57m, enemy misses 1
+Powered encounter: win 31.03s, hits 36:5, misses 0:0
+Stern-first encounter: loss 27.03s, hits 0:28
+Flight checks: 48; failures: 0

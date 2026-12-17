@@ -1,0 +1,18 @@
+test_aim_drag_and_special_propulsion (test_extract_catalog.InstalledDataTests.test_aim_drag_and_special_propulsion) ... ok
+test_baseline_stats_follow_emitter_projectile_and_inheritance (test_extract_catalog.InstalledDataTests.test_baseline_stats_follow_emitter_projectile_and_inheritance) ... ok
+test_boost_hysteresis_shutdown_and_mode_profiles (test_extract_catalog.InstalledDataTests.test_boost_hysteresis_shutdown_and_mode_profiles) ... ok
+test_regeneration_matches_saved_snapshot (test_extract_catalog.InstalledDataTests.test_regeneration_matches_saved_snapshot) ... ok
+test_registry_and_cost_coverage (test_extract_catalog.InstalledDataTests.test_registry_and_cost_coverage) ... ok
+test_rocket_alignment_stage_quota_and_stack_sources (test_extract_catalog.InstalledDataTests.test_rocket_alignment_stage_quota_and_stack_sources) ... ok
+test_standard_thrusters_resolve_actual_nozzles_and_unbuffed_rates (test_extract_catalog.InstalledDataTests.test_standard_thrusters_resolve_actual_nozzles_and_unbuffed_rates) ... ok
+test_cycles_broken_bases_and_duplicate_fields_do_not_fall_back (test_extract_catalog.SubsetReaderTests.test_cycles_broken_bases_and_duplicate_fields_do_not_fall_back) ... ok
+test_precedence_local_override_and_nested_pointer (test_extract_catalog.SubsetReaderTests.test_precedence_local_override_and_nested_pointer) ... ok
+test_registry_cannot_read_outside_data (test_extract_catalog.SubsetReaderTests.test_registry_cannot_read_outside_data) ... ok
+test_unsupported_data_retains_field_and_origin (test_extract_catalog.SubsetReaderTests.test_unsupported_data_retains_field_and_origin) ... ok
+test_repeated_relative_root_and_missing_refs_exclude_literals_and_comments (test_rule_graph.DependencyGraphTests.test_repeated_relative_root_and_missing_refs_exclude_literals_and_comments) ... ok
+test_checked_in_snapshot_and_registry_to_projectile (test_rule_graph.InstalledDependencyGraphTests.test_checked_in_snapshot_and_registry_to_projectile) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 4.217s
+
+OK

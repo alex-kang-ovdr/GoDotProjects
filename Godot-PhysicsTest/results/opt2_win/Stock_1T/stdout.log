@@ -1,0 +1,15 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[GODOT_BENCH_START] engine=Godot-Stock 4.7.2 platform=Windows cpu=32 threads=1 sleep=0 demos=[34, 41, 42, 45, 46, 71, 77, 81, 83, 85]
+[GODOT_BENCH] demo=34 engine=Godot-Stock 4.7.2 platform=Windows threads=1 sleep=0 ticks=180 bodies=4651 dyn=4650 | phys_mean=21.453 p50=19.533 p95=31.605 peak=45.862 ms | step_mean=21.447 p50=19.529 peak=45.857 ms | sync=0.000 ms | frame=86.517 ms | build=17.12 ms
+[GODOT_BENCH] demo=41 engine=Godot-Stock 4.7.2 platform=Windows threads=1 sleep=0 ticks=180 bodies=3205 dyn=3200 | phys_mean=4.308 p50=2.529 p95=9.085 peak=53.599 ms | step_mean=4.302 p50=2.525 peak=53.588 ms | sync=0.000 ms | frame=7.557 ms | build=40.25 ms
+[GODOT_BENCH] demo=42 engine=Godot-Stock 4.7.2 platform=Windows threads=1 sleep=0 ticks=180 bodies=1029 dyn=1024 | phys_mean=3.631 p50=1.656 p95=11.593 peak=31.345 ms | step_mean=3.625 p50=1.652 peak=31.337 ms | sync=0.000 ms | frame=7.205 ms | build=5.13 ms
+[GODOT_BENCH] demo=45 engine=Godot-Stock 4.7.2 platform=Windows threads=1 sleep=0 ticks=180 bodies=1029 dyn=1024 | phys_mean=2.231 p50=1.185 p95=6.276 peak=26.925 ms | step_mean=2.225 p50=1.180 peak=26.775 ms | sync=0.000 ms | frame=6.949 ms | build=8.37 ms
+[GODOT_BENCH] demo=46 engine=Godot-Stock 4.7.2 platform=Windows threads=1 sleep=0 ticks=180 bodies=1029 dyn=1024 | phys_mean=9.245 p50=5.469 p95=26.228 peak=138.729 ms | step_mean=9.231 p50=5.464 peak=138.723 ms | sync=0.000 ms | frame=9.335 ms | build=3.29 ms
+[GODOT_BENCH] demo=71 engine=Godot-Stock 4.7.2 platform=Windows threads=1 sleep=0 ticks=180 bodies=1 dyn=0 | phys_mean=1.939 p50=1.322 p95=4.094 peak=18.622 ms | step_mean=0.014 p50=0.012 peak=0.052 ms | sync=0.000 ms | frame=6.964 ms | build=14.51 ms
+[GODOT_BENCH] demo=77 engine=Godot-Stock 4.7.2 platform=Windows threads=1 sleep=0 ticks=180 bodies=1108 dyn=1100 | phys_mean=1.961 p50=1.848 p95=3.538 peak=9.368 ms | step_mean=1.954 p50=1.841 peak=9.362 ms | sync=0.000 ms | frame=6.989 ms | build=7.86 ms
+[GODOT_BENCH] demo=81 engine=Godot-Stock 4.7.2 platform=Windows threads=1 sleep=0 ticks=180 bodies=1033 dyn=1024 | phys_mean=4.936 p50=2.449 p95=11.394 peak=110.323 ms | step_mean=3.289 p50=1.799 peak=76.916 ms | sync=0.000 ms | frame=7.816 ms | build=7.04 ms
+[GODOT_BENCH] demo=83 engine=Godot-Stock 4.7.2 platform=Windows threads=1 sleep=0 ticks=180 bodies=724 dyn=420 | phys_mean=1.188 p50=1.225 p95=2.476 peak=3.798 ms | step_mean=0.785 p50=0.750 peak=3.553 ms | sync=0.000 ms | frame=6.918 ms | build=5.24 ms
+[GODOT_BENCH] demo=85 engine=Godot-Stock 4.7.2 platform=Windows threads=1 sleep=0 ticks=180 bodies=357 dyn=142 | phys_mean=0.454 p50=0.324 p95=1.358 peak=2.348 ms | step_mean=0.298 p50=0.194 peak=1.995 ms | sync=0.000 ms | frame=6.922 ms | build=5.89 ms
+[GODOT_BENCH_CSV] D:\Github\GoDotProjects\Godot-PhysicsTest\results\opt2_win\Stock_1T/summary.csv
+[GODOT_BENCH_DONE] count=10 engine=Godot-Stock 4.7.2 platform=Windows threads=1

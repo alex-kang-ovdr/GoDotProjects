@@ -1,0 +1,32 @@
+Godot Engine v4.7.2.stable.custom_build.5af941f99 (2026-12-02 05:10:18 UTC) - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.60 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 4070 Laptop GPU
+
+[PlayForge-Jolt] JobSystemThreadPool total_threads=16 workers=15 (cpu=32)
+[PlayForge-Jolt] Runtime threads -> 16 (workers=15)
+[GODOT_BENCH_START] engine=Godot-Forge platform=Windows cpu=32 threads=16 sleep=0 demos=[34]
+JOLT_PROF tick=0 total=4.30ms [find=2.33 fin=0.21 vel=1.39 int=0.05 pos=0.31 rest=0.01] active=4651 contacts=9312 islands=11 max_isl=465(can_sleep=0, contacts=930) steps=4/1
+JOLT_PROF tick=10 total=2.20ms [find=1.19 fin=0.09 vel=0.63 int=0.05 pos=0.23 rest=0.01] active=4651 contacts=9216 islands=11 max_isl=465(can_sleep=0, contacts=930) steps=4/1
+JOLT_PROF tick=20 total=2.28ms [find=1.25 fin=0.08 vel=0.58 int=0.07 pos=0.23 rest=0.07] active=4651 contacts=9600 islands=11 max_isl=465(can_sleep=0, contacts=952) steps=4/1
+JOLT_PROF tick=25 total=2.31ms [find=1.31 fin=0.09 vel=0.62 int=0.04 pos=0.23 rest=0.02] active=4651 contacts=10560 islands=11 max_isl=465(can_sleep=0, contacts=1047) steps=4/1
+JOLT_PROF tick=30 total=3.15ms [find=1.90 fin=0.10 vel=0.79 int=0.05 pos=0.30 rest=0.01] active=4650 contacts=10496 islands=10 max_isl=465(can_sleep=0, contacts=1050) steps=4/1
+JOLT_PROF tick=35 total=2.55ms [find=1.52 fin=0.09 vel=0.63 int=0.07 pos=0.23 rest=0.01] active=4650 contacts=10368 islands=10 max_isl=465(can_sleep=0, contacts=1033) steps=4/1
+JOLT_PROF tick=40 total=2.53ms [find=1.46 fin=0.11 vel=0.65 int=0.06 pos=0.24 rest=0.01] active=4650 contacts=10240 islands=10 max_isl=465(can_sleep=0, contacts=1025) steps=4/1
+JOLT_PROF tick=45 total=2.75ms [find=1.61 fin=0.10 vel=0.70 int=0.05 pos=0.26 rest=0.02] active=4650 contacts=10304 islands=10 max_isl=465(can_sleep=0, contacts=1028) steps=4/1
+JOLT_PROF tick=50 total=2.78ms [find=1.62 fin=0.10 vel=0.70 int=0.06 pos=0.29 rest=0.01] active=4650 contacts=10176 islands=10 max_isl=465(can_sleep=0, contacts=1020) steps=4/1
+JOLT_PROF tick=55 total=2.64ms [find=1.43 fin=0.09 vel=0.78 int=0.05 pos=0.28 rest=0.01] active=4650 contacts=10272 islands=10 max_isl=465(can_sleep=0, contacts=1025) steps=4/1
+JOLT_PROF tick=60 total=2.42ms [find=1.29 fin=0.09 vel=0.65 int=0.05 pos=0.25 rest=0.10] active=4650 contacts=10496 islands=10 max_isl=465(can_sleep=0, contacts=1046) steps=4/1
+JOLT_PROF tick=65 total=2.65ms [find=1.35 fin=0.09 vel=0.91 int=0.06 pos=0.23 rest=0.01] active=4650 contacts=10816 islands=10 max_isl=465(can_sleep=0, contacts=1082) steps=4/1
+JOLT_PROF tick=70 total=2.80ms [find=1.55 fin=0.11 vel=0.82 int=0.05 pos=0.27 rest=0.01] active=4650 contacts=10752 islands=10 max_isl=465(can_sleep=0, contacts=1087) steps=4/1
+JOLT_PROF tick=80 total=2.48ms [find=1.20 fin=0.15 vel=0.74 int=0.05 pos=0.26 rest=0.08] active=4650 contacts=10528 islands=10 max_isl=465(can_sleep=0, contacts=1065) steps=4/1
+JOLT_PROF tick=90 total=2.75ms [find=1.63 fin=0.09 vel=0.66 int=0.05 pos=0.27 rest=0.05] active=4650 contacts=10240 islands=10 max_isl=465(can_sleep=0, contacts=1036) steps=4/1
+JOLT_PROF tick=100 total=2.45ms [find=1.38 fin=0.09 vel=0.66 int=0.04 pos=0.24 rest=0.03] active=4650 contacts=10720 islands=10 max_isl=465(can_sleep=0, contacts=1070) steps=4/1
+JOLT_PROF tick=110 total=2.65ms [find=1.40 fin=0.13 vel=0.75 int=0.06 pos=0.27 rest=0.03] active=4650 contacts=10784 islands=10 max_isl=465(can_sleep=0, contacts=1085) steps=4/1
+JOLT_PROF tick=120 total=2.43ms [find=1.29 fin=0.10 vel=0.69 int=0.05 pos=0.27 rest=0.03] active=4650 contacts=10400 islands=10 max_isl=465(can_sleep=0, contacts=1048) steps=4/1
+JOLT_PROF tick=130 total=2.73ms [find=1.54 fin=0.10 vel=0.76 int=0.05 pos=0.28 rest=0.01] active=4650 contacts=10368 islands=10 max_isl=465(can_sleep=0, contacts=1036) steps=4/1
+JOLT_PROF tick=140 total=2.71ms [find=1.51 fin=0.11 vel=0.70 int=0.05 pos=0.25 rest=0.09] active=4650 contacts=10784 islands=10 max_isl=465(can_sleep=0, contacts=1078) steps=4/1
+JOLT_PROF tick=150 total=2.54ms [find=1.38 fin=0.09 vel=0.72 int=0.07 pos=0.27 rest=0.01] active=4650 contacts=10720 islands=10 max_isl=465(can_sleep=0, contacts=1076) steps=4/1
+JOLT_PROF tick=160 total=2.50ms [find=1.30 fin=0.10 vel=0.69 int=0.05 pos=0.30 rest=0.07] active=4650 contacts=10400 islands=10 max_isl=465(can_sleep=0, contacts=1041) steps=4/1
+JOLT_PROF tick=170 total=2.47ms [find=1.26 fin=0.12 vel=0.76 int=0.05 pos=0.27 rest=0.01] active=4650 contacts=10560 islands=10 max_isl=465(can_sleep=0, contacts=1051) steps=4/1
+[GODOT_BENCH] demo=34 engine=Godot-Forge platform=Windows threads=16 sleep=0 ticks=180 bodies=4651 dyn=4650 | phys_mean=3.531 p50=2.917 p95=8.361 peak=9.190 ms | step_mean=3.527 p50=2.913 peak=9.186 ms | sync=1.335 ms | frame=3.042 ms | build=25.48 ms | stab(dyn=4650 meanY=10.090 minY=0.482 maxY=29.343 below=0 meanSpd=0.161 maxSpd=0.440 nan=0 slp=0)
+[GODOT_BENCH_CSV] D:\Github\GoDotProjects\Godot-PhysicsTest\results\presets_win_windowed\prof34_4v1p/summary.csv
+[GODOT_BENCH_DONE] count=1 engine=Godot-Forge platform=Windows threads=16

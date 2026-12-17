@@ -1,0 +1,5 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Boost overclock: force 9600/12480 draw 450.0/652.5 heat 13.8/40.0
+Rocket overclock: force 20000/26000 draw 600.0/870.0 heat 14.0/40.0
+Overclock checks: 33; failures: 0

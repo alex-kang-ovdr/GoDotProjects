@@ -1,0 +1,2 @@
+WARNING: Jolt Physics temporary memory allocator exceeded capacity of 16 MiB. Falling back to slower general-purpose allocator. Consider increasing maximum temporary memory in project settings.
+   at: Allocate (modules/jolt_physics/spaces/jolt_temp_allocator.cpp:89)

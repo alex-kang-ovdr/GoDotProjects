@@ -1,0 +1,28 @@
+﻿PRE_CLOCKS=1804800,2419200,2841600
+MID_CLOCKS=1804800,2419200,2841600
+POST_CLOCKS=1804800,2419200,2841600
+--------- beginning of main
+12-02 13:44:00.630 26415 26415 E godot   : ERROR: Couldn't load file 'res://project.binary', error code 19.
+12-02 13:44:00.630 26415 26415 E godot   :    at: _load_settings_text_or_binary (./core/config/project_settings.cpp:1004)
+12-02 13:44:00.642 26415 26415 E godot   : WARNING: Property not found: 'xr/shaders/enabled'.
+12-02 13:44:00.642 26415 26415 E godot   :    at: get_setting_with_override (./core/config/project_settings.cpp:435)
+12-02 13:44:00.684 26415 26450 I godot   : Godot Engine v4.7.2.stable.custom_build.42de86c97 (2026-12-02 02:48:49 UTC) - https://godotengine.org
+12-02 13:44:00.762 26415 26450 I godot   : OpenGL API OpenGL ES 3.2 V@0530.55 (GIT@923a446bf8, I23d7d7df15, 1725536844) (Date:09/05/24) - Compatibility - Using Device: Qualcomm - Adreno (TM) 660
+12-02 13:44:00.786 26415 26450 I godot   : 
+12-02 13:44:00.853 26415 26450 I godot   : [PlayForge-Jolt] JobSystemThreadPool total_threads=2 workers=1 (cpu=8)
+12-02 13:44:00.855 26415 26450 E godot   : ERROR: Could not load global script cache.
+12-02 13:44:00.855 26415 26450 E godot   :    at: get_global_class_list (./core/config/project_settings.cpp:1458)
+12-02 13:44:01.048 26415 26450 I godot   : [PlayForge-Jolt] Runtime threads -> 2 (workers=1)
+12-02 13:44:01.428 26415 26450 I godot   : [GODOT_BENCH_START] engine=Godot-Forge-Android-2T platform=Android cpu=8 threads=2 sleep=0 demos=[34, 41, 42, 45, 46, 71, 77, 81, 83, 85]
+12-02 13:44:03.481 26415 26450 I godot   : [GODOT_BENCH] demo=34 engine=Godot-Forge-Android-2T platform=Android threads=2 sleep=0 ticks=120 bodies=4651 dyn=4650 | phys_mean=13.995 p50=13.930 p95=15.408 peak=26.451 ms | step_mean=13.990 p50=13.926 peak=26.447 ms | sync=2.659 ms | frame=36.638 ms | build=37.13 ms
+12-02 13:44:05.478 26415 26450 I godot   : [GODOT_BENCH] demo=41 engine=Godot-Forge-Android-2T platform=Android threads=2 sleep=0 ticks=120 bodies=3205 dyn=3200 | phys_mean=7.517 p50=8.658 p95=9.620 peak=14.556 ms | step_mean=7.510 p50=8.650 peak=14.549 ms | sync=2.899 ms | frame=16.638 ms | build=29.62 ms
+12-02 13:44:07.471 26415 26450 I godot   : [GODOT_BENCH] demo=42 engine=Godot-Forge-Android-2T platform=Android threads=2 sleep=0 ticks=120 bodies=1029 dyn=1024 | phys_mean=3.471 p50=3.203 p95=6.068 peak=8.409 ms | step_mean=3.457 p50=3.189 peak=8.394 ms | sync=1.980 ms | frame=16.566 ms | build=15.63 ms
+12-02 13:44:09.470 26415 26450 I godot   : [GODOT_BENCH] demo=45 engine=Godot-Forge-Android-2T platform=Android threads=2 sleep=0 ticks=120 bodies=1029 dyn=1024 | phys_mean=3.651 p50=3.371 p95=6.103 peak=7.069 ms | step_mean=3.637 p50=3.358 peak=7.057 ms | sync=2.031 ms | frame=16.631 ms | build=13.42 ms
+12-02 13:44:11.467 26415 26450 I godot   : [GODOT_BENCH] demo=46 engine=Godot-Forge-Android-2T platform=Android threads=2 sleep=0 ticks=120 bodies=1029 dyn=1024 | phys_mean=4.964 p50=4.758 p95=8.786 peak=9.480 ms | step_mean=4.952 p50=4.746 peak=9.474 ms | sync=1.613 ms | frame=16.549 ms | build=19.58 ms
+12-02 13:44:13.429 26415 26450 I godot   : [GODOT_BENCH] demo=71 engine=Godot-Forge-Android-2T platform=Android threads=2 sleep=0 ticks=120 bodies=1 dyn=0 | phys_mean=3.181 p50=3.391 p95=3.533 peak=3.728 ms | step_mean=0.168 p50=0.165 peak=0.570 ms | sync=0.009 ms | frame=16.779 ms | build=62.92 ms
+12-02 13:44:15.423 26415 26450 I godot   : [GODOT_BENCH] demo=77 engine=Godot-Forge-Android-2T platform=Android threads=2 sleep=0 ticks=120 bodies=1101 dyn=1100 | phys_mean=5.356 p50=5.379 p95=7.390 peak=9.636 ms | step_mean=5.345 p50=5.367 peak=9.626 ms | sync=1.693 ms | frame=16.284 ms | build=34.13 ms
+12-02 13:44:17.426 26415 26450 I godot   : [GODOT_BENCH] demo=81 engine=Godot-Forge-Android-2T platform=Android threads=2 sleep=0 ticks=120 bodies=1025 dyn=1024 | phys_mean=5.216 p50=5.266 p95=7.784 peak=8.733 ms | step_mean=3.458 p50=3.376 peak=6.556 ms | sync=1.104 ms | frame=16.535 ms | build=27.58 ms
+12-02 13:44:19.419 26415 26450 I godot   : [GODOT_BENCH] demo=83 engine=Godot-Forge-Android-2T platform=Android threads=2 sleep=0 ticks=120 bodies=724 dyn=395 | phys_mean=3.397 p50=3.599 p95=5.973 peak=7.161 ms | step_mean=1.398 p50=1.446 peak=3.741 ms | sync=1.290 ms | frame=16.568 ms | build=15.30 ms
+12-02 13:44:21.413 26415 26450 I godot   : [GODOT_BENCH] demo=85 engine=Godot-Forge-Android-2T platform=Android threads=2 sleep=0 ticks=120 bodies=231 dyn=225 | phys_mean=1.163 p50=1.132 p95=1.842 peak=3.872 ms | step_mean=1.044 p50=1.053 peak=2.343 ms | sync=0.276 ms | frame=16.660 ms | build=4.49 ms
+12-02 13:44:21.421 26415 26450 I godot   : [GODOT_BENCH_CSV] /data/data/com.godot.game/files/bench_results/summary.csv
+12-02 13:44:21.421 26415 26450 I godot   : [GODOT_BENCH_DONE] count=10 engine=Godot-Forge-Android-2T platform=Android threads=2

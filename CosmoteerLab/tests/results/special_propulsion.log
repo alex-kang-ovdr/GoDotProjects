@@ -1,0 +1,5 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Boost telemetry: full force 9600, fuel after one second 5450 / 6000
+Rocket telemetry: two-stage peak 20000 force / 600 fuel per second, measured drain 600
+Special propulsion checks: 35; failures: 0

@@ -1,0 +1,11 @@
+demo_id,name,engine,platform,cpu_count,threads,sleep,ticks,bodies,dynamic,build_ms,phys_mean_ms,phys_p50_ms,phys_p95_ms,phys_peak_ms,step_mean_ms,step_p50_ms,step_peak_ms,sync_mean_ms,frame_mean_ms,mem_mb
+34,"#34 10 Pyramids (Height 30, 4650 Boxes)","Godot-Havok-2025-4T","Windows",32,4,0,180,4651,4650,22.477,2.2007,2.1310,2.7940,3.6020,2.1969,2.1270,3.5960,1.7249,5.6961,0.00
+41,"#41 3200 Falling Boxes in Basket","Godot-Havok-2025-4T","Windows",32,4,0,180,3205,3200,13.648,1.1619,1.2260,1.4500,1.7760,1.1593,1.2230,1.7730,1.0851,3.5198,0.00
+42,"#42 1024 Toothpicks in Basket","Godot-Havok-2025-4T","Windows",32,4,0,180,1029,1024,5.597,0.7842,0.6070,1.6630,1.9310,0.7820,0.6050,1.9280,0.3563,2.2842,0.00
+45,"#45 1024 Falling Capsules in Basket","Godot-Havok-2025-4T","Windows",32,4,0,180,1029,1024,4.724,0.5472,0.4960,0.8570,0.9330,0.5449,0.4940,0.9300,0.3361,1.9922,0.00
+46,"#46 1024 Falling Convex Meshes","Godot-Havok-2025-4T","Windows",32,4,0,180,1029,1024,3.934,0.6271,0.7060,1.0450,1.2550,0.6250,0.7040,1.2530,0.3418,2.0748,0.00
+71,"#71 1000 Rays Across 20K-Tri Mesh","Godot-Havok-2025-4T","Windows",32,4,0,180,1,0,75.771,1.8041,1.7520,2.1390,2.6620,0.1143,0.1060,0.5120,0.0018,2.8540,0.00
+77,"#77 Ragdoll Crowd (100 Ragdolls, 1100 Bodies)","Godot-Havok-2025-4T","Windows",32,4,0,180,1101,1100,5.424,0.6921,0.7020,0.9350,1.1030,0.6900,0.7000,1.1000,0.3905,2.1801,0.00
+81,"#81 Character Crowd (1024 Capsules on 4802-Tri Mesh)","Godot-Havok-2025-4T","Windows",32,4,0,180,1025,1024,20.974,1.3511,1.3790,1.6300,1.8620,0.7317,0.7720,1.1370,0.3320,2.7778,0.00
+83,"#83 Breakable Anchored 3-Walls (BFS, 720 Bricks)","Godot-Havok-2025-4T","Windows",32,4,0,180,724,413,3.483,0.6795,0.6570,1.0280,3.0520,0.3558,0.3760,0.5770,0.2335,1.9542,0.00
+85,"#85 Breakable Arch Bridge & Voronoi Pillars","Godot-Havok-2025-4T","Windows",32,4,0,180,231,225,1.602,0.2547,0.2410,0.3660,0.6440,0.2376,0.2270,0.6320,0.0620,1.3074,0.00

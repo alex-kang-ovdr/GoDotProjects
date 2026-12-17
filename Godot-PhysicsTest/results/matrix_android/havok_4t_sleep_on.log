@@ -1,0 +1,26 @@
+﻿PRE_CLOCKS=1804800,2419200,2841600
+MID_CLOCKS=1804800,2150400,2150400
+POST_CLOCKS=1804800,2150400,2150400
+--------- beginning of main
+12-02 13:01:29.230 20636 20636 E godot   : ERROR: Couldn't load file 'res://project.binary', error code 19.
+12-02 13:01:29.230 20636 20636 E godot   :    at: _load_settings_text_or_binary (core/config/project_settings.cpp:1004)
+12-02 13:01:29.244 20636 20636 E godot   : WARNING: Property not found: 'xr/shaders/enabled'.
+12-02 13:01:29.244 20636 20636 E godot   :    at: get_setting_with_override (core/config/project_settings.cpp:435)
+12-02 13:01:29.277 20636 20671 I godot   : Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+12-02 13:01:29.348 20636 20671 I godot   : OpenGL API OpenGL ES 3.2 V@0530.55 (GIT@923a446bf8, I23d7d7df15, 1725536844) (Date:09/05/24) - Compatibility - Using Device: Qualcomm - Adreno (TM) 660
+12-02 13:01:29.364 20636 20671 I godot   : 
+12-02 13:01:29.429 20636 20671 E godot   : ERROR: Could not load global script cache.
+12-02 13:01:29.429 20636 20671 E godot   :    at: get_global_class_list (core/config/project_settings.cpp:1458)
+12-02 13:01:30.013 20636 20671 I godot   : [GODOT_BENCH_START] engine=Godot-Havok-Android-4T platform=Android cpu=8 threads=4 sleep=1 demos=[34, 41, 42, 45, 46, 71, 77, 81, 83, 85]
+12-02 13:01:31.998 20636 20671 I godot   : [GODOT_BENCH] demo=34 engine=Godot-Havok-Android-4T platform=Android threads=4 sleep=1 ticks=120 bodies=4651 dyn=4650 | phys_mean=5.730 p50=4.968 p95=12.304 peak=22.750 ms | step_mean=5.723 p50=4.961 peak=22.738 ms | sync=3.316 ms | frame=16.951 ms | build=30.60 ms
+12-02 13:01:33.988 20636 20671 I godot   : [GODOT_BENCH] demo=41 engine=Godot-Havok-Android-4T platform=Android threads=4 sleep=1 ticks=120 bodies=3205 dyn=3200 | phys_mean=5.378 p50=3.933 p95=14.852 peak=21.059 ms | step_mean=5.371 p50=3.926 peak=21.051 ms | sync=2.908 ms | frame=16.580 ms | build=26.21 ms
+12-02 13:01:35.984 20636 20671 I godot   : [GODOT_BENCH] demo=42 engine=Godot-Havok-Android-4T platform=Android threads=4 sleep=1 ticks=120 bodies=1029 dyn=1024 | phys_mean=4.260 p50=2.146 p95=12.505 peak=23.045 ms | step_mean=4.248 p50=2.130 peak=23.037 ms | sync=1.661 ms | frame=16.625 ms | build=12.25 ms
+12-02 13:01:37.998 20636 20671 I godot   : [GODOT_BENCH] demo=45 engine=Godot-Havok-Android-4T platform=Android threads=4 sleep=1 ticks=120 bodies=1029 dyn=1024 | phys_mean=4.276 p50=2.736 p95=15.372 peak=21.318 ms | step_mean=4.264 p50=2.719 peak=21.300 ms | sync=1.831 ms | frame=16.734 ms | build=15.93 ms
+12-02 13:01:39.979 20636 20671 I godot   : [GODOT_BENCH] demo=46 engine=Godot-Havok-Android-4T platform=Android threads=4 sleep=1 ticks=120 bodies=1029 dyn=1024 | phys_mean=4.358 p50=2.664 p95=13.048 peak=20.917 ms | step_mean=4.347 p50=2.658 peak=20.910 ms | sync=1.481 ms | frame=16.524 ms | build=9.40 ms
+12-02 13:01:41.996 20636 20671 I godot   : [GODOT_BENCH] demo=71 engine=Godot-Havok-Android-4T platform=Android threads=4 sleep=1 ticks=120 bodies=1 dyn=0 | phys_mean=8.006 p50=8.427 p95=9.387 peak=9.723 ms | step_mean=0.407 p50=0.408 peak=0.689 ms | sync=0.008 ms | frame=17.549 ms | build=114.41 ms
+12-02 13:01:44.006 20636 20671 I godot   : [GODOT_BENCH] demo=77 engine=Godot-Havok-Android-4T platform=Android threads=4 sleep=1 ticks=120 bodies=1101 dyn=1100 | phys_mean=5.210 p50=3.826 p95=12.881 peak=20.524 ms | step_mean=5.198 p50=3.815 peak=20.513 ms | sync=1.497 ms | frame=16.418 ms | build=21.66 ms
+12-02 13:01:46.009 20636 20671 I godot   : [GODOT_BENCH] demo=81 engine=Godot-Havok-Android-4T platform=Android threads=4 sleep=1 ticks=120 bodies=1025 dyn=1024 | phys_mean=6.337 p50=6.542 p95=10.522 peak=13.809 ms | step_mean=4.253 p50=4.309 peak=11.883 ms | sync=1.226 ms | frame=16.840 ms | build=50.94 ms
+12-02 13:01:48.013 20636 20671 I godot   : [GODOT_BENCH] demo=83 engine=Godot-Havok-Android-4T platform=Android threads=4 sleep=1 ticks=120 bodies=724 dyn=405 | phys_mean=5.217 p50=3.702 p95=14.332 peak=26.328 ms | step_mean=3.298 p50=1.948 peak=24.967 ms | sync=1.183 ms | frame=16.659 ms | build=11.60 ms
+12-02 13:01:49.999 20636 20671 I godot   : [GODOT_BENCH] demo=85 engine=Godot-Havok-Android-4T platform=Android threads=4 sleep=1 ticks=120 bodies=231 dyn=225 | phys_mean=2.709 p50=1.549 p95=9.585 peak=21.281 ms | step_mean=2.591 p50=1.400 peak=21.233 ms | sync=0.320 ms | frame=16.522 ms | build=6.15 ms
+12-02 13:01:50.009 20636 20671 I godot   : [GODOT_BENCH_CSV] /data/data/com.godot.game/files/bench_results/summary.csv
+12-02 13:01:50.009 20636 20671 I godot   : [GODOT_BENCH_DONE] count=10 engine=Godot-Havok-Android-4T platform=Android threads=4

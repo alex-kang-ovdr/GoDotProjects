@@ -1,0 +1,15 @@
+D:\Github\GoDotProjects\CosmoteerLab\analysis\bin\Debug\net8.0\LogicTrace.exe
+D:\Github\GoDotProjects\CosmoteerLab\analysis\bin\Debug\net8.0\LogicTrace.deps.json
+D:\Github\GoDotProjects\CosmoteerLab\analysis\bin\Debug\net8.0\LogicTrace.runtimeconfig.json
+D:\Github\GoDotProjects\CosmoteerLab\analysis\bin\Debug\net8.0\LogicTrace.dll
+D:\Github\GoDotProjects\CosmoteerLab\analysis\bin\Debug\net8.0\LogicTrace.pdb
+D:\Github\GoDotProjects\CosmoteerLab\analysis\obj\Debug\net8.0\LogicTrace.GeneratedMSBuildEditorConfig.editorconfig
+D:\Github\GoDotProjects\CosmoteerLab\analysis\obj\Debug\net8.0\LogicTrace.AssemblyInfoInputs.cache
+D:\Github\GoDotProjects\CosmoteerLab\analysis\obj\Debug\net8.0\LogicTrace.AssemblyInfo.cs
+D:\Github\GoDotProjects\CosmoteerLab\analysis\obj\Debug\net8.0\LogicTrace.csproj.CoreCompileInputs.cache
+D:\Github\GoDotProjects\CosmoteerLab\analysis\obj\Debug\net8.0\LogicTrace.sourcelink.json
+D:\Github\GoDotProjects\CosmoteerLab\analysis\obj\Debug\net8.0\LogicTrace.dll
+D:\Github\GoDotProjects\CosmoteerLab\analysis\obj\Debug\net8.0\refint\LogicTrace.dll
+D:\Github\GoDotProjects\CosmoteerLab\analysis\obj\Debug\net8.0\LogicTrace.pdb
+D:\Github\GoDotProjects\CosmoteerLab\analysis\obj\Debug\net8.0\LogicTrace.genruntimeconfig.cache
+D:\Github\GoDotProjects\CosmoteerLab\analysis\obj\Debug\net8.0\ref\LogicTrace.dll

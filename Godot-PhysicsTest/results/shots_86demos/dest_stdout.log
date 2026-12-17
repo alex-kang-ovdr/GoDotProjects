@@ -1,0 +1,14 @@
+Godot Engine v4.7.2.stable.custom_build.5af941f99 (2026-12-02 05:10:18 UTC) - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.60 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 4070 Laptop GPU
+
+[PlayForge-Jolt] JobSystemThreadPool total_threads=16 workers=15 (cpu=32)
+[PlayForge-Jolt] Runtime threads -> 16 (workers=15)
+[GODOT_BENCH_START] engine=Godot-Forge platform=Windows cpu=32 threads=16 sleep=0 demos=[83, 84, 85]
+[GODOT_BENCH_SHOT] D:\Github\GoDotProjects\Godot-PhysicsTest\results\shots_86demos/godot_demo_83.png
+[GODOT_BENCH] demo=83 engine=Godot-Forge platform=Windows threads=16 sleep=0 ticks=220 bodies=724 dyn=422 | phys_mean=0.998 p50=0.984 p95=1.398 peak=2.421 ms | step_mean=0.500 p50=0.522 peak=1.391 ms | sync=0.282 ms | frame=1.227 ms | build=5.21 ms
+[GODOT_BENCH_SHOT] D:\Github\GoDotProjects\Godot-PhysicsTest\results\shots_86demos/godot_demo_84.png
+[GODOT_BENCH] demo=84 engine=Godot-Forge platform=Windows threads=16 sleep=0 ticks=220 bodies=374 dyn=372 | phys_mean=0.764 p50=0.809 p95=1.047 peak=2.196 ms | step_mean=0.513 p50=0.574 peak=1.378 ms | sync=0.157 ms | frame=1.104 ms | build=18.43 ms
+[GODOT_BENCH_SHOT] D:\Github\GoDotProjects\Godot-PhysicsTest\results\shots_86demos/godot_demo_85.png
+[GODOT_BENCH] demo=85 engine=Godot-Forge platform=Windows threads=16 sleep=0 ticks=220 bodies=358 dyn=148 | phys_mean=0.535 p50=0.551 p95=0.918 peak=1.743 ms | step_mean=0.364 p50=0.391 peak=1.010 ms | sync=0.155 ms | frame=1.065 ms | build=10.05 ms
+[GODOT_BENCH_CSV] D:\Github\GoDotProjects\Godot-PhysicsTest\results\shots_86demos/summary.csv
+[GODOT_BENCH_DONE] count=3 engine=Godot-Forge platform=Windows threads=16

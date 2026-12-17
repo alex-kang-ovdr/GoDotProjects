@@ -1,0 +1,14 @@
+﻿--------- beginning of main
+12-02 22:58:36.237 23276 23276 E godot   : ERROR: Couldn't load file 'res://project.binary', error code 19.
+12-02 22:58:36.237 23276 23276 E godot   :    at: _load_settings_text_or_binary (core\config\project_settings.cpp:1004)
+12-02 22:58:36.250 23276 23276 E godot   : WARNING: Property not found: 'xr/shaders/enabled'.
+12-02 22:58:36.250 23276 23276 E godot   :    at: get_setting_with_override (core\config\project_settings.cpp:435)
+12-02 22:58:36.285 23276 23308 I godot   : Godot Engine v4.7.2.stable.custom_build.b15cfddf1 (2026-12-02 09:14:10 UTC) - https://godotengine.org
+12-02 22:58:36.344 23276 23308 I godot   : OpenGL API OpenGL ES 3.2 V@0530.55 (GIT@923a446bf8, I23d7d7df15, 1725536844) (Date:09/05/24) - Compatibility - Using Device: Qualcomm - Adreno (TM) 660
+12-02 22:58:36.368 23276 23308 I godot   : 
+12-02 22:58:36.428 23276 23308 I godot   : [PlayForge-Jolt] JobSystemThreadPool total_threads=4 workers=3 (cpu=8)
+12-02 22:58:36.667 23276 23308 I godot   : [PlayForge-Jolt] Runtime threads -> 4 (workers=3)
+12-02 22:58:37.004 23276 23308 I godot   : [GODOT_BENCH_START] engine=Godot-Forge-Android-4T platform=Android cpu=8 threads=4 sleep=0 demos=[34]
+12-02 22:58:41.021 23276 23308 I godot   : [GODOT_BENCH] demo=34 engine=Godot-Forge-Android-4T platform=Android threads=4 sleep=0 ticks=240 bodies=4651 dyn=4650 | phys_mean=11.433 p50=11.008 p95=14.175 peak=16.290 ms | step_mean=11.424 p50=11.000 peak=16.284 ms | sync=1.223 ms | frame=18.427 ms | build=37.54 ms
+12-02 22:58:41.025 23276 23308 I godot   : [GODOT_BENCH_CSV] /data/data/com.godot.game/files/bench_results/summary.csv
+12-02 22:58:41.025 23276 23308 I godot   : [GODOT_BENCH_DONE] count=1 engine=Godot-Forge-Android-4T platform=Android threads=4

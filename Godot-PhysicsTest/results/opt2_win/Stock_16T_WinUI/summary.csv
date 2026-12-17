@@ -1,0 +1,11 @@
+demo_id,name,engine,platform,cpu_count,threads,sleep,ticks,bodies,dynamic,build_ms,phys_mean_ms,phys_p50_ms,phys_p95_ms,phys_peak_ms,step_mean_ms,step_p50_ms,step_peak_ms,sync_mean_ms,frame_mean_ms,mem_mb
+34,"#34 10 Pyramids (H=30, 4650 Boxes)","Godot-Stock 4.7.2","Windows",32,16,0,120,4651,4650,23.310,5.4728,5.3870,6.1640,10.0470,5.4682,5.3830,10.0360,1.7477,4.3321,0.00
+41,"#41 3200 Falling Boxes in Basket","Godot-Stock 4.7.2","Windows",32,16,0,120,3205,3200,16.169,0.9889,0.9770,1.2160,1.4120,0.9847,0.9730,1.4080,1.1409,2.0230,0.00
+42,"#42 1024 Toothpicks in Basket (Normal)","Godot-Stock 4.7.2","Windows",32,16,0,120,1029,1024,6.474,0.7582,0.6790,1.2310,1.4940,0.7541,0.6750,1.4900,0.3588,1.0769,0.00
+45,"#45 1024 Falling Capsules in Basket","Godot-Stock 4.7.2","Windows",32,16,0,120,1029,1024,4.182,0.6426,0.5950,0.9230,1.1730,0.6390,0.5910,1.1700,0.3264,0.9687,0.00
+46,"#46 1024 Falling Convex Meshes","Godot-Stock 4.7.2","Windows",32,16,0,120,1029,1024,3.917,0.7962,0.7040,1.4100,1.5670,0.7926,0.7020,1.5630,0.3351,1.0227,0.00
+71,"#71 1000 Rays Across 20K-Tri Mesh","Godot-Stock 4.7.2","Windows",32,16,0,120,1,0,32.460,1.5258,1.5240,1.7040,1.8180,0.0172,0.0120,0.2540,0.4856,1.1870,0.00
+77,"#77 Ragdoll Crowd (100 Ragdolls, 1100 Bodies)","Godot-Stock 4.7.2","Windows",32,16,0,120,1108,1100,7.493,0.7203,0.6690,1.0200,1.2020,0.7149,0.6640,1.1960,0.3825,1.0787,0.00
+81,"#81 Character Crowd (1024 Capsules on Mesh)","Godot-Stock 4.7.2","Windows",32,16,0,120,1033,1024,12.911,1.4664,1.4850,1.6880,1.7810,0.7385,0.7760,0.9400,0.3470,1.1075,0.00
+83,"#83 Breakable Anchored 3-Walls (BFS, 720 Bricks)","Godot-Stock 4.7.2","Windows",32,16,0,120,724,391,4.753,0.9119,0.8800,1.3990,2.0170,0.4455,0.4780,0.8850,0.2661,0.9863,0.00
+85,"#85 Breakable Arch Bridge & Voronoi Pillars","Godot-Stock 4.7.2","Windows",32,16,0,120,307,66,8.213,0.3551,0.3640,0.6720,1.0580,0.2379,0.2520,0.4510,0.1039,0.7388,0.00

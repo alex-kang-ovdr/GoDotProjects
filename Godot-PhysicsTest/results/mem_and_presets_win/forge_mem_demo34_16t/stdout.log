@@ -1,0 +1,8 @@
+Godot Engine v4.7.2.stable.custom_build.5af941f99 (2026-12-02 05:10:18 UTC) - https://godotengine.org
+
+[PlayForge-Jolt] JobSystemThreadPool total_threads=16 workers=15 (cpu=32)
+[PlayForge-Jolt] Runtime threads -> 16 (workers=15)
+[GODOT_BENCH_START] engine=Forge-MemOpt-16T platform=Windows cpu=32 threads=16 sleep=0 demos=[34]
+[GODOT_BENCH] demo=34 engine=Forge-MemOpt-16T platform=Windows threads=16 sleep=0 ticks=180 bodies=4651 dyn=4650 | phys_mean=2.754 p50=2.390 p95=4.627 peak=6.289 ms | step_mean=2.749 p50=2.385 peak=6.284 ms | sync=0.000 ms | frame=6.958 ms | build=23.98 ms
+[GODOT_BENCH_CSV] D:\Github\GoDotProjects\Godot-PhysicsTest\results\mem_and_presets_win\forge_mem_demo34_16t/summary.csv
+[GODOT_BENCH_DONE] count=1 engine=Forge-MemOpt-16T platform=Windows threads=16

@@ -1,0 +1,18 @@
+Godot Engine v4.7.2.stable.custom_build.b15cfddf1 (2026-12-02 09:14:10 UTC) - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.60 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 4070 Laptop GPU
+
+[PlayForge-Jolt] JobSystemThreadPool total_threads=16 workers=15 (cpu=32)
+[PlayForge-Jolt] Runtime threads -> 16 (workers=15)
+[GODOT_BENCH_START] engine=Godot-Forge platform=Windows cpu=32 threads=16 sleep=0 demos=[34, 41, 42, 45, 46, 71, 77, 81, 83, 85]
+[GODOT_BENCH] demo=34 engine=Godot-Forge platform=Windows threads=16 sleep=0 ticks=120 bodies=4651 dyn=4650 | phys_mean=2.200 p50=2.139 p95=2.467 peak=3.972 ms | step_mean=2.195 p50=2.134 peak=3.967 ms | sync=0.299 ms | frame=1.202 ms | build=21.78 ms
+[GODOT_BENCH] demo=41 engine=Godot-Forge platform=Windows threads=16 sleep=0 ticks=120 bodies=3205 dyn=3200 | phys_mean=0.779 p50=0.737 p95=1.019 peak=1.298 ms | step_mean=0.775 p50=0.733 peak=1.293 ms | sync=0.204 ms | frame=0.899 ms | build=19.55 ms
+[GODOT_BENCH] demo=42 engine=Godot-Forge platform=Windows threads=16 sleep=0 ticks=120 bodies=1029 dyn=1024 | phys_mean=0.487 p50=0.448 p95=0.715 peak=0.785 ms | step_mean=0.482 p50=0.445 peak=0.780 ms | sync=0.071 ms | frame=0.678 ms | build=6.89 ms
+[GODOT_BENCH] demo=45 engine=Godot-Forge platform=Windows threads=16 sleep=0 ticks=120 bodies=1029 dyn=1024 | phys_mean=0.360 p50=0.352 p95=0.515 peak=0.559 ms | step_mean=0.356 p50=0.348 peak=0.554 ms | sync=0.075 ms | frame=0.696 ms | build=4.32 ms
+[GODOT_BENCH] demo=46 engine=Godot-Forge platform=Windows threads=16 sleep=0 ticks=120 bodies=1029 dyn=1024 | phys_mean=0.585 p50=0.607 p95=1.014 peak=1.416 ms | step_mean=0.581 p50=0.601 peak=1.412 ms | sync=0.076 ms | frame=0.740 ms | build=4.36 ms
+[GODOT_BENCH] demo=71 engine=Godot-Forge platform=Windows threads=16 sleep=0 ticks=120 bodies=1 dyn=0 | phys_mean=0.866 p50=0.857 p95=0.933 peak=3.415 ms | step_mean=0.030 p50=0.028 peak=0.251 ms | sync=0.324 ms | frame=0.987 ms | build=32.96 ms
+[GODOT_BENCH] demo=77 engine=Godot-Forge platform=Windows threads=16 sleep=0 ticks=120 bodies=1108 dyn=1100 | phys_mean=0.574 p50=0.540 p95=0.785 peak=0.830 ms | step_mean=0.567 p50=0.525 peak=0.825 ms | sync=0.086 ms | frame=0.744 ms | build=7.30 ms
+[GODOT_BENCH] demo=81 engine=Godot-Forge platform=Windows threads=16 sleep=0 ticks=120 bodies=1033 dyn=1024 | phys_mean=1.250 p50=1.248 p95=1.453 peak=2.070 ms | step_mean=0.614 p50=0.640 peak=1.121 ms | sync=0.088 ms | frame=0.757 ms | build=12.90 ms
+[GODOT_BENCH] demo=83 engine=Godot-Forge platform=Windows threads=16 sleep=0 ticks=120 bodies=724 dyn=392 | phys_mean=0.743 p50=0.747 p95=1.250 peak=1.543 ms | step_mean=0.302 p50=0.355 peak=0.569 ms | sync=0.060 ms | frame=0.742 ms | build=4.21 ms
+[GODOT_BENCH] demo=85 engine=Godot-Forge platform=Windows threads=16 sleep=0 ticks=120 bodies=307 dyn=66 | phys_mean=0.192 p50=0.160 p95=0.417 peak=0.817 ms | step_mean=0.085 p50=0.035 peak=0.319 ms | sync=0.028 ms | frame=0.589 ms | build=7.84 ms
+[GODOT_BENCH_CSV] D:\Github\GoDotProjects\Godot-PhysicsTest\results\opt2_win\Forge_16T_WinUI/summary.csv
+[GODOT_BENCH_DONE] count=10 engine=Godot-Forge platform=Windows threads=16

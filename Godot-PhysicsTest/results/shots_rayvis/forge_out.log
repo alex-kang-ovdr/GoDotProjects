@@ -1,0 +1,18 @@
+Godot Engine v4.7.2.stable.custom_build.5af941f99 (2026-12-02 05:10:18 UTC) - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.60 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 4070 Laptop GPU
+
+[PlayForge-Jolt] JobSystemThreadPool total_threads=16 workers=15 (cpu=32)
+[PlayForge-Jolt] Runtime threads -> 16 (workers=15)
+[GODOT_BENCH_START] engine=Godot-Forge platform=Windows cpu=32 threads=16 sleep=0 demos=[69, 71, 72, 73, 74]
+[GODOT_BENCH_SHOT] D:\Github\GoDotProjects\Godot-PhysicsTest\results\shots_rayvis/godot_demo_69.png
+[GODOT_BENCH] demo=69 engine=Godot-Forge platform=Windows threads=16 sleep=0 ticks=90 bodies=6 dyn=5 | phys_mean=0.255 p50=0.190 p95=0.505 peak=3.193 ms | step_mean=0.174 p50=0.109 peak=3.106 ms | sync=0.191 ms | frame=2.023 ms | build=1.75 ms
+[GODOT_BENCH_SHOT] D:\Github\GoDotProjects\Godot-PhysicsTest\results\shots_rayvis/godot_demo_71.png
+[GODOT_BENCH] demo=71 engine=Godot-Forge platform=Windows threads=16 sleep=0 ticks=90 bodies=1 dyn=0 | phys_mean=1.063 p50=1.030 p95=1.378 peak=1.585 ms | step_mean=0.044 p50=0.028 peak=0.397 ms | sync=0.397 ms | frame=2.918 ms | build=43.10 ms
+[GODOT_BENCH_SHOT] D:\Github\GoDotProjects\Godot-PhysicsTest\results\shots_rayvis/godot_demo_72.png
+[GODOT_BENCH] demo=72 engine=Godot-Forge platform=Windows threads=16 sleep=0 ticks=90 bodies=362 dyn=0 | phys_mean=1.262 p50=1.187 p95=1.629 peak=3.660 ms | step_mean=0.150 p50=0.131 peak=0.594 ms | sync=0.650 ms | frame=3.386 ms | build=39.31 ms
+[GODOT_BENCH_SHOT] D:\Github\GoDotProjects\Godot-PhysicsTest\results\shots_rayvis/godot_demo_73.png
+[GODOT_BENCH] demo=73 engine=Godot-Forge platform=Windows threads=16 sleep=0 ticks=90 bodies=3200 dyn=0 | phys_mean=0.725 p50=0.763 p95=0.993 peak=2.696 ms | step_mean=0.179 p50=0.151 peak=0.872 ms | sync=1.833 ms | frame=3.503 ms | build=19.70 ms
+[GODOT_BENCH_SHOT] D:\Github\GoDotProjects\Godot-PhysicsTest\results\shots_rayvis/godot_demo_74.png
+[GODOT_BENCH] demo=74 engine=Godot-Forge platform=Windows threads=16 sleep=0 ticks=90 bodies=3200 dyn=0 | phys_mean=0.960 p50=0.962 p95=1.166 peak=1.191 ms | step_mean=0.161 p50=0.144 peak=0.433 ms | sync=1.863 ms | frame=3.570 ms | build=19.85 ms
+[GODOT_BENCH_CSV] D:\Github\GoDotProjects\Godot-PhysicsTest\results\shots_rayvis/summary.csv
+[GODOT_BENCH_DONE] count=5 engine=Godot-Forge platform=Windows threads=16
