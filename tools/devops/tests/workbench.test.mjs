@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import {
   dagNodesToStages,
   estimateStagesEtaSec,
@@ -26,6 +27,27 @@ test('workbench UI bundle dashboard.html is in sync with modular ui/ sources', (
   const res = runBuild({ check: true });
   assert.equal(res.ok, true);
   assert.ok(res.bytes > 10000);
+});
+
+test('dashboard check tolerates Windows line endings but detects content changes', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'playhub-bundle-'));
+  try {
+    const script = path.join(dir, 'build-ui.mjs');
+    fs.copyFileSync(new URL('../workbench/build-ui.mjs', import.meta.url), script);
+    fs.mkdirSync(path.join(dir, 'ui'));
+    fs.writeFileSync(path.join(dir, 'ui', 'manifest.json'), JSON.stringify({ head: 'head.html' }));
+    fs.writeFileSync(path.join(dir, 'ui', 'head.html'), '<title>Test</title>\r\n<meta charset="utf-8">');
+    const fixture = await import(pathToFileURL(script).href);
+    const html = fixture.buildDashboardHtml();
+    assert.ok(!html.includes('\r'));
+    const file = path.join(dir, 'dashboard.html');
+    fs.writeFileSync(file, html.replaceAll('\n', '\r\n'));
+    assert.ok(fixture.runBuild({ check: true }).ok);
+    fs.appendFileSync(file, '<!-- changed -->');
+    assert.throws(() => fixture.runBuild({ check: true }), /out of sync/);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 test('dag-engine compiles parallel/sequential stages, detects cycles, and computes ETA accurately', () => {

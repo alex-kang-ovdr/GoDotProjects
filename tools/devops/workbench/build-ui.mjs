@@ -15,9 +15,12 @@ const UI_DIR = path.join(HERE, 'ui');
 const MANIFEST_PATH = path.join(UI_DIR, 'manifest.json');
 const OUT_PATH = path.join(HERE, 'dashboard.html');
 
+// A Windows checkout may convert the bundle and its individual parts independently.
+const readText = file => fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
+
 export function buildDashboardHtml() {
   const manifest = JSON.parse(fs.readFileSync(MANIFEST_PATH, 'utf8'));
-  const readPart = (rel) => fs.readFileSync(path.join(UI_DIR, rel), 'utf8');
+  const readPart = (rel) => readText(path.join(UI_DIR, rel));
 
   const head = readPart(manifest.head);
   const styles = (manifest.styles || []).map((rel) => `/* === ${rel} === */\n${readPart(rel)}`).join('\n\n');
@@ -52,7 +55,7 @@ export function runBuild({ check = false } = {}) {
     if (!fs.existsSync(OUT_PATH)) {
       throw new Error(`dashboard.html is missing: ${OUT_PATH}`);
     }
-    const existing = fs.readFileSync(OUT_PATH, 'utf8');
+    const existing = readText(OUT_PATH);
     if (existing !== rendered) {
       throw new Error('dashboard.html is out of sync with ui/ sources. Run: node tools/devops/workbench/build-ui.mjs');
     }
