@@ -10,6 +10,7 @@ import { createForgeGateway } from './forge-gateway.mjs';
 import { createStoreAdmin } from './store-admin.mjs';
 import { createForgeTemplatePublisher } from './forge-template-publisher.mjs';
 import { createDataSnapshotService, MAX_SNAPSHOT_IMPORT_BYTES } from './data-snapshot.mjs';
+import { cohortInsightsReport, demoCohortInputs, loadCohortInputs } from './cohort-insights.mjs';
 
 const DAY = 86400000;
 const SAFE_GIT_REF = /^[A-Za-z0-9._/-]{1,120}$/;
@@ -631,6 +632,26 @@ export function createAdminConsole({ config, db, rootDir, platformRoot, now, aud
       },
       store: storeAdmin.badges()
     };
+  }
+
+  // 신규 유저 첫 24시간 TS × 리텐션 주간 코호트 + AI 인사이트 알림 (docs/discovery/NEW_USER_ENGAGEMENT_RETENTION_SPEC.md)
+  function cohortInsights(params) {
+    const dataset = params.get('dataset') || 'live';
+    if (!['live', 'qa', 'demo'].includes(dataset)) throw new ApiError(422, 'INVALID_DATASET');
+    const dateParam = key => {
+      const value = params.get(key);
+      if (!value) return null;
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || Number.isNaN(Date.parse(`${value}T00:00:00Z`))) throw new ApiError(422, 'INVALID_DATE');
+      return value;
+    };
+    if (dataset === 'demo') {
+      const asOf = Date.parse('2026-12-17T00:00:00+09:00');
+      return { dataset, label: '독립 가상 데이터 · 실제 사용자 성과 아님', ...cohortInsightsReport(demoCohortInputs(), asOf, { from: '2026-07-06', to: '2026-11-29' }) };
+    }
+    const asOf = now();
+    const to = dateParam('to'), from = dateParam('from') || new Date(asOf + 9 * 3600000 - 140 * DAY).toISOString().slice(0, 10);
+    if (to && from > to) throw new ApiError(422, 'INVALID_DATE_RANGE');
+    return { dataset, ...cohortInsightsReport(loadCohortInputs(db, { dataset, asOf }), asOf, { from, to }) };
   }
 
   function usersSummary() {
@@ -1274,6 +1295,10 @@ export function createAdminConsole({ config, db, rootDir, platformRoot, now, aud
     }
     if (pathname === '/api/admin/hub/users-summary' && req.method === 'GET') {
       json(res, 200, usersSummary());
+      return true;
+    }
+    if (pathname === '/api/admin/hub/cohort-insights' && req.method === 'GET') {
+      json(res, 200, cohortInsights(url.searchParams));
       return true;
     }
     const gameMatch = pathname.match(GAME_DETAIL_ROUTE);

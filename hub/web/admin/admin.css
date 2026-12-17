@@ -633,3 +633,29 @@ footer { display: flex; justify-content: space-between; gap: 12px; margin-top: 2
   .creator-game-top { grid-template-columns: 1fr; }
   .creator-cover-thumb { width: 100%; max-width: 320px; }
 }
+/* 신규 첫 24시간 코호트 · AI 인사이트 알림 */
+.pill.info { background: var(--info-bg); color: var(--info-ink); }
+.insight-list { display: grid; gap: 12px; margin: 8px 0 16px; }
+.insight-list.compact { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+.insight-card { min-width: 0; padding: 14px 16px; border: 1px solid var(--line); border-left-width: 4px; border-radius: 10px; background: var(--paper); }
+.insight-card.critical { border-left-color: var(--danger-ink); }
+.insight-card.warning { border-left-color: var(--warn-ink); }
+.insight-card.info { border-left-color: var(--info-ink); }
+.insight-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.insight-summary { margin: 8px 0; overflow-wrap: anywhere; }
+.insight-evidence { width: 100%; margin-top: 6px; font-size: 13px; }
+.insight-segments { margin: 8px 0 0; padding-left: 18px; font-size: 13px; }
+.insight-foot { margin: 8px 0 0; font-size: 12px; }
+.insight-alerts > button { margin-top: 4px; min-height: 34px; padding: 0 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); color: var(--green); font-weight: 650; }
+.inflection-strip { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 14px; }
+.inflection-chip { padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--bg); font-size: 13px; }
+.cohort-week-table td, .cohort-week-table th { white-space: nowrap; }
+.cohort-week-table tr.partial td { color: var(--muted); }
+.cohort-definitions { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 14px; margin: 8px 0; }
+.cohort-definitions dt { font-weight: 700; }
+.cohort-definitions dd { margin: 0; overflow-wrap: anywhere; }
+.cohort-unverifiable { margin: 8px 0; padding-left: 18px; }
+@media (max-width: 640px) {
+  .cohort-definitions { grid-template-columns: minmax(0, 1fr); }
+  .insight-list.compact { grid-template-columns: minmax(0, 1fr); }
+}

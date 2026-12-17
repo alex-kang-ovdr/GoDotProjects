@@ -135,8 +135,8 @@ flowchart LR
 
 ### 탭 2. Hub (플레이어 서비스 운영)
 
-1. **Hub 대시보드 (`?tab=hub&view=dashboard`)**: `live` 기준 기간(KST)·게임 필터, 핵심 KPI 6종, 운영 대기 액션 위젯(심사 대기·신고 글·오류·QA 바로가기), 일별 이용 추이.
-2. **이용 지표·리텐션 (`?tab=hub&view=analytics`)**: 플레이 전환 퍼널, 여정 보조 지표, D1/D7/D30 정확일 리텐션 코호트 표.
+1. **Hub 대시보드 (`?tab=hub&view=dashboard`)**: `live` 기준 기간(KST)·게임 필터, 핵심 KPI 6종, 운영 대기 액션 위젯(심사 대기·신고 글·오류·QA 바로가기), **AI 인사이트 알림 위젯**(신규 첫 24시간 코호트 규칙 기반 알림 상위 3건), 일별 이용 추이.
+2. **이용 지표·리텐션 (`?tab=hub&view=analytics`)**: 플레이 전환 퍼널, 여정 보조 지표, D1/D7/D30 정확일 리텐션 코호트 표, **신규 첫 24시간 참여 × 리텐션 주간 코호트**(변곡점·알림·세그먼트·품질 점검, [NEW_USER_ENGAGEMENT_RETENTION_SPEC.md](discovery/NEW_USER_ENGAGEMENT_RETENTION_SPEC.md)).
 3. **게임 카탈로그·공개 관리 (`?tab=hub&view=games`)**: 게임별 지표 정렬·검색, 공개/비공개 전환, 게임 상세 패널(8개 언어 메타데이터, 장르·조작·모바일·저장 지원, 관련 제출).
 4. **제출 검수 센터 (`?tab=hub&view=submissions`)**: 좌측 대기열 + 우측 상세 워크스페이스(소유자·Forge 릴리스, 수동 검수 체크리스트 `manual-review.v1` 저장, 낙관적 락 판정). 승인 시에도 `publicationStatus: unpublished`와 `packageValidation: not_verified` 구분을 유지한다.
 5. **커뮤니티·신고 관리 (`?tab=hub&view=community`)**: 게임·글 종류·표시 상태·신고 여부 필터, 신고 사유 확인, 숨김/공개 및 개선 제안 상태 관리.
@@ -180,7 +180,7 @@ flowchart LR
 - 신규 관리자 API:
   - `GET /api/admin/summary/badges`
   - `GET /api/admin/system/overview`, `POST /api/admin/system/backups`
-  - `GET /api/admin/games/:id`, `GET /api/admin/hub/users-summary`
+  - `GET /api/admin/games/:id`, `GET /api/admin/hub/users-summary`, `GET /api/admin/hub/cohort-insights`
   - `GET / PUT /api/admin/submissions/:id/checklist`
   - `GET /api/admin/forge/overview`
   - `GET /api/admin/qa/overview`

@@ -164,6 +164,13 @@ test('admin 4-tab console UI renders System, Hub, Forge, QA views, checklist, ba
     await evaluate("document.querySelector('#demo').click()");
     await until("!document.querySelector('#demo-banner').hidden && document.querySelectorAll('#games-body button[data-testid=\"game-visibility-toggle\"]:disabled').length >= 8");
 
+    // 신규 첫 24시간 코호트 · AI 인사이트 알림 (데모: 8월 말 TS↑ · 리텐션↓ 사례)
+    await until("!document.querySelector('#cohort-insights').hidden && document.querySelector('#cohort-insights .insight-card[data-rule=\"engagement_retention_divergence\"]') && document.querySelectorAll('#cohort-insights .cohort-week-table tbody tr').length === 21");
+    assert.equal(await evaluate("document.querySelector('#cohort-insights .inflection-strip').textContent.includes('2026-08-31')"), true);
+    await evaluate("document.querySelector('#cohort-insights').scrollIntoView({ block: 'start', behavior: 'instant' })");
+    await delay(100);
+    await snap('admin-qa-cohort-insights.png');
+
     // Legacy hash redirect (#audit -> ?tab=system&view=audit)
     await send('Page.navigate', { url: adminSiteOrigin + '/#audit' });
     await until("document.readyState==='complete' && document.querySelector('#audit')?.hidden === false && location.search.includes('tab=system') && location.search.includes('view=audit') && document.querySelector('#audit-list')?.textContent.includes('system_backup_created')");
