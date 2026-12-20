@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3 uid="uid://sw_toon_studio_main"]
+
+[ext_resource type="Script" path="res://studio/toon_studio.gd" id="1"]
+
+[node name="SoulWorkerToonStudio" type="Node3D"]
+script = ExtResource("1")

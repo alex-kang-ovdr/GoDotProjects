@@ -1,0 +1,19 @@
+{
+  "title": "SoulWorker · NPR Toon 캐릭터 에셋 일람표",
+  "summary": "SoulWorker 프로젝트의 플레이어 6종·코스튬 626세트·무기·NPC·몬스터·아카식·UI 및 실제 보유 NPR 셀 셰이더(SWCellShading·ShaderSets·Toon LUT)를 통합 인덱싱하고 JSON·CSV·수집 스크립트로 내보내는 웹 일람표입니다.",
+  "category": "tool",
+  "status": "active",
+  "tags": [
+    "soulworker",
+    "npr",
+    "toon",
+    "character",
+    "assets",
+    "catalog"
+  ],
+  "author": "Experiments-NPR-ToonCharacters",
+  "updatedAt": "2026-12-20",
+  "order": 7,
+  "entry": "index.html",
+  "thumbnail": "thumbnail.png"
+}

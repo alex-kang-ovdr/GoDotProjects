@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="description" content="SoulWorker 프로젝트의 플레이어 6종·코스튬 626세트·무기·NPC·몬스터·아카식·UI 및 실제 보유 NPR 셀 셰이더 파이프라인을 통합 인덱싱하고 JSON·CSV·PowerShell 수집 스크립트로 내보내는 웹 일람표" />
+  <base href="/Experiments/soulworker-characters/" />
+  <title>SoulWorker · NPR Toon 캐릭터 에셋 일람표</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="shell header-row">
+      <div class="header-left">
+        <a class="nav-back" href="../">← Experiments</a>
+        <a class="brand" href="./">
+          <span class="brand-mark" aria-hidden="true">SW</span>
+          <span>SoulWorker <em>NPR Catalog</em></span>
+        </a>
+      </div>
+      <div class="header-right">
+        <span class="source-pill" id="source-pill" title="원본 수집 경로">h:\내 드라이브\SoulWorker</span>
+        <nav class="tab-nav" id="view-tabs" aria-label="뷰 전환">
+          <button type="button" class="tab-btn active" data-view="catalog">일람표</button>
+          <button type="button" class="tab-btn" data-view="players">플레이어 6종</button>
+          <button type="button" class="tab-btn" data-view="shaders">NPR 셰이더 · LUT</button>
+          <button type="button" class="tab-btn" data-view="audit">디스크 보유 현황</button>
+          <button type="button" class="tab-btn" data-view="viewer">뷰어 · 포팅</button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell main-content">
+    <section class="masthead" aria-labelledby="page-title">
+      <div class="mast-top">
+        <div class="mast-copy">
+          <div class="eyebrow">HAVOK VISION ENGINE · ASSETLIB + ON-DISK AUDIT</div>
+          <h1 id="page-title">SoulWorker <em>NPR Toon 캐릭터 에셋 일람표</em></h1>
+          <p class="mast-desc">
+            <code>Assets.W8DESKTOP1511.kang.assetlib</code> 전체 47,477개 인덱스에서 캐릭터·코스튬·무기·NPC·몬스터·아카식·UI 에셋을 수집하고,
+            로컬 디스크에 실제 존재하는 NPR 셀 셰이더(<code>SWCellShading.ShaderLib</code> · <code>ShaderSets.xml</code> · <code>Shaders_FIC</code>),
+            Toon Ramp LUT, GUI DDS 아틀라스와 대조해 투명하게 구분합니다.
+          </p>
+        </div>
+        <div class="mast-banner">
+          <img src="thumbnail.png" alt="SoulWorker 플레이어 6종 초상 배너" />
+        </div>
+      </div>
+
+      <div class="honesty-callout" id="honesty-callout" role="note">
+        <strong>보유 상태 투명 고지:</strong>
+        현재 로컬 디스크에는 <strong>NPR Toon 셰이더 · Toon LUT · 캐릭터 선택/커스터마이징/NPC/아카식 GUI DDS 아틀라스 · 카메라 · 씬 라인업</strong>이 실물 파일로 존재합니다.
+        반면 <code>Character/</code>, <code>Item/</code>, <code>Fiction/</code>, <code>CutScene/</code>, <code>World/</code> 폴더는 현재 Google Drive 동기화상 <strong>빈 디렉터리(0개 파일)</strong>이므로
+        해당 항목은 <code>AssetLib 전용</code>으로 표시되며, 동기화 완료 후 재스캔 또는 수집 스크립트(<code>.ps1</code>)로 즉시 추출할 수 있습니다.
+      </div>
+
+      <div class="kpi-grid" id="kpi-grid" aria-label="수집 현황 요약">
+        <div class="kpi-card">
+          <span class="kpi-label">AssetLib 전체</span>
+          <strong class="kpi-value" id="kpi-assetlib">-</strong>
+          <span class="kpi-sub">47k+ 프로젝트 항목</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">캐릭터 관련 인덱싱</span>
+          <strong class="kpi-value" id="kpi-cataloged">-</strong>
+          <span class="kpi-sub" id="kpi-groups">- 개 그룹</span>
+        </div>
+        <div class="kpi-card accent-emerald">
+          <span class="kpi-label">실제 디스크 보유</span>
+          <strong class="kpi-value" id="kpi-ondisk">-</strong>
+          <span class="kpi-sub" id="kpi-ondisk-sub">전체 디스크 스캔 중</span>
+        </div>
+        <div class="kpi-card accent-amber">
+          <span class="kpi-label">AssetLib 인덱스 전용</span>
+          <strong class="kpi-value" id="kpi-libonly">-</strong>
+          <span class="kpi-sub">디스크 미동기화(0B)</span>
+        </div>
+        <div class="kpi-card accent-cyan">
+          <span class="kpi-label">NPR 셰이더 · LUT</span>
+          <strong class="kpi-value" id="kpi-shaders">-</strong>
+          <span class="kpi-sub">이펙트 · 머티리얼 프리셋</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW: CATALOG -->
+    <section id="view-catalog" class="view-section active" aria-labelledby="catalog-heading">
+      <div class="section-head">
+        <h2 id="catalog-heading">캐릭터 빠른 필터</h2>
+        <span class="section-note">카드를 누르면 해당 캐릭터 관련 그룹만 표시합니다.</span>
+      </div>
+      <div class="roster-strip" id="roster-strip"></div>
+
+      <div class="filter-panel">
+        <div class="chip-row" id="domain-chips" role="group" aria-label="영역 필터"></div>
+        <div class="controls-row">
+          <label class="search-box">
+            <span class="search-icon" aria-hidden="true">⌕</span>
+            <input type="search" id="search-input" placeholder="그룹명, 경로, NPC/몬스터 ID, 셰이더명 검색..." autocomplete="off" />
+          </label>
+          <select id="availability-filter" aria-label="보유 상태 필터">
+            <option value="all">보유 상태: 전체</option>
+            <option value="ondisk">실제 디스크 보유 (disk/mixed)</option>
+            <option value="assetlib_only">AssetLib 인덱스 전용</option>
+          </select>
+          <select id="tier-filter" aria-label="티어/분류 필터">
+            <option value="all">티어/분류: 전체</option>
+          </select>
+          <select id="type-filter" aria-label="에셋 타입 필터">
+            <option value="all">파일 타입: 전체</option>
+          </select>
+          <select id="sort-select" aria-label="정렬">
+            <option value="default">정렬: 디스크 보유 · 기본</option>
+            <option value="count_desc">정렬: 파일 수 많은 순</option>
+            <option value="bytes_desc">정렬: 디스크 용량 큰 순</option>
+            <option value="name_asc">정렬: 이름순</option>
+          </select>
+        </div>
+        <div class="results-bar">
+          <div id="results-summary" aria-live="polite">데이터 로딩 중...</div>
+          <div class="results-actions">
+            <button type="button" class="btn-text" id="select-visible">현재 필터 전체 선택</button>
+            <button type="button" class="btn-text" id="clear-visible">현재 필터 선택 해제</button>
+            <button type="button" class="btn-text" id="reset-filters">필터 초기화</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="catalog-grid" class="catalog-grid"></div>
+      <div id="pagination" class="pagination" aria-label="페이지 이동"></div>
+    </section>
+
+    <!-- VIEW: PLAYERS -->
+    <section id="view-players" class="view-section" aria-labelledby="players-heading" hidden>
+      <div class="section-head">
+        <h2 id="players-heading">플레이어 캐릭터 6종 상세 비교</h2>
+        <span class="section-note">classSelectScene DDS 아틀라스에서 추출한 원본 초상과 AssetLib 수치를 함께 비교합니다.</span>
+      </div>
+      <div id="players-grid" class="players-grid"></div>
+
+      <div class="section-head spaced">
+        <h3>테스트 씬 라인업 (<code>test.scene.Layers/Main layer.Layer</code>)</h3>
+        <span class="section-note">디스크 보유 씬 파일에서 직접 파싱한 모델 배치·커스텀 머티리얼 세트 기록</span>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table" id="scene-lineup-table">
+          <thead>
+            <tr>
+              <th>Shape Name</th>
+              <th>Model File</th>
+              <th>Custom Material Set</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- VIEW: SHADERS -->
+    <section id="view-shaders" class="view-section" aria-labelledby="shaders-heading" hidden>
+      <div class="section-head">
+        <h2 id="shaders-heading">Toon Ramp LUT · GUI DDS 디코딩 미리보기</h2>
+        <span class="section-note">외부 도구 없이 순수 Node.js(DXT1/DXT5)로 실제 디스크 DDS 파일에서 추출한 PNG 미리보기입니다. 클릭하면 확대됩니다.</span>
+      </div>
+      <div id="previews-gallery" class="gallery-grid"></div>
+
+      <div class="section-head spaced">
+        <h3>ShaderSets.xml 머티리얼 프리셋 (<span id="shadersets-count">0</span>종)</h3>
+        <span class="section-note">실제 디스크 보유 <code>Shaders/ShaderSets.xml</code> 파싱 결과 · Shadow/Glow RGB 스와치 포함</span>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table" id="shadersets-table">
+          <thead>
+            <tr>
+              <th>Material</th>
+              <th>Library / Effect</th>
+              <th>Inflate</th>
+              <th>ShadowColor</th>
+              <th>GlowColor / Power</th>
+              <th>Textures / Speed</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <div class="section-head spaced">
+        <h3>SWCellShading.ShaderLib 이펙트 (<span id="cell-effects-count">0</span>개)</h3>
+        <span class="section-note"><code>cullmode = front</code> 인버티드 헐 외곽선 및 한글 <code>PARAMCOMMENT</code> 파라미터</span>
+      </div>
+      <div id="cell-effects-grid" class="effects-grid"></div>
+
+      <div class="section-head spaced">
+        <h3>Shaders_FIC 모바일 Wrapped Diffuse · 인클루드 파일 (14종)</h3>
+      </div>
+      <div id="wrapped-equations" class="eq-strip"></div>
+      <div class="table-wrap">
+        <table class="data-table" id="inc-files-table">
+          <thead>
+            <tr>
+              <th>파일명</th>
+              <th>경로</th>
+              <th>크기</th>
+              <th>역할</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <div class="section-head spaced">
+        <h3>AssetLib 내 캐릭터/아이템 셰이더 의존성 빈도</h3>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table" id="shader-deps-table">
+          <thead>
+            <tr>
+              <th>셰이더 / 텍스처 경로</th>
+              <th>참조 횟수</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- VIEW: AUDIT -->
+    <section id="view-audit" class="view-section" aria-labelledby="audit-heading" hidden>
+      <div class="section-head">
+        <h2 id="audit-heading">최상위 폴더별 디스크 보유 현황 감사</h2>
+        <span class="section-note"><code>Assets.W8DESKTOP1511.kang.assetlib</code> 대 실제 디스크 파일 수 대조 결과</span>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table" id="audit-table">
+          <thead>
+            <tr>
+              <th>폴더</th>
+              <th>AssetLib 항목 수</th>
+              <th>실제 디스크 파일 수</th>
+              <th>디스크 용량</th>
+              <th>상태</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <div class="rescan-box">
+        <h3>동기화 후 재스캔 CLI 안내</h3>
+        <p>Google Drive에서 <code>Character/</code>, <code>Item/</code> 등 미동기화 폴더를 다운로드한 뒤 아래 명령으로 인덱스와 미리보기를 재생성할 수 있습니다.</p>
+        <pre><code>D:\Github\GoDotProjects\artifacts\local-runtime\node24\node.exe hub/web/user/Experiments/soulworker-characters/collect-soulworker.mjs --source "h:\내 드라이브\SoulWorker"</code></pre>
+      </div>
+    </section>
+
+    <!-- VIEW: VIEWER & PORTING -->
+    <section id="view-viewer" class="view-section" aria-labelledby="viewer-heading" hidden>
+      <div class="section-head">
+        <h2 id="viewer-heading">Godot 4.7.2 MotionStudio 기반 NPR 뷰어 · 포팅 검증</h2>
+        <span class="section-note">Havok Vision 에셋(<code>.model</code> · <code>.anim</code> · FX XML · <code>ShaderSets.xml</code> · DDS)을 무손실 포팅하고 실시간 튜닝합니다.</span>
+      </div>
+
+      <div class="viewer-shot-grid">
+        <article class="viewer-shot-card">
+          <button type="button" class="viewer-shot-btn" data-zoom-src="previews/viewer/viewer-character-npr.png" data-zoom-title="모션 · 캐릭터 NPR 셰이더 뷰" data-zoom-meta="Godot 4.7.2 GL Compatibility · PC_A 하루 · SoulumSword · SWCellShading 이식">
+            <img src="previews/viewer/viewer-character-npr.png" alt="Godot MotionStudio 모션 및 NPR 뷰" loading="lazy" />
+          </button>
+          <div class="viewer-shot-meta">
+            <strong>1. 모션 · 캐릭터 NPR</strong>
+            <small>PC_A~PC_F 6종 · 클립 5종 · 조명/속도 · 원본 <code>.swanim.json</code></small>
+          </div>
+        </article>
+        <article class="viewer-shot-card">
+          <button type="button" class="viewer-shot-btn" data-zoom-src="previews/viewer/viewer-particles.png" data-zoom-title="파티클 · Vision FX XML → GPUParticles3D" data-zoom-meta="effect01.xml + Vision 2014.2 템플릿 5종 + PC_A~E 스킬 FX 타임라인 · Additive/Alpha 자동 매핑">
+            <img src="previews/viewer/viewer-particles.png" alt="Godot MotionStudio 파티클 FX 튜닝 뷰" loading="lazy" />
+          </button>
+          <div class="viewer-shot-meta">
+            <strong>2. 파티클 (FX XML · PC 스킬 타임라인)</strong>
+            <small>6프리셋(27레이어) · <code>FXs/PC_A~E.xml</code> 본 부착 큐 · 중력/속도/틴트</small>
+          </div>
+        </article>
+        <article class="viewer-shot-card">
+          <button type="button" class="viewer-shot-btn" data-zoom-src="previews/viewer/viewer-cutscene.png" data-zoom-title="컷씬 · PC_A_CAM 원본 트랙 및 디렉터 연출" data-zoom-meta="Camera/PC_A_CAM.anim + 디렉터 프리셋 3종 · 시네마 레터박스 · FOV · 쉐이크 · 히트스톱">
+            <img src="previews/viewer/viewer-cutscene.png" alt="Godot MotionStudio 컷씬 연출 뷰" loading="lazy" />
+          </button>
+          <div class="viewer-shot-meta">
+            <strong>3. 컷씬 연출 (PC_A_CAM + 디렉터)</strong>
+            <small>레터박스 · FOV · 쉐이크 · 히트스톱 슬로모션 큐</small>
+          </div>
+        </article>
+        <article class="viewer-shot-card">
+          <button type="button" class="viewer-shot-btn" data-zoom-src="previews/viewer/viewer-material-tuning.png" data-zoom-title="재질 · ShaderSets.xml 27종 및 스켈레톤 오버레이" data-zoom-meta="face/hair/body/costume/weapon 5개 슬롯 · Inflate 외곽선 · Wrapped Diffuse · 무기 플로우 글로우">
+            <img src="previews/viewer/viewer-material-tuning.png" alt="Godot MotionStudio 재질 튜닝 및 본 오버레이 뷰" loading="lazy" />
+          </button>
+          <div class="viewer-shot-meta">
+            <strong>4. 재질·NPR 튜닝 &amp; 스켈레톤 오버레이</strong>
+            <small>5개 슬롯 · <code>ShaderSets.xml</code> 27종 · Inflate/Rim/Spec/SoulFlow</small>
+          </div>
+        </article>
+      </div>
+
+      <div class="section-head spaced">
+        <h3>Havok Vision vModelViewer (DX11) vs Godot 4.7.2 비교 · 갭 보정</h3>
+        <span class="section-note" id="parity-summary-note"><code>data/parity-report.json</code> 로딩 중...</span>
+      </div>
+      <div class="parity-grid">
+        <article class="viewer-shot-card">
+          <button type="button" class="viewer-shot-btn" data-zoom-src="previews/viewer/compare-vision-char.png" data-zoom-title="Vision DX11 · CharacterCompare.model" data-zoom-meta="vModelViewer.exe DX11 실측 (light0~3=FALSE 기본 설정 · FOV 60° · 배경 rgb 170,170,170)">
+            <img src="previews/viewer/compare-vision-char.png" alt="Havok Vision DX11 CharacterCompare 실측" loading="lazy" />
+          </button>
+          <div class="viewer-shot-meta">
+            <strong>Vision DX11 실측 (원본 뷰어)</strong>
+            <small><code>vModelViewer.exe</code> · 동일 메시 · FOV 60° · <code>rgb(170,170,170)</code></small>
+          </div>
+        </article>
+        <article class="viewer-shot-card">
+          <button type="button" class="viewer-shot-btn" data-zoom-src="previews/viewer/compare-godot-char.png" data-zoom-title="Godot 4.7.2 · Vision Parity Neutral" data-zoom-meta="동일 CharacterCompare.glb · shading_mode=2 (ambient_light_disabled · Gamma 0.85) · yaw -90° 보정">
+            <img src="previews/viewer/compare-godot-char.png" alt="Godot 4.7.2 Vision Parity 비교 샷" loading="lazy" />
+          </button>
+          <div class="viewer-shot-meta">
+            <strong>Godot Vision Parity (동일 구도)</strong>
+            <small><code>shading_mode=2</code> · 배경 Δ 0.00 · 실루엣 정렬</small>
+          </div>
+        </article>
+        <article class="viewer-shot-card">
+          <button type="button" class="viewer-shot-btn" data-zoom-src="previews/viewer/compare-godot-npr.png" data-zoom-title="Godot 4.7.2 · SWCellShading NPR Toon" data-zoom-meta="SWCellShading.ShaderLib / Toon.ShaderLib HLSL 이식 · DiffuseHue 채도 보정 · pow(view_z,0.5) 외곽선">
+            <img src="previews/viewer/compare-godot-npr.png" alt="Godot 4.7.2 SWCellShading NPR 샷" loading="lazy" />
+          </button>
+          <div class="viewer-shot-meta">
+            <strong>Godot SWCellShading NPR (HLSL 이식)</strong>
+            <small><code>ToonTexture.dds</code> · <code>pow(view_z,0.5)</code> 잉크 라인</small>
+          </div>
+        </article>
+      </div>
+      <div class="parity-ball-grid">
+        <article class="viewer-shot-card">
+          <button type="button" class="viewer-shot-btn" data-zoom-src="previews/viewer/compare-vision-magicball.png" data-zoom-title="Vision DX11 · MagicBall.model (공식 샘플)" data-zoom-meta="vModelViewer.exe DX11 · fenc02 풀브라이트 · blubber.dds (DXT3)">
+            <img src="previews/viewer/compare-vision-magicball.png" alt="Havok Vision DX11 MagicBall 실측" loading="lazy" />
+          </button>
+          <div class="viewer-shot-meta">
+            <strong>Vision DX11 · MagicBall.model (기준)</strong>
+            <small>공식 SDK 샘플 · <code>fenc02</code> 풀브라이트 · <code>blubber.dds</code></small>
+          </div>
+        </article>
+        <article class="viewer-shot-card">
+          <button type="button" class="viewer-shot-btn" data-zoom-src="previews/viewer/compare-godot-magicball.png" data-zoom-title="Godot 4.7.2 · Vision_MagicBall.glb (보정 후)" data-zoom-meta="동일 blubber.dds DXT3 디코딩 · ambient_floor=0.94 · Gamma 0.80 · 휘도 Δ -0.49 · RGB Δ 4.69">
+            <img src="previews/viewer/compare-godot-magicball.png" alt="Godot 4.7.2 MagicBall 보정 후 샷" loading="lazy" />
+          </button>
+          <div class="viewer-shot-meta">
+            <strong>Godot 4.7.2 · MagicBall (갭 95.4% 축소)</strong>
+            <small>휘도 Δ <code>-0.49</code> · RGB Δ <code>4.69</code> · 채도 <code>0.967</code></small>
+          </div>
+        </article>
+      </div>
+      <div class="table-wrap" style="margin-top:12px">
+        <table class="data-table" id="parity-metrics-table">
+          <thead>
+            <tr>
+              <th>대상 · 비교 지표</th>
+              <th>보정 전 (Pass 1)</th>
+              <th>보정 후 (Pass 2)</th>
+              <th>비고</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <ul id="parity-notes-list" class="effect-params" style="margin-top:10px"></ul>
+
+      <div class="section-head spaced">
+        <h3>Vision → Godot 10대 무결성 포팅 체크리스트</h3>
+        <span class="section-note" id="porting-summary-note"><code>data/porting-report.json</code> 로딩 중...</span>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table" id="porting-checklist-table">
+          <thead>
+            <tr>
+              <th>검증 항목</th>
+              <th>상태</th>
+              <th>세부 내용</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <div id="vision-sdk-tools" class="rescan-box" hidden></div>
+
+      <div class="rescan-box">
+        <h3>Godot 4.7.2 뷰어 · E:\HavokSDK\Vision-2014.2 브리지 실행 명령</h3>
+        <p>Godot 뷰어와 <code>E:\HavokSDK\Vision-2014.2\</code> 네이티브 뷰어(<code>vModelViewer</code>·<code>vForge</code>·<code>vAnimTool</code>·<code>vDumpStream</code>) 및 <code>HAT-2015.1</code>을 아래 명령으로 즉시 실행할 수 있습니다.</p>
+        <pre><code># 1) Godot 4.7.2 MotionStudio 기반 NPR 뷰어 실행
+D:\Github\GoDot-Engine\Godot_v4.7.2-stable_win64.exe --path D:\Github\GoDotProjects-worktrees\Experiments-NPR-ToonCharacters\forge\Projects\SoulWorker-ToonStudio
+
+# 2) 원본 Vision 에셋 일괄 포팅 (.model/.anim/FX XML/PC_A~E 타임라인/ShaderSets/DDS -> .glb/.swanim.json/.png)
+D:\Github\GoDotProjects\artifacts\local-runtime\node24\node.exe forge/Projects/SoulWorker-ToonStudio/tools/vision-port.mjs
+
+# 3) E:\HavokSDK\Vision-2014.2 네이티브 뷰어 탐지 / 스트림 덤프 / 실행
+D:\Github\GoDotProjects\artifacts\local-runtime\node24\node.exe forge/Projects/SoulWorker-ToonStudio/tools/vision-bridge.mjs --probe
+D:\Github\GoDotProjects\artifacts\local-runtime\node24\node.exe forge/Projects/SoulWorker-ToonStudio/tools/vision-bridge.mjs --dump-stream "h:\내 드라이브\SoulWorker\Camera\PC_A_CAM.model"
+D:\Github\GoDotProjects\artifacts\local-runtime\node24\node.exe forge/Projects/SoulWorker-ToonStudio/tools/vision-bridge.mjs --launch-vision --viewer vModelViewer
+D:\Github\GoDotProjects\artifacts\local-runtime\node24\node.exe forge/Projects/SoulWorker-ToonStudio/tools/vision-bridge.mjs --launch-vision --viewer vForge
+D:\Github\GoDotProjects\artifacts\local-runtime\node24\node.exe forge/Projects/SoulWorker-ToonStudio/tools/vision-bridge.mjs --launch-vision --viewer hat</code></pre>
+      </div>
+    </section>
+
+    <p id="error-banner" class="error-banner" role="alert" hidden></p>
+  </main>
+
+  <!-- STICKY COLLECTION TRAY -->
+  <footer class="tray" aria-label="에셋 수집 트레이">
+    <div class="shell tray-inner">
+      <div class="tray-main">
+        <div class="tray-stats">
+          <strong id="tray-total">선택된 그룹 0개</strong>
+          <span id="tray-detail" class="tray-detail">카드를 체크하거나 '현재 필터 전체 선택'으로 수집 대상을 고르세요.</span>
+        </div>
+        <div class="tray-actions">
+          <button type="button" class="btn small" id="tray-clear">전체 해제</button>
+          <button type="button" class="btn small" id="btn-export-json">JSON</button>
+          <button type="button" class="btn small" id="btn-export-csv">CSV</button>
+          <button type="button" class="btn primary" id="btn-export-ps1">PowerShell 수집 (.ps1)</button>
+        </div>
+      </div>
+      <div class="tray-filters" id="tray-type-checks">
+        <label><input type="checkbox" value="Model" checked />Model</label>
+        <label><input type="checkbox" value="Animation" checked />Animation</label>
+        <label><input type="checkbox" value="Texture" checked />Texture</label>
+        <label><input type="checkbox" value="Shader" checked />Shader</label>
+        <label><input type="checkbox" value="GUI" checked />GUI</label>
+        <label><input type="checkbox" value="Particle" checked />Particle</label>
+        <label><input type="checkbox" value="Havok" checked />Havok</label>
+        <label><input type="checkbox" value="StaticMesh" checked />StaticMesh</label>
+        <label><input type="checkbox" value="Camera" checked />Camera</label>
+        <label><input type="checkbox" value="Scene" checked />Scene</label>
+      </div>
+    </div>
+  </footer>
+
+  <!-- LIGHTBOX MODAL -->
+  <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="이미지 미리보기 확대" hidden>
+    <div class="lightbox-backdrop" data-close="1"></div>
+    <div class="lightbox-card">
+      <button type="button" class="lightbox-close" id="lightbox-close" aria-label="닫기">×</button>
+      <img id="lightbox-img" alt="" />
+      <div class="lightbox-caption">
+        <strong id="lightbox-title"></strong>
+        <code id="lightbox-meta"></code>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,311 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-20",
+  "model": "CharacterCompare (Mage.glb baked, 5 props filtered)",
+  "exported": null,
+  "metrics": {
+    "characterParity": {
+      "visionBg": [
+        170,
+        170,
+        170
+      ],
+      "godotBg": [
+        170,
+        170,
+        170
+      ],
+      "bgDeltaRgb": 0,
+      "silhouetteIoU": 0.557,
+      "heightRatio": 0.998,
+      "visionFgLuma": 19.02,
+      "godotFgLuma": 81.9,
+      "lumaDelta": 62.88,
+      "visionFgRgb": [
+        19,
+        19,
+        19
+      ],
+      "godotFgRgb": [
+        94,
+        77,
+        76
+      ],
+      "rgbDelta": 110.63,
+      "visionSat": 0.002,
+      "godotSat": 0.523,
+      "visionDarkRatio": 0.81,
+      "godotDarkRatio": 0.317,
+      "visionBbox": {
+        "minX": 0,
+        "maxX": 0.996,
+        "minY": 0,
+        "maxY": 0.995,
+        "w": 0.996,
+        "h": 0.995
+      },
+      "godotBbox": {
+        "minX": 0,
+        "maxX": 0.996,
+        "minY": 0,
+        "maxY": 0.993,
+        "w": 0.996,
+        "h": 0.993
+      }
+    },
+    "characterNpr": {
+      "visionBg": [
+        170,
+        170,
+        170
+      ],
+      "godotBg": [
+        170,
+        170,
+        170
+      ],
+      "bgDeltaRgb": 0,
+      "silhouetteIoU": 0.564,
+      "heightRatio": 0.998,
+      "visionFgLuma": 19.02,
+      "godotFgLuma": 91.23,
+      "lumaDelta": 72.21,
+      "visionFgRgb": [
+        19,
+        19,
+        19
+      ],
+      "godotFgRgb": [
+        104,
+        86,
+        88
+      ],
+      "rgbDelta": 128.35,
+      "visionSat": 0.002,
+      "godotSat": 0.558,
+      "visionDarkRatio": 0.81,
+      "godotDarkRatio": 0.316,
+      "visionBbox": {
+        "minX": 0,
+        "maxX": 0.996,
+        "minY": 0,
+        "maxY": 0.995,
+        "w": 0.996,
+        "h": 0.995
+      },
+      "godotBbox": {
+        "minX": 0,
+        "maxX": 0.996,
+        "minY": 0,
+        "maxY": 0.993,
+        "w": 0.996,
+        "h": 0.993
+      }
+    },
+    "magicBallParity": {
+      "visionBg": [
+        170,
+        170,
+        170
+      ],
+      "godotBg": [
+        170,
+        170,
+        170
+      ],
+      "bgDeltaRgb": 0,
+      "silhouetteIoU": 0.705,
+      "heightRatio": 0.998,
+      "visionFgLuma": 88.84,
+      "godotFgLuma": 88.35,
+      "lumaDelta": -0.49,
+      "visionFgRgb": [
+        1,
+        127,
+        125
+      ],
+      "godotFgRgb": [
+        4,
+        125,
+        122
+      ],
+      "rgbDelta": 4.69,
+      "visionSat": 0.993,
+      "godotSat": 0.967,
+      "visionDarkRatio": 0.005,
+      "godotDarkRatio": 0.105,
+      "visionBbox": {
+        "minX": 0,
+        "maxX": 0.996,
+        "minY": 0,
+        "maxY": 0.995,
+        "w": 0.996,
+        "h": 0.995
+      },
+      "godotBbox": {
+        "minX": 0,
+        "maxX": 0.996,
+        "minY": 0,
+        "maxY": 0.993,
+        "w": 0.996,
+        "h": 0.993
+      }
+    }
+  },
+  "beforeMetrics": {
+    "characterParity": {
+      "visionBg": [
+        170,
+        170,
+        170
+      ],
+      "godotBg": [
+        180,
+        180,
+        180
+      ],
+      "bgDeltaRgb": 17.32,
+      "silhouetteIoU": 0.363,
+      "heightRatio": 0.985,
+      "visionFgLuma": 19.02,
+      "godotFgLuma": 72.29,
+      "lumaDelta": 53.27,
+      "visionFgRgb": [
+        19,
+        19,
+        19
+      ],
+      "godotFgRgb": [
+        86,
+        65,
+        73
+      ],
+      "rgbDelta": 97.58,
+      "visionSat": 0.002,
+      "godotSat": 0.451,
+      "visionDarkRatio": 0.81,
+      "godotDarkRatio": 0.395,
+      "visionBbox": {
+        "minX": 0,
+        "maxX": 0.996,
+        "minY": 0,
+        "maxY": 0.995,
+        "w": 0.996,
+        "h": 0.995
+      },
+      "godotBbox": {
+        "minX": 0,
+        "maxX": 0.996,
+        "minY": 0.013,
+        "maxY": 0.993,
+        "w": 0.996,
+        "h": 0.98
+      }
+    },
+    "characterNpr": {
+      "visionBg": [
+        170,
+        170,
+        170
+      ],
+      "godotBg": [
+        180,
+        180,
+        180
+      ],
+      "bgDeltaRgb": 17.32,
+      "silhouetteIoU": 0.366,
+      "heightRatio": 0.985,
+      "visionFgLuma": 19.02,
+      "godotFgLuma": 86.67,
+      "lumaDelta": 67.65,
+      "visionFgRgb": [
+        19,
+        19,
+        19
+      ],
+      "godotFgRgb": [
+        102,
+        77,
+        93
+      ],
+      "rgbDelta": 125.42,
+      "visionSat": 0.002,
+      "godotSat": 0.462,
+      "visionDarkRatio": 0.81,
+      "godotDarkRatio": 0.31,
+      "visionBbox": {
+        "minX": 0,
+        "maxX": 0.996,
+        "minY": 0,
+        "maxY": 0.995,
+        "w": 0.996,
+        "h": 0.995
+      },
+      "godotBbox": {
+        "minX": 0,
+        "maxX": 0.996,
+        "minY": 0.013,
+        "maxY": 0.993,
+        "w": 0.996,
+        "h": 0.98
+      }
+    },
+    "magicBallParity": {
+      "visionBg": [
+        170,
+        170,
+        170
+      ],
+      "godotBg": [
+        180,
+        180,
+        180
+      ],
+      "bgDeltaRgb": 17.32,
+      "silhouetteIoU": 0.806,
+      "heightRatio": 0.998,
+      "visionFgLuma": 88.84,
+      "godotFgLuma": 34.01,
+      "lumaDelta": -54.83,
+      "visionFgRgb": [
+        1,
+        127,
+        125
+      ],
+      "godotFgRgb": [
+        4,
+        43,
+        66
+      ],
+      "rgbDelta": 102.69,
+      "visionSat": 0.993,
+      "godotSat": 0.956,
+      "visionDarkRatio": 0.005,
+      "godotDarkRatio": 0.775,
+      "visionBbox": {
+        "minX": 0,
+        "maxX": 0.996,
+        "minY": 0,
+        "maxY": 0.995,
+        "w": 0.996,
+        "h": 0.995
+      },
+      "godotBbox": {
+        "minX": 0,
+        "maxX": 0.996,
+        "minY": 0,
+        "maxY": 0.993,
+        "w": 0.996,
+        "h": 0.993
+      }
+    }
+  },
+  "calibrationNotes": [
+    "vModelViewer_settings.vsl 기준 FOV=60°, CenterMode=Ground, Grid_2D, Gamma=0.80, 배경 rgb(170,170,170) 정확 일치",
+    "CharacterCompare 카메라 방향 보정(yaw +90° → -90°), 거리 2.45m → 2.02m 로 Vision DX11 정면 실루엣 정렬",
+    "SWCellShading.ShaderLib / Toon.ShaderLib HLSL 이식: ambient_light_disabled, DiffuseHue 채도 보정, Half-Vector Toon LUT, pow(view_z,0.5) 외곽선",
+    "MagicBall fenc02 풀브라이트 특성 반영(ambient_floor=0.94, vision_gamma=0.80, specular=0, ball-dist=2.16m)",
+    "vModelViewer.exe 기본 설정(light0~3=FALSE)으로 인해 Default 머티리얼 캐릭터는 실루엣 기준으로 기하·카메라 일치도를 계측하고, MagicBall로 색상·휘도·채도 일치도를 검증"
+  ]
+}

@@ -1,0 +1,843 @@
+{
+  "schemaVersion": 1,
+  "count": 27,
+  "presets": [
+    {
+      "materialName": "skin",
+      "effectLibrary": "Shaders/SWCellShading.ShaderLib",
+      "effectName": "BodyToonEffect",
+      "inflate": 0.012,
+      "shadowColor": [
+        0.15,
+        0.12,
+        0.18,
+        0.5
+      ],
+      "glowColor": [
+        0.4,
+        0.7,
+        1,
+        1
+      ],
+      "glowPower": 0,
+      "soulFlowSpeed": [
+        0,
+        0
+      ],
+      "uvSpeed": [
+        0,
+        0
+      ],
+      "toonTexture": "",
+      "shadowMaskMap": "",
+      "glowMask": "",
+      "glowEffectTexture": ""
+    },
+    {
+      "materialName": "cloth",
+      "effectLibrary": "Shaders/SWCellShading.ShaderLib",
+      "effectName": "ClothesToonEffect",
+      "inflate": 0.012,
+      "shadowColor": [
+        0.15,
+        0.12,
+        0.18,
+        0.5
+      ],
+      "glowColor": [
+        0.4,
+        0.7,
+        1,
+        1
+      ],
+      "glowPower": 0,
+      "soulFlowSpeed": [
+        0,
+        0
+      ],
+      "uvSpeed": [
+        0,
+        0
+      ],
+      "toonTexture": "",
+      "shadowMaskMap": "",
+      "glowMask": "",
+      "glowEffectTexture": ""
+    },
+    {
+      "materialName": "cbg_hair",
+      "effectLibrary": "Shaders/SWCellShading.ShaderLib",
+      "effectName": "CellShading",
+      "inflate": 0.012,
+      "shadowColor": [
+        0.3412,
+        0.0706,
+        0.0706,
+        1
+      ],
+      "glowColor": [
+        0.4,
+        0.7,
+        1,
+        1
+      ],
+      "glowPower": 0,
+      "soulFlowSpeed": [
+        0,
+        0
+      ],
+      "uvSpeed": [
+        0,
+        0
+      ],
+      "toonTexture": "Textures/ToonTexture.dds",
+      "shadowMaskMap": "",
+      "glowMask": "",
+      "glowEffectTexture": ""
+    },
+    {
+      "materialName": "cbg_face",
+      "effectLibrary": "Shaders/SWCellShading.ShaderLib",
+      "effectName": "CellShadingFace",
+      "inflate": 0.012,
+      "shadowColor": [
+        1,
+        0.2039,
+        0.2039,
+        0.5
+      ],
+      "glowColor": [
+        0.4,
+        0.7,
+        1,
+        1
+      ],
+      "glowPower": 0,
+      "soulFlowSpeed": [
+        0,
+        0
+      ],
+      "uvSpeed": [
+        0,
+        0
+      ],
+      "toonTexture": "Textures/ToonTexture.dds",
+      "shadowMaskMap": "Textures/cbg_face_1024_mask.dds",
+      "glowMask": "",
+      "glowEffectTexture": ""
+    },
+    {
+      "materialName": "cbg_body",
+      "effectLibrary": "Shaders/SWCellShading.ShaderLib",
+      "effectName": "CellShadingMasking",
+      "inflate": 0.012,
+      "shadowColor": [
+        1,
+        0.2039,
+        0.2039,
+        0.5
+      ],
+      "glowColor": [
+        0.4,
+        0.7,
+        1,
+        1
+      ],
+      "glowPower": 0,
+      "soulFlowSpeed": [
+        0,
+        0
+      ],
+      "uvSpeed": [
+        0,
+        0
+      ],
+      "toonTexture": "Textures/ToonTexture.dds",
+      "shadowMaskMap": "Textures/cbg_body_512_mask.dds",
+      "glowMask": "",
+      "glowEffectTexture": ""
+    },
+    {
+      "materialName": "cbg_costume",
+      "effectLibrary": "Shaders/SWCellShading.ShaderLib",
+      "effectName": "CellShading",
+      "inflate": 0.012,
+      "shadowColor": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "glowColor": [
+        0.4,
+        0.7,
+        1,
+        1
+      ],
+      "glowPower": 0,
+      "soulFlowSpeed": [
+        0,
+        0
+      ],
+      "uvSpeed": [
+        0,
+        0
+      ],
+      "toonTexture": "Textures/ToonTexture.dds",
+      "shadowMaskMap": "",
+      "glowMask": "",
+      "glowEffectTexture": ""
+    },
+    {
+      "materialName": "hsg_hair",
+      "effectLibrary": "Shaders/SWCellShading.ShaderLib",
+      "effectName": "CellShading",
+      "inflate": 0.012,
+      "shadowColor": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "glowColor": [
+        0.4,
+        0.7,
+        1,
+        1
+      ],
+      "glowPower": 0,
+      "soulFlowSpeed": [
+        0,
+        0
+      ],
+      "uvSpeed": [
+        0,
+        0
+      ],
+      "toonTexture": "Textures/ToonTexture.dds",
+      "shadowMaskMap": "",
+      "glowMask": "",
+      "glowEffectTexture": ""
+    },
+    {
+      "materialName": "hsg_face",
+      "effectLibrary": "Shaders/SWCellShading.ShaderLib",
+      "effectName": "CellShadingFace",
+      "inflate": 0.012,
+      "shadowColor": [
+        0.9725,
+        0.3383,
+        0.3412,
+        0.5
+      ],
+      "glowColor": [
+        0.4,
+        0.7,
+        1,
+        1
+      ],
+      "glowPower": 0,
+      "soulFlowSpeed": [
+        0,
+        0
+      ],
+      "uvSpeed": [
+        0,
+        0
+      ],
+      "toonTexture": "Textures/ToonTexture.dds",
+      "shadowMaskMap": "Textures/hsg_face_mask.dds",
+      "glowMask": "",
+      "glowEffectTexture": ""
+    },
+    {
+      "materialName": "hsg_body",
+      "effectLibrary": "Shaders/SWCellShading.ShaderLib",
+      "effectName": "CellShadingMasking",
+      "inflate": 0.012,
+      "shadowColor": [
+        0.9725,
+        0.3383,
+        0.3412,
+        0.5
+      ],
+      "glowColor": [
+        0.4,
+        0.7,
+        1,
+        1
+      ],
+      "glowPower": 0,
+      "soulFlowSpeed": [
+        0,
+        0
+      ],
+      "uvSpeed": [
+        0,
+        0
+      ],
+      "toonTexture": "Textures/ToonTexture.dds",
+      "shadowMaskMap": "Textures/hsg_body_mask.dds",
+      "glowMask": "",
+      "glowEffectTexture": ""
+    },
+    {
+      "materialName": "hsg_costume",
+      "effectLibrary": "Shaders/SWCellShading.ShaderLib",
+      "effectName": "CellShadingMasking",
+      "inflate": 0.012,
+      "shadowColor": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "glowColor": [
+        0.4,
+        0.7,
+        1,
+        1
+      ],
+      "glowPower": 0,
+      "soulFlowSpeed": [
+        0,
+        0
+      ],
+      "uvSpeed": [
+        0,
+        0
+      ],
+      "toonTexture": "Textures/ToonTexture.dds",
+      "shadowMaskMap": "Textures/hsg_costume_1024_mask.dds",
+      "glowMask": "",
+      "glowEffectTexture": ""
+    },
+    {
+      "materialName": "Hstol",
+      "effectLibrary": "Shaders/SWCellShading.ShaderLib",
+      "effectName": "CellShadingWeapon",
+      "inflate": 0.012,
+      "shadowColor": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "glowColor": [
+        0.0863,
+        0.4,
+        0.8902,
+        1
+      ],
+      "glowPower": 14,
+      "soulFlowSpeed": [
+        0.05,
+        0.1
+      ],
+      "uvSpeed": [
+        0,
+        0
+      ],
+      "toonTexture": "Textures/ToonTexture.dds",
+      "shadowMaskMap": "",
+      "glowMask": "Textures/Hstol_effectMask.dds",
+      "glowEffectTexture": "Textures/cblade_bladeGlowEffect.dds"
+    },
+    {
+      "materialName": "m_bessi",
+      "effectLibrary": "Shaders/SWMonsterShader.ShaderLib",
+      "effectName": "CellShading",
+      "inflate": 0.012,
+      "shadowColor": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "glowColor": [
+        0.4,
+        0.7,
+        1,
+        1
+      ],
+      "glowPower": 0,
+      "soulFlowSpeed": [
+        0,
+        0
+      ],
+      "uvSpeed": [
+        0,
+        0
+      ],
+      "toonTexture": "Textures/ToonTexture.dds",
+      "shadowMaskMap": "",
+      "glowMask": "",
+      "glowEffectTexture": ""
+    },
+    {
+      "materialName": "tga",
+      "effectLibrary": "Shaders/SWMonsterShader.ShaderLib",
+      "effectName": "CellShading",
+      "inflate": 0.012,
+      "shadowColor": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "glowColor": [
+        0.4,
+        0.7,
+        1,
+        1
+      ],
+      "glowPower": 0,
+      "soulFlowSpeed": [
+        0,
+        0
+      ],
+      "uvSpeed": [
+        0,
+        0
+      ],
+      "toonTexture": "Textures/ToonTexture.dds",
+      "shadowMaskMap": "",
+      "glowMask": "",
+      "glowEffectTexture": ""
+    },
+    {
+      "materialName": "bessi",
+      "effectLibrary": "Shaders/SWMonsterShader.ShaderLib",
+      "effectName": "CellShading",
+      "inflate": 0.012,
+      "shadowColor": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "glowColor": [
+        0.4,
+        0.7,
+        1,
+        1
+      ],
+      "glowPower": 0,
+      "soulFlowSpeed": [
+        0,
+        0
+      ],
+      "uvSpeed": [
+        0,
+        0
+      ],
+      "toonTexture": "Textures/ToonTexture.dds",
+      "shadowMaskMap": "",
+      "glowMask": "",
+      "glowEffectTexture": ""
+    },
+    {
+      "materialName": "boss",
+      "effectLibrary": "Shaders/SWMonsterShader.ShaderLib",
+      "effectName": "CellShading",
+      "inflate": 0.012,
+      "shadowColor": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "glowColor": [
+        0.4,
+        0.7,
+        1,
+        1
+      ],
+      "glowPower": 0,
+      "soulFlowSpeed": [
+        0,
+        0
+      ],
+      "uvSpeed": [
+        0,
+        0
+      ],
+      "toonTexture": "Textures/ToonTexture.dds",
+      "shadowMaskMap": "Models/Textures/m_bessi_red_mask.dds",
+      "glowMask": "",
+      "glowEffectTexture": ""
+    },
+    {
+      "materialName": "Standard_19",
+      "effectLibrary": "Shaders/SWMonsterShader.ShaderLib",
+      "effectName": "CellShading",
+      "inflate": 0.012,
+      "shadowColor": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "glowColor": [
+        0.4,
+        0.7,
+        1,
+        1
+      ],
+      "glowPower": 0,
+      "soulFlowSpeed": [
+        0,
+        0
+      ],
+      "uvSpeed": [
+        0,
+        0
+      ],
+      "toonTexture": "Textures/ToonTexture.dds",
+      "shadowMaskMap": "",
+      "glowMask": "",
+      "glowEffectTexture": ""
+    },
+    {
+      "materialName": "cblade_body",
+      "effectLibrary": "Shaders/SWCellShading.ShaderLib",
+      "effectName": "CellShadingWeapon",
+      "inflate": 0.012,
+      "shadowColor": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "glowColor": [
+        0.9843,
+        0.2471,
+        0.2,
+        1
+      ],
+      "glowPower": 14,
+      "soulFlowSpeed": [
+        0.1,
+        1
+      ],
+      "uvSpeed": [
+        0,
+        0
+      ],
+      "toonTexture": "Textures/ToonTexture.dds",
+      "shadowMaskMap": "",
+      "glowMask": "Textures/cblade_blade_mask.dds",
+      "glowEffectTexture": "Textures/cblade_bladeGlowEffect.dds"
+    },
+    {
+      "materialName": "cblade_blade",
+      "effectLibrary": "Shaders/SWCellShading.ShaderLib",
+      "effectName": "CellShadingUVAni",
+      "inflate": 0.012,
+      "shadowColor": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "glowColor": [
+        0.4,
+        0.7,
+        1,
+        1
+      ],
+      "glowPower": 0,
+      "soulFlowSpeed": [
+        0,
+        0
+      ],
+      "uvSpeed": [
+        2,
+        0
+      ],
+      "toonTexture": "Textures/ToonTexture.dds",
+      "shadowMaskMap": "",
+      "glowMask": "",
+      "glowEffectTexture": ""
+    },
+    {
+      "materialName": "cblade_blade2",
+      "effectLibrary": "Shaders/SWCellShading.ShaderLib",
+      "effectName": "CellShadingUVAni",
+      "inflate": 0.012,
+      "shadowColor": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "glowColor": [
+        0.4,
+        0.7,
+        1,
+        1
+      ],
+      "glowPower": 0,
+      "soulFlowSpeed": [
+        0,
+        0
+      ],
+      "uvSpeed": [
+        0,
+        0
+      ],
+      "toonTexture": "Textures/ToonTexture.dds",
+      "shadowMaskMap": "",
+      "glowMask": "",
+      "glowEffectTexture": ""
+    },
+    {
+      "materialName": "M0001_00",
+      "effectLibrary": "Shaders/SWMonsterShader.ShaderLib",
+      "effectName": "CellShading",
+      "inflate": 0.012,
+      "shadowColor": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "glowColor": [
+        0.4,
+        0.7,
+        1,
+        1
+      ],
+      "glowPower": 0,
+      "soulFlowSpeed": [
+        0,
+        0
+      ],
+      "uvSpeed": [
+        0,
+        0
+      ],
+      "toonTexture": "Textures/ToonTexture.dds",
+      "shadowMaskMap": "",
+      "glowMask": "",
+      "glowEffectTexture": ""
+    },
+    {
+      "materialName": "M0001_00A",
+      "effectLibrary": "Shaders/SWMonsterShader.ShaderLib",
+      "effectName": "CellShading",
+      "inflate": 0.012,
+      "shadowColor": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "glowColor": [
+        0.4,
+        0.7,
+        1,
+        1
+      ],
+      "glowPower": 0,
+      "soulFlowSpeed": [
+        0,
+        0
+      ],
+      "uvSpeed": [
+        0,
+        0
+      ],
+      "toonTexture": "Textures/ToonTexture.dds",
+      "shadowMaskMap": "",
+      "glowMask": "",
+      "glowEffectTexture": ""
+    },
+    {
+      "materialName": "M0002_00",
+      "effectLibrary": "Shaders/SWMonsterShader.ShaderLib",
+      "effectName": "CellShading",
+      "inflate": 0.012,
+      "shadowColor": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "glowColor": [
+        0.4,
+        0.7,
+        1,
+        1
+      ],
+      "glowPower": 0,
+      "soulFlowSpeed": [
+        0,
+        0
+      ],
+      "uvSpeed": [
+        0,
+        0
+      ],
+      "toonTexture": "Textures/ToonTexture.dds",
+      "shadowMaskMap": "",
+      "glowMask": "",
+      "glowEffectTexture": ""
+    },
+    {
+      "materialName": "M0002_00A",
+      "effectLibrary": "Shaders/SWMonsterShader.ShaderLib",
+      "effectName": "CellShading",
+      "inflate": 0.012,
+      "shadowColor": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "glowColor": [
+        0.4,
+        0.7,
+        1,
+        1
+      ],
+      "glowPower": 0,
+      "soulFlowSpeed": [
+        0,
+        0
+      ],
+      "uvSpeed": [
+        0,
+        0
+      ],
+      "toonTexture": "Textures/ToonTexture.dds",
+      "shadowMaskMap": "",
+      "glowMask": "",
+      "glowEffectTexture": ""
+    },
+    {
+      "materialName": "M0003_00",
+      "effectLibrary": "Shaders/SWMonsterShader.ShaderLib",
+      "effectName": "CellShading",
+      "inflate": 0.012,
+      "shadowColor": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "glowColor": [
+        0.4,
+        0.7,
+        1,
+        1
+      ],
+      "glowPower": 0,
+      "soulFlowSpeed": [
+        0,
+        0
+      ],
+      "uvSpeed": [
+        0,
+        0
+      ],
+      "toonTexture": "Textures/ToonTexture.dds",
+      "shadowMaskMap": "",
+      "glowMask": "",
+      "glowEffectTexture": ""
+    },
+    {
+      "materialName": "M0004_00",
+      "effectLibrary": "Shaders/SWMonsterShader.ShaderLib",
+      "effectName": "CellShading",
+      "inflate": 0.012,
+      "shadowColor": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "glowColor": [
+        0.4,
+        0.7,
+        1,
+        1
+      ],
+      "glowPower": 0,
+      "soulFlowSpeed": [
+        0,
+        0
+      ],
+      "uvSpeed": [
+        0,
+        0
+      ],
+      "toonTexture": "Textures/ToonTexture.dds",
+      "shadowMaskMap": "",
+      "glowMask": "",
+      "glowEffectTexture": ""
+    },
+    {
+      "materialName": "M0004_00_A",
+      "effectLibrary": "Shaders/SWMonsterShader.ShaderLib",
+      "effectName": "CellShading",
+      "inflate": 0.012,
+      "shadowColor": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "glowColor": [
+        0.4,
+        0.7,
+        1,
+        1
+      ],
+      "glowPower": 0,
+      "soulFlowSpeed": [
+        0,
+        0
+      ],
+      "uvSpeed": [
+        0,
+        0
+      ],
+      "toonTexture": "Textures/ToonTexture.dds",
+      "shadowMaskMap": "",
+      "glowMask": "",
+      "glowEffectTexture": ""
+    },
+    {
+      "materialName": "M0006_00",
+      "effectLibrary": "Shaders/SWMonsterShader.ShaderLib",
+      "effectName": "CellShading",
+      "inflate": 0.012,
+      "shadowColor": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "glowColor": [
+        0.4,
+        0.7,
+        1,
+        1
+      ],
+      "glowPower": 0,
+      "soulFlowSpeed": [
+        0,
+        0
+      ],
+      "uvSpeed": [
+        0,
+        0
+      ],
+      "toonTexture": "Textures/ToonTexture.dds",
+      "shadowMaskMap": "",
+      "glowMask": "",
+      "glowEffectTexture": ""
+    }
+  ]
+}

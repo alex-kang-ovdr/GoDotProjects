@@ -6669,6 +6669,22 @@
       "owner": "Hub-Experiments-ReleaseGate"
     },
     {
+      "path": "hub/tests/contract.experiments-soulworker.test.mjs",
+      "tier": "fast",
+      "suites": [
+        "smoke",
+        "component",
+        "hub",
+        "user",
+        "regression"
+      ],
+      "envs": [
+        "local",
+        "dev"
+      ],
+      "owner": "Experiments-NPR-ToonCharacters"
+    },
+    {
       "path": "hub/tests/contract.multiplayer-decoupling.test.mjs",
       "tier": "fast",
       "suites": [

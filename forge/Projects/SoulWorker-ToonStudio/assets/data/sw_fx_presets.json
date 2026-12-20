@@ -1,0 +1,2723 @@
+{
+  "schemaVersion": 1,
+  "presets": [
+    {
+      "id": "effect01",
+      "sourceXml": "effect01.xml",
+      "layerCount": 13,
+      "layers": [
+        {
+          "name": "Fragments",
+          "emitterType": "sphere",
+          "emitterRadiusM": 0.1,
+          "particleCount": 150,
+          "frequency": 200,
+          "topology": "Billboards",
+          "localSpace": false,
+          "originalTexture": "Fragments.dds",
+          "blendMode": "alpha",
+          "animSubdiv": [
+            2,
+            2
+          ],
+          "usedFrames": 4,
+          "modColor": [
+            0.2784,
+            0.2784,
+            0.2784,
+            1
+          ],
+          "lifetime": 3,
+          "sizeStartM": 0.05,
+          "sizeGrowth": 1.75,
+          "sizeCurve": [
+            [
+              0,
+              0.49
+            ],
+            [
+              0.4867,
+              0.9967
+            ],
+            [
+              1,
+              0.9967
+            ]
+          ],
+          "speedMps": 0,
+          "rotationSpeedDeg": [
+            -360,
+            360
+          ],
+          "gravityGodot": [
+            0,
+            -1,
+            0
+          ],
+          "friction": 0.3,
+          "colorCurves": {
+            "r": [
+              [
+                0,
+                0.9979
+              ],
+              [
+                1,
+                0.9979
+              ]
+            ],
+            "g": [
+              [
+                0,
+                0.9979
+              ],
+              [
+                1,
+                0.9979
+              ]
+            ],
+            "b": [
+              [
+                0,
+                0.9979
+              ],
+              [
+                1,
+                0.9979
+              ]
+            ],
+            "a": [
+              [
+                0,
+                0.9953
+              ],
+              [
+                0.3802,
+                1
+              ],
+              [
+                1,
+                0.0021
+              ]
+            ]
+          },
+          "godotTexture": "res://assets/textures/fx/Fragments.png",
+          "textureResolvedOnDisk": true
+        },
+        {
+          "name": "FireBall",
+          "emitterType": "sphere",
+          "emitterRadiusM": 0.5,
+          "particleCount": 100,
+          "frequency": 100,
+          "topology": "Billboards",
+          "localSpace": false,
+          "originalTexture": "Smoke.dds",
+          "blendMode": "alpha",
+          "animSubdiv": [
+            1,
+            1
+          ],
+          "usedFrames": 1,
+          "modColor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "lifetime": 1.5,
+          "sizeStartM": 0.05,
+          "sizeGrowth": 4,
+          "sizeCurve": [
+            [
+              0,
+              0.0067
+            ],
+            [
+              0.6133,
+              1
+            ],
+            [
+              1,
+              0.0133
+            ]
+          ],
+          "speedMps": 0,
+          "rotationSpeedDeg": [
+            -20,
+            20
+          ],
+          "gravityGodot": [
+            0,
+            0,
+            0
+          ],
+          "friction": 0,
+          "colorCurves": {
+            "r": [
+              [
+                0,
+                0.9961
+              ],
+              [
+                1,
+                0.9961
+              ]
+            ],
+            "g": [
+              [
+                0,
+                0.8768
+              ],
+              [
+                0.3802,
+                0.6232
+              ],
+              [
+                1,
+                0.4953
+              ]
+            ],
+            "b": [
+              [
+                0,
+                0.6232
+              ],
+              [
+                0.3802,
+                0.3768
+              ],
+              [
+                1,
+                0.2417
+              ]
+            ],
+            "a": [
+              [
+                0,
+                0.0047
+              ],
+              [
+                0.3306,
+                0.9976
+              ],
+              [
+                1,
+                0.0024
+              ]
+            ]
+          },
+          "godotTexture": "res://assets/textures/fx/BlastWave.png",
+          "textureResolvedOnDisk": true
+        },
+        {
+          "name": "GlowBall",
+          "emitterType": "sphere",
+          "emitterRadiusM": 0.5,
+          "particleCount": 100,
+          "frequency": 100,
+          "topology": "Billboards",
+          "localSpace": false,
+          "originalTexture": "Fog_Group.dds",
+          "blendMode": "additive",
+          "animSubdiv": [
+            2,
+            2
+          ],
+          "usedFrames": 4,
+          "modColor": [
+            1,
+            0.8627,
+            0.7176,
+            0.7843
+          ],
+          "lifetime": 1.5,
+          "sizeStartM": 0.05,
+          "sizeGrowth": 4,
+          "sizeCurve": [
+            [
+              0,
+              0.0033
+            ],
+            [
+              0.6267,
+              1
+            ],
+            [
+              1,
+              0.4933
+            ]
+          ],
+          "speedMps": 0,
+          "rotationSpeedDeg": [
+            -20,
+            20
+          ],
+          "gravityGodot": [
+            0,
+            0,
+            0
+          ],
+          "friction": 0,
+          "colorCurves": {
+            "r": [
+              [
+                0,
+                0.9961
+              ],
+              [
+                1,
+                0.9961
+              ]
+            ],
+            "g": [
+              [
+                0,
+                0.372
+              ],
+              [
+                1,
+                0.9976
+              ]
+            ],
+            "b": [
+              [
+                0,
+                0.1256
+              ],
+              [
+                1,
+                0.9953
+              ]
+            ],
+            "a": [
+              [
+                0,
+                0.0024
+              ],
+              [
+                0.3058,
+                0.9976
+              ],
+              [
+                1,
+                0.0039
+              ]
+            ]
+          },
+          "godotTexture": "res://assets/textures/fx/BlastWave.png",
+          "textureResolvedOnDisk": true
+        },
+        {
+          "name": "SmokeBall",
+          "emitterType": "sphere",
+          "emitterRadiusM": 1,
+          "particleCount": 256,
+          "frequency": 200,
+          "topology": "Billboards",
+          "localSpace": false,
+          "originalTexture": "Smoke_A.dds",
+          "blendMode": "alpha",
+          "animSubdiv": [
+            2,
+            2
+          ],
+          "usedFrames": 4,
+          "modColor": [
+            0.6627,
+            0.6627,
+            0.6627,
+            0.7843
+          ],
+          "lifetime": 4,
+          "sizeStartM": 0.05,
+          "sizeGrowth": 4,
+          "sizeCurve": [
+            [
+              0,
+              0.1233
+            ],
+            [
+              0.375,
+              0.9967
+            ],
+            [
+              1,
+              0.8667
+            ]
+          ],
+          "speedMps": 0,
+          "rotationSpeedDeg": [
+            0,
+            0
+          ],
+          "gravityGodot": [
+            0,
+            0,
+            0
+          ],
+          "friction": 0,
+          "colorCurves": {
+            "r": [
+              [
+                0,
+                0.9979
+              ],
+              [
+                1,
+                0.9979
+              ]
+            ],
+            "g": [
+              [
+                0,
+                0.9979
+              ],
+              [
+                1,
+                0.9979
+              ]
+            ],
+            "b": [
+              [
+                0,
+                0.9979
+              ],
+              [
+                1,
+                0.9979
+              ]
+            ],
+            "a": [
+              [
+                0,
+                0.0024
+              ],
+              [
+                0.25,
+                0.9979
+              ],
+              [
+                0.5,
+                0.25
+              ],
+              [
+                1,
+                0.0024
+              ]
+            ]
+          },
+          "godotTexture": "res://assets/textures/fx/Smoke.png",
+          "textureResolvedOnDisk": true
+        },
+        {
+          "name": "BlastWave",
+          "emitterType": "point",
+          "emitterRadiusM": 0.2,
+          "particleCount": 4,
+          "frequency": 200,
+          "topology": "RingWave",
+          "localSpace": false,
+          "originalTexture": "BlastWave.dds",
+          "blendMode": "additive",
+          "animSubdiv": [
+            1,
+            1
+          ],
+          "usedFrames": 1,
+          "modColor": [
+            0.5451,
+            0.5451,
+            0.5451,
+            0.3922
+          ],
+          "lifetime": 1.5,
+          "sizeStartM": 0.05,
+          "sizeGrowth": 4,
+          "sizeCurve": [
+            [
+              0,
+              0.125
+            ],
+            [
+              1,
+              0.9967
+            ]
+          ],
+          "speedMps": 0,
+          "rotationSpeedDeg": [
+            0,
+            0
+          ],
+          "gravityGodot": [
+            0,
+            0,
+            0
+          ],
+          "friction": 0,
+          "colorCurves": {
+            "r": [
+              [
+                0,
+                0.9979
+              ],
+              [
+                1,
+                0.9979
+              ]
+            ],
+            "g": [
+              [
+                0,
+                0.9979
+              ],
+              [
+                1,
+                0.9979
+              ]
+            ],
+            "b": [
+              [
+                0,
+                0.9979
+              ],
+              [
+                1,
+                0.9979
+              ]
+            ],
+            "a": [
+              [
+                0,
+                0.0047
+              ],
+              [
+                0.5,
+                0.9979
+              ],
+              [
+                1,
+                0.0024
+              ]
+            ]
+          },
+          "godotTexture": "res://assets/textures/fx/BlastWave.png",
+          "textureResolvedOnDisk": true
+        },
+        {
+          "name": "Fire Trail 1",
+          "emitterType": "sphere",
+          "emitterRadiusM": 0,
+          "particleCount": 32,
+          "frequency": 50,
+          "topology": "Billboards",
+          "localSpace": false,
+          "originalTexture": "Fog_Group.dds",
+          "blendMode": "additive",
+          "animSubdiv": [
+            2,
+            2
+          ],
+          "usedFrames": 4,
+          "modColor": [
+            1,
+            0.8627,
+            0.7176,
+            0.7843
+          ],
+          "lifetime": 1.5,
+          "sizeStartM": 0.05,
+          "sizeGrowth": 4,
+          "sizeCurve": [
+            [
+              0,
+              0.3767
+            ],
+            [
+              0.6267,
+              1
+            ],
+            [
+              1,
+              0.7533
+            ]
+          ],
+          "speedMps": 0,
+          "rotationSpeedDeg": [
+            -20,
+            20
+          ],
+          "gravityGodot": [
+            0,
+            0,
+            0
+          ],
+          "friction": 0,
+          "colorCurves": {
+            "r": [
+              [
+                0,
+                0.9961
+              ],
+              [
+                1,
+                0.9961
+              ]
+            ],
+            "g": [
+              [
+                0,
+                0.372
+              ],
+              [
+                1,
+                0.9976
+              ]
+            ],
+            "b": [
+              [
+                0,
+                0.1256
+              ],
+              [
+                1,
+                0.9953
+              ]
+            ],
+            "a": [
+              [
+                0,
+                0.0024
+              ],
+              [
+                0.3058,
+                0.9976
+              ],
+              [
+                1,
+                0.0039
+              ]
+            ]
+          },
+          "godotTexture": "res://assets/textures/fx/BlastWave.png",
+          "textureResolvedOnDisk": true
+        },
+        {
+          "name": "Smoke Trail 1",
+          "emitterType": "sphere",
+          "emitterRadiusM": 0,
+          "particleCount": 32,
+          "frequency": 200,
+          "topology": "Billboards",
+          "localSpace": false,
+          "originalTexture": "Smoke_A.dds",
+          "blendMode": "alpha",
+          "animSubdiv": [
+            2,
+            2
+          ],
+          "usedFrames": 4,
+          "modColor": [
+            0.7176,
+            0.7176,
+            0.7176,
+            0.7843
+          ],
+          "lifetime": 3,
+          "sizeStartM": 0.05,
+          "sizeGrowth": 4,
+          "sizeCurve": [
+            [
+              0,
+              0.1233
+            ],
+            [
+              0.375,
+              0.9967
+            ],
+            [
+              1,
+              0.8667
+            ]
+          ],
+          "speedMps": 0,
+          "rotationSpeedDeg": [
+            0,
+            0
+          ],
+          "gravityGodot": [
+            0,
+            0,
+            0
+          ],
+          "friction": 0,
+          "colorCurves": {
+            "r": [
+              [
+                0,
+                0.9979
+              ],
+              [
+                1,
+                0.9979
+              ]
+            ],
+            "g": [
+              [
+                0,
+                0.9979
+              ],
+              [
+                1,
+                0.9979
+              ]
+            ],
+            "b": [
+              [
+                0,
+                0.9979
+              ],
+              [
+                1,
+                0.9979
+              ]
+            ],
+            "a": [
+              [
+                0,
+                0.0024
+              ],
+              [
+                0.25,
+                0.9979
+              ],
+              [
+                0.5,
+                0.25
+              ],
+              [
+                1,
+                0.0024
+              ]
+            ]
+          },
+          "godotTexture": "res://assets/textures/fx/Smoke.png",
+          "textureResolvedOnDisk": true
+        },
+        {
+          "name": "Fire Trail 2",
+          "emitterType": "sphere",
+          "emitterRadiusM": 0,
+          "particleCount": 32,
+          "frequency": 50,
+          "topology": "Billboards",
+          "localSpace": false,
+          "originalTexture": "Fog_Group.dds",
+          "blendMode": "additive",
+          "animSubdiv": [
+            2,
+            2
+          ],
+          "usedFrames": 4,
+          "modColor": [
+            1,
+            0.8627,
+            0.7176,
+            0.7843
+          ],
+          "lifetime": 1.5,
+          "sizeStartM": 0.05,
+          "sizeGrowth": 4,
+          "sizeCurve": [
+            [
+              0,
+              0.3767
+            ],
+            [
+              0.6267,
+              1
+            ],
+            [
+              1,
+              0.7533
+            ]
+          ],
+          "speedMps": 0,
+          "rotationSpeedDeg": [
+            -20,
+            20
+          ],
+          "gravityGodot": [
+            0,
+            0,
+            0
+          ],
+          "friction": 0,
+          "colorCurves": {
+            "r": [
+              [
+                0,
+                0.9961
+              ],
+              [
+                1,
+                0.9961
+              ]
+            ],
+            "g": [
+              [
+                0,
+                0.372
+              ],
+              [
+                1,
+                0.9976
+              ]
+            ],
+            "b": [
+              [
+                0,
+                0.1256
+              ],
+              [
+                1,
+                0.9953
+              ]
+            ],
+            "a": [
+              [
+                0,
+                0.0024
+              ],
+              [
+                0.3058,
+                0.9976
+              ],
+              [
+                1,
+                0.0039
+              ]
+            ]
+          },
+          "godotTexture": "res://assets/textures/fx/BlastWave.png",
+          "textureResolvedOnDisk": true
+        },
+        {
+          "name": "Smoke Trail 2",
+          "emitterType": "sphere",
+          "emitterRadiusM": 0,
+          "particleCount": 32,
+          "frequency": 200,
+          "topology": "Billboards",
+          "localSpace": false,
+          "originalTexture": "Smoke_A.dds",
+          "blendMode": "alpha",
+          "animSubdiv": [
+            2,
+            2
+          ],
+          "usedFrames": 4,
+          "modColor": [
+            0.7176,
+            0.7176,
+            0.7176,
+            0.7843
+          ],
+          "lifetime": 3,
+          "sizeStartM": 0.05,
+          "sizeGrowth": 4,
+          "sizeCurve": [
+            [
+              0,
+              0.1233
+            ],
+            [
+              0.375,
+              0.9967
+            ],
+            [
+              1,
+              0.8667
+            ]
+          ],
+          "speedMps": 0,
+          "rotationSpeedDeg": [
+            0,
+            0
+          ],
+          "gravityGodot": [
+            0,
+            0,
+            0
+          ],
+          "friction": 0,
+          "colorCurves": {
+            "r": [
+              [
+                0,
+                0.9979
+              ],
+              [
+                1,
+                0.9979
+              ]
+            ],
+            "g": [
+              [
+                0,
+                0.9979
+              ],
+              [
+                1,
+                0.9979
+              ]
+            ],
+            "b": [
+              [
+                0,
+                0.9979
+              ],
+              [
+                1,
+                0.9979
+              ]
+            ],
+            "a": [
+              [
+                0,
+                0.0024
+              ],
+              [
+                0.25,
+                0.9979
+              ],
+              [
+                0.5,
+                0.25
+              ],
+              [
+                1,
+                0.0024
+              ]
+            ]
+          },
+          "godotTexture": "res://assets/textures/fx/Smoke.png",
+          "textureResolvedOnDisk": true
+        },
+        {
+          "name": "Fire Trail 3",
+          "emitterType": "sphere",
+          "emitterRadiusM": 0,
+          "particleCount": 32,
+          "frequency": 50,
+          "topology": "Billboards",
+          "localSpace": false,
+          "originalTexture": "Fog_Group.dds",
+          "blendMode": "additive",
+          "animSubdiv": [
+            2,
+            2
+          ],
+          "usedFrames": 4,
+          "modColor": [
+            1,
+            0.8627,
+            0.7176,
+            0.7843
+          ],
+          "lifetime": 1.5,
+          "sizeStartM": 0.05,
+          "sizeGrowth": 4,
+          "sizeCurve": [
+            [
+              0,
+              0.3767
+            ],
+            [
+              0.6267,
+              1
+            ],
+            [
+              1,
+              0.7533
+            ]
+          ],
+          "speedMps": 0,
+          "rotationSpeedDeg": [
+            -20,
+            20
+          ],
+          "gravityGodot": [
+            0,
+            0,
+            0
+          ],
+          "friction": 0,
+          "colorCurves": {
+            "r": [
+              [
+                0,
+                0.9961
+              ],
+              [
+                1,
+                0.9961
+              ]
+            ],
+            "g": [
+              [
+                0,
+                0.372
+              ],
+              [
+                1,
+                0.9976
+              ]
+            ],
+            "b": [
+              [
+                0,
+                0.1256
+              ],
+              [
+                1,
+                0.9953
+              ]
+            ],
+            "a": [
+              [
+                0,
+                0.0024
+              ],
+              [
+                0.3058,
+                0.9976
+              ],
+              [
+                1,
+                0.0039
+              ]
+            ]
+          },
+          "godotTexture": "res://assets/textures/fx/BlastWave.png",
+          "textureResolvedOnDisk": true
+        },
+        {
+          "name": "Smoke Trail 3",
+          "emitterType": "sphere",
+          "emitterRadiusM": 0,
+          "particleCount": 32,
+          "frequency": 200,
+          "topology": "Billboards",
+          "localSpace": false,
+          "originalTexture": "Smoke_A.dds",
+          "blendMode": "alpha",
+          "animSubdiv": [
+            2,
+            2
+          ],
+          "usedFrames": 4,
+          "modColor": [
+            0.7176,
+            0.7176,
+            0.7176,
+            0.7843
+          ],
+          "lifetime": 5,
+          "sizeStartM": 0.05,
+          "sizeGrowth": 4,
+          "sizeCurve": [
+            [
+              0,
+              0.6167
+            ],
+            [
+              0.3733,
+              0.9967
+            ],
+            [
+              1,
+              0.8667
+            ]
+          ],
+          "speedMps": 0,
+          "rotationSpeedDeg": [
+            0,
+            0
+          ],
+          "gravityGodot": [
+            0,
+            0,
+            0
+          ],
+          "friction": 0,
+          "colorCurves": {
+            "r": [
+              [
+                0,
+                0.9979
+              ],
+              [
+                1,
+                0.9979
+              ]
+            ],
+            "g": [
+              [
+                0,
+                0.9979
+              ],
+              [
+                1,
+                0.9979
+              ]
+            ],
+            "b": [
+              [
+                0,
+                0.9979
+              ],
+              [
+                1,
+                0.9979
+              ]
+            ],
+            "a": [
+              [
+                0,
+                0.0024
+              ],
+              [
+                0.25,
+                0.9979
+              ],
+              [
+                0.5,
+                0.25
+              ],
+              [
+                1,
+                0.0024
+              ]
+            ]
+          },
+          "godotTexture": "res://assets/textures/fx/Smoke.png",
+          "textureResolvedOnDisk": true
+        },
+        {
+          "name": "Fire Trail 4",
+          "emitterType": "sphere",
+          "emitterRadiusM": 0,
+          "particleCount": 32,
+          "frequency": 50,
+          "topology": "Billboards",
+          "localSpace": false,
+          "originalTexture": "Fog_Group.dds",
+          "blendMode": "additive",
+          "animSubdiv": [
+            2,
+            2
+          ],
+          "usedFrames": 4,
+          "modColor": [
+            1,
+            0.8627,
+            0.7176,
+            0.7843
+          ],
+          "lifetime": 1.5,
+          "sizeStartM": 0.05,
+          "sizeGrowth": 4,
+          "sizeCurve": [
+            [
+              0,
+              0.3767
+            ],
+            [
+              0.6267,
+              1
+            ],
+            [
+              1,
+              0.7533
+            ]
+          ],
+          "speedMps": 0,
+          "rotationSpeedDeg": [
+            -20,
+            20
+          ],
+          "gravityGodot": [
+            0,
+            0,
+            0
+          ],
+          "friction": 0,
+          "colorCurves": {
+            "r": [
+              [
+                0,
+                0.9961
+              ],
+              [
+                1,
+                0.9961
+              ]
+            ],
+            "g": [
+              [
+                0,
+                0.372
+              ],
+              [
+                1,
+                0.9976
+              ]
+            ],
+            "b": [
+              [
+                0,
+                0.1256
+              ],
+              [
+                1,
+                0.9953
+              ]
+            ],
+            "a": [
+              [
+                0,
+                0.0024
+              ],
+              [
+                0.3058,
+                0.9976
+              ],
+              [
+                1,
+                0.0039
+              ]
+            ]
+          },
+          "godotTexture": "res://assets/textures/fx/BlastWave.png",
+          "textureResolvedOnDisk": true
+        },
+        {
+          "name": "Smoke Trail 4",
+          "emitterType": "sphere",
+          "emitterRadiusM": 0,
+          "particleCount": 32,
+          "frequency": 200,
+          "topology": "Billboards",
+          "localSpace": false,
+          "originalTexture": "Smoke_A.dds",
+          "blendMode": "alpha",
+          "animSubdiv": [
+            2,
+            2
+          ],
+          "usedFrames": 4,
+          "modColor": [
+            0.7176,
+            0.7176,
+            0.7176,
+            0.7843
+          ],
+          "lifetime": 3,
+          "sizeStartM": 0.05,
+          "sizeGrowth": 4,
+          "sizeCurve": [
+            [
+              0,
+              0.1233
+            ],
+            [
+              0.375,
+              0.9967
+            ],
+            [
+              1,
+              0.8667
+            ]
+          ],
+          "speedMps": 0,
+          "rotationSpeedDeg": [
+            0,
+            0
+          ],
+          "gravityGodot": [
+            0,
+            0,
+            0
+          ],
+          "friction": 0,
+          "colorCurves": {
+            "r": [
+              [
+                0,
+                0.9979
+              ],
+              [
+                1,
+                0.9979
+              ]
+            ],
+            "g": [
+              [
+                0,
+                0.9979
+              ],
+              [
+                1,
+                0.9979
+              ]
+            ],
+            "b": [
+              [
+                0,
+                0.9979
+              ],
+              [
+                1,
+                0.9979
+              ]
+            ],
+            "a": [
+              [
+                0,
+                0.0024
+              ],
+              [
+                0.25,
+                0.9979
+              ],
+              [
+                0.5,
+                0.25
+              ],
+              [
+                1,
+                0.0024
+              ]
+            ]
+          },
+          "godotTexture": "res://assets/textures/fx/Smoke.png",
+          "textureResolvedOnDisk": true
+        }
+      ],
+      "origin": "SoulWorker"
+    },
+    {
+      "id": "Vision_Fireball",
+      "sourceXml": "Vision-2014.2/ParticleTemplates/Fireball.particle.xml",
+      "layerCount": 2,
+      "layers": [
+        {
+          "name": "SmokeBall",
+          "emitterType": "point",
+          "emitterRadiusM": 0.2,
+          "particleCount": 32,
+          "frequency": 50,
+          "topology": "Billboards",
+          "localSpace": false,
+          "originalTexture": "Smoke.dds",
+          "blendMode": "alpha",
+          "animSubdiv": [
+            1,
+            1
+          ],
+          "usedFrames": 1,
+          "modColor": [
+            0.9961,
+            0.9137,
+            0.8235,
+            0.2157
+          ],
+          "lifetime": 1,
+          "sizeStartM": 0.05,
+          "sizeGrowth": 4,
+          "sizeCurve": [
+            [
+              0,
+              0.73
+            ],
+            [
+              0.49,
+              1
+            ],
+            [
+              1,
+              0.75
+            ]
+          ],
+          "speedMps": 0,
+          "rotationSpeedDeg": [
+            0,
+            0
+          ],
+          "gravityGodot": [
+            0,
+            0,
+            0
+          ],
+          "friction": 0,
+          "colorCurves": {
+            "r": [
+              [
+                0,
+                0.9961
+              ],
+              [
+                1,
+                0.9961
+              ]
+            ],
+            "g": [
+              [
+                0,
+                0.8768
+              ],
+              [
+                0.3802,
+                0.6232
+              ],
+              [
+                1,
+                0.4953
+              ]
+            ],
+            "b": [
+              [
+                0,
+                0.6232
+              ],
+              [
+                0.3802,
+                0.3768
+              ],
+              [
+                1,
+                0.2417
+              ]
+            ],
+            "a": [
+              [
+                0,
+                0.0047
+              ],
+              [
+                0.3306,
+                0.9976
+              ],
+              [
+                1,
+                0.0024
+              ]
+            ]
+          },
+          "godotTexture": "res://assets/textures/fx/Smoke.png",
+          "textureResolvedOnDisk": true
+        },
+        {
+          "name": "GlowBall",
+          "emitterType": "point",
+          "emitterRadiusM": 0.2,
+          "particleCount": 32,
+          "frequency": 10,
+          "topology": "Billboards",
+          "localSpace": false,
+          "originalTexture": "Fog_Group.dds",
+          "blendMode": "additive",
+          "animSubdiv": [
+            2,
+            2
+          ],
+          "usedFrames": 4,
+          "modColor": [
+            0.7804,
+            0.6431,
+            0.4745,
+            1
+          ],
+          "lifetime": 1,
+          "sizeStartM": 0.05,
+          "sizeGrowth": 4,
+          "sizeCurve": [
+            [
+              0,
+              0.0033
+            ],
+            [
+              0.4933,
+              0.9967
+            ],
+            [
+              1,
+              0.6233
+            ]
+          ],
+          "speedMps": 0,
+          "rotationSpeedDeg": [
+            -10,
+            10
+          ],
+          "gravityGodot": [
+            0,
+            0,
+            0
+          ],
+          "friction": 0,
+          "colorCurves": {
+            "r": [
+              [
+                0,
+                0.9961
+              ],
+              [
+                1,
+                0.9961
+              ]
+            ],
+            "g": [
+              [
+                0,
+                0.3697
+              ],
+              [
+                1,
+                0.9976
+              ]
+            ],
+            "b": [
+              [
+                0,
+                0.1256
+              ],
+              [
+                1,
+                0.9953
+              ]
+            ],
+            "a": [
+              [
+                0,
+                0.0024
+              ],
+              [
+                0.3058,
+                0.9976
+              ],
+              [
+                1,
+                0.0039
+              ]
+            ]
+          },
+          "godotTexture": "res://assets/textures/fx/BlastWave.png",
+          "textureResolvedOnDisk": true
+        }
+      ],
+      "origin": "Vision-2014.2-SDK"
+    },
+    {
+      "id": "Vision_ExplosionRingwave",
+      "sourceXml": "Vision-2014.2/ParticleTemplates/ExplosionRingwave.particle.xml",
+      "layerCount": 5,
+      "layers": [
+        {
+          "name": "FireBall",
+          "emitterType": "sphere",
+          "emitterRadiusM": 0.5,
+          "particleCount": 100,
+          "frequency": 200,
+          "topology": "Billboards",
+          "localSpace": false,
+          "originalTexture": "Smoke.dds",
+          "blendMode": "alpha",
+          "animSubdiv": [
+            1,
+            1
+          ],
+          "usedFrames": 1,
+          "modColor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "lifetime": 1.5,
+          "sizeStartM": 0.05,
+          "sizeGrowth": 4,
+          "sizeCurve": [
+            [
+              0,
+              0.0067
+            ],
+            [
+              0.6133,
+              1
+            ],
+            [
+              1,
+              0.0133
+            ]
+          ],
+          "speedMps": 0,
+          "rotationSpeedDeg": [
+            -20,
+            20
+          ],
+          "gravityGodot": [
+            0,
+            0,
+            0
+          ],
+          "friction": 0,
+          "colorCurves": {
+            "r": [
+              [
+                0,
+                0.9961
+              ],
+              [
+                1,
+                0.9961
+              ]
+            ],
+            "g": [
+              [
+                0,
+                0.8768
+              ],
+              [
+                0.3802,
+                0.6232
+              ],
+              [
+                1,
+                0.4953
+              ]
+            ],
+            "b": [
+              [
+                0,
+                0.6232
+              ],
+              [
+                0.3802,
+                0.3768
+              ],
+              [
+                1,
+                0.2417
+              ]
+            ],
+            "a": [
+              [
+                0,
+                0.0047
+              ],
+              [
+                0.3306,
+                0.9976
+              ],
+              [
+                1,
+                0.0024
+              ]
+            ]
+          },
+          "godotTexture": "res://assets/textures/fx/BlastWave.png",
+          "textureResolvedOnDisk": true
+        },
+        {
+          "name": "SmokeBall",
+          "emitterType": "sphere",
+          "emitterRadiusM": 0.2,
+          "particleCount": 50,
+          "frequency": 200,
+          "topology": "Billboards",
+          "localSpace": false,
+          "originalTexture": "Smoke_A.dds",
+          "blendMode": "alpha",
+          "animSubdiv": [
+            2,
+            2
+          ],
+          "usedFrames": 4,
+          "modColor": [
+            0.4667,
+            0.4667,
+            0.4667,
+            0.7843
+          ],
+          "lifetime": 3,
+          "sizeStartM": 0.05,
+          "sizeGrowth": 4,
+          "sizeCurve": [
+            [
+              0,
+              0.1233
+            ],
+            [
+              0.375,
+              0.9967
+            ],
+            [
+              1,
+              0.8667
+            ]
+          ],
+          "speedMps": 0,
+          "rotationSpeedDeg": [
+            0,
+            0
+          ],
+          "gravityGodot": [
+            0,
+            0,
+            0
+          ],
+          "friction": 0,
+          "colorCurves": {
+            "r": [
+              [
+                0,
+                0.9979
+              ],
+              [
+                1,
+                0.9979
+              ]
+            ],
+            "g": [
+              [
+                0,
+                0.9979
+              ],
+              [
+                1,
+                0.9979
+              ]
+            ],
+            "b": [
+              [
+                0,
+                0.9979
+              ],
+              [
+                1,
+                0.9979
+              ]
+            ],
+            "a": [
+              [
+                0,
+                0.0024
+              ],
+              [
+                0.25,
+                0.9979
+              ],
+              [
+                0.5,
+                0.25
+              ],
+              [
+                1,
+                0.0024
+              ]
+            ]
+          },
+          "godotTexture": "res://assets/textures/fx/Smoke.png",
+          "textureResolvedOnDisk": true
+        },
+        {
+          "name": "GlowBall",
+          "emitterType": "sphere",
+          "emitterRadiusM": 0.5,
+          "particleCount": 50,
+          "frequency": 50,
+          "topology": "Billboards",
+          "localSpace": false,
+          "originalTexture": "Fog_Group.dds",
+          "blendMode": "additive",
+          "animSubdiv": [
+            2,
+            2
+          ],
+          "usedFrames": 4,
+          "modColor": [
+            1,
+            0.8627,
+            0.7176,
+            0.7843
+          ],
+          "lifetime": 1.5,
+          "sizeStartM": 0.05,
+          "sizeGrowth": 4,
+          "sizeCurve": [
+            [
+              0,
+              0.0033
+            ],
+            [
+              0.6267,
+              1
+            ],
+            [
+              1,
+              0.4933
+            ]
+          ],
+          "speedMps": 0,
+          "rotationSpeedDeg": [
+            -20,
+            20
+          ],
+          "gravityGodot": [
+            0,
+            0,
+            0
+          ],
+          "friction": 0,
+          "colorCurves": {
+            "r": [
+              [
+                0,
+                0.9961
+              ],
+              [
+                1,
+                0.9961
+              ]
+            ],
+            "g": [
+              [
+                0,
+                0.372
+              ],
+              [
+                1,
+                0.9976
+              ]
+            ],
+            "b": [
+              [
+                0,
+                0.1256
+              ],
+              [
+                1,
+                0.9953
+              ]
+            ],
+            "a": [
+              [
+                0,
+                0.0024
+              ],
+              [
+                0.3058,
+                0.9976
+              ],
+              [
+                1,
+                0.0039
+              ]
+            ]
+          },
+          "godotTexture": "res://assets/textures/fx/BlastWave.png",
+          "textureResolvedOnDisk": true
+        },
+        {
+          "name": "BlastWave",
+          "emitterType": "point",
+          "emitterRadiusM": 0.2,
+          "particleCount": 4,
+          "frequency": 200,
+          "topology": "RingWave",
+          "localSpace": false,
+          "originalTexture": "BlastWave.dds",
+          "blendMode": "additive",
+          "animSubdiv": [
+            1,
+            1
+          ],
+          "usedFrames": 1,
+          "modColor": [
+            0.5451,
+            0.5451,
+            0.5451,
+            0.3922
+          ],
+          "lifetime": 1,
+          "sizeStartM": 0.05,
+          "sizeGrowth": 4,
+          "sizeCurve": [
+            [
+              0,
+              0.125
+            ],
+            [
+              1,
+              0.9967
+            ]
+          ],
+          "speedMps": 0,
+          "rotationSpeedDeg": [
+            0,
+            0
+          ],
+          "gravityGodot": [
+            0,
+            0,
+            0
+          ],
+          "friction": 0,
+          "colorCurves": {
+            "r": [
+              [
+                0,
+                0.9979
+              ],
+              [
+                1,
+                0.9979
+              ]
+            ],
+            "g": [
+              [
+                0,
+                0.9979
+              ],
+              [
+                1,
+                0.9979
+              ]
+            ],
+            "b": [
+              [
+                0,
+                0.9979
+              ],
+              [
+                1,
+                0.9979
+              ]
+            ],
+            "a": [
+              [
+                0,
+                0.0047
+              ],
+              [
+                0.5,
+                0.9979
+              ],
+              [
+                1,
+                0.0024
+              ]
+            ]
+          },
+          "godotTexture": "res://assets/textures/fx/BlastWave.png",
+          "textureResolvedOnDisk": true
+        },
+        {
+          "name": "Glow",
+          "emitterType": "point",
+          "emitterRadiusM": 0.2,
+          "particleCount": 4,
+          "frequency": 200,
+          "topology": "Billboards",
+          "localSpace": false,
+          "originalTexture": "Flare_1.dds",
+          "blendMode": "additive",
+          "animSubdiv": [
+            1,
+            1
+          ],
+          "usedFrames": 1,
+          "modColor": [
+            1,
+            0.8824,
+            0.6667,
+            1
+          ],
+          "lifetime": 1,
+          "sizeStartM": 0.05,
+          "sizeGrowth": 4,
+          "sizeCurve": [
+            [
+              0,
+              0.0033
+            ],
+            [
+              1,
+              0.9967
+            ]
+          ],
+          "speedMps": 0,
+          "rotationSpeedDeg": [
+            0,
+            0
+          ],
+          "gravityGodot": [
+            0,
+            0,
+            0
+          ],
+          "friction": 0,
+          "colorCurves": {
+            "r": [
+              [
+                0,
+                0.9979
+              ],
+              [
+                1,
+                0.9979
+              ]
+            ],
+            "g": [
+              [
+                0,
+                0.9979
+              ],
+              [
+                1,
+                0.9979
+              ]
+            ],
+            "b": [
+              [
+                0,
+                0.9979
+              ],
+              [
+                1,
+                0.9979
+              ]
+            ],
+            "a": [
+              [
+                0,
+                0.0047
+              ],
+              [
+                0.5,
+                0.9976
+              ],
+              [
+                1,
+                0.0024
+              ]
+            ]
+          },
+          "godotTexture": "res://assets/textures/fx/BlastWave.png",
+          "textureResolvedOnDisk": false
+        }
+      ],
+      "origin": "Vision-2014.2-SDK"
+    },
+    {
+      "id": "Vision_ElectricPlasma",
+      "sourceXml": "Vision-2014.2/ParticleTemplates/ElectricPlasma.particle.xml",
+      "layerCount": 2,
+      "layers": [
+        {
+          "name": "Electrics",
+          "emitterType": "sphere",
+          "emitterRadiusM": 0,
+          "particleCount": 32,
+          "frequency": 200,
+          "topology": "Billboards",
+          "localSpace": false,
+          "originalTexture": "Electric_1.dds",
+          "blendMode": "additive",
+          "animSubdiv": [
+            2,
+            2
+          ],
+          "usedFrames": 4,
+          "modColor": [
+            0.5843,
+            0.8549,
+            0.9569,
+            0.7843
+          ],
+          "lifetime": 0.1,
+          "sizeStartM": 0.05,
+          "sizeGrowth": 4,
+          "sizeCurve": [
+            [
+              0,
+              0.9967
+            ],
+            [
+              1,
+              0.9967
+            ]
+          ],
+          "speedMps": 0,
+          "rotationSpeedDeg": [
+            0,
+            0
+          ],
+          "gravityGodot": [
+            0,
+            0,
+            0
+          ],
+          "friction": 0,
+          "colorCurves": {
+            "r": [
+              [
+                0,
+                0.9976
+              ],
+              [
+                1,
+                0.9976
+              ]
+            ],
+            "g": [
+              [
+                0,
+                0.9976
+              ],
+              [
+                1,
+                0.9976
+              ]
+            ],
+            "b": [
+              [
+                0,
+                0.9976
+              ],
+              [
+                1,
+                0.9976
+              ]
+            ],
+            "a": [
+              [
+                0,
+                0.0039
+              ],
+              [
+                0.5,
+                0.875
+              ],
+              [
+                1,
+                0.0039
+              ]
+            ]
+          },
+          "godotTexture": "res://assets/textures/fx/BlastWave.png",
+          "textureResolvedOnDisk": false
+        },
+        {
+          "name": "Ring",
+          "emitterType": "sphere",
+          "emitterRadiusM": 0,
+          "particleCount": 32,
+          "frequency": 10,
+          "topology": "Billboards",
+          "localSpace": false,
+          "originalTexture": "Plasma_1.dds",
+          "blendMode": "additive",
+          "animSubdiv": [
+            1,
+            1
+          ],
+          "usedFrames": 1,
+          "modColor": [
+            0.4039,
+            0.7961,
+            0.9373,
+            0.3922
+          ],
+          "lifetime": 1,
+          "sizeStartM": 0.05,
+          "sizeGrowth": 4,
+          "sizeCurve": [
+            [
+              0,
+              0.9967
+            ],
+            [
+              1,
+              0.9967
+            ]
+          ],
+          "speedMps": 0,
+          "rotationSpeedDeg": [
+            -10,
+            10
+          ],
+          "gravityGodot": [
+            0,
+            0,
+            0
+          ],
+          "friction": 0,
+          "colorCurves": {
+            "r": [
+              [
+                0,
+                0.9976
+              ],
+              [
+                1,
+                0.9976
+              ]
+            ],
+            "g": [
+              [
+                0,
+                0.9976
+              ],
+              [
+                1,
+                0.9976
+              ]
+            ],
+            "b": [
+              [
+                0,
+                0.9976
+              ],
+              [
+                1,
+                0.9976
+              ]
+            ],
+            "a": [
+              [
+                0,
+                0.0039
+              ],
+              [
+                0.4938,
+                0.8768
+              ],
+              [
+                1,
+                0.0039
+              ]
+            ]
+          },
+          "godotTexture": "res://assets/textures/fx/BlastWave.png",
+          "textureResolvedOnDisk": false
+        }
+      ],
+      "origin": "Vision-2014.2-SDK"
+    },
+    {
+      "id": "Vision_MagicHeal",
+      "sourceXml": "Vision-2014.2/ParticleTemplates/MagicHeal.particle.xml",
+      "layerCount": 4,
+      "layers": [
+        {
+          "name": "Floor Static",
+          "emitterType": "point",
+          "emitterRadiusM": 0.2,
+          "particleCount": 32,
+          "frequency": 2,
+          "topology": "RingWave",
+          "localSpace": false,
+          "originalTexture": "HaloRing_06.dds",
+          "blendMode": "additive",
+          "animSubdiv": [
+            1,
+            1
+          ],
+          "usedFrames": 1,
+          "modColor": [
+            0.4157,
+            0.9608,
+            0.5882,
+            1
+          ],
+          "lifetime": 2.5,
+          "sizeStartM": 0.05,
+          "sizeGrowth": 4,
+          "sizeCurve": [
+            [
+              0,
+              0.9967
+            ],
+            [
+              1,
+              0.9967
+            ]
+          ],
+          "speedMps": 0,
+          "rotationSpeedDeg": [
+            -10,
+            10
+          ],
+          "gravityGodot": [
+            0,
+            0,
+            0
+          ],
+          "friction": 0,
+          "colorCurves": {
+            "r": [
+              [
+                0,
+                0.9976
+              ],
+              [
+                1,
+                0.9976
+              ]
+            ],
+            "g": [
+              [
+                0,
+                0.9976
+              ],
+              [
+                1,
+                0.9976
+              ]
+            ],
+            "b": [
+              [
+                0,
+                0.9976
+              ],
+              [
+                1,
+                0.9976
+              ]
+            ],
+            "a": [
+              [
+                0,
+                0.0039
+              ],
+              [
+                0.5,
+                0.9953
+              ],
+              [
+                1,
+                0.0039
+              ]
+            ]
+          },
+          "godotTexture": "res://assets/textures/fx/BlastWave.png",
+          "textureResolvedOnDisk": false
+        },
+        {
+          "name": "Floor Move",
+          "emitterType": "point",
+          "emitterRadiusM": 0.2,
+          "particleCount": 32,
+          "frequency": 5,
+          "topology": "RingWave",
+          "localSpace": false,
+          "originalTexture": "HaloRing_06.dds",
+          "blendMode": "additive",
+          "animSubdiv": [
+            1,
+            1
+          ],
+          "usedFrames": 1,
+          "modColor": [
+            0.4157,
+            0.9608,
+            0.5882,
+            1
+          ],
+          "lifetime": 1.5,
+          "sizeStartM": 0.05,
+          "sizeGrowth": 4,
+          "sizeCurve": [
+            [
+              0,
+              0.5066
+            ],
+            [
+              1,
+              0.9967
+            ]
+          ],
+          "speedMps": 0,
+          "rotationSpeedDeg": [
+            -10,
+            10
+          ],
+          "gravityGodot": [
+            0,
+            0,
+            0
+          ],
+          "friction": 0,
+          "colorCurves": {
+            "r": [
+              [
+                0,
+                0.9976
+              ],
+              [
+                1,
+                0.9976
+              ]
+            ],
+            "g": [
+              [
+                0,
+                0.9976
+              ],
+              [
+                1,
+                0.9976
+              ]
+            ],
+            "b": [
+              [
+                0,
+                0.9976
+              ],
+              [
+                1,
+                0.9976
+              ]
+            ],
+            "a": [
+              [
+                0,
+                0.0039
+              ],
+              [
+                0.5,
+                0.9953
+              ],
+              [
+                1,
+                0.0039
+              ]
+            ]
+          },
+          "godotTexture": "res://assets/textures/fx/BlastWave.png",
+          "textureResolvedOnDisk": false
+        },
+        {
+          "name": "Ring",
+          "emitterType": "point",
+          "emitterRadiusM": 0.2,
+          "particleCount": 32,
+          "frequency": 5,
+          "topology": "Mesh",
+          "localSpace": false,
+          "originalTexture": "Beam_01.dds",
+          "blendMode": "additive",
+          "animSubdiv": [
+            1,
+            1
+          ],
+          "usedFrames": 1,
+          "modColor": [
+            0.4157,
+            0.9608,
+            0.5882,
+            1
+          ],
+          "lifetime": 2,
+          "sizeStartM": 0.05,
+          "sizeGrowth": 1.08,
+          "sizeCurve": [
+            [
+              0,
+              0.7467
+            ],
+            [
+              0.5,
+              1
+            ],
+            [
+              1,
+              0.7434
+            ]
+          ],
+          "speedMps": 0,
+          "rotationSpeedDeg": [
+            -10,
+            10
+          ],
+          "gravityGodot": [
+            0,
+            1,
+            0
+          ],
+          "friction": 0.3,
+          "colorCurves": {
+            "r": [
+              [
+                0,
+                0.9976
+              ],
+              [
+                1,
+                0.9976
+              ]
+            ],
+            "g": [
+              [
+                0,
+                0.9976
+              ],
+              [
+                1,
+                0.9976
+              ]
+            ],
+            "b": [
+              [
+                0,
+                0.9976
+              ],
+              [
+                1,
+                0.9976
+              ]
+            ],
+            "a": [
+              [
+                0,
+                0.0039
+              ],
+              [
+                0.5,
+                0.9984
+              ],
+              [
+                1,
+                0.0039
+              ]
+            ]
+          },
+          "godotTexture": "res://assets/textures/fx/BlastWave.png",
+          "textureResolvedOnDisk": false
+        },
+        {
+          "name": "Cone",
+          "emitterType": "point",
+          "emitterRadiusM": 0.2,
+          "particleCount": 32,
+          "frequency": 3,
+          "topology": "Mesh",
+          "localSpace": false,
+          "originalTexture": "Light.dds",
+          "blendMode": "additive",
+          "animSubdiv": [
+            1,
+            1
+          ],
+          "usedFrames": 1,
+          "modColor": [
+            0.4157,
+            0.9608,
+            0.5882,
+            1
+          ],
+          "lifetime": 1.5,
+          "sizeStartM": 0.05,
+          "sizeGrowth": 1.075,
+          "sizeCurve": [
+            [
+              0,
+              0.9967
+            ],
+            [
+              1,
+              0.9967
+            ]
+          ],
+          "speedMps": 0,
+          "rotationSpeedDeg": [
+            -5,
+            5
+          ],
+          "gravityGodot": [
+            0,
+            0,
+            0
+          ],
+          "friction": 0,
+          "colorCurves": {
+            "r": [
+              [
+                0,
+                0.9976
+              ],
+              [
+                1,
+                0.9976
+              ]
+            ],
+            "g": [
+              [
+                0,
+                0.9976
+              ],
+              [
+                1,
+                0.9976
+              ]
+            ],
+            "b": [
+              [
+                0,
+                0.9976
+              ],
+              [
+                1,
+                0.9976
+              ]
+            ],
+            "a": [
+              [
+                0,
+                0.0039
+              ],
+              [
+                0.5,
+                0.9953
+              ],
+              [
+                1,
+                0.0039
+              ]
+            ]
+          },
+          "godotTexture": "res://assets/textures/fx/BlastWave.png",
+          "textureResolvedOnDisk": false
+        }
+      ],
+      "origin": "Vision-2014.2-SDK"
+    },
+    {
+      "id": "Vision_FlameTrail",
+      "sourceXml": "Vision-2014.2/ParticleTemplates/FlameTrail.particle.xml",
+      "layerCount": 1,
+      "layers": [
+        {
+          "name": "Flame Trail",
+          "emitterType": "point",
+          "emitterRadiusM": 0.2,
+          "particleCount": 32,
+          "frequency": 200,
+          "topology": "Billboards",
+          "localSpace": false,
+          "originalTexture": "SmokeSequence_A.dds",
+          "blendMode": "additive",
+          "animSubdiv": [
+            8,
+            8
+          ],
+          "usedFrames": 64,
+          "modColor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "lifetime": 1,
+          "sizeStartM": 0.05,
+          "sizeGrowth": 4,
+          "sizeCurve": [
+            [
+              0,
+              0.13
+            ],
+            [
+              1,
+              0.9961
+            ]
+          ],
+          "speedMps": 0,
+          "rotationSpeedDeg": [
+            0,
+            30
+          ],
+          "gravityGodot": [
+            0,
+            0.1,
+            0
+          ],
+          "friction": 0.2,
+          "colorCurves": {
+            "r": [
+              [
+                0,
+                0.9953
+              ],
+              [
+                1,
+                0.9953
+              ]
+            ],
+            "g": [
+              [
+                0,
+                0.9917
+              ],
+              [
+                0.3719,
+                0.6198
+              ],
+              [
+                1,
+                0.4959
+              ]
+            ],
+            "b": [
+              [
+                0,
+                0.7438
+              ],
+              [
+                0.3719,
+                0.3719
+              ],
+              [
+                1,
+                0.2479
+              ]
+            ],
+            "a": [
+              [
+                0,
+                0.0039
+              ],
+              [
+                0.124,
+                0.9953
+              ],
+              [
+                0.7479,
+                0.9953
+              ],
+              [
+                1,
+                0.0039
+              ]
+            ]
+          },
+          "godotTexture": "res://assets/textures/fx/BlastWave.png",
+          "textureResolvedOnDisk": false
+        }
+      ],
+      "origin": "Vision-2014.2-SDK"
+    }
+  ]
+}

@@ -617,6 +617,15 @@
         "hub/tests/contract.experiments-releasegate.test.mjs"
       ]
     },
+    "Experiments-NPR-ToonCharacters": {
+      "role": "PlayHub Dev /Experiments/soulworker-characters SoulWorker NPR·Toon 캐릭터 에셋 수집 일람표 및 셰이더 파이프라인 웹 카탈로그 · Godot MotionStudio NPR 뷰어",
+      "owns": [
+        "hub/web/user/Experiments/soulworker-characters/**",
+        "hub/web/user/Experiments/manifest.json",
+        "hub/tests/contract.experiments-soulworker.test.mjs",
+        "forge/Projects/SoulWorker-ToonStudio/**"
+      ]
+    },
     "PlayHub-GitHubActions": {
       "role": "범용 GitHub Actions PR 가드 · 정적 코드 규칙 · 격리 커밋 분리 · 5대 도메인/역할 자동 라벨 CI",
       "owns": [
