@@ -1,0 +1,15 @@
+{
+  "title": "TEN · Havok vs EzCloth 벤치마크",
+  "summary": "TEN_02와 TEN_03의 달리기·킥·점프를 좌우 또는 겹쳐 재생하고, 저장된 네이티브 벤치마크의 CPU 시간과 정점 오차를 비교합니다.",
+  "category": "demo",
+  "status": "active",
+  "tags": [
+    "cloth",
+    "havok",
+    "ezcloth",
+    "benchmark"
+  ],
+  "updatedAt": "2026-12-20",
+  "order": 6,
+  "entry": "index.html"
+}

@@ -3,7 +3,7 @@
   "basePath": "/Experiments",
   "devBaseUrl": "https://playhub-dev-2611.web.app/Experiments",
   "branch": "Hub-Experiments",
-  "count": 6,
+  "count": 7,
   "items": [
     {
       "slug": "getting-started",
@@ -239,6 +239,42 @@
       ],
       "fileCount": 55,
       "totalBytes": 2071754,
+      "hasMetadata": true,
+      "warnings": []
+    },
+    {
+      "slug": "ten-cloth-benchmark",
+      "title": "TEN · Havok vs EzCloth 벤치마크",
+      "summary": "TEN_02와 TEN_03의 달리기·킥·점프를 좌우 또는 겹쳐 재생하고, 저장된 네이티브 벤치마크의 CPU 시간과 정점 오차를 비교합니다.",
+      "category": "demo",
+      "status": "active",
+      "tags": [
+        "cloth",
+        "havok",
+        "ezcloth",
+        "benchmark"
+      ],
+      "author": "",
+      "updatedAt": "2026-12-20",
+      "order": 6,
+      "entry": "index.html",
+      "url": "/Experiments/ten-cloth-benchmark/",
+      "devUrl": "https://playhub-dev-2611.web.app/Experiments/ten-cloth-benchmark/",
+      "thumbnail": null,
+      "pages": [
+        {
+          "path": "index.html",
+          "title": "TEN · Havok vs EzCloth",
+          "url": "/Experiments/ten-cloth-benchmark/"
+        },
+        {
+          "path": "phase-m-motion-compare.html",
+          "title": "TEN · Phase M 모션 비교",
+          "url": "/Experiments/ten-cloth-benchmark/phase-m-motion-compare.html"
+        }
+      ],
+      "fileCount": 20,
+      "totalBytes": 40226837,
       "hasMetadata": true,
       "warnings": []
     },

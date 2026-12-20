@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TEN · Phase M 모션 비교</title>
+  <link rel="stylesheet" href="phase-m.css">
+</head>
+<body>
+<main>
+<nav class="experiment-nav" aria-label="이동"><a href="../">Experiments</a></nav>
+<header><h1>TEN · Phase M 모션 비교</h1><a class="paragon-jump" href="./">Havok vs EzCloth</a><select id="preset" aria-label="캐릭터"><option>TEN_02 · 캐주얼</option><option>TEN_03 · 롱헤어</option></select></header>
+<div class="row toolbar"><div class="tabs"><button id="side" aria-pressed="true">나란히</button><button id="over" aria-pressed="false">겹쳐 보기</button></div><div class="row"><button id="prev">코드 전후</button><button id="hk">Havok 비교</button><button id="tuned">튜닝 비교</button></div></div>
+<div class="choice"><select id="a" aria-label="왼쪽"></select><button id="swap" title="좌우 바꾸기">⇄</button><select id="b" aria-label="오른쪽"></select></div>
+<div class="stage" id="stage"><canvas id="view"></canvas><div class="note"><span class="a" id="ta"></span><span class="b" id="tb"></span></div><div id="message" role="status">네이티브 재생 데이터를 준비하고 있습니다.</div></div>
+<div class="row toolbar"><div class="row"><button id="play">재생</button><button id="back" aria-label="이전 프레임">−1</button><button id="next" aria-label="다음 프레임">+1</button><select id="speed" aria-label="속도"><option value=".25">¼×</option><option value=".5">½×</option><option value="1" selected>1×</option><option value="2">2×</option></select></div><span id="frame"></span></div>
+<div id="motion" class="row" hidden style="display:none"><button id="run">달리기</button><button id="kick">킥</button><button id="jump">점프</button><span id="which"></span></div><input id="slider" type="range" min="1" max="660" value="139" aria-label="프레임">
+<div class="row toolbar"><div class="row"><button id="front">정면</button><button id="rear">뒤</button><button id="profile">측면</button><button id="hair">헤어</button><button id="reset">초기화</button></div><label>확대<input id="zoom" type="range" min="70" max="280" value="100" style="width:88px"></label></div>
+<div class="row"><label><input type="checkbox" id="follow" checked>루트 고정</label><label><input type="checkbox" id="wire">원단 선</label><label id="blendbox" style="display:none"><span class="a">A</span><input id="blend" type="range" value="50" aria-label="겹침 비율"><span class="b">B</span></label></div>
+<article><div class="row"><b>정점 간 거리 RMS</b><span class="right" id="err"></span></div><canvas id="trace"></canvas><div class="row"><small>그래프를 누르면 해당 프레임으로 이동</small><button id="max" class="right">최대 오차</button></div></article>
+<article><div class="row"><b>CPU 시간과 Havok 기준 위치 오차</b><small>처음 60프레임 제외</small></div><table><thead><tr><th>계산 모드</th><th>world 평균 ms</th><th>world P95 ms</th><th>RMS cm</th></tr></thead><tbody id="stats"></tbody></table>
+<p id="hint"></p><p id="tune" class="fit"></p><details id="notes"><summary>측정 조건과 조작 방법</summary><p>같은 루트 이동·급가감속·회전·점프를 60Hz로 재생했습니다. Havok Cloth 2015는 hclWorld 단일 스레드 step, EzCloth는 헤어와 의상 Advance 합계입니다. EzCloth 시간에는 메시 갱신 등 부가 작업이 포함됩니다. GPU 렌더링은 제외했습니다.</p><p>표는 각 모드 3회, 각 600프레임을 집계했습니다. 재생과 그래프는 첫 회의 공통 가동 정점만 표시하고, 중복 위치는 오차 계산에서 한 번만 셉니다. 저장 단위는 0.1mm입니다. 설정 탐색 결과는 1회입니다.</p><p>드래그로 회전, 휠로 확대합니다. 겹쳐 보기에서는 청록과 주황으로 두 결과의 옷과 머리를 구분합니다. 루트 고정을 끄면 월드 이동을 볼 수 있습니다. 스페이스 키로 재생하며 방향키로 한 프레임씩 이동합니다.</p></details></article>
+</main>
+<script type="module" src="phase-m.js"></script>
+</body>
+</html>

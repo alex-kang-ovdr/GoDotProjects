@@ -617,6 +617,13 @@
         "hub/tests/contract.experiments-releasegate.test.mjs"
       ]
     },
+    "Hub-Experiments-EzCloth": {
+      "role": "PlayHub Dev TEN Havok·EzCloth 비교 데모와 파라곤 에셋 수집 목록",
+      "owns": [
+        "hub/web/user/Experiments/ten-cloth-benchmark/**",
+        "hub/web/user/Experiments/manifest.json"
+      ]
+    },
     "PlayHub-GitHubActions": {
       "role": "범용 GitHub Actions PR 가드 · 정적 코드 규칙 · 격리 커밋 분리 · 5대 도메인/역할 자동 라벨 CI",
       "owns": [
