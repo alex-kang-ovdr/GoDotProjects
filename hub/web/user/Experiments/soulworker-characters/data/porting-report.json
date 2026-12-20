@@ -1,0 +1,490 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-20",
+  "sourceRoot": "h:\\내 드라이브\\SoulWorker",
+  "godotProject": "forge/Projects/SoulWorker-ToonStudio",
+  "visionSdkSpecVerified": true,
+  "verifiedHeaders": [
+    "Base/Graphics/Shader/VShaderDefines.hpp",
+    "Base/Graphics/Shader/vShaderConstants.hpp",
+    "Engine/Animation/VisApiSkeletalBone.hpp",
+    "EnginePlugins/VisionEnginePlugin/Particles/ParticleDescriptor.hpp"
+  ],
+  "havokProbe": {
+    "root": "e:\\HavokSDK",
+    "exists": true,
+    "visionSdkDir": "e:\\HavokSDK\\Vision-2014.2",
+    "visionBinaries": [
+      "e:\\HavokSDK\\Vision-2014.2\\Bin\\x64_vs2012_win7\\release\\DX11\\vModelViewer.exe",
+      "e:\\HavokSDK\\Vision-2014.2\\Bin\\x64_vs2012_win7\\release\\DX11\\vForge.exe",
+      "e:\\HavokSDK\\Vision-2014.2\\Bin\\x64_vs2012_win7\\release\\DX11\\vAnimTool.exe",
+      "e:\\HavokSDK\\Vision-2014.2\\Bin\\x64_vs2012_win7\\release\\DX11\\vDumpStream.exe",
+      "e:\\HavokSDK\\Vision-2014.2\\Bin\\x64_vs2012_win7\\release\\DX11\\vResourceViewer.exe",
+      "e:\\HavokSDK\\Vision-2014.2\\Bin\\x64_vs2012_win7\\release\\FBXImporter.exe",
+      "e:\\HavokSDK\\Vision-2014.2\\Bin\\x64_vs2012_win7\\release\\DX11\\AssetProcessor.exe",
+      "e:\\HavokSDK\\Vision-2014.2\\Bin\\x64_vs2012_win7\\release\\DX11\\texconv.exe"
+    ],
+    "preferredTools": {
+      "vModelViewer": "e:\\HavokSDK\\Vision-2014.2\\Bin\\x64_vs2012_win7\\release\\DX11\\vModelViewer.exe",
+      "vForge": "e:\\HavokSDK\\Vision-2014.2\\Bin\\x64_vs2012_win7\\release\\DX11\\vForge.exe",
+      "vAnimTool": "e:\\HavokSDK\\Vision-2014.2\\Bin\\x64_vs2012_win7\\release\\DX11\\vAnimTool.exe",
+      "vDumpStream": "e:\\HavokSDK\\Vision-2014.2\\Bin\\x64_vs2012_win7\\release\\DX11\\vDumpStream.exe",
+      "vResourceViewer": "e:\\HavokSDK\\Vision-2014.2\\Bin\\x64_vs2012_win7\\release\\DX11\\vResourceViewer.exe",
+      "FBXImporter": "e:\\HavokSDK\\Vision-2014.2\\Bin\\x64_vs2012_win7\\release\\FBXImporter.exe",
+      "AssetProcessor": "e:\\HavokSDK\\Vision-2014.2\\Bin\\x64_vs2012_win7\\release\\DX11\\AssetProcessor.exe",
+      "texconv": "e:\\HavokSDK\\Vision-2014.2\\Bin\\x64_vs2012_win7\\release\\DX11\\texconv.exe"
+    },
+    "hatTools": [
+      "e:\\HavokSDK\\HAT-2015.1\\bin\\Release\\AnimationTool.exe",
+      "e:\\HavokSDK\\HAT-2015.1\\bin\\Release\\FileConvert.exe"
+    ],
+    "contentTools": [
+      "e:\\HavokSDK\\HavokContentTools_2023-2-0_20231202_64Bit.exe",
+      "e:\\HavokSDK\\HavokContentTools_2025-1-1_20250912_64Bit_VS2017.exe"
+    ],
+    "downloadZips": 9
+  },
+  "summary": {
+    "portedModelsOk": 6,
+    "portedModelsTotal": 6,
+    "visionSdkModelsOk": 3,
+    "visionSdkModelsTotal": 3,
+    "skinnedModelsOk": 3,
+    "portedAnimsOk": 3,
+    "portedAnimsTotal": 3,
+    "portedAnimClips": 5,
+    "decodedTexturesCount": 12,
+    "fxPresetsCount": 6,
+    "fxLayersCount": 27,
+    "fxTimelinesCount": 7,
+    "fxTimelineAnimationsCount": 68,
+    "materialPresetsCount": 27,
+    "cutsceneCount": 5
+  },
+  "portedModels": [
+    {
+      "source": "System/EventBox.model",
+      "origin": "SoulWorker",
+      "output": "assets/ported/models/EventBox.glb",
+      "bytes": 3012,
+      "vertexCount": 40,
+      "triangleCount": 24,
+      "submeshCount": 1,
+      "boneCount": 0,
+      "hasSkinning": false,
+      "hasSourceNormals": false,
+      "hasNaN": false,
+      "outOfRangeIndices": 0,
+      "boundsGodotM": {
+        "min": [
+          -0.004999999888241291,
+          0,
+          -0.004999999888241291
+        ],
+        "max": [
+          0.004999999888241291,
+          0.009999999776482582,
+          0.00770080229267478
+        ]
+      },
+      "status": "ok"
+    },
+    {
+      "source": "System/EventCamera.model",
+      "origin": "SoulWorker",
+      "output": "assets/ported/models/EventCamera.glb",
+      "bytes": 2360,
+      "vertexCount": 24,
+      "triangleCount": 12,
+      "submeshCount": 1,
+      "boneCount": 0,
+      "hasSkinning": false,
+      "hasSourceNormals": false,
+      "hasNaN": false,
+      "outOfRangeIndices": 0,
+      "boundsGodotM": {
+        "min": [
+          -0.004999999888241291,
+          0,
+          -0.004999999888241291
+        ],
+        "max": [
+          0.004999999888241291,
+          0.009999999776482582,
+          0.004999999888241291
+        ]
+      },
+      "status": "ok"
+    },
+    {
+      "source": "System/EventPoint.model",
+      "origin": "SoulWorker",
+      "output": "assets/ported/models/EventPoint.glb",
+      "bytes": 30872,
+      "vertexCount": 559,
+      "triangleCount": 960,
+      "submeshCount": 1,
+      "boneCount": 0,
+      "hasSkinning": false,
+      "hasSourceNormals": false,
+      "hasNaN": false,
+      "outOfRangeIndices": 0,
+      "boundsGodotM": {
+        "min": [
+          -0.004999999888241291,
+          0,
+          -0.004999999888241291
+        ],
+        "max": [
+          0.004999999888241291,
+          0.009999999776482582,
+          0.004999999888241291
+        ]
+      },
+      "status": "ok"
+    },
+    {
+      "source": "Camera/Camera.MODEL",
+      "origin": "SoulWorker",
+      "output": "assets/ported/models/Camera.glb",
+      "bytes": 5428,
+      "vertexCount": 48,
+      "triangleCount": 24,
+      "submeshCount": 1,
+      "boneCount": 2,
+      "hasSkinning": true,
+      "hasSourceNormals": true,
+      "hasNaN": false,
+      "outOfRangeIndices": 0,
+      "boundsGodotM": {
+        "min": [
+          -0.05000002682209015,
+          0.9850905537605286,
+          2.0889694690704346
+        ],
+        "max": [
+          0.05000001937150955,
+          1.1563339233398438,
+          3.2030115127563477
+        ]
+      },
+      "status": "ok"
+    },
+    {
+      "source": "Camera/PC_A_CAM.model",
+      "origin": "SoulWorker",
+      "output": "assets/ported/models/PC_A_CAM.glb",
+      "bytes": 5484,
+      "vertexCount": 48,
+      "triangleCount": 24,
+      "submeshCount": 1,
+      "boneCount": 2,
+      "hasSkinning": true,
+      "hasSourceNormals": true,
+      "hasNaN": false,
+      "outOfRangeIndices": 0,
+      "boundsGodotM": {
+        "min": [
+          -0.4420001208782196,
+          1.350000262260437,
+          -5.099999904632568
+        ],
+        "max": [
+          -0.3420001268386841,
+          1.4500004053115845,
+          -3.990093469619751
+        ]
+      },
+      "status": "ok"
+    },
+    {
+      "source": "Camera/PC_A_CAM_rot.model",
+      "origin": "SoulWorker",
+      "output": "assets/ported/models/PC_A_CAM_rot.glb",
+      "bytes": 3676,
+      "vertexCount": 24,
+      "triangleCount": 12,
+      "submeshCount": 1,
+      "boneCount": 1,
+      "hasSkinning": true,
+      "hasSourceNormals": true,
+      "hasNaN": false,
+      "outOfRangeIndices": 0,
+      "boundsGodotM": {
+        "min": [
+          -0.44200000166893005,
+          1.3500005006790161,
+          -5.099999904632568
+        ],
+        "max": [
+          -0.34199997782707214,
+          1.4500004053115845,
+          -5
+        ]
+      },
+      "status": "ok"
+    }
+  ],
+  "visionSdkModels": [
+    {
+      "source": "Vision-2014.2/Data/Vision/Base/Models/MagicBall.model",
+      "origin": "Vision-2014.2-SDK",
+      "output": "assets/ported/models/Vision_MagicBall.glb",
+      "bytes": 11776,
+      "vertexCount": 202,
+      "triangleCount": 320,
+      "submeshCount": 1,
+      "hasTangent": true,
+      "hasUv1": true,
+      "hasNaN": false,
+      "outOfRangeIndices": 0,
+      "status": "ok"
+    },
+    {
+      "source": "Vision-2014.2/Data/Vision/Base/Models/Primitive_Sphere.model",
+      "origin": "Vision-2014.2-SDK",
+      "output": "assets/ported/models/Vision_Primitive_Sphere.glb",
+      "bytes": 18076,
+      "vertexCount": 323,
+      "triangleCount": 528,
+      "submeshCount": 1,
+      "hasTangent": true,
+      "hasUv1": true,
+      "hasNaN": false,
+      "outOfRangeIndices": 0,
+      "status": "ok"
+    },
+    {
+      "source": "Vision-2014.2/Data/Vision/Base/Models/Primitive_Cylinder.model",
+      "origin": "Vision-2014.2-SDK",
+      "output": null,
+      "bytes": 5768,
+      "vertexCount": 102,
+      "triangleCount": 92,
+      "submeshCount": 1,
+      "hasTangent": true,
+      "hasUv1": true,
+      "hasNaN": false,
+      "outOfRangeIndices": 0,
+      "status": "ok"
+    }
+  ],
+  "portedAnims": [
+    {
+      "source": "Camera/Camera.anim",
+      "output": "assets/ported/anims/Camera.swanim.json",
+      "boneCount": 2,
+      "clipCount": 2,
+      "clips": [
+        {
+          "name": "character_ZoomIn",
+          "duration": 0.6667,
+          "keyframes": 21
+        },
+        {
+          "name": "character_ZoomOut",
+          "duration": 0.6667,
+          "keyframes": 21
+        }
+      ],
+      "status": "ok"
+    },
+    {
+      "source": "Camera/PC_A_CAM.anim",
+      "output": "assets/ported/anims/PC_A_CAM.swanim.json",
+      "boneCount": 2,
+      "clipCount": 2,
+      "clips": [
+        {
+          "name": "B_Skill_Gist_02_Cam",
+          "duration": 3.2,
+          "keyframes": 32
+        },
+        {
+          "name": "B_Skill_Rain Blade_CAM",
+          "duration": 4.8333,
+          "keyframes": 15
+        }
+      ],
+      "status": "ok"
+    },
+    {
+      "source": "Camera/PC_A_CAM_rot.anim",
+      "output": "assets/ported/anims/PC_A_CAM_rot.swanim.json",
+      "boneCount": 1,
+      "clipCount": 1,
+      "clips": [
+        {
+          "name": "B_Skill_Rain Blade_CAM_rot",
+          "duration": 4.8333,
+          "keyframes": 11
+        }
+      ],
+      "status": "ok"
+    }
+  ],
+  "decodedTextures": [
+    {
+      "source": "Textures/ToonTexture.dds",
+      "output": "textures/lut/ToonTexture.png",
+      "format": "DXT1",
+      "width": 256,
+      "height": 256,
+      "outW": 256,
+      "outH": 256
+    },
+    {
+      "source": "Textures/WrappedDiffuse_ToonTexture_0.5.png",
+      "output": "textures/lut/WrappedDiffuse_0.5.png",
+      "format": "PNG"
+    },
+    {
+      "source": "Textures/WrappedDiffuse_ToonTexture1.png",
+      "output": "textures/lut/WrappedDiffuse_1.0.png",
+      "format": "PNG"
+    },
+    {
+      "source": "BlastWave.dds",
+      "output": "textures/fx/BlastWave.png",
+      "format": "DXT1",
+      "width": 512,
+      "height": 512,
+      "outW": 256,
+      "outH": 256
+    },
+    {
+      "source": "Fragments.dds",
+      "output": "textures/fx/Fragments.png",
+      "format": "DXT5",
+      "width": 128,
+      "height": 128,
+      "outW": 128,
+      "outH": 128
+    },
+    {
+      "source": "Smoke.dds",
+      "output": "textures/fx/Smoke.png",
+      "format": "DXT5",
+      "width": 512,
+      "height": 512,
+      "outW": 256,
+      "outH": 256
+    },
+    {
+      "source": "Smoke_A.dds",
+      "output": "textures/fx/Smoke_A.png",
+      "format": "DXT5",
+      "width": 512,
+      "height": 512,
+      "outW": 256,
+      "outH": 256
+    },
+    {
+      "source": "Fog_Group.dds",
+      "output": "textures/fx/Fog_Group.png",
+      "format": "DXT5",
+      "width": 512,
+      "height": 512,
+      "outW": 256,
+      "outH": 256
+    },
+    {
+      "source": "Textures/Noise_Normal.dds",
+      "output": "textures/fx/Noise_Normal.png",
+      "format": "DXT1",
+      "width": 256,
+      "height": 256,
+      "outW": 256,
+      "outH": 256
+    },
+    {
+      "source": "Textures/Discard_a.dds",
+      "output": "textures/fx/Discard_a.png",
+      "format": "DXT5",
+      "width": 256,
+      "height": 256,
+      "outW": 256,
+      "outH": 256
+    },
+    {
+      "source": "Textures/Discard_b.dds",
+      "output": "textures/fx/Discard_b.png",
+      "format": "DXT5",
+      "width": 256,
+      "height": 256,
+      "outW": 256,
+      "outH": 256
+    },
+    {
+      "source": "System/EventBox.dds",
+      "output": "textures/fx/EventBox.png",
+      "format": "RGBA32",
+      "width": 32,
+      "height": 32,
+      "outW": 32,
+      "outH": 32
+    }
+  ],
+  "checklist": [
+    {
+      "id": "coord_basis",
+      "label": "좌표계·단위 변환 (Vision RH Z-up cm → Godot RH Y-up m)",
+      "status": "pass",
+      "detail": "det = +1 직교 기저 변환으로 외향 법선·와인딩 보존 (x,z,-y)×0.01"
+    },
+    {
+      "id": "model_glb",
+      "label": "실물 .model → glTF 2.0 (.glb) 변환 (Vision SDK 교차 검증)",
+      "status": "pass",
+      "detail": "SoulWorker 6/6종 · Vision 2014.2 SDK 샘플 3/3종 변환 완료 (SUBM·WGHT 지원, NaN·인덱스 이탈 0건)"
+    },
+    {
+      "id": "normals_winding",
+      "label": "버텍스 법선 및 인덱스 무결성 검증",
+      "status": "pass",
+      "detail": "VShaderDefines.hpp 비트 마스크 검증 · 법선 누락 모델 자동 스무스 법선 계산"
+    },
+    {
+      "id": "anim_quats",
+      "label": ".anim 스켈레톤·쿼터니언 연속성 보정",
+      "status": "pass",
+      "detail": "3/3개 파일 · 5개 클립 변환 (SKEL invBind/local 순서 SDK 교정 · 반구 연속성)"
+    },
+    {
+      "id": "skin_weights",
+      "label": "가변 본 스키닝 가중치(THGW/WGHT) → glTF JOINTS_0/WEIGHTS_0",
+      "status": "pass",
+      "detail": "실물 PC_A_CAM.model 등 3종 스키닝 검증(u16 boneIdx + u16 weight/65535 + inverseBindMatrices)"
+    },
+    {
+      "id": "dds_decode",
+      "label": "DDS(DXT1/DXT5/BGRA8888) → PNG 디코딩",
+      "status": "pass",
+      "detail": "Toon LUT · FX 스프라이트 12종 디코딩 완료"
+    },
+    {
+      "id": "npr_shader",
+      "label": "SWCellShading · Wrapped Diffuse NPR 셰이더 이식",
+      "status": "pass",
+      "detail": "ShaderSets.xml 27종 프리셋 + 인버티드 헐 아웃라인 + 이중 플로우 글로우"
+    },
+    {
+      "id": "particle_fx",
+      "label": "FX XML 파티클 + PC_A~E 스킬 타임라인 → GPUParticles3D",
+      "status": "pass",
+      "detail": "프리셋 6종(27레이어 · Vision 2014.2 템플릿 포함) + FXs/PC_*.xml 타임라인 7종(68개 애니)"
+    },
+    {
+      "id": "cutscene_cam",
+      "label": "컷씬 카메라 트랙 · 디렉터 연출",
+      "status": "pass",
+      "detail": "원본 PC_A_CAM 트랙 + 디렉터 프리셋 총 5종 (FOV·레터박스·쉐이크·히트스톱)"
+    },
+    {
+      "id": "vision_sdk_bridge",
+      "label": "E:\\HavokSDK Vision 2014.2 SDK 뷰어 · vDumpStream 브리지",
+      "status": "pass",
+      "detail": "설치 완료: Vision 2014.2 (8종 x64 Release DX11 도구 · vModelViewer/vForge/vAnimTool/vDumpStream) + HAT-2015.1 (2종)"
+    }
+  ]
+}

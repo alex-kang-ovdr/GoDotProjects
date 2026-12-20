@@ -307,26 +307,26 @@
       </div>
       <div class="parity-grid">
         <article class="viewer-shot-card">
-          <button type="button" class="viewer-shot-btn" data-zoom-src="previews/viewer/compare-vision-char.png" data-zoom-title="Vision DX11 · CharacterCompare.model" data-zoom-meta="vModelViewer.exe DX11 실측 (light0~3=FALSE 기본 설정 · FOV 60° · 배경 rgb 170,170,170)">
-            <img src="previews/viewer/compare-vision-char.png" alt="Havok Vision DX11 CharacterCompare 실측" loading="lazy" />
+          <button type="button" class="viewer-shot-btn" data-zoom-src="previews/viewer/compare-vision-char.png" data-zoom-title="Vision DX11 · CharacterCompare.model (풀컬러 3/4)" data-zoom-meta="vModelViewer.exe DX11 mv_savescreenshot 502×376 · Fullbright=FALSE · light0/light1 · FOV 45° · OrbitYaw 38° / Dist 560cm · BC3_UNORM">
+            <img src="previews/viewer/compare-vision-char.png" alt="Havok Vision DX11 CharacterCompare 풀컬러 3/4 실측" loading="lazy" />
           </button>
           <div class="viewer-shot-meta">
-            <strong>Vision DX11 실측 (원본 뷰어)</strong>
-            <small><code>vModelViewer.exe</code> · 동일 메시 · FOV 60° · <code>rgb(170,170,170)</code></small>
+            <strong>Vision DX11 실측 (풀컬러 3/4 전신)</strong>
+            <small><code>vModelViewer.exe</code> · <code>BC3_UNORM</code> · FOV 45° · 502×376</small>
           </div>
         </article>
         <article class="viewer-shot-card">
-          <button type="button" class="viewer-shot-btn" data-zoom-src="previews/viewer/compare-godot-char.png" data-zoom-title="Godot 4.7.2 · Vision Parity Neutral" data-zoom-meta="동일 CharacterCompare.glb · shading_mode=2 (ambient_light_disabled · Gamma 0.85) · yaw -90° 보정">
-            <img src="previews/viewer/compare-godot-char.png" alt="Godot 4.7.2 Vision Parity 비교 샷" loading="lazy" />
+          <button type="button" class="viewer-shot-btn" data-zoom-src="previews/viewer/compare-godot-char.png" data-zoom-title="Godot 4.7.2 · Vision Parity Neutral (풀컬러 3/4)" data-zoom-meta="동일 CharacterCompare.glb · shading_mode=2 (ambient_floor=0.68 EMISSION 1회 · vision_gamma=0.82) · yaw -45° / dist 3.35m / 502×376">
+            <img src="previews/viewer/compare-godot-char.png" alt="Godot 4.7.2 Vision Parity 풀컬러 비교 샷" loading="lazy" />
           </button>
           <div class="viewer-shot-meta">
-            <strong>Godot Vision Parity (동일 구도)</strong>
-            <small><code>shading_mode=2</code> · 배경 Δ 0.00 · 실루엣 정렬</small>
+            <strong>Godot Vision Parity (동일 구도·조명)</strong>
+            <small>배경 Δ <code>0.00</code> · 휘도 Δ <code>-2.22</code> · RGB Δ <code>4.12</code> · IoU <code>0.838</code></small>
           </div>
         </article>
         <article class="viewer-shot-card">
-          <button type="button" class="viewer-shot-btn" data-zoom-src="previews/viewer/compare-godot-npr.png" data-zoom-title="Godot 4.7.2 · SWCellShading NPR Toon" data-zoom-meta="SWCellShading.ShaderLib / Toon.ShaderLib HLSL 이식 · DiffuseHue 채도 보정 · pow(view_z,0.5) 외곽선">
-            <img src="previews/viewer/compare-godot-npr.png" alt="Godot 4.7.2 SWCellShading NPR 샷" loading="lazy" />
+          <button type="button" class="viewer-shot-btn" data-zoom-src="previews/viewer/compare-godot-npr.png" data-zoom-title="Godot 4.7.2 · SWCellShading NPR Toon (3/4)" data-zoom-meta="SWCellShading.ShaderLib / Toon.ShaderLib HLSL 이식 · DiffuseHue 채도 보정 · pow(view_z,0.5) 외곽선 · 동일 3/4 전신 502×376">
+            <img src="previews/viewer/compare-godot-npr.png" alt="Godot 4.7.2 SWCellShading NPR 3/4 샷" loading="lazy" />
           </button>
           <div class="viewer-shot-meta">
             <strong>Godot SWCellShading NPR (HLSL 이식)</strong>
@@ -336,7 +336,7 @@
       </div>
       <div class="parity-ball-grid">
         <article class="viewer-shot-card">
-          <button type="button" class="viewer-shot-btn" data-zoom-src="previews/viewer/compare-vision-magicball.png" data-zoom-title="Vision DX11 · MagicBall.model (공식 샘플)" data-zoom-meta="vModelViewer.exe DX11 · fenc02 풀브라이트 · blubber.dds (DXT3)">
+          <button type="button" class="viewer-shot-btn" data-zoom-src="previews/viewer/compare-vision-magicball.png" data-zoom-title="Vision DX11 · MagicBall.model (공식 샘플)" data-zoom-meta="vModelViewer.exe DX11 mv_savescreenshot 502×376 · fenc02 풀브라이트 · blubber.dds (DXT3)">
             <img src="previews/viewer/compare-vision-magicball.png" alt="Havok Vision DX11 MagicBall 실측" loading="lazy" />
           </button>
           <div class="viewer-shot-meta">
@@ -345,12 +345,12 @@
           </div>
         </article>
         <article class="viewer-shot-card">
-          <button type="button" class="viewer-shot-btn" data-zoom-src="previews/viewer/compare-godot-magicball.png" data-zoom-title="Godot 4.7.2 · Vision_MagicBall.glb (보정 후)" data-zoom-meta="동일 blubber.dds DXT3 디코딩 · ambient_floor=0.94 · Gamma 0.80 · 휘도 Δ -0.49 · RGB Δ 4.69">
+          <button type="button" class="viewer-shot-btn" data-zoom-src="previews/viewer/compare-godot-magicball.png" data-zoom-title="Godot 4.7.2 · Vision_MagicBall.glb (보정 후)" data-zoom-meta="동일 blubber.dds DXT3 디코딩 · 502×376 · ambient_floor=0.96 · Gamma 0.76 · IoU 0.989 · 휘도 Δ -4.23">
             <img src="previews/viewer/compare-godot-magicball.png" alt="Godot 4.7.2 MagicBall 보정 후 샷" loading="lazy" />
           </button>
           <div class="viewer-shot-meta">
-            <strong>Godot 4.7.2 · MagicBall (갭 95.4% 축소)</strong>
-            <small>휘도 Δ <code>-0.49</code> · RGB Δ <code>4.69</code> · 채도 <code>0.967</code></small>
+            <strong>Godot 4.7.2 · MagicBall (실루엣 IoU 0.989)</strong>
+            <small>배경 Δ <code>0.00</code> · 휘도 Δ <code>-4.23</code> · 높이 비율 <code>1.000</code></small>
           </div>
         </article>
       </div>
@@ -359,8 +359,8 @@
           <thead>
             <tr>
               <th>대상 · 비교 지표</th>
-              <th>보정 전 (Pass 1)</th>
-              <th>보정 후 (Pass 2)</th>
+              <th>보정 전 (Pass 2 무조명/측면)</th>
+              <th>보정 후 (Pass 3 풀컬러 3/4)</th>
               <th>비고</th>
             </tr>
           </thead>

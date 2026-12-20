@@ -105,12 +105,14 @@ var compare_char_glb := ""
 var compare_ball_glb := ""
 var compare_ball_tex := ""
 var compare_out_dir := ""
-var compare_bg := Color(0.706, 0.706, 0.706, 1.0)
-var compare_yaw_deg := 90.0
-var compare_pitch_deg := 4.0
-var compare_dist := 2.45
-var compare_ball_dist := 2.10
-var compare_fov := 60.0
+var compare_bg := Color(170.0 / 255.0, 170.0 / 255.0, 170.0 / 255.0, 1.0)
+var compare_yaw_deg := -45.0
+var compare_pitch_deg := 9.0
+var compare_dist := 3.35
+var compare_target_y := 0.82
+var compare_ball_dist := 1.70
+var compare_fov := 45.0
+var compare_ball_fov := 60.0
 var compare_stage := 0
 var compare_frames := 0
 
@@ -892,11 +894,17 @@ func _parse_cmdline_args() -> void:
 			compare_dist = float(args[i + 1])
 		elif args[i] == "--ball-dist" and i + 1 < args.size():
 			compare_ball_dist = float(args[i + 1])
+		elif args[i] == "--target-y" and i + 1 < args.size():
+			compare_target_y = float(args[i + 1])
 		elif args[i] == "--fov" and i + 1 < args.size():
 			compare_fov = float(args[i + 1])
+		elif args[i] == "--ball-fov" and i + 1 < args.size():
+			compare_ball_fov = float(args[i + 1])
 	if not compare_char_glb.is_empty() and not compare_out_dir.is_empty():
 		DirAccess.make_dir_recursive_absolute(compare_out_dir)
-		DisplayServer.window_set_size(Vector2i(500, 376))
+		get_window().content_scale_aspect = Window.CONTENT_SCALE_ASPECT_IGNORE
+		get_window().content_scale_size = Vector2i(502, 376)
+		DisplayServer.window_set_size(Vector2i(502, 376))
 		ui_layer.visible = false
 		_apply_stage_preset(true)
 		camera.keep_aspect = Camera3D.KEEP_WIDTH
@@ -905,11 +913,20 @@ func _parse_cmdline_args() -> void:
 		particles.stop()
 		playing = false
 		key_light.shadow_enabled = false
-		light_azimuth = -35.0
-		light_elevation = -32.0
-		_update_light()
+		_apply_compare_char_lights()
 		compare_stage = 0
 		compare_frames = 0
+
+func _apply_compare_char_lights() -> void:
+	# Convert Havok Vision light0 (220,-260,280 cm Z-up) & light1 (-220,180,160 cm Z-up) -> Godot Y-up m
+	# Balanced for Godot GL Compatibility linear lighting vs Vision DX11 sRGB lighting.
+	var target := Vector3(0, compare_target_y, 0)
+	key_light.light_color = Color(1.0, 250.0 / 255.0, 245.0 / 255.0)
+	key_light.light_energy = 0.58
+	key_light.look_at_from_position(Vector3(2.2, 2.8, 2.6), target, Vector3.UP)
+	fill_light.light_color = Color(190.0 / 255.0, 212.0 / 255.0, 1.0)
+	fill_light.light_energy = 0.34
+	fill_light.look_at_from_position(Vector3(-2.2, 1.6, -1.8), target, Vector3.UP)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and event.button_mask & MOUSE_BUTTON_MASK_RIGHT and not cutscene.enabled:
@@ -983,7 +1000,15 @@ func _step_compare_mode() -> void:
 	if compare_stage == 0:
 		if compare_frames == 1:
 			_load_compare_glb(compare_char_glb, 2, false)
-			orbit_target = Vector3(0, 0.88, 0)
+			_apply_compare_char_lights()
+			for m in custom_glb_mats:
+				var sm := m as ShaderMaterial
+				if sm != null:
+					sm.set_shader_parameter("ambient_floor", 0.68)
+					sm.set_shader_parameter("vision_gamma", 0.82)
+					sm.set_shader_parameter("specular_intensity", 0.08)
+					sm.set_shader_parameter("light_grid_color", Color(1.0, 1.0, 1.0, 1.0))
+			orbit_target = Vector3(0, compare_target_y, 0)
 			orbit_yaw = deg_to_rad(compare_yaw_deg)
 			orbit_pitch = deg_to_rad(compare_pitch_deg)
 			orbit_dist = compare_dist
@@ -996,7 +1021,8 @@ func _step_compare_mode() -> void:
 	elif compare_stage == 1:
 		if compare_frames == 1:
 			_load_compare_glb(compare_char_glb, 0, true)
-			orbit_target = Vector3(0, 0.88, 0)
+			_apply_compare_char_lights()
+			orbit_target = Vector3(0, compare_target_y, 0)
 			orbit_yaw = deg_to_rad(compare_yaw_deg)
 			orbit_pitch = deg_to_rad(compare_pitch_deg)
 			orbit_dist = compare_dist
@@ -1019,19 +1045,21 @@ func _step_compare_mode() -> void:
 			for m in custom_glb_mats:
 				var sm := m as ShaderMaterial
 				if sm != null:
-					sm.set_shader_parameter("ambient_floor", 0.94)
-					sm.set_shader_parameter("vision_gamma", 0.80)
+					sm.set_shader_parameter("ambient_floor", 0.96)
+					sm.set_shader_parameter("vision_gamma", 0.76)
 					sm.set_shader_parameter("specular_intensity", 0.0)
 					sm.set_shader_parameter("light_grid_color", Color(1.0, 1.0, 1.0, 1.0))
-			key_light.light_energy = 1.05
+			key_light.light_color = Color(1.0, 1.0, 1.0)
+			key_light.light_energy = 0.35
+			fill_light.light_energy = 0.0
 			light_azimuth = -90.0
 			light_elevation = -12.0
 			_update_light()
 			orbit_target = Vector3(0, 0.825, 0)
-			orbit_yaw = deg_to_rad(compare_yaw_deg)
+			orbit_yaw = deg_to_rad(90.0)
 			orbit_pitch = deg_to_rad(0.0)
 			orbit_dist = compare_ball_dist
-			camera.fov = compare_fov
+			camera.fov = compare_ball_fov
 			_update_orbit_camera()
 		elif compare_frames >= 10:
 			_save_path_shot(compare_out_dir.path_join("compare-godot-magicball.png"))

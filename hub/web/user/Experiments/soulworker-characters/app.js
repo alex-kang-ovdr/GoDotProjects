@@ -838,19 +838,25 @@ async function renderViewerParityReport() {
     const b = report.beforeMetrics || {};
     const a = report.metrics || {};
     if (note && a.magicBallParity && a.characterParity) {
-      note.textContent = `배경 Δ ${a.characterParity.bgDeltaRgb} · 캐릭터 IoU ${a.characterParity.silhouetteIoU} · MagicBall 휘도 Δ ${a.magicBallParity.lumaDelta} / RGB Δ ${a.magicBallParity.rgbDelta}`;
+      note.textContent = `배경 Δ ${a.characterParity.bgDeltaRgb} · 캐릭터 IoU ${a.characterParity.silhouetteIoU} / 휘도 Δ ${a.characterParity.lumaDelta} / RGB Δ ${a.characterParity.rgbDelta} · MagicBall IoU ${a.magicBallParity.silhouetteIoU}`;
     }
     const rows = [];
     if (a.characterParity) {
       const cb = b.characterParity || {};
       const ca = a.characterParity;
       rows.push(['Character 배경 RGB Δ', cb.bgDeltaRgb ?? '-', ca.bgDeltaRgb, `Vision ${ca.visionBg?.join(',')} vs Godot ${ca.godotBg?.join(',')}`]);
-      rows.push(['Character 실루엣 IoU', cb.silhouetteIoU ?? '-', ca.silhouetteIoU, 'yaw +90° → -90° · dist 2.02m 보정']);
-      rows.push(['Character 높이 비율', cb.heightRatio ?? '-', ca.heightRatio, '목표 1.000 (FOV 60° 일치)']);
+      rows.push(['Character 실루엣 IoU', cb.silhouetteIoU ?? '-', ca.silhouetteIoU, '3/4 전신 정합 (502×376 · FOV 45°)']);
+      rows.push(['Character 높이 비율', cb.heightRatio ?? '-', ca.heightRatio, '목표 1.000 (dist 3.35m / target_y 0.82m)']);
+      rows.push(['Character Vision 휘도 (Luma)', cb.visionFgLuma ?? '-', ca.visionFgLuma, '무조명 실루엣 → Fullbright=FALSE + light0/1']);
+      rows.push(['Character 휘도 Δ (Luma)', cb.lumaDelta ?? '-', ca.lumaDelta, `Vision ${ca.visionFgLuma} vs Godot ${ca.godotFgLuma}`]);
+      rows.push(['Character 평균 RGB Δ', cb.rgbDelta ?? '-', ca.rgbDelta, `Vision (${ca.visionFgRgb?.join(',')}) vs Godot (${ca.godotFgRgb?.join(',')})`]);
+      rows.push(['Character 채도 (Saturation)', `${cb.visionSat ?? '-'} / ${cb.godotSat ?? '-'}`, `${ca.visionSat} / ${ca.godotSat}`, 'ambient_floor 0.68 · vision_gamma 0.82']);
+      rows.push(['Character 암부 비율 (Dark)', `${cb.visionDarkRatio ?? '-'} / ${cb.godotDarkRatio ?? '-'}`, `${ca.visionDarkRatio} / ${ca.godotDarkRatio}`, '머리카락·부츠·음영 분포 일치']);
     }
     if (a.magicBallParity) {
       const mb = b.magicBallParity || {};
       const ma = a.magicBallParity;
+      rows.push(['MagicBall 실루엣 IoU', mb.silhouetteIoU ?? '-', ma.silhouetteIoU, 'mv_savescreenshot 502×376 · ball-dist 1.70m']);
       rows.push(['MagicBall 배경 RGB Δ', mb.bgDeltaRgb ?? '-', ma.bgDeltaRgb, `rgb(${ma.godotBg?.join(',')})`]);
       rows.push(['MagicBall 휘도 Δ (Luma)', mb.lumaDelta ?? '-', ma.lumaDelta, `Vision ${ma.visionFgLuma} vs Godot ${ma.godotFgLuma}`]);
       rows.push(['MagicBall 평균 RGB Δ', mb.rgbDelta ?? '-', ma.rgbDelta, `Vision (${ma.visionFgRgb?.join(',')}) vs Godot (${ma.godotFgRgb?.join(',')})`]);

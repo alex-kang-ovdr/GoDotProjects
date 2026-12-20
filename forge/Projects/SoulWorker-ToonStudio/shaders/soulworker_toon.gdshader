@@ -78,6 +78,12 @@ void fragment() {
 	if (attacked_flash > 0.001) {
 		emissive += attacked_color.rgb * attacked_flash * 1.15;
 	}
+	if (shading_mode == 2) {
+		// Apply Vision ambient floor once in fragment() so multi-light (light0 + light1) never double-adds ambient.
+		vec3 lgrid_amb = pow(max(light_grid_color.rgb, vec3(0.05)), vec3(0.6));
+		vec3 amb = ALBEDO * ambient_floor * lgrid_amb;
+		emissive += abs(vision_gamma - 1.0) > 0.005 ? pow(clamp(amb, vec3(0.0), vec3(1.2)), vec3(vision_gamma)) : amb;
+	}
 	EMISSION = emissive;
 }
 
@@ -90,10 +96,12 @@ void light() {
 	vec3 lgrid = pow(max(light_grid_color.rgb, vec3(0.05)), vec3(0.6));
 
 	if (shading_mode == 2) {
-		// Vision vModelViewer DX11 Neutral parity (ambient floor + directional lambert + vsl Gamma 0.85)
+		// Vision vModelViewer DX11 Neutral parity (pure Lambert per light; ambient floor added once in fragment())
 		float lambert = max(ndotl, 0.0);
-		vec3 lit = ALBEDO * (ambient_floor + (1.0 - ambient_floor) * lambert) * lgrid;
-		lit = pow(clamp(lit, vec3(0.0), vec3(1.2)), vec3(vision_gamma));
+		vec3 lit = ALBEDO * lambert * lgrid;
+		if (abs(vision_gamma - 1.0) > 0.005) {
+			lit = pow(clamp(lit, vec3(0.0), vec3(1.2)), vec3(vision_gamma));
+		}
 		DIFFUSE_LIGHT += lit * LIGHT_COLOR * ATTENUATION;
 		if (specular_intensity > 0.001) {
 			vec3 h = normalize(l + v);

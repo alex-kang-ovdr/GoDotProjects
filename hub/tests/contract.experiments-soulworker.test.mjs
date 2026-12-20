@@ -241,6 +241,10 @@ test('vision-port.mjs math preserves det=+1 basis, continuity, and porting-repor
   assert.ok(parity.metrics?.characterParity, 'Expected characterParity metrics');
   assert.ok(parity.metrics?.magicBallParity, 'Expected magicBallParity metrics');
   assert.ok(parity.metrics.characterParity.bgDeltaRgb <= 1.0, 'Background RGB delta must be calibrated <= 1.0');
+  assert.ok(parity.metrics.characterParity.visionFgLuma >= 40.0, 'Vision character capture must be lit full-color (visionFgLuma >= 40)');
+  assert.ok(parity.metrics.characterParity.silhouetteIoU >= 0.75, 'Character 3/4 silhouette IoU must be >= 0.75');
+  assert.ok(Math.abs(parity.metrics.characterParity.lumaDelta) <= 12.0, 'Character luma delta must be <= 12.0');
+  assert.ok(parity.metrics.characterParity.rgbDelta <= 22.0, 'Character mean RGB delta must be <= 22.0');
   assert.ok(Math.abs(parity.metrics.magicBallParity.lumaDelta) <= 10.0, 'MagicBall luma delta must be calibrated <= 10');
   for (const fn of ['compare-vision-char.png', 'compare-godot-char.png', 'compare-godot-npr.png', 'compare-vision-magicball.png', 'compare-godot-magicball.png']) {
     const hdr = fs.readFileSync(path.join(SW_DIR, 'previews', 'viewer', fn)).subarray(0, 4);

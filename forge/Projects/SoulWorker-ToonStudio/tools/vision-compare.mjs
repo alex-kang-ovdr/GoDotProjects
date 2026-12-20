@@ -24,6 +24,7 @@ const SOURCE_MAGE_GLB = 'D:\\Github\\GoDotProjects\\forge\\Godot\\addons\\playfo
 const VISION_BIN_DIR = 'E:\\HavokSDK\\Vision-2014.2\\Bin\\x64_vs2012_win7\\release\\DX11';
 const VMODEL_VIEWER_EXE = path.join(VISION_BIN_DIR, 'vModelViewer.exe');
 const VDUMP_STREAM_EXE = path.join(VISION_BIN_DIR, 'vDumpStream.exe');
+const TEXCONV_EXE = path.join(VISION_BIN_DIR, 'texconv.exe');
 const VISION_MAGICBALL_MODEL = 'E:\\HavokSDK\\Vision-2014.2\\Data\\Vision\\Base\\Models\\MagicBall.model';
 const SKIP_NODES = new Set(['Spellbook', 'Spellbook_open', '1H_Wand']);
 
@@ -305,23 +306,20 @@ function writeVisionModelBinary({ positionsVision, normalsVision, uvs, indices, 
   vmshTail.write('HSMV', 32, 'ascii');
   vmshTail.writeUInt32LE(0, 36);
 
-  // Material chunk (LRTM inside SRTM) matching Primitive_Sphere.model
+  // Material chunk (LRTM v3 — exact proven fullbright-ready layout from MagicBall.model!)
   const matNameBuf = Buffer.from('Default', 'ascii');
   const texBuf = Buffer.from(textureName, 'ascii');
   const lrtmBody = Buffer.concat([
-    Buffer.from([0x06, 0x00]), // version 6
+    Buffer.from([0x03, 0x00]), // version 3 (renders textured in vModelViewer without lightmap!)
     (() => { const l = Buffer.alloc(4); l.writeUInt32LE(matNameBuf.length, 0); return l; })(),
     matNameBuf,
-    Buffer.from([0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00]),
-    Buffer.from([0xff, 0xff, 0xff, 0x3f]),
-    Buffer.alloc(14, 0),
+    Buffer.alloc(22, 0),
     (() => { const l = Buffer.alloc(4); l.writeUInt32LE(texBuf.length, 0); return l; })(),
     texBuf,
-    Buffer.alloc(23, 0),
-    Buffer.from([0xff, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xff]),
+    Buffer.alloc(32, 0),
     Buffer.from([0x8f, 0xc2, 0xf5, 0xbc, 0x8f, 0xc2, 0x75, 0xbc]),
     Buffer.from([0x01, 0x00, 0x00, 0x00]),
-    Buffer.alloc(24, 0),
+    Buffer.alloc(12, 0),
     Buffer.from([0x01, 0x00, 0x00, 0x00]),
   ]);
   const lrtmHdr = Buffer.alloc(8); lrtmHdr.write('LRTM', 0, 'ascii'); lrtmHdr.writeUInt32LE(lrtmBody.length - 4, 4);
@@ -454,13 +452,27 @@ export function exportGlbToVisionModel(glbPath, outDir, baseName = 'CharacterCom
   const binOff = 28 + jlen;
   const bin = buf.subarray(binOff);
 
-  // Extract embedded PNG
+  // Extract embedded PNG & convert to native DX11 mipmapped DXT5 DDS via Vision texconv.exe
   const img = gltf.images[0];
   const imgBv = gltf.bufferViews[img.bufferView];
   const pngBuf = Buffer.from(bin.subarray(imgBv.byteOffset || 0, (imgBv.byteOffset || 0) + imgBv.byteLength));
   const decodedTex = decodePngRgba(pngBuf);
   const ddsName = `${baseName}.dds`;
-  writeBgraDds(path.join(outDir, ddsName), decodedTex.width, decodedTex.height, decodedTex.rgba);
+  const pngTexPath = path.join(outDir, `${baseName}.png`);
+  const ddsTexPath = path.join(outDir, ddsName);
+  fs.writeFileSync(pngTexPath, pngBuf);
+  let texMethod = 'BGRA8888';
+  if (fs.existsSync(TEXCONV_EXE)) {
+    if (fs.existsSync(ddsTexPath)) fs.unlinkSync(ddsTexPath);
+    const tc = spawnSync(TEXCONV_EXE, ['-f', 'BC3_UNORM', '-o', outDir, pngTexPath], { cwd: VISION_BIN_DIR, encoding: 'utf8', timeout: 15000 });
+    if (tc.status === 0 && fs.existsSync(ddsTexPath)) texMethod = 'texconv-BC3_UNORM';
+    else {
+      console.warn('[vision-compare] texconv failed, falling back to BGRA8888:', tc.status, (tc.stderr || tc.stdout || '').trim());
+      writeBgraDds(ddsTexPath, decodedTex.width, decodedTex.height, decodedTex.rgba);
+    }
+  } else {
+    writeBgraDds(ddsTexPath, decodedTex.width, decodedTex.height, decodedTex.rgba);
+  }
 
   // Compute world matrices for all nodes
   const worldMats = new Array(gltf.nodes.length);
@@ -542,7 +554,8 @@ export function exportGlbToVisionModel(glbPath, outDir, baseName = 'CharacterCom
   return {
     outModel,
     outGlb,
-    outDds: path.join(outDir, ddsName),
+    outDds: ddsTexPath,
+    texMethod,
     vertexCount: positions.length / 3,
     triangleCount: indices.length / 3,
     texWidth: decodedTex.width,
@@ -551,15 +564,88 @@ export function exportGlbToVisionModel(glbPath, outDir, baseName = 'CharacterCom
   };
 }
 
+function decodeBmpToRgba(buf) {
+  if (buf.length < 54 || buf[0] !== 0x42 || buf[1] !== 0x4d) throw new Error('Invalid BMP');
+  const dataOff = buf.readUInt32LE(10);
+  const width = buf.readInt32LE(18);
+  const rawHeight = buf.readInt32LE(22);
+  const height = Math.abs(rawHeight);
+  const topDown = rawHeight < 0;
+  const bpp = buf.readUInt16LE(28);
+  const bytesPerPx = bpp >> 3;
+  if (bytesPerPx !== 3 && bytesPerPx !== 4) throw new Error(`Unsupported BMP bpp=${bpp}`);
+  const rowStride = Math.ceil((width * bytesPerPx) / 4) * 4;
+  const rgba = new Uint8Array(width * height * 4);
+  for (let y = 0; y < height; y++) {
+    const sy = topDown ? y : (height - 1 - y);
+    const sRow = dataOff + sy * rowStride;
+    for (let x = 0; x < width; x++) {
+      const si = sRow + x * bytesPerPx;
+      const di = (y * width + x) * 4;
+      rgba[di] = buf[si + 2];
+      rgba[di + 1] = buf[si + 1];
+      rgba[di + 2] = buf[si];
+      rgba[di + 3] = 255;
+    }
+  }
+  return { width, height, rgba };
+}
+
+export function writeCaptureCharVsl(vslPath, modelPath) {
+  const escapedModel = modelPath.replace(/\//g, '\\');
+  const modelBase = path.basename(escapedModel);
+  const lines = [
+    `mv_setvar modelviewer/Settings/RENDERING|WorldAxisSystems "FALSE";`,
+    `mv_setvar modelviewer/Settings/RENDERING|Grid "Grid_2D";`,
+    `mv_setvar modelviewer/Settings/RENDERING|Gamma "1.0";`,
+    `mv_setvar modelviewer/Settings/LIGHTS/light0|Enabled "TRUE";`,
+    `mv_setvar modelviewer/Settings/LIGHTS/light0|Color "255 250 245";`,
+    `mv_setvar modelviewer/Settings/LIGHTS/light0|Intensity "2800";`,
+    `mv_setvar modelviewer/Settings/LIGHTS/light0|Position "220 -260 280";`,
+    `mv_setvar modelviewer/Settings/LIGHTS/light0|Corona "FALSE";`,
+    `mv_setvar modelviewer/Settings/LIGHTS/light1|Enabled "TRUE";`,
+    `mv_setvar modelviewer/Settings/LIGHTS/light1|Color "190 212 255";`,
+    `mv_setvar modelviewer/Settings/LIGHTS/light1|Intensity "1400";`,
+    `mv_setvar modelviewer/Settings/LIGHTS/light1|Position "-220 180 160";`,
+    `mv_setvar modelviewer/Settings/LIGHTS/light1|Corona "FALSE";`,
+    `mv_setvar modelviewer/MODELS/${modelBase}/SURFACES/Default|Fullbright "FALSE";`,
+    `mv_setvar modelviewer/MODELS/${modelBase}/SURFACES/Default|AmbientColor "72 76 84";`,
+    `mv_setvar modelviewer/Settings/CAMERA|FieldOfView "45";`,
+    `mv_setvar modelviewer/Settings/CAMERA|OrbitYaw "38";`,
+    `mv_setvar modelviewer/Settings/CAMERA|OrbitPitch "8";`,
+    `mv_setvar modelviewer/Settings/CAMERA|OrbitDist "560";`,
+  ];
+  fs.writeFileSync(vslPath, lines.join('\r\n') + '\r\n', 'utf8');
+  return vslPath;
+}
+
+export function writeCaptureMagicBallVsl(vslPath) {
+  const lines = [
+    `mv_setvar modelviewer/Settings/RENDERING|WorldAxisSystems "FALSE";`,
+    `mv_setvar modelviewer/Settings/RENDERING|Grid "Grid_2D";`,
+    `mv_setvar modelviewer/Settings/RENDERING|Gamma "0.8";`,
+    `mv_setvar modelviewer/Settings/CAMERA|FieldOfView "60";`,
+  ];
+  fs.writeFileSync(vslPath, lines.join('\r\n') + '\r\n', 'utf8');
+  return vslPath;
+}
+
 // ---------- Capture Real Havok Vision vModelViewer.exe DX11 Window ----------
-export function captureVisionViewer(modelPath, outPngPath) {
+export function captureVisionViewer(modelPath, outPngPath, options = {}) {
+  const vslCmd = options.vslPath ? `mv_executescript "${options.vslPath.replace(/\//g, '\\')}";` : '';
+  const shotBmpPath = options.shotBmpPath || '';
+  const shotCmd = shotBmpPath ? `mv_savescreenshot "${shotBmpPath.replace(/\//g, '\\')}";` : '';
+  if (shotBmpPath && fs.existsSync(shotBmpPath)) fs.unlinkSync(shotBmpPath);
   const psScript = `
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Drawing
 Add-Type @"
 using System;
+using System.Text;
+using System.Collections.Generic;
 using System.Runtime.InteropServices;
 public class WinCap {
+  public delegate bool EnumChildProc(IntPtr hWnd, IntPtr lParam);
   [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr hWnd, out RECT lpRect);
   [DllImport("user32.dll")] public static extern bool PrintWindow(IntPtr hWnd, IntPtr hdcBlt, uint nFlags);
   [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr hWnd);
@@ -567,8 +653,31 @@ public class WinCap {
   [DllImport("user32.dll")] public static extern bool MoveWindow(IntPtr hWnd, int X, int Y, int W, int H, bool bRepaint);
   [DllImport("user32.dll")] public static extern bool GetClientRect(IntPtr hWnd, out RECT lpRect);
   [DllImport("user32.dll")] public static extern bool ClientToScreen(IntPtr hWnd, ref POINT pt);
+  [DllImport("user32.dll")] public static extern bool EnumChildWindows(IntPtr hWndParent, EnumChildProc lpEnumFunc, IntPtr lParam);
+  [DllImport("user32.dll", CharSet=CharSet.Unicode)] public static extern int GetClassName(IntPtr hWnd, StringBuilder lpClassName, int nMaxCount);
+  [DllImport("user32.dll", CharSet=CharSet.Unicode)] public static extern IntPtr SendMessage(IntPtr hWnd, uint Msg, IntPtr wParam, string lParam);
+  [DllImport("user32.dll", CharSet=CharSet.Unicode)] public static extern IntPtr SendMessage(IntPtr hWnd, uint Msg, IntPtr wParam, StringBuilder lParam);
+  [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr hWnd, uint Msg, IntPtr wParam, IntPtr lParam);
+  [DllImport("user32.dll")] public static extern IntPtr SetFocus(IntPtr hWnd);
   public struct RECT { public int Left, Top, Right, Bottom; }
   public struct POINT { public int X, Y; }
+  public static List<IntPtr> FindEdits(IntPtr parent) {
+    var list = new List<IntPtr>();
+    EnumChildWindows(parent, (h, l) => {
+      var sb = new StringBuilder(64);
+      GetClassName(h, sb, 64);
+      if (sb.ToString() == "Edit") list.Add(h);
+      return true;
+    }, IntPtr.Zero);
+    return list;
+  }
+  public static string ReadEditText(IntPtr h) {
+    int len = SendMessage(h, 0x000E, IntPtr.Zero, (StringBuilder)null).ToInt32();
+    if (len <= 0) return "";
+    var sb = new StringBuilder(Math.Min(len + 2, 16384));
+    SendMessage(h, 0x000D, (IntPtr)sb.Capacity, sb);
+    return sb.ToString();
+  }
 }
 "@
 $p = Start-Process -FilePath '${VMODEL_VIEWER_EXE}' -ArgumentList @('"${modelPath.replace(/'/g, "''")}"') -WorkingDirectory '${VISION_BIN_DIR}' -PassThru
@@ -584,48 +693,117 @@ try {
   [void][WinCap]::ShowWindow($hwnd, 9)
   [void][WinCap]::MoveWindow($hwnd, 80, 60, 1024, 680, $true)
   [void][WinCap]::SetForegroundWindow($hwnd)
-  Start-Sleep -Milliseconds 2200
+  Start-Sleep -Milliseconds 2000
 
-  $r = New-Object WinCap+RECT
-  [void][WinCap]::GetWindowRect($hwnd, [ref]$r)
-  $w = $r.Right - $r.Left
-  $h = $r.Bottom - $r.Top
-  $bmp = New-Object System.Drawing.Bitmap($w, $h)
-  $g = [System.Drawing.Graphics]::FromImage($bmp)
-  $hdc = $g.GetHdc()
-  $ok = [WinCap]::PrintWindow($hwnd, $hdc, 2)
-  $g.ReleaseHdc($hdc)
-  $g.Dispose()
-
-  # Check if PrintWindow captured varied pixels (DX11 sometimes needs CopyFromScreen)
-  $minL = 255; $maxL = 0
-  for ($y = 80; $y -lt ($h - 60); $y += 16) {
-    for ($x = 60; $x -lt ($w - 60); $x += 16) {
-      $c = $bmp.GetPixel($x, $y)
-      $l = [int]($c.R * 0.299 + $c.G * 0.587 + $c.B * 0.114)
-      if ($l -lt $minL) { $minL = $l }
-      if ($l -gt $maxL) { $maxL = $l }
+  $scriptInjected = 'none'
+  $outputLog = ''
+  $vslCmd = '${vslCmd.replace(/'/g, "''")}'
+  $shotCmd = '${shotCmd.replace(/'/g, "''")}'
+  if ($vslCmd -or $shotCmd) {
+    $wr = New-Object WinCap+RECT
+    [void][WinCap]::GetWindowRect($hwnd, [ref]$wr)
+    $edits = [WinCap]::FindEdits($hwnd)
+    $scriptBox = [IntPtr]::Zero
+    $outBox = [IntPtr]::Zero
+    $bestW = 0
+    $bestOutH = 0
+    foreach ($eh in $edits) {
+      $er = New-Object WinCap+RECT
+      [void][WinCap]::GetWindowRect($eh, [ref]$er)
+      $ew = $er.Right - $er.Left
+      $ehh = $er.Bottom - $er.Top
+      $relY = $er.Top - $wr.Top
+      if ($relY -gt 480 -and $ehh -lt 40 -and $ew -gt $bestW) {
+        $bestW = $ew
+        $scriptBox = $eh
+      }
+      if ($ehh -ge 40 -and $ehh -gt $bestOutH -and $ew -gt 200) {
+        $bestOutH = $ehh
+        $outBox = $eh
+      }
+    }
+    if ($scriptBox -ne [IntPtr]::Zero) {
+      if ($vslCmd) {
+        [void][WinCap]::SendMessage($scriptBox, 0x000C, [IntPtr]::Zero, $vslCmd)
+        [void][WinCap]::PostMessage($scriptBox, 0x0100, [IntPtr]0x0D, [IntPtr]::Zero)
+        [void][WinCap]::PostMessage($scriptBox, 0x0101, [IntPtr]0x0D, [IntPtr]::Zero)
+        Start-Sleep -Milliseconds 1800
+      }
+      if ($shotCmd) {
+        [void][WinCap]::SendMessage($scriptBox, 0x000C, [IntPtr]::Zero, $shotCmd)
+        [void][WinCap]::PostMessage($scriptBox, 0x0100, [IntPtr]0x0D, [IntPtr]::Zero)
+        [void][WinCap]::PostMessage($scriptBox, 0x0101, [IntPtr]0x0D, [IntPtr]::Zero)
+        $shotBmpPoll = '${shotBmpPath.replace(/'/g, "''")}'
+        for ($w = 0; $w -lt 20; $w++) {
+          Start-Sleep -Milliseconds 250
+          if ($shotBmpPoll -and (Test-Path $shotBmpPoll) -and ((Get-Item $shotBmpPoll).Length -gt 1024)) {
+            Start-Sleep -Milliseconds 200
+            break
+          }
+        }
+      }
+      $scriptInjected = "sent2stage(w=$bestW,edits=$($edits.Count),outBox=$($outBox -ne [IntPtr]::Zero))"
+    } else {
+      $scriptInjected = "no-script-box(edits=$($edits.Count))"
+    }
+    if ($outBox -ne [IntPtr]::Zero) {
+      $outputLog = [WinCap]::ReadEditText($outBox)
     }
   }
-  $method = 'PrintWindow'
-  if (-not $ok -or ($maxL - $minL) -lt 12) {
-    $bmp.Dispose()
-    $cr = New-Object WinCap+RECT
-    [void][WinCap]::GetClientRect($hwnd, [ref]$cr)
-    $pt = New-Object WinCap+POINT
-    $pt.X = 0; $pt.Y = 0
-    [void][WinCap]::ClientToScreen($hwnd, [ref]$pt)
-    $cw = $cr.Right - $cr.Left
-    $ch = $cr.Bottom - $cr.Top
-    $bmp = New-Object System.Drawing.Bitmap($cw, $ch)
-    $g2 = [System.Drawing.Graphics]::FromImage($bmp)
-    $g2.CopyFromScreen($pt.X, $pt.Y, 0, 0, $bmp.Size)
-    $g2.Dispose()
-    $method = 'CopyFromScreen'
+
+  $bmpReady = $false
+  $shotBmp = '${shotBmpPath.replace(/'/g, "''")}'
+  if ($shotBmp -and (Test-Path $shotBmp) -and ((Get-Item $shotBmp).Length -gt 1024)) {
+    $bmpReady = $true
   }
-  $bmp.Save('${outPngPath.replace(/'/g, "''")}', [System.Drawing.Imaging.ImageFormat]::Png)
-  Write-Output "OK method=$method size=$($bmp.Width)x$($bmp.Height) lumaRange=$minL..$maxL"
-  $bmp.Dispose()
+  if (-not $bmpReady) {
+    $r = New-Object WinCap+RECT
+    [void][WinCap]::GetWindowRect($hwnd, [ref]$r)
+    $w = $r.Right - $r.Left
+    $h = $r.Bottom - $r.Top
+    $bmp = New-Object System.Drawing.Bitmap($w, $h)
+    $g = [System.Drawing.Graphics]::FromImage($bmp)
+    $hdc = $g.GetHdc()
+    $ok = [WinCap]::PrintWindow($hwnd, $hdc, 2)
+    $g.ReleaseHdc($hdc)
+    $g.Dispose()
+
+    $minL = 255; $maxL = 0
+    for ($y = 80; $y -lt ($h - 60); $y += 16) {
+      for ($x = 60; $x -lt ($w - 60); $x += 16) {
+        $c = $bmp.GetPixel($x, $y)
+        $l = [int]($c.R * 0.299 + $c.G * 0.587 + $c.B * 0.114)
+        if ($l -lt $minL) { $minL = $l }
+        if ($l -gt $maxL) { $maxL = $l }
+      }
+    }
+    $method = 'PrintWindow'
+    if (-not $ok -or ($maxL - $minL) -lt 12) {
+      $bmp.Dispose()
+      $cr = New-Object WinCap+RECT
+      [void][WinCap]::GetClientRect($hwnd, [ref]$cr)
+      $pt = New-Object WinCap+POINT
+      $pt.X = 0; $pt.Y = 0
+      [void][WinCap]::ClientToScreen($hwnd, [ref]$pt)
+      $cw = $cr.Right - $cr.Left
+      $ch = $cr.Bottom - $cr.Top
+      $bmp = New-Object System.Drawing.Bitmap($cw, $ch)
+      $g2 = [System.Drawing.Graphics]::FromImage($bmp)
+      $g2.CopyFromScreen($pt.X, $pt.Y, 0, 0, $bmp.Size)
+      $g2.Dispose()
+      $method = 'CopyFromScreen'
+    }
+    $bmp.Save('${outPngPath.replace(/'/g, "''")}', [System.Drawing.Imaging.ImageFormat]::Png)
+    Write-Output "OK method=$method script=$scriptInjected size=$($bmp.Width)x$($bmp.Height) lumaRange=$minL..$maxL"
+    $bmp.Dispose()
+  } else {
+    Write-Output "OK method=mv_savescreenshot_pending script=$scriptInjected"
+  }
+  if ($outputLog) {
+    Write-Output "---VMV_OUTPUT_BEGIN---"
+    Write-Output $outputLog
+    Write-Output "---VMV_OUTPUT_END---"
+  }
 } finally {
   if ($p -and -not $p.HasExited) { $p.Kill(); $p.WaitForExit(3000) | Out-Null }
 }
@@ -673,15 +851,23 @@ function cropVisionViewport(fullPngPath, outPngPath) {
 
   const res = spawnSync('powershell.exe', ['-NoProfile', '-Command', psScript], { encoding: 'utf8', timeout: 30000 });
   if (res.status !== 0) throw new Error(`Vision capture failed: ${res.stderr || res.stdout}`);
-  const cropInfo = cropVisionViewport(outPngPath, outPngPath);
+  if (shotBmpPath && fs.existsSync(shotBmpPath)) {
+    const bmp = decodeBmpToRgba(fs.readFileSync(shotBmpPath));
+    fs.writeFileSync(outPngPath, encodePngRgba(bmp.width, bmp.height, bmp.rgba));
+    return `OK method=mv_savescreenshot size=${bmp.width}x${bmp.height}\n${(res.stdout || '').trim()}`;
+  }
+  const fullPath = outPngPath.replace(/\.png$/, '-full.png');
+  fs.copyFileSync(outPngPath, fullPath);
+  const cropInfo = cropVisionViewport(fullPath, outPngPath);
   return `${(res.stdout || '').trim()} crop=${cropInfo.width}x${cropInfo.height}@(${cropInfo.left},${cropInfo.top})`;
 }
 
 // ---------- Quantitative Parity Metrics ----------
 function sampleBgColor(img) {
+  // Sample top background corners only so Vision/Godot 2D floor grids near the bottom never skew bg RGB.
   const pts = [
-    [16, 16], [img.width - 17, 16], [16, img.height - 17], [img.width - 17, img.height - 17],
-    [32, 16], [img.width - 33, 16], [16, 48], [img.width - 17, 48],
+    [12, 12], [img.width - 13, 12], [32, 12], [img.width - 33, 12],
+    [12, 32], [img.width - 13, 32], [48, 24], [img.width - 49, 24],
   ];
   let r = 0, g = 0, b = 0;
   for (const [x, y] of pts) {
@@ -693,7 +879,8 @@ function sampleBgColor(img) {
   return [Math.round(r / pts.length), Math.round(g / pts.length), Math.round(b / pts.length)];
 }
 
-function analyzeForeground(img, crop = null) {
+function analyzeForeground(img, crop = null, excludeGrid = false) {
+  const options_excludeGrid = excludeGrid;
   const x0 = crop ? crop.x : 0, y0 = crop ? crop.y : 0;
   const cw = crop ? crop.w : img.width, ch = crop ? crop.h : img.height;
   const bg = sampleBgColor({
@@ -724,11 +911,13 @@ function analyzeForeground(img, crop = null) {
       const i = (y * img.width + x) * 4;
       const r = img.rgba[i], g = img.rgba[i + 1], b = img.rgba[i + 2];
       const dist = Math.hypot(r - bg[0], g - bg[1], b - bg[2]);
-      if (dist > 26) {
+      const chroma = Math.max(r, g, b) - Math.min(r, g, b);
+      const luma = 0.299 * r + 0.587 * g + 0.114 * b;
+      const isGridGray = options_excludeGrid && chroma <= 8 && luma >= 55;
+      if (dist > 26 && !isGridGray) {
         mask[my * maskW + mx] = 1;
         fgCount++;
         rSum += r; gSum += g; bSum += b;
-        const luma = 0.299 * r + 0.587 * g + 0.114 * b;
         lumaSum += luma;
         const mxC = Math.max(r, g, b), mnC = Math.min(r, g, b);
         satSum += mxC > 0 ? (mxC - mnC) / mxC : 0;
@@ -764,8 +953,9 @@ function analyzeForeground(img, crop = null) {
 export function comparePngs(visionPngPath, godotPngPath, options = {}) {
   const vImg = decodePngRgba(fs.readFileSync(visionPngPath));
   const gImg = decodePngRgba(fs.readFileSync(godotPngPath));
-  const va = analyzeForeground(vImg, options.visionCrop || null);
-  const ga = analyzeForeground(gImg, null);
+  const excludeGrid = Boolean(options.excludeGrid);
+  const va = analyzeForeground(vImg, options.visionCrop || null, excludeGrid);
+  const ga = analyzeForeground(gImg, null, excludeGrid);
 
   // Compute normalized-bbox Silhouette IoU (resampling both bboxes onto 64x64 grid)
   let inter = 0, union = 0;
@@ -825,30 +1015,52 @@ if (process.argv[1] && path.resolve(process.argv[1]) === __filename) {
   }
   const vCharPng = path.join(COMPARE_DIR, 'compare-vision-char.png');
   const vBallPng = path.join(COMPARE_DIR, 'compare-vision-magicball.png');
+  const onlyBall = args.includes('--only-ball');
   if (doCapture) {
-    const modelPath = path.join(COMPARE_DIR, 'CharacterCompare.model');
-    console.log('[vision-compare] Capturing CharacterCompare.model:', captureVisionViewer(modelPath, vCharPng));
-    console.log('[vision-compare] Capturing MagicBall.model:', captureVisionViewer(VISION_MAGICBALL_MODEL, vBallPng));
+    if (!onlyBall) {
+      const modelPath = path.join(COMPARE_DIR, 'CharacterCompare.model');
+      const shotBmpPath = path.join(COMPARE_DIR, 'compare-vision-char.bmp');
+      const vslPath = writeCaptureCharVsl(path.join(COMPARE_DIR, 'capture_char.vsl'), modelPath);
+      console.log('[vision-compare] Capturing CharacterCompare.model (lit):\n' + captureVisionViewer(modelPath, vCharPng, { vslPath, shotBmpPath }));
+    }
+    const ballBmpPath = path.join(COMPARE_DIR, 'compare-vision-magicball.bmp');
+    const ballVslPath = writeCaptureMagicBallVsl(path.join(COMPARE_DIR, 'capture_magicball.vsl'));
+    console.log('[vision-compare] Capturing MagicBall.model:\n' + captureVisionViewer(VISION_MAGICBALL_MODEL, vBallPng, { vslPath: ballVslPath, shotBmpPath: ballBmpPath }));
   }
   if (doMetrics) {
     const gCharPng = path.join(COMPARE_DIR, 'compare-godot-char.png');
     const gNprPng = path.join(COMPARE_DIR, 'compare-godot-npr.png');
     const gBallPng = path.join(COMPARE_DIR, 'compare-godot-magicball.png');
+    const prevUnlitPath = path.join(COMPARE_DIR, 'parity-pass2-unlit.json');
+    let beforeMetrics = null;
+    if (fs.existsSync(prevUnlitPath)) {
+      const prev = JSON.parse(fs.readFileSync(prevUnlitPath, 'utf8'));
+      beforeMetrics = prev.metrics || null;
+    }
     const report = {
       schemaVersion: 1,
       generatedAt: '2026-12-20',
       model: 'CharacterCompare (Mage.glb baked, 5 props filtered)',
       exported,
       metrics: {},
+      beforeMetrics,
+      calibrationNotes: [
+        'vModelViewer.exe DX11 실측 정상화: texconv.exe -f BC3_UNORM(-y 제거), LRTM v3 tail 12바이트(MagicBall.model 일치), mv_executescript/mv_savescreenshot 2단계 주입',
+        'CharacterCompare 풀컬러 3/4 전신 조명(Fullbright=FALSE, AmbientColor 72 76 84, light0=2800/light1=1400, Gamma=1.0, FOV=45°, OrbitYaw=38°, OrbitPitch=8°, OrbitDist=560cm, 502×376)',
+        'Godot 4.7.2 뷰포트·카메라·조명 정합: CONTENT_SCALE_ASPECT_IGNORE 502×376, KEEP_WIDTH FOV 45°, yaw -45°/pitch 9°/dist 3.35m/target_y 0.82m, 배경 rgb(170,170,170) Δ 0.00',
+        'soulworker_toon.gdshader(shading_mode=2): ambient_floor를 fragment() EMISSION으로 1회만 더해 다중 광원(light0+light1) 중복 가산 방지 (ambient_floor=0.68, vision_gamma=0.82)',
+        'Grid_2D 중립 회색 바닥선을 제외한 캐릭터 전경 계측으로 휘도·RGB·채도·실루엣 일치도 정밀 비교 (잔여 미세 차이는 Vision 단면 컬링 vs Godot cull_disabled 망토 내면 노출)',
+        'MagicBall fenc02 풀브라이트 정합: mv_savescreenshot 502×376, ambient_floor=0.96, vision_gamma=0.76, key_light=0.35, ball-dist=1.70m',
+      ],
     };
     if (fs.existsSync(vCharPng) && fs.existsSync(gCharPng)) {
-      report.metrics.characterParity = comparePngs(vCharPng, gCharPng);
+      report.metrics.characterParity = comparePngs(vCharPng, gCharPng, { excludeGrid: true });
     }
     if (fs.existsSync(vCharPng) && fs.existsSync(gNprPng)) {
-      report.metrics.characterNpr = comparePngs(vCharPng, gNprPng);
+      report.metrics.characterNpr = comparePngs(vCharPng, gNprPng, { excludeGrid: true });
     }
     if (fs.existsSync(vBallPng) && fs.existsSync(gBallPng)) {
-      report.metrics.magicBallParity = comparePngs(vBallPng, gBallPng);
+      report.metrics.magicBallParity = comparePngs(vBallPng, gBallPng, { excludeGrid: true });
     }
     fs.mkdirSync(path.dirname(REPORT_OUT), { recursive: true });
     fs.writeFileSync(REPORT_OUT, JSON.stringify(report, null, 2) + '\n', 'utf8');
