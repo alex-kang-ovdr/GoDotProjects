@@ -33,7 +33,10 @@ func _draw():
 		var y := 77+i*37
 		draw_line(Vector2(40,y-18),Vector2(247,y-18),Color("304259"),1)
 		if r.server==i: draw_circle(Vector2(48,y),4,LIME)
-		label(65,y+6,"YOU" if i==0 else "CPU",17)
+		label(65,y+4,game.athletes[i].character if game.athletes[i].contact else ("YOU" if i==0 else "CPU"),16)
+		draw_rect(Rect2(65,y+9,91,3),Color("354966"))
+		draw_rect(Rect2(65,y+9,91*game.hp[i]/100.0,3),LIME)
+		draw_rect(Rect2(65,y+14,91*game.sp[i]/100.0,2),Color("56d6ff"))
 		label(183,y+6,r.games[i],17,SOFT,true)
 		label(228,y+7,r.score(i),20,LIME,true)
 	panel(w-262,24,180,50)
@@ -68,6 +71,14 @@ func _draw():
 		if game.held or game.queued:
 			draw_rect(Rect2(cx-168,h-40,336,4),Color("3a5164"))
 			draw_rect(Rect2(cx-168,h-40,336*game.plan.power,4),LIME)
+	if game.grade != "": label(cx,h-103,game.grade.to_upper(),20,LIME,true)
+	if w>=1000 and game.has_method("command"):
+		var has_ten: bool = game.athletes[0].contact != null and game.athletes[0].contact.TenPlayer.available()
+		panel(24,151,239,79 if has_ten else 55)
+		label(40,173,"1  GrayChan    2  Kano    3  ODA" if game.phase=="READY" else game.athletes[0].body.state,14)
+		label(40,194,"T   AUTO HIT  "+("ON" if game.auto_hit else "OFF")+"      H   REPLAY",13,SOFT)
+		if has_ten:
+			label(40,216,"4  TEN_02    5  TEN_03    ezCloth",13,LIME)
 	if w>=1000:
 		panel(24,h-71,208,42)
 		label(39,h-44,"M   AUTO MOVE   "+("ON" if game.assist else "OFF"),14,LIME)

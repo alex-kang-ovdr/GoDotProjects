@@ -4,11 +4,12 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0c1014">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23ccf958'/%3E%3Cpath d='M1 14Q16 14 18 31M14 1Q16 18 31 18' stroke='%23101820' fill='none' stroke-width='3'/%3E%3C/svg%3E">
-<title>랠리온 | Rally On · 코트 테스트</title>
+<title>랠리온 | Rally On · MotionStudio</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <svg class="defs" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="chart" viewBox="0 0 24 24"><path d="M4 20V9M12 20V4M20 20v-7" stroke-width="3"/></symbol>
 <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="3"/></symbol>
 <symbol id="resume" viewBox="0 0 24 24"><path d="M6 4l13 8-13 8z"/></symbol>
 <symbol id="reset" viewBox="0 0 24 24"><path d="M3 4v6h6M4 9a8.5 8.5 0 1 1 .5 7"/></symbol>
@@ -22,7 +23,7 @@
 </defs></svg>
 <header><div class="wrap top">
 <div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="currentColor"/><path d="M2 18C12 17 23 27 22 38M18 2C17 12 28 23 38 22" fill="none" stroke="#0c1014" stroke-width="3.2"/></svg>Rally On<span class="ko">랠리온</span></div>
-<span class="crumb">싱글 매치</span>
+<span class="crumb">MotionStudio · 단식</span>
 <div class="live" id="live"><i></i><span>연결 중</span></div>
 <div class="actions">
 <button data-cmd="pause" title="일시 정지 (P)" aria-label="일시 정지"><svg><use href="#pause"/></svg></button>
@@ -41,41 +42,55 @@
 <div class="tabs" role="tablist" aria-label="테스트 패널">
 <button role="tab" id="c-tab" aria-controls="cheats" aria-selected="true"><svg><use href="#sliders"/></svg>치트</button>
 <button role="tab" id="d-tab" aria-controls="debug" aria-selected="false"><svg><use href="#pulse"/></svg>디버그</button>
-<button role="tab" id="v-tab" aria-controls="direct" aria-selected="false"><svg><use href="#resume"/></svg>연출</button>
-<button role="tab" id="b-tab" aria-controls="physics" aria-selected="false"><svg><use href="#pulse"/></svg>물리</button>
-<button role="tab" id="t-tab" aria-controls="tests" aria-selected="false"><svg><use href="#check"/></svg>테스트</button>
+<button role="tab" id="p-tab" aria-controls="profile" aria-selected="false"><svg><use href="#chart"/></svg>프로파일</button>
 <div class="telemetry"><b id="fps">— FPS</b><span id="phase">대기 중</span></div>
 </div>
 <div role="tabpanel" id="cheats" aria-labelledby="c-tab">
-<div class="group"><h2>점수 조작</h2><div><button data-cmd="point">플레이어 <em>+1</em></button><button data-cmd="cpu">CPU <em>+1</em></button></div></div>
-<div class="group"><h2>서브 전환</h2><div><button data-cmd="serve">내 서브</button><button data-cmd="receive">CPU 서브</button></div></div>
+
+<div class="group wide"><h2>선수 선택 <small>서브 대기 중 변경 가능</small></h2><div class="players"><button data-cmd="char4">TEN_02</button><button data-cmd="char5">TEN_03</button><button data-cmd="char1">GrayChan</button><button data-cmd="char2">Kano</button><button data-cmd="char3">ODA</button></div></div>
 <div class="group"><h2>플레이 보조</h2><div><button data-cmd="assist" aria-pressed="false">자동 이동</button><button data-cmd="auto" aria-pressed="false">자동 타격</button></div></div>
 <div class="group"><h2>게임 속도</h2><div class="seg"><button data-cmd="slow">0.5×</button><button data-cmd="normal">1×</button><button data-cmd="fast">2×</button></div></div>
+<div class="group"><h2>점수 조작</h2><div><button data-cmd="point">플레이어 <em>+1</em></button><button data-cmd="cpu">CPU <em>+1</em></button></div></div>
+<div class="group"><h2>서브 전환</h2><div><button data-cmd="serve">내 서브</button><button data-cmd="receive">CPU 서브</button></div></div>
+<div class="group wide"><h2>상황 재현</h2><div><button data-cmd="second">두 번째 서브</button><button data-cmd="deuce">듀스</button><button data-cmd="matchpoint">매치 포인트</button></div></div>
+<div class="group wide"><h2>스킬 테스트 · 점수 유지</h2><div><button data-cmd="power">파워샷</button><button data-cmd="slice">슬라이스</button><button data-cmd="lob">로브</button><button data-cmd="smash">스매시</button></div><output id="feedback" aria-live="polite"></output></div>
+<div class="group wide"><h2>하이라이트 · 최근 6초</h2><div><button data-cmd="replay">0.5× 재생</button><button data-cmd="step">1틱</button><button data-cmd="live">복귀</button></div><output id="playhead"></output></div>
 </div>
 <div role="tabpanel" id="debug" aria-labelledby="d-tab" hidden>
-<div class="group"><h2>화면 표시</h2><div><button data-cmd="trace" aria-pressed="false">예상 궤적</button><button data-cmd="hud" aria-pressed="true">HUD</button><button data-cmd="step" title="한 틱 진행 후 일시 정지"><svg><use href="#step"/></svg>1틱</button></div></div>
+<div class="metrics">
+<div><h2>선수 · 나 / CPU</h2><output id="names">—</output></div>
 <div class="group"><h2>선수 상태 · 나 / CPU</h2><output id="states">—</output></div>
+<div class="group"><h2>선수 속도</h2><output id="movement"></output></div>
 <div class="group"><h2>공 위치 · X / Y / Z (m)</h2><output id="ball">—</output></div>
 <div class="group"><h2>구속 · 랠리</h2><output id="stats">—</output></div>
 </div>
-<div role="tabpanel" id="direct" aria-labelledby="v-tab" hidden>
-<div class="group"><h2>카메라</h2><div class="seg"><button data-cmd="baseline">기본</button><button data-cmd="low">로우</button><button data-cmd="top">전체</button><button data-cmd="impact">타점</button></div></div>
-<div class="group"><h2>하이라이트 · 최근 6초</h2><div><button data-cmd="replay">0.5× 재생</button><button data-cmd="step">1틱</button><button data-cmd="live">복귀</button></div><output id="playhead"></output></div>
-<div class="group"><h2>스킬 테스트 · 점수 유지</h2><div><button data-cmd="power">파워샷</button><button data-cmd="slice">슬라이스</button><button data-cmd="lob">로브</button><button data-cmd="smash">스매시</button></div><output id="feedback" aria-live="polite"></output></div>
-</div>
-<div role="tabpanel" id="physics" aria-labelledby="b-tab" hidden>
-<div class="group"><h2>BallSimulator 마찰 솔버 · B 키</h2><div class="seg"><button data-cmd="reference">A 기본 마찰</button><button data-cmd="native">B 입자 솔버</button></div></div>
-<div class="group"><h2>동일 발사 조건 · A/B 솔버 비교</h2><div><button data-cmd="compare" aria-pressed="false">A/B 비교</button><button data-cmd="trace" aria-pressed="false">예상 궤적</button></div></div>
-<div class="group"><h2>궤적 오차 · A 노랑 / B 하늘색</h2><output id="difference"></output></div>
-<div class="group"><h2>선수 속도</h2><output id="movement"></output></div>
-</div>
-<div role="tabpanel" id="tests" aria-labelledby="t-tab" hidden>
-<div class="group"><h2>상황 재현</h2><div><button data-cmd="second">두 번째 서브</button><button data-cmd="deuce">듀스</button><button data-cmd="matchpoint">매치 포인트</button></div></div>
+<div class="group"><h2>화면 표시</h2><div><button data-cmd="hud" aria-pressed="true">HUD</button><button data-cmd="step" title="한 틱 진행 후 일시 정지"><svg><use href="#step"/></svg>1틱</button></div></div>
+<div class="group wide"><h2>카메라</h2><div class="seg"><button data-cmd="baseline">기본</button><button data-cmd="low">로우</button><button data-cmd="top">전체</button><button data-cmd="impact">타점</button></div></div>
 <div class="group"><h2>경기 규칙 · 모션</h2><div><button class="primary" data-cmd="test"><svg><use href="#resume"/></svg>테스트 실행</button><output id="summary" aria-live="polite">6개 항목</output></div></div>
+<div class="group wide"><h2>BallSimulator 마찰 솔버 · B 키</h2><div class="seg"><button data-cmd="reference">A 기본 마찰</button><button data-cmd="native">B 입자 솔버</button></div></div>
+<div class="group wide"><h2>동일 발사 조건 · A/B 솔버 비교</h2><div><button data-cmd="compare" aria-pressed="false">A/B 비교</button><button data-cmd="trace" aria-pressed="false">예상 궤적</button></div></div>
 <div id="results" hidden></div>
+<output id="difference"></output>
+</div>
+<div role="tabpanel" id="profile" aria-labelledby="p-tab" hidden>
+<div class="metrics">
+<div><h2>프레임 속도</h2><output id="rate">—</output></div>
+<div><h2>프레임 시간</h2><output id="frame">—</output></div>
+<div><h2>드로우 콜</h2><output id="calls">—</output></div>
+<div><h2>프리미티브</h2><output id="primitives">—</output></div>
+<div><h2>EzCloth</h2><output id="cloth">—</output></div>
+</div>
+<figure>
+<figcaption>프레임 시간 <small>최근 15초 · ms</small><output id="range"></output><button id="reset-chart">기록 초기화</button></figcaption>
+<svg viewBox="0 0 900 104" preserveAspectRatio="none" role="img" aria-label="최근 15초간 프레임 시간 추이">
+<defs><linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ccf958" stop-opacity=".28"/><stop offset="1" stop-color="#ccf958" stop-opacity="0"/></linearGradient></defs>
+<path d="M0 4H900M0 52H900M0 100H900" stroke="#313b46" fill="none"/>
+<path id="area" fill="url(#fade)"/><path id="line" stroke="#ccf958" stroke-width="2" vector-effect="non-scaling-stroke" fill="none"/>
+</svg>
+</figure>
 </div>
 </section>
 <footer><span>GODOT 4.7.2 <b>·</b> WEBGL 2</span><span id="notice" role="status"></span><a href="LICENSE.txt" target="_blank" rel="noopener">라이선스</a></footer>
 </main>
-<script src="ball_simulator_wasm_bridge.js"></script><script src="godot.js"></script><script src="page.js"></script>
+<script src="ball_simulator_wasm_bridge.js"></script><script src="game.js"></script><script src="page.js"></script>
 </body></html>

@@ -1,0 +1,2402 @@
+{
+  "fps": 60,
+  "characters": {
+    "GrayChan": {
+      "initial": "Ready",
+      "events": {
+        "PlayReady": "Ready",
+        "PlayLeft": "Left",
+        "PlayRight": "Right",
+        "PlayForehand": "Forehand",
+        "PlayBackhand": "Backhand",
+        "PlayServe": "Serve",
+        "PlayWait": "Wait",
+        "PlaySplit": "Split",
+        "PlaySlice": "Slice",
+        "PlayBackSlice": "BackSlice",
+        "PlayForward": "Forward",
+        "PlayBack": "Back",
+        "PlaySmash": "Smash",
+        "PlayReturnLeft": "ReturnLeft",
+        "PlayReturnRight": "ReturnRight",
+        "PlayDiveLeft": "DiveLeft",
+        "PlayDiveRight": "DiveRight",
+        "PlayHalfVolley000": "HalfVolley000",
+        "PlayHalfVolley001": "HalfVolley001",
+        "PlayHalfVolley045": "HalfVolley045",
+        "PlayHalfVolley090": "HalfVolley090",
+        "PlayHalfVolley135": "HalfVolley135",
+        "PlayHalfVolley180": "HalfVolley180",
+        "PlayHalfVolley225": "HalfVolley225",
+        "PlayHalfVolley270": "HalfVolley270",
+        "PlayHalfVolley315": "HalfVolley315",
+        "PlayVolleyBack0": "VolleyBack0",
+        "PlayVolleyBack1": "VolleyBack1",
+        "PlayVolleyBack2": "VolleyBack2",
+        "PlayVolleyBack315": "VolleyBack315",
+        "PlayVolleyBackQuick": "VolleyBackQuick",
+        "PlayVolleyFore00": "VolleyFore00",
+        "PlayVolleyFore1": "VolleyFore1",
+        "PlayVolleyFore2": "VolleyFore2",
+        "PlayVolleyFore45": "VolleyFore45",
+        "PlayStopStepForward": "StopStepForward",
+        "PlayStopStepRight": "StopStepRight",
+        "PlayStopStepBack": "StopStepBack",
+        "PlayStopStepLeft": "StopStepLeft",
+        "PlayTurnStepForward": "TurnStepForward",
+        "PlayTurnStepRight": "TurnStepRight",
+        "PlayTurnStepBack": "TurnStepBack",
+        "PlayTurnStepLeft": "TurnStepLeft",
+        "PlayStopRunRight": "StopRunRight",
+        "PlayStopRunBackL": "StopRunBackL",
+        "PlayStopRunBackR": "StopRunBackR",
+        "PlayStopRunLeft": "StopRunLeft",
+        "PlayStopRushForward": "StopRushForward",
+        "PlayStopRushRight": "StopRushRight",
+        "PlayStopRushBackL": "StopRushBackL",
+        "PlayStopRushBackR": "StopRushBackR",
+        "PlayStopRushLeft": "StopRushLeft",
+        "PlayTurnRunForward": "TurnRunForward",
+        "PlayTurnRunRight": "TurnRunRight",
+        "PlayTurnRunBack": "TurnRunBack",
+        "PlayTurnRunLeft": "TurnRunLeft",
+        "PlayTurnRushRight": "TurnRushRight",
+        "PlayTurnRushLeft": "TurnRushLeft",
+        "PlaySmash2": "Smash2",
+        "PlaySmash3": "Smash3",
+        "PlaySmash4": "Smash4",
+        "PlaySmash5": "Smash5",
+        "PlaySmashReadyBack": "SmashReadyBack",
+        "PlaySmashReady": "SmashReady",
+        "PlayPointWon": "PointWon",
+        "PlayPointLost": "PointLost"
+      },
+      "states": {
+        "Ready": {
+          "frames": 49,
+          "duration": 0.8,
+          "loop": true,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 0,
+          "to": ""
+        },
+        "Left": {
+          "frames": 37,
+          "duration": 0.6,
+          "loop": true,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 0,
+          "to": ""
+        },
+        "Right": {
+          "frames": 37,
+          "duration": 0.6,
+          "loop": true,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 0,
+          "to": ""
+        },
+        "Forehand": {
+          "frames": 111,
+          "duration": 1.8333333333333333,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.8333,
+          "to": "Ready"
+        },
+        "Backhand": {
+          "frames": 121,
+          "duration": 2.0,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 2,
+          "to": "Ready"
+        },
+        "Serve": {
+          "frames": 135,
+          "duration": 2.2333333333333334,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 2.2333,
+          "to": "Ready"
+        },
+        "Wait": {
+          "frames": 113,
+          "duration": 1.8666666666666667,
+          "loop": true,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 0,
+          "to": ""
+        },
+        "Split": {
+          "frames": 45,
+          "duration": 0.7333333333333333,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 0.7333,
+          "to": "Ready"
+        },
+        "Slice": {
+          "frames": 107,
+          "duration": 1.7666666666666666,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.7667,
+          "to": "Ready"
+        },
+        "BackSlice": {
+          "frames": 119,
+          "duration": 1.9666666666666666,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.9667,
+          "to": "Ready"
+        },
+        "Forward": {
+          "frames": 37,
+          "duration": 0.6,
+          "loop": true,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 0,
+          "to": ""
+        },
+        "Back": {
+          "frames": 37,
+          "duration": 0.6,
+          "loop": true,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 0,
+          "to": ""
+        },
+        "Smash": {
+          "frames": 131,
+          "duration": 2.1666666666666665,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 2.1667,
+          "to": "Ready"
+        },
+        "ReturnLeft": {
+          "frames": 71,
+          "duration": 1.1666666666666667,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.1667,
+          "to": "Ready"
+        },
+        "ReturnRight": {
+          "frames": 81,
+          "duration": 1.3333333333333333,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.3333,
+          "to": "Ready"
+        },
+        "DiveLeft": {
+          "frames": 159,
+          "duration": 2.6333333333333333,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 2.633333,
+          "to": "Ready"
+        },
+        "DiveRight": {
+          "frames": 145,
+          "duration": 2.4,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 2.4,
+          "to": "Ready"
+        },
+        "HalfVolley000": {
+          "frames": 71,
+          "duration": 1.1666666666666667,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.166667,
+          "to": "Ready"
+        },
+        "HalfVolley001": {
+          "frames": 87,
+          "duration": 1.4333333333333333,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.433333,
+          "to": "Ready"
+        },
+        "HalfVolley045": {
+          "frames": 69,
+          "duration": 1.1333333333333333,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.133333,
+          "to": "Ready"
+        },
+        "HalfVolley090": {
+          "frames": 79,
+          "duration": 1.3,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.3,
+          "to": "Ready"
+        },
+        "HalfVolley135": {
+          "frames": 75,
+          "duration": 1.2333333333333334,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.233333,
+          "to": "Ready"
+        },
+        "HalfVolley180": {
+          "frames": 81,
+          "duration": 1.3333333333333333,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.333333,
+          "to": "Ready"
+        },
+        "HalfVolley225": {
+          "frames": 81,
+          "duration": 1.3333333333333333,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.333333,
+          "to": "Ready"
+        },
+        "HalfVolley270": {
+          "frames": 71,
+          "duration": 1.1666666666666667,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.166667,
+          "to": "Ready"
+        },
+        "HalfVolley315": {
+          "frames": 73,
+          "duration": 1.2,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.2,
+          "to": "Ready"
+        },
+        "VolleyBack0": {
+          "frames": 63,
+          "duration": 1.0333333333333334,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.033333,
+          "to": "Ready"
+        },
+        "VolleyBack1": {
+          "frames": 147,
+          "duration": 2.433333333333333,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 2.433333,
+          "to": "Ready"
+        },
+        "VolleyBack2": {
+          "frames": 81,
+          "duration": 1.3333333333333333,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.333333,
+          "to": "Ready"
+        },
+        "VolleyBack315": {
+          "frames": 81,
+          "duration": 1.3333333333333333,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.333333,
+          "to": "Ready"
+        },
+        "VolleyBackQuick": {
+          "frames": 65,
+          "duration": 1.0666666666666667,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.066667,
+          "to": "Ready"
+        },
+        "VolleyFore00": {
+          "frames": 71,
+          "duration": 1.1666666666666667,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.166667,
+          "to": "Ready"
+        },
+        "VolleyFore1": {
+          "frames": 51,
+          "duration": 0.8333333333333334,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 0.833333,
+          "to": "Ready"
+        },
+        "VolleyFore2": {
+          "frames": 77,
+          "duration": 1.2666666666666666,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.266667,
+          "to": "Ready"
+        },
+        "VolleyFore45": {
+          "frames": 83,
+          "duration": 1.3666666666666667,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.366667,
+          "to": "Ready"
+        },
+        "StopStepForward": {
+          "frames": 99,
+          "duration": 1.6333333333333333,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.633333,
+          "to": "Ready"
+        },
+        "StopStepRight": {
+          "frames": 47,
+          "duration": 0.7666666666666667,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 0.766667,
+          "to": "Ready"
+        },
+        "StopStepBack": {
+          "frames": 93,
+          "duration": 1.5333333333333334,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.533333,
+          "to": "Ready"
+        },
+        "StopStepLeft": {
+          "frames": 47,
+          "duration": 0.7666666666666667,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 0.766667,
+          "to": "Ready"
+        },
+        "TurnStepForward": {
+          "frames": 63,
+          "duration": 1.0333333333333334,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.033333,
+          "to": "Ready"
+        },
+        "TurnStepRight": {
+          "frames": 37,
+          "duration": 0.6,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 0.6,
+          "to": "Ready"
+        },
+        "TurnStepBack": {
+          "frames": 51,
+          "duration": 0.8333333333333334,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 0.833333,
+          "to": "Ready"
+        },
+        "TurnStepLeft": {
+          "frames": 37,
+          "duration": 0.6,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 0.6,
+          "to": "Ready"
+        },
+        "StopRunRight": {
+          "frames": 67,
+          "duration": 1.1,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.1,
+          "to": "Ready"
+        },
+        "StopRunBackL": {
+          "frames": 67,
+          "duration": 1.1,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.1,
+          "to": "Ready"
+        },
+        "StopRunBackR": {
+          "frames": 67,
+          "duration": 1.1,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.1,
+          "to": "Ready"
+        },
+        "StopRunLeft": {
+          "frames": 67,
+          "duration": 1.1,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.1,
+          "to": "Ready"
+        },
+        "StopRushForward": {
+          "frames": 81,
+          "duration": 1.3333333333333333,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.333333,
+          "to": "Ready"
+        },
+        "StopRushRight": {
+          "frames": 75,
+          "duration": 1.2333333333333334,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.233333,
+          "to": "Ready"
+        },
+        "StopRushBackL": {
+          "frames": 95,
+          "duration": 1.5666666666666667,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.566667,
+          "to": "Ready"
+        },
+        "StopRushBackR": {
+          "frames": 95,
+          "duration": 1.5666666666666667,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.566667,
+          "to": "Ready"
+        },
+        "StopRushLeft": {
+          "frames": 75,
+          "duration": 1.2333333333333334,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.233333,
+          "to": "Ready"
+        },
+        "TurnRunForward": {
+          "frames": 65,
+          "duration": 1.0666666666666667,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.066667,
+          "to": "Ready"
+        },
+        "TurnRunRight": {
+          "frames": 65,
+          "duration": 1.0666666666666667,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.066667,
+          "to": "Ready"
+        },
+        "TurnRunBack": {
+          "frames": 65,
+          "duration": 1.0666666666666667,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.066667,
+          "to": "Ready"
+        },
+        "TurnRunLeft": {
+          "frames": 65,
+          "duration": 1.0666666666666667,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.066667,
+          "to": "Ready"
+        },
+        "TurnRushRight": {
+          "frames": 61,
+          "duration": 1.0,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.0,
+          "to": "Ready"
+        },
+        "TurnRushLeft": {
+          "frames": 61,
+          "duration": 1.0,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.0,
+          "to": "Ready"
+        },
+        "Smash2": {
+          "frames": 131,
+          "duration": 2.1666666666666665,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 2.166667,
+          "to": "Ready"
+        },
+        "Smash3": {
+          "frames": 115,
+          "duration": 1.9,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.9,
+          "to": "Ready"
+        },
+        "Smash4": {
+          "frames": 115,
+          "duration": 1.9,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.9,
+          "to": "Ready"
+        },
+        "Smash5": {
+          "frames": 101,
+          "duration": 1.6666666666666667,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.666667,
+          "to": "Ready"
+        },
+        "SmashReadyBack": {
+          "frames": 121,
+          "duration": 2.0,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 2.0,
+          "to": "Ready"
+        },
+        "SmashReady": {
+          "frames": 25,
+          "duration": 0.4,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 0.4,
+          "to": "Ready"
+        },
+        "PointWon": {
+          "frames": 81,
+          "duration": 1.3333333333333333,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.15,
+          "start_time": 0,
+          "after": 0,
+          "to": ""
+        },
+        "PointLost": {
+          "frames": 81,
+          "duration": 1.3333333333333333,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.15,
+          "start_time": 0,
+          "after": 0,
+          "to": ""
+        }
+      },
+      "showcase": [
+        {
+          "state": "Wait",
+          "seconds": 0.8
+        },
+        {
+          "state": "Serve",
+          "seconds": 1.8
+        },
+        {
+          "state": "Split",
+          "seconds": 0.65
+        },
+        {
+          "state": "Left",
+          "seconds": 0.55
+        },
+        {
+          "state": "Right",
+          "seconds": 0.55
+        },
+        {
+          "state": "Forward",
+          "seconds": 0.55
+        },
+        {
+          "state": "Back",
+          "seconds": 0.55
+        },
+        {
+          "state": "Forehand",
+          "seconds": 1.5
+        },
+        {
+          "state": "Backhand",
+          "seconds": 1.5
+        },
+        {
+          "state": "Slice",
+          "seconds": 1.4
+        },
+        {
+          "state": "BackSlice",
+          "seconds": 1.4
+        },
+        {
+          "state": "ReturnRight",
+          "seconds": 1
+        },
+        {
+          "state": "ReturnLeft",
+          "seconds": 1
+        },
+        {
+          "state": "Smash",
+          "seconds": 1.6
+        },
+        {
+          "state": "Ready",
+          "seconds": 0.8
+        },
+        {
+          "state": "Ready",
+          "seconds": 0
+        }
+      ]
+    },
+    "Kano": {
+      "initial": "Ready",
+      "events": {
+        "PlayReady": "Ready",
+        "PlayLeft": "Left",
+        "PlayRight": "Right",
+        "PlayForehand": "Forehand",
+        "PlayBackhand": "Backhand",
+        "PlayServe": "Serve",
+        "PlayWait": "Wait",
+        "PlaySplit": "Split",
+        "PlaySlice": "Slice",
+        "PlayBackSlice": "BackSlice",
+        "PlayForward": "Forward",
+        "PlayBack": "Back",
+        "PlaySmash": "Smash",
+        "PlayReturnLeft": "ReturnLeft",
+        "PlayReturnRight": "ReturnRight",
+        "PlayDiveLeft": "DiveLeft",
+        "PlayDiveRight": "DiveRight",
+        "PlayHalfVolley000": "HalfVolley000",
+        "PlayHalfVolley001": "HalfVolley001",
+        "PlayHalfVolley045": "HalfVolley045",
+        "PlayHalfVolley090": "HalfVolley090",
+        "PlayHalfVolley135": "HalfVolley135",
+        "PlayHalfVolley180": "HalfVolley180",
+        "PlayHalfVolley225": "HalfVolley225",
+        "PlayHalfVolley270": "HalfVolley270",
+        "PlayHalfVolley315": "HalfVolley315",
+        "PlayVolleyBack0": "VolleyBack0",
+        "PlayVolleyBack1": "VolleyBack1",
+        "PlayVolleyBack2": "VolleyBack2",
+        "PlayVolleyBack315": "VolleyBack315",
+        "PlayVolleyBackQuick": "VolleyBackQuick",
+        "PlayVolleyFore00": "VolleyFore00",
+        "PlayVolleyFore1": "VolleyFore1",
+        "PlayVolleyFore2": "VolleyFore2",
+        "PlayVolleyFore45": "VolleyFore45",
+        "PlayStopStepForward": "StopStepForward",
+        "PlayStopStepRight": "StopStepRight",
+        "PlayStopStepBack": "StopStepBack",
+        "PlayStopStepLeft": "StopStepLeft",
+        "PlayTurnStepForward": "TurnStepForward",
+        "PlayTurnStepRight": "TurnStepRight",
+        "PlayTurnStepBack": "TurnStepBack",
+        "PlayTurnStepLeft": "TurnStepLeft",
+        "PlayStopRunRight": "StopRunRight",
+        "PlayStopRunBackL": "StopRunBackL",
+        "PlayStopRunBackR": "StopRunBackR",
+        "PlayStopRunLeft": "StopRunLeft",
+        "PlayStopRushForward": "StopRushForward",
+        "PlayStopRushRight": "StopRushRight",
+        "PlayStopRushBackL": "StopRushBackL",
+        "PlayStopRushBackR": "StopRushBackR",
+        "PlayStopRushLeft": "StopRushLeft",
+        "PlayTurnRunForward": "TurnRunForward",
+        "PlayTurnRunRight": "TurnRunRight",
+        "PlayTurnRunBack": "TurnRunBack",
+        "PlayTurnRunLeft": "TurnRunLeft",
+        "PlayTurnRushRight": "TurnRushRight",
+        "PlayTurnRushLeft": "TurnRushLeft",
+        "PlaySmash2": "Smash2",
+        "PlaySmash3": "Smash3",
+        "PlaySmash4": "Smash4",
+        "PlaySmash5": "Smash5",
+        "PlaySmashReadyBack": "SmashReadyBack",
+        "PlaySmashReady": "SmashReady",
+        "PlayPointWon": "PointWon",
+        "PlayPointLost": "PointLost"
+      },
+      "states": {
+        "Ready": {
+          "frames": 49,
+          "duration": 0.8,
+          "loop": true,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 0,
+          "to": ""
+        },
+        "Left": {
+          "frames": 37,
+          "duration": 0.6,
+          "loop": true,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 0,
+          "to": ""
+        },
+        "Right": {
+          "frames": 37,
+          "duration": 0.6,
+          "loop": true,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 0,
+          "to": ""
+        },
+        "Forehand": {
+          "frames": 111,
+          "duration": 1.8333333333333333,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.8333,
+          "to": "Ready"
+        },
+        "Backhand": {
+          "frames": 121,
+          "duration": 2.0,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 2,
+          "to": "Ready"
+        },
+        "Serve": {
+          "frames": 135,
+          "duration": 2.2333333333333334,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 2.2333,
+          "to": "Ready"
+        },
+        "Wait": {
+          "frames": 113,
+          "duration": 1.8666666666666667,
+          "loop": true,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 0,
+          "to": ""
+        },
+        "Split": {
+          "frames": 45,
+          "duration": 0.7333333333333333,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 0.7333,
+          "to": "Ready"
+        },
+        "Slice": {
+          "frames": 107,
+          "duration": 1.7666666666666666,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.7667,
+          "to": "Ready"
+        },
+        "BackSlice": {
+          "frames": 119,
+          "duration": 1.9666666666666666,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.9667,
+          "to": "Ready"
+        },
+        "Forward": {
+          "frames": 37,
+          "duration": 0.6,
+          "loop": true,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 0,
+          "to": ""
+        },
+        "Back": {
+          "frames": 37,
+          "duration": 0.6,
+          "loop": true,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 0,
+          "to": ""
+        },
+        "Smash": {
+          "frames": 131,
+          "duration": 2.1666666666666665,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 2.1667,
+          "to": "Ready"
+        },
+        "ReturnLeft": {
+          "frames": 71,
+          "duration": 1.1666666666666667,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.1667,
+          "to": "Ready"
+        },
+        "ReturnRight": {
+          "frames": 81,
+          "duration": 1.3333333333333333,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.3333,
+          "to": "Ready"
+        },
+        "DiveLeft": {
+          "frames": 159,
+          "duration": 2.6333333333333333,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 2.633333,
+          "to": "Ready"
+        },
+        "DiveRight": {
+          "frames": 145,
+          "duration": 2.4,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 2.4,
+          "to": "Ready"
+        },
+        "HalfVolley000": {
+          "frames": 71,
+          "duration": 1.1666666666666667,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.166667,
+          "to": "Ready"
+        },
+        "HalfVolley001": {
+          "frames": 87,
+          "duration": 1.4333333333333333,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.433333,
+          "to": "Ready"
+        },
+        "HalfVolley045": {
+          "frames": 69,
+          "duration": 1.1333333333333333,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.133333,
+          "to": "Ready"
+        },
+        "HalfVolley090": {
+          "frames": 79,
+          "duration": 1.3,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.3,
+          "to": "Ready"
+        },
+        "HalfVolley135": {
+          "frames": 75,
+          "duration": 1.2333333333333334,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.233333,
+          "to": "Ready"
+        },
+        "HalfVolley180": {
+          "frames": 81,
+          "duration": 1.3333333333333333,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.333333,
+          "to": "Ready"
+        },
+        "HalfVolley225": {
+          "frames": 81,
+          "duration": 1.3333333333333333,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.333333,
+          "to": "Ready"
+        },
+        "HalfVolley270": {
+          "frames": 71,
+          "duration": 1.1666666666666667,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.166667,
+          "to": "Ready"
+        },
+        "HalfVolley315": {
+          "frames": 73,
+          "duration": 1.2,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.2,
+          "to": "Ready"
+        },
+        "VolleyBack0": {
+          "frames": 63,
+          "duration": 1.0333333333333334,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.033333,
+          "to": "Ready"
+        },
+        "VolleyBack1": {
+          "frames": 147,
+          "duration": 2.433333333333333,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 2.433333,
+          "to": "Ready"
+        },
+        "VolleyBack2": {
+          "frames": 81,
+          "duration": 1.3333333333333333,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.333333,
+          "to": "Ready"
+        },
+        "VolleyBack315": {
+          "frames": 81,
+          "duration": 1.3333333333333333,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.333333,
+          "to": "Ready"
+        },
+        "VolleyBackQuick": {
+          "frames": 65,
+          "duration": 1.0666666666666667,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.066667,
+          "to": "Ready"
+        },
+        "VolleyFore00": {
+          "frames": 71,
+          "duration": 1.1666666666666667,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.166667,
+          "to": "Ready"
+        },
+        "VolleyFore1": {
+          "frames": 51,
+          "duration": 0.8333333333333334,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 0.833333,
+          "to": "Ready"
+        },
+        "VolleyFore2": {
+          "frames": 77,
+          "duration": 1.2666666666666666,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.266667,
+          "to": "Ready"
+        },
+        "VolleyFore45": {
+          "frames": 83,
+          "duration": 1.3666666666666667,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.366667,
+          "to": "Ready"
+        },
+        "StopStepForward": {
+          "frames": 99,
+          "duration": 1.6333333333333333,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.633333,
+          "to": "Ready"
+        },
+        "StopStepRight": {
+          "frames": 47,
+          "duration": 0.7666666666666667,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 0.766667,
+          "to": "Ready"
+        },
+        "StopStepBack": {
+          "frames": 93,
+          "duration": 1.5333333333333334,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.533333,
+          "to": "Ready"
+        },
+        "StopStepLeft": {
+          "frames": 47,
+          "duration": 0.7666666666666667,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 0.766667,
+          "to": "Ready"
+        },
+        "TurnStepForward": {
+          "frames": 63,
+          "duration": 1.0333333333333334,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.033333,
+          "to": "Ready"
+        },
+        "TurnStepRight": {
+          "frames": 37,
+          "duration": 0.6,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 0.6,
+          "to": "Ready"
+        },
+        "TurnStepBack": {
+          "frames": 51,
+          "duration": 0.8333333333333334,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 0.833333,
+          "to": "Ready"
+        },
+        "TurnStepLeft": {
+          "frames": 37,
+          "duration": 0.6,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 0.6,
+          "to": "Ready"
+        },
+        "StopRunRight": {
+          "frames": 67,
+          "duration": 1.1,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.1,
+          "to": "Ready"
+        },
+        "StopRunBackL": {
+          "frames": 67,
+          "duration": 1.1,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.1,
+          "to": "Ready"
+        },
+        "StopRunBackR": {
+          "frames": 67,
+          "duration": 1.1,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.1,
+          "to": "Ready"
+        },
+        "StopRunLeft": {
+          "frames": 67,
+          "duration": 1.1,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.1,
+          "to": "Ready"
+        },
+        "StopRushForward": {
+          "frames": 81,
+          "duration": 1.3333333333333333,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.333333,
+          "to": "Ready"
+        },
+        "StopRushRight": {
+          "frames": 75,
+          "duration": 1.2333333333333334,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.233333,
+          "to": "Ready"
+        },
+        "StopRushBackL": {
+          "frames": 95,
+          "duration": 1.5666666666666667,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.566667,
+          "to": "Ready"
+        },
+        "StopRushBackR": {
+          "frames": 95,
+          "duration": 1.5666666666666667,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.566667,
+          "to": "Ready"
+        },
+        "StopRushLeft": {
+          "frames": 75,
+          "duration": 1.2333333333333334,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.233333,
+          "to": "Ready"
+        },
+        "TurnRunForward": {
+          "frames": 65,
+          "duration": 1.0666666666666667,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.066667,
+          "to": "Ready"
+        },
+        "TurnRunRight": {
+          "frames": 65,
+          "duration": 1.0666666666666667,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.066667,
+          "to": "Ready"
+        },
+        "TurnRunBack": {
+          "frames": 65,
+          "duration": 1.0666666666666667,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.066667,
+          "to": "Ready"
+        },
+        "TurnRunLeft": {
+          "frames": 65,
+          "duration": 1.0666666666666667,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.066667,
+          "to": "Ready"
+        },
+        "TurnRushRight": {
+          "frames": 61,
+          "duration": 1.0,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.0,
+          "to": "Ready"
+        },
+        "TurnRushLeft": {
+          "frames": 61,
+          "duration": 1.0,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.0,
+          "to": "Ready"
+        },
+        "Smash2": {
+          "frames": 131,
+          "duration": 2.1666666666666665,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 2.166667,
+          "to": "Ready"
+        },
+        "Smash3": {
+          "frames": 115,
+          "duration": 1.9,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.9,
+          "to": "Ready"
+        },
+        "Smash4": {
+          "frames": 115,
+          "duration": 1.9,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.9,
+          "to": "Ready"
+        },
+        "Smash5": {
+          "frames": 101,
+          "duration": 1.6666666666666667,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.666667,
+          "to": "Ready"
+        },
+        "SmashReadyBack": {
+          "frames": 121,
+          "duration": 2.0,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 2.0,
+          "to": "Ready"
+        },
+        "SmashReady": {
+          "frames": 25,
+          "duration": 0.4,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 0.4,
+          "to": "Ready"
+        },
+        "PointWon": {
+          "frames": 81,
+          "duration": 1.3333333333333333,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.15,
+          "start_time": 0,
+          "after": 0,
+          "to": ""
+        },
+        "PointLost": {
+          "frames": 81,
+          "duration": 1.3333333333333333,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.15,
+          "start_time": 0,
+          "after": 0,
+          "to": ""
+        }
+      },
+      "showcase": [
+        {
+          "state": "Wait",
+          "seconds": 0.8
+        },
+        {
+          "state": "Serve",
+          "seconds": 1.8
+        },
+        {
+          "state": "Split",
+          "seconds": 0.65
+        },
+        {
+          "state": "Left",
+          "seconds": 0.55
+        },
+        {
+          "state": "Right",
+          "seconds": 0.55
+        },
+        {
+          "state": "Forward",
+          "seconds": 0.55
+        },
+        {
+          "state": "Back",
+          "seconds": 0.55
+        },
+        {
+          "state": "Forehand",
+          "seconds": 1.5
+        },
+        {
+          "state": "Backhand",
+          "seconds": 1.5
+        },
+        {
+          "state": "Slice",
+          "seconds": 1.4
+        },
+        {
+          "state": "BackSlice",
+          "seconds": 1.4
+        },
+        {
+          "state": "ReturnRight",
+          "seconds": 1
+        },
+        {
+          "state": "ReturnLeft",
+          "seconds": 1
+        },
+        {
+          "state": "Smash",
+          "seconds": 1.6
+        },
+        {
+          "state": "Ready",
+          "seconds": 0.8
+        },
+        {
+          "state": "Ready",
+          "seconds": 0
+        }
+      ]
+    },
+    "ODA": {
+      "initial": "Ready",
+      "events": {
+        "PlayReady": "Ready",
+        "PlayLeft": "Left",
+        "PlayRight": "Right",
+        "PlayForehand": "Forehand",
+        "PlayBackhand": "Backhand",
+        "PlayServe": "Serve",
+        "PlayWait": "Wait",
+        "PlaySplit": "Split",
+        "PlaySlice": "Slice",
+        "PlayBackSlice": "BackSlice",
+        "PlayForward": "Forward",
+        "PlayBack": "Back",
+        "PlaySmash": "Smash",
+        "PlayReturnLeft": "ReturnLeft",
+        "PlayReturnRight": "ReturnRight",
+        "PlayDiveLeft": "DiveLeft",
+        "PlayDiveRight": "DiveRight",
+        "PlayHalfVolley000": "HalfVolley000",
+        "PlayHalfVolley001": "HalfVolley001",
+        "PlayHalfVolley045": "HalfVolley045",
+        "PlayHalfVolley090": "HalfVolley090",
+        "PlayHalfVolley135": "HalfVolley135",
+        "PlayHalfVolley180": "HalfVolley180",
+        "PlayHalfVolley225": "HalfVolley225",
+        "PlayHalfVolley270": "HalfVolley270",
+        "PlayHalfVolley315": "HalfVolley315",
+        "PlayVolleyBack0": "VolleyBack0",
+        "PlayVolleyBack1": "VolleyBack1",
+        "PlayVolleyBack2": "VolleyBack2",
+        "PlayVolleyBack315": "VolleyBack315",
+        "PlayVolleyBackQuick": "VolleyBackQuick",
+        "PlayVolleyFore00": "VolleyFore00",
+        "PlayVolleyFore1": "VolleyFore1",
+        "PlayVolleyFore2": "VolleyFore2",
+        "PlayVolleyFore45": "VolleyFore45",
+        "PlayStopStepForward": "StopStepForward",
+        "PlayStopStepRight": "StopStepRight",
+        "PlayStopStepBack": "StopStepBack",
+        "PlayStopStepLeft": "StopStepLeft",
+        "PlayTurnStepForward": "TurnStepForward",
+        "PlayTurnStepRight": "TurnStepRight",
+        "PlayTurnStepBack": "TurnStepBack",
+        "PlayTurnStepLeft": "TurnStepLeft",
+        "PlayStopRunRight": "StopRunRight",
+        "PlayStopRunBackL": "StopRunBackL",
+        "PlayStopRunBackR": "StopRunBackR",
+        "PlayStopRunLeft": "StopRunLeft",
+        "PlayStopRushForward": "StopRushForward",
+        "PlayStopRushRight": "StopRushRight",
+        "PlayStopRushBackL": "StopRushBackL",
+        "PlayStopRushBackR": "StopRushBackR",
+        "PlayStopRushLeft": "StopRushLeft",
+        "PlayTurnRunForward": "TurnRunForward",
+        "PlayTurnRunRight": "TurnRunRight",
+        "PlayTurnRunBack": "TurnRunBack",
+        "PlayTurnRunLeft": "TurnRunLeft",
+        "PlayTurnRushRight": "TurnRushRight",
+        "PlayTurnRushLeft": "TurnRushLeft",
+        "PlaySmash2": "Smash2",
+        "PlaySmash3": "Smash3",
+        "PlaySmash4": "Smash4",
+        "PlaySmash5": "Smash5",
+        "PlaySmashReadyBack": "SmashReadyBack",
+        "PlaySmashReady": "SmashReady",
+        "PlayPointWon": "PointWon",
+        "PlayPointLost": "PointLost"
+      },
+      "states": {
+        "Ready": {
+          "frames": 49,
+          "duration": 0.8,
+          "loop": true,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 0,
+          "to": ""
+        },
+        "Left": {
+          "frames": 37,
+          "duration": 0.6,
+          "loop": true,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 0,
+          "to": ""
+        },
+        "Right": {
+          "frames": 37,
+          "duration": 0.6,
+          "loop": true,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 0,
+          "to": ""
+        },
+        "Forehand": {
+          "frames": 111,
+          "duration": 1.8333333333333333,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.8333,
+          "to": "Ready"
+        },
+        "Backhand": {
+          "frames": 121,
+          "duration": 2.0,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 2,
+          "to": "Ready"
+        },
+        "Serve": {
+          "frames": 135,
+          "duration": 2.2333333333333334,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 2.2333,
+          "to": "Ready"
+        },
+        "Wait": {
+          "frames": 113,
+          "duration": 1.8666666666666667,
+          "loop": true,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 0,
+          "to": ""
+        },
+        "Split": {
+          "frames": 45,
+          "duration": 0.7333333333333333,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 0.7333,
+          "to": "Ready"
+        },
+        "Slice": {
+          "frames": 107,
+          "duration": 1.7666666666666666,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.7667,
+          "to": "Ready"
+        },
+        "BackSlice": {
+          "frames": 119,
+          "duration": 1.9666666666666666,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.9667,
+          "to": "Ready"
+        },
+        "Forward": {
+          "frames": 37,
+          "duration": 0.6,
+          "loop": true,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 0,
+          "to": ""
+        },
+        "Back": {
+          "frames": 37,
+          "duration": 0.6,
+          "loop": true,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 0,
+          "to": ""
+        },
+        "Smash": {
+          "frames": 131,
+          "duration": 2.1666666666666665,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 2.1667,
+          "to": "Ready"
+        },
+        "ReturnLeft": {
+          "frames": 71,
+          "duration": 1.1666666666666667,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.1667,
+          "to": "Ready"
+        },
+        "ReturnRight": {
+          "frames": 81,
+          "duration": 1.3333333333333333,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.3333,
+          "to": "Ready"
+        },
+        "DiveLeft": {
+          "frames": 159,
+          "duration": 2.6333333333333333,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 2.633333,
+          "to": "Ready"
+        },
+        "DiveRight": {
+          "frames": 145,
+          "duration": 2.4,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 2.4,
+          "to": "Ready"
+        },
+        "HalfVolley000": {
+          "frames": 71,
+          "duration": 1.1666666666666667,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.166667,
+          "to": "Ready"
+        },
+        "HalfVolley001": {
+          "frames": 87,
+          "duration": 1.4333333333333333,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.433333,
+          "to": "Ready"
+        },
+        "HalfVolley045": {
+          "frames": 69,
+          "duration": 1.1333333333333333,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.133333,
+          "to": "Ready"
+        },
+        "HalfVolley090": {
+          "frames": 79,
+          "duration": 1.3,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.3,
+          "to": "Ready"
+        },
+        "HalfVolley135": {
+          "frames": 75,
+          "duration": 1.2333333333333334,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.233333,
+          "to": "Ready"
+        },
+        "HalfVolley180": {
+          "frames": 81,
+          "duration": 1.3333333333333333,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.333333,
+          "to": "Ready"
+        },
+        "HalfVolley225": {
+          "frames": 81,
+          "duration": 1.3333333333333333,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.333333,
+          "to": "Ready"
+        },
+        "HalfVolley270": {
+          "frames": 71,
+          "duration": 1.1666666666666667,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.166667,
+          "to": "Ready"
+        },
+        "HalfVolley315": {
+          "frames": 73,
+          "duration": 1.2,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.2,
+          "to": "Ready"
+        },
+        "VolleyBack0": {
+          "frames": 63,
+          "duration": 1.0333333333333334,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.033333,
+          "to": "Ready"
+        },
+        "VolleyBack1": {
+          "frames": 147,
+          "duration": 2.433333333333333,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 2.433333,
+          "to": "Ready"
+        },
+        "VolleyBack2": {
+          "frames": 81,
+          "duration": 1.3333333333333333,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.333333,
+          "to": "Ready"
+        },
+        "VolleyBack315": {
+          "frames": 81,
+          "duration": 1.3333333333333333,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.333333,
+          "to": "Ready"
+        },
+        "VolleyBackQuick": {
+          "frames": 65,
+          "duration": 1.0666666666666667,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.066667,
+          "to": "Ready"
+        },
+        "VolleyFore00": {
+          "frames": 71,
+          "duration": 1.1666666666666667,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.166667,
+          "to": "Ready"
+        },
+        "VolleyFore1": {
+          "frames": 51,
+          "duration": 0.8333333333333334,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 0.833333,
+          "to": "Ready"
+        },
+        "VolleyFore2": {
+          "frames": 77,
+          "duration": 1.2666666666666666,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.266667,
+          "to": "Ready"
+        },
+        "VolleyFore45": {
+          "frames": 83,
+          "duration": 1.3666666666666667,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.366667,
+          "to": "Ready"
+        },
+        "StopStepForward": {
+          "frames": 99,
+          "duration": 1.6333333333333333,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.633333,
+          "to": "Ready"
+        },
+        "StopStepRight": {
+          "frames": 47,
+          "duration": 0.7666666666666667,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 0.766667,
+          "to": "Ready"
+        },
+        "StopStepBack": {
+          "frames": 93,
+          "duration": 1.5333333333333334,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.533333,
+          "to": "Ready"
+        },
+        "StopStepLeft": {
+          "frames": 47,
+          "duration": 0.7666666666666667,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 0.766667,
+          "to": "Ready"
+        },
+        "TurnStepForward": {
+          "frames": 63,
+          "duration": 1.0333333333333334,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.033333,
+          "to": "Ready"
+        },
+        "TurnStepRight": {
+          "frames": 37,
+          "duration": 0.6,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 0.6,
+          "to": "Ready"
+        },
+        "TurnStepBack": {
+          "frames": 51,
+          "duration": 0.8333333333333334,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 0.833333,
+          "to": "Ready"
+        },
+        "TurnStepLeft": {
+          "frames": 37,
+          "duration": 0.6,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 0.6,
+          "to": "Ready"
+        },
+        "StopRunRight": {
+          "frames": 67,
+          "duration": 1.1,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.1,
+          "to": "Ready"
+        },
+        "StopRunBackL": {
+          "frames": 67,
+          "duration": 1.1,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.1,
+          "to": "Ready"
+        },
+        "StopRunBackR": {
+          "frames": 67,
+          "duration": 1.1,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.1,
+          "to": "Ready"
+        },
+        "StopRunLeft": {
+          "frames": 67,
+          "duration": 1.1,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.1,
+          "to": "Ready"
+        },
+        "StopRushForward": {
+          "frames": 81,
+          "duration": 1.3333333333333333,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.333333,
+          "to": "Ready"
+        },
+        "StopRushRight": {
+          "frames": 75,
+          "duration": 1.2333333333333334,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.233333,
+          "to": "Ready"
+        },
+        "StopRushBackL": {
+          "frames": 95,
+          "duration": 1.5666666666666667,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.566667,
+          "to": "Ready"
+        },
+        "StopRushBackR": {
+          "frames": 95,
+          "duration": 1.5666666666666667,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.566667,
+          "to": "Ready"
+        },
+        "StopRushLeft": {
+          "frames": 75,
+          "duration": 1.2333333333333334,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.233333,
+          "to": "Ready"
+        },
+        "TurnRunForward": {
+          "frames": 65,
+          "duration": 1.0666666666666667,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.066667,
+          "to": "Ready"
+        },
+        "TurnRunRight": {
+          "frames": 65,
+          "duration": 1.0666666666666667,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.066667,
+          "to": "Ready"
+        },
+        "TurnRunBack": {
+          "frames": 65,
+          "duration": 1.0666666666666667,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.066667,
+          "to": "Ready"
+        },
+        "TurnRunLeft": {
+          "frames": 65,
+          "duration": 1.0666666666666667,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.066667,
+          "to": "Ready"
+        },
+        "TurnRushRight": {
+          "frames": 61,
+          "duration": 1.0,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.0,
+          "to": "Ready"
+        },
+        "TurnRushLeft": {
+          "frames": 61,
+          "duration": 1.0,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.0,
+          "to": "Ready"
+        },
+        "Smash2": {
+          "frames": 131,
+          "duration": 2.1666666666666665,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 2.166667,
+          "to": "Ready"
+        },
+        "Smash3": {
+          "frames": 115,
+          "duration": 1.9,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.9,
+          "to": "Ready"
+        },
+        "Smash4": {
+          "frames": 115,
+          "duration": 1.9,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.9,
+          "to": "Ready"
+        },
+        "Smash5": {
+          "frames": 101,
+          "duration": 1.6666666666666667,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 1.666667,
+          "to": "Ready"
+        },
+        "SmashReadyBack": {
+          "frames": 121,
+          "duration": 2.0,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 2.0,
+          "to": "Ready"
+        },
+        "SmashReady": {
+          "frames": 25,
+          "duration": 0.4,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.085,
+          "start_time": 0,
+          "after": 0.4,
+          "to": "Ready"
+        },
+        "PointWon": {
+          "frames": 81,
+          "duration": 1.3333333333333333,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.15,
+          "start_time": 0,
+          "after": 0,
+          "to": ""
+        },
+        "PointLost": {
+          "frames": 81,
+          "duration": 1.3333333333333333,
+          "loop": false,
+          "rate": 1,
+          "blend_in": 0.15,
+          "start_time": 0,
+          "after": 0,
+          "to": ""
+        }
+      },
+      "showcase": [
+        {
+          "state": "Wait",
+          "seconds": 0.8
+        },
+        {
+          "state": "Serve",
+          "seconds": 1.8
+        },
+        {
+          "state": "Split",
+          "seconds": 0.65
+        },
+        {
+          "state": "Left",
+          "seconds": 0.55
+        },
+        {
+          "state": "Right",
+          "seconds": 0.55
+        },
+        {
+          "state": "Forward",
+          "seconds": 0.55
+        },
+        {
+          "state": "Back",
+          "seconds": 0.55
+        },
+        {
+          "state": "Forehand",
+          "seconds": 1.5
+        },
+        {
+          "state": "Backhand",
+          "seconds": 1.5
+        },
+        {
+          "state": "Slice",
+          "seconds": 1.4
+        },
+        {
+          "state": "BackSlice",
+          "seconds": 1.4
+        },
+        {
+          "state": "ReturnRight",
+          "seconds": 1
+        },
+        {
+          "state": "ReturnLeft",
+          "seconds": 1
+        },
+        {
+          "state": "Smash",
+          "seconds": 1.6
+        },
+        {
+          "state": "Ready",
+          "seconds": 0.8
+        },
+        {
+          "state": "Ready",
+          "seconds": 0
+        }
+      ]
+    }
+  }
+}

@@ -14,5 +14,5 @@ static func run(athletes: Array) -> Array:
 	r.points = [3,3]
 	checks.append(["듀스",r.award(0)=="ADVANTAGE" and r.award(1)=="DEUCE" and r.award(0)=="GAME"])
 	checks.append(["서버 교대",r.server==1])
-	checks.append(["선수 모션",athletes.all(func(a): return a.body.ready_to_play() and a.body.graph.nodes.has_all(Player.REQUIRED_STATES))])
+	checks.append(["선수 모션",athletes.all(func(a): return a.motion.states.has_all(Player.REQUIRED_STATES) if a.contact else a.body.ready_to_play() and a.body.graph.nodes.has_all(Player.REQUIRED_STATES))])
 	return checks

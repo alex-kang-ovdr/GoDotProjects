@@ -3,6 +3,7 @@ extends "../main.gd"
 var panel
 var handle
 var elapsed := 0.0
+var frame_ms := 0.0
 var auto_hit := false
 var trace: MeshInstance3D
 var prior_compare := false
@@ -57,6 +58,8 @@ func command(args: Array):
 		"baseline","low","top","impact":
 			court.view = id
 			court.follow(athletes[0].body.position,true)
+		"char1","char2","char3","char4","char5":
+			switch_player(KEY_1 + int(id.right(1)) - 1)
 		"replay": highlight.start(self)
 		"live": pass
 		"power","slice","lob","smash": start_drill(id)
@@ -109,7 +112,26 @@ func _input(event):
 			if event.keycode==KEY_P: command(["pause"])
 			if event.keycode==KEY_R: command(["restart"])
 		return
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode == KEY_T:
+			auto_hit = not auto_hit
+		if event.keycode == KEY_H:
+			highlight.start(self)
+			return
+		if event.keycode in [KEY_1,KEY_2,KEY_3,KEY_4,KEY_5] and phase == "READY" and athletes[0].contact:
+			switch_player(event.keycode)
 	super(event)
+
+func switch_player(key: int):
+	if not athletes[0].contact or phase != "READY": return
+	if key >= KEY_4 and not Player.ContactActor.TenPlayer.available(): return
+	var id = ["GrayChan","Kano","ODA","TEN_02","TEN_03"][key - KEY_1]
+	if athletes[1].character == id:
+		athletes[1].select_character(athletes[0].character)
+	athletes[0].select_character(id)
+	highlight.frames.clear()
+	highlight.cursor = 0
+	update_serve()
 
 func restart():
 	highlight.frames.clear()
@@ -180,7 +202,9 @@ func _process(dt):
 	if highlight.index>=0:
 		highlight.advance(self,dt/Engine.time_scale)
 	if not panel or phase=="ERROR": return
-	elapsed += dt/Engine.time_scale
+	var real_ms: float = dt * 1000.0 / Engine.time_scale
+	frame_ms = lerpf(frame_ms,real_ms,.15) if frame_ms > 0 else real_ms
+	elapsed += real_ms / 1000.0
 	if elapsed>=.1 or last_phase!=phase:
 		elapsed = 0
 		publish()
@@ -203,6 +227,12 @@ func publish():
 				trace.mesh = lines
 	var b := court.ball.position
 	panel.update(JSON.stringify({
+		"character":athletes[0].character,"opponent":athletes[1].character,
+		"tenReady":Player.ContactActor.TenPlayer.available(),
+		"cloth":athletes.any(func(p): return p.contact != null and p.contact.ten != null),
+		"frame_ms":frame_ms,
+		"draw_calls":RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),
+		"primitives":RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME),
 		"phase":phase,"paused":highlight.paused if highlight.index>=0 else frozen,
 		"view":court.view,"replay":highlight.index,"frames":highlight.frames.size(),
 		"drill":drill,"feedback":drill_result,"nativeReady":native_ready,

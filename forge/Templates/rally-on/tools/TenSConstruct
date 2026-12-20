@@ -1,0 +1,5 @@
+env=SConscript("cpp/SConstruct")
+env.Append(CPPPATH=["#btCloth"])
+if env["platform"] == "web":
+    env.Append(CCFLAGS=["-msimd128","-msse4.1"])
+Default(env.SharedLibrary("ezcloth_sheet",["native/free_sheet_extension.cpp"]))

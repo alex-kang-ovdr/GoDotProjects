@@ -4,6 +4,15 @@ const Court = preload("court.gd")
 const Player = preload("player.gd")
 const Singles = preload("singles.gd")
 const SimulationBallScript = preload("res://addons/ball_simulator/simulation_ball.gd")
+const Tactics = preload("tactics.gd")
+var hp := [100.0, 100.0]
+var sp := [25, 25]
+var grade := ""
+var grade_ticks := 0
+var incoming_power := 0.0
+var locked_radius := 0.0
+var locked_goal := Vector3.ZERO
+var last_swing := ""
 var court := Court.new()
 var sim_ball: Node
 var rules := Singles.new()
@@ -96,11 +105,14 @@ func next_serve():
 		var p = athletes[i]
 		var x := (1.5 if rules.box==1 else -2.0) if i==hitter else 2.3*rules.box
 		p.velocity = Vector3.ZERO
+		p.stride = "Ready"
+		p.peak = 0.0
 		p.body.position = Vector3(x,0,12.5 if i==hitter else 10.0)*p.side
 		p.play("Wait" if i==hitter else "Ready")
 	update_serve()
 
 func reset_input():
+	locked_radius = 0.0
 	held = false
 	queued = false
 	plan.reset()
@@ -123,14 +135,20 @@ func press(down: bool):
 		held = false
 		queued = true
 		read_aim()
+		lock_aim()
 		if phase=="READY": toss()
 
 func read_aim():
 	var keys := Vector2(int(Input.is_key_pressed(KEY_RIGHT))-int(Input.is_key_pressed(KEY_LEFT)),int(Input.is_key_pressed(KEY_DOWN))-int(Input.is_key_pressed(KEY_UP)))
-	plan.aim(keys,drag,charge,phase=="FLIGHT",Input.is_key_pressed(KEY_CTRL),
+	plan.aim(keys,drag,charge,phase=="FLIGHT",sp[0] >= 25 and Input.is_key_pressed(KEY_CTRL),
 		Input.is_key_pressed(KEY_SHIFT),swing if winding else "")
+	if sp[0] < 25: plan.slice = false
 
 func restart():
+	hp.fill(100.0)
+	sp.fill(25)
+	grade = ""
+	grade_ticks = 0
 	var previous := rules
 	rules = Singles.new()
 	rules.attach_ball(sim_ball)
@@ -170,7 +188,38 @@ func _input(event):
 		drag = (event.position-pointer)/(hud.size.y*.17)
 
 func target(player: int) -> Vector3:
-	return plan.target(player,rules.box,rally==0,athletes[player].body.position.x)
+	if locked_radius > 0: return locked_goal
+	return aimed_goal(player, precision() if player == 0 else 0.45)
+
+func precision() -> float:
+	var fatigue: float = 1.0 - hp[0] / 100.0
+	var miss := absi(charge - 36)
+	var spread := 0.24 + 1.05 * minf(1, miss / (18.0 if charge > 36 else 36.0))
+	var radius := spread * (1 + 0.85 * fatigue) + 0.34 * fatigue
+	return minf(radius, Singles.LINE * 0.5 + 0.10) if rally == 0 else radius
+
+func lock_aim():
+	locked_radius = precision()
+	locked_goal = aimed_goal(0, locked_radius)
+	var miss := absi(charge - 36)
+	grade = "Early" if charge < 36 else "Late"
+	if miss <= 3: grade = "Perfect"
+	elif miss <= 7: grade = "Great"
+	elif miss <= 12: grade = "Good"
+	grade_ticks = 57
+
+func aimed_goal(player: int, radius: float) -> Vector3:
+	var goal := plan.target(player,rules.box,rally==0,athletes[player].body.position.x)
+	var direction := 2 * player - 1
+	var inset := radius - 0.10
+	if rally == 0:
+		var box_side: int = direction * rules.box
+		goal.x = box_side * clampf(goal.x * box_side, inset, Singles.LINE - inset)
+	else:
+		goal.x = clampf(goal.x, -Singles.LINE + inset, Singles.LINE - inset)
+	var depth := Singles.SERVICE if rally == 0 else Singles.BASE
+	goal.z = direction * clampf(goal.z * direction, inset, depth - inset)
+	return goal
 
 func toss():
 	phase = "TOSS"
@@ -194,8 +243,19 @@ func update_serve():
 
 func strike(pos: Vector3):
 	var serve := rally==0
-	var goal := target(hitter)
-	var overhead := swing=="Smash" and not serve
+	sp[hitter] = clampi(sp[hitter] + (-25 if plan.slice or plan.lob else 20), 0, 100)
+	if not serve and incoming_power >= 0.75:
+		hp[hitter] = maxf(0, hp[hitter] - 24 * maxf(0, incoming_power - plan.power))
+	incoming_power = plan.power
+	last_swing = "Serve" if serve else swing
+	var radius := locked_radius
+	var goal := locked_goal
+	if radius == 0:
+		radius = 0.45 + 0.55 * (1.0 - hp[hitter] / 100.0)
+		goal = aimed_goal(hitter, radius)
+	var theta := cpu.randf_range(0, TAU)
+	goal += Vector3(cos(theta), 0, sin(theta)) * radius * sqrt(cpu.randf())
+	var overhead := swing.begins_with("Smash") and not serve
 	shot = plan.launch(rules,pos,goal,serve,overhead)
 	speed = shot.speed
 	rally += 1
@@ -212,21 +272,43 @@ func prepare_return(serve: bool):
 	var landing: Vector3 = shot.path[shot.land]
 	court.landing.show()
 	court.landing.position = Vector3(landing.x,.09,landing.z)
-	reaction = (4 if serve else cpu.randi_range(15,22)) if hitter==0 else 0
-	pace = (Player.RUSH if serve else cpu.randf_range(4.2,5.25)*maxf(.72,1.0-rally*.023)) if hitter==0 else Player.RUSH
+	reaction = (4 if serve else cpu.randi_range(12,18)) if hitter==0 else 0
+	pace = (Player.RUSH if serve else cpu.randf_range(4.4,5.45)*maxf(.75,1.0-rally*.02)) if hitter==0 else Player.RUSH
 	var receiver = athletes[1-hitter]
-	var point: Vector3 = shot.path[shot.contact]
-	var right: bool = (point.x-receiver.body.position.x)*receiver.side >= 0
-	swing = "Forehand" if right else "Backhand"
-	if serve: swing = "ReturnRight" if right else "ReturnLeft"
-	if shot.contact<shot.land: swing = "Smash"
-	set_contact(point,receiver.side)
+	swing = Tactics.select_return(shot, serve, receiver.body.position, receiver.side, pace, reaction, hp[1-hitter])
+	set_contact(shot.path[shot.contact],receiver.side)
 	if hitter==0:
 		plan.cpu_return(cpu,serve,swing,rally,destination.x,athletes[0].body.position.x)
+		if sp[1] < 25: plan.lob = false
 		queued = true
 
 # 원본 클립에서 프레임별로 측정한 라켓 헤드의 로컬 위치와 타점(60 Hz).
 const IMPACT = {
+	"DiveLeft":Vector3(-1.204, 28, -0.293),
+	"DiveRight":Vector3(1.366, 21, -0.071),
+	"HalfVolley000":Vector3(0.885, 32, -0.421),
+	"HalfVolley001":Vector3(0.784, 41, -0.701),
+	"HalfVolley045":Vector3(0.852, 27, -0.556),
+	"HalfVolley090":Vector3(1.102, 28, -0.103),
+	"HalfVolley135":Vector3(0.963, 39, -0.366),
+	"HalfVolley180":Vector3(0.881, 37, -0.506),
+	"HalfVolley225":Vector3(-0.877, 28, -0.244),
+	"HalfVolley270":Vector3(-0.878, 24, -0.624),
+	"HalfVolley315":Vector3(-0.884, 30, -0.518),
+	"VolleyBack0":Vector3(-0.588, 20, -0.607),
+	"VolleyBack1":Vector3(-0.722, 23, -0.582),
+	"VolleyBack2":Vector3(-0.923, 25, -0.47),
+	"VolleyBack315":Vector3(-0.767, 19, -0.76),
+	"VolleyBackQuick":Vector3(-0.187, 13, -0.401),
+	"VolleyFore00":Vector3(0.595, 25, -0.679),
+	"VolleyFore1":Vector3(0.666, 23, -0.589),
+	"VolleyFore2":Vector3(0.91, 23, -0.422),
+	"VolleyFore45":Vector3(0.845, 20, -0.257),
+	"Smash2":Vector3(0.202, 62, -0.32),
+	"Smash3":Vector3(0.533, 27, -0.712),
+	"Smash4":Vector3(0.561, 21, 0.043),
+	"Smash5":Vector3(-0.506, 25, -0.353),
+
 	"Smash":Vector3(.22,59,-.53),
 	"ReturnRight":Vector3(1.35,14,.13), "ReturnLeft":Vector3(-1.25,19,-.29),
 	"Forehand":Vector3(.95,52,-.54), "Backhand":Vector3(-.77,51,-.70),
@@ -247,20 +329,24 @@ func chase():
 		if hitter==1 and (manual!=Vector3.ZERO or not assist):
 			p.manual_move(manual,not winding)
 		else:
-			p.move_to(destination,pace,not winding,remaining)
-	if timer>(38 if hitter==1 else 27) and (hitter==1 or assist):
-		athletes[hitter].move_to(Vector3(0,0,11.45*athletes[hitter].side),Player.STEP if hitter==1 else 3.5,true)
+			var preparing := not winding and swing.begins_with("Smash") and remaining <= mini(36, int(IMPACT[swing].y)) + 20
+			p.move_to(destination,pace * Tactics.stamina_factor(hp[1-hitter]),not winding and not preparing,remaining)
+			if preparing: p.play("SmashReadyBack" if swing == "Smash5" else "SmashReady")
+	var recovery := 114 if last_swing == "DiveLeft" else (104 if last_swing == "DiveRight" else 32)
+	if timer > recovery and (hitter==1 or assist):
+		athletes[hitter].move_to(Vector3(0,0,11.45*athletes[hitter].side),Player.STEP,true)
 	if remaining<=mini(36,int(IMPACT[swing].y)) and remaining>1 and not winding and (queued or held):
 		winding = true
-		if plan.slice and swing!="Smash":
+		if plan.slice and swing in ["Forehand","Backhand","ReturnRight","ReturnLeft"]:
 			swing = "Slice" if swing in ["Forehand","ReturnRight"] else "BackSlice"
 			set_contact(shot.path[shot.contact],p.side)
 		p.swing_at(swing,remaining,IMPACT[swing].y)
-	if remaining==0 and winding and p.racket_center().distance_to(shot.path[timer])<(.49 if hitter==0 else .72):
+	if remaining==0 and winding and p.body.position.distance_to(destination) < 1.65:
 		p.clock = 1.25
-		if swing=="Smash":
+		if swing.begins_with("Smash"):
 			plan.lob = false
 			plan.slice = false
+		if held: lock_aim()
 		hitter = 1-hitter
 		strike(shot.path[timer])
 
@@ -269,6 +355,9 @@ func resolve():
 	reset_input()
 	timer = 0
 	phase = "BREAK"
+	for p in athletes:
+		p.velocity = Vector3.ZERO
+		p.play("Ready")
 	reason = shot.result
 	message = reason
 	if rally==1:
@@ -288,7 +377,11 @@ func resolve():
 	award_point(winner)
 
 func award_point(winner: int):
+	var previous_server: int = rules.server
 	var result := rules.award(winner)
+	rules.server = 1 - previous_server
+	for i in 2:
+		athletes[i].play("PointWon" if i == winner else "PointLost")
 	message = result+("   /   YOU" if winner==0 else "   /   CPU")
 	if result=="DEUCE": message = result
 	if result=="MATCH":
@@ -299,7 +392,14 @@ func award_point(winner: int):
 		message = "YOU WIN" if winner==0 else "CPU WINS"
 
 func _physics_process(_dt):
-	if not frozen and phase not in ["MATCH","ERROR"]: advance_tick()
+	if frozen or phase == "ERROR": return
+	if phase == "MATCH":
+		# Finish the final point reaction while the match result stays open.
+		if timer < 80:
+			timer += 1
+			for p in athletes: p.advance()
+		return
+	advance_tick()
 
 func advance_tick():
 	timer += 1
@@ -310,7 +410,13 @@ func advance_tick():
 	court.aim.visible = (can_strike() and (held or queued or phase=="READY")) or (phase=="TOSS" and hitter==0)
 	if court.aim.visible:
 		court.aim.position = target(0)+Vector3.UP*.055
-	for p in athletes: p.advance()
+	if grade_ticks > 0:
+		grade_ticks -= 1
+		if grade_ticks == 0: grade = ""
+	for i in 2:
+		var velocity: float = athletes[i].velocity.length() if phase == "FLIGHT" else 0.0
+		hp[i] = clampf(hp[i] + (-velocity * 0.8 if velocity > 0.1 else 4.0) / Singles.HZ, 0, 100)
+		athletes[i].advance()
 	court.follow(athletes[0].body.position)
 	match phase:
 		"READY":
@@ -318,7 +424,9 @@ func advance_tick():
 			if hitter==1 and timer>=55: toss()
 		"TOSS":
 			update_serve()
-			if timer>=96: strike(athletes[hitter].racket_center())
+			if timer>=96:
+				var p = athletes[hitter]
+				strike(p.body.position + Vector3(.34*p.side,2.66,-.61*p.side))
 		"FLIGHT":
 			court.show_ball(shot.path[timer],shot.path,timer)
 			if timer==shot.land:
@@ -327,4 +435,4 @@ func advance_tick():
 			if timer==shot.path.size()-1: resolve()
 			elif shot.contact>=timer: chase()
 		"BREAK":
-			if timer>=87: next_serve()
+			if timer>=105: next_serve()

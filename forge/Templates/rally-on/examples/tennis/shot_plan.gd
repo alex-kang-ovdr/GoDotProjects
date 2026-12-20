@@ -20,7 +20,7 @@ func aim(keys: Vector2, drag: Vector2, charge: int, returning: bool, want_lob: b
 	slice = returning and not lob and (want_slice or drag.y>.48)
 	if not locked_swing.is_empty():
 		slice = locked_swing in ["Slice","BackSlice"]
-		if slice or locked_swing=="Smash": lob = false
+		if slice or locked_swing.begins_with("Smash"): lob = false
 
 func cpu_serve(cpu: RandomNumberGenerator):
 	steer = Vector2(cpu.randf_range(-.9,.9),cpu.randf_range(-.45,.5))
@@ -30,7 +30,7 @@ func cpu_return(cpu: RandomNumberGenerator, serve: bool, swing: String, rally: i
 	var bias := -signf(opponent_x)
 	steer = Vector2(clampf(cpu.randf_range(-.82,.82)+bias*.31,-.91,.91),cpu.randf_range(-.75,.9))
 	power = cpu.randf_range(.25,.94)
-	lob = not serve and swing!="Smash" and cpu.randf()<.16
+	lob = not serve and not swing.begins_with("Smash") and cpu.randf()<.16
 	# 긴 랠리와 코너 수비에서는 CPU의 방향 오차가 커진다.
 	var spread := .06+minf(.35,rally*.023)+.04*absf(destination_x)
 	steer += Vector2(cpu.randf_range(-spread,spread),cpu.randf_range(-spread,spread))

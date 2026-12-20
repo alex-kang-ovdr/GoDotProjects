@@ -156,6 +156,10 @@ func _build_tuned_params(start: Vector3, target: Vector3, ticks: int, spin_rpm: 
 
 func shoot(start: Vector3, target: Vector3, ticks: int, spin: float, serve: bool) -> Dictionary:
 	var ball := _ensure_sim_ball()
+	if ball.get_backend_name() == "Unavailable":
+		compare = false
+		use_native = false
+		return _reference_shot(start, target, ticks, spin, serve)
 	var direction := 1 if start.z < 0.0 else -1
 	var setup := _build_tuned_params(start, target, ticks, spin)
 	var launch_params = setup.params
@@ -299,3 +303,79 @@ func _evaluate_tennis_rules(ball: Node, direction: int, serve: bool, launch_spee
 				break
 
 	return out
+# RallyOnSim.NewReferenceFlight in metres at the original fixed 60 Hz.
+# Without the optional native library, aim and playback share this integrator.
+class ReferenceFlight:
+	var position: Vector3
+	var velocity: Vector3
+	var rpm: Vector3
+
+	func _init(start: Vector3, speed: Vector3, axis: Vector3):
+		position = start
+		velocity = speed
+		rpm = axis
+
+	func tick():
+		var drag := -velocity * velocity.length()
+		velocity += (drag * 0.045 + Vector3.DOWN * 9.8) / 60.0
+		if rpm.length_squared() > 10000:
+			velocity += rpm.cross(drag) * (0.00001 / 60.0)
+			rpm *= 0.98
+		position += velocity / 60.0
+
+	func bounce():
+		var transfer := velocity.cross(Vector3.UP) * 81.6
+		var slip := Vector3.UP.cross(rpm - transfer)
+		velocity.y *= -1
+		velocity = velocity * 0.85 - Vector3.UP * velocity.y * 0.015 + slip * 0.00232
+		rpm = rpm * 0.2 + transfer
+
+func _reference_shot(start: Vector3, target: Vector3, ticks: int, spin: float, serve: bool) -> Dictionary:
+	var direction := 1 if start.z < 0 else -1
+	var t := ticks / HZ
+	var speed := (target - start) / t * 1.6 + Vector3.UP * 4.9 * t
+	var axis := Vector3.RIGHT * direction * spin
+	for iteration in 9:
+		var test := ReferenceFlight.new(start, speed, axis)
+		for frame in ticks: test.tick()
+		speed += (target - test.position) * (1.55 / t)
+	var flight := ReferenceFlight.new(start, speed, axis)
+	var path := PackedVector3Array([start])
+	var result := "WINNER"
+	var tape := false
+	var land := -1
+	var contact := -1
+	for frame in range(1, 260):
+		var old := flight.position
+		flight.tick()
+		var pt := flight.position
+		if old.z * direction < 0 and pt.z * direction >= 0:
+			var at_net := old.lerp(pt, -old.z / (pt.z - old.z))
+			var height := 0.914 + 0.156 * absf(at_net.x) / 6.325
+			if at_net.y < height - R:
+				result = "NET"
+				path.append(at_net)
+				break
+			if at_net.y <= height + R:
+				tape = true
+				flight.velocity *= 0.82
+				flight.velocity.y = 1.1
+		if pt.y <= R + 0.0002 and flight.velocity.y < 0:
+			pt = old.lerp(pt, clampf((old.y - R) / (old.y - pt.y), 0, 1))
+			pt.y = R
+			path.append(pt)
+			if land >= 0: break
+			land = frame
+			if not inside(pt, direction, serve):
+				result = "OUT"
+				break
+			if serve and tape:
+				result = "LET"
+				break
+			flight.position = pt
+			flight.bounce()
+		else:
+			path.append(pt)
+			if land >= 0 and contact < 0 and frame >= land + 8 and (pt.y >= 0.76 or pt.y <= old.y or absf(pt.z) > 12.6):
+				contact = frame
+	return {"path":path, "land":land, "contact":contact, "speed":roundi(speed.length() * 3.6), "result":result, "native":false}

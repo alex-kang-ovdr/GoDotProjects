@@ -14,7 +14,7 @@ var clock := 0.0
 func snapshot(game) -> Dictionary:
 	var poses := []
 	for p in game.athletes:
-		poses.append([p.body.position,p.body.playback.get_current_node(),p.body.playback.get_current_play_position()])
+		poses.append([p.body.position,p.body.state,p.pose_time()])
 	return {"ball":game.court.ball.position,"poses":poses}
 
 func record(game):
@@ -45,6 +45,9 @@ func display(game):
 		var p = game.athletes[i]
 		var pose: Array = frame.poses[i]
 		p.body.position = pose[0]
+		if p.contact:
+			p.contact.sample(pose[1],pose[2])
+			continue
 		var player: AnimationPlayer = p.body.get_node("AnimationPlayer")
 		if player.has_animation(pose[1]):
 			if player.assigned_animation!=pose[1]: player.play(pose[1])
@@ -71,6 +74,9 @@ func stop(game):
 	for i in 2:
 		var p = game.athletes[i]
 		p.body.position = saved.poses[i][0]
+		if p.contact:
+			p.contact.sample(p.body.state,p.elapsed)
+			continue
 		p.body.get_node("AnimationPlayer").stop(true)
 		p.body.tree.advance(0)
 	game.court.show_ball(saved.ball,game.shot.path if game.phase=="FLIGHT" else PackedVector3Array(),game.timer if game.phase=="FLIGHT" else 0)

@@ -60,6 +60,31 @@ el('full').onclick=async()=>{
 };
 canvas.oncontextmenu=e=>e.preventDefault();
 canvas.addEventListener('pointerdown',()=>canvas.focus({preventScroll:true}));
+const samples=[];
+const number = value => Number.isFinite(value) ? value.toLocaleString('ko-KR') : '—';
+function plot(){
+  const recent=samples.map(s=>s.ms);
+  const max=Math.max(0,...recent);
+  const ceiling=Math.max(33.34,max);
+  const end=performance.now();
+  const points=samples.map(s=>[900-(end-s.t)*.06,100-s.ms*96/ceiling]);
+  const path=points.length?'M'+points.join(' L'):'';
+  el('line').setAttribute('d',path);
+  el('area').setAttribute('d',path?path+' V100 H'+points[0][0]+' Z':'');
+  el('range').textContent=recent.length?'평균 '+(recent.reduce((a,b)=>a+b,0)/recent.length).toFixed(1)+'  /  최대 '+max.toFixed(1):'';
+}
+el('reset-chart').onclick=()=>{samples.length=0;plot()};
+function profile(s){
+  const t=performance.now();
+  if(Number.isFinite(s.frame_ms) && s.frame_ms>=0) samples.push({t,ms:s.frame_ms});
+  while(samples.length && t-samples[0].t>15000)samples.shift();
+  el('rate').textContent=number(s.fps)+' FPS';
+  el('frame').textContent=Number.isFinite(s.frame_ms)?s.frame_ms.toFixed(2)+' ms':'—';
+  el('calls').textContent=number(s.draw_calls);
+  el('primitives').textContent=number(s.primitives);
+  el('cloth').textContent=s.cloth?'C++ / WASM':'비활성';
+  if(!el('profile').hidden)plot();
+}
 window.rallyOn={
   fail,
   connectGame(fn){
@@ -70,6 +95,8 @@ window.rallyOn={
   },
   update(raw){
     const s=JSON.parse(raw);
+    profile(s);
+    el('names').textContent=[s.character,s.opponent].join(' / ');
     const replay=s.replay>=0;
     el('stage').dataset.replay=String(replay);
     el('playhead').textContent=replay?((s.replay+1)+' / '+s.frames+' 틱'):(s.frames?'재생 가능 · '+(s.frames/60).toFixed(1)+'초':'첫 서브 후 재생 가능');
@@ -89,6 +116,11 @@ window.rallyOn={
     for(const b of controls){
       const key=b.dataset.cmd;
       if(b.hasAttribute('aria-pressed'))b.setAttribute('aria-pressed',String(s[key]));
+      if(key.startsWith('char')){
+        b.classList.toggle('active',s.character===b.textContent);
+        b.disabled=replay||s.phase!=='READY'||!!s.drill||(!s.tenReady&&['char4','char5'].includes(key));
+        continue;
+      }
       const rate={slow:.5,normal:1,fast:2}[key];
       if(rate)b.classList.toggle('active',s.rate===rate);
       const camera=['baseline','low','top','impact'].includes(key);
@@ -123,11 +155,11 @@ async function launch(){
     const ok=window.BallSimulatorWasm&&await window.BallSimulatorWasm.init('ball_simulator.wasm');
     if(!ok)notify('BallSimulator Wasm 로드 실패');
   }catch(e){notify('BallSimulator Wasm 로드 실패');console.warn(e)}
-  const sizes=await Promise.all(['godot.wasm','godot.pck'].map(async name=>{
+  const sizes=await Promise.all(['game.wasm','game.pck'].map(async name=>{
     const response=await fetch(name,{method:'HEAD'});
     return [name,Number(response.headers.get('Content-Length'))||0];
   }));
-  const engine=new Engine({fileSizes:Object.fromEntries(sizes),canvas,executable:'godot',canvasResizePolicy:0,focusCanvas:true,
+  const engine=new Engine({fileSizes:Object.fromEntries(sizes),canvas,executable:'game',gdextensionLibs:['ezcloth_sheet.wasm'],canvasResizePolicy:0,focusCanvas:true,
 
     onProgress:(done,total)=>{
       if(total>0){

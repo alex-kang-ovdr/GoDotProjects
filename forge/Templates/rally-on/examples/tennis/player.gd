@@ -13,6 +13,26 @@ const ACCELERATION = 24.0
 const DECELERATION = 36.0
 const TURN_ANGLE = deg_to_rad(130.0)
 const Graph = preload("res://runtime/motion_graph.gd")
+const CONTACT_GRAPH = "res://Maps/Contact66.json"
+const ContactActor = preload("res://addons/motion_studio/contact_actor.gd")
+var contact: ContactActor
+var character := "Classic"
+var motion := {}
+var elapsed := 0.0
+var peak := 0.0
+var stride := "Ready"
+
+func select_character(id: String):
+	character = id
+	var source := "GrayChan" if id.begins_with("TEN_") else id
+	motion = JSON.parse_string(FileAccess.get_file_as_string(CONTACT_GRAPH)).characters[source]
+	contact.setup(id)
+	elapsed = 0.0
+	contact.sample(body.state, elapsed)
+
+func pose_time() -> float:
+	return elapsed if contact else body.playback.get_current_play_position()
+
 var velocity := Vector3.ZERO
 var racket_bone: int
 var hand_bone: int
@@ -26,6 +46,16 @@ var impact_time := 0.0
 
 func create(world: Node3D, sign_z: int) -> String:
 	side = sign_z
+	if FileAccess.file_exists("res://.local-assets/Contact66/mesh.js"):
+		for file in [CONTACT_GRAPH, "res://.local-assets/Contact66/tracks.js", "res://.local-assets/Contact66/rotation.js"]:
+			if not FileAccess.file_exists(file): return "Missing motion data: " + file
+		contact = ContactActor.new()
+		body = contact
+		world.add_child(body)
+		body.rotation.y = PI if side < 0 else 0.0
+		if ContactActor.TenPlayer.available(): select_character("TEN_02" if side > 0 else "TEN_03")
+		else: select_character("GrayChan" if side > 0 else "Kano")
+		return ""
 	var history := preload("res://addons/motion_studio/map_history.gd").new()
 	var err := history.read_file("RallyPlayer.json")
 	if err: return err
@@ -76,10 +106,26 @@ func configure_appearance():
 	head = Court.racket(rig,"ff6537" if side<0 else Court.LIME)
 
 func hand_position() -> Vector3:
+	if contact: return contact.hand_position()
 	return (rig.global_transform*rig.get_bone_global_pose(hand_bone)).origin
 
 func play(id: String):
 	if id == body.state: return
+	if contact:
+		if not motion.events.has("Play" + id):
+			push_error("Missing Contact66 event: " + id)
+			return
+		body.state = motion.events["Play" + id]
+		contact.begin_transition(motion.states[body.state].blend_in)
+		elapsed = motion.states[body.state].start_time
+		clock = 1.0
+		ticks_left = 0
+		contact.sample(body.state, elapsed, true, false)
+		return
+	if not body.graph.nodes.has(id):
+		if id.begins_with("Smash"): id = "Smash"
+		elif id.begins_with("Volley") or id.begins_with("HalfVolley") or id.begins_with("Dive"): id = "Forehand"
+		else: id = "Ready"
 	var edge := Graph.evaluate(body.graph,body.state,{"event":"Play"+id})
 	if edge.is_empty(): return
 	body.state = edge.to
@@ -94,13 +140,28 @@ func swing_at(id: String, ticks: int, sample: float):
 	impact_time = sample/HZ
 
 func racket_center() -> Vector3:
+	if contact: return contact.racket_center()
 	return (rig.global_transform*rig.get_bone_global_pose(racket_bone))*head.position
 
 func advance():
+	if contact:
+		var clip: Dictionary = motion.states[body.state]
+		if ticks_left > 0:
+			elapsed += maxf(0, impact_time - elapsed) / ticks_left
+			ticks_left -= 1
+		else:
+			elapsed += clock * clip.rate / HZ
+		if clip.loop:
+			if elapsed >= clip.duration: contact.begin_transition(0)
+			elapsed = fposmod(elapsed, clip.duration)
+		elif clip.to != "" and elapsed >= clip.after and ticks_left == 0:
+			play(clip.to)
+		contact.sample(body.state, elapsed, true)
+		return
 	if ticks_left>0:
 		# 전이 첫 틱이 블렌딩에 소비되어도 타점에서 원본 자세에 도달하도록 보정한다.
-		var elapsed: float = body.playback.get_current_play_position() if body.playback.get_current_node()==body.state else 0.0
-		body.tree.advance(maxf(0,impact_time-elapsed)/ticks_left)
+		var previous: float = body.playback.get_current_play_position() if body.playback.get_current_node()==body.state else 0.0
+		body.tree.advance(maxf(0,impact_time-previous)/ticks_left)
 		ticks_left -= 1
 	else: body.tree.advance(clock/HZ)
 	var end: bool = body.playback.get_current_play_position() >= body.playback.get_current_length()-0.001
@@ -113,6 +174,7 @@ func advance():
 
 # 자동 이동은 타점까지 남은 시간으로 보폭을 고른다. 수동 이동은 달리기를 사용한다.
 func move_to(goal: Vector3, limit: float, animate: bool, ticks := -1):
+	var before := velocity
 	var offset: Vector3 = goal-body.position
 	var distance := offset.length()
 	var direction := offset.normalized()
@@ -147,7 +209,7 @@ func move_to(goal: Vector3, limit: float, animate: bool, ticks := -1):
 		velocity = Vector3.ZERO
 	else:
 		body.position += velocity/HZ
-	if animate: update_stride()
+	if animate: update_stride(before, offset, limit, ticks)
 
 func manual_move(input: Vector3, animate: bool):
 	if input.is_zero_approx():
@@ -158,12 +220,38 @@ func manual_move(input: Vector3, animate: bool):
 		move_to(body.position+input.normalized(),RUN,animate)
 	body.position = body.position.clamp(Vector3(-6.8,0,1),Vector3(6.8,0,16))
 
-func update_stride():
+func update_stride(before := Vector3.ZERO, offset := Vector3.ZERO, limit := 0.0, ticks := -1):
 	var local := velocity*side
 	var speed := local.length()
 	var state := "Ready"
 	if speed>.12:
 		if absf(local.x)>absf(local.z): state = "Right" if local.x>0 else "Left"
 		else: state = "Back" if local.z>0 else "Forward"
+	if contact:
+		peak = maxf(peak, before.length())
+		var prior := stride
+		stride = state
+		if body.state.begins_with("Turn") and elapsed < .28: return
+		if body.state.begins_with("Stop") and state == "Ready": return
+		var turning := before.length() > .3 and offset.length() > .1 and before.angle_to(offset) > TURN_ANGLE
+		if prior != "Ready" and (turning or state == "Ready"):
+			var gait := "Rush" if peak > RUN else ("Run" if peak > STEP else "Step")
+			peak = 0.0
+			if turning:
+				var target := offset * side
+				var required := offset.length() * HZ / maxi(1,ticks) if ticks >= 0 else 0.0
+				if absf(target.x) > absf(target.z):
+					prior = "Right" if target.x > 0 else "Left"
+					if limit >= RUN and (required >= RUN*.75 or offset.length() >= RUSH_STOP): gait = "Rush"
+				else:
+					prior = "Back" if target.z > 0 else "Forward"
+					if gait == "Rush": gait = "Run"
+					if prior == "Back" and required <= STEP*.4 and before.length() <= STEP+.01: gait = "Step"
+			else:
+				if gait == "Rush" and before.z*side > absf(before.x)*.45: prior = "Back"
+				if prior == "Forward" and gait == "Run": gait = "Step"
+				if prior == "Back" and gait != "Step": prior += "L" if body.position.x*side < 0 else "R"
+			play(("Turn" if turning else "Stop") + gait + prior)
+			return
 	play(state)
 	clock = clampf(speed/RUN,.7,1.2) if state!="Ready" else 1.0
