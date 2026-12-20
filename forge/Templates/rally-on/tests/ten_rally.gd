@@ -8,6 +8,10 @@ func run():
 	root.add_child(game)
 	game.set_physics_process(false)
 	game.cpu.seed = 18047
+	if game.athletes[0].character != "TEN_02" or game.athletes[1].character != "TEN_03":
+		game.athletes[0].select_character("TEN_02")
+		game.athletes[1].select_character("TEN_03")
+		game.update_serve()
 	var peak := {}
 	var states := {}
 	var longest := 0

@@ -2,18 +2,27 @@
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 import os
+import re
 from urllib.parse import urlsplit
 
+SAFE_NM_CLIP = re.compile(r"^/nm/clips/[A-Za-z0-9_.-]+\.json$")
+ALLOWED_PATHS = {
+    "/index.html","/page.js","/style.css","/LICENSE.txt","/game.js",
+    "/game.side.wasm","/ezcloth_sheet.wasm","/game.wasm","/game.pck",
+    "/game.audio.worklet.js","/game.audio.position.worklet.js",
+    "/ball_simulator.wasm","/ball_simulator_wasm_bridge.js",
+    "/nm/eve_web.glb","/nm/tachy_web.glb","/nm/motions_manifest.json",
+}
+
 class Handler(SimpleHTTPRequestHandler):
-    extensions_map = {**SimpleHTTPRequestHandler.extensions_map, ".wasm":"application/wasm", ".pck":"application/octet-stream", ".js":"text/javascript"}
+    extensions_map = {**SimpleHTTPRequestHandler.extensions_map, ".wasm":"application/wasm", ".pck":"application/octet-stream", ".js":"text/javascript", ".glb":"model/gltf-binary", ".json":"application/json"}
 
     def send_head(self):
         name = urlsplit(self.path).path
         if name == "/":
             name = "/index.html"
-        if name not in {"/index.html","/page.js","/style.css","/LICENSE.txt","/game.js",
-                        "/game.side.wasm","/ezcloth_sheet.wasm","/game.wasm","/game.pck","/game.audio.worklet.js","/game.audio.position.worklet.js",
-                        "/ball_simulator.wasm","/ball_simulator_wasm_bridge.js"}:
+        is_nm_clip = ".." not in name and bool(SAFE_NM_CLIP.match(name))
+        if name not in ALLOWED_PATHS and not is_nm_clip:
             self.send_error(404)
             return None
         path = Path(name[1:])

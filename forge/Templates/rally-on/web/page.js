@@ -2,8 +2,9 @@
 const el = id => document.getElementById(id);
 const controls = [...document.querySelectorAll('[data-cmd]')];
 const tabs = [...document.querySelectorAll('[role=tab]')];
+const nmClipSelect = el('nm-clip');
 const canvas = el('game');
-let command, messageTimer;
+let command, messageTimer, nmClipsKey = '';
 const phases = {READY:'서브 대기', TOSS:'서브', FLIGHT:'랠리', BREAK:'포인트 종료', MATCH:'경기 종료'};
 function setIcon(id,icon,label){
   const b=document.querySelector('[data-cmd="'+id+'"]');
@@ -24,6 +25,15 @@ function fail(text){
   el('live').className='live wait';
   el('live').lastElementChild.textContent='실행 오류';
   controls.forEach(b=>b.disabled=true);
+  if(nmClipSelect)nmClipSelect.disabled=true;
+}
+if(nmClipSelect){
+  nmClipSelect.onchange=()=>{
+    if(!command)return;
+    canvas.focus({preventScroll:true});
+    const v=nmClipSelect.value;
+    command(v?'nm_clip:'+v:'nm_stop');
+  };
 }
 el('retry').onclick=()=>location.reload();
 for(const tab of tabs){
@@ -82,7 +92,7 @@ function profile(s){
   el('frame').textContent=Number.isFinite(s.frame_ms)?s.frame_ms.toFixed(2)+' ms':'—';
   el('calls').textContent=number(s.draw_calls);
   el('primitives').textContent=number(s.primitives);
-  el('cloth').textContent=s.cloth?'C++ / WASM':'비활성';
+  el('cloth').textContent=s.nmClothActive&&s.cloth?'NM 10-Chain + WASM':(s.nmClothActive?'NM 10-Chain · '+Number(s.nmHairMs||0).toFixed(1)+' ms':(s.cloth?'C++ / WASM':'비활성'));
   if(!el('profile').hidden)plot();
 }
 window.rallyOn={
@@ -113,22 +123,59 @@ window.rallyOn={
     el('stats').textContent=s.speed+' km/h · '+s.rally;
     setIcon('pause',s.paused?'resume':'pause',s.paused?'계속하기 (P)':'일시 정지 (P)');
     setIcon('sound',s.sound?'volume':'mute',s.sound?'소리 끄기':'소리 켜기');
+    if(nmClipSelect && Array.isArray(s.nmClips)){
+      const key=s.nmClips.join('|');
+      if(key!==nmClipsKey){
+        nmClipsKey=key;
+        const placeholder=document.createElement('option');
+        placeholder.value='';
+        placeholder.textContent='클립 선택 ('+s.nmClips.length+'종)…';
+        nmClipSelect.replaceChildren(placeholder,...s.nmClips.map(name=>{
+          const opt=document.createElement('option');
+          opt.value=name;
+          opt.textContent=name;
+          return opt;
+        }));
+      }
+      if(document.activeElement!==nmClipSelect){
+        nmClipSelect.value=s.nmActiveClip||'';
+      }
+      nmClipSelect.disabled=replay||s.phase!=='READY'||!!s.drill||!s.nmReady||!s.nmClips.length;
+    }
+    if(el('nm-status')){
+      el('nm-status').textContent=s.nmStatus||(s.nmActiveClip?'재생 중: '+s.nmActiveClip+' · '+Number(s.nmHairMs||0).toFixed(1)+' ms':(s.nmReady?'Eve · Tachy · EzCloth 준비 완료':'NM 에셋 로딩 대기 중'));
+    }
     for(const b of controls){
       const key=b.dataset.cmd;
       if(b.hasAttribute('aria-pressed'))b.setAttribute('aria-pressed',String(s[key]));
       if(key.startsWith('char')){
         b.classList.toggle('active',s.character===b.textContent);
-        b.disabled=replay||s.phase!=='READY'||!!s.drill||(!s.tenReady&&['char4','char5'].includes(key));
+        const charBlocked=(!s.tenReady&&['char4','char5'].includes(key))||(!s.nmEveReady&&key==='char6')||(!s.nmTachyReady&&key==='char7');
+        b.disabled=replay||s.phase!=='READY'||!!s.drill||charBlocked;
+        continue;
+      }
+      if(key.startsWith('nm_preset:')){
+        b.classList.toggle('active',s.nmHairPreset===key.slice(10));
+        b.disabled=replay||!!s.drill||!s.nmReady;
+        continue;
+      }
+      if(key==='nm_stop'){
+        b.disabled=replay||s.phase!=='READY'||!!s.drill||!s.nmActiveClip;
         continue;
       }
       const rate={slow:.5,normal:1,fast:2}[key];
       if(rate)b.classList.toggle('active',s.rate===rate);
       const camera=['baseline','low','top','impact'].includes(key);
+      const zoomCmd=['zoom_out','zoom_default','zoom_in'].includes(key);
       const skill=['power','slice','lob','smash'].includes(key);
       if(camera)b.classList.toggle('active',key===s.view);
+      if(zoomCmd){
+        const z=Number(s.zoom??1);
+        b.classList.toggle('active',(key==='zoom_out'&&z<=0.92)||(key==='zoom_default'&&z>0.92&&z<1.10)||(key==='zoom_in'&&z>=1.10));
+      }
       if(skill)b.classList.toggle('active',key===s.drill);
       if(['native','reference'].includes(key))b.classList.toggle('active',s.native===(key==='native'));
-      b.disabled=replay?!camera&&!['step','pause','replay','live','restart'].includes(key):
+      b.disabled=replay?!camera&&!zoomCmd&&!['step','pause','replay','live','restart'].includes(key):
         ((s.phase==='MATCH'&&(skill||['cpu','point','step','pause'].includes(key)))||
          (key==='replay'&&!s.frames)||(key==='live'&&!s.drill)||
          (!s.nativeReady&&['compare','native'].includes(key))||

@@ -1,7 +1,13 @@
 ﻿extends Node3D
 
 const TenPlayer = preload("ten_player.gd")
+const NmPlayer = preload("res://addons/motion_studio_nm/nm_player.gd")
 var ten: TenPlayer
+var nm: NmPlayer
+var nm_clip := ""
+var nm_clip_time := 0.0
+var nm_preview_yaw := 0.0
+var _racket_node: MeshInstance3D
 var state := "Ready"
 
 # Contact66 exports component-space joints in centimetres, +Y forward, +Z up.
@@ -35,6 +41,12 @@ func setup(character: String) -> void:
 	if ten:
 		ten.free()
 		ten = null
+	if nm:
+		nm.free()
+		nm = null
+	nm_clip = ""
+	nm_clip_time = 0.0
+	var want_nm := ""
 	if character in ["TEN_02","TEN_03"]:
 		ten = TenPlayer.new()
 		add_child(ten)
@@ -42,6 +54,9 @@ func setup(character: String) -> void:
 			push_error("Failed to load " + character)
 			ten.free()
 			ten = null
+		character = "GrayChan"
+	elif character in ["Eve","Tachy"]:
+		want_nm = character
 		character = "GrayChan"
 	var model: Dictionary = _read("mesh")[character]
 	var motion: Dictionary = _read("rotation")[character]
@@ -64,14 +79,22 @@ func setup(character: String) -> void:
 		var rest := Transform3D(Basis.IDENTITY, _point(motion.bind[i]))
 		_rig.set_bone_rest(i, rest)
 		skin.add_bind(i, rest.inverse())
+	if want_nm != "":
+		nm = NmPlayer.new()
+		add_child(nm)
+		if not nm.configure(want_nm, _rig):
+			push_error("Failed to load " + want_nm)
+			nm.free()
+			nm = null
 	var body := MeshInstance3D.new()
-	var key := "Racket" if ten else character
+	var key := "Racket" if (ten or nm) else character
 	if not _meshes.has(key):
-		_meshes[key] = _build_mesh(model, character, ten != null)
+		_meshes[key] = _build_mesh(model, character, ten != null or nm != null)
 	body.mesh = _meshes[key]
 	body.skin = skin
 	body.skeleton = NodePath("..")
 	body.custom_aabb = AABB(Vector3(-3,-1,-3), Vector3(6,5,6))
+	_racket_node = body
 	_rig.add_child(body)
 	sample("Ready", 0.0)
 
@@ -112,6 +135,22 @@ func sample(state: String, time_seconds: float, blend := false, simulate := true
 
 	if ten and simulate and not ten.pose(_rig, not blend):
 		push_error("TEN pose simulation failed")
+	if nm and simulate:
+		if nm_clip != "":
+			if _racket_node:
+				_racket_node.visible = false
+			if not nm.pose_nm_clip(nm_clip, nm_clip_time, 1.0 / FPS, not blend, nm_preview_yaw):
+				push_error("NM clip pose failed: " + nm_clip)
+		else:
+			if _racket_node:
+				_racket_node.visible = true
+			if not nm.pose_contact66(_rig, not blend, 1.0 / FPS):
+				push_error("NM retarget simulation failed")
+			else:
+				# Snap visual racket handle to Eve/Tachy closed right fist; _hand remains invariant for physics.
+				_rig.set_bone_pose_position(HAND, nm.racket_j8_actor_pos(_hand.basis))
+	elif _racket_node:
+		_racket_node.visible = true
 
 static func _rotation(bytes: PackedByteArray, frame: int, joint: int) -> Quaternion:
 	var offset := (frame * 15 + joint) * 18

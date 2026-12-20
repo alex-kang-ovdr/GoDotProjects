@@ -47,7 +47,7 @@
 </div>
 <div role="tabpanel" id="cheats" aria-labelledby="c-tab">
 
-<div class="group wide"><h2>선수 선택 <small>서브 대기 중 변경 가능</small></h2><div class="players"><button data-cmd="char4">TEN_02</button><button data-cmd="char5">TEN_03</button><button data-cmd="char1">GrayChan</button><button data-cmd="char2">Kano</button><button data-cmd="char3">ODA</button></div></div>
+<div class="group wide"><h2>선수 선택 <small>서브 대기 중 변경 가능</small></h2><div class="players"><button data-cmd="char6">Eve</button><button data-cmd="char7">Tachy</button><button data-cmd="char4">TEN_02</button><button data-cmd="char5">TEN_03</button><button data-cmd="char1">GrayChan</button><button data-cmd="char2">Kano</button><button data-cmd="char3">ODA</button></div></div>
 <div class="group"><h2>플레이 보조</h2><div><button data-cmd="assist" aria-pressed="false">자동 이동</button><button data-cmd="auto" aria-pressed="false">자동 타격</button></div></div>
 <div class="group"><h2>게임 속도</h2><div class="seg"><button data-cmd="slow">0.5×</button><button data-cmd="normal">1×</button><button data-cmd="fast">2×</button></div></div>
 <div class="group"><h2>점수 조작</h2><div><button data-cmd="point">플레이어 <em>+1</em></button><button data-cmd="cpu">CPU <em>+1</em></button></div></div>
@@ -55,6 +55,7 @@
 <div class="group wide"><h2>상황 재현</h2><div><button data-cmd="second">두 번째 서브</button><button data-cmd="deuce">듀스</button><button data-cmd="matchpoint">매치 포인트</button></div></div>
 <div class="group wide"><h2>스킬 테스트 · 점수 유지</h2><div><button data-cmd="power">파워샷</button><button data-cmd="slice">슬라이스</button><button data-cmd="lob">로브</button><button data-cmd="smash">스매시</button></div><output id="feedback" aria-live="polite"></output></div>
 <div class="group wide"><h2>하이라이트 · 최근 6초</h2><div><button data-cmd="replay">0.5× 재생</button><button data-cmd="step">1틱</button><button data-cmd="live">복귀</button></div><output id="playhead"></output></div>
+<div class="group wide"><h2>NM 모션스튜디오 <small>41 클립 · EzCloth 10체인</small></h2><div><select id="nm-clip" aria-label="NM 모션 클립" disabled><option value="">클립 선택 (41종)…</option></select><button data-cmd="nm_stop">테니스 복귀</button></div><div class="seg" style="margin-top:8px"><button data-cmd="nm_preset:Natural">Natural</button><button data-cmd="nm_preset:Silky">Silky</button><button data-cmd="nm_preset:Free Flow">Free Flow</button><button data-cmd="nm_preset:Wind Test">Wind Test</button></div><output id="nm-status" aria-live="polite"></output></div>
 </div>
 <div role="tabpanel" id="debug" aria-labelledby="d-tab" hidden>
 <div class="metrics">
@@ -66,6 +67,7 @@
 </div>
 <div class="group"><h2>화면 표시</h2><div><button data-cmd="hud" aria-pressed="true">HUD</button><button data-cmd="step" title="한 틱 진행 후 일시 정지"><svg><use href="#step"/></svg>1틱</button></div></div>
 <div class="group wide"><h2>카메라</h2><div class="seg"><button data-cmd="baseline">기본</button><button data-cmd="low">로우</button><button data-cmd="top">전체</button><button data-cmd="impact">타점</button></div></div>
+<div class="group"><h2>카메라 줌</h2><div class="seg"><button data-cmd="zoom_out">넓게</button><button data-cmd="zoom_default">기본</button><button data-cmd="zoom_in">확대</button></div></div>
 <div class="group"><h2>경기 규칙 · 모션</h2><div><button class="primary" data-cmd="test"><svg><use href="#resume"/></svg>테스트 실행</button><output id="summary" aria-live="polite">6개 항목</output></div></div>
 <div class="group wide"><h2>BallSimulator 마찰 솔버 · B 키</h2><div class="seg"><button data-cmd="reference">A 기본 마찰</button><button data-cmd="native">B 입자 솔버</button></div></div>
 <div class="group wide"><h2>동일 발사 조건 · A/B 솔버 비교</h2><div><button data-cmd="compare" aria-pressed="false">A/B 비교</button><button data-cmd="trace" aria-pressed="false">예상 궤적</button></div></div>

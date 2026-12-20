@@ -24,7 +24,7 @@ var stride := "Ready"
 
 func select_character(id: String):
 	character = id
-	var source := "GrayChan" if id.begins_with("TEN_") else id
+	var source := "GrayChan" if (id.begins_with("TEN_") or id in ["Eve", "Tachy"]) else id
 	motion = JSON.parse_string(FileAccess.get_file_as_string(CONTACT_GRAPH)).characters[source]
 	contact.setup(id)
 	elapsed = 0.0
@@ -53,7 +53,8 @@ func create(world: Node3D, sign_z: int) -> String:
 		body = contact
 		world.add_child(body)
 		body.rotation.y = PI if side < 0 else 0.0
-		if ContactActor.TenPlayer.available(): select_character("TEN_02" if side > 0 else "TEN_03")
+		if ContactActor.NmPlayer.available(): select_character("Eve" if side > 0 else "Tachy")
+		elif ContactActor.TenPlayer.available(): select_character("TEN_02" if side > 0 else "TEN_03")
 		else: select_character("GrayChan" if side > 0 else "Kano")
 		return ""
 	var history := preload("res://addons/motion_studio/map_history.gd").new()
@@ -145,6 +146,11 @@ func racket_center() -> Vector3:
 
 func advance():
 	if contact:
+		if contact.nm and contact.nm_clip != "":
+			var nm_dur: float = ContactActor.NmPlayer.get_motions().duration(contact.nm_clip)
+			contact.nm_clip_time = fposmod(contact.nm_clip_time + clock / HZ, maxf(0.033, nm_dur))
+			contact.sample(body.state, elapsed, true)
+			return
 		var clip: Dictionary = motion.states[body.state]
 		if ticks_left > 0:
 			elapsed += maxf(0, impact_time - elapsed) / ticks_left

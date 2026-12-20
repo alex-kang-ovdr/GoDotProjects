@@ -74,11 +74,17 @@ func _draw():
 	if game.grade != "": label(cx,h-103,game.grade.to_upper(),20,LIME,true)
 	if w>=1000 and game.has_method("command"):
 		var has_ten: bool = game.athletes[0].contact != null and game.athletes[0].contact.TenPlayer.available()
-		panel(24,151,239,79 if has_ten else 55)
+		var has_nm: bool = game.athletes[0].contact != null and game.athletes[0].contact.NmPlayer.available()
+		var panel_h := 55 + (24 if has_ten else 0) + (22 if has_nm else 0)
+		panel(24,151,239,panel_h)
 		label(40,173,"1  GrayChan    2  Kano    3  ODA" if game.phase=="READY" else game.athletes[0].body.state,14)
 		label(40,194,"T   AUTO HIT  "+("ON" if game.auto_hit else "OFF")+"      H   REPLAY",13,SOFT)
+		var next_y := 216
 		if has_ten:
-			label(40,216,"4  TEN_02    5  TEN_03    ezCloth",13,LIME)
+			label(40,next_y,"4  TEN_02    5  TEN_03    ezCloth",13,LIME)
+			next_y += 22
+		if has_nm:
+			label(40,next_y,"6  Eve    7  Tachy    NM EzCloth",13,LIME)
 	if w>=1000:
 		panel(24,h-71,208,42)
 		label(39,h-44,"M   AUTO MOVE   "+("ON" if game.assist else "OFF"),14,LIME)

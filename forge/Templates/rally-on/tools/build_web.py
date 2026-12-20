@@ -35,3 +35,22 @@ for name in ["ball_simulator.wasm","ball_simulator_wasm_bridge.js"]:
 for name in ["game.js","game.wasm","game.pck","game.side.wasm","ezcloth_sheet.wasm"]:
     with (out/name).open("rb") as raw, gzip.open(out/(name+".gz"),"wb",compresslevel=5) as compressed:
         shutil.copyfileobj(raw,compressed)
+
+nm_dir = root / ".local-assets/NM"
+if (nm_dir / "manifest.json").is_file():
+    nm_out = out / "nm"
+    nm_clips_out = nm_out / "clips"
+    nm_clips_out.mkdir(parents=True, exist_ok=True)
+    for name in ["eve_web.glb", "tachy_web.glb"]:
+        src = nm_dir / name
+        if src.is_file():
+            shutil.copyfile(src, nm_out / name)
+    manifest_out = nm_out / "motions_manifest.json"
+    shutil.copyfile(nm_dir / "manifest.json", manifest_out)
+    with manifest_out.open("rb") as raw, gzip.open(nm_out / "motions_manifest.json.gz", "wb", compresslevel=5) as compressed:
+        shutil.copyfileobj(raw, compressed)
+    for clip_src in sorted((nm_dir / "clips").glob("*.json")):
+        clip_dst = nm_clips_out / clip_src.name
+        shutil.copyfile(clip_src, clip_dst)
+        with clip_dst.open("rb") as raw, gzip.open(nm_clips_out / (clip_src.name + ".gz"), "wb", compresslevel=5) as compressed:
+            shutil.copyfileobj(raw, compressed)

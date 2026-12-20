@@ -5,3 +5,4 @@
 /addons/motion_studio_ezcloth/bin/*.dll
 /addons/motion_studio_ezcloth/bin/*.wasm
 /addons/motion_studio_ezcloth/bin/build.json
+/.local-assets/NM/

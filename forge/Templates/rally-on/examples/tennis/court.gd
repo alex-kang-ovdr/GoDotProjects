@@ -1,6 +1,7 @@
 extends Node3D
 
 var view := "baseline"
+var zoom := 1.0
 var camera := Camera3D.new()
 var ball: MeshInstance3D
 var shadow: MeshInstance3D
@@ -172,11 +173,11 @@ func _ready():
 	env.ambient_light_color = Color("e2edff")
 	env.ambient_light_energy = 0.57
 	camera.environment = env
-	camera.position = Vector3(0,10.6,26.9)
-	camera.fov = 33.5
+	camera.position = Vector3(0,5.4,22.5)
+	camera.fov = 29.0
 	get_viewport().msaa_3d = Viewport.MSAA_4X
 	add_child(camera)
-	camera.look_at(Vector3(0,0,6.1))
+	camera.look_at(Vector3(0,0.35,5.8))
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-51,-39,0)
 	sun.light_color = Color("fff4e5")
@@ -231,25 +232,28 @@ func show_ball(pos: Vector3,path: PackedVector3Array,index: int):
 
 func follow(player: Vector3, cut := false):
 	var weight := 1.0 if cut else .1
-	var x := lerpf(camera.position.x,player.x*.32,1.0 if cut else .065)
-	var z := 26.4+maxf(0,player.z-12.1)*1.24
-	var eye := Vector3(x,10.6,z)
-	var focus := Vector3(x*.42,0,6.1)
-	var fov := 33.5
+	var z_clamped := clampf(zoom, 0.70, 1.40)
+	var x := lerpf(camera.position.x,player.x*.40,1.0 if cut else .08)
+	var z := 22.0+maxf(0,player.z-12.1)*1.18
+	var height_shift := (1.0 - z_clamped) * 3.0
+	var eye := Vector3(x,clampf(5.4+height_shift,3.8,7.6),z)
+	var focus := Vector3(x*.46,0.35,5.8)
+	var fov := 29.0
 	match view:
 		"low":
-			eye = Vector3(player.x*.65,4.0,player.z+8.0)
-			focus = Vector3(player.x*.32,1,2)
-			fov = 41.0
+			eye = Vector3(player.x*.65,2.8,player.z+6.8)
+			focus = Vector3(player.x*.35,0.95,3.0)
+			fov = 35.0
 		"top":
 			eye = Vector3(0,18,35)
 			focus = Vector3(0,0,3)
 			fov = 31.0
 		"impact":
-			eye = player+Vector3(4.1,2.35,3.5)
-			focus = player+Vector3(0,1.25,-1.2)
-			fov = 40.0
+			eye = player+Vector3(3.1,1.85,2.7)
+			focus = player+Vector3(0,1.15,-0.5)
+			fov = 34.0
+	var target_fov := clampf(fov / z_clamped, 18.0, 52.0)
 	var next := Transform3D(Basis.IDENTITY,eye).looking_at(focus)
 	camera.transform = camera.transform.interpolate_with(next,weight)
 	if view=="baseline": camera.position.x = x
-	camera.fov = lerpf(camera.fov,fov,weight)
+	camera.fov = lerpf(camera.fov,target_fov,weight)
