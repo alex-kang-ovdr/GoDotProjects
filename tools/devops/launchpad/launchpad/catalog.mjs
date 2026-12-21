@@ -73,9 +73,19 @@ export const ENGINE_BINARIES = [
   },
 ];
 
+function pickWorktree(...names) {
+  for (const name of names) {
+    const candidate = path.join(WORKTREES_ROOT, name);
+    if (fs.existsSync(candidate)) return candidate;
+  }
+  return path.join(WORKTREES_ROOT, names[0]);
+}
+
+const MATERIAL_LAB_WORKTREE = pickWorktree('Godot-Refactoring-MaterialLab', 'Godot-Refactoring-FortMaterial');
+
 const MS_GALLERY = `${WORKTREES_ROOT}\\Godot-Refactoring-MotionStudio\\playforge\\motion_studio\\test-results\\separated_gallery`;
 const MS_TENNIS = `${WORKTREES_ROOT}\\Godot-Refactoring-MotionStudio\\playforge\\motion_studio\\test-results\\oda_tennis_swap`;
-const MAT_SHOTS = `${WORKTREES_ROOT}\\Godot-Refactoring-FortMaterial\\playforge\\material_lab\\results\\report_web\\godot_shots`;
+const MAT_SHOTS = `${MATERIAL_LAB_WORKTREE}\\playforge\\material_lab\\results\\report_web\\godot_shots`;
 const YEBIS_SHOTS = `${WORKTREES_ROOT}\\Godot-Refactoring-YEBIS\\playforge\\yebis\\docs\\showcase`;
 const NPR_SHOTS = `${WORKTREES_ROOT}\\Godot-Refactoring-NPR\\playforge\\yebis\\results`;
 const PHYS_SHOTS = `${GODOT_PROJECTS_ROOT}\\Godot-PhysicsTest\\results`;
@@ -276,9 +286,9 @@ export const DEMO_CATALOG = [
     name: 'MaterialLab (FortMaterial)',
     category: 'engine',
     subcategory: 'Rendering & Shaders',
-    branch: 'Godot-Refactoring-FortMaterial',
+    branch: 'Godot-Refactoring-MaterialLab',
     description: '73종 셰이더/머티리얼 PoC 랩 및 인터랙티브 갤러리 (Skin SSS, Hair Aniso, Eye, Toon, Hologram).',
-    projectPath: `${WORKTREES_ROOT}\\Godot-Refactoring-FortMaterial\\playforge\\material_lab`,
+    projectPath: `${MATERIAL_LAB_WORKTREE}\\playforge\\material_lab`,
     defaultEngineId: 'godot-4.7.2',
     defaultModeId: 'gallery',
     tags: ['Godot 4.7.2', 'Shaders', 'Material', 'PBR/Toon'],

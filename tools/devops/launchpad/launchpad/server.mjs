@@ -170,6 +170,66 @@ export function splitArgs(str) {
   return out;
 }
 
+export function sanitizeCmdTitle(text) {
+  const cleaned = String(text ?? '')
+    .replace(/[\r\n]+/g, ' ')
+    .replace(/\|/g, ' - ')
+    .replace(/[&<>^%!"]/g, '')
+    .replace(/\s+/g, ' ')
+    .replace(/^[\s-]+|[\s-]+$/g, '')
+    .trim();
+  return cleaned || 'Godot Demo';
+}
+
+const CLASS_CACHE_SKIP_DIRS = new Set(['.git', '.godot', 'addons', 'node_modules', 'build', 'dist', 'web']);
+
+export function needsClassCacheImport(projectPath) {
+  if (!projectPath || !fs.existsSync(path.join(projectPath, 'project.godot'))) return false;
+  if (fs.existsSync(path.join(projectPath, '.godot', 'global_script_class_cache.cfg'))) return false;
+
+  const scan = (dir, depth) => {
+    let entries;
+    try {
+      entries = fs.readdirSync(dir, { withFileTypes: true });
+    } catch {
+      return false;
+    }
+    for (const entry of entries) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) {
+        if (depth < 3 && !CLASS_CACHE_SKIP_DIRS.has(entry.name)) {
+          if (scan(full, depth + 1)) return true;
+        }
+      } else if (entry.isFile() && entry.name.endsWith('.gd')) {
+        try {
+          const text = fs.readFileSync(full, 'utf8');
+          if (/^\s*class_name\s+\w+/m.test(text)) return true;
+        } catch {
+          // ignore unreadable script files
+        }
+      }
+    }
+    return false;
+  };
+
+  return scan(projectPath, 0);
+}
+
+export function buildWindowLaunchSpec(plan, batchFile) {
+  const safeTitle = sanitizeCmdTitle(`${plan.demo.name} (${plan.mode.label})`);
+  return {
+    command: 'cmd.exe',
+    args: ['/d', '/c', 'start', `"${safeTitle}"`, 'cmd.exe', '/k', quoteCmdArg(batchFile)],
+    options: {
+      cwd: plan.cwd,
+      windowsHide: false,
+      windowsVerbatimArguments: true,
+      stdio: 'ignore',
+      detached: true,
+    },
+  };
+}
+
 export function quoteCmdArg(arg) {
   const s = String(arg);
   if (s === '') return '""';
@@ -295,15 +355,22 @@ export function buildLaunchPlan(payload) {
   const usePreCmd = Boolean(demo.preCmd) && payload.runPreCmd !== false;
   const cdPart = `cd /d ${quoteCmdArg(demo.projectPath)}`;
   const fullCmd = usePreCmd ? `${cdPart} && ${demo.preCmd} && ${godotCmd}` : `${cdPart} && ${godotCmd}`;
+  const safeTitle = sanitizeCmdTitle(`${demo.name} - ${mode.label}`);
+  const needsImport =
+    !engineArgs.includes('--editor') && payload.autoImportCache !== false && needsClassCacheImport(demo.projectPath);
+  const importCmd = needsImport
+    ? `${quoteCmdArg(exePath)} --headless --import --path ${quoteCmdArg(demo.projectPath)}`
+    : '';
 
   const batLines = [
     '@echo off',
     'chcp 65001 >nul',
     'setlocal',
-    `title ${demo.name} - ${mode.label}`,
+    `title ${safeTitle}`,
     cdPart,
   ];
   if (usePreCmd) batLines.push(demo.preCmd);
+  if (needsImport) batLines.push(`if not exist ".godot\\global_script_class_cache.cfg" ${importCmd}`);
   batLines.push(godotCmd);
   batLines.push('exit /b %errorlevel%');
 
@@ -316,6 +383,9 @@ export function buildLaunchPlan(payload) {
     args: finalArgs,
     godotCmd,
     fullCmd,
+    needsImport,
+    importCmd,
+    safeTitle,
     batContent: batLines.join('\r\n') + '\r\n',
   };
 }
@@ -406,17 +476,8 @@ function launchDemo(payload) {
 
   if (terminalMode === 'window') {
     // Open a visible Windows CMD window running the batch file and keep it open (/k)
-    const safeTitle = `${plan.demo.name} (${plan.mode.label})`.replace(/["&|<>^]/g, '');
-    const child = spawn(
-      'cmd.exe',
-      ['/d', '/c', 'start', safeTitle, 'cmd.exe', '/k', batchFile],
-      {
-        cwd: plan.cwd,
-        windowsHide: false,
-        stdio: 'ignore',
-        detached: true,
-      }
-    );
+    const spec = buildWindowLaunchSpec(plan, batchFile);
+    const child = spawn(spec.command, spec.args, spec.options);
     child.unref();
     run.pid = child.pid;
     run.status = 'launched-window';
@@ -917,33 +978,39 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
-server.on('error', (err) => {
-  if (err && err.code === 'EADDRINUSE') {
-    const req = http.get(`http://${HOST}:${PORT}/api/health`, (res) => {
-      if (res.statusCode === 200) {
-        console.log(`[Godot Demo Launchpad] Already running at http://${HOST}:${PORT}/ (reusing existing instance)`);
-        process.exit(0);
-      } else {
+const isMainModule = Boolean(process.argv[1]) && path.resolve(process.argv[1]) === path.resolve(__filename);
+
+if (isMainModule) {
+  server.on('error', (err) => {
+    if (err && err.code === 'EADDRINUSE') {
+      const req = http.get(`http://${HOST}:${PORT}/api/health`, (res) => {
+        if (res.statusCode === 200) {
+          console.log(`[Godot Demo Launchpad] Already running at http://${HOST}:${PORT}/ (reusing existing instance)`);
+          process.exit(0);
+        } else {
+          console.error(`[Godot Demo Launchpad] Port ${PORT} is in use by another process.`);
+          process.exit(1);
+        }
+      });
+      req.on('error', () => {
         console.error(`[Godot Demo Launchpad] Port ${PORT} is in use by another process.`);
         process.exit(1);
-      }
-    });
-    req.on('error', () => {
-      console.error(`[Godot Demo Launchpad] Port ${PORT} is in use by another process.`);
-      process.exit(1);
-    });
-    req.setTimeout(2000, () => {
-      req.destroy();
-      console.error(`[Godot Demo Launchpad] Port ${PORT} is busy (health check timed out).`);
-      process.exit(1);
-    });
-    return;
-  }
-  console.error('[Godot Demo Launchpad] Server error:', err);
-  process.exit(1);
-});
+      });
+      req.setTimeout(2000, () => {
+        req.destroy();
+        console.error(`[Godot Demo Launchpad] Port ${PORT} is busy (health check timed out).`);
+        process.exit(1);
+      });
+      return;
+    }
+    console.error('[Godot Demo Launchpad] Server error:', err);
+    process.exit(1);
+  });
 
-server.listen(PORT, HOST, () => {
-  console.log(`[Godot Demo Launchpad] Listening at http://${HOST}:${PORT}/`);
-  console.log(`[Godot Demo Launchpad] Repo: ${path.basename(REPO_ROOT)} | Demos: ${DEMO_CATALOG.length}`);
-});
+  server.listen(PORT, HOST, () => {
+    console.log(`[Godot Demo Launchpad] Listening at http://${HOST}:${PORT}/`);
+    console.log(`[Godot Demo Launchpad] Repo: ${path.basename(REPO_ROOT)} | Demos: ${DEMO_CATALOG.length}`);
+  });
+}
+
+export { server };
