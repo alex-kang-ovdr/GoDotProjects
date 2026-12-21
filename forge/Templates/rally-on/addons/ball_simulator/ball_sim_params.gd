@@ -1,7 +1,7 @@
-class_name BallSimParams
 extends RefCounted
 
-## Mirrors OVERDARE Sandbox Master-Mono FLuaBallSimParams.
+## Fallback parameter object mirroring OVERDARE Sandbox Master-Mono FLuaBallSimParams
+## when running without the built-in native `modules/ball_simulator` engine module.
 ## Game scripts tune physics quantities exclusively through this parameter object.
 ## Units at script API boundary:
 ## - initial_speed, min_speed_for_magnus, max_speed_for_magnus: km/h

@@ -1,7 +1,7 @@
-class_name BallSnapshot
 extends RefCounted
 
-## Mirrors OVERDARE Sandbox Master-Mono FLuaBallSnapshot.
+## Fallback snapshot object mirroring OVERDARE Sandbox Master-Mono FLuaBallSnapshot
+## when running without the built-in native `modules/ball_simulator` engine module.
 ## speed is in km/h, spin_speed is in RPM, position is in Godot world meters (m).
 
 var snapshot_index: int = 0

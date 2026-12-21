@@ -3,7 +3,6 @@ extends Node3D
 const Court = preload("court.gd")
 const Player = preload("player.gd")
 const Singles = preload("singles.gd")
-const SimulationBallScript = preload("res://addons/ball_simulator/simulation_ball.gd")
 var court := Court.new()
 var sim_ball: Node
 var rules := Singles.new()
@@ -40,7 +39,7 @@ func _ready():
 	native_ready = Singles.is_simulator_available()
 	rules.use_native = false
 	add_child(court)
-	sim_ball = SimulationBallScript.new()
+	sim_ball = Singles._create_simulation_ball()
 	sim_ball.ball_radius = Singles.BALL_RADIUS_CM
 	sim_ball.target_radius = 12.0
 	sim_ball.use_physics_world = false

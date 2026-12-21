@@ -1,7 +1,7 @@
-class_name BallBounce
 extends RefCounted
 
-## Mirrors OVERDARE Sandbox Master-Mono FLuaBallBounce.
+## Fallback bounce object mirroring OVERDARE Sandbox Master-Mono FLuaBallBounce
+## when running without the built-in native `modules/ball_simulator` engine module.
 ## Speeds are in km/h, spin speeds are in RPM, positions are in Godot world meters (m).
 
 var valid: bool = false
