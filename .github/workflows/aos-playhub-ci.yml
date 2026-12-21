@@ -103,24 +103,41 @@ jobs:
           yes | "${SDK_MGR}" --licenses >/dev/null 2>&1 || true
           "${SDK_MGR}" "platforms;android-36" "build-tools;36.0.0"
 
-      - name: Cache Godot 4.7.2 Android Release AAR
+      - name: Cache pinned Android runtime
         id: cache-godot-aar
         uses: actions/cache@v4
         with:
-          path: android/app/libs
-          key: godot-aos-aar-4.7.2-8791eecf
+          path: android/app/libs/godot-lib.template_release.aar
+          key: godot-aos-fork-${{ hashFiles('tools/aos/godot-aar.lock.json') }}
 
-      - name: Download & Extract Locked Godot 4.7.2 Android Release AAR
+      - name: Get read-only storage token for the fork runtime
+        if: steps.cache-godot-aar.outputs.cache-hit != 'true' && github.event_name != 'pull_request'
+        id: aar_auth
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: projects/88778617121/locations/global/workloadIdentityPools/github-actions-pool/providers/github-oidc
+          service_account: github-ci-deployer@playhub-dev-2611.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/devstorage.read_only
+          create_credentials_file: false
+
+      - name: Fetch locked fork AAR
         if: steps.cache-godot-aar.outputs.cache-hit != 'true'
+        env:
+          STORAGE_TOKEN: ${{ steps.aar_auth.outputs.access_token }}
         run: |
           set -euo pipefail
+          if [[ -z "$STORAGE_TOKEN" ]]; then
+            echo "::error::Missing verified AAR cache. Run the trusted base branch Android build first."
+            exit 1
+          fi
+          COMMIT=$(node -p "require('./tools/aos/godot-aar.lock.json').forkCommit")
+          [[ "$COMMIT" =~ ^[0-9a-f]{40}$ ]]
           mkdir -p android/app/libs
-          curl -fSL -o /tmp/godot-templates.tpz \
-            "https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_export_templates.tpz"
-          unzip -q -j /tmp/godot-templates.tpz "templates/android_source.zip" -d /tmp
-          rm -f /tmp/godot-templates.tpz
-          unzip -q -j /tmp/android_source.zip "libs/release/godot-lib.template_release.aar" -d android/app/libs
-          rm -f /tmp/android_source.zip
+          curl --fail --silent --show-error --retry 2 \
+            -H "Authorization: Bearer $STORAGE_TOKEN" \
+            -o android/app/libs/godot-lib.template_release.aar \
+            "https://storage.googleapis.com/playhub-dev-deploy-2611/forge/android-aar/$COMMIT/godot-lib.template_release.aar"
 
       - name: Verify Locked Godot 4.7.2 AAR SHA-256
         run: |
