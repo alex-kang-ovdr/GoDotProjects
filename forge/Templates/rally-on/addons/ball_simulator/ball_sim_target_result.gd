@@ -1,7 +1,7 @@
-class_name BallSimTargetResult
 extends RefCounted
 
-## Mirrors OVERDARE Sandbox Master-Mono FLuaBallSimTargetResult.
+## Fallback target-result object mirroring OVERDARE Sandbox Master-Mono FLuaBallSimTargetResult
+## when running without the built-in native `modules/ball_simulator` engine module.
 ## actual_speed is in km/h, target_reached_time is in seconds.
 
 var solved: bool = false

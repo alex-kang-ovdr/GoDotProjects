@@ -1,8 +1,8 @@
 extends RefCounted
 
 const Court = preload("court.gd")
-const SimulationBallScript = preload("res://addons/ball_simulator/simulation_ball.gd")
-const BallSimParamsScript = preload("res://addons/ball_simulator/ball_sim_params.gd")
+const FALLBACK_SIMULATION_BALL_PATH := "res://addons/ball_simulator/simulation_ball.gd"
+const FALLBACK_BALL_SIM_PARAMS_PATH := "res://addons/ball_simulator/ball_sim_params.gd"
 
 # A(false) = OVERDARE Sandbox ApplyFrictionSolver (default)
 # B(true)  = OVERDARE Sandbox ApplyParticleFrictionSolver (3D particle friction)
@@ -55,8 +55,25 @@ func _notification(what: int) -> void:
 			_fallback_colliders = null
 
 
+static func _create_simulation_ball() -> Node:
+	if ClassDB.class_exists(&"SimulationBall"):
+		return ClassDB.instantiate(&"SimulationBall")
+	var script = load(FALLBACK_SIMULATION_BALL_PATH)
+	return script.new() if script != null else null
+
+
+static func _create_ball_sim_params():
+	if ClassDB.class_exists(&"BallSimParams"):
+		return ClassDB.instantiate(&"BallSimParams")
+	var script = load(FALLBACK_BALL_SIM_PARAMS_PATH)
+	return script.new() if script != null else null
+
+
 static func is_simulator_available() -> bool:
-	return SimulationBallScript.is_backend_available()
+	if ClassDB.class_exists(&"SimulationBall"):
+		return true
+	var script = load(FALLBACK_SIMULATION_BALL_PATH)
+	return script != null and script.is_backend_available()
 
 
 func attach_ball(ball: Node) -> void:
@@ -69,7 +86,7 @@ func attach_ball(ball: Node) -> void:
 func _ensure_sim_ball() -> Node:
 	if is_instance_valid(sim_ball):
 		return sim_ball
-	var b := SimulationBallScript.new()
+	var b := _create_simulation_ball()
 	b.ball_radius = BALL_RADIUS_CM
 	b.target_radius = 6.0
 	b.use_physics_world = false
@@ -125,7 +142,7 @@ func _build_tuned_params(start: Vector3, target: Vector3, ticks: int, spin_rpm: 
 	var vy0 := ((delta.y + (g_m / damp_lin) * t) / e_t) - (g_m / damp_lin) if damp_lin > 0.0001 else (delta.y + 0.5 * g_m * t * t) / t
 	var init_vel := Vector3(vx0, vy0, vz0)
 
-	var params = BallSimParamsScript.new()
+	var params = _create_ball_sim_params()
 	params.simsteps = 260
 	params.steps_per_second = int(HZ)
 	params.mass = BALL_MASS_KG

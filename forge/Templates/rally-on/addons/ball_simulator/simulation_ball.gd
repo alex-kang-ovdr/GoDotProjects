@@ -1,7 +1,7 @@
-class_name SimulationBall
 extends Node3D
 
-## Godot game-side API mirroring OVERDARE Sandbox Master-Mono ALuaSimulationBall.
+## Godot game-side fallback API mirroring OVERDARE Sandbox Master-Mono ALuaSimulationBall
+## for stock Godot builds that do not include the built-in native `modules/ball_simulator` module.
 ## Pure thin facade over native BallSimulatorComponent3D (Desktop GDExtension)
 ## and BallSimulatorWasm (WebAssembly). Contains ZERO physics math and ZERO game-specific rules.
 
