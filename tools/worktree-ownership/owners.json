@@ -42,6 +42,13 @@
     "godot-sdk/playhub_runtime_sdk.gd"
   ],
   "branches": {
+    "Godot-UnrealMaterial": {
+      "role": "Godot 언리얼 캐릭터 재질 애드온",
+      "owns": [
+        "forge/Godot/addons/unreal_material/**",
+        "forge/Godot/tests/unreal_material/**"
+      ]
+    },
     "PlayHub-Platform": {
       "role": "통합 코디네이터 (Trunk)",
       "owns": [
