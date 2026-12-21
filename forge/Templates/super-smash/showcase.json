@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 3,
+  "title": "SuperSmash 제작 시연",
+  "duration": 10,
+  "viewport": { "width": 1440, "height": 810 },
+  "roles": [
+    {"id": "level", "label": "무대", "color": "#69dbc0", "editorRegion": "viewport", "description": "메인 데크·부유 발판·외곽 섬과 원소 픽업"},
+    {"id": "motion", "label": "MotionStudio", "color": "#78b8ff", "editorRegion": "inspector", "description": "DuelImpact/KatanaEcho 그래프 및 NM·Kawaii·ezCloth"},
+    {"id": "script", "label": "전투", "color": "#f6c970", "editorRegion": "script", "description": "무기 13종, 가드 8% 칩·브레이크, 저스트 패리, 궁극기"}
+  ],
+  "cues": [
+    {"at": 0, "role": "level", "action": "point", "x": 720, "y": 420, "text": "Over Smash 4888 v14 무대 구성을 로드합니다"},
+    {"at": 2, "role": "motion", "action": "point", "x": 1180, "y": 240, "text": "NM·Kawaii·ezCloth 3종 애드온을 등록합니다"},
+    {"at": 5, "role": "script", "action": "point", "x": 360, "y": 540, "text": "무기 13종과 가드·원소·궁극기 규칙을 연결합니다"}
+  ]
+}

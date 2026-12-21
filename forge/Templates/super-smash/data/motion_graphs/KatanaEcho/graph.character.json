@@ -1,0 +1,15 @@
+{
+  "kind": "Character",
+  "events": [
+    {
+      "name": "Draw",
+      "key": "D"
+    }
+  ],
+  "inputController": "",
+  "mesh": "",
+  "presets": [],
+  "ragdoll": null,
+  "id": "4011b4031e95425eb62f73902a254e3c",
+  "version": 6
+}

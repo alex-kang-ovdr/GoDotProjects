@@ -1,0 +1,173 @@
+{
+  "source": "OVERDARE Over Smash 4888 v14 (ActionGameServer.lua BRAWL stage)",
+  "raw_cm_to_arena_scale": 0.004,
+  "floor": {
+    "raw_width_cm": 5000.0,
+    "x": 0.0,
+    "y": 0.0,
+    "width": 20.0,
+    "thickness": 2.4,
+    "depth": 5.2,
+    "one_way": false
+  },
+  "platforms": [
+    {
+      "id": "Platform1",
+      "raw_cm": [
+        -1500,
+        420,
+        900
+      ],
+      "x": -6.0,
+      "y": 1.68,
+      "width": 3.6,
+      "thickness": 0.34,
+      "depth": 3.4,
+      "one_way": true
+    },
+    {
+      "id": "Platform2",
+      "raw_cm": [
+        0,
+        780,
+        900
+      ],
+      "x": 0.0,
+      "y": 3.12,
+      "width": 3.6,
+      "thickness": 0.34,
+      "depth": 3.4,
+      "one_way": true
+    },
+    {
+      "id": "Platform3",
+      "raw_cm": [
+        1500,
+        420,
+        900
+      ],
+      "x": 6.0,
+      "y": 1.68,
+      "width": 3.6,
+      "thickness": 0.34,
+      "depth": 3.4,
+      "one_way": true
+    }
+  ],
+  "islands": [
+    {
+      "id": "Island1",
+      "raw_cm": [
+        -3400,
+        120,
+        800
+      ],
+      "x": -13.6,
+      "y": 0.48,
+      "width": 3.2,
+      "thickness": 1.2,
+      "depth": 4.2,
+      "one_way": false
+    },
+    {
+      "id": "Island2",
+      "raw_cm": [
+        3400,
+        120,
+        800
+      ],
+      "x": 13.6,
+      "y": 0.48,
+      "width": 3.2,
+      "thickness": 1.2,
+      "depth": 4.2,
+      "one_way": false
+    },
+    {
+      "id": "Island3",
+      "raw_cm": [
+        -4400,
+        450,
+        500
+      ],
+      "x": -17.6,
+      "y": 1.8,
+      "width": 2.0,
+      "thickness": 1.2,
+      "depth": 4.2,
+      "one_way": false
+    },
+    {
+      "id": "Island4",
+      "raw_cm": [
+        4400,
+        450,
+        500
+      ],
+      "x": 17.6,
+      "y": 1.8,
+      "width": 2.0,
+      "thickness": 1.2,
+      "depth": 4.2,
+      "one_way": false
+    }
+  ],
+  "spawns": [
+    {
+      "x": -3.2,
+      "y": 0.0,
+      "facing": 1
+    },
+    {
+      "x": 3.2,
+      "y": 0.0,
+      "facing": -1
+    },
+    {
+      "x": -6.0,
+      "y": 1.68,
+      "facing": 1
+    },
+    {
+      "x": 6.0,
+      "y": 1.68,
+      "facing": -1
+    }
+  ],
+  "duel_spawns": [
+    {
+      "x": -1.15,
+      "y": 0.0,
+      "facing": 1
+    },
+    {
+      "x": 1.15,
+      "y": 0.0,
+      "facing": -1
+    }
+  ],
+  "blast_zones": {
+    "raw_fall_y_cm": -1500.0,
+    "fall_y": -7.8,
+    "left_x": -22.5,
+    "right_x": 22.5,
+    "top_y": 15.0
+  },
+  "pickup_pedestals": [
+    {
+      "x": 0.0,
+      "y": 3.12,
+      "element": "frost"
+    },
+    {
+      "x": -6.0,
+      "y": 1.68,
+      "element": "burn"
+    },
+    {
+      "x": 6.0,
+      "y": 1.68,
+      "element": "shock"
+    }
+  ]
+}

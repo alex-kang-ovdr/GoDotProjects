@@ -1,0 +1,2880 @@
+{
+  "source": "OVERDARE Over Smash 4888 v14 (WeaponMoves.lua & WeaponModels.lua)",
+  "weaponCount": 13,
+  "defaultWeapon": "Katana",
+  "weapons": [
+    {
+      "key": "Fighter",
+      "name": "Fighter",
+      "ranged": false,
+      "reach_m": 1.85,
+      "heavy_armor_s": 0.0,
+      "heavy_knock_scale": 1.2,
+      "anim_ids": {
+        "Attack1": "ovdrassetid://62046400",
+        "Attack2": "ovdrassetid://62044300",
+        "Attack3": "ovdrassetid://62051200",
+        "Dodge": "ovdrassetid://62049200",
+        "DodgeAttack": "ovdrassetid://62046500",
+        "Dash": "ovdrassetid://62053300",
+        "Float": "ovdrassetid://62055200",
+        "Push": "ovdrassetid://62053200",
+        "Pull": "ovdrassetid://62039400",
+        "Idle": "ovdrassetid://62036500",
+        "Run": "ovdrassetid://62036600",
+        "AirAttack1": "ovdrassetid://62037500",
+        "AirAttack2": "ovdrassetid://62039200",
+        "AirAttack3": "ovdrassetid://62041700",
+        "Jump": "ovdrassetid://62040200",
+        "Fall": "ovdrassetid://62044400",
+        "Parry": "ovdrassetid://62043400",
+        "Heavy": "ovdrassetid://62053200",
+        "Ultimate": "ovdrassetid://79206400"
+      },
+      "timing": {
+        "Attack1": {
+          "dur": 0.7,
+          "hits": [
+            0.16
+          ],
+          "fwd_cm": 37.0,
+          "rise_cm": 1.0
+        },
+        "Attack2": {
+          "dur": 0.77,
+          "hits": [
+            0.23
+          ],
+          "fwd_cm": 24.0,
+          "rise_cm": 1.0
+        },
+        "Attack3": {
+          "dur": 1.03,
+          "hits": [
+            0.2
+          ],
+          "fwd_cm": 139.0,
+          "rise_cm": 1.0
+        },
+        "AirAttack1": {
+          "dur": 0.63,
+          "hits": [
+            0.1
+          ],
+          "fwd_cm": 0.0,
+          "rise_cm": 10.0
+        },
+        "AirAttack2": {
+          "dur": 0.63,
+          "hits": [
+            0.1
+          ],
+          "fwd_cm": 0.0,
+          "rise_cm": 11.0
+        },
+        "AirAttack3": {
+          "dur": 0.63,
+          "hits": [
+            0.16
+          ],
+          "fwd_cm": 0.0,
+          "rise_cm": 1.0
+        },
+        "Heavy": {
+          "dur": 1.3,
+          "hits": [
+            0.38
+          ],
+          "fwd_cm": 113.0,
+          "rise_cm": 6.0
+        },
+        "Ultimate": {
+          "dur": 1.3,
+          "hits": [
+            0.3,
+            0.96
+          ],
+          "fwd_cm": 80.0,
+          "rise_cm": 256.0
+        }
+      },
+      "combo": [
+        {
+          "anim": "ovdrassetid://62046400",
+          "name": "Attack1",
+          "dur": 0.7,
+          "hits": [
+            0.16
+          ],
+          "fwd_cm": 37.0
+        },
+        {
+          "anim": "ovdrassetid://62044300",
+          "name": "Attack2",
+          "dur": 0.77,
+          "hits": [
+            0.23
+          ],
+          "fwd_cm": 24.0
+        },
+        {
+          "anim": "ovdrassetid://62046400",
+          "name": "Attack1",
+          "dur": 0.7,
+          "hits": [
+            0.16
+          ],
+          "fwd_cm": 37.0
+        },
+        {
+          "anim": "ovdrassetid://62044300",
+          "name": "Attack2",
+          "dur": 0.77,
+          "hits": [
+            0.23
+          ],
+          "fwd_cm": 24.0
+        },
+        {
+          "anim": "ovdrassetid://62039300",
+          "name": "Skill3_Stun",
+          "dur": 0.83,
+          "hits": [
+            0.28,
+            0.6
+          ],
+          "fwd_cm": 83.0
+        },
+        {
+          "anim": "ovdrassetid://62037700",
+          "name": "Skill2_Slow",
+          "dur": 1.1,
+          "hits": [
+            0.26
+          ],
+          "fwd_cm": 130.0
+        },
+        {
+          "anim": "ovdrassetid://62051200",
+          "name": "Attack3",
+          "dur": 1.03,
+          "hits": [
+            0.2
+          ],
+          "fwd_cm": 139.0
+        }
+      ],
+      "parts": []
+    },
+    {
+      "key": "SwordShield",
+      "name": "Sword & Shield",
+      "ranged": false,
+      "reach_m": 2.1,
+      "heavy_armor_s": 0.0,
+      "heavy_knock_scale": 3.3,
+      "anim_ids": {
+        "Attack1": "ovdrassetid://62043600",
+        "Attack2": "ovdrassetid://62045200",
+        "Attack3": "ovdrassetid://62054300",
+        "Dodge": "ovdrassetid://62055300",
+        "DodgeAttack": "ovdrassetid://62043800",
+        "Dash": "ovdrassetid://62051500",
+        "Float": "ovdrassetid://62053500",
+        "Push": "ovdrassetid://62051400",
+        "Pull": "ovdrassetid://62045300",
+        "Idle": "ovdrassetid://62039600",
+        "Run": "ovdrassetid://62057100",
+        "AirAttack1": "ovdrassetid://62046700",
+        "AirAttack2": "ovdrassetid://62054500",
+        "AirAttack3": "ovdrassetid://62055400",
+        "Jump": "ovdrassetid://62042800",
+        "Fall": "ovdrassetid://62056100",
+        "Parry": "ovdrassetid://62054400",
+        "Heavy": "ovdrassetid://62051400",
+        "Ultimate": "ovdrassetid://62051500"
+      },
+      "timing": {
+        "Attack1": {
+          "dur": 1.03,
+          "hits": [
+            0.16
+          ],
+          "fwd_cm": 59.0,
+          "rise_cm": 5.0
+        },
+        "Attack2": {
+          "dur": 1.03,
+          "hits": [
+            0.19
+          ],
+          "fwd_cm": 133.0,
+          "rise_cm": 5.0
+        },
+        "Attack3": {
+          "dur": 1.17,
+          "hits": [
+            0.24
+          ],
+          "fwd_cm": 119.0,
+          "rise_cm": 4.0
+        },
+        "AirAttack1": {
+          "dur": 0.43,
+          "hits": [
+            0.09
+          ],
+          "fwd_cm": 0.0,
+          "rise_cm": 11.0
+        },
+        "AirAttack2": {
+          "dur": 0.53,
+          "hits": [
+            0.16
+          ],
+          "fwd_cm": 0.0,
+          "rise_cm": 7.0
+        },
+        "AirAttack3": {
+          "dur": 0.63,
+          "hits": [
+            0.14
+          ],
+          "fwd_cm": 0.0,
+          "rise_cm": 2.0
+        },
+        "Heavy": {
+          "dur": 1.37,
+          "hits": [
+            0.36
+          ],
+          "fwd_cm": 116.0,
+          "rise_cm": 13.0
+        },
+        "Ultimate": {
+          "dur": 1.37,
+          "hits": [
+            0.39
+          ],
+          "fwd_cm": 361.0,
+          "rise_cm": 7.0
+        }
+      },
+      "combo": [
+        {
+          "anim": "ovdrassetid://62043600",
+          "name": "Attack1",
+          "dur": 1.03,
+          "hits": [
+            0.16
+          ],
+          "fwd_cm": 59.0
+        },
+        {
+          "anim": "ovdrassetid://62045200",
+          "name": "Attack2",
+          "dur": 1.03,
+          "hits": [
+            0.19
+          ],
+          "fwd_cm": 133.0
+        },
+        {
+          "anim": "ovdrassetid://62043000",
+          "name": "Skill3_Stun",
+          "dur": 0.83,
+          "hits": [
+            0.29
+          ],
+          "fwd_cm": 83.0
+        },
+        {
+          "anim": "ovdrassetid://62042900",
+          "name": "Skill2_Slow",
+          "dur": 0.97,
+          "hits": [
+            0.19
+          ],
+          "fwd_cm": 85.0
+        },
+        {
+          "anim": "ovdrassetid://62054300",
+          "name": "Attack3",
+          "dur": 1.17,
+          "hits": [
+            0.24
+          ],
+          "fwd_cm": 119.0
+        }
+      ],
+      "parts": [
+        {
+          "hand": "R",
+          "bone": "RightHand",
+          "pos_cm": [
+            -0.4109,
+            26.6778,
+            -2.2391
+          ],
+          "right": [
+            -0.1277,
+            -0.9819,
+            0.14
+          ],
+          "up": [
+            -0.9916,
+            0.1233,
+            -0.04
+          ],
+          "back": [
+            0.022,
+            -0.144,
+            -0.9893
+          ],
+          "size_cm": [
+            98.0,
+            15.645,
+            4.025
+          ],
+          "template": "SW_R801",
+          "shape": "Block",
+          "neon": false,
+          "color": null
+        },
+        {
+          "hand": "R",
+          "bone": "RightHand",
+          "pos_cm": [
+            -2.2632,
+            12.4377,
+            -0.2082
+          ],
+          "right": [
+            -0.1277,
+            -0.9819,
+            0.14
+          ],
+          "up": [
+            -0.9916,
+            0.1233,
+            -0.04
+          ],
+          "back": [
+            0.022,
+            -0.144,
+            -0.9893
+          ],
+          "size_cm": [
+            66.1063,
+            3.4825,
+            4.025
+          ],
+          "template": "SW_R801_G",
+          "shape": "Block",
+          "neon": true,
+          "color": [
+            1.0,
+            0.8784,
+            0.549
+          ]
+        },
+        {
+          "hand": "L",
+          "bone": "LeftLowerArm",
+          "pos_cm": [
+            -3.9031,
+            2.2036,
+            -19.0849
+          ],
+          "right": [
+            -0.7083,
+            -0.7057,
+            -0.0178
+          ],
+          "up": [
+            0.6712,
+            -0.681,
+            0.2928
+          ],
+          "back": [
+            -0.2188,
+            0.1955,
+            0.956
+          ],
+          "size_cm": [
+            55.76,
+            8.092,
+            34.0
+          ],
+          "template": "SH_R801",
+          "shape": "Block",
+          "neon": false,
+          "color": null
+        },
+        {
+          "hand": "L",
+          "bone": "LeftLowerArm",
+          "pos_cm": [
+            -3.5211,
+            8.5961,
+            -20.3045
+          ],
+          "right": [
+            -0.7083,
+            -0.7057,
+            -0.0178
+          ],
+          "up": [
+            0.6712,
+            -0.681,
+            0.2928
+          ],
+          "back": [
+            -0.2188,
+            0.1955,
+            0.956
+          ],
+          "size_cm": [
+            2.992,
+            0.816,
+            2.992
+          ],
+          "template": "SH_R801_G",
+          "shape": "Block",
+          "neon": true,
+          "color": [
+            1.0,
+            0.8784,
+            0.549
+          ]
+        }
+      ]
+    },
+    {
+      "key": "Hammer",
+      "name": "Hammer",
+      "ranged": false,
+      "reach_m": 2.55,
+      "heavy_armor_s": 1.2,
+      "heavy_knock_scale": 1.0,
+      "anim_ids": {
+        "Attack1": "ovdrassetid://62037900",
+        "Attack2": "ovdrassetid://62045400",
+        "Attack3": "ovdrassetid://62051700",
+        "Dodge": "ovdrassetid://62061100",
+        "DodgeAttack": "ovdrassetid://62048800",
+        "Dash": "ovdrassetid://62061200",
+        "Float": "ovdrassetid://62053800",
+        "Push": "ovdrassetid://62059300",
+        "Pull": "ovdrassetid://62060300",
+        "Idle": "ovdrassetid://62045500",
+        "Run": "ovdrassetid://62056200",
+        "AirAttack1": "ovdrassetid://62036700",
+        "AirAttack2": "ovdrassetid://62044600",
+        "AirAttack3": "ovdrassetid://62059200",
+        "Jump": "ovdrassetid://62038600",
+        "Fall": "ovdrassetid://62060200",
+        "Parry": "ovdrassetid://62038000",
+        "Heavy": "ovdrassetid://62053800",
+        "Ultimate": "ovdrassetid://79289100"
+      },
+      "timing": {
+        "Attack1": {
+          "dur": 1.03,
+          "hits": [
+            0.32
+          ],
+          "fwd_cm": 45.0,
+          "rise_cm": 10.0
+        },
+        "Attack2": {
+          "dur": 1.2,
+          "hits": [
+            0.32
+          ],
+          "fwd_cm": 64.0,
+          "rise_cm": 1.0
+        },
+        "Attack3": {
+          "dur": 1.37,
+          "hits": [
+            0.46
+          ],
+          "fwd_cm": 67.0,
+          "rise_cm": 0.0
+        },
+        "AirAttack1": {
+          "dur": 0.53,
+          "hits": [
+            0.07
+          ],
+          "fwd_cm": 0.0,
+          "rise_cm": 23.0
+        },
+        "AirAttack2": {
+          "dur": 0.57,
+          "hits": [
+            0.23
+          ],
+          "fwd_cm": 0.0,
+          "rise_cm": 0.0
+        },
+        "AirAttack3": {
+          "dur": 0.67,
+          "hits": [
+            0.17
+          ],
+          "fwd_cm": 0.0,
+          "rise_cm": 10.0
+        },
+        "Heavy": {
+          "dur": 1.1,
+          "hits": [
+            0.23,
+            0.39
+          ],
+          "fwd_cm": 97.0,
+          "rise_cm": 14.0
+        },
+        "Ultimate": {
+          "dur": 1.57,
+          "hits": [
+            0.62
+          ],
+          "fwd_cm": 0.0,
+          "rise_cm": 1.0
+        }
+      },
+      "combo": [
+        {
+          "anim": "ovdrassetid://62037900",
+          "name": "Attack1",
+          "dur": 1.03,
+          "hits": [
+            0.32
+          ],
+          "fwd_cm": 45.0
+        },
+        {
+          "anim": "ovdrassetid://62045400",
+          "name": "Attack2",
+          "dur": 1.2,
+          "hits": [
+            0.32
+          ],
+          "fwd_cm": 64.0
+        },
+        {
+          "anim": "ovdrassetid://62051700",
+          "name": "Attack3",
+          "dur": 1.37,
+          "hits": [
+            0.46
+          ],
+          "fwd_cm": 67.0
+        }
+      ],
+      "parts": [
+        {
+          "hand": "R",
+          "bone": "RightHand",
+          "pos_cm": [
+            0.9127,
+            9.9908,
+            1.1652
+          ],
+          "right": [
+            -0.3009,
+            -0.9472,
+            0.1107
+          ],
+          "up": [
+            -0.9535,
+            0.2965,
+            -0.0546
+          ],
+          "back": [
+            0.0189,
+            -0.1219,
+            -0.9924
+          ],
+          "size_cm": [
+            128.5,
+            44.2,
+            17.74
+          ],
+          "template": "JB_Hammer",
+          "shape": "Block",
+          "neon": false,
+          "color": null
+        },
+        {
+          "hand": "R",
+          "bone": "RightHand",
+          "pos_cm": [
+            14.9792,
+            54.2729,
+            -4.0079
+          ],
+          "right": [
+            -0.3009,
+            -0.9472,
+            0.1107
+          ],
+          "up": [
+            -0.9535,
+            0.2965,
+            -0.0546
+          ],
+          "back": [
+            0.0189,
+            -0.1219,
+            -0.9924
+          ],
+          "size_cm": [
+            17.36,
+            6.0,
+            17.36
+          ],
+          "template": "JB_Hammer_G",
+          "shape": "Block",
+          "neon": true,
+          "color": [
+            1.0,
+            0.9176,
+            0.4314
+          ]
+        }
+      ]
+    },
+    {
+      "key": "DualBlades",
+      "name": "Dual Blades",
+      "ranged": false,
+      "reach_m": 2.1,
+      "heavy_armor_s": 0.0,
+      "heavy_knock_scale": 1.0,
+      "anim_ids": {
+        "Attack1": "ovdrassetid://62063100",
+        "Attack2": "ovdrassetid://62063200",
+        "Attack3": "ovdrassetid://62039900",
+        "Dodge": "ovdrassetid://62036800",
+        "DodgeAttack": "ovdrassetid://62066100",
+        "Dash": "ovdrassetid://62070100",
+        "Float": "ovdrassetid://62064200",
+        "Push": "ovdrassetid://62058400",
+        "Pull": "ovdrassetid://62066200",
+        "Idle": "ovdrassetid://62067100",
+        "Run": "ovdrassetid://62044000",
+        "AirAttack1": "ovdrassetid://62050400",
+        "AirAttack2": "ovdrassetid://62040800",
+        "AirAttack3": "ovdrassetid://62059600",
+        "Jump": "ovdrassetid://62050500",
+        "Fall": "ovdrassetid://62068100",
+        "Parry": "ovdrassetid://62044700",
+        "Heavy": "ovdrassetid://62066100",
+        "Ultimate": "ovdrassetid://62066100"
+      },
+      "timing": {
+        "Attack1": {
+          "dur": 0.97,
+          "hits": [
+            0.17
+          ],
+          "fwd_cm": 36.0,
+          "rise_cm": 1.0
+        },
+        "Attack2": {
+          "dur": 1.23,
+          "hits": [
+            0.23
+          ],
+          "fwd_cm": 112.0,
+          "rise_cm": 0.0
+        },
+        "Attack3": {
+          "dur": 1.2,
+          "hits": [
+            0.12
+          ],
+          "fwd_cm": 76.0,
+          "rise_cm": 12.0
+        },
+        "AirAttack1": {
+          "dur": 0.43,
+          "hits": [
+            0.21
+          ],
+          "fwd_cm": 1.0,
+          "rise_cm": 14.0
+        },
+        "AirAttack2": {
+          "dur": 0.53,
+          "hits": [
+            0.17
+          ],
+          "fwd_cm": 0.0,
+          "rise_cm": 5.0
+        },
+        "AirAttack3": {
+          "dur": 0.7,
+          "hits": [
+            0.23
+          ],
+          "fwd_cm": 0.0,
+          "rise_cm": 40.0
+        },
+        "Heavy": {
+          "dur": 1.2,
+          "hits": [
+            0.17
+          ],
+          "fwd_cm": 268.0,
+          "rise_cm": 0.0
+        },
+        "Ultimate": {
+          "dur": 1.2,
+          "hits": [
+            0.17
+          ],
+          "fwd_cm": 268.0,
+          "rise_cm": 0.0
+        }
+      },
+      "combo": [
+        {
+          "anim": "ovdrassetid://62063100",
+          "name": "Attack1",
+          "dur": 0.97,
+          "hits": [
+            0.17
+          ],
+          "fwd_cm": 36.0
+        },
+        {
+          "anim": "ovdrassetid://62063200",
+          "name": "Attack2",
+          "dur": 1.23,
+          "hits": [
+            0.23
+          ],
+          "fwd_cm": 112.0
+        },
+        {
+          "anim": "ovdrassetid://62063100",
+          "name": "Attack1",
+          "dur": 0.97,
+          "hits": [
+            0.17
+          ],
+          "fwd_cm": 36.0
+        },
+        {
+          "anim": "ovdrassetid://62063200",
+          "name": "Attack2",
+          "dur": 1.23,
+          "hits": [
+            0.23
+          ],
+          "fwd_cm": 112.0
+        },
+        {
+          "anim": "ovdrassetid://62069100",
+          "name": "Skill2_Slow",
+          "dur": 0.83,
+          "hits": [
+            0.28
+          ],
+          "fwd_cm": 85.0
+        },
+        {
+          "anim": "ovdrassetid://62039900",
+          "name": "Attack3",
+          "dur": 1.2,
+          "hits": [
+            0.12
+          ],
+          "fwd_cm": 76.0
+        }
+      ],
+      "parts": [
+        {
+          "hand": "R",
+          "bone": "RightHand",
+          "pos_cm": [
+            -5.426,
+            17.926,
+            -4.4358
+          ],
+          "right": [
+            0.0419,
+            -0.9484,
+            0.3144
+          ],
+          "up": [
+            -0.9987,
+            -0.0491,
+            -0.0151
+          ],
+          "back": [
+            0.0297,
+            -0.3134,
+            -0.9492
+          ],
+          "size_cm": [
+            97.85,
+            15.428,
+            7.22
+          ],
+          "template": "DG_R802",
+          "shape": "Block",
+          "neon": false,
+          "color": null
+        },
+        {
+          "hand": "R",
+          "bone": "RightHand",
+          "pos_cm": [
+            -5.623,
+            22.3856,
+            -5.9145
+          ],
+          "right": [
+            0.0419,
+            -0.9484,
+            0.3144
+          ],
+          "up": [
+            -0.9987,
+            -0.0491,
+            -0.0151
+          ],
+          "back": [
+            0.0297,
+            -0.3134,
+            -0.9492
+          ],
+          "size_cm": [
+            51.775,
+            4.18,
+            6.84
+          ],
+          "template": "DG_R802_G",
+          "shape": "Block",
+          "neon": true,
+          "color": [
+            0.8,
+            0.5176,
+            1.0
+          ]
+        },
+        {
+          "hand": "L",
+          "bone": "LeftHand",
+          "pos_cm": [
+            -5.53,
+            18.8563,
+            0.4894
+          ],
+          "right": [
+            0.0464,
+            -0.9884,
+            -0.1449
+          ],
+          "up": [
+            0.9987,
+            0.0491,
+            -0.0151
+          ],
+          "back": [
+            0.022,
+            -0.144,
+            0.9893
+          ],
+          "size_cm": [
+            97.85,
+            15.428,
+            7.22
+          ],
+          "template": "DG_R802",
+          "shape": "Block",
+          "neon": false,
+          "color": null
+        },
+        {
+          "hand": "L",
+          "bone": "LeftHand",
+          "pos_cm": [
+            -5.7482,
+            23.5041,
+            1.1705
+          ],
+          "right": [
+            0.0464,
+            -0.9884,
+            -0.1449
+          ],
+          "up": [
+            0.9987,
+            0.0491,
+            -0.0151
+          ],
+          "back": [
+            0.022,
+            -0.144,
+            0.9893
+          ],
+          "size_cm": [
+            51.775,
+            4.18,
+            6.84
+          ],
+          "template": "DG_R802_G",
+          "shape": "Block",
+          "neon": true,
+          "color": [
+            0.8,
+            0.5176,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "key": "Spear",
+      "name": "Spear",
+      "ranged": false,
+      "reach_m": 2.95,
+      "heavy_armor_s": 0.0,
+      "heavy_knock_scale": 1.0,
+      "anim_ids": {
+        "Attack1": "ovdrassetid://62085100",
+        "Attack2": "ovdrassetid://62071900",
+        "Attack3": "ovdrassetid://62072000",
+        "Dodge": "ovdrassetid://62083300",
+        "DodgeAttack": "ovdrassetid://62087100",
+        "Dash": "ovdrassetid://62065300",
+        "Float": "ovdrassetid://62079000",
+        "Push": "ovdrassetid://62079600",
+        "Pull": "ovdrassetid://62090100",
+        "Idle": "ovdrassetid://62067000",
+        "Run": "ovdrassetid://62086300",
+        "AirAttack1": "ovdrassetid://62088100",
+        "AirAttack2": "ovdrassetid://62080700",
+        "AirAttack3": "ovdrassetid://62078900",
+        "Jump": "ovdrassetid://62082400",
+        "Fall": "ovdrassetid://62081900",
+        "Parry": "ovdrassetid://62081800",
+        "Heavy": "ovdrassetid://62079000",
+        "Ultimate": "ovdrassetid://62085100",
+        "AirUltimate": "ovdrassetid://84854600"
+      },
+      "timing": {
+        "Attack1": {
+          "dur": 1.03,
+          "hits": [
+            0.14
+          ],
+          "fwd_cm": 46.0,
+          "rise_cm": 0.0
+        },
+        "Attack2": {
+          "dur": 1.1,
+          "hits": [
+            0.21
+          ],
+          "fwd_cm": 115.0,
+          "rise_cm": 1.0
+        },
+        "Attack3": {
+          "dur": 1.2,
+          "hits": [
+            0.29
+          ],
+          "fwd_cm": 112.0,
+          "rise_cm": 1.0
+        },
+        "AirAttack1": {
+          "dur": 0.53,
+          "hits": [
+            0.16
+          ],
+          "fwd_cm": 0.0,
+          "rise_cm": 5.0
+        },
+        "AirAttack2": {
+          "dur": 0.43,
+          "hits": [
+            0.07
+          ],
+          "fwd_cm": 0.0,
+          "rise_cm": 5.0
+        },
+        "AirAttack3": {
+          "dur": 0.57,
+          "hits": [
+            0.09
+          ],
+          "fwd_cm": 0.0,
+          "rise_cm": 5.0
+        },
+        "Heavy": {
+          "dur": 1.1,
+          "hits": [
+            0.23
+          ],
+          "fwd_cm": 97.0,
+          "rise_cm": 14.0
+        },
+        "Ultimate": {
+          "dur": 1.03,
+          "hits": [
+            0.14
+          ],
+          "fwd_cm": 46.0,
+          "rise_cm": 0.0
+        }
+      },
+      "combo": [
+        {
+          "anim": "ovdrassetid://62085100",
+          "name": "Attack1",
+          "dur": 1.03,
+          "hits": [
+            0.14
+          ],
+          "fwd_cm": 46.0
+        },
+        {
+          "anim": "ovdrassetid://62071900",
+          "name": "Attack2",
+          "dur": 1.1,
+          "hits": [
+            0.21
+          ],
+          "fwd_cm": 115.0
+        },
+        {
+          "anim": "ovdrassetid://62085100",
+          "name": "Attack1",
+          "dur": 1.03,
+          "hits": [
+            0.14
+          ],
+          "fwd_cm": 46.0
+        },
+        {
+          "anim": "ovdrassetid://62082000",
+          "name": "Skill2_Slow",
+          "dur": 1.03,
+          "hits": [
+            0.31
+          ],
+          "fwd_cm": 66.0
+        },
+        {
+          "anim": "ovdrassetid://62072000",
+          "name": "Attack3",
+          "dur": 1.2,
+          "hits": [
+            0.29
+          ],
+          "fwd_cm": 112.0
+        }
+      ],
+      "parts": [
+        {
+          "hand": "L",
+          "bone": "LeftHand",
+          "pos_cm": [
+            -5.2856,
+            -20.675,
+            -1.0298
+          ],
+          "right": [
+            -0.1978,
+            -0.9734,
+            0.1158
+          ],
+          "up": [
+            -0.9777,
+            0.2044,
+            0.0482
+          ],
+          "back": [
+            -0.0706,
+            -0.1037,
+            -0.9921
+          ],
+          "size_cm": [
+            210.0,
+            24.44,
+            24.66
+          ],
+          "template": "JB_Spear",
+          "shape": "Block",
+          "neon": false,
+          "color": null
+        },
+        {
+          "hand": "L",
+          "bone": "LeftHand",
+          "pos_cm": [
+            8.8728,
+            59.6236,
+            -10.4307
+          ],
+          "right": [
+            -0.1978,
+            -0.9734,
+            0.1158
+          ],
+          "up": [
+            -0.9777,
+            0.2044,
+            0.0482
+          ],
+          "back": [
+            -0.0706,
+            -0.1037,
+            -0.9921
+          ],
+          "size_cm": [
+            34.0,
+            0.82,
+            1.92
+          ],
+          "template": "JB_Spear_G",
+          "shape": "Block",
+          "neon": true,
+          "color": [
+            1.0,
+            0.8706,
+            0.5098
+          ]
+        }
+      ]
+    },
+    {
+      "key": "Rapier",
+      "name": "Rapier",
+      "ranged": false,
+      "reach_m": 2.55,
+      "heavy_armor_s": 0.0,
+      "heavy_knock_scale": 1.0,
+      "anim_ids": {
+        "Attack1": "ovdrassetid://62077700",
+        "Attack2": "ovdrassetid://62089200",
+        "Attack3": "ovdrassetid://62080000",
+        "Dodge": "ovdrassetid://62075000",
+        "DodgeAttack": "ovdrassetid://62085400",
+        "Dash": "ovdrassetid://62092400",
+        "Float": "ovdrassetid://62088800",
+        "Push": "ovdrassetid://62081000",
+        "Pull": "ovdrassetid://62089500",
+        "Idle": "ovdrassetid://62083800",
+        "Run": "ovdrassetid://62077900",
+        "AirAttack1": "ovdrassetid://62089300",
+        "AirAttack2": "ovdrassetid://62075600",
+        "AirAttack3": "ovdrassetid://62094200",
+        "Jump": "ovdrassetid://62090800",
+        "Fall": "ovdrassetid://62077800",
+        "Parry": "ovdrassetid://62065800",
+        "Heavy": "ovdrassetid://62081000",
+        "Ultimate": "ovdrassetid://62089200"
+      },
+      "timing": {
+        "Attack1": {
+          "dur": 0.83,
+          "hits": [
+            0.2
+          ],
+          "fwd_cm": 15.0,
+          "rise_cm": 2.0
+        },
+        "Attack2": {
+          "dur": 0.97,
+          "hits": [
+            0.2
+          ],
+          "fwd_cm": 76.0,
+          "rise_cm": 4.0
+        },
+        "Attack3": {
+          "dur": 1.07,
+          "hits": [
+            0.24
+          ],
+          "fwd_cm": 107.0,
+          "rise_cm": 0.0
+        },
+        "AirAttack1": {
+          "dur": 0.57,
+          "hits": [
+            0.16
+          ],
+          "fwd_cm": 0.0,
+          "rise_cm": 8.0
+        },
+        "AirAttack2": {
+          "dur": 0.57,
+          "hits": [
+            0.22
+          ],
+          "fwd_cm": 0.0,
+          "rise_cm": 18.0
+        },
+        "AirAttack3": {
+          "dur": 0.57,
+          "hits": [
+            0.22
+          ],
+          "fwd_cm": 0.0,
+          "rise_cm": 11.0
+        },
+        "Heavy": {
+          "dur": 1.37,
+          "hits": [
+            0.5
+          ],
+          "fwd_cm": 150.0,
+          "rise_cm": 2.0
+        },
+        "Ultimate": {
+          "dur": 0.97,
+          "hits": [
+            0.2
+          ],
+          "fwd_cm": 76.0,
+          "rise_cm": 4.0
+        }
+      },
+      "combo": [
+        {
+          "anim": "ovdrassetid://62077700",
+          "name": "Attack1",
+          "dur": 0.83,
+          "hits": [
+            0.2
+          ],
+          "fwd_cm": 15.0
+        },
+        {
+          "anim": "ovdrassetid://62089200",
+          "name": "Attack2",
+          "dur": 0.97,
+          "hits": [
+            0.2
+          ],
+          "fwd_cm": 76.0
+        },
+        {
+          "anim": "ovdrassetid://62077700",
+          "name": "Attack1",
+          "dur": 0.83,
+          "hits": [
+            0.2
+          ],
+          "fwd_cm": 15.0
+        },
+        {
+          "anim": "ovdrassetid://62089200",
+          "name": "Attack2",
+          "dur": 0.97,
+          "hits": [
+            0.2
+          ],
+          "fwd_cm": 76.0
+        },
+        {
+          "anim": "ovdrassetid://62075700",
+          "name": "Skill2",
+          "dur": 0.97,
+          "hits": [
+            0.22
+          ],
+          "fwd_cm": 83.0
+        },
+        {
+          "anim": "ovdrassetid://62080000",
+          "name": "Attack3",
+          "dur": 1.07,
+          "hits": [
+            0.24
+          ],
+          "fwd_cm": 107.0
+        }
+      ],
+      "parts": [
+        {
+          "hand": "L",
+          "bone": "LeftHand",
+          "pos_cm": [
+            11.6515,
+            41.2644,
+            3.865
+          ],
+          "right": [
+            -0.3362,
+            -0.933,
+            -0.1281
+          ],
+          "up": [
+            -0.9415,
+            0.3298,
+            0.0691
+          ],
+          "back": [
+            -0.0222,
+            0.1438,
+            -0.9894
+          ],
+          "size_cm": [
+            135.2,
+            25.36,
+            14.56
+          ],
+          "template": "JB_Rapier",
+          "shape": "Block",
+          "neon": false,
+          "color": null
+        },
+        {
+          "hand": "L",
+          "bone": "LeftHand",
+          "pos_cm": [
+            11.2363,
+            40.1121,
+            3.7068
+          ],
+          "right": [
+            -0.3362,
+            -0.933,
+            -0.1281
+          ],
+          "up": [
+            -0.9415,
+            0.3298,
+            0.0691
+          ],
+          "back": [
+            -0.0222,
+            0.1438,
+            -0.9894
+          ],
+          "size_cm": [
+            72.63,
+            0.74,
+            1.86
+          ],
+          "template": "JB_Rapier_G",
+          "shape": "Block",
+          "neon": true,
+          "color": [
+            0.4706,
+            0.9255,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "key": "DoubleBlades",
+      "name": "Double Blades",
+      "ranged": false,
+      "reach_m": 2.55,
+      "heavy_armor_s": 0.0,
+      "heavy_knock_scale": 1.0,
+      "anim_ids": {
+        "Attack1": "ovdrassetid://62090900",
+        "Attack2": "ovdrassetid://62097200",
+        "Attack3": "ovdrassetid://62097300",
+        "Dodge": "ovdrassetid://62099100",
+        "DodgeAttack": "ovdrassetid://62066000",
+        "Dash": "ovdrassetid://62101100",
+        "Float": "ovdrassetid://62075900",
+        "Push": "ovdrassetid://62095400",
+        "Pull": "ovdrassetid://62076000",
+        "Idle": "ovdrassetid://62091400",
+        "Run": "ovdrassetid://62095300",
+        "AirAttack1": "ovdrassetid://62094300",
+        "AirAttack2": "ovdrassetid://62075800",
+        "AirAttack3": "ovdrassetid://62093400",
+        "Jump": "ovdrassetid://62093500",
+        "Fall": "ovdrassetid://62091000",
+        "Parry": "ovdrassetid://62093300",
+        "Heavy": "ovdrassetid://62075900",
+        "Ultimate": "ovdrassetid://62083900"
+      },
+      "timing": {
+        "Attack1": {
+          "dur": 1.03,
+          "hits": [
+            0.26,
+            0.74
+          ],
+          "fwd_cm": 157.0,
+          "rise_cm": 9.0
+        },
+        "Attack2": {
+          "dur": 1.17,
+          "hits": [
+            0.31
+          ],
+          "fwd_cm": 102.0,
+          "rise_cm": 17.0
+        },
+        "Attack3": {
+          "dur": 1.5,
+          "hits": [
+            0.17,
+            0.56
+          ],
+          "fwd_cm": 139.0,
+          "rise_cm": 21.0
+        },
+        "AirAttack1": {
+          "dur": 0.63,
+          "hits": [
+            0.16,
+            0.53
+          ],
+          "fwd_cm": 0.0,
+          "rise_cm": 5.0
+        },
+        "AirAttack2": {
+          "dur": 0.7,
+          "hits": [
+            0.28
+          ],
+          "fwd_cm": 0.0,
+          "rise_cm": 0.0
+        },
+        "AirAttack3": {
+          "dur": 0.83,
+          "hits": [
+            0.28
+          ],
+          "fwd_cm": 0.0,
+          "rise_cm": 9.0
+        },
+        "Heavy": {
+          "dur": 1.1,
+          "hits": [
+            0.38
+          ],
+          "fwd_cm": 97.0,
+          "rise_cm": 20.0
+        },
+        "Ultimate": {
+          "dur": 1.37,
+          "hits": [
+            0.32
+          ],
+          "fwd_cm": 32.0,
+          "rise_cm": 10.0
+        }
+      },
+      "combo": [
+        {
+          "anim": "ovdrassetid://62090900",
+          "name": "Attack1",
+          "dur": 1.03,
+          "hits": [
+            0.26,
+            0.74
+          ],
+          "fwd_cm": 157.0
+        },
+        {
+          "anim": "ovdrassetid://62097200",
+          "name": "Attack2",
+          "dur": 1.17,
+          "hits": [
+            0.31
+          ],
+          "fwd_cm": 102.0
+        },
+        {
+          "anim": "ovdrassetid://62100100",
+          "name": "Skill2",
+          "dur": 1.03,
+          "hits": [
+            0.46
+          ],
+          "fwd_cm": 66.0
+        },
+        {
+          "anim": "ovdrassetid://62090900",
+          "name": "Attack1",
+          "dur": 1.03,
+          "hits": [
+            0.26,
+            0.74
+          ],
+          "fwd_cm": 157.0
+        },
+        {
+          "anim": "ovdrassetid://62097300",
+          "name": "Attack3",
+          "dur": 1.5,
+          "hits": [
+            0.17,
+            0.56
+          ],
+          "fwd_cm": 139.0
+        }
+      ],
+      "parts": [
+        {
+          "hand": "R",
+          "bone": "RightHand",
+          "pos_cm": [
+            11.7181,
+            47.5501,
+            -4.9517
+          ],
+          "right": [
+            -0.2839,
+            -0.9497,
+            0.1322
+          ],
+          "up": [
+            -0.2326,
+            -0.0655,
+            -0.9704
+          ],
+          "back": [
+            0.9302,
+            -0.3062,
+            -0.2023
+          ],
+          "size_cm": [
+            111.5,
+            20.0,
+            4.4
+          ],
+          "template": "SW_EL03",
+          "shape": "Block",
+          "neon": false,
+          "color": null
+        },
+        {
+          "hand": "R",
+          "bone": "RightHand",
+          "pos_cm": [
+            7.3132,
+            32.8155,
+            -2.901
+          ],
+          "right": [
+            -0.2839,
+            -0.9497,
+            0.1322
+          ],
+          "up": [
+            -0.2326,
+            -0.0655,
+            -0.9704
+          ],
+          "back": [
+            0.9302,
+            -0.3062,
+            -0.2023
+          ],
+          "size_cm": [
+            77.17,
+            3.82,
+            4.4
+          ],
+          "template": "SW_EL03_G",
+          "shape": "Block",
+          "neon": true,
+          "color": [
+            1.0,
+            0.9176,
+            0.4314
+          ]
+        },
+        {
+          "hand": "R",
+          "bone": "RightHand",
+          "pos_cm": [
+            -19.3701,
+            -56.4421,
+            9.5217
+          ],
+          "right": [
+            0.2839,
+            0.9497,
+            -0.1322
+          ],
+          "up": [
+            -0.2326,
+            -0.0655,
+            -0.9704
+          ],
+          "back": [
+            -0.9302,
+            0.3062,
+            0.2023
+          ],
+          "size_cm": [
+            111.5,
+            20.0,
+            4.4
+          ],
+          "template": "SW_EL03",
+          "shape": "Block",
+          "neon": false,
+          "color": null
+        },
+        {
+          "hand": "R",
+          "bone": "RightHand",
+          "pos_cm": [
+            -14.9652,
+            -41.7075,
+            7.471
+          ],
+          "right": [
+            0.2839,
+            0.9497,
+            -0.1322
+          ],
+          "up": [
+            -0.2326,
+            -0.0655,
+            -0.9704
+          ],
+          "back": [
+            -0.9302,
+            0.3062,
+            0.2023
+          ],
+          "size_cm": [
+            77.17,
+            3.82,
+            4.4
+          ],
+          "template": "SW_EL03_G",
+          "shape": "Block",
+          "neon": true,
+          "color": [
+            1.0,
+            0.9176,
+            0.4314
+          ]
+        }
+      ]
+    },
+    {
+      "key": "Claymore",
+      "name": "Claymore",
+      "ranged": false,
+      "reach_m": 2.95,
+      "heavy_armor_s": 1.2,
+      "heavy_knock_scale": 1.0,
+      "anim_ids": {
+        "Attack1": "ovdrassetid://62093600",
+        "Attack2": "ovdrassetid://62086700",
+        "Attack3": "ovdrassetid://62084000",
+        "Dodge": "ovdrassetid://62105200",
+        "DodgeAttack": "ovdrassetid://62091600",
+        "Dash": "ovdrassetid://62103200",
+        "Float": "ovdrassetid://62102200",
+        "Push": "ovdrassetid://62100300",
+        "Pull": "ovdrassetid://62095600",
+        "Idle": "ovdrassetid://62094500",
+        "Run": "ovdrassetid://62097500",
+        "AirAttack1": "ovdrassetid://62104200",
+        "AirAttack2": "ovdrassetid://62106100",
+        "AirAttack3": "ovdrassetid://62093700",
+        "Jump": "ovdrassetid://62095500",
+        "Fall": "ovdrassetid://62107100",
+        "Parry": "ovdrassetid://62038000",
+        "Heavy": "ovdrassetid://62102200",
+        "Ultimate": "ovdrassetid://79276800"
+      },
+      "timing": {
+        "Attack1": {
+          "dur": 1.43,
+          "hits": [
+            0.31
+          ],
+          "fwd_cm": 127.0,
+          "rise_cm": 2.0
+        },
+        "Attack2": {
+          "dur": 1.53,
+          "hits": [
+            0.38
+          ],
+          "fwd_cm": 129.0,
+          "rise_cm": 7.0
+        },
+        "Attack3": {
+          "dur": 1.5,
+          "hits": [
+            0.47
+          ],
+          "fwd_cm": 144.0,
+          "rise_cm": 21.0
+        },
+        "AirAttack1": {
+          "dur": 0.53,
+          "hits": [
+            0.17
+          ],
+          "fwd_cm": 0.0,
+          "rise_cm": 10.0
+        },
+        "AirAttack2": {
+          "dur": 0.53,
+          "hits": [
+            0.19
+          ],
+          "fwd_cm": 0.0,
+          "rise_cm": 6.0
+        },
+        "AirAttack3": {
+          "dur": 0.77,
+          "hits": [
+            0.28
+          ],
+          "fwd_cm": 0.0,
+          "rise_cm": 8.0
+        },
+        "Heavy": {
+          "dur": 1.1,
+          "hits": [
+            0.09,
+            0.23
+          ],
+          "fwd_cm": 97.0,
+          "rise_cm": 13.0
+        },
+        "Ultimate": {
+          "dur": 1.57,
+          "hits": [
+            0.56
+          ],
+          "fwd_cm": 64.0,
+          "rise_cm": 234.0
+        }
+      },
+      "combo": [
+        {
+          "anim": "ovdrassetid://62093600",
+          "name": "Attack1",
+          "dur": 1.43,
+          "hits": [
+            0.31
+          ],
+          "fwd_cm": 127.0
+        },
+        {
+          "anim": "ovdrassetid://62086700",
+          "name": "Attack2",
+          "dur": 1.53,
+          "hits": [
+            0.38
+          ],
+          "fwd_cm": 129.0
+        },
+        {
+          "anim": "ovdrassetid://62084000",
+          "name": "Attack3",
+          "dur": 1.5,
+          "hits": [
+            0.47
+          ],
+          "fwd_cm": 144.0
+        }
+      ],
+      "parts": [
+        {
+          "hand": "R",
+          "bone": "RightHand",
+          "pos_cm": [
+            10.526,
+            40.2532,
+            -2.3702
+          ],
+          "right": [
+            -0.3009,
+            -0.9472,
+            0.1107
+          ],
+          "up": [
+            -0.9535,
+            0.2965,
+            -0.0546
+          ],
+          "back": [
+            0.0189,
+            -0.1219,
+            -0.9924
+          ],
+          "size_cm": [
+            149.52,
+            24.36,
+            6.048
+          ],
+          "template": "GS_EL02",
+          "shape": "Block",
+          "neon": false,
+          "color": null
+        },
+        {
+          "hand": "R",
+          "bone": "RightHand",
+          "pos_cm": [
+            12.8677,
+            47.4588,
+            -3.211
+          ],
+          "right": [
+            -0.3009,
+            -0.9472,
+            0.1107
+          ],
+          "up": [
+            -0.9535,
+            0.2965,
+            -0.0546
+          ],
+          "back": [
+            0.0189,
+            -0.1219,
+            -0.9924
+          ],
+          "size_cm": [
+            86.982,
+            8.148,
+            6.384
+          ],
+          "template": "GS_EL02_G",
+          "shape": "Block",
+          "neon": true,
+          "color": [
+            1.0,
+            0.4392,
+            0.1098
+          ]
+        }
+      ]
+    },
+    {
+      "key": "Staff",
+      "name": "Staff",
+      "ranged": false,
+      "reach_m": 2.95,
+      "heavy_armor_s": 0.0,
+      "heavy_knock_scale": 1.0,
+      "anim_ids": {
+        "Attack1": "ovdrassetid://62086500",
+        "Attack2": "ovdrassetid://62092200",
+        "Attack3": "ovdrassetid://62090300",
+        "Dodge": "ovdrassetid://62083500",
+        "DodgeAttack": "ovdrassetid://62086600",
+        "Dash": "ovdrassetid://62093200",
+        "Float": "ovdrassetid://62083600",
+        "Push": "ovdrassetid://62088400",
+        "Pull": "ovdrassetid://62087400",
+        "Idle": "ovdrassetid://62088300",
+        "Run": "ovdrassetid://62075500",
+        "AirAttack1": "ovdrassetid://79372100",
+        "AirAttack2": "ovdrassetid://79373100",
+        "AirAttack3": "ovdrassetid://79374100",
+        "Jump": "ovdrassetid://62090500",
+        "Fall": "ovdrassetid://62065600",
+        "Parry": "ovdrassetid://62083400",
+        "Heavy": "ovdrassetid://62087400",
+        "Ultimate": "ovdrassetid://62088400"
+      },
+      "timing": {
+        "Attack1": {
+          "dur": 0.63,
+          "hits": [
+            0.19
+          ],
+          "fwd_cm": 8.0,
+          "rise_cm": 0.0
+        },
+        "Attack2": {
+          "dur": 0.7,
+          "hits": [
+            0.2
+          ],
+          "fwd_cm": 8.0,
+          "rise_cm": 0.0
+        },
+        "Attack3": {
+          "dur": 1.1,
+          "hits": [
+            0.33
+          ],
+          "fwd_cm": 71.0,
+          "rise_cm": 0.0
+        },
+        "AirAttack1": {
+          "dur": 0.43,
+          "hits": [
+            0.13
+          ],
+          "fwd_cm": 6.0,
+          "rise_cm": 2.0
+        },
+        "AirAttack2": {
+          "dur": 0.43,
+          "hits": [
+            0.12
+          ],
+          "fwd_cm": 6.0,
+          "rise_cm": 2.0
+        },
+        "AirAttack3": {
+          "dur": 0.57,
+          "hits": [
+            0.22
+          ],
+          "fwd_cm": 2.0,
+          "rise_cm": 15.0
+        },
+        "Heavy": {
+          "dur": 0.97,
+          "hits": [
+            0.2
+          ],
+          "fwd_cm": 26.0,
+          "rise_cm": 0.0
+        },
+        "Ultimate": {
+          "dur": 1.5,
+          "hits": [
+            0.56
+          ],
+          "fwd_cm": 109.0,
+          "rise_cm": 4.0
+        }
+      },
+      "combo": [
+        {
+          "anim": "ovdrassetid://62086500",
+          "name": "Attack1",
+          "dur": 0.63,
+          "hits": [
+            0.19
+          ],
+          "fwd_cm": 8.0
+        },
+        {
+          "anim": "ovdrassetid://62092200",
+          "name": "Attack2",
+          "dur": 0.7,
+          "hits": [
+            0.2
+          ],
+          "fwd_cm": 8.0
+        },
+        {
+          "anim": "ovdrassetid://62086500",
+          "name": "Attack1",
+          "dur": 0.63,
+          "hits": [
+            0.19
+          ],
+          "fwd_cm": 8.0
+        },
+        {
+          "anim": "ovdrassetid://62091300",
+          "name": "Skill2_Slow",
+          "dur": 0.93,
+          "hits": [
+            0.3
+          ],
+          "fwd_cm": 66.0
+        },
+        {
+          "anim": "ovdrassetid://62090300",
+          "name": "Attack3",
+          "dur": 1.1,
+          "hits": [
+            0.33
+          ],
+          "fwd_cm": 71.0
+        }
+      ],
+      "parts": [
+        {
+          "hand": "L",
+          "bone": "LeftHand",
+          "pos_cm": [
+            0.6364,
+            17.4334,
+            -1.5544
+          ],
+          "right": [
+            -0.1202,
+            -0.9904,
+            -0.0677
+          ],
+          "up": [
+            0.9924,
+            -0.1182,
+            -0.0332
+          ],
+          "back": [
+            0.0248,
+            -0.0712,
+            0.9971
+          ],
+          "size_cm": [
+            146.45,
+            14.34,
+            16.38
+          ],
+          "template": "JB_Staff",
+          "shape": "Block",
+          "neon": false,
+          "color": null
+        },
+        {
+          "hand": "L",
+          "bone": "LeftHand",
+          "pos_cm": [
+            5.8657,
+            78.6777,
+            2.6856
+          ],
+          "right": [
+            -0.1202,
+            -0.9904,
+            -0.0677
+          ],
+          "up": [
+            0.9924,
+            -0.1182,
+            -0.0332
+          ],
+          "back": [
+            0.0248,
+            -0.0712,
+            0.9971
+          ],
+          "size_cm": [
+            14.0,
+            13.6,
+            13.28
+          ],
+          "template": "JB_Staff_G",
+          "shape": "Block",
+          "neon": true,
+          "color": [
+            0.7843,
+            0.8627,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "key": "Bow",
+      "name": "Bow",
+      "ranged": true,
+      "reach_m": 16.0,
+      "heavy_armor_s": 0.0,
+      "heavy_knock_scale": 1.0,
+      "anim_ids": {
+        "Attack1": "ovdrassetid://62058500",
+        "Attack2": "ovdrassetid://62064400",
+        "Attack3": "ovdrassetid://62069300",
+        "Dodge": "ovdrassetid://62054600",
+        "DodgeAttack": "ovdrassetid://62068300",
+        "Dash": "ovdrassetid://62063500",
+        "Float": "ovdrassetid://62069700",
+        "Push": "ovdrassetid://62071500",
+        "Pull": "ovdrassetid://62050800",
+        "Idle": "ovdrassetid://62060800",
+        "Run": "ovdrassetid://62054700",
+        "AirAttack1": "ovdrassetid://79324100",
+        "AirAttack2": "ovdrassetid://79325100",
+        "AirAttack3": "ovdrassetid://79324200",
+        "Jump": "ovdrassetid://62046000",
+        "Fall": "ovdrassetid://62071200",
+        "Parry": "ovdrassetid://62064600",
+        "Heavy": "ovdrassetid://62069700",
+        "Ultimate": "ovdrassetid://80484600"
+      },
+      "timing": {
+        "Attack1": {
+          "dur": 0.9,
+          "hits": [
+            0.27
+          ],
+          "fwd_cm": 0.0,
+          "rise_cm": 4.0
+        },
+        "Attack2": {
+          "dur": 1.3,
+          "hits": [
+            0.12
+          ],
+          "fwd_cm": 4.0,
+          "rise_cm": 2.0
+        },
+        "Attack3": {
+          "dur": 1.23,
+          "hits": [
+            0.26
+          ],
+          "fwd_cm": 0.0,
+          "rise_cm": 2.0
+        },
+        "AirAttack1": {
+          "dur": 0.63,
+          "hits": [
+            0.12,
+            0.54
+          ],
+          "fwd_cm": 1.0,
+          "rise_cm": 8.0
+        },
+        "AirAttack2": {
+          "dur": 0.67,
+          "hits": [
+            0.2
+          ],
+          "fwd_cm": 0.0,
+          "rise_cm": 15.0
+        },
+        "AirAttack3": {
+          "dur": 0.83,
+          "hits": [
+            0.25
+          ],
+          "fwd_cm": 0.0,
+          "rise_cm": 13.0
+        },
+        "Heavy": {
+          "dur": 0.83,
+          "hits": [
+            0.18
+          ],
+          "fwd_cm": 22.0,
+          "rise_cm": 115.0
+        },
+        "Ultimate": {
+          "dur": 1.73,
+          "hits": [
+            0.4,
+            0.533,
+            0.667,
+            0.8,
+            1.067
+          ],
+          "fwd_cm": 123.0,
+          "rise_cm": 200.0
+        }
+      },
+      "combo": [
+        {
+          "anim": "ovdrassetid://62058500",
+          "name": "Attack1",
+          "dur": 0.9,
+          "hits": [
+            0.27
+          ],
+          "fwd_cm": 0.0
+        },
+        {
+          "anim": "ovdrassetid://62064400",
+          "name": "Attack2",
+          "dur": 1.3,
+          "hits": [
+            0.12
+          ],
+          "fwd_cm": 4.0
+        },
+        {
+          "anim": "ovdrassetid://62058500",
+          "name": "Attack1",
+          "dur": 0.9,
+          "hits": [
+            0.27
+          ],
+          "fwd_cm": 0.0
+        },
+        {
+          "anim": "ovdrassetid://62064400",
+          "name": "Attack2",
+          "dur": 1.3,
+          "hits": [
+            0.12
+          ],
+          "fwd_cm": 4.0
+        },
+        {
+          "anim": "ovdrassetid://62069300",
+          "name": "Attack3",
+          "dur": 1.23,
+          "hits": [
+            0.26
+          ],
+          "fwd_cm": 0.0
+        }
+      ],
+      "parts": [
+        {
+          "hand": "L",
+          "bone": "LeftHand",
+          "pos_cm": [
+            -6.2286,
+            -3.4087,
+            -1.3044
+          ],
+          "right": [
+            0.1278,
+            0.9819,
+            0.14
+          ],
+          "up": [
+            0.9916,
+            -0.1233,
+            -0.0402
+          ],
+          "back": [
+            -0.0222,
+            0.1439,
+            -0.9893
+          ],
+          "size_cm": [
+            109.3,
+            15.85,
+            4.3
+          ],
+          "template": "JB_Bow",
+          "shape": "Block",
+          "neon": false,
+          "color": null
+        },
+        {
+          "hand": "L",
+          "bone": "LeftHand",
+          "pos_cm": [
+            -8.2563,
+            -3.1566,
+            -1.2222
+          ],
+          "right": [
+            0.1278,
+            0.9819,
+            0.14
+          ],
+          "up": [
+            0.9916,
+            -0.1233,
+            -0.0402
+          ],
+          "back": [
+            -0.0222,
+            0.1439,
+            -0.9893
+          ],
+          "size_cm": [
+            91.6,
+            12.86,
+            4.12
+          ],
+          "template": "JB_Bow_G",
+          "shape": "Block",
+          "neon": true,
+          "color": [
+            0.3137,
+            1.0,
+            0.6275
+          ]
+        }
+      ]
+    },
+    {
+      "key": "Pistol",
+      "name": "Pistol",
+      "ranged": true,
+      "reach_m": 16.0,
+      "heavy_armor_s": 0.0,
+      "heavy_knock_scale": 1.0,
+      "anim_ids": {
+        "Attack1": "ovdrassetid://62068600",
+        "Attack2": "ovdrassetid://62072100",
+        "Attack3": "ovdrassetid://62056600",
+        "Dodge": "ovdrassetid://62074100",
+        "DodgeAttack": "ovdrassetid://62069000",
+        "Dash": "ovdrassetid://62070000",
+        "Float": "ovdrassetid://62078100",
+        "Push": "ovdrassetid://62077300",
+        "Pull": "ovdrassetid://62080100",
+        "Idle": "ovdrassetid://62051000",
+        "Run": "ovdrassetid://62074300",
+        "AirAttack1": "ovdrassetid://79326100",
+        "AirAttack2": "ovdrassetid://79325200",
+        "AirAttack3": "ovdrassetid://79325300",
+        "Jump": "ovdrassetid://62066500",
+        "Fall": "ovdrassetid://62064900",
+        "Parry": "ovdrassetid://62058800",
+        "Heavy": "ovdrassetid://62070000",
+        "Ultimate": "ovdrassetid://62080200"
+      },
+      "timing": {
+        "Attack1": {
+          "dur": 0.87,
+          "hits": [
+            0.1
+          ],
+          "fwd_cm": 0.0,
+          "rise_cm": 2.0
+        },
+        "Attack2": {
+          "dur": 0.97,
+          "hits": [
+            0.66
+          ],
+          "fwd_cm": 0.0,
+          "rise_cm": 3.0
+        },
+        "Attack3": {
+          "dur": 0.97,
+          "hits": [
+            0.16
+          ],
+          "fwd_cm": 0.0,
+          "rise_cm": 3.0
+        },
+        "AirAttack1": {
+          "dur": 0.63,
+          "hits": [
+            0.56
+          ],
+          "fwd_cm": 3.0,
+          "rise_cm": 5.0
+        },
+        "AirAttack2": {
+          "dur": 0.83,
+          "hits": [
+            0.12
+          ],
+          "fwd_cm": 3.0,
+          "rise_cm": 6.0
+        },
+        "AirAttack3": {
+          "dur": 1.1,
+          "hits": [
+            0.16
+          ],
+          "fwd_cm": 13.0,
+          "rise_cm": 13.0
+        },
+        "Heavy": {
+          "dur": 1.37,
+          "hits": [
+            0.66
+          ],
+          "fwd_cm": 325.0,
+          "rise_cm": 2.0
+        },
+        "Ultimate": {
+          "dur": 1.07,
+          "hits": [
+            0.12,
+            0.4,
+            0.9
+          ],
+          "fwd_cm": 6.0,
+          "rise_cm": 157.0
+        }
+      },
+      "combo": [
+        {
+          "anim": "ovdrassetid://62069900",
+          "name": "Attack0",
+          "dur": 0.9,
+          "hits": [
+            0.27
+          ],
+          "fwd_cm": 1.0
+        },
+        {
+          "anim": "ovdrassetid://62068600",
+          "name": "Attack1",
+          "dur": 0.87,
+          "hits": [
+            0.1
+          ],
+          "fwd_cm": 0.0
+        },
+        {
+          "anim": "ovdrassetid://62071600",
+          "name": "Attack1-1",
+          "dur": 0.87,
+          "hits": [
+            0.1
+          ],
+          "fwd_cm": 0.0
+        },
+        {
+          "anim": "ovdrassetid://62072100",
+          "name": "Attack2",
+          "dur": 0.97,
+          "hits": [
+            0.66
+          ],
+          "fwd_cm": 0.0
+        },
+        {
+          "anim": "ovdrassetid://62056600",
+          "name": "Attack3",
+          "dur": 0.97,
+          "hits": [
+            0.16
+          ],
+          "fwd_cm": 0.0
+        }
+      ],
+      "parts": [
+        {
+          "hand": "R",
+          "bone": "RightHand",
+          "pos_cm": [
+            4.799,
+            -2.4369,
+            0.1234
+          ],
+          "right": [
+            -0.042,
+            -0.9936,
+            0.1047
+          ],
+          "up": [
+            0.9852,
+            -0.0587,
+            -0.1612
+          ],
+          "back": [
+            0.1663,
+            0.0964,
+            0.9814
+          ],
+          "size_cm": [
+            20.61,
+            27.0,
+            4.98
+          ],
+          "template": "JB_Pistol",
+          "shape": "Block",
+          "neon": false,
+          "color": null
+        },
+        {
+          "hand": "R",
+          "bone": "RightHand",
+          "pos_cm": [
+            0.5441,
+            2.0449,
+            0.4042
+          ],
+          "right": [
+            -0.042,
+            -0.9936,
+            0.1047
+          ],
+          "up": [
+            0.9852,
+            -0.0587,
+            -0.1612
+          ],
+          "back": [
+            0.1663,
+            0.0964,
+            0.9814
+          ],
+          "size_cm": [
+            1.1,
+            12.4,
+            5.3
+          ],
+          "template": "JB_Pistol_G",
+          "shape": "Block",
+          "neon": true,
+          "color": [
+            0.5882,
+            1.0,
+            0.9255
+          ]
+        }
+      ]
+    },
+    {
+      "key": "Magic",
+      "name": "Magic",
+      "ranged": true,
+      "reach_m": 16.0,
+      "heavy_armor_s": 0.0,
+      "heavy_knock_scale": 1.0,
+      "anim_ids": {
+        "Attack1": "ovdrassetid://62078300",
+        "Attack2": "ovdrassetid://62081100",
+        "Attack3": "ovdrassetid://62072300",
+        "Dodge": "ovdrassetid://62063900",
+        "DodgeAttack": "ovdrassetid://62075300",
+        "Dash": "ovdrassetid://62083100",
+        "Float": "ovdrassetid://62074500",
+        "Push": "ovdrassetid://62079400",
+        "Pull": "ovdrassetid://62081500",
+        "Idle": "ovdrassetid://62080500",
+        "Run": "ovdrassetid://62056800",
+        "AirAttack1": "ovdrassetid://79327100",
+        "AirAttack2": "ovdrassetid://79326200",
+        "AirAttack3": "ovdrassetid://79326300",
+        "Jump": "ovdrassetid://62040200",
+        "Fall": "ovdrassetid://62079300",
+        "Parry": "ovdrassetid://62078400",
+        "Heavy": "ovdrassetid://62082100",
+        "Ultimate": "ovdrassetid://80486200"
+      },
+      "timing": {
+        "Attack1": {
+          "dur": 0.97,
+          "hits": [
+            0.12
+          ],
+          "fwd_cm": 6.0,
+          "rise_cm": 1.0
+        },
+        "Attack2": {
+          "dur": 1.23,
+          "hits": [
+            0.18
+          ],
+          "fwd_cm": 4.0,
+          "rise_cm": 2.0
+        },
+        "Attack3": {
+          "dur": 1.17,
+          "hits": [
+            0.35
+          ],
+          "fwd_cm": 9.0,
+          "rise_cm": 2.0
+        },
+        "AirAttack1": {
+          "dur": 0.53,
+          "hits": [
+            0.16
+          ],
+          "fwd_cm": 1.0,
+          "rise_cm": 3.0
+        },
+        "AirAttack2": {
+          "dur": 0.67,
+          "hits": [
+            0.12
+          ],
+          "fwd_cm": 0.0,
+          "rise_cm": 5.0
+        },
+        "AirAttack3": {
+          "dur": 0.73,
+          "hits": [
+            0.2
+          ],
+          "fwd_cm": 5.0,
+          "rise_cm": 11.0
+        },
+        "Heavy": {
+          "dur": 1.37,
+          "hits": [
+            0.32
+          ],
+          "fwd_cm": 2.0,
+          "rise_cm": 0.0
+        },
+        "Ultimate": {
+          "dur": 1.97,
+          "hits": [
+            0.4,
+            0.533,
+            0.667,
+            0.8,
+            0.933,
+            1.067,
+            1.333
+          ],
+          "fwd_cm": 182.0,
+          "rise_cm": 200.0
+        }
+      },
+      "combo": [
+        {
+          "anim": "ovdrassetid://62078300",
+          "name": "Attack1",
+          "dur": 0.97,
+          "hits": [
+            0.12
+          ],
+          "fwd_cm": 6.0
+        },
+        {
+          "anim": "ovdrassetid://62081100",
+          "name": "Attack2",
+          "dur": 1.23,
+          "hits": [
+            0.18
+          ],
+          "fwd_cm": 4.0
+        },
+        {
+          "anim": "ovdrassetid://62078300",
+          "name": "Attack1",
+          "dur": 0.97,
+          "hits": [
+            0.12
+          ],
+          "fwd_cm": 6.0
+        },
+        {
+          "anim": "ovdrassetid://62081100",
+          "name": "Attack2",
+          "dur": 1.23,
+          "hits": [
+            0.18
+          ],
+          "fwd_cm": 4.0
+        },
+        {
+          "anim": "ovdrassetid://62072300",
+          "name": "Attack3",
+          "dur": 1.17,
+          "hits": [
+            0.35
+          ],
+          "fwd_cm": 9.0
+        }
+      ],
+      "parts": []
+    },
+    {
+      "key": "Katana",
+      "name": "Katana",
+      "ranged": false,
+      "reach_m": 2.55,
+      "heavy_armor_s": 0.0,
+      "heavy_knock_scale": 1.0,
+      "anim_ids": {
+        "Attack1": "ovdrassetid://85584100",
+        "Attack2": "ovdrassetid://85586100",
+        "Attack3": "ovdrassetid://85585300",
+        "Dodge": "ovdrassetid://85563800",
+        "DodgeAttack": "ovdrassetid://85586300",
+        "Dash": "ovdrassetid://85586200",
+        "Slash": "ovdrassetid://85659100",
+        "Float": "ovdrassetid://85355200",
+        "Push": "ovdrassetid://85585100",
+        "Pull": "ovdrassetid://85585200",
+        "Idle": "ovdrassetid://82657500",
+        "Run": "ovdrassetid://85660100",
+        "AirAttack1": "ovdrassetid://85655100",
+        "AirAttack2": "ovdrassetid://85655200",
+        "AirAttack3": "ovdrassetid://85356400",
+        "Jump": "ovdrassetid://85532200",
+        "Fall": "ovdrassetid://85531100",
+        "Parry": "ovdrassetid://85670300",
+        "Heavy": "ovdrassetid://85586200",
+        "Ultimate": "ovdrassetid://85355400",
+        "AirUltimate": "ovdrassetid://85656100"
+      },
+      "timing": {
+        "Attack1": {
+          "dur": 0.49,
+          "hits": [
+            0.15
+          ],
+          "fwd_cm": 15.0,
+          "rise_cm": 0.0
+        },
+        "Attack2": {
+          "dur": 1.03,
+          "hits": [
+            0.28,
+            0.81
+          ],
+          "fwd_cm": 74.0,
+          "rise_cm": 0.0
+        },
+        "Attack3": {
+          "dur": 0.58,
+          "hits": [
+            0.12
+          ],
+          "fwd_cm": 143.0,
+          "rise_cm": 0.0
+        },
+        "AirAttack1": {
+          "dur": 0.62,
+          "hits": [
+            0.2
+          ],
+          "fwd_cm": 0.0,
+          "rise_cm": 0.0
+        },
+        "AirAttack2": {
+          "dur": 0.92,
+          "hits": [
+            0.2,
+            0.5
+          ],
+          "fwd_cm": 0.0,
+          "rise_cm": 0.0
+        },
+        "AirAttack3": {
+          "dur": 0.74,
+          "hits": [
+            0.06,
+            0.26
+          ],
+          "fwd_cm": 0.0,
+          "rise_cm": 0.0
+        },
+        "Heavy": {
+          "dur": 1.1,
+          "hits": [
+            0.52
+          ],
+          "fwd_cm": 143.0,
+          "rise_cm": 0.0
+        },
+        "Ultimate": {
+          "dur": 2.49,
+          "hits": [
+            0.58,
+            0.72,
+            0.89,
+            0.98,
+            1.12,
+            1.24,
+            1.38,
+            1.82
+          ],
+          "fwd_cm": 134.0,
+          "rise_cm": 0.0
+        }
+      },
+      "combo": [
+        {
+          "anim": "ovdrassetid://85584100",
+          "name": "Attack1",
+          "dur": 0.49,
+          "hits": [
+            0.15
+          ],
+          "fwd_cm": 15.0
+        },
+        {
+          "anim": "ovdrassetid://85586100",
+          "name": "Attack2",
+          "dur": 1.03,
+          "hits": [
+            0.28,
+            0.81
+          ],
+          "fwd_cm": 74.0
+        },
+        {
+          "anim": "ovdrassetid://85585300",
+          "name": "Attack3",
+          "dur": 0.58,
+          "hits": [
+            0.12
+          ],
+          "fwd_cm": 143.0
+        }
+      ],
+      "parts": [
+        {
+          "hand": "R",
+          "bone": "RightHand",
+          "pos_cm": [
+            13.9556,
+            7.8764,
+            -0.6584
+          ],
+          "right": [
+            0.0426,
+            0.1515,
+            0.9875
+          ],
+          "up": [
+            0.7605,
+            0.6361,
+            -0.1304
+          ],
+          "back": [
+            -0.648,
+            0.7565,
+            -0.0882
+          ],
+          "size_cm": [
+            10.4219,
+            119.7228,
+            4.183
+          ],
+          "template": "AK_Katana",
+          "shape": "Block",
+          "neon": false,
+          "color": [
+            0.7686,
+            0.7922,
+            0.8314
+          ]
+        },
+        {
+          "hand": "L",
+          "bone": "LeftHand",
+          "pos_cm": [
+            -26.9834,
+            -26.0018,
+            1.9138
+          ],
+          "right": [
+            -0.3781,
+            0.4763,
+            -0.7938
+          ],
+          "up": [
+            -0.6731,
+            -0.7301,
+            -0.1175
+          ],
+          "back": [
+            -0.6356,
+            0.4899,
+            0.5967
+          ],
+          "size_cm": [
+            12.1752,
+            89.0,
+            2.1004
+          ],
+          "template": "AK_KatanaCase",
+          "shape": "Block",
+          "neon": false,
+          "color": [
+            0.1333,
+            0.0941,
+            0.1176
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -6713,6 +6713,37 @@
         "dev"
       ],
       "owner": "Forge-GameDev-RallyOn"
+    },
+    {
+      "path": "forge/Tests/contract.super-smash.test.cjs",
+      "tier": "fast",
+      "suites": [
+        "smoke",
+        "component",
+        "forge",
+        "game"
+      ],
+      "envs": [
+        "local",
+        "dev"
+      ],
+      "owner": "Forge-GameDev-SuperSmash",
+      "game": "super-smash"
+    },
+    {
+      "path": "forge/Tests/super-smash.godot.test.cjs",
+      "tier": "integration",
+      "suites": [
+        "godot",
+        "forge",
+        "game"
+      ],
+      "envs": [
+        "local",
+        "dev"
+      ],
+      "owner": "Forge-GameDev-SuperSmash",
+      "game": "super-smash"
     }
   ]
 }

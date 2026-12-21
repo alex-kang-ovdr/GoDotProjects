@@ -1,0 +1,40 @@
+{
+  "kind": "BT",
+  "version": 6,
+  "nodes": {
+    "3cc3dd5eb95b4b2097146619ad8932ad": {
+      "condition": "",
+      "depth": 0,
+      "expected": true,
+      "label": "",
+      "seconds": 0,
+      "state": 0,
+      "type": "Sequence"
+    },
+    "f64199294b8f43aabb05b666cdcd8198": {
+      "condition": "Showcase",
+      "depth": 1,
+      "expected": true,
+      "label": "",
+      "seconds": 0,
+      "state": 0,
+      "type": "Condition"
+    },
+    "953554f5111e4006958ede28db1b3e28": {
+      "condition": "",
+      "depth": 1,
+      "expected": true,
+      "label": "",
+      "seconds": 1,
+      "state": "fb74d4d3f24f4ce38a8ff584605ccc96",
+      "type": "PlayState"
+    }
+  },
+  "preorder": [
+    "3cc3dd5eb95b4b2097146619ad8932ad",
+    "f64199294b8f43aabb05b666cdcd8198",
+    "953554f5111e4006958ede28db1b3e28"
+  ],
+  "scratch": [],
+  "id": "4011b4031e95425eb62f73902a254e3c"
+}

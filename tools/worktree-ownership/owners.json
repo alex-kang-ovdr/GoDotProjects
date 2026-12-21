@@ -673,6 +673,16 @@
         "forge/Tests/rally-on.godot.test.cjs",
         "games/forge-rally-on/**"
       ]
+    },
+    "Forge-GameDev-SuperSmash": {
+      "role": "OVERDARE Over Smash → Godot 4.7.2 SuperSmash 2.5D 액션 대난투 포팅 및 최신 MotionStudio(NM·Kawaii·ezCloth) 통합",
+      "owns": [
+        "references/super-smash/**",
+        "forge/Templates/super-smash/**",
+        "forge/Tests/contract.super-smash.test.cjs",
+        "forge/Tests/super-smash.godot.test.cjs",
+        "games/forge-super-smash/**"
+      ]
     }
   }
 }

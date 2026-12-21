@@ -1,0 +1,89 @@
+{
+  "kind": "ST",
+  "initial": "fb74d4d3f24f4ce38a8ff584605ccc96",
+  "states": {
+    "fb74d4d3f24f4ce38a8ff584605ccc96": {
+      "name": "Cut",
+      "clip": "/MotionSamples/HeroODA/ODAPlus_Strike.ODAPlus_Strike",
+      "blendIn": 0.035,
+      "loop": false,
+      "playback": "Standard",
+      "rate": 1.8,
+      "startTime": 0,
+      "phaseInput": "",
+      "physicsRoot": "None",
+      "simulate": false,
+      "entrySpeed": 0,
+      "endSpeed": 0,
+      "generators": []
+    },
+    "f5bc8e40657244bca33144c8759d3e39": {
+      "name": "Draw",
+      "clip": "/MotionSamples/HeroODA/ODAPlus_Attack.ODAPlus_Attack",
+      "blendIn": 0.035,
+      "loop": false,
+      "playback": "Standard",
+      "rate": 1.7,
+      "startTime": 0,
+      "phaseInput": "",
+      "physicsRoot": "None",
+      "simulate": false,
+      "entrySpeed": 0,
+      "endSpeed": 0,
+      "generators": []
+    },
+    "25aabd340e5f41b9a2d59a6aad5f9823": {
+      "name": "Recover",
+      "clip": "/MotionSamples/HeroODA/ODAPlus_Ready.ODAPlus_Ready",
+      "blendIn": 0.035,
+      "loop": true,
+      "playback": "Standard",
+      "rate": 1,
+      "startTime": 0,
+      "phaseInput": "",
+      "physicsRoot": "None",
+      "simulate": false,
+      "entrySpeed": 0,
+      "endSpeed": 0,
+      "generators": []
+    }
+  },
+  "stateOrder": [
+    "fb74d4d3f24f4ce38a8ff584605ccc96",
+    "f5bc8e40657244bca33144c8759d3e39",
+    "25aabd340e5f41b9a2d59a6aad5f9823"
+  ],
+  "transitions": {
+    "55fe1d89aba04d6c8104d4c83f95b9ba": {
+      "from": "fb74d4d3f24f4ce38a8ff584605ccc96",
+      "to": "f5bc8e40657244bca33144c8759d3e39",
+      "condition": "Draw",
+      "after": 0,
+      "expected": true,
+      "priority": 1
+    },
+    "5c28bc7da6b34111bb6750be940cabb3": {
+      "from": "fb74d4d3f24f4ce38a8ff584605ccc96",
+      "to": "25aabd340e5f41b9a2d59a6aad5f9823",
+      "condition": "",
+      "after": 0.23,
+      "expected": true,
+      "priority": 0
+    },
+    "7d111572eb1c498297bb09928ee2aadb": {
+      "from": "f5bc8e40657244bca33144c8759d3e39",
+      "to": "25aabd340e5f41b9a2d59a6aad5f9823",
+      "condition": "",
+      "after": 0.32,
+      "expected": true,
+      "priority": 0
+    }
+  },
+  "transitionOrder": [
+    "55fe1d89aba04d6c8104d4c83f95b9ba",
+    "5c28bc7da6b34111bb6750be940cabb3",
+    "7d111572eb1c498297bb09928ee2aadb"
+  ],
+  "id": "4011b4031e95425eb62f73902a254e3c",
+  "version": 6
+}

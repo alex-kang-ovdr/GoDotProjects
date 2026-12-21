@@ -1,0 +1,15 @@
+{
+  "events": [
+    {
+      "key": "P",
+      "name": "NM.Push"
+    }
+  ],
+  "id": "bcb0633cb0024f578621982486a2b7c4",
+  "inputController": "",
+  "kind": "Character",
+  "mesh": "",
+  "presets": [],
+  "ragdoll": null,
+  "version": 6
+}

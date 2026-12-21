@@ -1,0 +1,20 @@
+{
+  "id": "bcb0633cb0024f578621982486a2b7c4",
+  "kind": "BT",
+  "nodes": {
+    "7c8d00d3a6484d69b69644243a1c05f5": {
+      "condition": "",
+      "depth": 0,
+      "expected": true,
+      "label": "",
+      "seconds": 0,
+      "state": 0,
+      "type": "Selector"
+    }
+  },
+  "preorder": [
+    "7c8d00d3a6484d69b69644243a1c05f5"
+  ],
+  "scratch": [],
+  "version": 6
+}

@@ -1,0 +1,74 @@
+{
+  "id": "super-smash",
+  "name": "SuperSmash | Over Smash × MotionStudio (2.5D Action Brawler)",
+  "description": "OVERDARE Over Smash(4888 v14) 기반 2.5D 액션 대난투 Godot 4.7.2 템플릿. 무기 13종 무브셋·가드(8% 칩/브레이크 0.925m)·저스트 패리·원소(빙결/화상/감전)·궁극기(슈퍼아머/가드 관통)·4인 난투 AI와 최신 MotionStudio(NM 16강체·120Hz 발 디딤, Kawaii 본 체인, ezCloth Phase P, DuelImpact/KatanaEcho 그래프)를 통합했습니다.",
+  "dimension": "3d",
+  "assetPaths": [
+    "assets/icon.svg",
+    "data/weapons.json",
+    "data/combat_rules.json",
+    "data/stage.json",
+    "data/motion_graphs/DuelImpact/graph.behavior.json",
+    "data/motion_graphs/DuelImpact/graph.bt.json",
+    "data/motion_graphs/DuelImpact/graph.character.json",
+    "data/motion_graphs/DuelImpact/graph.layout.json",
+    "data/motion_graphs/DuelImpact/graph.modifiers.json",
+    "data/motion_graphs/DuelImpact/graph.st.json",
+    "data/motion_graphs/KatanaEcho/graph.behavior.json",
+    "data/motion_graphs/KatanaEcho/graph.bt.json",
+    "data/motion_graphs/KatanaEcho/graph.character.json",
+    "data/motion_graphs/KatanaEcho/graph.layout.json",
+    "data/motion_graphs/KatanaEcho/graph.st.json"
+  ],
+  "guideOrder": [
+    "addons/motion_studio_core/oda_motion.gd",
+    "addons/motion_studio_core/graph_document.gd",
+    "addons/motion_studio_core/motion_graph_runtime.gd",
+    "addons/motion_studio_nm/provider.gd",
+    "addons/motion_studio_nm/runtime/foot_contact.gd",
+    "addons/motion_studio_nm/runtime/balance.gd",
+    "addons/motion_studio_nm/runtime/full_body.gd",
+    "addons/motion_studio_kawaii/provider.gd",
+    "addons/motion_studio_kawaii/runtime/bone_chain.gd",
+    "addons/motion_studio_ezcloth/provider.gd",
+    "addons/motion_studio_ezcloth/runtime/cloth.gd",
+    "addons/motion_studio_ezcloth/runtime/binding.gd",
+    "addons/motion_studio_ezcloth/runtime/chain.gd",
+    "addons/motion_studio_ezcloth/runtime/grid.gd",
+    "scripts/combat_sim.gd",
+    "scripts/stage_builder.gd",
+    "scripts/smash_camera.gd",
+    "scripts/vfx_sfx.gd",
+    "scripts/fighter_rig.gd",
+    "scripts/hud.gd",
+    "scripts/main.gd",
+    "scenes/main.tscn",
+    "project.godot"
+  ],
+  "publishDefaults": {
+    "deployProfile": {
+      "deployMode": "singleplay",
+      "serverRuntime": "none",
+      "specTier": "free-nano",
+      "lobbyMode": "stateless_ui"
+    },
+    "gameMetadata": {
+      "slug": "super-smash",
+      "title": {
+        "ko": "SuperSmash | Over Smash × MotionStudio",
+        "en": "SuperSmash (Over Smash × MotionStudio)"
+      },
+      "summary": {
+        "ko": "OVERDARE Over Smash 4888 v14를 기반으로 13종 무기 무브셋, 가드/패리/가드 브레이크, 원소 픽업, 궁극기, 4인 난투 AI와 MotionStudio NM·Kawaii·ezCloth를 통합한 2.5D 액션 대난투입니다.",
+        "en": "2.5D action brawler ported from OVERDARE Over Smash 4888 v14 with 13 weapons, guard/parry/break mechanics, elemental pickups, ultimates, 4P BrawlBot AI, and full MotionStudio NM/Kawaii/ezCloth integration."
+      },
+      "instructions": {
+        "ko": "A/D 이동, W/Space 점프(2단 점프), S 발판 내려가기, J/좌클릭 콤보, K/우클릭 강공격, O 띄우기, L/Shift 회피, U/E 가드·저스트 패리, I/F 필살기, Tab/Q 무기 교체, N NM·B Kawaii·C ezCloth 토글, G 모션 그래프 인스펙터, F1 모드 전환, R 재경기.",
+        "en": "A/D move, W/Space double jump, S drop platform, J/LMB combo, K/RMB heavy, O launch, L/Shift dodge, U/E guard/parry, I/F ultimate, Tab/Q cycle weapon, N NM / B Kawaii / C ezCloth toggle, G MotionStudio inspector, F1 mode switch, R rematch."
+      },
+      "tags": ["action", "brawler", "fighting", "3d", "motion-studio", "smash"],
+      "controls": ["keyboard", "mouse"],
+      "viewport": { "width": 1440, "height": 810, "orientation": "landscape", "resize": "fit" }
+    }
+  }
+}

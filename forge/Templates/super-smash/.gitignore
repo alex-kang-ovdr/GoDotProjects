@@ -1,0 +1,8 @@
+.godot/
+local/
+captures/
+*.log
+*.mp4
+*.uasset
+*.umap
+*.hkt

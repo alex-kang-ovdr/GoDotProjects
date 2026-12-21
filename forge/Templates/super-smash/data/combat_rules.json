@@ -1,0 +1,162 @@
+{
+  "source": "OVERDARE Over Smash 4888 v14 (ActionGameServer.lua, SideScrollAction_6.lua, BrawlElements.lua)",
+  "round_seconds": 180.0,
+  "intro_seconds": 3.6,
+  "result_seconds": 7.0,
+  "respawn_seconds": 2.7,
+  "spawn_guard_seconds": 1.5,
+  "kill_window_seconds": 5.0,
+  "weapon_swap_cooldown_s": 6.0,
+  "walk_scale": 1.3,
+  "air_speed_scale": 1.3,
+  "dodge_speed_scale": 1.45,
+  "guard": {
+    "chip_ratio": 0.08,
+    "max_meter": 40.0,
+    "heavy_multiplier": 2.0,
+    "regen_per_sec": 12.0,
+    "break_lock_seconds": 2.0,
+    "parry_window_seconds": 0.16
+  },
+  "knockback": {
+    "decel_cm_s2": 1740.0,
+    "air_push_distance_cm": 500.0,
+    "air_push_max_speed_cm_s": 3000.0,
+    "wall_stun_seconds": 1.2,
+    "body_radius_cm": 40.0,
+    "knock_growth": 0.95,
+    "normal_slide_m": 0.36,
+    "normal_slide_seconds": 0.24,
+    "guard_break_slide_m": 0.925,
+    "guard_break_slide_seconds": 0.52,
+    "slide_curve": "t*(2-t)"
+  },
+  "ultimate": {
+    "gain_on_hit": 0.9,
+    "gain_on_taken": 0.5,
+    "armor_seconds": 2.5,
+    "whiff_refund": 30.0
+  },
+  "heavy_armor_seconds": {
+    "Claymore": 1.2,
+    "Hammer": 1.2
+  },
+  "motion_studio": {
+    "katana_echo_cut_to_recover_s": 0.23,
+    "katana_echo_draw_to_recover_s": 0.32,
+    "duel_impact_react_to_idle_s": 0.24
+  },
+  "elements": {
+    "proc_chance": 0.2,
+    "frost": {
+      "duration_s": 1.6,
+      "immune_s": 2.0,
+      "slow_mult": 0.42,
+      "color": [
+        0.47,
+        0.78,
+        1.0
+      ]
+    },
+    "burn": {
+      "duration_s": 3.0,
+      "tick_s": 0.5,
+      "tick_damage": 3.0,
+      "color": [
+        1.0,
+        0.47,
+        0.16
+      ]
+    },
+    "shock": {
+      "chain_radius_m": 4.0,
+      "chain_damage": 6.0,
+      "stun_s": 0.3,
+      "color": [
+        0.67,
+        0.8,
+        1.0
+      ]
+    }
+  },
+  "max_hp": 100.0,
+  "base_damage": 3.0,
+  "brawl_actions": {
+    "Attack1": {
+      "damage": 8.0,
+      "knock_cm": 40.0,
+      "range_cm": 200.0,
+      "cancel_at": 0.55
+    },
+    "Attack2": {
+      "damage": 8.0,
+      "knock_cm": 80.0,
+      "range_cm": 200.0,
+      "cancel_at": 0.55
+    },
+    "Attack3": {
+      "damage": 15.0,
+      "knock_cm": 180.0,
+      "range_cm": 260.0,
+      "heavy": true
+    },
+    "Dodge": {
+      "speed_scale": 1.45,
+      "cancel_at": 0.35
+    },
+    "DodgeAttack": {
+      "damage": 10.0,
+      "knock_cm": 90.0,
+      "range_cm": 220.0,
+      "cancel_at": 0.6
+    },
+    "Dash": {
+      "hits": 3,
+      "damage": [
+        6.0,
+        6.0,
+        12.0
+      ],
+      "knock_cm": [
+        60.0,
+        60.0,
+        260.0
+      ],
+      "heavy_last": true
+    },
+    "Float": {
+      "damage": 12.0,
+      "knock_cm": 30.0,
+      "lift": 1.0,
+      "cancel_at": 0.75
+    },
+    "AirAttack1": {
+      "damage": 7.0,
+      "knock_cm": 40.0,
+      "hop_cm": 450.0,
+      "cancel_at": 0.55
+    },
+    "AirAttack2": {
+      "damage": 7.0,
+      "knock_cm": 40.0,
+      "hop_cm": 450.0,
+      "cancel_at": 0.55
+    },
+    "AirAttack3": {
+      "damage": 12.0,
+      "knock_cm": 200.0,
+      "hop_cm": 250.0,
+      "heavy": true
+    },
+    "Plunge": {
+      "damage": 14.0,
+      "knock_cm": 220.0,
+      "heavy": true
+    }
+  },
+  "source_lua_lengths": {
+    "ActionGameServer.lua": 153349,
+    "SideScrollAction_6.lua": 263885,
+    "BrawlElements.lua": 29218
+  }
+}

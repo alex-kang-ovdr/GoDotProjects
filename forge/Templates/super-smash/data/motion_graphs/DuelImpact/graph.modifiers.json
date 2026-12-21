@@ -1,0 +1,54 @@
+{
+  "id": "bcb0633cb0024f578621982486a2b7c4",
+  "kind": "Modifiers",
+  "modifiers": {
+    "762b427f9feb4d479102336818255b93": {
+      "alpha": 1,
+      "enabled": true,
+      "name": "Impact balance",
+      "parameters": {
+        "stiffness": 42,
+        "damping": 3,
+        "maxTorque": 16,
+        "prediction": 0.08
+      },
+      "rootBone": "UpperTorso02",
+      "type": "NM.PhysicalBalance",
+      "version": 1
+    },
+    "7b3dc3db459841f9a41d69ef51b8b927": {
+      "alpha": 1,
+      "enabled": true,
+      "name": "Brace",
+      "parameters": {
+        "stiffness": 100,
+        "damping": 4,
+        "maxTorque": 42,
+        "fallSpeed": 35
+      },
+      "rootBone": "UpperTorso02",
+      "type": "NM.Protect",
+      "version": 1
+    },
+    "ee0a02dd033847d790eca46512533a64": {
+      "name": "Landing",
+      "rootBone": "UpperTorso02",
+      "type": "NM.FreeFall",
+      "enabled": true,
+      "alpha": 1,
+      "parameters": {
+        "stiffness": 90,
+        "damping": 4,
+        "maxTorque": 42,
+        "landingTime": 0.42
+      },
+      "version": 1
+    }
+  },
+  "order": [
+    "762b427f9feb4d479102336818255b93",
+    "7b3dc3db459841f9a41d69ef51b8b927",
+    "ee0a02dd033847d790eca46512533a64"
+  ],
+  "version": 6
+}

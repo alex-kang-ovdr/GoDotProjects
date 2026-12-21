@@ -1,0 +1,19 @@
+{
+  "kind": "Layout",
+  "positions": {
+    "fb74d4d3f24f4ce38a8ff584605ccc96": {
+      "graphX": 0,
+      "graphY": 0
+    },
+    "f5bc8e40657244bca33144c8759d3e39": {
+      "graphX": 320,
+      "graphY": 175
+    },
+    "25aabd340e5f41b9a2d59a6aad5f9823": {
+      "graphX": 640,
+      "graphY": 0
+    }
+  },
+  "id": "4011b4031e95425eb62f73902a254e3c",
+  "version": 6
+}

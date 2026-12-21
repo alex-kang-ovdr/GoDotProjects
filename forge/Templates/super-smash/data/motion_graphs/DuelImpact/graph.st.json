@@ -1,0 +1,62 @@
+{
+  "id": "bcb0633cb0024f578621982486a2b7c4",
+  "initial": "6f24eeb912b249a7bde25630bd99aaaa",
+  "kind": "ST",
+  "stateOrder": [
+    "6f24eeb912b249a7bde25630bd99aaaa",
+    "3c8d9b1ea6854133aaf0f5308cf45dc8"
+  ],
+  "states": {
+    "3c8d9b1ea6854133aaf0f5308cf45dc8": {
+      "blendIn": 0,
+      "clip": "/Game/CreatorPlatform/_Master/Animation/AS_UGC_ODA_Hit.AS_UGC_ODA_Hit",
+      "endSpeed": 0,
+      "entrySpeed": 185,
+      "loop": false,
+      "name": "React",
+      "phaseInput": "",
+      "physicsRoot": "None",
+      "playback": "Standard",
+      "rate": 1,
+      "simulate": true,
+      "startTime": 0
+    },
+    "6f24eeb912b249a7bde25630bd99aaaa": {
+      "blendIn": 0.12,
+      "clip": "/Game/CreatorPlatform/_Master/Animation/AS_UGC_ODA_Idle.AS_UGC_ODA_Idle",
+      "endSpeed": 0,
+      "entrySpeed": 0,
+      "loop": true,
+      "name": "Idle",
+      "phaseInput": "",
+      "physicsRoot": "None",
+      "playback": "Standard",
+      "rate": 1,
+      "simulate": false,
+      "startTime": 0
+    }
+  },
+  "transitionOrder": [
+    "a40d6fe302464d93b18af537db251977",
+    "bf5b3c6b04134bb7a2b9daba73a06e9d"
+  ],
+  "transitions": {
+    "a40d6fe302464d93b18af537db251977": {
+      "after": 0,
+      "condition": "NM.Push",
+      "expected": true,
+      "from": "6f24eeb912b249a7bde25630bd99aaaa",
+      "priority": 1,
+      "to": "3c8d9b1ea6854133aaf0f5308cf45dc8"
+    },
+    "bf5b3c6b04134bb7a2b9daba73a06e9d": {
+      "after": 0.24,
+      "condition": "",
+      "expected": true,
+      "from": "3c8d9b1ea6854133aaf0f5308cf45dc8",
+      "priority": 0,
+      "to": "6f24eeb912b249a7bde25630bd99aaaa"
+    }
+  },
+  "version": 6
+}
