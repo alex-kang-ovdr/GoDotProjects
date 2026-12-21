@@ -677,6 +677,16 @@
         "forge/Tests/rally-on.godot.test.cjs",
         "games/forge-rally-on/**"
       ]
+    },
+    "Godot-Material-MMD": {
+      "role": "카툰/MMD 캐릭터 Blender↔(Marmoset 슬롯)↔Godot 4.7.2 재질·셰이더 패리티 애드온, 비교 뷰어 및 Experiments 리포트",
+      "owns": [
+        "forge/Godot/addons/playforge_material_mmd/**",
+        "forge/Godot/tests/mmd_material/**",
+        "forge/Projects/Godot-Material-MMD/**",
+        "hub/web/user/Experiments/godot-material-mmd/**",
+        "hub/tests/contract.experiments-mmd-material.test.mjs"
+      ]
     }
   }
 }
