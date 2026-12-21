@@ -6740,6 +6740,22 @@
         "dev"
       ],
       "owner": "Forge-GameDev-RallyOn"
+    },
+    {
+      "path": "hub/tests/contract.experiments-mmd-material.test.mjs",
+      "tier": "fast",
+      "suites": [
+        "smoke",
+        "component",
+        "hub",
+        "user",
+        "regression"
+      ],
+      "envs": [
+        "local",
+        "dev"
+      ],
+      "owner": "Godot-Material-MMD"
     }
   ]
 }
