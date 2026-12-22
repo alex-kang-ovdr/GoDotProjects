@@ -38,6 +38,7 @@ import { createHubAgent } from './agent/routes.mjs';
 import { createShorts } from './shorts/routes.mjs';
 import { createDownloads } from './downloads.mjs';
 import { createChangeRequest } from './change-request/routes.mjs';
+import { createExperiments } from './experiments.mjs';
 import { PUBLIC_COOKIE, FIREBASE_SESSION_COOKIE, FORGE_COOKIE, ADMIN_COOKIE, uid, secret, digest, equal, ApiError, cookies, publicCookieToken, setCookie, readJson, json, cors, checkPassword, safeString, assertId } from './security.mjs';
 
 const DEFAULT_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -188,7 +189,7 @@ export function createApp(input, dependencies = {}) {
     return principal;
   };
   const google = createGoogle({ config, db, now, fetch: dependencies.fetch || globalThis.fetch, newSession, revokeSession, audit });
-  const sso = createSso({ config, db, now, fetch: dependencies.fetch || globalThis.fetch, rate, rateLimitIp, sessionFor, requireSession, promote, newSession, revokeSession, audit, profile: s => profile(s) });
+  const sso = createSso({ config, db, now, fetch: dependencies.fetch || globalThis.fetch, rate, rateLimitIp, sessionFor, requireSession, promote, newSession, revokeSession, audit, profile: (s, req) => profile(s, req) });
   if(config.forge?.enabled===true && (!config.secureCookies || config.userOrigins.some(o=>!o.startsWith('https://'))))throw new Error('Forge requires HTTPS and secure Hub cookies');
   // One gateway for every Hub module that needs Forge (forge-gateway.mjs); supports both local and remote modes.
   const forgeGateway=dependencies.forgeGateway||createForgeGateway({config:config.forge||{},root:platformRoot,env:dependencies.env||process.env,fetchImpl:dependencies.fetch||globalThis.fetch});
@@ -196,6 +197,7 @@ export function createApp(input, dependencies = {}) {
   const creatorReview=createCreatorReview({config:config.forge,db,requireSession,root:platformRoot,now,audit,forgeGateway});
   const ugcPublish=createUgcPublish({config,db,requireSession,rootDir,now,audit,forgeGateway,artifactStorage:dependencies.artifactStorage||null,env});
   const ugcMedia=createUgcMedia({config,db,requireSession,hasAdminPrivilege:(s,req)=>hasAdminPrivilege(s,req),now,audit,ugcOrigin:ugcPublish.ugcOrigin});
+  const experiments=createExperiments({config,rootDir,now,rate,audit,requireSession,sessionFor,hasAdminPrivilege:(s,req)=>hasAdminPrivilege(s,req),assertNotPlatformSanctioned,env,fetchImpl:dependencies.experimentsFetch||dependencies.fetch||globalThis.fetch,getGcsAccessToken:dependencies.getExperimentsGcsToken||null,onDeleted:dependencies.onExperimentDeleted||null});
   const gameDeploy=createGameDeploy({config,rootDir,platformRoot,now,audit,storage:dependencies.liveGameStorage||null,fetchImpl:dependencies.fetch||globalThis.fetch,verifyOidcToken:dependencies.verifyDeployOidcToken||null,env});
   const catalogOptions = {
     ...(ugcPublish.ugcOrigin ? { ugcOrigin: ugcPublish.ugcOrigin } : {}),
@@ -298,8 +300,15 @@ export function createApp(input, dependencies = {}) {
     if (!s?.principal_id || s.traffic_type === 'qa' || !adminAllowedEmails.size) return false;
     const user = db.prepare('SELECT kind FROM users WHERE id=?').get(s.principal_id);
     if (user?.kind !== 'registered') return false;
-    const rows = db.prepare('SELECT subject FROM identities WHERE user_id=?').all(s.principal_id);
-    return rows.some(r => adminAllowedEmails.has(String(r.subject || '').trim().toLowerCase()));
+    const rows = db.prepare('SELECT provider, subject FROM identities WHERE user_id=?').all(s.principal_id);
+    return rows.some(r => {
+      const provider = String(r.provider || '').trim().toLowerCase();
+      const subject = String(r.subject || '').trim().toLowerCase();
+      if (!subject || !adminAllowedEmails.has(subject)) return false;
+      if (provider === 'email' || provider === 'google_email') return true;
+      if (provider === 'google' && !subject.startsWith('google:')) return true;
+      return false;
+    });
   }
   function resolveAdminLinkUrl() {
     const explicit = String(config.admin?.publicUrl || env.PLAYHUB_ADMIN_URL || '').trim();
@@ -492,6 +501,7 @@ export function createApp(input, dependencies = {}) {
     if (ugcMultiplayer.publicRoute(req,res,url)) return;
     if (await dsControlPlane.publicRoute(req,res,url)) return;
     if (await ugcMedia.publicRoute(req,res,url)) return;
+    if (await experiments.publicRoute(req,res,url)) return;
     if (await ugcPublish.publicRoute(req,res,url)) return;
     if (await creatorReview.publicRoute(req,res,url)) return;
     if (await avatar.publicRoute(req,res,url)) return;
@@ -1047,7 +1057,7 @@ export function createApp(input, dependencies = {}) {
       return null;
     }
   }
-  return { db,cdn,billing,hubAgent,shorts,ugcPublish,ugcMedia,ugcMultiplayer,dsControlPlane,avatar,publicHandler,adminHandler,publicServer,adminServer,resolveStoreIdentity,
+  return { db,cdn,billing,hubAgent,shorts,ugcPublish,ugcMedia,ugcMultiplayer,dsControlPlane,avatar,experiments,publicHandler,adminHandler,publicServer,adminServer,resolveStoreIdentity,
     issueLocalAdminLoginUrl() {
       return !closed && adminServer.listening && localAdminLogin ? localAdminLogin.issue() : null;
     },

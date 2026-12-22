@@ -64,7 +64,16 @@ npm run experiments:publish
 npm run experiments:publish -- AnimationTool --dry-run
 ```
 
-## 4. 지원 확장자 및 빌드 연동
+## 4. 관리자 게시물 삭제
+
+- `/Experiments/` 포털은 `/api/session`의 `isAdmin === true`인 관리자 계정으로 로그인한 경우에만 각 카드에 **삭제** 버튼을 표시합니다.
+- 상단 `Google 로그인` 버튼으로 `PLAYHUB_ADMIN_EMAILS`에 등록된 Google 계정(`openid email profile` + `email_verified: true`) 로그인 시 관리자로 인식됩니다. 미검증 `builtin_google` 폴백 세션에는 관리자 권한을 부여하지 않습니다.
+- 삭제 확인 시 `DELETE /api/experiments/<slug>` API(`X-CSRF-Token` 및 허용 `Origin` 필수)를 호출합니다.
+  - **로컬 파일 모드**: `hub/web/user/Experiments/<slug>/` 폴더를 제거하고 `manifest.json`을 갱신합니다.
+  - **Cloud Run GCS 오버레이 모드**: `experiments/_deleted.json` 톰스톤 기록, `experiments/manifest.json` 갱신, `experiments/<slug>/` 하위 객체 삭제를 수행해 컨테이너 내장 정적 파일로 폴백되지 않도록 차단합니다.
+- 모든 삭제 작업은 `audit` 테이블에 `experiment_deleted`로 기록됩니다.
+
+## 5. 지원 확장자 및 빌드 연동
 
 - `hub/tools/build.mjs` 실행 시 `hub/web/user/Experiments/**`가 `hub/dist/user/Experiments/**`로 복사되며 `manifest.json`도 최신 상태로 자동 재생성된다(GCS 장애 시 폴백).
 - `robots.txt`에는 `Disallow: /Experiments/`가 포함되어 검색엔진 인덱싱을 차단한다.

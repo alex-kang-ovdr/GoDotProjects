@@ -27,3 +27,19 @@ test('remote login requires secure transport and cookies for every allowed origi
   assert.throws(() => resolveRuntimeConfig({ ...input, userOrigins: ['http://play.example'] }, env));
   assert.throws(() => resolveRuntimeConfig(input, { ...env, PLAYHUB_GOOGLE_REDIRECT_URI: 'http://play.example/api/auth/google/callback' }));
 });
+test('callback accepts an explicitly allowed userOrigin hostname and rejects unlisted hostnames', () => {
+  const input = {
+    userBaseUrl: 'https://hub.run.app',
+    userOrigins: ['https://hub.run.app', 'https://playhub-dev.web.app'],
+    secureCookies: true,
+  };
+  const resolved = resolveRuntimeConfig(input, {
+    ...credentials,
+    PLAYHUB_GOOGLE_REDIRECT_URI: 'https://playhub-dev.web.app/api/auth/google/callback',
+  });
+  assert.equal(resolved.google.redirectUri, 'https://playhub-dev.web.app/api/auth/google/callback');
+  assert.throws(() => resolveRuntimeConfig(input, {
+    ...credentials,
+    PLAYHUB_GOOGLE_REDIRECT_URI: 'https://unlisted.web.app/api/auth/google/callback',
+  }));
+});

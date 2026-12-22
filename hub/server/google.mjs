@@ -97,15 +97,26 @@ export function createGoogle(ctx) {
     return url;
   }
   function getReturn(req, requested) {
-    let target, callback, requestHost;
+    let target, callback, requestHost, effectiveRequestHost;
     try {
       target = returnUrl(requested || '/');
       requestHost = new URL(`http://${req.headers.host}`).hostname;
+      let forwardedHost = '';
+      if (Boolean(process.env.K_SERVICE) && typeof req.headers['x-forwarded-host'] === 'string') {
+        const rawFwd = req.headers['x-forwarded-host'].split(',')[0].trim();
+        if (rawFwd && !/[\s/?#@\\]/.test(rawFwd)) {
+          const fwdOrigin = `https://${rawFwd}`;
+          if (config.userOrigins.includes(fwdOrigin)) {
+            forwardedHost = new URL(fwdOrigin).hostname;
+          }
+        }
+      }
+      effectiveRequestHost = forwardedHost || requestHost;
       callback = realEnabled ? new URL(google.redirectUri) : new URL('/api/auth/google/callback', target.origin);
     } catch { throw new ApiError(400, 'INVALID_RETURN_URL'); }
     if (!config.userOrigins.includes(target.origin) || target.username || target.password || !['http:', 'https:'].includes(target.protocol)) throw new ApiError(400, 'INVALID_RETURN_URL');
-    const sameCloudRunHost = Boolean(process.env.K_SERVICE) && target.hostname === requestHost && target.protocol === 'https:';
-    if (!sameCloudRunHost && (target.hostname !== callback.hostname || requestHost !== callback.hostname)) throw new ApiError(400, 'GOOGLE_ORIGIN_UNSUPPORTED', 'Google callback과 현재 사이트/API의 호스트가 같아야 합니다. LAN Google 로그인은 등록된 HTTPS 도메인으로 구성하세요.');
+    const sameCloudRunHost = !realEnabled && Boolean(process.env.K_SERVICE) && target.hostname === effectiveRequestHost && target.protocol === 'https:';
+    if (!sameCloudRunHost && (target.hostname !== callback.hostname || effectiveRequestHost !== callback.hostname)) throw new ApiError(400, 'GOOGLE_ORIGIN_UNSUPPORTED', 'Google callback과 현재 사이트/API의 호스트가 같아야 합니다. LAN Google 로그인은 등록된 HTTPS 도메인으로 구성하세요.');
     if (callback.protocol !== 'https:' && !['localhost', '127.0.0.1', '[::1]'].includes(callback.hostname)) throw new ApiError(400, 'GOOGLE_HTTPS_REQUIRED');
     return target.href;
   }
@@ -123,7 +134,7 @@ export function createGoogle(ctx) {
         return;
       }
       const target = new URL(AUTHORIZE);
-      for (const [key, value] of Object.entries({ client_id: google.clientId, redirect_uri: google.redirectUri, response_type: 'code', scope: 'openid profile', state, nonce, code_challenge: createHash('sha256').update(verifier).digest('base64url'), code_challenge_method: 'S256' })) target.searchParams.set(key, value);
+      for (const [key, value] of Object.entries({ client_id: google.clientId, redirect_uri: google.redirectUri, response_type: 'code', scope: 'openid email profile', state, nonce, code_challenge: createHash('sha256').update(verifier).digest('base64url'), code_challenge_method: 'S256' })) target.searchParams.set(key, value);
       redirect(res, target.href);
     },
     async callback(req, res, session, url) {
@@ -180,6 +191,13 @@ export function createGoogle(ctx) {
             const name = typeof claims.name === 'string' && claims.name ? claims.name : 'Google 사용자';
             db.prepare('INSERT INTO users VALUES(?,?,?,?)').run(userId, 'registered', name.slice(0, 100), now());
             db.prepare('INSERT INTO identities VALUES(?,?,?)').run('google', claims.sub, userId);
+          }
+          if (realEnabled && claims.email_verified === true && typeof claims.email === 'string') {
+            const rawEmail = claims.email.trim().toLowerCase();
+            if (rawEmail.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(rawEmail)) {
+              db.prepare('DELETE FROM identities WHERE provider=? AND user_id=? AND subject!=?').run('google_email', userId, rawEmail);
+              db.prepare('INSERT OR REPLACE INTO identities(provider,subject,user_id) VALUES(?,?,?)').run('google_email', rawEmail, userId);
+            }
           }
           const analyticsSubject = `u:${userId}`;
           ctx.revokeSession(current);

@@ -171,6 +171,10 @@ function buildConfig() {
       allowedEmails: String(process.env.PLAYHUB_GAME_DEPLOY_ALLOWED_EMAILS || '').split(',').map(s => s.trim()).filter(Boolean),
       oidcAudience: (process.env.PLAYHUB_GAME_DEPLOY_OIDC_AUDIENCE || fallbackOrigin).trim(),
     },
+    experiments: {
+      gcsBucket: (process.env.PLAYHUB_EXPERIMENTS_BUCKET || (String(process.env.PLAYHUB_CHANNEL || '').trim().toLowerCase() === 'dev' ? (process.env.PLAYHUB_GAME_DEPLOY_BUCKET || '') : '')).trim(),
+      gcsPrefix: (process.env.PLAYHUB_EXPERIMENTS_PREFIX || 'experiments').trim(),
+    },
   };
 }
 
@@ -754,6 +758,7 @@ export function createExperimentsGcsOverlay({
   prefix = 'experiments',
   fetchImpl = globalThis.fetch,
   getAccessToken = null,
+  deletedCacheTtlMs = 5000,
 } = {}) {
   const cleanBucket = String(bucket || '').trim();
   if (!cleanBucket || !/^[a-z0-9][a-z0-9._-]{1,61}[a-z0-9]$/.test(cleanBucket)) {
@@ -762,6 +767,52 @@ export function createExperimentsGcsOverlay({
   const cleanPrefix = String(prefix || 'experiments').replace(/^\/+|\/+$/g, '');
   let cachedToken = null;
   let cachedTokenExp = 0;
+  const localDeletedSlugs = new Set();
+  const deletedCache = { slugs: new Set(), fetchedAt: 0 };
+
+  function markDeleted(slug) {
+    if (typeof slug === 'string' && slug) {
+      localDeletedSlugs.add(slug);
+      deletedCache.fetchedAt = 0;
+    }
+  }
+
+  async function isDeletedSlug(slug) {
+    if (!slug) return false;
+    if (localDeletedSlugs.has(slug)) return true;
+    const nowMs = Date.now();
+    if (deletedCache.fetchedAt > 0 && nowMs - deletedCache.fetchedAt < deletedCacheTtlMs) {
+      return deletedCache.slugs.has(slug);
+    }
+    try {
+      const token = await resolveToken();
+      const deletedObject = cleanPrefix ? `${cleanPrefix}/_deleted.json` : '_deleted.json';
+      const url = `https://storage.googleapis.com/storage/v1/b/${encodeURIComponent(cleanBucket)}/o/${encodeURIComponent(deletedObject)}?alt=media`;
+      const gcsRes = await fetchImpl(url, {
+        method: 'GET',
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (gcsRes.status === 404) {
+        deletedCache.slugs = new Set();
+        deletedCache.fetchedAt = nowMs;
+        return false;
+      }
+      if (!gcsRes.ok) {
+        return deletedCache.slugs.has(slug);
+      }
+      const data = await gcsRes.json();
+      const nextSlugs = new Set(
+        data && typeof data.deleted === 'object' && !Array.isArray(data.deleted)
+          ? Object.keys(data.deleted)
+          : []
+      );
+      deletedCache.slugs = nextSlugs;
+      deletedCache.fetchedAt = nowMs;
+      return nextSlugs.has(slug);
+    } catch {
+      return deletedCache.slugs.has(slug);
+    }
+  }
 
   async function resolveToken() {
     if (typeof getAccessToken === 'function') return getAccessToken();
@@ -792,6 +843,7 @@ export function createExperimentsGcsOverlay({
     const hadTrailingSlash = decoded.endsWith('/');
     const parts = rawParts.filter(Boolean);
     if (parts.some(p => p === '.' || p === '..' || p.startsWith('.'))) return { error: 400 };
+    if (parts.length > 0 && parts[0].startsWith('_')) return { error: 404 };
 
     let rel;
     if (parts.length === 0) {
@@ -829,10 +881,27 @@ export function createExperimentsGcsOverlay({
         method: 'GET',
         headers: { Authorization: `Bearer ${token}` },
       });
-      if (gcsRes.status === 404) return false;
+      if (gcsRes.status === 404) {
+        const slashIdx = resolved.rel.indexOf('/');
+        const slug = slashIdx > 0 ? resolved.rel.slice(0, slashIdx) : '';
+        if (slug && await isDeletedSlug(slug)) {
+          res.writeHead(404, {
+            'Cache-Control': 'no-store',
+            'CDN-Cache-Control': 'no-store',
+            'X-PlayHub-Experiments-Source': 'gcs-deleted',
+          });
+          res.end('Not found');
+          return true;
+        }
+        return false;
+      }
       if (!gcsRes.ok) {
         console.error(`[experiments_gcs] upstream ${gcsRes.status} for ${resolved.objectName}`);
         return false;
+      }
+      const slashIdx = resolved.rel.indexOf('/');
+      if (slashIdx > 0) {
+        localDeletedSlugs.delete(resolved.rel.slice(0, slashIdx));
       }
       const rawBuf = Buffer.from(await gcsRes.arrayBuffer());
       const hash = crypto.createHash('sha256').update(rawBuf).digest('hex').slice(0, 16);
@@ -879,7 +948,7 @@ export function createExperimentsGcsOverlay({
     }
   }
 
-  return { bucket: cleanBucket, prefix: cleanPrefix, resolveRelativeObject, tryServe };
+  return { bucket: cleanBucket, prefix: cleanPrefix, resolveRelativeObject, tryServe, markDeleted };
 }
 
 const isDirectExecution =
@@ -888,7 +957,18 @@ const isDirectExecution =
 if (isDirectExecution) {
   const config = buildConfig();
   const deployed = assertRuntimeOutput(hubRoot, config);
-  const app = createApp(config, { rootDir: deployed.user, platformRoot: repoRoot });
+  const experimentsBucket = (config.experiments?.gcsBucket || '').trim();
+  const experimentsOverlay = ROLE === 'public' && experimentsBucket
+    ? createExperimentsGcsOverlay({
+        bucket: experimentsBucket,
+        prefix: (config.experiments?.gcsPrefix || 'experiments').trim(),
+      })
+    : null;
+  const app = createApp(config, {
+    rootDir: deployed.user,
+    platformRoot: repoRoot,
+    onExperimentDeleted: slug => experimentsOverlay?.markDeleted?.(slug),
+  });
   const staticRoot = fs.realpathSync(ROLE === 'admin' ? deployed.admin : deployed.user);
   const apiHandler = ROLE === 'admin' ? app.adminHandler : app.publicHandler;
 
@@ -965,13 +1045,6 @@ if (isDirectExecution) {
   };
 
   const isCloudRunDev = Boolean(process.env.K_SERVICE) && String(process.env.PLAYHUB_CHANNEL || '').trim().toLowerCase() === 'dev';
-  const experimentsBucket = (process.env.PLAYHUB_EXPERIMENTS_BUCKET || (String(process.env.PLAYHUB_CHANNEL || '').trim().toLowerCase() === 'dev' ? (process.env.PLAYHUB_GAME_DEPLOY_BUCKET || '') : '')).trim();
-  const experimentsOverlay = ROLE === 'public' && experimentsBucket
-    ? createExperimentsGcsOverlay({
-        bucket: experimentsBucket,
-        prefix: (process.env.PLAYHUB_EXPERIMENTS_PREFIX || 'experiments').trim(),
-      })
-    : null;
   let requestsTotal = 0;
   let bytesOut = 0;
 

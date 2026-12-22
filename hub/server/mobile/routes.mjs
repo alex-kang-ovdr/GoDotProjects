@@ -427,6 +427,13 @@ export function createMobile({ config, db, rootDir, catalogOptions = null, now, 
           );
           db.prepare("INSERT INTO identities(provider,subject,user_id) VALUES('google',?,?)").run(claims.sub, userId);
         }
+        if (claims.email_verified === true && typeof claims.email === 'string') {
+          const verifiedEmail = claims.email.trim().toLowerCase();
+          if (verifiedEmail.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(verifiedEmail)) {
+            db.prepare('DELETE FROM identities WHERE provider=? AND user_id=? AND subject!=?').run('google_email', userId, verifiedEmail);
+            db.prepare('INSERT OR REPLACE INTO identities(provider,subject,user_id) VALUES(?,?,?)').run('google_email', verifiedEmail, userId);
+          }
+        }
 
         // Preserve existing guest saves via merge_requests when upgrading from a Guest mobile session
         if (existingBearer && existingBearer.user.kind === 'guest' && existingBearer.user.id !== userId) {

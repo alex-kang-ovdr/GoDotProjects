@@ -26,9 +26,15 @@ function validateOAuthProvider(providerName, callbackPath, cfg, input, env, envN
     try { callback = new URL(result.redirectUri); site = new URL(input.userBaseUrl); }
     catch { throw new Error(`${providerName} callback and userBaseUrl must be valid URLs.`); }
     const local = ['localhost', '127.0.0.1', '[::1]'].includes(callback.hostname);
+    const allowedHostnames = new Set([site.hostname]);
+    if (Array.isArray(input.userOrigins)) {
+      for (const origin of input.userOrigins) {
+        try { allowedHostnames.add(new URL(origin).hostname); } catch {}
+      }
+    }
     if (callback.pathname !== callbackPath || callback.search || callback.hash || callback.username || callback.password
-      || !['http:', 'https:'].includes(callback.protocol) || callback.hostname !== site.hostname) {
-      throw new Error(`${providerName} callback must use ${callbackPath} on the same hostname as userBaseUrl, without query, fragment or credentials.`);
+      || !['http:', 'https:'].includes(callback.protocol) || !allowedHostnames.has(callback.hostname)) {
+      throw new Error(`${providerName} callback must use ${callbackPath} on the same hostname as userBaseUrl or an allowed userOrigin, without query, fragment or credentials.`);
     }
     if (!local && (callback.protocol !== 'https:' || site.protocol !== 'https:' || input.secureCookies !== true
       || !Array.isArray(input.userOrigins) || input.userOrigins.some(origin => !origin.startsWith('https://')))) {

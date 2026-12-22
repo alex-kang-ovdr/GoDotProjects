@@ -5,8 +5,12 @@ import { createNaverAuth } from './naver.mjs';
 
 export function providerForUser(db, principalId) {
   if (!principalId) return null;
-  const row = db.prepare('SELECT provider FROM identities WHERE user_id=? LIMIT 1').get(principalId);
-  return row?.provider || null;
+  const rows = db.prepare('SELECT provider FROM identities WHERE user_id=?').all(principalId);
+  const providers = rows.map(r => r.provider).filter(p => p && p !== 'google_email');
+  for (const preferred of ['google', 'email', 'naver']) {
+    if (providers.includes(preferred)) return preferred;
+  }
+  return providers[0] || null;
 }
 
 export function createSso(ctx) {

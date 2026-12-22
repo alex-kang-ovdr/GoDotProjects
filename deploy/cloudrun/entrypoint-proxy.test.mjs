@@ -627,3 +627,67 @@ test('createExperimentsGcsOverlay serves GCS objects first with ETag/no-store CD
   });
   assert.equal(rawHiddenStatus, 400);
 });
+
+test('createExperimentsGcsOverlay blocks _-prefixed paths, honors _deleted.json/markDeleted tombstones, and restores on republish', async t => {
+  const objects = new Map([
+    ['experiments/_deleted.json', JSON.stringify({ schemaVersion: 1, deleted: { 'baked-deleted': { deletedAt: '2026-12-23T00:00:00Z' } } })],
+  ]);
+  const overlay = createExperimentsGcsOverlay({
+    bucket: 'playhub-dev-deploy-2611',
+    prefix: 'experiments',
+    deletedCacheTtlMs: 0,
+    getAccessToken: async () => 'test-token',
+    fetchImpl: async url => {
+      const m = String(url).match(/\/o\/([^?]+)\?alt=media$/);
+      const key = m ? decodeURIComponent(m[1]) : '';
+      if (!objects.has(key)) return new Response('not found', { status: 404 });
+      return new Response(objects.get(key), { status: 200 });
+    },
+  });
+
+  const tmpStatic = fs.mkdtempSync(path.join(os.tmpdir(), 'exp-overlay-tombstone-'));
+  for (const slug of ['baked-deleted', 'runtime-deleted']) {
+    fs.mkdirSync(path.join(tmpStatic, `Experiments/${slug}`), { recursive: true });
+    fs.writeFileSync(path.join(tmpStatic, `Experiments/${slug}/index.html`), `<html>${slug}</html>`, 'utf8');
+  }
+
+  const srv = http.createServer((req, res) => {
+    const pathname = new URL(req.url || '/', 'http://localhost').pathname;
+    void overlay.tryServe(req, res, pathname).then(served => {
+      if (!served && !res.headersSent) serveStatic(req, res, fs.realpathSync(tmpStatic));
+    });
+  });
+  await new Promise(resolve => srv.listen(0, '127.0.0.1', resolve));
+  const port = srv.address().port;
+  t.after(async () => {
+    await new Promise(resolve => { srv.close(resolve); srv.closeAllConnections?.(); });
+    fs.rmSync(tmpStatic, { recursive: true, force: true });
+  });
+
+  const base = `http://127.0.0.1:${port}`;
+  assert.deepEqual(overlay.resolveRelativeObject('/Experiments/_deleted.json'), { error: 404 });
+  const deletedJsonRes = await fetch(`${base}/Experiments/_deleted.json`);
+  assert.equal(deletedJsonRes.status, 404);
+
+  // Tombstone in GCS _deleted.json blocks baked static fallback
+  const rTombstone = await fetch(`${base}/Experiments/baked-deleted/`);
+  assert.equal(rTombstone.status, 404);
+  assert.equal(rTombstone.headers.get('x-playhub-experiments-source'), 'gcs-deleted');
+
+  // Before markDeleted, baked static fallback still serves
+  const rBefore = await fetch(`${base}/Experiments/runtime-deleted/`);
+  assert.equal(rBefore.status, 200);
+
+  // After markDeleted, baked fallback is blocked immediately
+  overlay.markDeleted('runtime-deleted');
+  const rAfter = await fetch(`${base}/Experiments/runtime-deleted/`);
+  assert.equal(rAfter.status, 404);
+  assert.equal(rAfter.headers.get('x-playhub-experiments-source'), 'gcs-deleted');
+
+  // Republishing the same slug into GCS serves 200 again
+  objects.set('experiments/runtime-deleted/index.html', '<html>Republished</html>');
+  const rRepublished = await fetch(`${base}/Experiments/runtime-deleted/`);
+  assert.equal(rRepublished.status, 200);
+  assert.equal(rRepublished.headers.get('x-playhub-experiments-source'), 'gcs');
+  assert.match(await rRepublished.text(), /Republished/);
+});
