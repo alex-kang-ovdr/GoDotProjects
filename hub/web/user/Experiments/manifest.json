@@ -243,7 +243,7 @@
       "warnings": []
     },
     {
-      "slug": "godot-material-mmd",
+      "slug": "Godot-Material-MMD",
       "title": "Godot-Material-MMD · 카툰 10종 Blender vs (Marmoset) vs Godot 4.7.2 비교",
       "summary": "ezCloth 채팅 카툰 캐릭터 10종(CiciToon 1 · miHoYo 공식 4 · HI3 수영복 수리본 5)의 Blender 4.3 EEVEE Next vs (Marmoset drop-in 슬롯) vs Godot 4.7.2 Pass 1→3 샷 갭 축소 및 UnrealMaterial·FortLab 셰이더 이관 리포트입니다.",
       "category": "report",
@@ -262,18 +262,18 @@
       "updatedAt": "2026-12-22",
       "order": 8,
       "entry": "index.html",
-      "url": "/Experiments/godot-material-mmd/",
-      "devUrl": "https://playhub-dev-2611.web.app/Experiments/godot-material-mmd/",
-      "thumbnail": "/Experiments/godot-material-mmd/thumbnail.png",
+      "url": "/Experiments/Godot-Material-MMD/",
+      "devUrl": "https://playhub-dev-2611.web.app/Experiments/Godot-Material-MMD/",
+      "thumbnail": "/Experiments/Godot-Material-MMD/thumbnail.png",
       "pages": [
         {
           "path": "index.html",
           "title": "Godot-Material-MMD · Paragon급 4뷰모드 비교 뷰어",
-          "url": "/Experiments/godot-material-mmd/"
+          "url": "/Experiments/Godot-Material-MMD/"
         }
       ],
-      "fileCount": 1331,
-      "totalBytes": 11810284,
+      "fileCount": 1335,
+      "totalBytes": 12167725,
       "hasMetadata": true,
       "warnings": []
     },
