@@ -119,6 +119,7 @@
 
 ## 6. 게임 콘텐츠 및 레퍼런스 규칙
 
+- `Forge-GameDev-*`·`Forge-Games-*` 브랜치 및 `forge/Templates/` 하위 Godot 게임 제작·이식·검증은 [forge/Templates/AGENTS.md](forge/Templates/AGENTS.md)를 따르며, 모바일·웹 플레이 기준([godot-mobile-game-dev](.agents/skills/godot-mobile-game-dev/SKILL.md))과 메카닉·밸런스 설계([game-designer](.agents/skills/game-designer/SKILL.md)) 스킬을 함께 적용한다.
 - `games/` 하위 작업은 [games/AGENTS.md](games/AGENTS.md)(kebab-case ID, `catalog.json`·`manifest.json` 동기화, 버전 갱신)를 따른다.
 - 조사·분석한 게임 레퍼런스는 `references/<게임명>/` 아래 `.md`로 저장하고, 확인된 사실·직접 관찰·해석/추정·자체 기획을 구분한다.
 
@@ -132,5 +133,6 @@
 | `write-ticket-commit` | [.agents/skills/write-ticket-commit/SKILL.md](.agents/skills/write-ticket-commit/SKILL.md) | 전역 티켓 번호 기반 커밋 메시지 규칙 |
 | `git-update-branch` | [.agents/skills/git-update-branch/SKILL.md](.agents/skills/git-update-branch/SKILL.md) | 작업 브랜치·서브모듈 최신화(rebase) 및 충돌 해결 |
 | `game-designer` | [.agents/skills/game-designer/SKILL.md](.agents/skills/game-designer/SKILL.md) | 게임 메카닉·밸런스·저사양 PC 설계 및 검증 핸드오프 |
+| `godot-mobile-game-dev` | [.agents/skills/godot-mobile-game-dev/SKILL.md](.agents/skills/godot-mobile-game-dev/SKILL.md) | Godot 4 모바일 게임 아키텍처·안전 영역 HUD·터치·사운드·다인·자동 검증 |
 
 - 스킬은 `.agents/skills/`에서만 수정하고 `npm run sync:skills`로 `.claude/skills/`에 복사한다. `npm run check:skills`(Fast 게이트 포함)가 두 위치의 불일치를 차단한다.

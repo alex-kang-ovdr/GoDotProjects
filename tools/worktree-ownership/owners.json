@@ -67,7 +67,9 @@
         "tools/qa/**",
         "tools/agent-skills/**",
         ".agents/skills/**",
-        ".claude/skills/**"
+        ".claude/skills/**",
+        "forge/Templates/AGENTS.md",
+        "games/AGENTS.md"
       ]
     },
     "PlayHub-Admin": {
