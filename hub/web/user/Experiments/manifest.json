@@ -268,12 +268,12 @@
       "pages": [
         {
           "path": "index.html",
-          "title": "Godot-Material-MMD · 3-Way 캐릭터 툰 렌더링 비교",
+          "title": "Godot-Material-MMD · Paragon급 4뷰모드 비교 뷰어",
           "url": "/Experiments/godot-material-mmd/"
         }
       ],
-      "fileCount": 128,
-      "totalBytes": 3402823,
+      "fileCount": 1211,
+      "totalBytes": 10543791,
       "hasMetadata": true,
       "warnings": []
     },
