@@ -270,10 +270,15 @@
           "path": "index.html",
           "title": "Godot-Material-MMD · Paragon급 4뷰모드 비교 뷰어",
           "url": "/Experiments/Godot-Material-MMD/"
+        },
+        {
+          "path": "godot-web/viewer.html",
+          "title": "Godot-Material-MMD · WebGL2 Live Viewport",
+          "url": "/Experiments/Godot-Material-MMD/godot-web/viewer.html"
         }
       ],
-      "fileCount": 1464,
-      "totalBytes": 20769028,
+      "fileCount": 1470,
+      "totalBytes": 60856099,
       "hasMetadata": true,
       "warnings": []
     },
