@@ -15,6 +15,7 @@
 *.so
 *.dylib
 *.dll
+forge/Godot/addons/playforge_material_mmd/bin/
 
 # Fortran module files
 *.mod
