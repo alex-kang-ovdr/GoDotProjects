@@ -20,3 +20,14 @@ Standalone Godot 4.7.2 addon for Cartoon / MMD character rendering parity betwee
 godot --headless --path forge/Godot --script res://tests/mmd_material/test_mmd_studio.gd
 godot --headless --path forge/Godot --script res://tests/mmd_material/test_mmd_binder.gd
 ```
+
+
+## HM hair in MMD Studio
+
+Open the Godot-Material-MMD project, select Kiana HoF, Blender Toon Parity and the Face camera. The first hair option automatically shows **Hair · HM** when a mapped surface is bound. Off restores the standard shading. Ellipsoid and UV Bitangent select the older gloss methods. Auto leaves unmapped characters unchanged.
+
+The bundled linear map matches only the Kiana HoF manifest entry `Mat_24_Mat_24`. For another model, set `role` to `hair` and `hair_hm_map` to a manifest-relative PNG on its opaque hair material. Use the model's own UVs, with R for the highlight pattern and G for growth. The binder also accepts the corresponding texture via the external texture dictionary. Use linear, uncompressed data without mipmaps.
+
+Use `hair_gloss_enabled = true` and `hair_gloss_mode = 2` in the binder, or `hair_gloss=1&hg_mode=2` for the live renderer. Missing maps in explicit mode 2 use the ellipsoid fallback. Strength 0.65 corresponds to HM intensity 0.48. Shift −0.10 corresponds to UV displacement 0.002. HM reserves brightness headroom on the mapped cel layer and keeps the existing ink and face passes. The 4×4 sampling interval contracts to 0.16 in the mid shot and returns to 0.43 at distance.
+
+Run `--script res://tools/check_hm_hair.gd -- <output-directory>` in the MMD project with the local MMD asset catalog installed. The test uses 13 camera positions, checks the isolated band and switches models. The original shader is by Weytant. Keep [the author's notice](README_by_Weytant.txt) with shared copies.

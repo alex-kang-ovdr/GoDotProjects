@@ -93,7 +93,7 @@ uniform vec3 halftone_tint = vec3(0.16, 0.09, 0.25);
 
 // Hair Ellipsoid Anisotropic Gloss Band (Ch.08)
 uniform bool hair_gloss_enabled = false;
-uniform int hair_gloss_mode : hint_range(0, 1) = 0; // 0=Head-Ellipsoid Unified, 1=Raw UV Bitangent
+uniform int hair_gloss_mode : hint_range(0, 2) = 0; // 0=Ellipsoid, 1=Bitangent, 2=HM
 uniform float hair_gloss_strength : hint_range(0.0, 1.5) = 0.65;
 uniform float hair_gloss_shift : hint_range(-0.6, 0.6) = -0.10;
 uniform float hair_gloss_exp : hint_range(8.0, 180.0) = 68.0;
@@ -368,7 +368,13 @@ void vertex() {
 	v_hair_strand_view = normalize((MODELVIEW_MATRIX * vec4(strand_l, 0.0)).xyz);
 }
 
+#include "mmd_hm.gdshaderinc"
+
 void fragment() {
+	v_hm_spec = vec3(0.0);
+	if (hair_gloss_mode == 2 && hair_gloss_enabled && is_hair_surface && hair_gloss_strength > 0.001) {
+		v_hm_spec = mmd_hm_spec(UV, VERTEX, normalize(NORMAL), VIEW, TANGENT, MODEL_MATRIX[0].xyz, VIEW_MATRIX, INV_VIEW_MATRIX);
+	}
 	if (diag_mode == 7 && (head_subrole == 0 || mmd_classify_face_zone(v_local_pos) == 0)) {
 		discard;
 	}
@@ -490,7 +496,13 @@ void light() {
 
 			// Hair ellipsoid anisotropic gloss band (Ch.08)
 			vec3 hair_spec = vec3(0.0);
-			if (hair_gloss_enabled && is_hair_surface && hair_gloss_strength > 0.001) {
+			if (hair_gloss_mode == 2) {
+				// Reserve headroom for the white HM band on bright albedo.
+				if (hair_gloss_enabled && is_hair_surface) {
+					cel_col *= 0.78;
+				}
+				hair_spec = v_hm_spec * key_enabled_weight;
+			} else if (hair_gloss_enabled && is_hair_surface && hair_gloss_strength > 0.001) {
 				vec3 h = normalize(v + l_key);
 				vec3 t_dir = normalize(v_hair_strand_view);
 				float jitter = (sin(UV.x * 130.0) * 0.5 + cos(UV.x * 210.0) * 0.5) * 0.04;

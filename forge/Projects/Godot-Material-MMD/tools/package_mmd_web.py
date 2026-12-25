@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 import shutil
@@ -43,10 +44,19 @@ def main() -> int:
         if source.is_file() and source.resolve() != destination.resolve():
             shutil.copy2(source, destination)
 
+    notice = Path(__file__).resolve().parents[1] / "addons/playforge_material_mmd/README_by_Weytant.txt"
+    shutil.copy2(notice, web_dir / notice.name)
     viewer = source_viewer.read_text(encoding="utf-8")
+    # Godot loads the pack independently of the HTML and JS cache keys.
+    pack = web_dir / "mmd_web.pck"
+    revision = hashlib.sha256(pack.read_bytes()).hexdigest()[:12]
+    pack_name = f"mmd_web-{revision}.pck"
+    shutil.copy2(pack, web_dir / pack_name)
+    viewer = re.sub(r'^[ \t]*mainPack: "mmd_web-[a-f0-9]+\.pck",\n', '', viewer, flags=re.M)
+    viewer = viewer.replace('executable: "mmd_web",', f'executable: "mmd_web",\n      mainPack: "{pack_name}",', 1)
     file_sizes = (
         "fileSizes: {\n"
-        f'        "mmd_web.pck": {(web_dir / "mmd_web.pck").stat().st_size},\n'
+        f'        "{pack_name}": {(web_dir / "mmd_web.pck").stat().st_size},\n'
         f'        "mmd_web.wasm": {(web_dir / "mmd_web.wasm").stat().st_size},\n'
         "      },"
     )

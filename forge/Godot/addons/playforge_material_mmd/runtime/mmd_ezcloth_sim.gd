@@ -71,6 +71,12 @@ var _ground_enabled := true
 var _ground_y := 0.0
 var _collider_counts := {"total": 0, "boxes": 0, "spheres": 0, "tapered": 0}
 
+# Optional interactive Cartoon Lab hooks (empty / zero overhead when unused)
+var _chain_cut_rows := {}
+var _chain_wetness := {}
+var _chain_pull := {}
+var _arm_relax_deg := 0.0
+
 # Debug visualization (unshaded, no depth test, top-level synced to skeleton)
 var _dbg_sim_mi: MeshInstance3D = null
 var _dbg_sim_imm: ImmediateMesh = null
@@ -166,6 +172,13 @@ func get_applied_config() -> Dictionary:
 		"wind": {"strength": _wind_strength, "azimuth_deg": _wind_az_deg, "elevation_deg": _wind_el_deg, "gust": _wind_gust, "freq": _wind_freq},
 		"globalParams": {"radius_scale": _radius_scale}, "appliedParts": applied_parts,
 	}
+
+
+var _quality_tier := "high"
+
+
+func set_quality_tier(tier: String) -> void:
+	_quality_tier = "low" if tier == "low" else "high"
 
 
 func _find_body_bone_indices(canon_name: String) -> Array[int]:
@@ -1109,6 +1122,8 @@ func apply_config(cfg: Dictionary) -> void:
 		_gravity_scale = clampf(float(cfg["gravityScale"]), 0.0, 2.5)
 	elif cfg.has("gravity_scale"):
 		_gravity_scale = clampf(float(cfg["gravity_scale"]), 0.0, 2.5)
+	if cfg.has("armRelaxDeg"):
+		_arm_relax_deg = clampf(float(cfg["armRelaxDeg"]), 0.0, 80.0)
 	if cfg.has("wind") and cfg["wind"] is Dictionary:
 		var wd: Dictionary = cfg["wind"]
 		if wd.has("strength"): _wind_strength = clampf(float(wd["strength"]), 0.0, 3.0)
@@ -1169,6 +1184,9 @@ func apply_config(cfg: Dictionary) -> void:
 
 func reset_sim() -> void:
 	_clock = 0.0
+	_chain_cut_rows.clear()
+	_chain_wetness.clear()
+	_chain_pull.clear()
 	if _active:
 		_reset_to_rest()
 		_update_live_colliders(0.0)
@@ -1473,7 +1491,9 @@ func _apply_body_motion(t: float) -> void:
 
 	match _motion_mode:
 		"static":
-			pass
+			if _arm_relax_deg > 0.1:
+				rot_add.call("L_UpperArm", Vector3.FORWARD, _arm_relax_deg)
+				rot_add.call("R_UpperArm", Vector3.FORWARD, -_arm_relax_deg)
 		"idle_breeze":
 			var b1 := sin(t * 1.45)
 			var b2 := sin(t * 0.90)
@@ -1483,6 +1503,11 @@ func _apply_body_motion(t: float) -> void:
 			rot_add.call("Chest", Vector3.RIGHT, b1 * 2.2)
 			rot_add.call("Head", Vector3.UP, sin(t * 1.05 + 0.5) * 6.5)
 			rot_add.call("Head", Vector3.FORWARD, sin(t * 0.72) * 2.8)
+			if _arm_relax_deg > 0.1:
+				rot_add.call("L_UpperArm", Vector3.FORWARD, _arm_relax_deg + b1 * 1.8)
+				rot_add.call("R_UpperArm", Vector3.FORWARD, -_arm_relax_deg - b1 * 1.8)
+				rot_add.call("L_LowerArm", Vector3.FORWARD, 6.0)
+				rot_add.call("R_LowerArm", Vector3.FORWARD, -6.0)
 		"turn_sway":
 			var sw := sin(t * 2.35)
 			var sw2 := sin(t * 4.70)
@@ -1493,6 +1518,9 @@ func _apply_body_motion(t: float) -> void:
 			rot_add.call("Head", Vector3.UP, -sw * 18.0)
 			rot_add.call("L_UpperLeg", Vector3.RIGHT, sw * 10.0)
 			rot_add.call("R_UpperLeg", Vector3.RIGHT, -sw * 10.0)
+			if _arm_relax_deg > 0.1:
+				rot_add.call("L_UpperArm", Vector3.FORWARD, _arm_relax_deg - sw * 6.0)
+				rot_add.call("R_UpperArm", Vector3.FORWARD, -_arm_relax_deg - sw * 6.0)
 		"walk_cycle":
 			var w := t * 4.8
 			var ph := sin(w)
@@ -1506,6 +1534,9 @@ func _apply_body_motion(t: float) -> void:
 			rot_add.call("L_LowerLeg", Vector3.RIGHT, -maxf(0.0, -cos(w)) * 42.0)
 			rot_add.call("R_UpperLeg", Vector3.RIGHT, -ph * 34.0)
 			rot_add.call("R_LowerLeg", Vector3.RIGHT, -maxf(0.0, cos(w)) * 42.0)
+			if _arm_relax_deg > 0.1:
+				rot_add.call("L_UpperArm", Vector3.FORWARD, _arm_relax_deg)
+				rot_add.call("R_UpperArm", Vector3.FORWARD, -_arm_relax_deg)
 			rot_add.call("L_UpperArm", Vector3.RIGHT, -ph * 18.0)
 			rot_add.call("R_UpperArm", Vector3.RIGHT, ph * 18.0)
 		"jump_bounce":
@@ -1517,8 +1548,12 @@ func _apply_body_motion(t: float) -> void:
 			rot_add.call("L_LowerLeg", Vector3.RIGHT, -j * 36.0)
 			rot_add.call("R_UpperLeg", Vector3.RIGHT, j * 22.0)
 			rot_add.call("R_LowerLeg", Vector3.RIGHT, -j * 36.0)
-			rot_add.call("L_UpperArm", Vector3.FORWARD, -j * 22.0)
-			rot_add.call("R_UpperArm", Vector3.FORWARD, j * 22.0)
+			if _arm_relax_deg > 0.1:
+				rot_add.call("L_UpperArm", Vector3.FORWARD, _arm_relax_deg - j * 26.0)
+				rot_add.call("R_UpperArm", Vector3.FORWARD, -_arm_relax_deg + j * 26.0)
+			else:
+				rot_add.call("L_UpperArm", Vector3.FORWARD, -j * 22.0)
+				rot_add.call("R_UpperArm", Vector3.FORWARD, j * 22.0)
 
 	_skeleton.force_update_all_bone_transforms()
 
@@ -1728,9 +1763,13 @@ func _step_fixed(dt: float) -> void:
 		var scaled_delta := dt * clampf(float(pr["slow_motion_factor"]), 0.05, 2.0)
 		if bool(pr["use_fixed_timestep"]):
 			var fixed_delta := 1.0 / clampf(float(pr["target_framerate"]), 15.0, 240.0)
+			if _quality_tier == "low":
+				fixed_delta = maxf(fixed_delta, 1.0 / 30.0)
 			var accum := float(part["step_accum"]) + scaled_delta
 			var tick_count := floori((accum + 0.00000001) / fixed_delta)
+			var max_ticks := 2 if _quality_tier == "low" else 3
 			part["step_accum"] = maxf(0.0, accum - tick_count * fixed_delta)
+			tick_count = mini(tick_count, max_ticks)
 			for tick in tick_count:
 				_solve_part(part, _live_colliders, grav_base, wind_vec_base, p_rad, fixed_delta)
 			if tick_count > 0:
@@ -2016,6 +2055,9 @@ func _solve_part(part: Dictionary, colliders: Array, grav_base: Vector3, wind_ve
 	part["last_skeleton_transform"] = skeleton_transform
 	var substeps := clampi(int(pr.get("substeps", 2)), 1, 4)
 	var iterations := clampi(int(pr.get("iterations", 3)), 1, 6)
+	if _quality_tier == "low":
+		substeps = mini(substeps, 1)
+		iterations = mini(iterations, 2)
 	var sdt := dt / float(substeps)
 	var previous_sdt := float(part.get("last_substep_dt", sdt))
 	part["last_substep_dt"] = sdt
@@ -2105,6 +2147,26 @@ func _solve_part(part: Dictionary, colliders: Array, grav_base: Vector3, wind_ve
 	if pid_str == "skirt" and part.closed_loop:
 		skirt_contacts = _skirt_contacts(part, colliders, anchor_delta)
 	var y_floor := _ground_y + maxf(0.003, p_rad)
+	var has_wet := not _chain_wetness.is_empty()
+	var has_pull := not _chain_pull.is_empty()
+	var has_cut := not _chain_cut_rows.is_empty()
+	var wet_by_v := PackedFloat32Array()
+	if has_wet:
+		wet_by_v.resize(n_verts)
+		wet_by_v.fill(0.0)
+		var chains_w: Array = part["chains"]
+		for ci_w in chains_w.size():
+			var wk := pid_str + ":" + str(ci_w)
+			if not _chain_wetness.has(wk):
+				continue
+			var wval := clampf(float(_chain_wetness[wk]), 0.0, 1.0)
+			if wval <= 0.001:
+				continue
+			for row_w: Vector2i in chains_w[ci_w]["rows"]:
+				if row_w.x >= 0 and row_w.x < n_verts:
+					wet_by_v[row_w.x] = maxf(wet_by_v[row_w.x], wval)
+				if row_w.y >= 0 and row_w.y < n_verts:
+					wet_by_v[row_w.y] = maxf(wet_by_v[row_w.y], wval)
 
 	for sub in substeps:
 		var step_start := pos.duplicate() if max_step > 0.0 else PackedVector3Array()
@@ -2125,7 +2187,13 @@ func _solve_part(part: Dictionary, colliders: Array, grav_base: Vector3, wind_ve
 			prev[i] = pos[i]
 			# Subtle spatial phase variation so pleats & hair locks ripple organically
 			var spatial := 0.72 + 0.56 * sin(float(i) * 0.93 + _clock * 3.1)
-			var acc := (grav_base + wind_vec_base * (wind_scale * spatial * force_to_accel)) * eff_alpha[i]
+			var g_eff := grav_base
+			var w_eff := wind_vec_base
+			if has_wet and wet_by_v[i] > 0.001:
+				var wv := wet_by_v[i]
+				g_eff = grav_base * (1.0 + 0.45 * wv)
+				w_eff = wind_vec_base * (1.0 - 0.55 * wv)
+			var acc := (g_eff + w_eff * (wind_scale * spatial * force_to_accel)) * eff_alpha[i]
 			pos[i] += vel + acc * sdt2
 
 		if angular_gain > 0.0:
@@ -2367,6 +2435,48 @@ func _solve_part(part: Dictionary, colliders: Array, grav_base: Vector3, wind_ve
 					var correction := axis * ((bound - projection) * limits.z)
 					pos[i] += correction
 					prev[i] += correction
+
+	if has_pull:
+		var chains_p: Array = part["chains"]
+		for ci_p in chains_p.size():
+			var pk := pid_str + ":" + str(ci_p)
+			if not _chain_pull.has(pk):
+				continue
+			var info: Dictionary = _chain_pull[pk]
+			var off_sk: Vector3 = info.get("offset_sk", Vector3.ZERO)
+			var p_str := clampf(float(info.get("strength", 0.0)), 0.0, 1.0)
+			var p_row := maxi(1, int(info.get("row", 1)))
+			if p_str <= 0.001 or off_sk.length_squared() < 1e-10:
+				continue
+			var rows_p: Array = chains_p[ci_p]["rows"]
+			for ri_p in range(1, rows_p.size()):
+				var rw_p: Vector2i = rows_p[ri_p]
+				var w_r := smoothstep(0.0, float(p_row), float(ri_p)) * p_str
+				var shift_p := off_sk * w_r
+				for vi_p in [rw_p.x, rw_p.y]:
+					if vi_p >= 0 and vi_p < n_verts and pinned[vi_p] == 0:
+						pos[vi_p] += shift_p
+						prev[vi_p] += shift_p * 0.5
+
+	if has_cut:
+		var chains_c: Array = part["chains"]
+		for ci_c in chains_c.size():
+			var ck := pid_str + ":" + str(ci_c)
+			if not _chain_cut_rows.has(ck):
+				continue
+			var cut_r := int(_chain_cut_rows[ck])
+			var rows_c: Array = chains_c[ci_c]["rows"]
+			if cut_r < 1 or cut_r >= rows_c.size():
+				continue
+			var anchor_row: Vector2i = rows_c[cut_r - 1]
+			for ri_c in range(cut_r, rows_c.size()):
+				var rw_c: Vector2i = rows_c[ri_c]
+				if rw_c.x >= 0 and anchor_row.x >= 0 and rw_c.x < n_verts:
+					pos[rw_c.x] = pos[anchor_row.x]
+					prev[rw_c.x] = pos[anchor_row.x]
+				if rw_c.y >= 0 and anchor_row.y >= 0 and rw_c.y < n_verts:
+					pos[rw_c.y] = pos[anchor_row.y]
+					prev[rw_c.y] = pos[anchor_row.y]
 
 	part["pos"] = pos
 	part["prev"] = prev
@@ -2779,3 +2889,113 @@ func _draw_sphere_wire(center_w: Vector3, rad: float, col: Color) -> void:
 			var a1 := TAU * float(s + 1) / float(segs)
 			_dbg_col_imm.surface_set_color(col); _dbg_col_imm.surface_add_vertex(center_w + (ax0 * cos(a0) + ax1 * sin(a0)) * rad)
 			_dbg_col_imm.surface_set_color(col); _dbg_col_imm.surface_add_vertex(center_w + (ax0 * cos(a1) + ax1 * sin(a1)) * rad)
+
+
+# --- Additive interactive Cartoon Lab hooks (safe no-ops when unused) ---
+
+func get_part_ids() -> PackedStringArray:
+	var out := PackedStringArray()
+	for pid in _parts.keys():
+		out.append(str(pid))
+	return out
+
+
+func get_chain_count(part_id: String) -> int:
+	if not _parts.has(part_id):
+		return 0
+	return (_parts[part_id]["chains"] as Array).size()
+
+
+func get_chain_bone_names(part_id: String, chain_idx: int) -> PackedStringArray:
+	var out := PackedStringArray()
+	if not _parts.has(part_id):
+		return out
+	var chains: Array = _parts[part_id]["chains"]
+	if chain_idx < 0 or chain_idx >= chains.size():
+		return out
+	for bd: Dictionary in chains[chain_idx]["bones"]:
+		out.append(str(bd["name"]))
+	return out
+
+
+func get_chain_cut_row(part_id: String, chain_idx: int) -> int:
+	return int(_chain_cut_rows.get(part_id + ":" + str(chain_idx), -1))
+
+
+func get_live_chain_world_points(part_id: String, chain_idx: int) -> PackedVector3Array:
+	var out := PackedVector3Array()
+	if not _parts.has(part_id) or _skeleton == null:
+		return out
+	var part: Dictionary = _parts[part_id]
+	var chains: Array = part["chains"]
+	if chain_idx < 0 or chain_idx >= chains.size():
+		return out
+	var rows: Array = chains[chain_idx]["rows"]
+	var cut_r := get_chain_cut_row(part_id, chain_idx)
+	var limit := rows.size() if cut_r < 0 else clampi(cut_r + 1, 1, rows.size())
+	var pos: PackedVector3Array = part["pos"]
+	var sk_xf := _skeleton.global_transform
+	for ri in limit:
+		var rw: Vector2i = rows[ri]
+		out.append(sk_xf * _row_center(pos, rw, Vector3.ZERO))
+	return out
+
+
+func set_chain_cut_row(part_id: String, chain_idx: int, cut_row: int) -> void:
+	if not _parts.has(part_id):
+		return
+	var chains: Array = _parts[part_id]["chains"]
+	if chain_idx < 0 or chain_idx >= chains.size():
+		return
+	var rows: Array = chains[chain_idx]["rows"]
+	var key := part_id + ":" + str(chain_idx)
+	if cut_row < 0 or cut_row >= rows.size():
+		_chain_cut_rows.erase(key)
+	else:
+		_chain_cut_rows[key] = maxi(1, cut_row)
+
+
+func reset_cuts() -> void:
+	_chain_cut_rows.clear()
+
+
+func set_chain_pull(part_id: String, chain_idx: int, row_idx: int, world_offset: Vector3, strength: float) -> void:
+	if _skeleton == null or not _parts.has(part_id):
+		return
+	var key := part_id + ":" + str(chain_idx)
+	if strength <= 0.001 or world_offset.length_squared() < 1e-10:
+		_chain_pull.erase(key)
+		return
+	var sk_inv_basis := _skeleton.global_transform.basis.orthonormalized().transposed()
+	_chain_pull[key] = {
+		"row": maxi(1, row_idx),
+		"offset_sk": sk_inv_basis * world_offset,
+		"strength": clampf(strength, 0.0, 1.0),
+	}
+
+
+func clear_pull() -> void:
+	_chain_pull.clear()
+
+
+func set_chain_wetness(part_id: String, chain_idx: int, wetness: float) -> void:
+	var key := part_id + ":" + str(chain_idx)
+	var w := clampf(wetness, 0.0, 1.0)
+	if w <= 0.001:
+		_chain_wetness.erase(key)
+	else:
+		_chain_wetness[key] = w
+
+
+func clear_wetness() -> void:
+	_chain_wetness.clear()
+
+
+func get_collider_debug_enabled() -> bool:
+	return _debug_colliders
+
+
+func set_collider_debug_enabled(enabled: bool) -> void:
+	_debug_colliders = enabled
+	_debug_sim_mesh = enabled
+	_update_debug_overlays()

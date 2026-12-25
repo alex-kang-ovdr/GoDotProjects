@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <link rel="icon" href="data:," />
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>캐릭터 스샷 목록 · Godot Material MMD</title>
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --panel: #131823;
+      --panel-2: #19202e;
+      --border: #263147;
+      --text: #e8eef9;
+      --muted: #93a2bd;
+      --accent: #39d0a8;
+      --accent-dim: rgba(57, 208, 168, 0.14);
+      --blue: #6aa9ff;
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Pretendard", "Segoe UI", system-ui, -apple-system, sans-serif;
+      line-height: 1.4;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(11, 14, 20, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .top-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .back-link {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      white-space: nowrap;
+      transition: color 0.15s, border-color 0.15s;
+    }
+    .back-link:hover { color: var(--text); border-color: var(--blue); }
+    .title {
+      font-size: 15px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .title .count {
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+      margin-left: 4px;
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      max-width: 100%;
+    }
+    .pill-group {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      max-width: 100%;
+    }
+    .pill-group::-webkit-scrollbar { display: none; }
+    .pill-btn {
+      flex: 0 0 auto;
+      appearance: none;
+      background: var(--panel);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font: 600 12px/1.2 "Pretendard", "Segoe UI", system-ui, sans-serif;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .pill-btn:hover { color: var(--text); border-color: #3d4f72; }
+    .pill-btn.active {
+      background: var(--accent-dim);
+      color: var(--accent);
+      border-color: rgba(57, 208, 168, 0.45);
+    }
+    .sep {
+      width: 1px;
+      height: 18px;
+      background: var(--border);
+      flex: 0 0 auto;
+    }
+    .wrap {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 14px 14px 36px;
+    }
+    .section-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 6px 0 10px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .section-head.is-ext { color: var(--accent); }
+    .section-head .sec-count {
+      font-size: 11px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      font-variant-numeric: tabular-nums;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: border-color 0.15s, transform 0.15s;
+    }
+    .card:hover {
+      border-color: rgba(57, 208, 168, 0.55);
+      transform: translateY(-1px);
+    }
+    .shot-link {
+      position: relative;
+      display: block;
+      aspect-ratio: 1 / 1;
+      background: #171d29;
+      overflow: hidden;
+      text-decoration: none;
+    }
+    .shot-link.is-front { aspect-ratio: 3 / 4; }
+    .shot-link img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+      display: block;
+    }
+    .badge-row {
+      position: absolute;
+      top: 7px;
+      left: 7px;
+      right: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      pointer-events: none;
+    }
+    .badge {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      backdrop-filter: blur(6px);
+      font-variant-numeric: tabular-nums;
+    }
+    .badge-idx {
+      background: rgba(11, 14, 20, 0.78);
+      color: var(--text);
+      border: 1px solid rgba(147, 162, 189, 0.3);
+    }
+    .badge-ext {
+      background: rgba(13, 148, 136, 0.88);
+      color: #f0fdfa;
+      border: 1px solid rgba(94, 234, 212, 0.5);
+    }
+    .badge-col {
+      background: rgba(19, 24, 35, 0.82);
+      color: #c5d1e5;
+      border: 1px solid rgba(147, 162, 189, 0.25);
+    }
+    .meta {
+      padding: 9px 10px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .name-link {
+      color: var(--text);
+      text-decoration: none;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      min-width: 0;
+    }
+    .name-link:hover .cname { color: var(--accent); }
+    .cname {
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .cslug {
+      font-size: 11px;
+      color: var(--muted);
+      font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+    }
+    .quick-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+    .qlink {
+      font-size: 11px;
+      font-weight: 600;
+      color: #b8c6de;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 3px 7px;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .qlink:hover {
+      color: var(--accent);
+      border-color: rgba(57, 208, 168, 0.45);
+    }
+    .empty {
+      padding: 40px 16px;
+      text-align: center;
+      color: var(--muted);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+    }
+    @media (max-width: 980px) {
+      .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (max-width: 680px) {
+      .topbar-inner { padding: 8px 10px; gap: 7px; }
+      .wrap { padding: 10px 10px 28px; }
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      .meta { padding: 7px 8px; gap: 5px; }
+      .cname { font-size: 12px; }
+      .qlink { font-size: 10.5px; padding: 3px 6px; }
+      .sep { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="top-left">
+        <a class="back-link" href="./">← 라이브 뷰어</a>
+        <div class="title">캐릭터 스샷 목록<span class="count" id="roster-count">· 61종</span></div>
+      </div>
+      <div class="controls">
+        <div class="pill-group" id="col-filters" role="group" aria-label="컬렉션 필터">
+          <button type="button" class="pill-btn active" data-col="all">전체</button>
+          <button type="button" class="pill-btn" data-col="wuwa_mmd">명조</button>
+          <button type="button" class="pill-btn" data-col="nte_mmd">이환</button>
+          <button type="button" class="pill-btn" data-col="mihoyo_extra">miHoYo/ZZZ+</button>
+          <button type="button" class="pill-btn" data-col="external_mmd">외부 MMD</button>
+          <button type="button" class="pill-btn" data-col="nocturne_mobile">Nocturne</button>
+          <button type="button" class="pill-btn" data-col="mihoyo_official">miHoYo</button>
+          <button type="button" class="pill-btn" data-col="hi3_swimsuit">HI3</button>
+          <button type="button" class="pill-btn" data-col="cicitoon">CiciToon</button>
+        </div>
+        <span class="sep" aria-hidden="true"></span>
+        <div class="pill-group" id="shot-toggle" role="group" aria-label="썸네일 시점">
+          <button type="button" class="pill-btn active" data-view="face">Face</button>
+          <button type="button" class="pill-btn" data-view="front">Front</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap" id="roster-main">
+    <div class="empty">캐릭터 목록을 불러오는 중…</div>
+  </main>
+
+  <script>
+  (() => {
+    const COL_LABELS = {
+      wuwa_mmd: "명조 (WuWa)",
+      nte_mmd: "이환 (NTE)",
+      mihoyo_extra: "miHoYo/ZZZ+",
+      external_mmd: "외부 MMD",
+      nocturne_mobile: "Nocturne",
+      mihoyo_official: "miHoYo",
+      hi3_swimsuit: "HI3",
+      cicitoon: "CiciToon",
+    };
+    const EXT_COLS = new Set(["wuwa_mmd", "nte_mmd", "mihoyo_extra", "external_mmd", "nocturne_mobile"]);
+    const COL_ORDER = {
+      wuwa_mmd: 0,
+      nte_mmd: 1,
+      mihoyo_extra: 2,
+      external_mmd: 3,
+      nocturne_mobile: 4,
+      cicitoon: 5,
+      mihoyo_official: 6,
+      hi3_swimsuit: 7,
+    };
+
+    const state = { chars: [], col: "all", view: "face" };
+    const esc = (s) =>
+      String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+    function sortChars(list) {
+      return [...list].sort((a, b) => {
+        const oa = COL_ORDER[a.collection] ?? 99;
+        const ob = COL_ORDER[b.collection] ?? 99;
+        if (oa !== ob) return oa - ob;
+        return 0;
+      });
+    }
+
+    function cardHtml(c, idxNum) {
+      const slug = c.slug;
+      const isExt = EXT_COLS.has(c.collection);
+      const colLabel = COL_LABELS[c.collection] || c.collection || "";
+      const imgSrc = `shots/matrix/godot_after/raw/k1_s1/lit/${encodeURIComponent(slug)}_${state.view}.webp`;
+      const baseHref = `./?char=${encodeURIComponent(slug)}`;
+      const numStr = String(idxNum).padStart(2, "0");
+      return `<article class="card">
+        <a class="shot-link${state.view === "front" ? " is-front" : ""}" href="${baseHref}" title="${esc(c.display_name || slug)} 라이브 뷰어로 바로 이동">
+          <img src="${imgSrc}" alt="${esc(c.display_name || slug)} ${esc(state.view)}" loading="lazy" />
+          <span class="badge-row">
+            <span class="badge badge-idx">#${numStr}</span>
+            <span class="badge ${isExt ? "badge-ext" : "badge-col"}">${isExt ? "외부 추출" : esc(colLabel)}</span>
+          </span>
+        </a>
+        <div class="meta">
+          <a class="name-link" href="${baseHref}">
+            <span class="cname">${esc(c.display_name || slug)}</span>
+            <span class="cslug">${esc(slug)} · ${esc(colLabel)}</span>
+          </a>
+          <div class="quick-links">
+            <a class="qlink" href="${baseHref}&view=face">Face</a>
+            <a class="qlink" href="${baseHref}&view=front">Front</a>
+            <a class="qlink" href="${baseHref}&view=back">Back</a>
+            <a class="qlink" href="${baseHref}&web=0">블렌더비교</a>
+          </div>
+        </div>
+      </article>`;
+    }
+
+    function render() {
+      const main = document.getElementById("roster-main");
+      const countEl = document.getElementById("roster-count");
+      const ordered = sortChars(state.chars);
+      const filtered = ordered.filter((c) => state.col === "all" || c.collection === state.col);
+      if (countEl) countEl.textContent = `· ${filtered.length}종`;
+      if (!filtered.length) {
+        main.innerHTML = `<div class="empty">표시할 캐릭터가 없습니다.</div>`;
+        return;
+      }
+      if (state.col === "all") {
+        const ext = filtered.filter((c) => EXT_COLS.has(c.collection));
+        const base = filtered.filter((c) => !EXT_COLS.has(c.collection));
+        let n = 1;
+        let html = "";
+        if (ext.length) {
+          html += `<h2 class="section-head is-ext">외부 사이트 신규 추출 <span class="sec-count">${ext.length}</span></h2>`;
+          html += `<section class="grid">${ext.map((c) => cardHtml(c, n++)).join("")}</section>`;
+        }
+        if (base.length) {
+          html += `<h2 class="section-head">기존 캐릭터 <span class="sec-count">${base.length}</span></h2>`;
+          html += `<section class="grid">${base.map((c) => cardHtml(c, n++)).join("")}</section>`;
+        }
+        main.innerHTML = html;
+      } else {
+        let n = 1;
+        main.innerHTML = `<section class="grid">${filtered.map((c) => cardHtml(c, n++)).join("")}</section>`;
+      }
+    }
+
+    function wireUi() {
+      document.querySelectorAll("#col-filters .pill-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.col = btn.dataset.col;
+          document.querySelectorAll("#col-filters .pill-btn").forEach((b) => b.classList.toggle("active", b === btn));
+          render();
+        });
+      });
+      document.querySelectorAll("#shot-toggle .pill-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.view = btn.dataset.view;
+          document.querySelectorAll("#shot-toggle .pill-btn").forEach((b) => b.classList.toggle("active", b === btn));
+          render();
+        });
+      });
+    }
+
+    async function loadMetrics() {
+      try {
+        const r1 = await fetch("metrics.json");
+        if (r1.ok) return await r1.json();
+      } catch {
+        // Fallback to static bundled metrics.json
+      }
+      const r2 = await fetch("data/metrics.json");
+      if (!r2.ok) throw new Error(`HTTP ${r2.status}`);
+      return await r2.json();
+    }
+
+    wireUi();
+    loadMetrics()
+      .then((m) => {
+        state.chars = Array.isArray(m?.characters) ? m.characters : [];
+        render();
+      })
+      .catch((err) => {
+        document.getElementById("roster-main").innerHTML = `<div class="empty">목록 로드 실패: ${esc(err.message)}</div>`;
+      });
+  })();
+  </script>
+</body>
+</html>

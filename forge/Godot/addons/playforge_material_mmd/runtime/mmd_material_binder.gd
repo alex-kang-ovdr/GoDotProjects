@@ -144,6 +144,7 @@ var halftone_strength := 0.78
 var halftone_lo := 0.16
 var halftone_hi := 0.72
 
+const KIANA_HM := preload("res://addons/playforge_material_mmd/shaders/kiana_hof_hm.png")
 var hair_gloss_enabled := false
 var hair_gloss_mode := 0
 var hair_gloss_strength := 0.65
@@ -157,6 +158,9 @@ var fx_glow_strength := 1.4
 var fx_glow_thresh := 0.05
 
 var diag_mode := 0
+var defer_bake := false
+var _bake_done := false
+var _deferred_bake_ctx: Dictionary = {}
 var _face_region_anchors := Vector4(0.06, -0.44, -0.165, -0.35)
 
 var last_error := ""
@@ -180,6 +184,111 @@ func _ready() -> void:
 
 func get_region_proxy_specs() -> Array:
 	return _region_proxy_specs
+
+
+func has_baked_regions() -> bool:
+	return _bake_done and not _region_proxy_specs.is_empty()
+
+
+func needs_bake(cfg: Dictionary = {}) -> bool:
+	var op := bool(cfg.get("outline_proxy_mode", outline_proxy_mode))
+	var fw := bool(cfg.get("face_weight_enabled", face_weight_enabled))
+	var df := bool(cfg.get("df_ink_enabled", df_ink_enabled))
+	var ao := bool(cfg.get("ao_enabled", ao_enabled))
+	var dm := int(cfg.get("diag_mode", diag_mode))
+	return op or fw or df or ao or dm in [1, 2, 3, 4, 7]
+
+
+func ensure_baked() -> bool:
+	if _bake_done or _deferred_bake_ctx.is_empty() or style == ShaderStyle.RAW_PBR:
+		return _bake_done
+	var ctx := _deferred_bake_ctx
+	_deferred_bake_ctx = {}
+	_bake_done = true
+	var per_instance_surfaces: Dictionary = ctx["per_instance_surfaces"]
+	var primary_world_center: Vector3 = ctx["primary_world_center"]
+	var primary_world_radii: Vector3 = ctx["primary_world_radii"]
+	var face_anchors: Dictionary = ctx["face_anchors"]
+	var head_bone_world: Transform3D = ctx["head_bone_world"]
+	var has_head_xf: bool = bool(ctx["has_head_xf"])
+	var defaults: Dictionary = ctx["defaults"]
+
+	var baked_by_inst: Dictionary = {}
+	var new_proxies: Array[MeshInstance3D] = []
+	var new_proxy_mats: Array[Dictionary] = []
+	var new_region_specs: Array = []
+
+	for inst_v in per_instance_surfaces.keys():
+		var inst: MeshInstance3D = inst_v
+		if not is_instance_valid(inst) or inst.mesh == null:
+			continue
+		var surfs: Array = per_instance_surfaces[inst]
+		var inv_xf := inst.global_transform.affine_inverse() if inst.is_inside_tree() else Transform3D.IDENTITY
+		var sc := inst.global_transform.basis.get_scale() if inst.is_inside_tree() else Vector3.ONE
+		var fp_l := inv_xf * primary_world_center
+		var fr_l := Vector3(
+			maxf(0.005, primary_world_radii.x / maxf(absf(sc.x), 0.001)),
+			maxf(0.005, primary_world_radii.y / maxf(absf(sc.y), 0.001)),
+			maxf(0.005, primary_world_radii.z / maxf(absf(sc.z), 0.001))
+		)
+		var ff_l := (inv_xf.basis * Vector3.BACK).normalized()
+		var baked := MeshBaker.bake_instance_mesh(inst.mesh, surfs, fp_l, fr_l, ff_l, face_anchors)
+		var baked_mesh: ArrayMesh = baked.get("baked_mesh")
+		if baked_mesh != null:
+			_orig_mesh_prev[inst] = inst.mesh
+			inst.mesh = baked_mesh
+			baked_by_inst[inst] = baked_mesh
+			new_region_specs.append({
+				"instance": inst,
+				"baked_mesh": baked_mesh,
+				"surfaces": surfs,
+			})
+		var proxy_mesh: ArrayMesh = baked.get("outline_proxy_mesh")
+		var proxy_surfs: Array = baked.get("outline_proxy_surfaces", [])
+		if proxy_mesh != null and inst.get_parent() != null:
+			var proxy := MeshInstance3D.new()
+			proxy.name = inst.name + "_OutlineProxy"
+			proxy.mesh = proxy_mesh
+			proxy.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			proxy.transform = inst.transform
+			if inst.skin != null:
+				proxy.skin = inst.skin
+			if not str(inst.skeleton).is_empty():
+				var sk_n := inst.get_node_or_null(inst.skeleton)
+				if sk_n != null:
+					proxy.skeleton = inst.skeleton
+			proxy.visible = false
+			inst.get_parent().add_child(proxy)
+			var inv_bone_p := head_bone_world.affine_inverse() if has_head_xf else Transform3D.IDENTITY
+			for psi in proxy_mesh.get_surface_count():
+				var pinfo: Dictionary = proxy_surfs[psi] if psi < proxy_surfs.size() else {}
+				var om := ShaderMaterial.new()
+				om.shader = SHADER_OUTLINE
+				om.set_shader_parameter("use_vertex_mask", true)
+				om.set_shader_parameter("face_pivot_local", fp_l)
+				om.set_shader_parameter("face_ellipsoid_radii", fr_l)
+				proxy.set_surface_override_material(psi, om)
+				new_proxy_mats.append({
+					"mat": om,
+					"instance": proxy,
+					"base_width_m": float(pinfo.get("outline_width_m", defaults.get("outline_width_m", 0.0018))),
+					"base_color": pinfo.get("outline_color", Vector3(0.09, 0.06, 0.08)),
+					"is_face": bool(pinfo.get("is_face", false)),
+					"head_pivot_bone_local": (inv_bone_p * primary_world_center) if has_head_xf else Vector3.ZERO,
+				})
+			new_proxies.append(proxy)
+
+	for slot in _slots:
+		var inst: MeshInstance3D = slot.instance
+		if baked_by_inst.has(inst):
+			slot.mesh = baked_by_inst[inst]
+
+	_outline_proxies = new_proxies
+	_outline_proxy_mats = new_proxy_mats
+	_region_proxy_specs = new_region_specs
+	_sync_cartoon_guide_state()
+	_sync_outline_state()
+	return true
 
 
 func _process(_delta: float) -> void:
@@ -325,7 +434,7 @@ func apply_cartoon_guide_params(cfg: Dictionary) -> void:
 	if cfg.has("halftone_hi"): halftone_hi = clampf(float(cfg["halftone_hi"]), 0.2, 1.0)
 
 	if cfg.has("hair_gloss_enabled"): hair_gloss_enabled = bool(cfg["hair_gloss_enabled"])
-	if cfg.has("hair_gloss_mode"): hair_gloss_mode = clampi(int(cfg["hair_gloss_mode"]), 0, 1)
+	if cfg.has("hair_gloss_mode"): hair_gloss_mode = clampi(int(cfg["hair_gloss_mode"]), 0, 2)
 	if cfg.has("hair_gloss_strength"): hair_gloss_strength = clampf(float(cfg["hair_gloss_strength"]), 0.0, 1.5)
 	if cfg.has("hair_gloss_shift"): hair_gloss_shift = clampf(float(cfg["hair_gloss_shift"]), -0.6, 0.6)
 	if cfg.has("hair_gloss_exp"): hair_gloss_exp = clampf(float(cfg["hair_gloss_exp"]), 8.0, 180.0)
@@ -338,6 +447,9 @@ func apply_cartoon_guide_params(cfg: Dictionary) -> void:
 
 	if cfg.has("diag_mode"): diag_mode = clampi(int(cfg["diag_mode"]), 0, 7)
 
+	if defer_bake and not _bake_done and needs_bake(cfg):
+		ensure_baked()
+		return
 	_sync_cartoon_guide_state()
 	_sync_outline_state()
 
@@ -399,7 +511,10 @@ func _sync_cartoon_guide_state() -> void:
 		sm.set_shader_parameter("halftone_hi", halftone_hi)
 
 		sm.set_shader_parameter("hair_gloss_enabled", hair_gloss_enabled)
-		sm.set_shader_parameter("hair_gloss_mode", hair_gloss_mode)
+		var hm: Texture2D = slot.get("hair_hm_map")
+		var use_hm := hair_gloss_mode == 2 and hm != null
+		sm.set_shader_parameter("hair_hm_map", hm if use_hm else null)
+		sm.set_shader_parameter("hair_gloss_mode", hair_gloss_mode if hair_gloss_mode != 2 or use_hm else 0)
 		sm.set_shader_parameter("hair_gloss_strength", hair_gloss_strength)
 		sm.set_shader_parameter("hair_gloss_shift", hair_gloss_shift)
 		sm.set_shader_parameter("hair_gloss_exp", hair_gloss_exp)
@@ -426,6 +541,13 @@ func _is_face_entry(entry: Dictionary, mat_name: String, surface_name: String) -
 			return false
 	for inc in ["face", "脸", "颜", "顔"]:
 		if combined.contains(inc):
+			return true
+	return false
+
+
+func has_hair_hm() -> bool:
+	for slot in _slots:
+		if slot.get("hair_hm_map") != null and _is_parity_shader(slot.get("material")):
 			return true
 	return false
 
@@ -948,6 +1070,12 @@ func apply(manifest_override: Dictionary = {}, ext_textures: Dictionary = {}) ->
 
 			var is_face := _is_face_entry(entry, mat_name, surface_name)
 			var is_hair := _is_hair_entry(entry, mat_name, surface_name)
+			var hm: Texture2D
+			if is_hair:
+				if entry.has("hair_hm_map"):
+					hm = _load_external_tex(base_dir, entry["hair_hm_map"], ext_textures)
+				elif manifest.get("slug") == "kiana_hof" and entry.get("name") == "Mat_24_Mat_24":
+					hm = KIANA_HM
 			var is_eye := _is_eye_or_detail_entry(entry, mat_name, surface_name)
 			var head_subrole := _classify_head_subrole(entry, mat_name, surface_name)
 			var part_id := _compute_part_id(entry, mat_name, surface_name, is_face, is_hair, is_eye, part_counters)
@@ -1011,6 +1139,7 @@ func apply(manifest_override: Dictionary = {}, ext_textures: Dictionary = {}) ->
 				"is_alpha": is_alpha,
 				"is_face": is_face,
 				"is_hair": is_hair,
+				"hair_hm_map": hm,
 				"is_eye": is_eye,
 				"head_subrole": head_subrole,
 				"base_shadow_tint": base_st,
@@ -1133,63 +1262,26 @@ func apply(manifest_override: Dictionary = {}, ext_textures: Dictionary = {}) ->
 		}
 		_face_region_anchors = Vector4(eye_ny, mouth_ny, 0.55 * eye_ny + 0.45 * mouth_ny, neck_cz)
 
-		for inst_v in per_instance_surfaces.keys():
-			var inst: MeshInstance3D = inst_v
-			var surfs: Array = per_instance_surfaces[inst]
-			var inv_xf := inst.global_transform.affine_inverse() if inst.is_inside_tree() else Transform3D.IDENTITY
-			var sc := inst.global_transform.basis.get_scale() if inst.is_inside_tree() else Vector3.ONE
-			var fp_l := inv_xf * primary_world_center
-			var fr_l := Vector3(
-				maxf(0.005, primary_world_radii.x / maxf(absf(sc.x), 0.001)),
-				maxf(0.005, primary_world_radii.y / maxf(absf(sc.y), 0.001)),
-				maxf(0.005, primary_world_radii.z / maxf(absf(sc.z), 0.001))
-			)
-			var ff_l := (inv_xf.basis * Vector3.BACK).normalized()
-			var baked := MeshBaker.bake_instance_mesh(inst.mesh, surfs, fp_l, fr_l, ff_l, face_anchors)
-			var baked_mesh: ArrayMesh = baked.get("baked_mesh")
-			if baked_mesh != null:
-				_orig_mesh_prev[inst] = inst.mesh
-				inst.mesh = baked_mesh
-				baked_by_inst[inst] = baked_mesh
-				new_region_specs.append({
-					"instance": inst,
-					"baked_mesh": baked_mesh,
-					"surfaces": surfs,
-				})
-			var proxy_mesh: ArrayMesh = baked.get("outline_proxy_mesh")
-			var proxy_surfs: Array = baked.get("outline_proxy_surfaces", [])
-			if proxy_mesh != null and inst.get_parent() != null:
-				var proxy := MeshInstance3D.new()
-				proxy.name = inst.name + "_OutlineProxy"
-				proxy.mesh = proxy_mesh
-				proxy.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-				proxy.transform = inst.transform
-				if inst.skin != null:
-					proxy.skin = inst.skin
-				if not str(inst.skeleton).is_empty():
-					var sk_n := inst.get_node_or_null(inst.skeleton)
-					if sk_n != null:
-						proxy.skeleton = inst.skeleton
-				proxy.visible = false
-				inst.get_parent().add_child(proxy)
-				var inv_bone_p := head_bone_world.affine_inverse() if has_head_xf else Transform3D.IDENTITY
-				for psi in proxy_mesh.get_surface_count():
-					var pinfo: Dictionary = proxy_surfs[psi] if psi < proxy_surfs.size() else {}
-					var om := ShaderMaterial.new()
-					om.shader = SHADER_OUTLINE
-					om.set_shader_parameter("use_vertex_mask", true)
-					om.set_shader_parameter("face_pivot_local", fp_l)
-					om.set_shader_parameter("face_ellipsoid_radii", fr_l)
-					proxy.set_surface_override_material(psi, om)
-					new_proxy_mats.append({
-						"mat": om,
-						"instance": proxy,
-						"base_width_m": float(pinfo.get("outline_width_m", defaults.get("outline_width_m", 0.0018))),
-						"base_color": pinfo.get("outline_color", Vector3(0.09, 0.06, 0.08)),
-						"is_face": bool(pinfo.get("is_face", false)),
-						"head_pivot_bone_local": (inv_bone_p * primary_world_center) if has_head_xf else Vector3.ZERO,
-					})
-				new_proxies.append(proxy)
+		_deferred_bake_ctx = {
+			"per_instance_surfaces": per_instance_surfaces,
+			"primary_world_center": primary_world_center,
+			"primary_world_radii": primary_world_radii,
+			"face_anchors": face_anchors,
+			"head_bone_world": head_bone_world,
+			"has_head_xf": has_head_xf,
+			"defaults": defaults,
+		}
+		_bake_done = false
+		if not defer_bake:
+			_slots = pending
+			ensure_baked()
+			new_proxies = _outline_proxies
+			new_proxy_mats = _outline_proxy_mats
+			new_region_specs = _region_proxy_specs
+			for slot in pending:
+				var inst_b: MeshInstance3D = slot.instance
+				if is_instance_valid(inst_b):
+					baked_by_inst[inst_b] = slot.mesh
 
 	for slot in pending:
 		var inst: MeshInstance3D = slot.instance
@@ -1228,6 +1320,8 @@ func restore() -> void:
 	_outline_proxies.clear()
 	_outline_proxy_mats.clear()
 	_region_proxy_specs.clear()
+	_bake_done = false
+	_deferred_bake_ctx.clear()
 
 	for inst_v in _cast_shadow_prev.keys():
 		if is_instance_valid(inst_v):

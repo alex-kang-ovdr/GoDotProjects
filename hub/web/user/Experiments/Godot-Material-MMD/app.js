@@ -1,8 +1,13 @@
 (() => {
   const COL_LABELS = {
+    wuwa_mmd: "명조 (WuWa)",
+    nte_mmd: "이환 (NTE)",
+    mihoyo_extra: "miHoYo/ZZZ+",
     cicitoon: "CiciToon",
     mihoyo_official: "miHoYo 공식",
     hi3_swimsuit: "HI3 수영복",
+    nocturne_mobile: "Nocturne Mobile",
+    external_mmd: "외부 MMD",
   };
   const VIEW_MODES = ["albedo", "lighting", "detail", "lit"];
   const VIEW_MODE_LABELS = {
@@ -256,7 +261,7 @@
   }
 
   const state = {
-    compareMode: "engine",
+    compareMode: "web3d",
     abInitialized: false,
     ab: { a: null, b: null },
     abBusy: false,
@@ -274,7 +279,14 @@
     liveRenderOn: false,
     blenderLiveAvailable: false,
     blenderLiveOn: false,
-    godotWebOn: false,
+    godotWebOn: true,
+    webQuality: (() => {
+      try {
+        return localStorage.getItem("mmd_web_quality") === "high" ? "high" : "low";
+      } catch {
+        return "low";
+      }
+    })(),
     godotWebReady: false,
     godotWebAssetsAvailable: false,
     godotWebModelInfo: null,
@@ -353,7 +365,8 @@
   const esc = (s) =>
     String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-  const EZCLOTH_SLUGS = new Set(["hayakawa", "firefly", "kiana_hof", "kiana", "furina"]);
+  const EZCLOTH_SLUGS = new Set(["hayakawa", "firefly", "kiana_hof", "kiana", "furina", "bronya", "ellen_campus", "himeko", "mei", "theresa", "nocturne", "camellya", "nanally", "chitose", "avywenna", "tololo"]);
+  const hasEzCloth = (slug) => EZCLOTH_SLUGS.has(slug) || Boolean(getChar(slug)?.has_ezcloth);
 
   function effectiveCombo() {
     if (state.pipeline === "agx" || state.pair === "b_before" || state.pair === "bef_after" || state.pair === "after_face" || state.pair === "b_face" || state.viewMode === "albedo") {
@@ -370,7 +383,7 @@
   }
 
   function anyLiveOn() {
-    return state.liveRenderOn || state.blenderLiveOn;
+    return state.godotWebOn || state.liveRenderOn || state.blenderLiveOn;
   }
 
   function isBlenderLeftPair() {
@@ -520,7 +533,10 @@
     p.set("key_yaw_deg", String(o.keyYaw));
     p.set("key_pitch_deg", String(o.keyPitch));
     p.set("char_yaw_deg", String(o.charYaw));
-    p.set("cam_yaw_deg", String(o.camYaw));
+    p.set("cam_yaw_deg", o.camYaw.toFixed(4));
+    p.set("cam_pitch_deg", cameraNav.pitch.toFixed(4));
+    p.set("cam_fly", cameraNav.fly ? "1" : "0");
+    for (const axis of ["x", "y", "z"]) p.set("cam_move_" + axis, cameraNav[axis].toFixed(5));
     p.set("backlight", o.backlight.toFixed(2));
     p.set("ft_preset", String(o.ftPreset));
     p.set("ft_skin", o.ftSkin ? "1" : "0");
@@ -552,7 +568,7 @@
     p.set("ao_on", g.aoOn ? "1" : "0");
     p.set("ao_pre", g.aoPre ? "1" : "0");
     p.set("ao_str", g.aoStr.toFixed(2));
-    p.set("hair_gloss", g.hairGloss ? "1" : "0");
+    p.set("hair_gloss", g.hairGloss && (g.hgMode !== 2 || supportsHairMap(o)) ? "1" : "0");
     p.set("hg_mode", String(g.hgMode));
     p.set("hg_step", g.hgStep ? "1" : "0");
     p.set("hg_str", g.hgStr.toFixed(2));
@@ -611,6 +627,10 @@
       t: String(Date.now()),
     });
     appendSharedParams(p, o, g);
+    if (g.hgMode === 2) {
+      p.set("hair_gloss", "0");
+      p.set("hg_mode", "0");
+    }
     return `api/blender/render?${p.toString()}`;
   }
 
@@ -639,8 +659,8 @@
     });
     appendSharedParams(p, o, g);
     // EzCloth is STRICTLY Godot-only (never appended to buildBlenderRenderUrl!)
-    if (state.ezClothPcActive && EZCLOTH_SLUGS.has(state.slug) && window.EzClothUI?.getSimConfig) {
-      const ez = window.EzClothUI.getSimConfig();
+    if (state.ezClothPcActive && hasEzCloth(state.slug) && window.EzClothUI?.getSimConfig) {
+      const ez = window.EzClothUI.getSimConfig(true);
       if (ez && ez.enabled !== false) {
         p.set("ez_on", "1");
         p.set("ez_motion", String(ez.motionMode || "idle_breeze"));
@@ -648,8 +668,8 @@
         p.set("ez_sim_mesh", ez.debugSimMesh ? "1" : "0");
         p.set("ez_bones", ez.debugBones ? "1" : "0");
         p.set("ez_colliders", ez.debugColliders ? "1" : "0");
-        p.set("ez_wind", String(ez.wind?.strength ?? 0.55));
-        p.set("ez_wind_az", String(ez.wind?.azimuth_deg ?? 25));
+        p.set("ez_wind", String(ez.wind?.strength ?? 1));
+        p.set("ez_wind_az", String(ez.wind?.azimuth_deg ?? 0));
         p.set("ez_grav", String(ez.gravityScale ?? 1.0));
         if (ez.globalParams?.radius_scale != null) p.set("ez_rscale", String(ez.globalParams.radius_scale));
         p.set("ez_json", JSON.stringify(ez));
@@ -679,6 +699,19 @@
     if (cls) el.classList.add(cls);
   }
 
+  function syncDial(dialSel, handSel, outSel, deg) {
+      deg = Math.round(deg * 10) / 10;
+      const dial = $(dialSel);
+      if (dial) {
+        dial.setAttribute("aria-valuenow", String(deg));
+        dial.classList.toggle("is-rotated", Math.abs(deg) > 0.5);
+      }
+      const hand = $(handSel);
+      if (hand) hand.setAttribute("transform", `rotate(${deg} 12 12)`);
+      const out = $(outSel);
+      if (out) out.textContent = `${deg}°`;
+  }
+
   function syncLiveUi() {
     const anyAvail = state.godotLiveAvailable || state.blenderLiveAvailable;
     const enginePanel = $("#live-godot-panel");
@@ -700,16 +733,16 @@
       webBtn.classList.toggle("is-active", webOn);
       webBtn.setAttribute("aria-pressed", webOn ? "true" : "false");
       const wLbl = webBtn.querySelector(".wrt-label");
-      if (wLbl) wLbl.textContent = webOn ? "고도 웹 렌더링 끄기" : "고도 웹 렌더링 켜기";
+      if (wLbl) wLbl.textContent = webOn ? "Godot 웹 라이브" : "웹 라이브 켜기";
     }
     const vpDock = $("#vp-bottom-dock");
     if (vpDock) vpDock.hidden = false;
     const cmpModeToggle = $("#vp-compare-mode-toggle");
     if (cmpModeToggle) cmpModeToggle.hidden = false;
     const ezWebPill = $("#ez-web-note-pill");
-    if (ezWebPill) ezWebPill.hidden = !webOn;
+    if (ezWebPill) ezWebPill.hidden = true;
     const engTabBtn = $("#ltab-btn-engines");
-    if (engTabBtn) engTabBtn.textContent = webOn ? "엔진 전용 (GD Web)" : "엔진 전용 (BL/GD)";
+    if (engTabBtn) engTabBtn.textContent = "엔진";
     const gdTag = $("#godot-engine-tag");
     if (gdTag) gdTag.textContent = webOn ? "Godot 4.7.2 · WebGL2 (Compatibility)" : "Godot 4.7.2 · Vulkan Forward+ 전용";
     const srvPill = $("#server-mode-pill");
@@ -788,23 +821,19 @@
     $("#live-cam-lens").value = String(o.camLensScale);
     $("#out-cam-lens").textContent = `${o.camLensScale.toFixed(2)}×`;
 
-    const syncDial = (dialSel, handSel, outSel, deg) => {
-      const dial = $(dialSel);
-      if (dial) {
-        dial.setAttribute("aria-valuenow", String(deg));
-        dial.classList.toggle("is-rotated", Math.abs(deg) > 0.5);
-      }
-      const hand = $(handSel);
-      if (hand) hand.setAttribute("transform", `rotate(${deg} 12 12)`);
-      const out = $(outSel);
-      if (out) out.textContent = `${deg}°`;
-    };
     const gzOpts = (state.compareMode === "ab" && state.ab.a) ? state.ab.a.liveOpts : o;
     syncDial("#gizmo-char-yaw", "#hand-char-yaw", "#out-gizmo-char-yaw", gzOpts.charYaw);
     syncDial("#gizmo-light-yaw", "#hand-light-yaw", "#out-gizmo-light-yaw", gzOpts.keyYaw);
     syncDial("#gizmo-cam-yaw", "#hand-cam-yaw", "#out-gizmo-cam-yaw", gzOpts.camYaw);
+    const windCfg = window.EzClothUI?.getSimConfig?.()?.wind || {};
+    const windYaw = Math.round(Number(windCfg.azimuth_deg ?? 0));
+    const windStrength = Number(windCfg.strength ?? 1);
+    syncDial("#gizmo-wind-yaw", "#hand-wind-yaw", "#out-gizmo-wind-yaw", windYaw);
+    const windPowerOut = $("#out-gizmo-wind-strength");
+    const windPower = $("#gizmo-wind-strength");
+    if (windPowerOut) windPowerOut.textContent = `${windStrength.toFixed(1)}×`;
+    if (windPower) windPower.setAttribute("aria-valuenow", windStrength.toFixed(1));
     const blWrap = $("#gizmo-backlight");
-    const blSlider = $("#gizmo-backlight-slider");
     const blIcon = $("#gizmo-backlight-icon");
     const blOut = $("#out-gizmo-backlight");
     const blVal = Number(gzOpts.backlight);
@@ -812,9 +841,9 @@
       blWrap.classList.toggle("is-off", blVal <= 0.001);
       blWrap.classList.toggle("is-boosted", blVal > 1.05);
     }
-    if (blSlider) blSlider.value = blVal.toFixed(1);
     if (blOut) blOut.textContent = `${blVal.toFixed(1)}×`;
     if (blIcon) blIcon.setAttribute("aria-pressed", blVal > 0.001 ? "true" : "false");
+    if (blWrap) blWrap.setAttribute("aria-valuenow", blVal.toFixed(1));
 
     $("#live-ft-preset-tabs")?.querySelectorAll("button").forEach((b) => {
       b.classList.toggle("active", Number(b.dataset.ftpreset) === o.ftPreset);
@@ -867,6 +896,42 @@
     }
   }
 
+  function lutActive(g) {
+    return g.invLut && g.invLutStr > 0 && !g.diag && state.viewMode !== "albedo"
+      && (g.tonemap === "aces" || g.tonemap === "agx");
+  }
+
+  function toggleLut(g, enabled) {
+    g.invLut = enabled;
+    if (!enabled) return;
+    if (state.viewMode === "albedo") state.viewMode = "lit";
+    g.diag = 0;
+    if (g.invLutStr <= 0) g.invLutStr = 1;
+    if (g.tonemap !== "agx") g.tonemap = "aces";
+  }
+
+  function supportsHairMap(o) {
+    const info = state.godotWebModelInfo;
+    if (Number(o.style) !== 0 || (state.godotWebOn && state.godotWebLoadedSlug.startsWith("__local__:"))) return false;
+    return state.slug === "kiana_hof" || (state.godotWebOn && info?.slug === state.slug && info.hairHm);
+  }
+
+  function syncHairMap(select, o, g) {
+    if (!select) return;
+    const card = select.closest(".guide-card");
+    const supported = !!supportsHairMap(o);
+    const hm = g.hgMode === 2;
+    select.value = String(g.hgMode);
+    select.querySelector('[value="2"]').disabled = !supported;
+    card.querySelector(".hm-hint").textContent = supported
+      ? "HM · 전용 맵으로 가닥별 반사광을 표시합니다. 강도와 위치를 조절하세요."
+      : "HM은 전용 맵이 있는 모델의 Blender Toon Parity에서 사용할 수 있습니다.";
+    card.querySelector(".guide-eng").textContent = hm ? "GD" : "BL+GD";
+    for (const row of card.querySelectorAll(".guide-inline-row, .live-slider-row:last-child")) {
+      row.classList.toggle("hm-inactive", hm);
+    }
+  }
+
   function syncGuideUi() {
     const g = state.guideOpts;
     const o = state.liveOpts;
@@ -916,7 +981,8 @@
     setVal("#cg-ao-str", "#out-cg-ao-str", g.aoStr, g.aoStr.toFixed(2));
 
     setSwitch("#cg-hair-gloss", "hairGloss", g.hairGloss);
-    if ($("#cg-hg-mode")) $("#cg-hg-mode").value = String(g.hgMode);
+    syncHairMap($("#cg-hg-mode"), o, g);
+    syncHmButton();
     if ($("#cg-hg-step")) $("#cg-hg-step").checked = g.hgStep;
     setVal("#cg-hg-str", "#out-cg-hg-str", g.hgStr, g.hgStr.toFixed(2));
     setVal("#cg-hg-shift", "#out-cg-hg-shift", g.hgShift, g.hgShift.toFixed(2));
@@ -951,7 +1017,7 @@
     setVal("#cg-ovl-thr", "#out-cg-ovl-thr", g.ovlThr, g.ovlThr.toFixed(2));
     setVal("#cg-ovl-str", "#out-cg-ovl-str", g.ovlStr, g.ovlStr.toFixed(2));
 
-    setSwitch("#cg-inv-lut", "invLut", g.invLut || g.tonemap !== "auto", g.invLut ? "ON" : "OFF");
+    setSwitch("#cg-inv-lut", "invLut", lutActive(g), lutActive(g) ? "ON" : "OFF");
     $("#cg-tonemap-tabs")?.querySelectorAll("button").forEach((b) => {
       b.classList.toggle("active", b.dataset.tm === g.tonemap);
     });
@@ -1014,9 +1080,10 @@
   }
 
   function applyViewportHeight(px, { persist = true } = {}) {
-    const maxVpH = window.innerWidth > 820 ? Math.max(240, Math.min(960, window.innerHeight - 230)) : 960;
-    const h = Math.max(240, Math.min(maxVpH, Math.round(Number(px) || 480)));
-    state.vpHeight = h;
+    const compact = window.innerWidth <= 820;
+    const maxVpH = compact ? Math.max(200, Math.min(window.innerHeight - 310, Math.round(window.innerHeight * .55))) : Math.max(240, Math.min(960, window.innerHeight - 230));
+    const h = Math.max(compact ? 200 : 240, Math.min(maxVpH, Math.round(Number(px) || 480)));
+    if (persist) state.vpHeight = h;
     const layout = $("#workspace-layout");
     if (layout) layout.style.setProperty("--vp-height", `${h}px`);
     const out = $("#vp-resize-readout");
@@ -1392,6 +1459,10 @@
     return (state.metrics?.characters || []).find((c) => c.slug === slug) || null;
   }
 
+  function isLitOnlyStatic(slug) {
+    return slug === "nocturne" || getChar(slug)?.staticScope === "lit_only";
+  }
+
   function getMetric(dsKey, mode, slug, view) {
     const arr = state.metrics?.datasets?.[dsKey]?.modes?.[mode]?.shots || [];
     return arr.find((x) => x.slug === slug && x.view === view) || null;
@@ -1486,6 +1557,7 @@
   }
 
   function syncControlStates() {
+    const litOnlyStatic = isLitOnlyStatic(state.slug) && !anyLiveOn();
     const combo = anyLiveOn() ? rightCombo() : effectiveCombo();
     $("#combo-badge").textContent = combo;
 
@@ -1494,8 +1566,19 @@
       : (state.pipeline === "agx" || state.pair === "b_before" || state.pair === "bef_after" || state.pair === "after_face" || state.pair === "b_face" || state.viewMode === "albedo");
     const kBtn = $("#toggle-key");
     const sBtn = $("#toggle-sky");
+    if (!kBtn.dataset.baseTitle) kBtn.dataset.baseTitle = kBtn.title;
+    if (!sBtn.dataset.baseTitle) sBtn.dataset.baseTitle = sBtn.title;
     kBtn.disabled = lightsLocked;
     sBtn.disabled = lightsLocked;
+    if (litOnlyStatic) {
+      kBtn.disabled = true;
+      sBtn.disabled = true;
+      kBtn.title = "이 캐릭터의 정적 샷은 k1_s1만 제공됩니다. 웹 라이브를 켜면 조명을 조절할 수 있습니다.";
+      sBtn.title = kBtn.title;
+    } else {
+      kBtn.title = kBtn.dataset.baseTitle;
+      sBtn.title = sBtn.dataset.baseTitle;
+    }
     kBtn.classList.toggle("active", lightsLocked ? true : state.keyOn);
     sBtn.classList.toggle("active", lightsLocked ? true : state.skyOn);
 
@@ -1513,13 +1596,26 @@
     });
     $("#pipeline-tabs").querySelectorAll("button").forEach((b) => {
       const dis = !anyLiveOn() && (state.pair === "b_before" || state.pair === "bef_after" || state.pair === "after_face" || state.pair === "b_face");
-      b.disabled = dis && b.dataset.pipeline === "agx";
+      b.disabled = litOnlyStatic ? b.dataset.pipeline !== "raw" : dis && b.dataset.pipeline === "agx";
+      b.title = litOnlyStatic && b.disabled ? "이 캐릭터의 정적 샷은 Raw만 제공됩니다. 웹 라이브에서는 사용할 수 있습니다." : "";
       b.classList.toggle("active", b.dataset.pipeline === (anyLiveOn() ? rightPipeline() : effectivePipeline()));
     });
-    $("#pair-tabs").querySelectorAll("button").forEach((b) => b.classList.toggle("active", b.dataset.pair === state.pair));
-    $("#viewmode-tabs").querySelectorAll("button").forEach((b) => b.classList.toggle("active", b.dataset.viewmode === state.viewMode));
+    $("#pair-tabs").querySelectorAll("button").forEach((b) => {
+      b.disabled = litOnlyStatic && b.dataset.pair !== "b_after";
+      b.title = b.disabled ? "이 캐릭터의 정적 샷은 Blender vs After만 제공됩니다. 웹 라이브에서는 사용할 수 있습니다." : "";
+      b.classList.toggle("active", b.dataset.pair === state.pair);
+    });
+    $("#viewmode-tabs").querySelectorAll("button").forEach((b) => {
+      b.disabled = litOnlyStatic && b.dataset.viewmode !== "lit";
+      b.title = b.disabled ? "이 캐릭터의 정적 샷은 Final Lit만 제공됩니다. 웹 라이브에서는 사용할 수 있습니다." : "";
+      b.classList.toggle("active", b.dataset.viewmode === state.viewMode);
+    });
     $("#ab-viewmode-tabs")?.querySelectorAll("button").forEach((b) => b.classList.toggle("active", b.dataset.viewmode === state.viewMode));
-    $("#cmpmode-tabs").querySelectorAll("button").forEach((b) => b.classList.toggle("active", (isAb || state.pair !== "3way") && b.dataset.cmpmode === state.cmpMode));
+    $("#cmpmode-tabs").querySelectorAll("button").forEach((b) => {
+      b.disabled = litOnlyStatic && b.dataset.cmpmode === "quad";
+      b.title = b.disabled ? "이 캐릭터의 정적 샷은 4모드 일람을 제공하지 않습니다. 웹 라이브에서는 사용할 수 있습니다." : "";
+      b.classList.toggle("active", (isAb || state.pair !== "3way") && b.dataset.cmpmode === state.cmpMode);
+    });
     $("#ab-cmpmode-tabs")?.querySelectorAll("button").forEach((b) => b.classList.toggle("active", b.dataset.cmpmode === state.cmpMode));
     $("#vp-overlay-toggle")?.querySelectorAll("button").forEach((b) => b.classList.toggle("active", (isAb || state.pair !== "3way") && b.dataset.vpCmp === state.cmpMode));
     $("#view-tabs").querySelectorAll("button").forEach((b) => b.classList.toggle("active", b.dataset.view === state.view));
@@ -1625,7 +1721,255 @@
     box.querySelector(".pi-delta").textContent = `Δ(${dr >= 0 ? "+" : ""}${dr.toFixed(3)},${dg >= 0 ? "+" : ""}${dg.toFixed(3)},${db >= 0 ? "+" : ""}${db.toFixed(3)}) MAE=${mae.toFixed(3)}`;
   }
 
+  const cameraNav = { fly: false, pitch: 0, x: 0, y: 0, z: 0 };
+  const flyKeys = new Set();
+  let cameraFrame = 0;
+
+  function cameraOptions() {
+    if (state.compareMode !== "ab") return [state.liveOpts];
+    ensureAbSlots();
+    return [state.ab.a.liveOpts, state.ab.b.liveOpts];
+  }
+
+  // Accumulate angular deltas, not absolute angles, across the ±180° seam.
+  const flyLook = { yaw: 0, pitch: 0, time: 0 };
+  function clearFlyLook() {
+    flyLook.yaw = flyLook.pitch = flyLook.time = 0;
+  }
+
+  function smoothFlyLook(now) {
+    const dt = Math.max(1, Math.min(32, now - flyLook.time));
+    flyLook.time = now;
+    const distance = Math.hypot(flyLook.yaw, flyLook.pitch);
+    const fraction = distance < 0.015 ? 1 : Math.min(-Math.expm1(-dt / 48), 0.12 * dt / distance);
+    const yaw = flyLook.yaw * fraction;
+    const pitch = flyLook.pitch * fraction;
+    for (const opts of cameraOptions()) opts.camYaw = (opts.camYaw + yaw + 540) % 360 - 180;
+    cameraNav.pitch = Math.max(-70, Math.min(70, cameraNav.pitch + pitch));
+    flyLook.yaw -= yaw;
+    flyLook.pitch -= pitch;
+    if (fraction === 1) clearFlyLook();
+  }
+
+  function updateCamera() {
+    if (cameraFrame) return;
+    cameraFrame = requestAnimationFrame(() => {
+      cameraFrame = 0;
+      if (cameraNav.fly && (flyLook.yaw || flyLook.pitch)) smoothFlyLook(performance.now());
+      if (state.compareMode === "ab") {
+        syncLiveUi();
+        requestLiveAbRender({ a: true, b: true });
+      } else if (cameraNav.fly && state.godotWebOn && state.godotWebReady) {
+        syncDial("#gizmo-cam-yaw", "#hand-cam-yaw", "#out-gizmo-cam-yaw", state.liveOpts.camYaw);
+        postToGodotWeb({ type: "sync_params", params: {
+          camera_only: true, cam_fly: "1", cam_yaw_deg: state.liveOpts.camYaw,
+          cam_pitch_deg: cameraNav.pitch, cam_move_x: cameraNav.x,
+          cam_move_y: cameraNav.y, cam_move_z: cameraNav.z
+        } });
+      } else {
+        triggerLiveOptionChange({ syncGodot: true, syncBlender: true });
+      }
+      if (cameraNav.fly && (flyLook.yaw || flyLook.pitch)) updateCamera();
+    });
+  }
+
+  function resetCamera() {
+    clearFlyLook();
+    flyKeys.clear();
+    Object.assign(cameraNav, { pitch: 0, x: 0, y: 0, z: 0 });
+    for (const opts of cameraOptions()) opts.camYaw = 0;
+    if (state.godotWebOn) postToGodotWeb({ type: "reset_orbit" });
+    updateCamera();
+  }
+
+  function turnCamera(dx, dy) {
+    if (cameraNav.fly) {
+      if (!flyLook.time) flyLook.time = performance.now() - 8;
+      flyLook.yaw -= dx * 0.12;
+      flyLook.pitch = Math.max(-70 - cameraNav.pitch, Math.min(70 - cameraNav.pitch, flyLook.pitch - dy * 0.10));
+      updateCamera();
+      return;
+    }
+    for (const opts of cameraOptions()) {
+      opts.camYaw = Math.round((((opts.camYaw - dx * 0.45) % 360 + 540) % 360 - 180) * 10) / 10;
+    }
+    cameraNav.pitch = Math.round(Math.max(-70, Math.min(70, cameraNav.pitch + dy * 0.4)) * 10) / 10;
+    updateCamera();
+  }
+
+  function moveCamera(right, up, forward, viewUp = 0) {
+    const yaw = cameraOptions()[0].camYaw * Math.PI / 180;
+    const pitch = cameraNav.pitch * Math.PI / 180;
+    const horizontal = forward * Math.cos(pitch) - viewUp * Math.sin(pitch);
+    cameraNav.x += right * Math.cos(yaw) - horizontal * Math.sin(yaw);
+    cameraNav.y += up + forward * Math.sin(pitch) + viewUp * Math.cos(pitch);
+    cameraNav.z += right * Math.sin(yaw) + horizontal * Math.cos(yaw);
+    updateCamera();
+  }
+
+  function wireCameraMode() {
+    const button = $("#camera-mode-toggle");
+    button.addEventListener("click", () => {
+      cameraNav.fly = !cameraNav.fly;
+      button.setAttribute("aria-pressed", String(cameraNav.fly));
+      document.body.classList.toggle("camera-fly", cameraNav.fly);
+      resetCamera();
+    });
+    const tick = (now) => {
+      if (!flyKeys.size || !cameraNav.fly) return;
+      const speed = Math.min(0.05, (now - lastTime) / 1000) * 1.25;
+      lastTime = now;
+      const axis = (plus, minus) => (Number(flyKeys.has(plus)) - Number(flyKeys.has(minus))) * speed;
+      moveCamera(axis("KeyD","KeyA"), axis("KeyE","KeyQ"), axis("KeyW","KeyS"));
+      animation = requestAnimationFrame(tick);
+    };
+    let lastTime = 0, animation = 0;
+    window.addEventListener("keydown", (e) => {
+      if (!cameraNav.fly || e.altKey || e.ctrlKey || e.metaKey || e.target.closest?.("input,select,textarea,[contenteditable]")) return;
+      if (!/^Key[WASDQE]$/.test(e.code)) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      if (!flyKeys.size) {
+        cancelAnimationFrame(animation);
+        lastTime = performance.now() - 16;
+        animation = requestAnimationFrame(tick);
+      }
+      flyKeys.add(e.code);
+    }, true);
+    window.addEventListener("keyup", e => flyKeys.delete(e.code));
+    const stopInput = () => { flyKeys.clear(); clearFlyLook(); };
+    window.addEventListener("blur", stopInput);
+    document.addEventListener("visibilitychange", stopInput);
+  }
+
+  function zoomFrame(frame, mx, my, factor) {
+    const prevZoom = state.zoom;
+    state.zoom = Math.max(1, Math.min(8, prevZoom * factor));
+    const ratio = state.zoom / prevZoom;
+    state.panX = mx - (mx - state.panX) * ratio;
+    state.panY = my - (my - state.panY) * ratio;
+    const rect = frame.getBoundingClientRect();
+    clampPan(rect.width, rect.height);
+    applyZoomTransform();
+  }
+
+  function wireCameraDoubleTap(surface) {
+    let start = null, previous = null;
+    const cancel = () => { start = previous = null; };
+    const near = (a, b, radius) => Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) <= radius;
+    const options = { capture: true, passive: true };
+    surface.addEventListener("touchstart", e => {
+      if (!state.godotWebOn || e.touches.length !== 1) return cancel();
+      const point = e.touches[0];
+      if (previous && (e.timeStamp - previous.end > 340 || !near(previous.point, point, 30))) previous = null;
+      start = { point, time: e.timeStamp };
+    }, options);
+    surface.addEventListener("touchmove", e => {
+      if (!start || e.touches.length !== 1 || !near(start.point, e.touches[0], 10)) cancel();
+    }, options);
+    surface.addEventListener("touchcancel", cancel, options);
+    surface.addEventListener("touchend", e => {
+      if (!start || e.touches.length || e.timeStamp - start.time > 260 ||
+          !near(start.point, e.changedTouches[0], 10)) return cancel();
+      if (previous) {
+        cancel();
+        if (state.compareMode === "ab") resetZoom();
+        resetCamera();
+      } else {
+        previous = { point: start.point, end: e.timeStamp };
+        start = null;
+      }
+    }, options);
+  }
+
+  function wireCameraDrag(frame, isCurtain, web = false) {
+    wireCameraDoubleTap(frame);
+    let drag = null;
+    // Orbit touches go directly to Godot. Fly and A/B use the parent surface.
+    const touches = new Map();
+    let gesture = null;
+    const measure = () => {
+      if (touches.size !== 2) return null;
+      const [a, b] = touches.values();
+      return {
+        x: (a.x + b.x) / 2, y: (a.y + b.y) / 2,
+        span: Math.hypot(a.x - b.x, a.y - b.y),
+        zoom: state.zoom, panX: state.panX, panY: state.panY
+      };
+    };
+    const release = e => {
+      if (drag?.id === e.pointerId) drag = null;
+      if (touches.delete(e.pointerId)) gesture = measure();
+    };
+    for (const name of ["pointerup", "pointercancel", "lostpointercapture"]) {
+      frame.addEventListener(name, release, true);
+    }
+    frame.addEventListener("pointermove", e => {
+      if (!touches.has(e.pointerId)) return;
+      touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (touches.size < 2) return;
+      e.stopImmediatePropagation();
+      const next = measure();
+      if (!next || !gesture || gesture.span <= 1) {
+        gesture = next;
+        return;
+      }
+      const rect = frame.getBoundingClientRect();
+      const dx = next.x - gesture.x, dy = next.y - gesture.y;
+      const factor = Math.max(1, next.span) / gesture.span;
+      if (web) {
+        const units = 1.4 / Math.max(1, rect.height);
+        moveCamera(-dx * units, 0, Math.log(factor) * 0.65, dy * units);
+        gesture = next;
+      } else {
+        // A/B snapshots share one transform. Rebase before clamping each frame.
+        state.zoom = gesture.zoom;
+        state.panX = gesture.panX + dx;
+        state.panY = gesture.panY + dy;
+        zoomFrame(frame, next.x - rect.left, next.y - rect.top, factor);
+      }
+    }, true);
+    frame.addEventListener("pointerdown", e => {
+      if (web && !cameraNav.fly) return;
+      if (state.godotWebOn && e.pointerType === "touch") {
+        touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        frame.setPointerCapture(e.pointerId);
+        if (touches.size >= 2) {
+          drag = null;
+          clearFlyLook();
+          gesture = measure();
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          return;
+        }
+      }
+      if (!(state.godotWebOn || state.godotLiveAvailable || state.blenderLiveAvailable)) return;
+      if (e.button !== 0 || e.shiftKey || drag) return;
+      const rect = frame.getBoundingClientRect();
+      if (isCurtain && (Math.abs(e.clientX - rect.left - rect.width * state.splitPct / 100) < 18 ||
+          e.target.closest(".curtain-handle"))) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      frame.setPointerCapture(e.pointerId);
+      drag = { id: e.pointerId, x: e.clientX, y: e.clientY };
+    }, true);
+    frame.addEventListener("pointermove", e => {
+      if (!drag || drag.id !== e.pointerId) return;
+      const dy = e.clientY - drag.y;
+      turnCamera(e.clientX - drag.x, e.pointerType === "touch" ? -dy : dy);
+      drag.x = e.clientX;
+      drag.y = e.clientY;
+    });
+    frame.addEventListener("wheel", e => {
+      if (!cameraNav.fly) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      moveCamera(0, 0, -Math.sign(e.deltaY)*0.12);
+    }, { capture: true, passive: false });
+  }
+
   function wireViewportInteractions(frame, { isCurtain = false, leftUrl, rightUrl } = {}) {
+    wireCameraDrag(frame, isCurtain);
     let mode = null; // "curtain" | "pan"
     let startX = 0, startY = 0, startPanX = 0, startPanY = 0;
 
@@ -1634,14 +1978,7 @@
       const rect = frame.getBoundingClientRect();
       const mx = e.clientX - rect.left;
       const my = e.clientY - rect.top;
-      const prevZoom = state.zoom;
-      const factor = e.deltaY < 0 ? 1.2 : 1 / 1.2;
-      state.zoom = Math.max(1.0, Math.min(8.0, state.zoom * factor));
-      const ratio = state.zoom / prevZoom;
-      state.panX = mx - (mx - state.panX) * ratio;
-      state.panY = my - (my - state.panY) * ratio;
-      clampPan(rect.width, rect.height);
-      applyZoomTransform();
+      zoomFrame(frame, mx, my, e.deltaY < 0 ? 1.2 : 1 / 1.2);
     }, { passive: false });
 
     frame.addEventListener("pointerdown", (e) => {
@@ -1758,15 +2095,33 @@
     if (!list.some((c) => c.slug === state.slug) && list.length) {
       state.slug = list[0].slug;
     }
+    const picker = $("#mobile-character");
+    if (picker.dataset.group !== state.collection) {
+      picker.replaceChildren(...list.map(c => new Option(c.slug, c.slug)));
+      picker.dataset.group = state.collection;
+    }
+    picker.value = state.slug;
+    $("#mobile-view").value = state.view;
+    $("#mobile-collection").value = state.collection;
     const pipe = effectivePipeline();
     const combo = effectiveCombo();
     const mode = state.viewMode;
+    const strip = $("#thumb-strip");
+    const stripKey = [state.collection, pipe, combo, mode].join("/");
+    if (strip.dataset.key === stripKey) {
+      for (const btn of strip.children) btn.classList.toggle("active", btn.dataset.slug === state.slug);
+      if (strip.offsetWidth) strip.querySelector(".active")?.scrollIntoView({ block: "nearest", inline: "center" });
+      return;
+    }
+    strip.dataset.key = stripKey;
     $("#thumb-strip").innerHTML = list
       .map((c) => {
         const active = c.slug === state.slug;
-        const src = imgUrl("godot_after", pipe, combo, mode, c.slug, "face");
+        const src = isLitOnlyStatic(c.slug)
+          ? imgUrl("godot_after", "raw", "k1_s1", "lit", c.slug, "face")
+          : imgUrl("godot_after", pipe, combo, mode, c.slug, "face");
         return `<button type="button" class="thumb-btn${active ? " active" : ""}" data-slug="${esc(c.slug)}" title="${esc(c.display_name || c.slug)}">
-          <img src="${esc(src)}" alt="${esc(c.slug)} face" loading="lazy" />
+          <img src="${esc(src)}" alt="${esc(c.slug)} face" loading="lazy" decoding="async" />
           <span class="tname">${esc(c.slug)}</span>
         </button>`;
       })
@@ -1774,6 +2129,7 @@
     $("#thumb-strip").querySelectorAll(".thumb-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         state.slug = btn.dataset.slug;
+        closePresets();
         refreshAll();
       });
     });
@@ -1830,6 +2186,12 @@
   function godotWebStatusText() {
     if (!state.godotWebReady) return "WebGL2 초기화 중…";
     const info = state.godotWebModelInfo;
+    if (info?.modelSource === "local_server_ezcloth_low_glb") {
+      return `${info.displayName || info.slug} (EzCloth · 저사양) · WebGL2`;
+    }
+    if (info?.modelSource === "local_server_ezcloth_high_glb") {
+      return `${info.displayName || info.slug} (EzCloth · 고사양) · WebGL2`;
+    }
     if (info?.modelSource === "local_server_ezcloth_glb") {
       return `${info.displayName || info.slug} (EzCloth GLB) · WebGL2`;
     }
@@ -1839,17 +2201,27 @@
     if (info?.modelSource === "user_local_glb") {
       return `${state.godotWebLocalGlbName || info.displayName || "로컬 GLB"} · WebGL2`;
     }
-    if (state.godotWebFallbackReason === "assets_unavailable") {
-      return "내장 데모 헤드 (GLB 미포함 정적 호스트) · WebGL2";
+    if (state.godotWebFallbackReason) {
+      return "GLB 에셋 없음 · 로컬 GLB 열기 가능";
     }
-    return "내장 데모 헤드 · WebGL2";
+    return "모델 로딩 중…";
+  }
+
+  function syncHmButton() {
+    const btn = $("#godot-web-hm");
+    if (!btn) return;
+    const active = state.guideOpts.hgMode === 2 && state.guideOpts.hairGloss;
+    btn.hidden = state.compareMode === "ab" || !supportsHairMap(state.liveOpts);
+    btn.classList.toggle("is-active", active);
+    btn.setAttribute("aria-pressed", String(active));
   }
 
   function syncGodotWebDock() {
+    syncHmButton();
     const stEl = $("#godot-web-status");
     if (stEl) {
       stEl.textContent = godotWebStatusText();
-      stEl.classList.toggle("is-warn", !state.godotWebReady || (state.godotWebModelInfo?.modelSource === "procedural" && state.godotWebFallbackReason === "assets_unavailable"));
+      stEl.classList.toggle("is-warn", !state.godotWebReady || Boolean(state.godotWebFallbackReason));
     }
     const pop = $("#godot-web-limits-popover");
     if (pop) pop.hidden = !state.godotWebLimitsOpen;
@@ -1869,48 +2241,33 @@
 
     host.innerHTML = `<div class="godot-web-stage" id="godot-web-stage">
       <div class="godot-web-frame-wrap" id="godot-web-frame-wrap">
-        <iframe class="godot-web-frame" id="godot-web-frame" src="godot-web/viewer.html" title="Godot 4.7.2 WebGL2 실시간 뷰포트" allow="fullscreen"></iframe>
+        <iframe class="godot-web-frame" id="godot-web-frame" src="godot-web/viewer.html?v=hm-1" title="Godot 4.7.2 WebGL2 실시간 뷰포트" allow="fullscreen"></iframe>
       </div>
       <div class="godot-web-limits-popover" id="godot-web-limits-popover" hidden role="region" aria-label="웹 렌더링 제한사항">
         <div class="gwl-head">
-          <h3>웹 렌더링(WebGL2/WASM) 불가 · 차이 기능</h3>
-          <button type="button" class="mini-btn" id="godot-web-limits-close">닫기 ✕</button>
+          <h3>WebGL2 지원 범위</h3>
+          <button type="button" class="mini-btn" id="godot-web-limits-close" aria-label="닫기">✕</button>
         </div>
-        <div class="gwl-sec">
-          <div class="gwl-sec-title no">사용 불가</div>
-          <ul class="gwl-list">
-            <li><b>블렌더 vs 고도 실시간 비교</b> — 브라우저에서 Blender EEVEE Next 실행 불가</li>
-            <li><b>Marmoset · 정적 30샷 커튼</b> — <code>고도 웹 렌더링 끄기</code> 클릭 시 PC/정적 비교로 복귀</li>
-          </ul>
-        </div>
-        <div class="gwl-sec">
-          <div class="gwl-sec-title cond">웹에서도 지원되는 기능</div>
-          <ul class="gwl-list">
-            <li><b>고도 파라미터 A/B 비교</b> — 동일 WebGL2 컨텍스트 스냅샷(iframe 재로드 없음)으로 커튼·나란히·깜빡이·Diff·4모드 지원</li>
-            <li><b>EzCloth 실시간 물리 (5종)</b> — 순수 GDScript 솔버 + Eve형 14충돌체 + 지면 그리드 (hayakawa · firefly · kiana_hof · kiana · furina)</li>
-            <li><b>캐릭터 .glb</b> — 로컬 <code>:18520</code> 서버에서는 <code>/api/web-assets/</code> 자동 로드, 정적 배포에서는 내장 데모 헤드 또는 <b>로컬 GLB 불러오기</b> 사용</li>
-          </ul>
-        </div>
-        <div class="gwl-sec">
-          <div class="gwl-sec-title diff">Vulkan Forward+ 대비 차이점</div>
-          <ul class="gwl-list">
-            <li><b>렌더러</b> — Forward+ 대신 WebGL2(Compatibility) · 디렉셔널 섀도우 4096 → 2048px</li>
-            <li><b>HDRI 폴백</b> — <code>RGBAF</code> 대신 <code>RGBA8</code> 클램프 스카이(UE4/Dramatic 프리셋 호환)</li>
-            <li><b>스레드/전송</b> — COOP/COEP 없이 동작하도록 싱글 스레드 WASM(초기 약 38 MB 지연 로드)</li>
-            <li><b>ACES 암부·배경 톤</b> — WebGL2 비-HDR sRGB 버퍼 근사로 Vulkan Forward+ 대비 배경·암부가 미세하게 어둡게 표현될 수 있음</li>
-            <li><b>구형·모바일 GPU 편차</b> — MSAA, <code>sampler3D</code>(33³ 역 LUT), <code>hint_screen_texture</code>(부위 ID 겹침선) 성능·지원 차이 가능</li>
-          </ul>
-        </div>
+        <div class="gwl-sec">A/B 비교와 EzCloth는 웹에서 사용할 수 있습니다. Blender·Marmoset 비교는 웹 라이브를 끄세요. 모바일 GPU에 따라 그림자, HDR 색감, 역 LUT와 외곽선이 달라질 수 있습니다.</div>
       </div>
       <div class="godot-web-dock" id="godot-web-dock">
         <span class="gw-status-pill is-warn" id="godot-web-status">WebGL2 초기화 중…</span>
+        <button type="button" class="gw-dock-btn" id="godot-web-hm" hidden aria-pressed="false" title="HM 모발 반사광 켜기/끄기" aria-label="HM 모발 반사광">HM</button>
         <input type="file" id="godot-web-glb-input" accept=".glb" hidden />
-        <button type="button" class="gw-dock-btn" id="godot-web-glb-btn">로컬 GLB 불러오기</button>
-        <button type="button" class="gw-dock-btn" id="godot-web-reset-orbit-btn">카메라 리셋</button>
-        <button type="button" class="gw-dock-btn" id="godot-web-limits-btn" aria-expanded="false">웹 제한사항</button>
+        <button type="button" class="gw-dock-btn" id="godot-web-glb-btn" aria-label="로컬 GLB 불러오기">GLB +</button>
+        <button type="button" class="gw-dock-btn" id="godot-web-reset-orbit-btn" title="카메라 리셋">리셋</button>
+        <button type="button" class="gw-dock-btn" id="godot-web-limits-btn" aria-label="웹 지원 범위" aria-expanded="false" title="WebGL2 지원 범위와 제약">ⓘ</button>
       </div>
     </div>`;
 
+    $("#godot-web-hm").addEventListener("click", () => {
+      const g = state.guideOpts;
+      g.hairGloss = !(g.hgMode === 2 && g.hairGloss);
+      g.hgMode = 2;
+      state.guidePreset = "custom";
+      syncUrlParams();
+      triggerLiveOptionChange({ syncGodot: true });
+    });
     const glbInput = $("#godot-web-glb-input");
     $("#godot-web-glb-btn")?.addEventListener("click", () => glbInput?.click());
     glbInput?.addEventListener("change", async (e) => {
@@ -1929,9 +2286,13 @@
         e.target.value = "";
       }
     });
-    $("#godot-web-reset-orbit-btn")?.addEventListener("click", () => {
-      postToGodotWeb({ type: "reset_orbit" });
+    wireCameraDrag($("#godot-web-frame-wrap"), false, true);
+    // Orbit receives touches inside the same-origin Godot iframe.
+    $("#godot-web-frame").addEventListener("load", e => {
+      const canvas = e.target.contentDocument?.getElementById("canvas");
+      if (canvas) wireCameraDoubleTap(canvas);
     });
+    $("#godot-web-reset-orbit-btn")?.addEventListener("click", resetCamera);
     $("#godot-web-limits-btn")?.addEventListener("click", () => {
       state.godotWebLimitsOpen = !state.godotWebLimitsOpen;
       syncGodotWebDock();
@@ -1953,12 +2314,12 @@
   }
 
   function syncGodotWebModelAndParams({ forceLoad = false } = {}) {
-    if (!state.godotWebOn) return;
+    if (!state.godotWebOn || !state.godotWebReady) return;
     const params = buildGodotWebParams();
     const isLocalFile = state.godotWebLoadedSlug.startsWith("__local__:");
     if (state.godotWebAssetsAvailable && !isLocalFile && (forceLoad || state.godotWebLoadedSlug !== state.slug)) {
       state.godotWebLoadedSlug = state.slug;
-      postToGodotWeb({ type: "load_character", slug: state.slug, assetBase: "../api/web-assets/", params });
+      postToGodotWeb({ type: "load_character", slug: state.slug, quality: state.webQuality, assetBase: "../api/web-assets/", params });
     } else {
       if (!state.godotWebAssetsAvailable && !isLocalFile) {
         state.godotWebFallbackReason = "assets_unavailable";
@@ -2024,7 +2385,7 @@
     }
     const seq = ++state.stageRenderSeq;
     const v = state.view;
-    const shot = ch.shots[v];
+    const shot = ch.shots?.[v] || { width: 900, height: v === "face" ? 900 : 1200, fov_v_deg: 24, cam_pos: [], cam_target: [] };
     const ratioCls = v === "face" ? "face-ratio" : "portrait-ratio";
     const pipe = effectivePipeline();
     const combo = effectiveCombo();
@@ -2201,7 +2562,7 @@
       const cmp = typeof av === "string" ? av.localeCompare(bv) : (av ?? 0) - (bv ?? 0);
       return state.sortDir === "asc" ? cmp : -cmp;
     });
-    $("#table-subtitle").textContent = `${state.metrics.datasets[dsKey]?.label || dsKey} · ${VIEW_MODE_LABELS[state.viewMode]} (행 클릭 시 해당 샷으로 이동)`;
+    $("#table-title").dataset.tip = `${state.metrics.datasets[dsKey]?.label || dsKey} · ${VIEW_MODE_LABELS[state.viewMode]} (행 클릭 시 해당 샷으로 이동)`;
     $("#metrics-tbody").innerHTML = rows
       .map(
         (r) => `<tr data-slug="${esc(r.slug)}" data-view="${esc(r.view)}" class="${r.slug === state.slug && r.view === state.view ? "selected" : ""}">
@@ -2229,14 +2590,44 @@
   }
 
   function refreshAll() {
+    // An HM selection must not turn into a procedural ring on a different model.
+    for (const slot of [state, state.ab.a, state.ab.b]) {
+      if (slot?.guideOpts.hgMode === 2 && !supportsHairMap(slot.liveOpts)) {
+        Object.assign(slot.guideOpts, { hgMode: 0, hairGloss: false });
+      }
+    }
+    if (isLitOnlyStatic(state.slug) && !anyLiveOn()) {
+      state.pair = "b_after";
+      state.pipeline = "raw";
+      state.viewMode = "lit";
+      state.keyOn = true;
+      state.skyOn = true;
+    }
     syncControlStates();
-    renderKpis();
     renderThumbStrip();
     renderStage();
-    renderTable();
+    if (state.lowerTab === "metrics") renderTable();
+    renderKpis();
+    syncUrlParams();
+  }
+
+  function closePresets() {
+    $("#workspace-layout").classList.remove("show-presets");
+    $("#mobile-presets").setAttribute("aria-expanded","false");
   }
 
   function wireControls() {
+    for (const [id,group,key] of [["collection","collection-filters","col"],["view","view-tabs","view"]]) {
+      const select = $("#mobile-" + id);
+      const btns = [...$("#" + group).querySelectorAll("button")];
+      select.replaceChildren(...btns.map(btn => new Option(btn.textContent,btn.dataset[key])));
+      select.onchange = () => btns.find(btn => btn.dataset[key] === select.value)?.click();
+    }
+    $("#mobile-character").onchange = e => { state.slug = e.target.value; closePresets(); refreshAll(); };
+    $("#mobile-presets").onclick = e => {
+      const opened = $("#workspace-layout").classList.toggle("show-presets");
+      e.currentTarget.setAttribute("aria-expanded",String(opened));
+    };
     $("#pipeline-tabs").querySelectorAll("button").forEach((btn) =>
       btn.addEventListener("click", () => {
         state.pipeline = btn.dataset.pipeline;
@@ -2286,6 +2677,17 @@
         refreshAll();
       })
     );
+    $("#web-quality-toggle")?.querySelectorAll("button").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.quality === state.webQuality);
+      btn.addEventListener("click", () => {
+        const nextQ = btn.dataset.quality === "high" ? "high" : "low";
+        if (nextQ === state.webQuality) return;
+        state.webQuality = nextQ;
+        try { localStorage.setItem("mmd_web_quality", nextQ); } catch {}
+        $("#web-quality-toggle")?.querySelectorAll("button").forEach((b) => b.classList.toggle("active", b.dataset.quality === nextQ));
+        postToGodotWeb({ type: "set_quality", quality: nextQ });
+      });
+    });
     $("#cmpmode-tabs").querySelectorAll("button").forEach((btn) =>
       btn.addEventListener("click", () => {
         state.cmpMode = btn.dataset.cmpmode;
@@ -2367,6 +2769,7 @@
     $("#lower-tabs-bar")?.querySelectorAll("button[data-ltab]").forEach((btn) =>
       btn.addEventListener("click", () => {
         state.lowerTab = btn.dataset.ltab;
+        if (state.lowerTab === "metrics") renderTable();
         syncLowerTabs();
       })
     );
@@ -2380,7 +2783,7 @@
       rHandle.addEventListener("pointerdown", (e) => {
         dragging = true;
         startY = e.clientY;
-        startH = state.vpHeight;
+        startH = $(".stage-wrap").offsetHeight;
         rHandle.classList.add("dragging");
         rHandle.setPointerCapture(e.pointerId);
       });
@@ -2640,7 +3043,62 @@
         topGizmosEl.addEventListener(evtName, (e) => e.stopPropagation());
       }
     }
+    const readWind = () => {
+      const wind = window.EzClothUI?.getSimConfig?.()?.wind || {};
+      return { yaw: Number(wind.azimuth_deg ?? 0), strength: Number(wind.strength ?? 1) };
+    };
+    const applyWind = (yaw, strength) => {
+      const nextYaw = wrapYaw(yaw);
+      const nextStrength = Math.max(0, Math.min(3, Math.round(Number(strength) * 10) / 10));
+      window.EzClothUI?.setWind?.(nextYaw, nextStrength);
+      syncLiveUi();
+    };
+    // Critically damped angular motion. Preserve velocity when the target changes.
+    let turnTarget = null, turnSpeed = 0, turnFrame = 0, turnTime = 0;
+    const wrapAngle = degrees => ((degrees % 360 + 540) % 360) - 180;
+    function advanceTurn() {
+      const now = performance.now();
+      const dt = Math.min(0.04, Math.max(0.001, (now - turnTime) / 1000));
+      turnTime = now;
+      const options = cameraOptions();
+      const angle = options[0].charYaw;
+      const error = wrapAngle(angle - turnTarget);
+      const omega = 19;
+      const decay = Math.exp(-omega * dt);
+      const impulse = turnSpeed + omega * error;
+      const next = (error + impulse * dt) * decay;
+      turnSpeed = (turnSpeed - omega * impulse * dt) * decay;
+      const done = Math.abs(next) < 0.035 && Math.abs(turnSpeed) < 0.8;
+      const value = done ? turnTarget : wrapAngle(turnTarget + next);
+      for (const opts of options) opts.charYaw = value;
+      if (done) {
+        turnTarget = null;
+        turnSpeed = turnFrame = 0;
+      } else {
+        turnFrame = requestAnimationFrame(advanceTurn);
+      }
+      syncDial("#gizmo-char-yaw", "#hand-char-yaw", "#out-gizmo-char-yaw", value);
+      if (state.compareMode === "ab") {
+        requestLiveAbRender({ a: true, b: true });
+      } else if (state.godotWebOn && state.godotWebReady) {
+        postToGodotWeb({ type: "sync_params", params: { char_yaw_only: true, char_yaw_deg: value } });
+      } else {
+        triggerLiveOptionChange({ syncGodot: true, syncBlender: true });
+      }
+    }
+    function turnCharacter(angle) {
+      turnTarget = angle;
+      if (turnFrame) return;
+      turnTime = performance.now() - 8;
+      turnFrame = requestAnimationFrame(advanceTurn);
+    }
     const applyGizmoValue = (key, val) => {
+      if (key === "charYaw") return turnCharacter(val);
+      if (key === "camYaw") clearFlyLook();
+      if (key === "windYaw") {
+        applyWind(val, readWind().strength);
+        return;
+      }
       if (state.compareMode === "ab") {
         ensureAbSlots();
         state.ab.a.liveOpts[key] = val;
@@ -2654,7 +3112,7 @@
       }
     };
     const readGizmoValue = (key) => (
-      state.compareMode === "ab" && state.ab.a ? Number(state.ab.a.liveOpts[key] || 0) : Number(state.liveOpts[key] || 0)
+      key === "charYaw" && turnTarget !== null ? turnTarget : key === "windYaw" ? readWind().yaw : (state.compareMode === "ab" && state.ab.a ? Number(state.ab.a.liveOpts[key] || 0) : Number(state.liveOpts[key] || 0))
     );
     document.querySelectorAll(".gizmo-dial[data-gizmo]").forEach((dial) => {
       const key = dial.dataset.gizmo;
@@ -2673,7 +3131,8 @@
       dial.addEventListener("pointermove", (e) => {
         if (!dragging) return;
         e.stopPropagation();
-        const nextVal = wrapYaw(startVal + (e.clientX - startX) * 1.2);
+        const nextVal = key === "charYaw" ? wrapAngle(startVal + (e.clientX - startX) * 0.65)
+          : wrapYaw(startVal + (e.clientX - startX) * 1.2);
         if (nextVal !== readGizmoValue(key)) {
           applyGizmoValue(key, nextVal);
         }
@@ -2710,12 +3169,6 @@
     });
     let lastBacklight = state.liveOpts.backlight > 0.001 ? state.liveOpts.backlight : 1.0;
     const clampBl = (v) => Math.max(0.0, Math.min(3.0, Math.round(v * 10) / 10));
-    $("#gizmo-backlight-slider")?.addEventListener("input", (e) => {
-      e.stopPropagation();
-      const v = clampBl(Number(e.target.value));
-      if (v > 0.001) lastBacklight = v;
-      applyGizmoValue("backlight", v);
-    });
     $("#gizmo-backlight-icon")?.addEventListener("click", (e) => {
       e.stopPropagation();
       const cur = readGizmoValue("backlight");
@@ -2733,19 +3186,51 @@
       lastBacklight = 1.0;
       applyGizmoValue("backlight", 1.0);
     });
-    $("#gizmo-backlight")?.addEventListener("wheel", (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      const next = clampBl(readGizmoValue("backlight") + (e.deltaY < 0 ? 0.2 : -0.2));
-      if (next > 0.001) lastBacklight = next;
-      applyGizmoValue("backlight", next);
-    }, { passive: false });
+    document.querySelectorAll(".gizmo-power[data-power]").forEach((dial) => {
+      let dragX = 0;
+      let dragValue = 0;
+      let dragging = false;
+      const getValue = () => dial.dataset.power === "wind" ? readWind().strength : readGizmoValue("backlight");
+      const apply = (value) => {
+        const next = clampBl(value);
+        if (dial.dataset.power === "wind") applyWind(readWind().yaw, next);
+        else {
+          if (next > 0.001) lastBacklight = next;
+          applyGizmoValue("backlight", next);
+        }
+      };
+      dial.addEventListener("pointerdown", (e) => {
+        if (e.target.closest("button")) return;
+        e.preventDefault(); e.stopPropagation();
+        dragging = true; dragX = e.clientX; dragValue = getValue();
+        dial.setPointerCapture(e.pointerId); dial.classList.add("dragging");
+      });
+      dial.addEventListener("pointermove", (e) => {
+        if (!dragging) return;
+        e.stopPropagation(); apply(dragValue + (e.clientX - dragX) * 0.02);
+      });
+      const finish = () => { dragging = false; dial.classList.remove("dragging"); };
+      dial.addEventListener("pointerup", finish);
+      dial.addEventListener("pointercancel", finish);
+      dial.addEventListener("wheel", (e) => {
+        e.preventDefault(); e.stopPropagation(); apply(getValue() + (e.deltaY < 0 ? 0.1 : -0.1));
+      }, { passive: false });
+      dial.addEventListener("dblclick", (e) => { e.stopPropagation(); if (!e.target.closest("button")) apply(1); });
+      dial.addEventListener("keydown", (e) => {
+        if (!["ArrowLeft", "ArrowRight", "Home"].includes(e.key)) return;
+        e.preventDefault(); e.stopPropagation();
+        apply(e.key === "Home" ? 1 : getValue() + (e.key === "ArrowRight" ? 0.1 : -0.1));
+      });
+    });
     $("#gizmo-reset-btn")?.addEventListener("click", (e) => {
       e.stopPropagation();
+      resetCamera();
+      turnCharacter(0);
       lastBacklight = 1.0;
+      applyWind(0, 1);
       if (state.compareMode === "ab") {
         ensureAbSlots();
-        for (const k of ["charYaw", "keyYaw", "camYaw"]) {
+        for (const k of ["keyYaw", "camYaw"]) {
           state.ab.a.liveOpts[k] = 0;
           state.ab.b.liveOpts[k] = 0;
         }
@@ -2755,7 +3240,6 @@
         syncAbUi();
         requestLiveAbRender({ a: true, b: true });
       } else {
-        state.liveOpts.charYaw = 0;
         state.liveOpts.keyYaw = 0;
         state.liveOpts.camYaw = 0;
         state.liveOpts.backlight = 1.0;
@@ -2835,6 +3319,7 @@
     );
 
     const cgChange = (syncBlender = true) => {
+      syncUrlParams();
       state.guidePreset = "custom";
       triggerLiveOptionChange({ syncGodot: true, syncBlender });
     };
@@ -2968,10 +3453,7 @@
 
     // 11) Tonemap & 33^3 Inverse LUT
     $("#cg-inv-lut")?.addEventListener("change", (e) => {
-      state.guideOpts.invLut = e.target.checked;
-      if (e.target.checked && (state.guideOpts.tonemap === "auto" || state.guideOpts.tonemap === "linear")) {
-        state.guideOpts.tonemap = "aces";
-      }
+      toggleLut(state.guideOpts, e.target.checked);
       cgChange();
     });
     $("#cg-tonemap-tabs")?.querySelectorAll("button").forEach((btn) =>
@@ -2983,8 +3465,7 @@
     );
     $("#cg-inv-lut-str")?.addEventListener("input", (e) => {
       state.guideOpts.invLutStr = Number(e.target.value);
-      state.guideOpts.invLut = true;
-      if (state.guideOpts.tonemap === "auto" || state.guideOpts.tonemap === "linear") state.guideOpts.tonemap = "aces";
+      toggleLut(state.guideOpts, state.guideOpts.invLutStr > 0);
       cgChange();
     });
 
@@ -3413,10 +3894,7 @@
 
     // 11) Inverse LUT
     q("cg-inv-lut")?.addEventListener("change", (e) => {
-      slot().guideOpts.invLut = e.target.checked;
-      if (e.target.checked && (slot().guideOpts.tonemap === "auto" || slot().guideOpts.tonemap === "linear")) {
-        slot().guideOpts.tonemap = "aces";
-      }
+      toggleLut(slot().guideOpts, e.target.checked);
       change();
     });
     q("cg-tonemap-tabs")?.querySelectorAll("button[data-tm]").forEach((btn) => {
@@ -3428,8 +3906,7 @@
     });
     q("cg-inv-lut-str")?.addEventListener("input", (e) => {
       slot().guideOpts.invLutStr = Number(e.target.value);
-      slot().guideOpts.invLut = true;
-      if (slot().guideOpts.tonemap === "auto" || slot().guideOpts.tonemap === "linear") slot().guideOpts.tonemap = "aces";
+      toggleLut(slot().guideOpts, slot().guideOpts.invLutStr > 0);
       change();
     });
 
@@ -3510,7 +3987,7 @@
         break;
       case "hairGloss":
         setSw("cg-hair-gloss", g.hairGloss);
-        if (q("cg-hg-mode")) q("cg-hg-mode").value = String(g.hgMode);
+        syncHairMap(q("cg-hg-mode"), o, g);
         if (q("cg-hg-step")) q("cg-hg-step").checked = g.hgStep;
         setV("cg-hg-str", "out-cg-hg-str", g.hgStr, g.hgStr.toFixed(2));
         setV("cg-hg-shift", "out-cg-hg-shift", g.hgShift, g.hgShift.toFixed(2));
@@ -3550,7 +4027,7 @@
         setV("cg-ovl-str", "out-cg-ovl-str", g.ovlStr, g.ovlStr.toFixed(2));
         break;
       case "invLut":
-        setSw("cg-inv-lut", g.invLut || g.tonemap !== "auto", g.invLut ? "ON" : "OFF");
+        setSw("cg-inv-lut", lutActive(g), lutActive(g) ? "ON" : "OFF");
         q("cg-tonemap-tabs")?.querySelectorAll("button[data-tm]").forEach((b) => {
           b.classList.toggle("active", b.dataset.tm === g.tonemap);
         });
@@ -3779,9 +4256,9 @@
       meta: "BL+GD 실시간 동기 · Pre-Ramp 권장",
     },
     hairGloss: {
-      title: "모발 이방성 광택 띠 (Ch.08)",
-      body: "Kajiya-Kay 방식으로 머리카락 결(탄젠트)을 따라 천사 링 형태의 이방성 하이라이트 띠를 추가합니다.",
-      meta: "BL+GD 실시간 동기 · Hair 재질 전용",
+      title: "모발 반사광 (Ch.08)",
+      body: "타원체와 UV 모드는 머릿결 방향을 따라 빛의 띠를 만듭니다. Godot HM 모드는 전용 맵으로 가닥별 반사광을 표시합니다.",
+      meta: "타원체·UV는 Blender와 Godot 공통, HM은 Godot 전용",
     },
     fxGlow: {
       title: "장식·보석 선택 발광 (Ch.11)",
@@ -3818,8 +4295,8 @@
   const TIP_BY_ID = {
     "toggle-godot-web": {
       title: "고도 웹 렌더링 (WebGL2/WASM)",
-      body: "브라우저 안에서 Godot 4.7.2 Compatibility(WebGL2) 엔진을 직접 실행해 60fps 실시간으로 3D 조작·카툰 파라미터를 튜닝합니다. 켜면 블렌더 vs 고도 비교 모드가 숨겨집니다.",
-      meta: "기본 OFF · 켤 때 약 38 MB 지연 로드",
+      body: "브라우저에서 실시간으로 렌더링합니다. 끄면 Blender와 Godot 비교로 돌아갑니다.",
+      meta: "기본 켜짐 · 첫 로드 약 38 MB",
     },
     "godot-web-glb-btn": {
       title: "로컬 GLB 불러오기",
@@ -3828,12 +4305,12 @@
     },
     "godot-web-reset-orbit-btn": {
       title: "웹 3D 카메라 리셋",
-      body: "마우스/터치로 회전·줌·이동한 3D 오빗 오프셋을 현재 카메라 프리셋(Front/Face/Back) 기준으로 초기화합니다.",
+      body: "한 손가락으로 회전하고 두 손가락을 함께 끌어 화면을 이동합니다. 두 손가락을 벌리면 확대되고 모으면 축소됩니다. 화면을 두 번 탭하면 현재 카메라 프리셋으로 돌아갑니다.",
       meta: "캔버스 더블클릭으로도 리셋 가능",
     },
     "godot-web-limits-btn": {
       title: "웹 렌더링 제한사항 보기",
-      body: "WebGL2/WASM 환경의 지원 기능(고도 파라미터 A/B·EzCloth 5종 물리 등)과 미지원 항목(Blender EEVEE 비교), Vulkan Forward+ 대비 차이점을 표시합니다.",
+      body: "WebGL2/WASM 환경의 지원 기능(고도 파라미터 A/B·EzCloth 10종 물리 등)과 미지원 항목(Blender EEVEE 비교), Vulkan Forward+ 대비 차이점을 표시합니다.",
       meta: "실제 WebGL2 소스·런타임 검수 기준",
     },
     // Lower tab buttons
@@ -4132,13 +4609,13 @@
       meta: "기본 0.50 · 0.00~1.00",
     },
     "cg-hair-gloss": {
-      title: "모발 이방성 광택 띠 ON/OFF",
+      title: "모발 반사광 ON/OFF",
       body: "Hair 재질 표면에 결 방향을 따라 휘어지는 만화 스타일 천사 링 하이라이트 띠를 더합니다.",
       meta: "髪/髮/发/hair 토큰 재질 적용",
     },
     "cg-hg-mode": {
-      title: "모발 탄젠트 계산 모드",
-      body: "0 Head-Ellipsoid 통합은 머리 타원체 중심으로 끊김 없는 하나의 링을 만들고, 1 Raw UV Bitangent는 UV 방향을 그대로 따릅니다.",
+      title: "모발 반사광 방식",
+      body: "타원체는 하나의 띠를 만들고 UV 모드는 머릿결 방향을 따릅니다. Godot HM은 전용 맵으로 가닥별 모양과 카메라 이동에 따른 반사광을 제어합니다.",
       meta: "기본 0 Head-Ellipsoid 통합",
     },
     "cg-hg-step": {
@@ -4153,7 +4630,7 @@
     },
     "cg-hg-shift": {
       title: "모발 광택 상하 이동 (Shift)",
-      body: "탄젠트를 법선 방향으로 밀어 천사 링 위치를 정수리 쪽이나 끝단 쪽으로 이동시킵니다.",
+      body: "타원체·UV에서는 띠의 높이를, HM에서는 시선과 광원에 따른 UV 이동량을 조절합니다.",
       meta: "기본 −0.10 · −0.50~+0.50",
     },
     "cg-hg-exp": {
@@ -4259,7 +4736,7 @@
     "cg-inv-lut": {
       title: "33³ 역 LUT 색 복원 ON/OFF",
       body: "ACES 또는 AgX 톤매퍼 적용 시 채도와 원색이 꺾이는 현상을 33³ 역 LUT로 되돌려 선명한 카툰 색감을 보존합니다.",
-      meta: "Auto/Linear 상태에서는 ACES 자동 전환",
+      meta: "켜면 진단을 종료하고 Albedo는 Lit으로, Auto/Linear는 ACES로 전환합니다.",
     },
     "cg-inv-lut-str": {
       title: "역 LUT 적용 강도 (LUT Strength)",
@@ -4325,7 +4802,7 @@
     ["#cg-diag-tabs button[data-diag='6']", { title: "진단: FX Mask", body: "장식·보석 선택 발광 대상 마스크를 흑백(흰색=발광)으로 시각화합니다.", meta: "선택 발광 카드 검수용" }],
     ["#cg-diag-tabs button[data-diag='7']", { title: "진단: 정점 색 10구역 (Ch.03)", body: "비머리/의상/헤어를 숨기고 Ch.03 face-rgb.svg 10개 8비트 sRGB 기준 구역을 픽셀 단위로 정확하게 표시합니다.", meta: "BL+GD 1:1 정점 색 검수용" }],
     // Top-of-viewport mode toggle
-    ["#vp-compare-mode-toggle button[data-vp-mode='engine']", { title: "블렌더 vs 고도 비교", body: "Blender 4.3 EEVEE Next 레퍼런스와 Godot 4.7.2 실시간 렌더를 동일 파라미터로 1:1 비교합니다.", meta: "기본 비교 모드" }],
+    ["#vp-compare-mode-toggle button[data-vp-mode='engine']", { title: "블렌더 vs 고도 비교", body: "Blender 4.3 EEVEE Next 레퍼런스와 Godot 4.7.2 실시간 렌더를 동일 파라미터로 1:1 비교합니다.", meta: "웹 라이브를 끄면 사용 가능" }],
     ["#vp-compare-mode-toggle button[data-vp-mode='ab']", { title: "고도 파라미터 A/B 비교", body: "Godot 4.7.2 한 엔진 안에서 왼쪽 A · 오른쪽 B 파라미터를 독립 조정해 셰이더 차이를 직접 비교합니다.", meta: "A/B 2열 독립 제어" }],
   ];
 
@@ -4467,11 +4944,11 @@
     };
 
     const showTipFor = (target) => {
-      if (!target || !target.dataset.tip) return;
+      if (!target || !(target.dataset.tip || target.title)) return;
       activeTarget = target;
       titleEl.textContent = target.dataset.tipTitle || "";
       titleEl.hidden = !titleEl.textContent;
-      bodyEl.textContent = target.dataset.tip;
+      bodyEl.textContent = target.dataset.tip || target.title;
       if (target.dataset.tipMeta) {
         metaEl.textContent = target.dataset.tipMeta;
         metaEl.hidden = false;
@@ -4507,6 +4984,7 @@
     };
 
     document.addEventListener("pointerover", (e) => {
+      if (e.pointerType === "touch") return;
       const hit = e.target && e.target.closest ? e.target.closest("[data-tip]") : null;
       if (!hit) {
         if (activeTarget) hideTip();
@@ -4516,19 +4994,61 @@
       scheduleShow(hit, isOpen ? 0 : 120);
     });
     document.addEventListener("pointerout", (e) => {
-      if (!activeTarget) return;
+      if (e.pointerType === "touch") return;
+      if (!activeTarget) return hideTip();
       const next = e.relatedTarget && e.relatedTarget.closest ? e.relatedTarget.closest("[data-tip]") : null;
       if (next !== activeTarget) hideTip();
     });
     document.addEventListener("focusin", (e) => {
       const hit = e.target && e.target.closest ? e.target.closest("[data-tip]") : null;
-      if (hit) scheduleShow(hit, 0);
+      if (hit && e.target.matches(":focus-visible")) scheduleShow(hit, 0);
     });
     document.addEventListener("focusout", (e) => {
       const next = e.relatedTarget && e.relatedTarget.closest ? e.relatedTarget.closest("[data-tip]") : null;
       if (!next) hideTip();
     });
-    document.addEventListener("pointerdown", hideTip, true);
+    let press, held;
+    document.addEventListener("pointerdown", (e) => {
+      hideTip();
+      press = held = null;
+      if (e.pointerType !== "touch" || !e.isPrimary) return;
+      const hit = e.target.closest("[data-tip],[title]");
+      if (!hit || !(hit.dataset.tip || hit.title)) return;
+      press = { pointerId: e.pointerId, clientX: e.clientX, clientY: e.clientY, target: e.target, hit, timeStamp: e.timeStamp };
+      showTimer = setTimeout(() => {
+        held = hit;
+        showTipFor(hit);
+      }, 450);
+    }, true);
+    document.addEventListener("pointermove", (e) => {
+      if (press && e.pointerId === press.pointerId && Math.hypot(e.clientX - press.clientX, e.clientY - press.clientY) > 8) {
+        press = null;
+        hideTip();
+      }
+    }, true);
+    for (const type of ["pointerup", "pointercancel"]) {
+      document.addEventListener(type, (e) => {
+        if (press && e.pointerId === press.pointerId) {
+          if (!held && type === "pointerup" && e.timeStamp - press.timeStamp >= 450) {
+            clearTimeout(showTimer);
+            held = press.hit;
+            showTipFor(held);
+          }
+          press = null;
+          if (!held) hideTip();
+        }
+      }, true);
+    }
+    document.addEventListener("contextmenu", (e) => {
+      if (held?.contains(e.target) || press?.target === e.target) e.preventDefault();
+    }, true);
+    document.addEventListener("click", (e) => {
+      if (held?.contains(e.target) && e.detail) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+      }
+      held = null;
+    }, true);
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") hideTip();
     });
@@ -4536,6 +5056,80 @@
     window.addEventListener("resize", hideTip);
   }
 
+  const VALID_COLLECTIONS = new Set(["all", "wuwa_mmd", "nte_mmd", "mihoyo_extra", "cicitoon", "mihoyo_official", "hi3_swimsuit", "nocturne_mobile", "external_mmd"]);
+  const VALID_VIEWS = new Set(["front", "face", "back"]);
+
+  function applyUrlParams() {
+    let rawSearch = window.location.search || "";
+    if (!rawSearch && window.location.hash && window.location.hash.includes("=")) {
+      rawSearch = "?" + window.location.hash.slice(1);
+    }
+    if (!rawSearch) return;
+    let params;
+    try {
+      params = new URLSearchParams(rawSearch);
+    } catch {
+      return;
+    }
+    const chars = Array.isArray(state.metrics?.characters) ? state.metrics.characters : [];
+    const reqSlug = (params.get("char") || params.get("slug") || "").trim().toLowerCase();
+    let matchedChar = null;
+    if (reqSlug) {
+      matchedChar = chars.find((c) => String(c.slug || "").toLowerCase() === reqSlug) || null;
+      if (matchedChar) state.slug = matchedChar.slug;
+    }
+    if (params.get("hm") === "1" && state.slug === "kiana_hof") {
+      Object.assign(state.guideOpts, { hairGloss: true, hgMode: 2 });
+      state.guidePillar = "texturing";
+    }
+    const reqView = (params.get("view") || "").trim().toLowerCase();
+    if (VALID_VIEWS.has(reqView)) {
+      state.view = reqView;
+    }
+    const reqCol = (params.get("col") || "").trim().toLowerCase();
+    if (VALID_COLLECTIONS.has(reqCol)) {
+      if (reqCol === "all" || !matchedChar || matchedChar.collection === reqCol) {
+        state.collection = reqCol;
+      }
+    }
+    const reqWeb = (params.get("web") || "").trim().toLowerCase();
+    if (reqWeb === "0" || reqWeb === "false") {
+      state.godotWebOn = false;
+      state.compareMode = "engine";
+    }
+    const reqQ = (params.get("q") || params.get("quality") || "").trim().toLowerCase();
+    if (reqQ === "high" || reqQ === "low") {
+      state.webQuality = reqQ;
+    }
+  }
+
+  function syncUrlParams() {
+    if (!state.metrics || typeof history === "undefined" || typeof history.replaceState !== "function") return;
+    let u;
+    try {
+      u = new URL(window.location.href);
+    } catch {
+      return;
+    }
+    const before = u.pathname + u.search + u.hash;
+    if (state.slug) u.searchParams.set("char", state.slug);
+    if (state.view && state.view !== "face") u.searchParams.set("view", state.view);
+    else u.searchParams.delete("view");
+    if (state.collection && state.collection !== "all") u.searchParams.set("col", state.collection);
+    else u.searchParams.delete("col");
+    if (state.guideOpts.hgMode === 2 && state.guideOpts.hairGloss && supportsHairMap(state.liveOpts)) u.searchParams.set("hm", "1");
+    else u.searchParams.delete("hm");
+    const after = u.pathname + u.search + u.hash;
+    if (after !== before) {
+      try {
+        history.replaceState(null, "", after);
+      } catch {
+        // Ignore history restrictions in sandboxed contexts.
+      }
+    }
+  }
+
+  let nativeHealth;
   async function init() {
     try {
       const hRes = await fetch("api/health");
@@ -4549,7 +5143,7 @@
     }
 
     if (state.liveMode) {
-      await Promise.all([
+      nativeHealth = Promise.all([
         fetch("api/godot/health").then(async (r) => {
           if (r.ok) {
             const j = await r.json();
@@ -4585,6 +5179,14 @@
     ]);
     state.metrics = await mRes.json();
     state.marmoset = await msRes.json();
+    applyUrlParams();
+    const allColBtn = $('#collection-filters button[data-col="all"]');
+    if (allColBtn && Array.isArray(state.metrics?.characters)) {
+      const label = `전체 (${state.metrics.characters.length})`;
+      allColBtn.textContent = label;
+      const mobAll = $('#mobile-collection option[value="all"]');
+      if (mobAll) mobAll.textContent = label;
+    }
 
     $("#analysis-notes").innerHTML = (state.metrics.analysisNotes || []).map((t) => `<li>${esc(t)}</li>`).join("");
     $("#upstream-fixes").innerHTML = (state.metrics.upstreamFixes || []).map((t) => `<li>${esc(t)}</li>`).join("");
@@ -4599,12 +5201,13 @@
           postToGodotWeb({ type: "apply_ezcloth", config: window.EzClothUI.getSimConfig() });
         }
       } else if (msg.type === "model_loaded") {
+        if (msg.slug && msg.slug !== state.slug) return;
         state.godotWebModelInfo = msg;
-        if (msg.modelSource === "procedural" && !state.godotWebAssetsAvailable) {
-          state.godotWebFallbackReason = "assets_unavailable";
-        } else if (msg.modelSource !== "procedural") {
-          state.godotWebFallbackReason = "";
+        syncGuideUi();
+        if (msg.ezCloth?.active && window.EzClothUI) {
+          postToGodotWeb({ type: "apply_ezcloth", config: window.EzClothUI.getSimConfig() });
         }
+        state.godotWebFallbackReason = "";
         if (msg.ezCloth) {
           window.EzClothUI?.setRuntimeStats?.({ ...msg.ezCloth, slug: msg.slug });
         }
@@ -4638,7 +5241,7 @@
           stEl.textContent = `${msg.displayName || msg.slug} GLB 로드 중…`;
           stEl.classList.add("is-warn");
         }
-      } else if (msg.type === "fallback_procedural") {
+      } else if (msg.type === "asset_unavailable") {
         state.godotWebFallbackReason = msg.reason || "assets_unavailable";
         syncGodotWebDock();
       } else if (msg.type === "error") {
@@ -4650,6 +5253,8 @@
       }
     });
 
+    nativeHealth?.then(() => { if (!state.godotWebOn) refreshAll(); });
+    wireCameraMode();
     wireControls();
     wireLiveControls();
     applyStaticTooltips();
@@ -4657,18 +5262,21 @@
     applyAbTooltips();
     initFloatingTooltip();
     applySidebarState(state.sidebarCollapsed);
-    applyViewportHeight(state.vpHeight);
+    applyViewportHeight(state.vpHeight, {persist:false});
     syncLowerTabs();
     refreshAll();
     const initCh = getChar(state.slug);
     window.EzClothUI?.setCharacter?.(state.slug, initCh?.display_name || state.slug);
     // STRICTLY Godot-only EzCloth live wiring (0 Blender requests!)
     window.EzClothUI?.setOnChange?.((cfg, reason) => {
+      if (reason === "wind" || reason === "reset") syncLiveUi();
       if (state.godotWebOn) {
         postToGodotWeb({ type: reason === "reset" ? "reset_ezcloth" : "apply_ezcloth", config: cfg });
-      } else if (state.godotLiveAvailable && state.liveRenderOn && EZCLOTH_SLUGS.has(state.slug)) {
+      } else if (state.godotLiveAvailable && hasEzCloth(state.slug)) {
+        state.liveRenderOn = true;
         state.ezClothPcActive = cfg.enabled !== false;
-        requestLiveGodotRender();
+        if (state.compareMode === "ab") requestLiveAbRender({ a: true, b: true });
+        else requestLiveGodotRender();
       }
     });
   }

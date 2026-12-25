@@ -21,6 +21,7 @@
       touch-action: none;
     }
     #canvas {
+      touch-action: none;
       display: block;
       outline: none;
       cursor: grab;
@@ -88,10 +89,9 @@
 <body>
   <canvas id="canvas" tabindex="0">WebGL2 캔버스를 지원하지 않는 브라우저입니다.</canvas>
   <div id="loading-overlay">
-    <span class="ld-badge">Godot 4.7.2 · WebGL2 WASM</span>
-    <div class="ld-title" id="ld-title">Godot 웹 렌더러 초기화 중…</div>
+    <div class="ld-title" id="ld-title">Godot 웹 라이브</div>
     <div class="ld-bar-wrap"><div class="ld-bar-fill" id="ld-bar"></div></div>
-    <div class="ld-status" id="ld-status">싱글 스레드 Compatibility (GLES3/WebGL2) 엔진 로드 대기 중 (약 38 MB)</div>
+    <div class="ld-status" id="ld-status">불러오는 중…</div>
   </div>
 
   <script src="mmd_web.js"></script>
@@ -103,13 +103,14 @@
       emscriptenPoolSize: 8,
       ensureCrossOriginIsolationHeaders: false,
       executable: "mmd_web",
+      mainPack: "mmd_web-ffc4eff717e2.pck",
       experimentalVK: false,
       fileSizes: {
-        "mmd_web.pck": 260640,
-        "mmd_web.wasm": 39514754,
+        "mmd_web-ffc4eff717e2.pck": 841700,
+        "mmd_web.wasm": 1508095,
       },
       focusCanvas: false,
-      gdextensionLibs: [],
+      gdextensionLibs: ["ezcloth.wasm"],
       godotPoolSize: 4,
     };
 
@@ -118,8 +119,12 @@
     const barEl = document.getElementById("ld-bar");
     const statusEl = document.getElementById("ld-status");
 
-    const EZCLOTH_SLUGS = new Set(["hayakawa", "firefly", "kiana_hof", "kiana", "furina"]);
+    const EZCLOTH_SLUGS = new Set(["hayakawa", "firefly", "kiana_hof", "kiana", "furina", "bronya", "ellen_campus", "himeko", "mei", "theresa", "nocturne", "camellya", "nanally", "chitose", "avywenna", "tololo"]);
+    let webQuality = "low";
+    let currentSlug = "";
+    let engineRef = null;
     let bridgeReady = false;
+    let firstModelLoaded = false;
     let pendingParams = null;
     let pendingCharMsg = null;
     let pendingEzCloth = null;
@@ -180,25 +185,35 @@
     async function loadCharacterFromAssets(slug) {
       const token = ++loadingSlugToken;
       if (!slug) return;
+      currentSlug = slug;
       const spec = await fetchShotSpec();
       if (token !== loadingSlugToken) return;
       if (!spec || !Array.isArray(spec.characters)) {
-        postParent({ type: "fallback_procedural", slug, reason: "assets_unavailable" });
+        if (!firstModelLoaded) showError("캐릭터 GLB 에셋을 불러올 수 없습니다.\n로컬 GLB 열기 버튼으로 직접 로드할 수 있습니다.");
+        postParent({ type: "asset_unavailable", slug, reason: "assets_unavailable" });
         return;
       }
       const entry = spec.characters.find((c) => c.slug === slug);
       if (!entry) {
-        postParent({ type: "fallback_procedural", slug, reason: "slug_not_found" });
+        if (!firstModelLoaded) showError(`캐릭터(${slug})를 찾을 수 없습니다.`);
+        postParent({ type: "asset_unavailable", slug, reason: "slug_not_found" });
         return;
       }
-      if (charPayloadCache.has(slug)) {
-        const cached = charPayloadCache.get(slug);
-        window.__godotPendingGlbBase64 = cached.glbB64;
-        window.__godotPendingExtTexJson = cached.extTexJson;
-        window.__godotWebBridge.loadGlb(JSON.stringify({ source: cached.srcKind || "local_server_glb", entry, manifest: cached.manifest, ezSpec: cached.ezSpec || {} }));
+      const cacheKey = `${slug}:${webQuality}`;
+      if (charPayloadCache.has(cacheKey)) {
+        const cached = charPayloadCache.get(cacheKey);
+        if (engineRef && typeof engineRef.copyToFS === "function" && cached.glbBytes) {
+          engineRef.copyToFS("/tmp/_mmd_load.glb", cached.glbBytes);
+          window.__godotPendingExtTexJson = cached.extTexJson;
+          window.__godotWebBridge.loadGlb(JSON.stringify({ source: cached.srcKind || "local_server_glb", fsPath: "/tmp/_mmd_load.glb", quality: webQuality, entry, manifest: cached.manifest, ezSpec: cached.ezSpec || {} }));
+        } else {
+          window.__godotPendingGlbBase64 = cached.glbB64 || "";
+          window.__godotPendingExtTexJson = cached.extTexJson;
+          window.__godotWebBridge.loadGlb(JSON.stringify({ source: cached.srcKind || "local_server_glb", quality: webQuality, entry, manifest: cached.manifest, ezSpec: cached.ezSpec || {} }));
+        }
         return;
       }
-      postParent({ type: "asset_loading", slug, displayName: entry.display_name || slug });
+      postParent({ type: "asset_loading", slug, quality: webQuality, displayName: entry.display_name || slug });
       try {
         const manifestRel = String(entry.manifest_rel || "").replace(/\\/g, "/");
         const baseRel = manifestRel.includes("/") ? manifestRel.slice(0, manifestRel.lastIndexOf("/") + 1) : "";
@@ -206,17 +221,25 @@
         let ezSpec = {};
         let srcKind = "local_server_glb";
         let glbRes = null;
-        if (EZCLOTH_SLUGS.has(slug)) {
-          const [ezGlbRes, ezJsonRes] = await Promise.all([
-            fetch(`${webAssetBase}assets/${slug}/${slug}_ezcloth.glb`),
-            fetch(`${webAssetBase}assets/${slug}/${slug}_ezcloth.json`),
-          ]);
-          if (ezGlbRes.ok) {
-            glbRes = ezGlbRes;
-            srcKind = "local_server_ezcloth_glb";
-            if (ezJsonRes.ok) {
-              try { ezSpec = await ezJsonRes.json(); } catch { ezSpec = {}; }
+        if (EZCLOTH_SLUGS.has(slug) || entry.has_ezcloth) {
+          const tierRel = webQuality === "high"
+            ? String(entry.glb_high_rel || `assets/${slug}/${slug}_ezcloth_high.glb`).replace(/\\/g, "/")
+            : String(entry.glb_low_rel || `assets/${slug}/${slug}_ezcloth_low.glb`).replace(/\\/g, "/");
+          const ezJsonPromise = fetch(`${webAssetBase}assets/${slug}/${slug}_ezcloth.json`);
+          let tierRes = await fetch(`${webAssetBase}${tierRel}`);
+          if (tierRes.ok) {
+            glbRes = tierRes;
+            srcKind = `local_server_ezcloth_${webQuality}_glb`;
+          } else {
+            const fullEzRes = await fetch(`${webAssetBase}assets/${slug}/${slug}_ezcloth.glb`);
+            if (fullEzRes.ok) {
+              glbRes = fullEzRes;
+              srcKind = "local_server_ezcloth_glb";
             }
+          }
+          const ezJsonRes = await ezJsonPromise;
+          if (ezJsonRes.ok) {
+            try { ezSpec = await ezJsonRes.json(); } catch { ezSpec = {}; }
           }
         }
         const [finalGlbRes, mRes] = await Promise.all([
@@ -232,7 +255,7 @@
         // Collect referenced external textures (e.g. Hayakawa shadow_tex PNGs)
         const texKeys = new Set();
         for (const mat of (manifest.materials || [])) {
-          for (const tk of ["shadow_tex", "emissive_tex", "clip_tex"]) {
+          for (const tk of ["shadow_tex", "emissive_tex", "clip_tex", "hair_hm_map"]) {
             if (mat && typeof mat[tk] === "string" && mat[tk].trim()) {
               texKeys.add(mat[tk].replace(/\\/g, "/").trim());
             }
@@ -252,19 +275,39 @@
         }));
         if (token !== loadingSlugToken) return;
 
-        const glbB64 = arrayBufferToBase64(glbBuf);
         const extTexJson = JSON.stringify(extTexMap);
-        if (charPayloadCache.size >= 3) {
-          const firstKey = charPayloadCache.keys().next().value;
-          charPayloadCache.delete(firstKey);
+        const glbBytes = new Uint8Array(glbBuf);
+        const canCopyToFs = Boolean(engineRef && typeof engineRef.copyToFS === "function");
+        const maxCache = webQuality === "low" ? 0 : 1;
+        if (maxCache > 0 && glbBytes.byteLength <= 14 * 1024 * 1024) {
+          while (charPayloadCache.size >= maxCache) {
+            const firstKey = charPayloadCache.keys().next().value;
+            charPayloadCache.delete(firstKey);
+          }
+          charPayloadCache.set(cacheKey, {
+            glbBytes: canCopyToFs ? glbBytes : null,
+            glbB64: canCopyToFs ? "" : arrayBufferToBase64(glbBuf),
+            extTexJson,
+            manifest,
+            ezSpec,
+            srcKind,
+          });
         }
-        charPayloadCache.set(slug, { glbB64, extTexJson, manifest, ezSpec, srcKind });
-        window.__godotPendingGlbBase64 = glbB64;
-        window.__godotPendingExtTexJson = extTexJson;
-        window.__godotWebBridge.loadGlb(JSON.stringify({ source: srcKind, entry, manifest, ezSpec }));
+        if (canCopyToFs) {
+          engineRef.copyToFS("/tmp/_mmd_load.glb", glbBytes);
+          window.__godotPendingGlbBase64 = "";
+          window.__godotPendingExtTexJson = extTexJson;
+          window.__godotWebBridge.loadGlb(JSON.stringify({ source: srcKind, fsPath: "/tmp/_mmd_load.glb", quality: webQuality, entry, manifest, ezSpec }));
+        } else {
+          window.__godotPendingGlbBase64 = arrayBufferToBase64(glbBuf);
+          window.__godotPendingExtTexJson = extTexJson;
+          window.__godotWebBridge.loadGlb(JSON.stringify({ source: srcKind, quality: webQuality, entry, manifest, ezSpec }));
+        }
       } catch (err) {
         if (token !== loadingSlugToken) return;
-        postParent({ type: "fallback_procedural", slug, reason: String(err && err.message || err) });
+        const msg = String(err && err.message || err);
+        if (!firstModelLoaded) showError(`모델 로드 실패:\n${msg}`);
+        postParent({ type: "asset_unavailable", slug, reason: msg });
       }
     }
 
@@ -293,8 +336,6 @@
             entry: { slug: cm.name || "local_glb", display_name: cm.name || "Local GLB" },
             manifest: {},
           }));
-        } else if (cm.type === "load_procedural") {
-          window.__godotWebBridge.loadProcedural();
         }
       }
     }
@@ -303,9 +344,13 @@
       if (!evt || typeof evt !== "object") return;
       if (evt.type === "ready") {
         bridgeReady = true;
-        overlayEl.classList.add("is-hidden");
+        setProgress(99, "캐릭터 모델 불러오는 중…");
         postParent(evt);
         flushQueues();
+      } else if (evt.type === "model_loaded") {
+        firstModelLoaded = true;
+        overlayEl.classList.add("is-hidden");
+        postParent(evt);
       } else if (evt.type === "snapshot_ready") {
         const b64 = window.__godotSnapshotResult || "";
         window.__godotSnapshotResult = "";
@@ -327,7 +372,24 @@
         } else {
           pendingParams = msg.params || {};
         }
+      } else if (msg.type === "set_quality") {
+        const nextQ = msg.quality === "high" ? "high" : "low";
+        const changed = nextQ !== webQuality;
+        webQuality = nextQ;
+        charPayloadCache.clear();
+        if (bridgeReady && window.__godotWebBridge && typeof window.__godotWebBridge.setQuality === "function") {
+          window.__godotWebBridge.setQuality(webQuality);
+        }
+        if (changed && currentSlug && bridgeReady && window.__godotWebBridge) {
+          void loadCharacterFromAssets(currentSlug);
+        }
       } else if (msg.type === "load_character") {
+        if (msg.quality === "high" || msg.quality === "low") {
+          webQuality = msg.quality;
+          if (bridgeReady && window.__godotWebBridge && typeof window.__godotWebBridge.setQuality === "function") {
+            window.__godotWebBridge.setQuality(webQuality);
+          }
+        }
         if (msg.params) {
           if (bridgeReady && window.__godotWebBridge) {
             window.__godotWebBridge.applyParams(JSON.stringify(msg.params));
@@ -349,12 +411,6 @@
             entry: { slug: msg.name || "local_glb", display_name: msg.name || "Local GLB" },
             manifest: {},
           }));
-        } else {
-          pendingCharMsg = msg;
-        }
-      } else if (msg.type === "load_procedural") {
-        if (bridgeReady && window.__godotWebBridge) {
-          window.__godotWebBridge.loadProcedural();
         } else {
           pendingCharMsg = msg;
         }
@@ -380,7 +436,7 @@
         }
       } else if (msg.type === "reset_ezcloth") {
         if (bridgeReady && window.__godotWebBridge && typeof window.__godotWebBridge.resetEzCloth === "function") {
-          window.__godotWebBridge.resetEzCloth();
+          window.__godotWebBridge.resetEzCloth(JSON.stringify(msg.config || {}));
         }
       }
     });
@@ -400,6 +456,7 @@
     }
 
     const engine = new Engine(GODOT_CONFIG);
+    engineRef = engine;
     setProgress(6, "Godot 4.7.2 WebGL2/WASM 다운로드 시작…");
     engine.startGame({
       onProgress(current, total) {
@@ -407,7 +464,7 @@
           const pct = Math.min(96, Math.max(6, (current / total) * 96));
           const mbCur = (current / (1024 * 1024)).toFixed(1);
           const mbTot = (total / (1024 * 1024)).toFixed(1);
-          setProgress(pct, `WASM / PCK 다운로드 중… ${mbCur} / ${mbTot} MB (${Math.round(pct)}%)`);
+          setProgress(pct, `${mbCur} / ${mbTot} MB (${Math.round(pct)}%)`);
         } else {
           setProgress(50, "엔진 컴파일 및 셰이더 초기화 중…");
         }

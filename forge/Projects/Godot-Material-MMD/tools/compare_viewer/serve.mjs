@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
+import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -28,6 +29,25 @@ const MIME_TYPES = {
 };
 
 const ALLOWED_WEB_ASSET_EXTS = new Set(['.glb', '.json', '.png', '.jpg', '.jpeg', '.webp']);
+const COMPRESSIBLE_EXTS = new Set(['.wasm', '.pck', '.js', '.mjs', '.css', '.html', '.json', '.svg', '.glb']);
+const CACHEABLE_EXTS = new Set(['.wasm', '.pck', '.webp', '.glb', '.png', '.jpg', '.jpeg', '.js', '.css']);
+const HTTP_CACHE_DIR = path.join(process.env.MMD_ASSETS_ROOT || 'D:\\Github\\output\\godot-material-mmd', '_http_cache');
+
+function pickEncoding(req, ext, size) {
+  if (!COMPRESSIBLE_EXTS.has(ext) || size < 1024) return null;
+  const ae = String(req.headers['accept-encoding'] || '');
+  if (/\bbr\b/i.test(ae)) return 'br';
+  if (/\bgzip\b/i.test(ae)) return 'gzip';
+  return null;
+}
+
+function isNoStorePath(filePath, reqPath) {
+  if (!reqPath) return false;
+  const lower = reqPath.toLowerCase();
+  if (lower.startsWith('/api/') && !lower.startsWith('/api/web-assets/')) return true;
+  if (lower === '/metrics.json' || lower.endsWith('/shot_spec.json') || lower.endsWith('.html') || lower === '/') return true;
+  return false;
+}
 
 function resolveSafeSubpath(rootDir, reqSubPath) {
   let decoded;
@@ -133,11 +153,79 @@ export function createCompareServer({
         }
         const ext = path.extname(filePath).toLowerCase();
         const mime = MIME_TYPES[ext] || 'application/octet-stream';
-        res.writeHead(200, {
+        const etag = `W/"${st.size}-${Math.trunc(st.mtimeMs)}"`;
+        const cacheable = CACHEABLE_EXTS.has(ext) && !isNoStorePath(filePath, pathname);
+        const headers = {
           'Content-Type': mime,
-          'Content-Length': st.size,
-          'Cache-Control': 'no-store',
-        });
+          'Cache-Control': cacheable ? 'public, max-age=3600' : 'no-store',
+        };
+        if (cacheable) {
+          headers['ETag'] = etag;
+          if (req.headers['if-none-match'] === etag) {
+            res.writeHead(304, { ETag: etag, 'Cache-Control': 'public, max-age=3600' });
+            res.end();
+            return;
+          }
+        }
+        const enc = pickEncoding(req, ext, st.size);
+        if (enc) {
+          headers['Content-Encoding'] = enc;
+          headers['Vary'] = 'Accept-Encoding';
+          // Cache large .wasm files compressed on disk so repeated loads are instant
+          if (ext === '.wasm' && st.size >= 1048576) {
+            const safeName = `${path.basename(filePath)}.${st.size}-${Math.trunc(st.mtimeMs)}.${enc}`;
+            const cachedPath = path.join(HTTP_CACHE_DIR, safeName);
+            const serveCached = (targetPath) => {
+              fs.stat(targetPath, (cerr, cst) => {
+                if (cerr || !cst.isFile()) {
+                  res.writeHead(200, headers);
+                  if (isHead) { res.end(); return; }
+                  const z = enc === 'br'
+                    ? zlib.createBrotliCompress({ params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 5 } })
+                    : zlib.createGzip({ level: 6 });
+                  fs.createReadStream(filePath).pipe(z).pipe(res);
+                  return;
+                }
+                headers['Content-Length'] = cst.size;
+                res.writeHead(200, headers);
+                if (isHead) { res.end(); return; }
+                fs.createReadStream(targetPath).pipe(res);
+              });
+            };
+            if (fs.existsSync(cachedPath)) {
+              serveCached(cachedPath);
+              return;
+            }
+            fs.mkdir(HTTP_CACHE_DIR, { recursive: true }, () => {
+              const tmp = `${cachedPath}.${process.pid}.${Date.now()}.tmp`;
+              const z = enc === 'br'
+                ? zlib.createBrotliCompress({ params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 5 } })
+                : zlib.createGzip({ level: 6 });
+              const out = fs.createWriteStream(tmp);
+              fs.createReadStream(filePath).pipe(z).pipe(out);
+              out.on('finish', () => {
+                fs.rename(tmp, cachedPath, () => serveCached(cachedPath));
+              });
+              out.on('error', () => {
+                try { fs.unlinkSync(tmp); } catch {}
+                serveCached(cachedPath);
+              });
+            });
+            return;
+          }
+          res.writeHead(200, headers);
+          if (isHead) {
+            res.end();
+            return;
+          }
+          const z = enc === 'br'
+            ? zlib.createBrotliCompress({ params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 4 } })
+            : zlib.createGzip({ level: 5 });
+          fs.createReadStream(filePath).pipe(z).pipe(res);
+          return;
+        }
+        headers['Content-Length'] = st.size;
+        res.writeHead(200, headers);
         if (isHead) {
           res.end();
           return;

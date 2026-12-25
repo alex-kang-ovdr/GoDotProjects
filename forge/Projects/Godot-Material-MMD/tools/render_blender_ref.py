@@ -435,8 +435,16 @@ def render_character(out_root: Path, c_spec: dict, ref_dir: Path, matrix_mode: b
         for vname in ("front", "face", "back"):
             shot = c_spec["shots"][vname]
             cam_d.lens = float(shot["lens_mm"])
-            loc = Vector(shot["blender_pos"])
-            tgt = Vector(shot["blender_target"])
+            if "blender_pos" in shot:
+                loc = Vector(shot["blender_pos"])
+            else:
+                cp = shot["cam_pos"]
+                loc = Vector((cp[0], -cp[2], cp[1]))
+            if "blender_target" in shot:
+                tgt = Vector(shot["blender_target"])
+            else:
+                ct = shot["cam_target"]
+                tgt = Vector((ct[0], -ct[2], ct[1]))
             cam_o.location = loc
             cam_o.rotation_euler = (tgt - loc).to_track_quat("-Z", "Y").to_euler()
             scene.render.resolution_x = int(shot["width"])
@@ -523,8 +531,9 @@ def main():
     ref_dir = out_root / "blender_ref"
     ref_dir.mkdir(parents=True, exist_ok=True)
     count = 0
+    only_set = {s.strip() for s in only.split(",") if s.strip()} if only else set()
     for c_spec in spec["characters"]:
-        if only and c_spec["slug"] != only:
+        if only_set and c_spec["slug"] not in only_set:
             continue
         render_character(out_root, c_spec, ref_dir, matrix_mode=matrix_mode)
         count += 1
