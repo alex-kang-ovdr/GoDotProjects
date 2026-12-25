@@ -1,0 +1,25 @@
+{
+  "title": "EzCloth Cartoon Lab · 시노, 비타 & 비비 (CC0)",
+  "summary": "CC0 공개 체험용 VRoid 3종(시노·비타·비비) 실시간 EzCloth 물리·찢기(속살·속옷·배꼽 노출)·당기기·물 젖음 및 카툰 셰이더 8종 다중 토글(외곽선·잉크선·셀 톤·하프톤·얼굴 노멀·SSS·헤어 광택·림 라이트) 웹 데모입니다.",
+  "category": "demo",
+  "status": "active",
+  "tags": [
+    "godot",
+    "ezcloth",
+    "cartoon",
+    "toon",
+    "cc0",
+    "shino",
+    "vita",
+    "vivi",
+    "cutting",
+    "tear",
+    "ink",
+    "mobile"
+  ],
+  "author": "Godot-Material-MMD",
+  "updatedAt": "2026-12-26",
+  "order": 5,
+  "entry": "index.html",
+  "thumbnail": "thumbnail.png"
+}

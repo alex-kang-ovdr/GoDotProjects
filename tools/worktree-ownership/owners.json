@@ -686,6 +686,7 @@
         "forge/Projects/Godot-Material-MMD/**",
         "hub/web/user/Experiments/godot-material-mmd/**",
         "hub/web/user/Experiments/Godot-Material-MMD/**",
+        "hub/web/user/Experiments/ezcloth-cartoon/**",
         "hub/tests/contract.experiments-mmd-material.test.mjs"
       ]
     }

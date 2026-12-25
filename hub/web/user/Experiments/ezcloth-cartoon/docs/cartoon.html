@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>EzCloth · Cartoon Lab — 카툰 셰이딩 &amp; 의상 찢기</title>
+  <style>
+    :root { color-scheme: dark; background: #0d141d; color: #e2eaf2; font: 14px/1.6 system-ui, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; }
+    body { margin: 0 auto; max-width: 780px; padding: 28px 22px 48px; }
+    h1 { font-size: 22px; margin: 0 0 8px; color: #f1bd7a; letter-spacing: -.02em; }
+    h2 { font-size: 16px; margin: 24px 0 8px; color: #68d9ca; }
+    p, li { color: #c8d5e2; }
+    code { background: #17212c; border: 1px solid #2e3a47; border-radius: 5px; padding: 1px 6px; font-size: 12.5px; color: #f1bd7a; }
+    .card { background: #111924; border: 1px solid #2e3a47; border-radius: 12px; padding: 14px 16px; margin: 14px 0; }
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #253140; font-size: 13px; }
+    th { color: #f1bd7a; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <h1>카툰 셰이딩 &amp; 의상 찢기</h1>
+  <p>Godot 4.7.2 WebGL2 (GL Compatibility) 환경에서 공개 체험용 CC0 3D 캐릭터(시노 · 비타 · 비비)를 실시간 셀 셰이딩과 인터랙티브 천 손상 셰이더로 렌더링합니다.</p>
+  <div class="card">
+    <h2>핵심 카툰 렌더링 기법</h2>
+    <table>
+      <tr><th>기법</th><th>설명</th></tr>
+      <tr><td>2톤 셀 램프</td><td>Directional 키/필 광원과 환경광 휘도를 <code>ramp_lo ~ ramp_hi</code> 구간으로 계단화해 깔끔한 애니메이션 명암 경계를 만듭니다.</td></tr>
+      <tr><td>얼굴 타원체 법선</td><td>원본 노멀 대신 머리 중심 기준 타원체 법선(<code>face_normal_blend</code>)과 <code>smoothstep</code> + <code>face_sss</code>를 적용해 입 주변·볼 그늘이 깨지지 않습니다.</td></tr>
+      <tr><td>헤어 이방성 하이라이트</td><td>머리 타원체 기준 가닥 방향(<code>v_hair_strand_view</code>)을 따라 툰 광택 띠(천사링)를 생성합니다.</td></tr>
+      <tr><td>인버티드 헐 외곽선</td><td><code>cull_front</code> <code>next_pass</code> 셰이더로 피부·의상·헤어에 잉크 외곽선을 부여하고, 눈 데칼·하이라이트는 분리해 선명도를 유지합니다.</td></tr>
+      <tr><td>림 &amp; 백라이트</td><td>상단 <strong>백라이트 세기</strong> 기즈모가 실시간으로 림 라이트 강도를 <code>0× ~ 3×</code> 범위에서 조절합니다.</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <h2>인터랙티브 의상 찢기 · 누르기 · 당기기 · 물 뿌리기</h2>
+    <ul>
+      <li><strong>의상 찢기</strong>: 상의·하의 바인드 좌표(<code>CUSTOM0.xyz</code>)를 기준으로 최대 8개의 드래그 경로를 추적하고, 내부에 카툰 톤 피부 색과 잉크 마감선을 표시한 뒤 <code>2.0초</code> 유지 후 <code>1.5초</code>에 걸쳐 자동 복원됩니다.</li>
+      <li><strong>당기기</strong>: 의상을 14.5cm 이상 잡아당기면 원형 찢김 자국이 생성되며, 헤어·치마는 EzCloth 탄성 스프링으로 당겨집니다.</li>
+      <li><strong>누르기</strong>: 120Hz 감쇠 스프링이 접촉 부위를 국소 함몰·융기시킵니다.</li>
+      <li><strong>물 뿌리기</strong>: MultiMesh 물줄기·물방울이 닿은 부위가 어두워지며 젖은 툰 하이라이트가 생깁니다(4초 유지 후 6초 건조).</li>
+    </ul>
+  </div>
+</body>
+</html>

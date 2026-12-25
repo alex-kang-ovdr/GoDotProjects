@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>EzCloth · Cartoon Lab — 커팅 &amp; 물리</title>
+  <style>
+    :root { color-scheme: dark; background: #0d141d; color: #e2eaf2; font: 14px/1.6 system-ui, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; }
+    body { margin: 0 auto; max-width: 780px; padding: 28px 22px 48px; }
+    h1 { font-size: 22px; margin: 0 0 8px; color: #f1bd7a; letter-spacing: -.02em; }
+    h2 { font-size: 16px; margin: 24px 0 8px; color: #68d9ca; }
+    p, li { color: #c8d5e2; }
+    code { background: #17212c; border: 1px solid #2e3a47; border-radius: 5px; padding: 1px 6px; font-size: 12.5px; color: #f1bd7a; }
+    .card { background: #111924; border: 1px solid #2e3a47; border-radius: 12px; padding: 14px 16px; margin: 14px 0; }
+  </style>
+</head>
+<body>
+  <h1>EzCloth 실시간 물리 &amp; 커팅</h1>
+  <p>VRM SpringBone 계층 구조를 Blender 4.3에서 <code>EzHair_*</code> 독립 리본과 <code>EzSkirt_*</code> 닫힌 루프 <code>SimMesh</code>로 변환하고, 네이티브 <code>ezcloth.wasm</code> GDExtension(<code>EzClothBoneMap</code>)으로 구동합니다.</p>
+  <div class="card">
+    <h2>캐릭터별 리깅 구성</h2>
+    <ul>
+      <li><strong>시노 (Sendagaya Shino)</strong>: 헤어 15체인 / 63본, 치마 6체인 / 6본, 해부학 충돌체 12개</li>
+      <li><strong>비타 (Vita)</strong>: 헤어 15체인 / 50본, 치마 6체인 / 12본, 해부학 충돌체 12개</li>
+      <li><strong>비비 (Vivi)</strong>: 헤어 19체인 / 47본, 치마 6체인 / 12본, 해부학 충돌체 12개</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h2>실시간 조작 방식</h2>
+    <ul>
+      <li><strong>커팅</strong>: 화면에 투영된 EzCloth 헤어·치마 선분을 교차 판정해 해당 행(<code>row</code>) 아래 체인을 절단합니다. 잘린 가닥의 렌더 삼각형은 즉시 분리되어 중력·회전 파편으로 떨어지며, 우측 상단 <strong>초기화(↺)</strong> 버튼으로 즉시 복구됩니다.</li>
+      <li><strong>젖음 하중</strong>: 물 뿌리기가 헤어·치마 체인에 닿으면 중력 계수가 최대 <code>1.45×</code> 증가하고 바람 민감도가 <code>0.45×</code>로 줄어 자연스럽게 아래로 처집니다.</li>
+      <li><strong>충돌체 &amp; SimMesh 보기</strong>: 상단 정육면체 아이콘으로 머리 구체·가슴/골반 박스·팔다리 테이퍼드 캡슐 충돌체와 실시간 <code>SimMesh</code> 알파 히트맵을 켜고 끌 수 있습니다.</li>
+      <li><strong>모션 전환</strong>: 하단 <code>대기</code> 버튼을 눌러 <code>대기 → 회전 → 워킹 → 점프 → 정지</code> 동작을 순환하며 EzCloth 반응을 확인할 수 있습니다.</li>
+    </ul>
+  </div>
+</body>
+</html>
