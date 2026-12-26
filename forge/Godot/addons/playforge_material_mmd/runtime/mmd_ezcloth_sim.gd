@@ -3493,8 +3493,10 @@ func _update_debug_overlays() -> void:
 			var pos: PackedVector3Array = part["lod0_pos"] if int(part.get("lod_level", 0)) > 0 else part["pos"]
 			var col: Color = PART_WIRE_COLORS.get(pid, Color(0.9, 0.65, 1.0))
 			var tip_col := Color(0.95, 1.0, 1.0, 1.0)
-			for ci_b in (part["lod0_chains"] as Array).size():
-				var ch: Dictionary = part["lod0_chains"][ci_b]
+			var root_pts: Array[Vector3] = []
+			var chains_b: Array = part["lod0_chains"]
+			for ci_b in chains_b.size():
+				var ch: Dictionary = chains_b[ci_b]
 				var b_list: Array = ch["bones"]
 				var cut_r_b := get_chain_cut_row(str(pid), ci_b)
 				for k in b_list.size():
@@ -3502,16 +3504,23 @@ func _update_debug_overlays() -> void:
 						break
 					var bi := int(b_list[k]["bi"])
 					var p0 := _skeleton.get_bone_global_pose(bi).origin
-					var p1 := _row_center(pos, b_list[k]["tail_row"], p0)
-					_dbg_bones_imm.surface_set_color(col)
-					_dbg_bones_imm.surface_add_vertex(p0)
-					_dbg_bones_imm.surface_set_color(tip_col)
-					_dbg_bones_imm.surface_add_vertex(p1)
-					var r := 0.008
-					_dbg_bones_imm.surface_set_color(tip_col)
-					_dbg_bones_imm.surface_add_vertex(p0 + Vector3(-r, 0, 0))
-					_dbg_bones_imm.surface_set_color(tip_col)
-					_dbg_bones_imm.surface_add_vertex(p0 + Vector3(r, 0, 0))
+					if k == 0:
+						root_pts.append(p0)
+					var p1: Vector3
+					if k + 1 < b_list.size() and (cut_r_b < 1 or (k + 1) < cut_r_b - 1):
+						p1 = _skeleton.get_bone_global_pose(int(b_list[k + 1]["bi"])).origin
+					else:
+						p1 = _row_center(pos, b_list[k]["tail_row"], p0)
+					_draw_octa_bone(p0, p1, col, tip_col, k == 0)
+			if bool(part.get("closed_loop", false)) and root_pts.size() >= 3:
+				var ring_col := Color(1.0, 0.48, 0.26, 0.95)
+				for ri_r in root_pts.size():
+					var ra := root_pts[ri_r]
+					var rb := root_pts[(ri_r + 1) % root_pts.size()]
+					_dbg_bones_imm.surface_set_color(ring_col)
+					_dbg_bones_imm.surface_add_vertex(ra)
+					_dbg_bones_imm.surface_set_color(ring_col)
+					_dbg_bones_imm.surface_add_vertex(rb)
 		_dbg_bones_imm.surface_end()
 
 	# 3) Live Eve-style colliders (3 spheres + 2 OBB boxes + 9 tapered capsules + ground plane grid)
@@ -3717,6 +3726,44 @@ func _draw_sim_wire(p0: Vector3, p1: Vector3, color: Color) -> void:
 	_dbg_sim_imm.surface_add_vertex(p0)
 	_dbg_sim_imm.surface_set_color(color)
 	_dbg_sim_imm.surface_add_vertex(p1)
+
+
+func _draw_octa_bone(p0: Vector3, p1: Vector3, head_col: Color, tip_col: Color, is_root: bool) -> void:
+	var seg := p1 - p0
+	var seg_len := seg.length()
+	if seg_len < 1e-5:
+		return
+	var axis := seg / seg_len
+	var ref_v := Vector3.FORWARD if absf(axis.dot(Vector3.FORWARD)) < 0.90 else Vector3.RIGHT
+	var u := axis.cross(ref_v).normalized()
+	var v := axis.cross(u).normalized()
+	var pm := p0 + seg * 0.20
+	var r := clampf(seg_len * 0.10, 0.0022, 0.0055)
+	var c0 := pm + u * r
+	var c1 := pm + v * r
+	var c2 := pm - u * r
+	var c3 := pm - v * r
+	var ring := [c0, c1, c2, c3]
+	for i in 4:
+		var ci: Vector3 = ring[i]
+		var cn: Vector3 = ring[(i + 1) % 4]
+		_dbg_bones_imm.surface_set_color(head_col); _dbg_bones_imm.surface_add_vertex(p0)
+		_dbg_bones_imm.surface_set_color(head_col); _dbg_bones_imm.surface_add_vertex(ci)
+		_dbg_bones_imm.surface_set_color(head_col); _dbg_bones_imm.surface_add_vertex(ci)
+		_dbg_bones_imm.surface_set_color(head_col); _dbg_bones_imm.surface_add_vertex(cn)
+		_dbg_bones_imm.surface_set_color(head_col); _dbg_bones_imm.surface_add_vertex(ci)
+		_dbg_bones_imm.surface_set_color(tip_col); _dbg_bones_imm.surface_add_vertex(p1)
+	if is_root:
+		var root_col := Color(1.0, 0.42, 0.22, 1.0)
+		var rr := r * 1.15
+		var d0 := p0 + u * rr
+		var d1 := p0 + v * rr
+		var d2 := p0 - u * rr
+		var d3 := p0 - v * rr
+		var d_ring := [d0, d1, d2, d3]
+		for i in 4:
+			_dbg_bones_imm.surface_set_color(root_col); _dbg_bones_imm.surface_add_vertex(d_ring[i])
+			_dbg_bones_imm.surface_set_color(root_col); _dbg_bones_imm.surface_add_vertex(d_ring[(i + 1) % 4])
 
 
 func _draw_tapered_capsule_wire(wa: Vector3, wb: Vector3, ra: float, rb: float, col: Color) -> void:

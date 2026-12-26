@@ -626,6 +626,167 @@ def build_inner_body_texture(slug: str, vrm_path: Path, vivi_vrm_path: Path, out
     print(f"INNER_TEX {slug}: H={H:.3f} bx={bx:.3f} by={by:.3f} waist={waist_n:.3f} crotch={crotch_n:.3f} navel={navel_n:.3f} cloth_px={(cloth_mask>0.5).sum()}")
 
 
+def build_shino_hair_textures(vrm_path: Path, out_scalp_png: Path, out_cards_png: Path) -> None:
+    """Seal HairBack_00_HAIR transparent bald cutouts above the natural forehead hairline
+    and apply smooth matched root AO shading to both scalp cap and Hair_00_HAIR_01 cards.
+    """
+    import numpy as np
+    from PIL import Image, ImageFilter
+
+    S = 1024
+    g, bdata = parse_glb_json(vrm_path)
+    mats = g.get("materials", [])
+    hb_mat_ids = {i for i, m in enumerate(mats) if "hairback" in m.get("name", "").lower()}
+    eye_mat_ids = {i for i, m in enumerate(mats) if "eyeiris" in m.get("name", "").lower()}
+    face_mat_ids = {i for i, m in enumerate(mats) if "face_00_skin" in m.get("name", "").lower()}
+
+    min_y = 1e9
+    eye_zs = []
+    face_zs = []
+    hb_pos = hb_uv = hb_idx = None
+    for mesh in g.get("meshes", []):
+        for p in mesh.get("primitives", []):
+            attrs = p.get("attributes", {})
+            if "POSITION" not in attrs:
+                continue
+            pos_m = _read_glb_accessor_np(g, bdata, attrs["POSITION"]).astype(np.float32)
+            if pos_m.size:
+                min_y = min(min_y, float(pos_m[:, 1].min()))
+            mi = p.get("material")
+            if mi in eye_mat_ids:
+                eye_zs.extend(pos_m[:, 2].tolist())
+            elif mi in face_mat_ids:
+                face_zs.extend(pos_m[:, 2].tolist())
+            elif mi in hb_mat_ids and hb_pos is None:
+                hb_pos = pos_m
+                hb_uv = _read_glb_accessor_np(g, bdata, attrs["TEXCOORD_0"]).astype(np.float32)
+                hb_idx = _read_glb_accessor_np(g, bdata, p["indices"]).ravel().reshape(-1, 3)
+
+    if hb_pos is None or hb_uv is None or hb_idx is None:
+        raise RuntimeError(f"HairBack_00_HAIR primitive not found in {vrm_path}")
+    if not math.isfinite(min_y):
+        min_y = 0.0
+    z_mid = float((min(face_zs) + max(face_zs)) * 0.5) if face_zs else 0.0
+    eye_z_mean = float(np.mean(eye_zs)) if eye_zs else (z_mid - 0.05)
+    face_z_mean = float(np.mean(face_zs)) if face_zs else z_mid
+    z_front_sign = -1.0 if eye_z_mean < face_z_mean else 1.0
+
+    # Grounded 3D coordinates (y_g matches Godot height, z_f > 0 is front/forehead)
+    pos_g = np.stack([hb_pos[:, 0], hb_pos[:, 1] - min_y, (hb_pos[:, 2] - z_mid) * z_front_sign], axis=1).astype(np.float32)
+
+    pos_map = np.zeros((S, S, 3), dtype=np.float32)
+    valid = np.zeros((S, S), dtype=bool)
+    for tri in hb_idx:
+        u0, v0 = hb_uv[tri[0], 0] * (S - 1), hb_uv[tri[0], 1] * (S - 1)
+        u1, v1 = hb_uv[tri[1], 0] * (S - 1), hb_uv[tri[1], 1] * (S - 1)
+        u2, v2 = hb_uv[tri[2], 0] * (S - 1), hb_uv[tri[2], 1] * (S - 1)
+        x0 = max(0, int(math.floor(min(u0, u1, u2))))
+        x1 = min(S - 1, int(math.ceil(max(u0, u1, u2))))
+        y0 = max(0, int(math.floor(min(v0, v1, v2))))
+        y1 = min(S - 1, int(math.ceil(max(v0, v1, v2))))
+        if x1 < x0 or y1 < y0:
+            continue
+        denom = (v1 - v2) * (u0 - u2) + (u2 - u1) * (v0 - v2)
+        if abs(denom) < 1e-6:
+            continue
+        xs = np.arange(x0, x1 + 1, dtype=np.float32)[None, :]
+        ys = np.arange(y0, y1 + 1, dtype=np.float32)[:, None]
+        l0 = ((v1 - v2) * (xs - u2) + (u2 - u1) * (ys - v2)) / denom
+        l1 = ((v2 - v0) * (xs - u2) + (u0 - u2) * (ys - v2)) / denom
+        l2 = 1.0 - l0 - l1
+        inside = (l0 >= -0.02) & (l1 >= -0.02) & (l2 >= -0.02)
+        if not inside.any():
+            continue
+        interp = l0[:, :, None] * pos_g[tri[0]] + l1[:, :, None] * pos_g[tri[1]] + l2[:, :, None] * pos_g[tri[2]]
+        sub_p = pos_map[y0 : y1 + 1, x0 : x1 + 1]
+        sub_v = valid[y0 : y1 + 1, x0 : x1 + 1]
+        sub_p[inside] = interp[inside]
+        sub_v[inside] = True
+
+    # 4-pixel border dilation in pure numpy to eliminate seam/mipmap bleed
+    pos_d = pos_map.copy()
+    val_d = valid.copy()
+    for _ in range(4):
+        src_p = pos_d.copy()
+        src_v = val_d.copy()
+        for dy, dx in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+            sh_v = np.roll(np.roll(src_v, dy, axis=0), dx, axis=1)
+            sh_p = np.roll(np.roll(src_p, dy, axis=0), dx, axis=1)
+            if dy == -1:
+                sh_v[-1, :] = False
+            elif dy == 1:
+                sh_v[0, :] = False
+            if dx == -1:
+                sh_v[:, -1] = False
+            elif dx == 1:
+                sh_v[:, 0] = False
+            fill = (~val_d) & sh_v
+            if fill.any():
+                pos_d[fill] = sh_p[fill]
+                val_d[fill] = True
+
+    hb_rgba = _extract_vrm_material_image(vrm_path, "hairback_00_hair").resize((S, S), Image.Resampling.LANCZOS)
+    hb_arr = np.array(hb_rgba, dtype=np.float32)
+    orig_rgb = hb_arr[:, :, :3].copy()
+    orig_a = hb_arr[:, :, 3].copy()
+    opaque_before = float((orig_a[valid] >= 128).mean() * 100.0) if valid.any() else 0.0
+
+    px = pos_d[:, :, 0]
+    py = pos_d[:, :, 1]
+    pz = pos_d[:, :, 2]
+    ax = np.abs(px)
+    az = np.arctan2(px, np.maximum(0.01, pz))
+    az_full = np.arctan2(px, pz)
+
+    # Natural forehead hairline well above eyebrows (FaceBrow max y ~ 1.533m)
+    wisp = 0.0045 * (0.5 + 0.5 * np.sin(az * 34.0)) * (0.6 + 0.4 * np.cos(az * 71.0 + 0.7))
+    y_hl = 1.556 - 0.022 * np.clip((ax / 0.075) ** 2, 0.0, 1.3) - wisp
+    front_cov = _smoothstep(y_hl - 0.004, y_hl + 0.004, py)
+    temple_cov = _smoothstep(0.056, 0.068, ax) * _smoothstep(1.462, 1.474, py) * _smoothstep(0.068, 0.048, pz)
+    back_cov = _smoothstep(0.032, 0.008, pz) * _smoothstep(1.394, 1.404, py)
+    crown_cov = _smoothstep(1.560, 1.572, py)
+    seal_mask = np.clip(np.maximum.reduce([front_cov, temple_cov, back_cov, crown_cov]), 0.0, 1.0) * val_d
+    # Feather alpha edge 1px for crisp anti-aliased hairline under MASK/CLIP
+    seal_soft = np.array(Image.fromarray(np.uint8(seal_mask * 255.0)).filter(ImageFilter.GaussianBlur(0.8)), dtype=np.float32) / 255.0
+    seal_soft = np.where(val_d, np.maximum(seal_mask, seal_soft), 0.0)
+
+    new_a = np.maximum(orig_a, seal_soft * 255.0)
+    opaque_px = orig_rgb[orig_a >= 200]
+    orig_med = np.median(opaque_px, axis=0) if len(opaque_px) >= 20 else np.array([163.0, 163.0, 163.0], dtype=np.float32)
+    strand_tex = 1.0 + 0.07 * np.sin(az_full * 85.0) + 0.04 * np.cos(az_full * 190.0)
+    root_ao = 0.76 + 0.10 * _smoothstep(1.56, 1.625, py)
+    synth_rgb = np.clip(orig_med[None, None, :] * (strand_tex * root_ao)[:, :, None], 0.0, 255.0)
+
+    fill_w = np.clip((new_a - orig_a) / 255.0, 0.0, 1.0)[:, :, None]
+    out_rgb = orig_rgb * (1.0 - fill_w) + synth_rgb * fill_w
+    # Gently darken existing opaque HairBack pixels to match root AO seamlessly
+    exist_w = np.clip(orig_a / 255.0, 0.0, 1.0)[:, :, None] * (1.0 - fill_w)
+    out_rgb = out_rgb * (1.0 - exist_w) + (orig_rgb * 0.86) * exist_w
+
+    # Propagate sealed color slightly into transparent margin so mipmaps have no dark halo
+    out_rgba = np.dstack([np.clip(np.round(out_rgb), 0, 255).astype(np.uint8), np.clip(np.round(new_a), 0, 255).astype(np.uint8)])
+    scalp_im = Image.fromarray(out_rgba, mode="RGBA")
+    out_scalp_png.parent.mkdir(parents=True, exist_ok=True)
+    QA_DIR.mkdir(parents=True, exist_ok=True)
+    scalp_im.save(out_scalp_png)
+    scalp_im.resize((512, 512), Image.Resampling.LANCZOS).save(QA_DIR / "shino_hairback_scalp.png")
+    opaque_after = float((new_a[valid] >= 128).mean() * 100.0) if valid.any() else 0.0
+
+    # Hair cards texture: solid opaque alpha + smooth root AO depth gradient (v=0..0.20)
+    cards_rgba = _extract_vrm_material_image(vrm_path, "hair_00_hair_01").convert("RGBA")
+    c_arr = np.array(cards_rgba, dtype=np.float32)
+    ch, cw = c_arr.shape[:2]
+    vv = (np.arange(ch, dtype=np.float32) / max(1, ch - 1))[:, None]
+    ao_mul = (0.72 + 0.28 * _smoothstep(0.00, 0.20, vv))[:, :, None]
+    c_rgb = np.clip(np.round(c_arr[:, :, :3] * ao_mul), 0, 255).astype(np.uint8)
+    c_a = np.full((ch, cw), 255, dtype=np.uint8)
+    cards_im = Image.fromarray(np.dstack([c_rgb, c_a]), mode="RGBA")
+    cards_im.save(out_cards_png)
+    cards_im.resize((256, 512), Image.Resampling.LANCZOS).save(QA_DIR / "shino_hair_cards_root.png")
+    root_lum = float(c_rgb[: int(ch * 0.12)].mean())
+    print(f"SHINO_HAIR_TEX: scalp_opaque_before={opaque_before:.1f}% scalp_opaque_after={opaque_after:.1f}% cards_root_mean_lum={root_lum:.1f}")
+
+
 def blender_worker(slug: str) -> None:
     import bpy
     import numpy as np
@@ -749,8 +910,280 @@ def blender_worker(slug: str) -> None:
         if bname not in arm.data.bones:
             print(f"WARN {slug}: missing bone {canon} -> {bname}")
 
-    # Collect original hair & skirt chains, snapshot vertex weights & skirt BVH BEFORE editing bones
+    # Shino Hair Root-to-Scalp Modeling Fix: run BEFORE BVH/SimMesh/bones/skinning
     from mathutils.bvhtree import BVHTree
+
+    shino_hair_obj = None
+    shino_root_t_by_vert: dict[int, float] = {}
+    if slug == "shino":
+        body_obj_hr = next((o for o in meshes if "body" in o.name.lower()), None)
+        face_obj_hr = next((o for o in meshes if "face" in o.name.lower()), None)
+        shino_hair_obj = next(
+            (
+                o for o in meshes
+                if any(s.material and "hair_00_hair_01" in s.material.name.lower() for s in o.material_slots)
+            ),
+            None,
+        )
+        cran_c = Vector((head_world.x, head_world.y - 0.005, head_world.z + 0.070))
+
+        # 1) Enforce HairBack_00_HAIR clearance >= +1.8mm over Face_00_SKIN to prevent hairline Z-fighting
+        if body_obj_hr is not None and face_obj_hr is not None:
+            fmw = face_obj_hr.matrix_world
+            f_idxs = {
+                i for i, s in enumerate(face_obj_hr.material_slots)
+                if s.material and "face_00_skin" in s.material.name.lower()
+            }
+            f_verts = [fmw @ v.co for v in face_obj_hr.data.vertices]
+            f_polys = [tuple(p.vertices) for p in face_obj_hr.data.polygons if p.material_index in f_idxs]
+            hb_idxs = {
+                i for i, s in enumerate(body_obj_hr.material_slots)
+                if s.material and "hairback" in s.material.name.lower()
+            }
+            if f_polys and hb_idxs:
+                face_bvh = BVHTree.FromPolygons(f_verts, f_polys)
+                bmw = body_obj_hr.matrix_world
+                bmw_inv = bmw.inverted()
+                hb_vset = set()
+                for p in body_obj_hr.data.polygons:
+                    if p.material_index in hb_idxs:
+                        hb_vset.update(p.vertices)
+                hb_pushed = 0
+                hb_max_push = 0.0
+                for vi in hb_vset:
+                    wv = bmw @ body_obj_hr.data.vertices[vi].co
+                    if wv.z < 1.455:
+                        continue
+                    hit_loc, _hn, _hi, dist = face_bvh.find_nearest(wv)
+                    if hit_loc is None or dist >= 0.015:
+                        continue
+                    rad = wv - cran_c
+                    if rad.length < 1e-5:
+                        continue
+                    rad.normalize()
+                    cl = (wv - hit_loc).dot(rad)
+                    if cl < 0.0018:
+                        shift = min(0.004, 0.0018 - cl)
+                        body_obj_hr.data.vertices[vi].co = bmw_inv @ (wv + rad * shift)
+                        hb_pushed += 1
+                        hb_max_push = max(hb_max_push, shift)
+                if hb_pushed:
+                    body_obj_hr.data.update()
+                print(f"SHINO_HAIR_SCALP_CLR: pushed={hb_pushed} max_push_mm={hb_max_push*1000:.2f}")
+
+        # 2) Ground ALL 31 F00_000_Hair_00_HAIR_01 welded islands onto HairBack scalp dome (skip HAIR_02 clip!)
+        if body_obj_hr is not None and shino_hair_obj is not None:
+            bmw = body_obj_hr.matrix_world
+            hb_idxs = {
+                i for i, s in enumerate(body_obj_hr.material_slots)
+                if s.material and "hairback" in s.material.name.lower()
+            }
+            hb_verts = [bmw @ v.co for v in body_obj_hr.data.vertices]
+            hb_polys = [tuple(p.vertices) for p in body_obj_hr.data.polygons if p.material_index in hb_idxs]
+            if hb_polys:
+                scalp_bvh = BVHTree.FromPolygons(hb_verts, hb_polys)
+                hmw = shino_hair_obj.matrix_world
+                hmw_inv = hmw.inverted()
+                h01_idxs = {
+                    i for i, s in enumerate(shino_hair_obj.material_slots)
+                    if s.material and "hair_00_hair_01" in s.material.name.lower()
+                }
+                h02_idxs = {
+                    i for i, s in enumerate(shino_hair_obj.material_slots)
+                    if s.material and "hair_00_hair_02" in s.material.name.lower()
+                }
+                h02_vset = {
+                    vi for p in shino_hair_obj.data.polygons
+                    if p.material_index in h02_idxs
+                    for vi in p.vertices
+                }
+                h01_polys = [
+                    tuple(p.vertices) for p in shino_hair_obj.data.polygons
+                    if p.material_index in h01_idxs and not any(vi in h02_vset for vi in p.vertices)
+                ]
+                h01_vset = {vi for vs in h01_polys for vi in vs}
+                uv_layer = shino_hair_obj.data.uv_layers.active.data if shino_hair_obj.data.uv_layers.active else None
+
+                # Compute per-vertex mean Blender UV v (1.0=top/root, 0.0=bottom/tip)
+                v_sum_uv = {vi: 0.0 for vi in h01_vset}
+                v_cnt_uv = {vi: 0 for vi in h01_vset}
+                if uv_layer is not None:
+                    for p in shino_hair_obj.data.polygons:
+                        if p.material_index not in h01_idxs:
+                            continue
+                        for li in p.loop_indices:
+                            vi = shino_hair_obj.data.loops[li].vertex_index
+                            if vi in v_sum_uv:
+                                v_sum_uv[vi] += float(uv_layer[li].uv.y)
+                                v_cnt_uv[vi] += 1
+                v_bl_map = {vi: (v_sum_uv[vi] / v_cnt_uv[vi] if v_cnt_uv[vi] else 0.5) for vi in h01_vset}
+
+                # Weld by 0.1mm quantized 3D position
+                world_co = {vi: (hmw @ shino_hair_obj.data.vertices[vi].co).copy() for vi in h01_vset}
+                key_to_uid: dict[tuple[int, int, int], int] = {}
+                u_to_orig: list[list[int]] = []
+                u_pos: list[Vector] = []
+                vi_to_u: dict[int, int] = {}
+                for vi in sorted(h01_vset):
+                    wv = world_co[vi]
+                    key = (int(round(wv.x * 10000.0)), int(round(wv.y * 10000.0)), int(round(wv.z * 10000.0)))
+                    uid = key_to_uid.get(key)
+                    if uid is None:
+                        uid = len(u_pos)
+                        key_to_uid[key] = uid
+                        u_pos.append(wv.copy())
+                        u_to_orig.append([])
+                    vi_to_u[vi] = uid
+                    u_to_orig[uid].append(vi)
+
+                u_vbl = [
+                    sum(v_bl_map[vi] for vi in ovis) / max(1, len(ovis))
+                    for ovis in u_to_orig
+                ]
+                n_u = len(u_pos)
+                adj_u: list[set[int]] = [set() for _ in range(n_u)]
+                for vs in h01_polys:
+                    us = [vi_to_u[vi] for vi in vs]
+                    for k in range(len(us)):
+                        a, b = us[k], us[(k + 1) % len(us)]
+                        if a != b:
+                            adj_u[a].add(b)
+                            adj_u[b].add(a)
+
+                seen_u = [False] * n_u
+                comps_u: list[list[int]] = []
+                for u0 in range(n_u):
+                    if seen_u[u0]:
+                        continue
+                    comp = []
+                    stk = [u0]
+                    seen_u[u0] = True
+                    while stk:
+                        cur = stk.pop()
+                        comp.append(cur)
+                        for nb in adj_u[cur]:
+                            if not seen_u[nb]:
+                                seen_u[nb] = True
+                                stk.append(nb)
+                    comps_u.append(comp)
+
+                before_max_d = 0.0
+                after_min_d = 1e9
+                after_max_d = 0.0
+                moved_u = 0
+                grounded_orig_vs: set[int] = set()
+                new_u_pos = [p.copy() for p in u_pos]
+                for comp in comps_u:
+                    v_min_c = min(u_vbl[u] for u in comp)
+                    v_max_c = max(u_vbl[u] for u in comp)
+                    span_v = max(1e-4, v_max_c - v_min_c)
+                    t_root_u = {u: max(0.0, min(1.0, (v_max_c - u_vbl[u]) / span_v)) for u in comp}
+                    lo_z = [u_pos[u].z for u in comp if t_root_u[u] < 0.15]
+                    hi_z = [u_pos[u].z for u in comp if t_root_u[u] > 0.85]
+                    if lo_z and hi_z and (sum(lo_z) / len(lo_z)) < (sum(hi_z) / len(hi_z)):
+                        t_root_u = {u: 1.0 - t_root_u[u] for u in comp}
+
+                    # Precompute scalp projections for root/upper zone t_root <= 0.32
+                    proj_u: dict[int, tuple[Vector, Vector, float]] = {}
+                    for u in comp:
+                        tr = t_root_u[u]
+                        if tr <= 0.32:
+                            hit_loc, hit_n, _hi, dist = scalp_bvh.find_nearest(u_pos[u])
+                            if hit_loc is not None and dist is not None:
+                                hn = hit_n.copy() if hit_n is not None else (hit_loc - cran_c).normalized()
+                                if hn.dot(hit_loc - cran_c) < 0.0:
+                                    hn = -hn
+                                if hn.length > 1e-6:
+                                    hn.normalize()
+                                proj_u[u] = (hit_loc.copy(), hn, float(dist))
+                                if tr <= 0.08:
+                                    before_max_d = max(before_max_d, float(dist))
+
+                    for u in comp:
+                        tr = t_root_u[u]
+                        for vi in u_to_orig[u]:
+                            shino_root_t_by_vert[vi] = tr
+                        if tr > 0.30 or u not in proj_u:
+                            continue
+                        hit_loc, hn, dist = proj_u[u]
+                        wv = u_pos[u]
+                        if tr <= 0.06:
+                            target = hit_loc - hn * 0.0015
+                            w_blend = 1.0
+                            for vi in u_to_orig[u]:
+                                grounded_orig_vs.add(vi)
+                        else:
+                            if tr <= 0.08:
+                                for vi in u_to_orig[u]:
+                                    grounded_orig_vs.add(vi)
+                            ring_ds = [
+                                proj_u[nb][2]
+                                for nb in comp
+                                if nb in proj_u and abs(t_root_u[nb] - tr) <= 0.035
+                            ]
+                            med_d = float(np.median(ring_ds)) if ring_ds else dist
+                            is_inner = dist <= med_d + 0.0005
+                            if is_inner:
+                                w_blend = 1.0 - float(_smoothstep(0.06, 0.30, tr))
+                                target_off = -0.0015 + 0.0035 * ((tr - 0.06) / 0.24)
+                                target = hit_loc + hn * target_off
+                            else:
+                                w_blend = 1.0 - float(_smoothstep(0.06, 0.22, tr))
+                                arch_r = -0.0015 + 0.012 * ((tr - 0.06) / 0.16)
+                                target = hit_loc + hn * min(dist, arch_r)
+                        delta = target - wv
+                        if delta.length > 0.032:
+                            target = wv + delta.normalized() * 0.032
+                        nwv = wv.lerp(target, w_blend)
+                        if wv.z >= 1.545 and nwv.z < 1.540:
+                            nwv.z = 1.540
+                        if (nwv - wv).length > 1e-5:
+                            new_u_pos[u] = nwv
+                            moved_u += 1
+
+                for u in range(n_u):
+                    if new_u_pos[u] != u_pos[u]:
+                        lco = hmw_inv @ new_u_pos[u]
+                        for vi in u_to_orig[u]:
+                            shino_hair_obj.data.vertices[vi].co = lco.copy()
+                if uv_layer is not None and grounded_orig_vs:
+                    for p in shino_hair_obj.data.polygons:
+                        if p.material_index not in h01_idxs:
+                            continue
+                        for li in p.loop_indices:
+                            vi = shino_hair_obj.data.loops[li].vertex_index
+                            if vi in grounded_orig_vs and uv_layer[li].uv.y < 0.92:
+                                uv_layer[li].uv.y = 0.92
+                shino_hair_obj.data.update()
+
+                # Re-measure root cap distances after grounding
+                worst_info = ""
+                for ci_chk, comp in enumerate(comps_u):
+                    v_min_c = min(u_vbl[u] for u in comp)
+                    v_max_c = max(u_vbl[u] for u in comp)
+                    span_v = max(1e-4, v_max_c - v_min_c)
+                    t_root_u = {u: max(0.0, min(1.0, (v_max_c - u_vbl[u]) / span_v)) for u in comp}
+                    lo_z = [new_u_pos[u].z for u in comp if t_root_u[u] < 0.15]
+                    hi_z = [new_u_pos[u].z for u in comp if t_root_u[u] > 0.85]
+                    if lo_z and hi_z and (sum(lo_z) / len(lo_z)) < (sum(hi_z) / len(hi_z)):
+                        t_root_u = {u: 1.0 - t_root_u[u] for u in comp}
+                    for u in comp:
+                        if t_root_u[u] <= 0.08:
+                            _hl, _hn, _hi, d_after = scalp_bvh.find_nearest(new_u_pos[u])
+                            if d_after is not None:
+                                after_min_d = min(after_min_d, float(d_after))
+                                if float(d_after) > after_max_d:
+                                    after_max_d = float(d_after)
+                                    worst_info = f"isl={ci_chk} u={u} tr={t_root_u[u]:.3f} old_z={u_pos[u].z:.3f} new_z={new_u_pos[u].z:.3f} moved={(new_u_pos[u]-u_pos[u]).length*1000:.2f}mm lo_z={sum(lo_z)/len(lo_z):.3f} hi_z={sum(hi_z)/len(hi_z):.3f}"
+                if after_min_d > 1e8:
+                    after_min_d = 0.0
+                print(
+                    f"SHINO_HAIR_ROOT_GROUND: islands={len(comps_u)} moved={moved_u} "
+                    f"before_max_mm={before_max_d*1000:.2f} after_min_mm={after_min_d*1000:.2f} after_max_mm={after_max_d*1000:.2f} worst=[{worst_info}]"
+                )
+                assert after_max_d <= 0.006, f"Shino hair root grounding exceeded 6mm: {after_max_d*1000:.2f}mm"
+
+    # Collect original hair & skirt chains, snapshot vertex weights & skirt BVH BEFORE editing bones
 
     def _catmull_rom_resample(ctrl: list[Vector], n_segs: int) -> list[Vector]:
         if len(ctrl) < 2:
@@ -1386,6 +1819,16 @@ def blender_worker(slug: str) -> None:
 
         for ci in range(skirt_n_cols):
             nc = (ci + 1) % skirt_n_cols
+            for ri in range(skirt_n_rows - 1):
+                z_cur = (skirt_rail_pts[ci][ri].z + skirt_rail_pts[nc][ri].z) * 0.5
+                z_nxt = (skirt_rail_pts[ci][ri + 1].z + skirt_rail_pts[nc][ri + 1].z) * 0.5
+                if z_nxt >= z_cur - 0.010:
+                    drop = (z_nxt - (z_cur - 0.012))
+                    skirt_rail_pts[ci][ri + 1].z -= drop
+                    skirt_rail_pts[nc][ri + 1].z -= drop
+
+        for ci in range(skirt_n_cols):
+            nc = (ci + 1) % skirt_n_cols
             b_pts = [(skirt_rail_pts[ci][ri] + skirt_rail_pts[nc][ri]) * 0.5 for ri in range(skirt_n_rows)]
             skirt_bone_pts.append(b_pts)
             skirt_cols_bones.append([f"EzSkirt_{ci:02d}_{ri:02d}" for ri in range(skirt_n_bones)])
@@ -1793,6 +2236,31 @@ def blender_worker(slug: str) -> None:
     bpy.ops.object.mode_set(mode="OBJECT")
     bpy.context.view_layer.update()
 
+    # Audit every skirt bone chain: parent continuity, zero gaps, strictly downward direction
+    if skirt_cols_bones:
+        max_dz = -1e9
+        bad_dir = 0
+        bad_par = 0
+        for ci, col_bns in enumerate(skirt_cols_bones):
+            prev_tail = None
+            for ri, bn in enumerate(col_bns):
+                b = arm.data.bones[bn]
+                exp_par = "J_Bip_C_Hips" if ri == 0 else col_bns[ri - 1]
+                if b.parent is None or b.parent.name != exp_par:
+                    bad_par += 1
+                hw = arm.matrix_world @ b.head_local
+                tw = arm.matrix_world @ b.tail_local
+                if prev_tail is not None and (hw - prev_tail).length >= 0.0005:
+                    raise RuntimeError(f"Skirt bone gap on {slug} {bn}: {(hw - prev_tail).length*1000:.3f}mm")
+                dz = tw.z - hw.z
+                max_dz = max(max_dz, dz)
+                local_y_z = (arm.matrix_world.to_3x3() @ b.matrix_local.to_3x3().col[1]).normalized().z
+                if dz >= -0.008 or local_y_z >= -0.5:
+                    bad_dir += 1
+                prev_tail = tw
+        assert bad_par == 0 and bad_dir == 0, f"Skirt chain check failed on {slug}: bad_par={bad_par} bad_dir={bad_dir} max_dz={max_dz*1000:.1f}mm"
+        print(f"SKIRT_CHAINS {slug}: cols={len(skirt_cols_bones)} bones={sum(len(c) for c in skirt_cols_bones)} max_dz_mm={max_dz*1000:.1f} bad_dir={bad_dir} bad_par={bad_par}")
+
     # Re-skin hair, skirt, and Shino extra ring parts cleanly
     all_new_hair_bones = [bn for rec in hair_recs for bn in rec["bones"]]
     all_new_skirt_bones = [bn for col in skirt_cols_bones for bn in col]
@@ -1877,10 +2345,20 @@ def blender_worker(slug: str) -> None:
 
             for vi, (wv, orig_w) in uniq_v.items():
                 if (wv - pts[0]).dot(root_dir) <= 0.0 and orig_w <= 0.01:
+                    if slug == "shino" and obj is shino_hair_obj and vi in shino_root_t_by_vert and shino_root_t_by_vert[vi] <= 0.22:
+                        hair_override_verts[vi] = 0.0
+                        add_weights.setdefault(vi, {})
                     continue
                 u = _project_chain_u(wv, pts)
                 t_mob = float(_smoothstep(0.0, 0.75, u))
                 w_hair = max(orig_w, t_mob) if orig_w > 0.01 else t_mob
+                if slug == "shino" and obj is shino_hair_obj and vi in shino_root_t_by_vert:
+                    rt = shino_root_t_by_vert[vi]
+                    w_hair *= float(_smoothstep(0.08, 0.22, rt))
+                    if w_hair <= 0.01:
+                        hair_override_verts[vi] = 0.0
+                        add_weights.setdefault(vi, {})
+                        continue
                 if w_hair <= 0.01:
                     continue
                 w_hair = min(1.0, w_hair)
@@ -2579,6 +3057,41 @@ def blender_worker(slug: str) -> None:
                         nt.links.remove(lk)
                     bsdf.inputs["Alpha"].default_value = 1.0
 
+    # Shino: pack sealed HairBack scalp cap texture & root-AO Hair_00_HAIR_01 texture
+    if slug == "shino":
+        scalp_png = WORK_DIR / "shino_hairback_scalp.png"
+        cards_png = WORK_DIR / "shino_hair_cards_root.png"
+        if scalp_png.is_file():
+            scalp_img = bpy.data.images.load(str(scalp_png), check_existing=False)
+            scalp_img.pack()
+            for mat in bpy.data.materials:
+                if "hairback" in mat.name.lower() and mat.use_nodes:
+                    if hasattr(mat, "blend_method"):
+                        mat.blend_method = "CLIP"
+                    if hasattr(mat, "alpha_threshold"):
+                        mat.alpha_threshold = 0.5
+                    nt = mat.node_tree
+                    tex_n = next((n for n in nt.nodes if n.type == "TEX_IMAGE"), None)
+                    bsdf = next((n for n in nt.nodes if n.type == "BSDF_PRINCIPLED"), None)
+                    if tex_n is not None:
+                        tex_n.image = scalp_img
+                        if bsdf is not None and "Alpha" in bsdf.inputs and not bsdf.inputs["Alpha"].is_linked:
+                            nt.links.new(tex_n.outputs["Alpha"], bsdf.inputs["Alpha"])
+        if cards_png.is_file():
+            cards_img = bpy.data.images.load(str(cards_png), check_existing=False)
+            cards_img.pack()
+            for mat in bpy.data.materials:
+                if "hair_00_hair_01" in mat.name.lower() and mat.use_nodes:
+                    nt = mat.node_tree
+                    tex_n = next((n for n in nt.nodes if n.type == "TEX_IMAGE"), None)
+                    bsdf = next((n for n in nt.nodes if n.type == "BSDF_PRINCIPLED"), None)
+                    if tex_n is not None:
+                        tex_n.image = cards_img
+                    if bsdf is not None and "Alpha" in bsdf.inputs:
+                        for lk in list(bsdf.inputs["Alpha"].links):
+                            nt.links.remove(lk)
+                        bsdf.inputs["Alpha"].default_value = 1.0
+
     # 3D Body Clearance Guard: push covered torso/pelvis Body_00_SKIN vertices smoothly inward
     # where signed clearance to outer cloth (Tops/Bottoms) is < 3.6mm so intact clothes never poke.
     from mathutils.bvhtree import BVHTree
@@ -2959,6 +3472,12 @@ def main() -> int:
         slug = entry["slug"]
         out_png = WORK_DIR / f"{slug}_body_inner.png"
         build_inner_body_texture(slug, RAW_DIR / f"{slug}.vrm", vivi_vrm, out_png)
+        if slug == "shino":
+            build_shino_hair_textures(
+                RAW_DIR / "shino.vrm",
+                WORK_DIR / "shino_hairback_scalp.png",
+                WORK_DIR / "shino_hair_cards_root.png",
+            )
 
     # Run Blender headless worker per character (WindowStyle Hidden on Windows via creationflags)
     cf = subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0
@@ -2983,7 +3502,7 @@ def main() -> int:
             print("STDERR:", res.stderr[-2000:])
             raise RuntimeError(f"Blender worker failed for {slug} (rc={res.returncode})")
         for line in res.stdout.splitlines():
-            if line.startswith(("BLENDER_OK", "WARN", "CLEARANCE_GUARD", "VITA_BODYSUIT", "REST_PEN", "HAIR_ROOTS", "TOPHEM", "SLEEVE")):
+            if line.startswith(("BLENDER_OK", "WARN", "CLEARANCE_GUARD", "VITA_BODYSUIT", "REST_PEN", "HAIR_ROOTS", "TOPHEM", "SLEEVE", "SKIRT_CHAINS", "SHINO_HAIR_")):
                 print(" ", line)
 
         # Optimize GLB textures for instant web/mobile loading (face/eye 1024px, body/cloth/hair 512px)
