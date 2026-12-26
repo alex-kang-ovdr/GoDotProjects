@@ -8,8 +8,10 @@ const EzClothSim := preload("res://addons/playforge_material_mmd/runtime/mmd_ezc
 const ClothTools := preload("res://cartoon_lab/cartoon_lab_cloth_tools.gd")
 const ModelLod := preload("res://cartoon_lab/cartoon_lab_model_lod.gd")
 const SHADER_TOON := preload("res://cartoon_lab/cartoon_lab_toon.gdshader")
+const SHADER_TOON_OPAQUE := preload("res://cartoon_lab/cartoon_lab_toon_opaque.gdshader")
 const SHADER_TOON_ALPHA := preload("res://cartoon_lab/cartoon_lab_toon_alpha.gdshader")
 const SHADER_OUTLINE := preload("res://cartoon_lab/cartoon_lab_outline.gdshader")
+const SHADER_OUTLINE_OPAQUE := preload("res://cartoon_lab/cartoon_lab_outline_opaque.gdshader")
 
 const ACTORS := ["shino", "vita", "vivi"]
 const TOOLS := ["suit", "hair", "tie", "pull", "water", "press"]
@@ -537,13 +539,14 @@ func _install_actor(id: String, glb_bytes: PackedByteArray, ez_spec: Dictionary,
 				mi.set_surface_override_material(si, am)
 				continue
 
+			var need_scissor := is_hair or role_str == "cloth" or is_eye
+			var cutoff := 0.35 if is_hair else (0.45 if is_eye else 0.5)
+			var is_opaque_fast := (not need_scissor) and (not is_tear)
 			var sm := ShaderMaterial.new()
-			sm.shader = SHADER_TOON
+			sm.shader = SHADER_TOON_OPAQUE if is_opaque_fast else SHADER_TOON
 			if tex != null:
 				sm.set_shader_parameter("albedo_tex", tex)
 			sm.set_shader_parameter("albedo_color", col)
-			var need_scissor := is_hair or role_str == "cloth" or is_eye
-			var cutoff := 0.35 if is_hair else (0.45 if is_eye else 0.5)
 			sm.set_shader_parameter("is_face_surface", is_face)
 			sm.set_shader_parameter("is_hair_surface", is_hair)
 			sm.set_shader_parameter("is_eye_or_detail", is_eye)
@@ -563,16 +566,17 @@ func _install_actor(id: String, glb_bytes: PackedByteArray, ez_spec: Dictionary,
 
 			if not is_eye:
 				var om := ShaderMaterial.new()
-				om.shader = SHADER_OUTLINE
-				if tex != null:
-					om.set_shader_parameter("albedo_tex", tex)
-				om.set_shader_parameter("albedo_color", col)
-				om.set_shader_parameter("use_alpha_scissor", need_scissor)
-				om.set_shader_parameter("alpha_scissor", cutoff)
+				om.shader = SHADER_OUTLINE_OPAQUE if is_opaque_fast else SHADER_OUTLINE
+				if not is_opaque_fast:
+					if tex != null:
+						om.set_shader_parameter("albedo_tex", tex)
+					om.set_shader_parameter("albedo_color", col)
+					om.set_shader_parameter("use_alpha_scissor", need_scissor)
+					om.set_shader_parameter("alpha_scissor", cutoff)
+					om.set_shader_parameter("tearable", is_tear)
 				om.set_shader_parameter("outline_width_m", 0.0014 if (is_face or is_skin) else 0.0019)
 				om.set_shader_parameter("outline_color", Color(0.18, 0.11, 0.11) if (is_skin or is_face) else Color(0.08, 0.06, 0.10))
 				om.set_shader_parameter("has_custom_rest", true)
-				om.set_shader_parameter("tearable", is_tear)
 				sm.next_pass = om
 				_outline_mats.append(om)
 				_mat_outlines[sm] = om
@@ -590,6 +594,7 @@ func _install_actor(id: String, glb_bytes: PackedByteArray, ez_spec: Dictionary,
 	if _ez_sim.setup(_model_root, ez_spec):
 		_ez_sim.apply_config({
 			"enabled": true,
+			"useNativeSolver": true,
 			"motionMode": MOTION_MODES[_motion_idx]["id"],
 			"armRelaxDeg": 64.0,
 			"gravityDir": _gravity_dir,
@@ -1407,14 +1412,20 @@ func _update_facial_expressions(dt: float) -> void:
 		}
 		var n_bs := _face_weights.size()
 		if EYE_CLOSE < n_bs:
-			_face_weights[EYE_CLOSE] = blink_v
-			_face_mesh.set_blend_shape_value(EYE_CLOSE, blink_v)
+			var bv := 0.0 if blink_v < 0.002 else blink_v
+			if absf(bv - _face_weights[EYE_CLOSE]) > 0.0005 or (bv == 0.0 and _face_weights[EYE_CLOSE] != 0.0):
+				_face_weights[EYE_CLOSE] = bv
+				_face_mesh.set_blend_shape_value(EYE_CLOSE, bv)
 		for idx in targets.keys():
 			if idx < n_bs:
+				var tgt_v := float(targets[idx])
 				var d_k := damp_lid if (idx == EYE_JOY or idx == EYE_CLOSE_L) else damp
-				var w := lerpf(_face_weights[idx], float(targets[idx]), d_k)
-				_face_weights[idx] = w
-				_face_mesh.set_blend_shape_value(idx, w)
+				var w := lerpf(_face_weights[idx], tgt_v, d_k)
+				if tgt_v == 0.0 and absf(w) < 0.002:
+					w = 0.0
+				if absf(w - _face_weights[idx]) > 0.0005 or (w == 0.0 and _face_weights[idx] != 0.0):
+					_face_weights[idx] = w
+					_face_mesh.set_blend_shape_value(idx, w)
 
 	if _skeleton != null and (_eye_l_bi >= 0 or _eye_r_bi >= 0):
 		var gdamp := 1.0 - exp(-dt * 6.5)
@@ -1430,7 +1441,6 @@ func _update_facial_expressions(dt: float) -> void:
 			var ax_r := (_eye_r_rgb.transposed() * Vector3.RIGHT).normalized()
 			var dq_r := Quaternion(ay_r, deg_to_rad(_gaze_yaw)) * Quaternion(ax_r, deg_to_rad(_gaze_pitch))
 			_skeleton.set_bone_pose_rotation(_eye_r_bi, (_eye_r_rest * dq_r).normalized())
-		_skeleton.force_update_all_bone_transforms()
 
 
 func _unhandled_input(event: InputEvent) -> void:

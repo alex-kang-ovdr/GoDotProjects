@@ -195,6 +195,7 @@ func get_stats() -> Dictionary:
 		"colliderTapered": int(_collider_counts["tapered"]),
 		"groundPlane": _ground_enabled,
 		"lastSolveUs": _last_solve_us,
+		"nativeSolver": _use_native_solver and _native_available(),
 	}
 	for part_id: String in PART_ANCHORS.merged(_parts):
 		var part: Dictionary = _parts.get(part_id, {})
@@ -234,6 +235,12 @@ func get_applied_config() -> Dictionary:
 
 
 var _quality_tier := "high"
+var _use_native_solver := false
+var _native_fallback_warned := false
+var _native_driver_bones := PackedInt32Array()
+var _native_csets := {}
+var _native_capsule_indices := {}
+var _native_head_sph_idx := -1
 
 
 func set_quality_tier(tier: String) -> void:
@@ -931,18 +938,30 @@ func _build_part(part_id: String, sim_mi: MeshInstance3D, prefix: String, anchor
 	if not bool(bone_map.call("configure_segments", part.chains, shared_grid, part_center, follow)):
 		push_error("EzClothBoneMap could not configure %s bone chains" % part_id)
 		return {}
-	# Snapshot LOD0 topology + prepare lazy LOD 1/2 cache
+	# Snapshot LOD0 topology (honoring lodProfiles["0"]) + prepare lazy LOD 1/2 cache
+	var prof0_v: Variant = (_spec.get("lodProfiles", {}) as Dictionary).get("0", {})
+	var prof0: Dictionary = prof0_v if prof0_v is Dictionary else {}
+	var sub0 := mini(int(params.get("substeps", 2)), int(prof0.get("substeps", int(params.get("substeps", 2)))))
+	var it0 := mini(int(params.get("iterations", 3)), int(prof0.get("iterations", int(params.get("iterations", 3)))))
+	var en_bend0 := bool(prof0.get("enableBend", true)) and bool(params.get("enable_bend", true))
+	var edge_col0 := bool(prof0.get("edgeCollide", true))
+	params["substeps"] = sub0
+	params["iterations"] = it0
+	params["enable_bend"] = en_bend0
 	var cm0 := PackedByteArray()
 	cm0.resize(n_verts)
 	cm0.fill(0)
 	part["contact_mask"] = cm0
-	part["edge_collide"] = true
+	part["edge_collide"] = edge_col0
 	part["lod_level"] = 0
 	part["lod0_chains"] = part["chains"]
 	part["lod0_rest_local"] = rest_local
 	part["lod0_pos"] = pos
 	part["lod0_eff_alpha"] = part["eff_alpha"]
 	part["lod0_depth_t"] = depth_t
+	part["native_solver"] = null
+	part["native_dirty_configure"] = true
+	part["native_dirty_update"] = false
 	part["lod0_snapshot"] = {
 		"rest_local": rest_local,
 		"indices": raw_idx,
@@ -962,10 +981,10 @@ func _build_part(part_id: String, sim_mi: MeshInstance3D, prefix: String, anchor
 		"stitch_links": stitch_links,
 		"panel_edges": panel_edges,
 		"backstop_normals": backstop_normals,
-		"substeps": int(params.get("substeps", 2)),
-		"iterations": int(params.get("iterations", 3)),
-		"enable_bend": bool(params.get("enable_bend", true)),
-		"edge_collide": true,
+		"substeps": sub0,
+		"iterations": it0,
+		"enable_bend": en_bend0,
+		"edge_collide": edge_col0,
 		"vert_count": n_verts,
 		"tri_count": raw_idx.size() / 3,
 		"chain_count": chains.size(),
@@ -1273,10 +1292,18 @@ func apply_config(cfg: Dictionary) -> void:
 		if wd.has("elevation_deg"): _wind_el_deg = clampf(float(wd["elevation_deg"]), -60.0, 60.0)
 		if wd.has("gust"): _wind_gust = clampf(float(wd["gust"]), 0.0, 2.0)
 		if wd.has("freq"): _wind_freq = clampf(float(wd["freq"]), 0.2, 16.0)
+	if cfg.has("useNativeSolver"):
+		_use_native_solver = bool(cfg["useNativeSolver"])
+	elif cfg.has("use_native_solver"):
+		_use_native_solver = bool(cfg["use_native_solver"])
 	if cfg.has("globalParams") and cfg["globalParams"] is Dictionary:
 		var gp: Dictionary = cfg["globalParams"]
 		if gp.has("radius_scale"):
-			_radius_scale = clampf(float(gp["radius_scale"]), 0.75, 1.35)
+			var next_rs := clampf(float(gp["radius_scale"]), 0.75, 1.35)
+			if not is_equal_approx(next_rs, _radius_scale):
+				_radius_scale = next_rs
+				if _active:
+					_rebuild_native_colliders()
 	if cfg.has("parts") and cfg["parts"] is Dictionary:
 		var pd_in: Dictionary = cfg["parts"]
 		for pid in _parts:
@@ -1455,6 +1482,7 @@ func _refresh_part_alpha(part: Dictionary) -> void:
 	part["pos"] = positions
 	part["prev"] = previous_positions
 	part["eff_alpha"] = effective
+	part["native_dirty_configure"] = true
 	if int(part.get("lod_level", 0)) == 0:
 		part["lod0_eff_alpha"] = effective
 
@@ -1520,6 +1548,7 @@ func _refresh_spring_settings(part: Dictionary) -> void:
 			values.append(lerpf(lower, upper, _eval_alpha_curve(depth, points, slopes)))
 		samples[key] = values
 	part["applied_param_curve_keys"] = samples.keys()
+	part["native_dirty_update"] = true
 
 	var has_cuts := bool(part.get("has_cuts", false))
 	var cut_verts: PackedByteArray = part.get("cut_verts", PackedByteArray())
@@ -1946,6 +1975,7 @@ func _compute_colliders_rest() -> void:
 		else:
 			var cur_snap := _get_or_build_lod_snapshot(part, int(part.get("lod_level", 0)))
 			part["head_r_rest"] = cur_snap.get("head_r_rest", PackedFloat32Array())
+	_rebuild_native_colliders()
 
 
 func _update_live_colliders(p_rad: float) -> void:
@@ -2019,6 +2049,9 @@ func _step_fixed(dt: float) -> void:
 	_clock += dt
 	_apply_body_motion(_clock)
 	_update_live_colliders(0.0)
+	var use_native := _use_native_solver and _native_available()
+	if use_native:
+		_update_native_colliders()
 
 	var az := deg_to_rad(_wind_az_deg)
 	var el := deg_to_rad(_wind_el_deg)
@@ -2034,7 +2067,6 @@ func _step_fixed(dt: float) -> void:
 		var part: Dictionary = _parts[pid]
 		var pr: Dictionary = part["params"]
 		var p_rad := clampf(float(pr.get("particle_radius", 0.8)), 0.0, 5.0) * 0.01
-		_update_live_colliders(p_rad)
 
 		if not bool(part["enabled"]):
 			part["fresh_pose"] = true
@@ -2059,27 +2091,28 @@ func _step_fixed(dt: float) -> void:
 			part["step_accum"] = maxf(0.0, accum - tick_count * fixed_delta)
 			tick_count = mini(tick_count, max_ticks)
 			for tick in tick_count:
-				_solve_part(part, _live_colliders, grav_base, wind_vec_base, p_rad, fixed_delta)
+				if not (use_native and _solve_part_native(part, grav_base, wind_vec_base, p_rad, fixed_delta)):
+					_solve_part(part, _live_colliders, grav_base, wind_vec_base, p_rad, fixed_delta)
 			if tick_count > 0:
 				if int(part.get("lod_level", 0)) > 0:
 					_reconstruct_lod0_pos(part, anchor_delta)
 				_apply_part_bones(part)
 		else:
 			part["step_accum"] = 0.0
-			_solve_part(part, _live_colliders, grav_base, wind_vec_base, p_rad, scaled_delta)
+			if not (use_native and _solve_part_native(part, grav_base, wind_vec_base, p_rad, scaled_delta)):
+				_solve_part(part, _live_colliders, grav_base, wind_vec_base, p_rad, scaled_delta)
 			if int(part.get("lod_level", 0)) > 0:
 				_reconstruct_lod0_pos(part, anchor_delta)
 			_apply_part_bones(part)
 
 	_skeleton.force_update_all_bone_transforms()
-	_update_live_colliders(0.0)
 	_last_solve_us = Time.get_ticks_usec() - t0_us
 
 
 # Keep each side of a continuous skirt on its original side of a moving
 # thigh. A nearest-point collision alone can push a panel through the leg
 # when a long stride carries the capsule past the previous particle.
-func _skirt_contacts(part: Dictionary, colliders: Array, anchor_delta: Transform3D) -> Array[Vector4]:
+func _skirt_contacts(part: Dictionary, colliders: Array, anchor_delta: Transform3D, p_rad := 0.0) -> Array[Vector4]:
 	var planes: Array[Vector4] = []
 	var rest: PackedVector3Array = part.rest_local
 	var center: Vector3 = part.part_center
@@ -2101,7 +2134,7 @@ func _skirt_contacts(part: Dictionary, colliders: Array, anchor_delta: Transform
 			if v.y > hip.y + 0.02:
 				continue
 			var t := clampf((v.y - hip.y) / axis.y, 0.0, 1.0)
-			var radius := lerpf(c.r0, c.r1, t)
+			var radius := lerpf(c.r0 + p_rad, c.r1 + p_rad, t)
 			# Keep a continuous skirt from folding between the two thigh capsules.
 			# A shared edge must clear the tangent even if both vertices are outside.
 			if part.bridge_thighs and (v.x - center.x) * (hip.x - center.x) >= 0.0:
@@ -2148,11 +2181,11 @@ func _solve_panel_edges(part: Dictionary, colliders: Array, pos: PackedVector3Ar
 		var clamp_head: bool = sphere and part.id == "hair" and c.get("use_head_rest_clamp", false)
 		var p0: Vector3 = c.get("p0", Vector3.ZERO)
 		var p1: Vector3 = c.get("p1", p0)
-		var r0 := float(c.get("r0", 0.0))
-		var r1 := float(c.get("r1", r0))
+		var r0 := float(c.get("r0", 0.0)) + pad
+		var r1 := float(c.get("r1", c.get("r0", 0.0))) + pad
 		var axis := p1 - p0
 		var inv_len := 1.0 / maxf(axis.length_squared(), 1e-8)
-		var half: Vector3 = c.get("half", Vector3.ZERO)
+		var half: Vector3 = (c.get("half", Vector3.ZERO) as Vector3) + Vector3(pad, pad, pad)
 		var xf: Transform3D = c.get("xf", Transform3D.IDENTITY)
 		var inv: Transform3D = c.get("inv_xf", Transform3D.IDENTITY)
 		var region := xf * AABB(-half, 2.0 * half) if box else AABB(p0, Vector3.ZERO).expand(p1).grow(maxf(r0, r1))
@@ -2283,7 +2316,7 @@ func _solve_panel_edges(part: Dictionary, colliders: Array, pos: PackedVector3Ar
 				continue
 			var xf: Transform3D = c.xf
 			var inv: Transform3D = c.inv_xf
-			var half: Vector3 = c.half
+			var half: Vector3 = (c.half as Vector3) + Vector3(pad, pad, pad)
 			for i in pos.size():
 				if pinned[i]:
 					continue
@@ -2442,7 +2475,7 @@ func _solve_part(part: Dictionary, colliders: Array, grav_base: Vector3, wind_ve
 	var skirt_contacts: Array[Vector4] = []
 	var skirt_forward := anchor_delta.basis.z.normalized()
 	if pid_str == "skirt" and part.closed_loop:
-		skirt_contacts = _skirt_contacts(part, colliders, anchor_delta)
+		skirt_contacts = _skirt_contacts(part, colliders, anchor_delta, p_rad)
 	var y_floor := _ground_y + maxf(0.003, p_rad)
 	var contact_mask: PackedByteArray = part["contact_mask"]
 	if contact_mask.size() != n_verts:
@@ -2579,7 +2612,7 @@ func _solve_part(part: Dictionary, colliders: Array, grav_base: Vector3, wind_ve
 				var ct := str(c["type"])
 				if ct == "sphere":
 					var cp0: Vector3 = c["p0"]
-					var r_base := float(c["r0"])
+					var r_base := float(c["r0"]) + p_rad
 					var use_hclamp := bool(c.get("use_head_rest_clamp", false)) and pid_str == "hair"
 					for i in n_verts:
 						if pinned[i] != 0:
@@ -2599,7 +2632,7 @@ func _solve_part(part: Dictionary, colliders: Array, grav_base: Vector3, wind_ve
 				elif ct == "box":
 					var xf_b: Transform3D = c["xf"]
 					var inv_b: Transform3D = c["inv_xf"]
-					var half: Vector3 = c["half"]
+					var half: Vector3 = (c["half"] as Vector3) + Vector3(p_rad, p_rad, p_rad)
 					var z_bias := int(c.get("hair_z_bias", 0))
 					for i in n_verts:
 						if pinned[i] != 0:
@@ -2625,8 +2658,8 @@ func _solve_part(part: Dictionary, colliders: Array, grav_base: Vector3, wind_ve
 				else:
 					var cp0: Vector3 = c["p0"]
 					var cp1: Vector3 = c["p1"]
-					var r0 := float(c["r0"])
-					var r1 := float(c["r1"])
+					var r0 := float(c["r0"]) + p_rad
+					var r1 := float(c["r1"]) + p_rad
 					var ab := cp1 - cp0
 					var l2 := ab.length_squared()
 					for i in n_verts:
@@ -3578,6 +3611,7 @@ func _refresh_cut_state(part: Dictionary) -> void:
 	part["chain_cut_eff"] = chain_cut_eff
 	part["cut_h_bend_edges"] = cut_h_bend_edges
 	part["active_panel_edges"] = active_panel_edges
+	part["native_dirty_configure"] = true
 
 
 func set_chain_cut_row(part_id: String, chain_idx: int, cut_row: int) -> void:
@@ -3782,6 +3816,7 @@ func set_lod_level(level: int) -> bool:
 		part["contact_mask"] = cm
 		part["fresh_pose"] = true
 		part["step_accum"] = 0.0
+		part["native_dirty_configure"] = true
 		_refresh_cut_state(part)
 		_refresh_spring_settings(part)
 		_refresh_part_alpha(part)
@@ -4233,3 +4268,425 @@ func _reconstruct_lod0_pos(part: Dictionary, anchor_delta: Transform3D) -> void:
 				if rw.y >= 0:
 					out[rw.y] = anchor_delta * lod0_rest[rw.y] + disp
 	part["lod0_pos"] = out
+
+
+func _native_available() -> bool:
+	return ClassDB.class_exists("EzClothSolver") and ClassDB.class_exists("EzClothCollisionSet")
+
+
+static func _safe_ortho_xf(xf: Transform3D) -> Transform3D:
+	var b := xf.basis.orthonormalized()
+	if not b.is_finite() or b.determinant() <= 1e-6 or not xf.origin.is_finite():
+		return Transform3D(Basis.IDENTITY, xf.origin if xf.origin.is_finite() else Vector3.ZERO)
+	return Transform3D(b, xf.origin)
+
+
+func _rebuild_native_colliders() -> void:
+	_native_csets.clear()
+	_native_capsule_indices.clear()
+	_native_driver_bones = PackedInt32Array()
+	_native_head_sph_idx = -1
+	if not _native_available() or _skeleton == null or _collider_defs.is_empty():
+		return
+	var bone_slot := {}
+	var drivers: Array[int] = []
+	for ci in _collider_defs.size():
+		var def: Dictionary = _collider_defs[ci]
+		var ctype := str(def["type"])
+		if ctype == "sphere" and bool(def.get("use_head_rest_clamp", false)):
+			_native_head_sph_idx = ci
+			continue
+		if ctype == "sphere" or ctype == "box":
+			var bi := int(def["bone_idx"])
+			if not bone_slot.has(bi):
+				bone_slot[bi] = drivers.size()
+				drivers.append(bi)
+	_native_driver_bones = PackedInt32Array(drivers)
+
+	for pid in _parts:
+		var pid_str := str(pid)
+		var cset_list: Array = []
+		var cap_list := PackedInt32Array()
+		for ci in _collider_defs.size():
+			var def: Dictionary = _collider_defs[ci]
+			var cpart := str(def.get("part", "all"))
+			if cpart != "all" and cpart != pid_str:
+				continue
+			var ctype := str(def["type"])
+			if ctype == "sphere":
+				if bool(def.get("use_head_rest_clamp", false)):
+					continue
+				var bi := int(def["bone_idx"])
+				var local_xf := _safe_ortho_xf((def["bone_rest_inv"] as Transform3D) * Transform3D(Basis.IDENTITY, def["center_rest"] as Vector3))
+				cset_list.append({
+					"type": "sphere",
+					"source": int(bone_slot[bi]),
+					"transform": local_xf,
+					"radius": float(def["radius"]) * _radius_scale,
+				})
+			elif ctype == "box":
+				var bi := int(def["bone_idx"])
+				var local_xf := _safe_ortho_xf((def["bone_rest_inv"] as Transform3D) * (def["rest_xf"] as Transform3D))
+				cset_list.append({
+					"type": "box",
+					"source": int(bone_slot[bi]),
+					"transform": local_xf,
+					"halfExtents": (def["half_extents"] as Vector3) * _radius_scale,
+				})
+			else:
+				cap_list.append(ci)
+		if _ground_enabled:
+			cset_list.append({
+				"type": "plane",
+				"source": -1,
+				"transform": Transform3D(Basis.IDENTITY, Vector3(0.0, _ground_y, 0.0)),
+			})
+		var cset: RefCounted = ClassDB.instantiate("EzClothCollisionSet")
+		if cset != null and not cset_list.is_empty() and bool(cset.call("configure", cset_list)):
+			_native_csets[pid_str] = cset
+		_native_capsule_indices[pid_str] = cap_list
+		var part: Dictionary = _parts[pid]
+		var solver: RefCounted = part.get("native_solver", null)
+		if solver != null:
+			solver.call("set_collision_set", _native_csets.get(pid_str, null))
+
+
+func _update_native_colliders() -> void:
+	if _skeleton == null or _native_csets.is_empty():
+		return
+	var poses: Array = []
+	poses.resize(_native_driver_bones.size())
+	for i in _native_driver_bones.size():
+		poses[i] = _safe_ortho_xf(_skeleton.get_bone_global_pose(_native_driver_bones[i]))
+	for pid in _native_csets:
+		var cset: RefCounted = _native_csets[pid]
+		if cset != null:
+			cset.call("set_driver_poses", poses)
+
+
+func _sample_curve_unit_33(part: Dictionary, key: String) -> PackedFloat32Array:
+	var out := PackedFloat32Array()
+	var raw_curves: Dictionary = part["param_curves"]
+	var ck := _canonical_param_key(key)
+	var curve_v: Variant = raw_curves.get(ck, raw_curves.get(key, null))
+	if not (curve_v is Dictionary):
+		return out
+	var curve: Dictionary = curve_v
+	var points := _curve_points(curve)
+	if points.size() < 3:
+		return out
+	var lo := float(curve.get("y_min", 0.0))
+	var hi := float(curve.get("y_max", 1.0))
+	if not is_finite(lo) or not is_finite(hi) or hi <= lo:
+		return out
+	var slopes := _curve_slopes(points)
+	out.resize(33)
+	for i in 33:
+		var t := float(i) / 32.0
+		out[i] = clampf(lerpf(lo, hi, _eval_alpha_curve(t, points, slopes)), 0.0, 1.0)
+	return out
+
+
+func _build_native_settings(part: Dictionary, cut_verts: PackedByteArray, has_cuts: bool) -> Dictionary:
+	var pr: Dictionary = part["params"]
+	var depths: PackedFloat32Array = part["depth_t"]
+	var n_verts := depths.size()
+	var ref_pose_settings: PackedVector3Array = (part["spring_settings"] as Dictionary)["reference_pose"]
+	var ref_mask := PackedFloat32Array()
+	ref_mask.resize(n_verts)
+	var raw_curves: Dictionary = part["param_curves"]
+	var ref_curve_v: Variant = raw_curves.get("reference_pose_stiffness", raw_curves.get("local_range_stiffness", null))
+	var use_ref_curve := false
+	var ref_pts: Array[Vector2] = []
+	var ref_slopes := PackedFloat32Array()
+	var ref_lo := 0.0
+	var ref_hi := 1.0
+	if ref_curve_v is Dictionary:
+		var rc: Dictionary = ref_curve_v
+		ref_pts = _curve_points(rc)
+		ref_lo = float(rc.get("y_min", 0.0))
+		ref_hi = float(rc.get("y_max", 1.0))
+		if ref_pts.size() >= 3 and is_finite(ref_lo) and is_finite(ref_hi) and ref_hi > ref_lo:
+			ref_slopes = _curve_slopes(ref_pts)
+			use_ref_curve = true
+	for i in n_verts:
+		if use_ref_curve:
+			ref_mask[i] = clampf(lerpf(ref_lo, ref_hi, _eval_alpha_curve(depths[i], ref_pts, ref_slopes)), 0.0, 1.0)
+		else:
+			ref_mask[i] = clampf(ref_pose_settings[i].x, 0.0, 1.0)
+	var col_mask := PackedFloat32Array()
+	col_mask.resize(n_verts)
+	for i in n_verts:
+		col_mask[i] = 0.0 if (has_cuts and i < cut_verts.size() and cut_verts[i] != 0) else 1.0
+	var sub_n := clampi(int(pr.get("substeps", 2)), 1, 4)
+	if _quality_tier == "low":
+		sub_n = 1
+	var settings := {
+		"particleMass": clampf(float(pr.get("particle_mass", 15.0)), 0.01, 1000.0),
+		"particleRadius": clampf(float(pr.get("particle_radius", 0.8)), 0.0, 5.0),
+		"particleFriction": clampf(float(pr.get("particle_friction", 0.35)), 0.0, 1.0),
+		"damping": clampf(float(pr.get("damping", 0.035)), 0.0, 0.45),
+		"stiffness": 0.0,
+		"worldDampingLocation": clampf(float(pr.get("world_damp_loc", 0.35)), 0.0, 1.0),
+		"worldDampingRotation": clampf(float(pr.get("world_damp_rot", 0.4)), 0.0, 1.0),
+		"targetFramerate": clampf(float(pr.get("target_framerate", 60.0)), 15.0, 240.0),
+		"subSteps": sub_n,
+		"allowedStretch": clampf(float(pr.get("allowed_stretch", 0.04)), 0.0, 0.5),
+		"enableStandard": bool(pr.get("enable_standard", true)),
+		"standardStiffness": clampf(float(pr.get("stiffness", 0.94)), 0.0, 1.0),
+		"enableStretch": bool(pr.get("enable_stretch", true)),
+		"stretchStiffness": clampf(float(pr.get("stretch_stiffness", 0.96)), 0.0, 1.0),
+		"enableBend": bool(pr.get("enable_bend", true)),
+		"bendStiffness": clampf(float(pr.get("bend_stiffness", 0.5)), 0.0, 1.0),
+		"enableReferencePose": bool(pr.get("enable_reference_pose", true)),
+		"referencePoseStiffness": clampf(float(pr.get("reference_pose_stiffness", 0.44)), 0.0, 1.0),
+		"maxTravelCm": maxf(0.0, float(part["max_travel_m"]) * 100.0),
+		"weightedTravel": true,
+		"referencePoseMask": ref_mask,
+		"springDepth": depths,
+		"collisionMask": col_mask,
+		"virtualCollisionMode": "edge" if bool(part.get("edge_collide", false)) else "off",
+		"contactIterations": 2 if bool(part.get("edge_collide", false)) else 1,
+		"windScale": clampf(float(pr.get("wind_scale", 1.0)), 0.0, 10.0),
+		"independentPins": true,
+		"fixedVertexAlpha": 0.3,
+		"particleWidth": 4,
+		"resetAfterTeleport": bool(pr.get("reset_after_teleport", true)),
+		"teleportVelocity": clampf(float(pr.get("teleport_velocity", 1500.0)), 0.0, 100000.0),
+	}
+	var bend_samples := _sample_curve_unit_33(part, "bend_stiffness")
+	if not bend_samples.is_empty():
+		settings["bendScaleSamples"] = bend_samples
+	var std_samples := _sample_curve_unit_33(part, "stiffness")
+	if not std_samples.is_empty():
+		settings["standardScaleSamples"] = std_samples
+	return settings
+
+
+func _native_lod_dict(part: Dictionary) -> Dictionary:
+	var pr: Dictionary = part["params"]
+	var sub_n := clampi(int(pr.get("substeps", 2)), 1, 4)
+	var it_n := clampi(int(pr.get("iterations", 3)), 1, 6)
+	if _quality_tier == "low":
+		sub_n = 1
+		it_n = mini(it_n, 2)
+	return {
+		"target_framerate": clampf(float(pr.get("target_framerate", 60.0)), 15.0, 240.0),
+		"sub_steps": sub_n,
+		"iterations": it_n,
+		"enable_standard": bool(pr.get("enable_standard", true)),
+		"enable_stretch": bool(pr.get("enable_stretch", true)),
+		"enable_bend": bool(pr.get("enable_bend", true)),
+		"enable_reference_pose": bool(pr.get("enable_reference_pose", true)),
+	}
+
+
+func _configure_native_part(part: Dictionary) -> bool:
+	var pid_str := str(part["id"])
+	var rest_l: PackedVector3Array = part["rest_local"]
+	var raw_idx: PackedInt32Array = part["indices"]
+	var eff_alpha: PackedFloat32Array = part["eff_alpha"]
+	var has_cuts := bool(part.get("has_cuts", false))
+	var cut_verts: PackedByteArray = part.get("cut_verts", PackedByteArray())
+	var n_verts := rest_l.size()
+	if n_verts < 3 or raw_idx.size() < 3 or raw_idx.size() % 3 != 0:
+		return false
+
+	var idx_use := raw_idx
+	if has_cuts:
+		var filtered := PackedInt32Array()
+		for t in range(0, raw_idx.size() - 2, 3):
+			var a := raw_idx[t]
+			var b := raw_idx[t + 1]
+			var c := raw_idx[t + 2]
+			if cut_verts[a] == 0 and cut_verts[b] == 0 and cut_verts[c] == 0:
+				filtered.append(a)
+				filtered.append(b)
+				filtered.append(c)
+		if filtered.size() >= 3:
+			idx_use = filtered
+	if idx_use.size() > n_verts * 12:
+		return false
+
+	var alpha_in := PackedFloat32Array()
+	alpha_in.resize(n_verts)
+	for i in n_verts:
+		var is_cut := has_cuts and i < cut_verts.size() and cut_verts[i] != 0
+		alpha_in[i] = 0.0 if (is_cut or eff_alpha[i] <= PIN_EPSILON) else clampf(eff_alpha[i], 0.0, 1.0)
+
+	var settings := _build_native_settings(part, cut_verts, has_cuts)
+	var solver: RefCounted = ClassDB.instantiate("EzClothSolver")
+	if solver == null or not bool(solver.call("configure", rest_l, idx_use, alpha_in, settings)):
+		if not _native_fallback_warned:
+			_native_fallback_warned = true
+			push_warning("EzClothSolver configure failed for %s; falling back to GDScript solver" % pid_str)
+		part["native_solver"] = null
+		part["native_dirty_configure"] = false
+		return false
+	solver.call("set_collision_set", _native_csets.get(pid_str, null))
+	solver.call("set_lod_settings", _native_lod_dict(part))
+	part["native_solver"] = solver
+	part["native_dirty_configure"] = false
+	part["native_dirty_update"] = false
+	part["native_had_pull"] = false
+	part["native_last_mass_scale"] = 1.0
+	part["fresh_pose"] = true
+	return true
+
+
+func _solve_part_native(part: Dictionary, grav_base: Vector3, wind_vec_base: Vector3, p_rad: float, dt: float) -> bool:
+	var pid_str := str(part["id"])
+	if bool(part.get("native_dirty_configure", true)) or part.get("native_solver", null) == null:
+		if not _configure_native_part(part):
+			return false
+	var solver: RefCounted = part["native_solver"]
+	var has_cuts := bool(part.get("has_cuts", false))
+	var cut_verts: PackedByteArray = part.get("cut_verts", PackedByteArray())
+	if bool(part.get("native_dirty_update", false)):
+		var upd_settings := _build_native_settings(part, cut_verts, has_cuts)
+		solver.call("update_settings", upd_settings)
+		solver.call("set_lod_settings", _native_lod_dict(part))
+		part["native_dirty_update"] = false
+
+	var anchor_bi := int(part["anchor_bi"])
+	var anchor_g := _safe_ortho_xf(_skeleton.get_bone_global_pose(anchor_bi))
+	var anchor_rest := _skeleton.get_bone_global_rest(anchor_bi)
+	var anchor_delta := anchor_g * anchor_rest.affine_inverse()
+	var rest_l: PackedVector3Array = part["rest_local"]
+	var targets: PackedVector3Array = part["targets"]
+	var n_verts := rest_l.size()
+	if targets.size() != n_verts:
+		targets.resize(n_verts)
+	for i in n_verts:
+		targets[i] = anchor_delta * rest_l[i]
+
+	var cap_ids: PackedInt32Array = _native_capsule_indices.get(pid_str, PackedInt32Array())
+	var caps := PackedVector4Array()
+	caps.resize(cap_ids.size() * 2)
+	for k in cap_ids.size():
+		var c: Dictionary = _live_colliders[cap_ids[k]]
+		var p0: Vector3 = c["p0"]
+		var p1: Vector3 = c["p1"]
+		caps[k * 2] = Vector4(p0.x, p0.y, p0.z, float(c["r0"]))
+		caps[k * 2 + 1] = Vector4(p1.x, p1.y, p1.z, float(c["r1"]))
+
+	var max_wet := 0.0
+	if not _chain_wetness.is_empty():
+		var prefix := pid_str + ":"
+		for wk in _chain_wetness:
+			if str(wk).begins_with(prefix):
+				max_wet = maxf(max_wet, clampf(float(_chain_wetness[wk]), 0.0, 1.0))
+	var target_mass_scale := 1.0 + 0.45 * max_wet
+	if absf(target_mass_scale - float(part.get("native_last_mass_scale", 1.0))) > 0.005:
+		solver.call("set_mass_scale", target_mass_scale)
+		part["native_last_mass_scale"] = target_mass_scale
+
+	var wind_eff := wind_vec_base * (0.85 * (1.0 - 0.55 * max_wet))
+	solver.call("set_wind", wind_eff)
+
+	if not _chain_pull.is_empty():
+		solver.call("clear_dynamic_attachments")
+		var chains_p: Array = part["chains"]
+		var attached := false
+		for ci_p in chains_p.size():
+			var orig_ci_p := int(chains_p[ci_p].get("orig_ci", ci_p))
+			var pk := pid_str + ":" + str(orig_ci_p)
+			if not _chain_pull.has(pk):
+				continue
+			var info: Dictionary = _chain_pull[pk]
+			var off_sk: Vector3 = info.get("offset_sk", Vector3.ZERO)
+			var p_str := clampf(float(info.get("strength", 0.0)), 0.0, 1.0)
+			var p_row := maxi(1, int(info.get("row", 1)))
+			if p_str <= 0.001 or off_sk.length_squared() < 1e-10:
+				continue
+			var rows_p: Array = chains_p[ci_p]["rows"]
+			var scale_r := float(rows_p.size() - 1) / float(maxi(1, (part["lod0_chains"][orig_ci_p]["rows"] as Array).size() - 1))
+			var p_row_eff := maxf(1.0, float(p_row) * scale_r)
+			for ri_p in range(1, rows_p.size()):
+				var rw_p: Vector2i = rows_p[ri_p]
+				var w_r := smoothstep(0.0, p_row_eff, float(ri_p)) * p_str
+				for vi_p in [rw_p.x, rw_p.y]:
+					if vi_p >= 0 and vi_p < n_verts and (not has_cuts or cut_verts[vi_p] == 0):
+						solver.call("set_dynamic_attachment", vi_p, targets[vi_p] + off_sk * w_r, 0.85)
+						attached = true
+		part["native_had_pull"] = attached
+	elif bool(part.get("native_had_pull", false)):
+		solver.call("clear_dynamic_attachments")
+		part["native_had_pull"] = false
+
+	var fresh := bool(part["fresh_pose"])
+	var out_pos: PackedVector3Array = solver.call("advance", targets, caps, anchor_g, grav_base, dt, fresh)
+	if out_pos.size() != n_verts:
+		if not _native_fallback_warned:
+			_native_fallback_warned = true
+			push_warning("EzClothSolver advance returned %d (expected %d) for %s; falling back to GDScript" % [out_pos.size(), n_verts, pid_str])
+		return false
+
+	# Keep hair scalp/bangs flush against head cranium sphere without popping outward
+	if pid_str == "hair" and _native_head_sph_idx >= 0 and _native_head_sph_idx < _live_colliders.size():
+		var hc: Dictionary = _live_colliders[_native_head_sph_idx]
+		var cp0: Vector3 = hc["p0"]
+		var r_base := float(hc["r0"]) + p_rad
+		var eff_alpha: PackedFloat32Array = part["eff_alpha"]
+		var head_r_rest: PackedFloat32Array = part.get("head_r_rest", PackedFloat32Array())
+		for i in n_verts:
+			if eff_alpha[i] <= PIN_EPSILON or (has_cuts and i < cut_verts.size() and cut_verts[i] != 0):
+				continue
+			var r_eff := r_base
+			if i < head_r_rest.size():
+				r_eff = minf(r_eff, head_r_rest[i])
+				if r_eff < 0.015:
+					continue
+			var d := out_pos[i] - cp0
+			var dsq := d.length_squared()
+			if dsq < r_eff * r_eff:
+				var dist := sqrt(dsq)
+				var n := d / dist if dist > 1e-5 else Vector3.UP
+				out_pos[i] = cp0 + n * r_eff
+
+	# Rigid tangent extrapolation for cut tips (prevents bone flipping / jitter)
+	if has_cuts:
+		var chains_c: Array = part["chains"]
+		var chain_cut_eff: PackedInt32Array = part.get("chain_cut_eff", PackedInt32Array())
+		var anchor_rot := anchor_delta.basis.orthonormalized()
+		for ci_c in chains_c.size():
+			if ci_c >= chain_cut_eff.size():
+				continue
+			var cut_r := int(chain_cut_eff[ci_c])
+			if cut_r < 1:
+				continue
+			var rows_c: Array = chains_c[ci_c]["rows"]
+			if cut_r >= rows_c.size():
+				continue
+			var anchor_row: Vector2i = rows_c[cut_r - 1]
+			var rot_tip := anchor_rot
+			if cut_r >= 2:
+				var prev_row: Vector2i = rows_c[cut_r - 2]
+				var r_a := _row_center(rest_l, prev_row, Vector3.ZERO)
+				var r_b := _row_center(rest_l, anchor_row, r_a + Vector3.DOWN * 0.05)
+				var l_a := _row_center(out_pos, prev_row, r_a)
+				var l_b := _row_center(out_pos, anchor_row, r_b)
+				var rv := r_b - r_a
+				var lv := l_b - l_a
+				if rv.length_squared() > 1e-8 and lv.length_squared() > 1e-8:
+					rot_tip = Basis(Quaternion(rv.normalized(), lv.normalized())).orthonormalized()
+			for ri_c in range(cut_r, rows_c.size()):
+				var rw_c: Vector2i = rows_c[ri_c]
+				if rw_c.x >= 0 and anchor_row.x >= 0 and rw_c.x < n_verts and cut_verts[rw_c.x] != 0:
+					out_pos[rw_c.x] = out_pos[anchor_row.x] + rot_tip * (rest_l[rw_c.x] - rest_l[anchor_row.x])
+				if rw_c.y >= 0 and anchor_row.y >= 0 and rw_c.y < n_verts and cut_verts[rw_c.y] != 0:
+					out_pos[rw_c.y] = out_pos[anchor_row.y] + rot_tip * (rest_l[rw_c.y] - rest_l[anchor_row.y])
+
+	part["pos"] = out_pos
+	part["prev"] = out_pos
+	part["targets"] = targets
+	part["fresh_pose"] = false
+	if _debug_particles:
+		var states: PackedByteArray = solver.call("read_particle_states")
+		var cm: PackedByteArray = part["contact_mask"]
+		if cm.size() != n_verts:
+			cm.resize(n_verts)
+		for i in mini(states.size(), n_verts):
+			cm[i] = 1 if states[i] == 2 else 0
+		part["contact_mask"] = cm
+	return true

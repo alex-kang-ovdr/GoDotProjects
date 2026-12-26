@@ -54,9 +54,14 @@ window/handheld/orientation=6
 
 pointing/emulate_mouse_from_touch=false
 
+[physics]
+
+common/max_physics_steps_per_frame=2
+
 [rendering]
 
 renderer/rendering_method="gl_compatibility"
+driver/depth_prepass/enable=false
 environment/defaults/default_clear_color=Color(0.06, 0.09, 0.13, 1)
 "@, $utf8NoBom)
 

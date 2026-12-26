@@ -288,9 +288,10 @@ void vertex() {
 }
 
 void fragment() {
-	vec4 tex_col = texture(albedo_tex, UV) * albedo_color;
-	if (use_alpha_scissor && tex_col.a < alpha_scissor) {
-		discard;
+	if (use_alpha_scissor) {
+		if ((texture(albedo_tex, UV) * albedo_color).a < alpha_scissor) {
+			discard;
+		}
 	}
 	// Real 3D garment cutout exposing bone-skinned inner Body_00_SKIN + underwear
 	if (tearable && has_custom_rest && cut_count > 0) {
