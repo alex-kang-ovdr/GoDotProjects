@@ -1,7 +1,15 @@
 (() => {
   const send = data => parent.postMessage(data, location.origin);
+  // Replaced at packaging time for frozen -Experiment builds.
+  const fixedProfile = null;
+  const profileReady = fixedProfile
+    ? Promise.resolve(fixedProfile)
+    : fetch('../api/cartoon-profile', { cache: 'no-store' }).then(r => r.ok ? r.json() : {}).catch(() => ({}));
+  let profile = {};
   const queue = [], pointers = new Map();
-  const VALID_ROLES = ['shino', 'vita', 'vivi'];
+  const VALID_ROLES = ['shino', 'vita', 'vivi', 'firefly', 'furina', 'kiana_hof', 'ellen_campus', 'nocturne'];
+  const requestedRole = new URLSearchParams(location.search).get('role');
+  const initialRole = VALID_ROLES.includes(requestedRole) ? requestedRole : 'shino';
 
   async function fetchBundle(role, reportProgress) {
     const [glbRes, ezRes, mfRes] = await Promise.all([
@@ -40,8 +48,8 @@
     };
   }
 
-  // Overlap the first CC0 character transfer with WebAssembly bootstrap.
-  let first = fetchBundle('shino', null).catch(() => null);
+  // Overlap the initial character transfer with WebAssembly bootstrap.
+  let first = fetchBundle(initialRole, null).catch(() => null);
   let buffer = null;
   let specStr = '{}';
   let busy = false;
@@ -56,14 +64,32 @@
   function fail(message) { send({ type: 'cut-error', message }); }
 
   window.CutBridge = {
+    initialRole,
+    get locked() { return fixedProfile !== null; },
     loadGraphs(role) {
+      if (fixedProfile || profile.graphs?.[role]) return JSON.stringify(profile.graphs?.[role] || {});
       try {
         return localStorage.getItem('cartoon.graphs.v3.' + role) || '{}';
       } catch { return '{}'; }
     },
-    saveGraphs(role, json) {
+    async saveGraphs(role, json, revision) {
+      if (fixedProfile !== null) return false;
       let ok = false;
-      try { localStorage.setItem('cartoon.graphs.v3.' + role, json); ok = true; } catch {}
+      try {
+        const parsed = JSON.parse(json);
+        const res = await fetch('../api/cartoon-profile', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ role, graphs: parsed }),
+        });
+        if (!res.ok) throw Error('save');
+        const saved = await res.json();
+        if (!saved.graphs || !Object.hasOwn(saved.graphs, role)) throw Error('invalid save');
+        profile.graphs = saved.graphs;
+        try { localStorage.setItem('cartoon.graphs.v3.' + role, json); } catch {}
+        ok = true;
+        enqueue(['graph_saved', role, revision]);
+      } catch {}
       send({ type: 'graph-saved', role, ok });
       return ok;
     },
@@ -94,11 +120,12 @@
       pointers.clear();
       try {
         send({ type: 'cut-loading', progress: 0.05 });
-        let bundle = role === 'shino' ? await first : null;
+        let bundle = role === initialRole ? await first : null;
         first = null;
         if (!bundle) {
           bundle = await fetchBundle(role, p => send({ type: 'cut-loading', progress: p }));
         }
+        profile = await profileReady;
         send({ type: 'cut-loading', progress: 1 });
         buffer = bundle.bytes;
         specStr = bundle.specJson;
@@ -110,10 +137,11 @@
     },
   };
 
-  const actions = ['shino', 'vita', 'vivi', 'suit', 'hair', 'cut', 'pull', 'water', 'press', 'camera', 'fringe', 'tie', 'home', 'full', 'motion', 'collider', 'view_mode', 'graph_open', 'graph_close', 'lod'];
+  const actions = [...VALID_ROLES, 'suit', 'hair', 'cut', 'pull', 'water', 'press', 'camera', 'fringe', 'tie', 'home', 'full', 'motion', 'collider', 'view_mode', 'graph_open', 'graph_close', 'lod'];
   addEventListener('message', e => {
     if (e.origin !== location.origin || e.source !== parent || e.data?.type !== 'cut-command') return;
     const { cmd, value } = e.data;
+    if (fixedProfile !== null && (cmd === 'graph_open' || cmd === 'graph_close' || String(cmd).startsWith('ez_'))) return;
     if (cmd === 'wind_params' && Array.isArray(value) && value.length === 5 && value.every(Number.isFinite)) {
       if (queue.at(-1)?.[0] === cmd) queue.pop();
       enqueue([cmd, value]);

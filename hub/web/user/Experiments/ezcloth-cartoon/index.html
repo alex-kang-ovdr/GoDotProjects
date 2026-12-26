@@ -105,6 +105,46 @@
     .docs-btn:enabled:hover { background: #1a2634; color: var(--gold); border-color: #465467; }
     .docs-btn[aria-expanded="true"] { border-color: var(--gold); color: var(--gold); background: #26221e; }
     .docs-btn.is-modified { border-color: #9e7b49; color: var(--gold); }
+    html[data-fixed] :is(#sim-graph-panel, #sim-graph-reopen) { display: none !important; }
+    html[data-public] .actor-research { display: none !important; }
+    .actor-trigger { gap: 4px; padding: 0 10px; min-width: 64px; }
+    .actor-trigger svg { width: 14px; height: 14px; }
+    .actor-trigger[aria-expanded="true"] svg { transform: rotate(180deg); }
+    #actor-panel {
+      position: absolute;
+      top: 10px;
+      right: 12px;
+      z-index: 6;
+      width: min(306px, calc(100% - 16px));
+      padding: 10px;
+      background: #0c1521f5;
+      border: 1px solid #415164;
+      border-radius: 12px;
+      color: #e7f1ff;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.48);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .actor-group { display: flex; flex-direction: column; gap: 5px; }
+    .actor-group-title { font-size: 11px; font-weight: 700; color: #8da2b8; letter-spacing: -.01em; padding-inline: 2px; }
+    .actor-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+    .actor-grid button {
+      height: 36px;
+      padding: 0 6px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #141e2b;
+      color: #cdd9e6;
+      font-size: 12.5px;
+    }
+    .actor-grid button[aria-pressed="true"] {
+      color: var(--gold);
+      background: #34302b;
+      border-color: #9e7b49;
+    }
     #cartoon-panel {
       position: absolute;
       top: 10px;
@@ -617,7 +657,7 @@
     }
 
     @media (max-width: 960px) {
-      #cartoon-panel { top: 58px; left: 50%; right: auto; transform: translateX(-50%); width: min(308px, calc(100% - 16px)); }
+      #cartoon-panel, #actor-panel { top: 58px; left: 50%; right: auto; transform: translateX(-50%); width: min(308px, calc(100% - 16px)); }
     }
     @media (max-width: 760px) {
       :root { --edge: 10px; }
@@ -643,7 +683,7 @@
       .docs-btn svg { display: none; }
       .actors { width: 114px; }
       .actors button { height: 30px; padding-inline: 2px; font-size: 11.5px; }
-      #cartoon-panel { top: 50px; padding: 8px; }
+      #cartoon-panel, #actor-panel { top: 50px; padding: 8px; }
     }
     @media (max-width: 370px) {
       :root { --edge: 6px; }
@@ -717,14 +757,13 @@
     <button type="button" id="tech-docs-btn" class="docs-btn" aria-haspopup="dialog" aria-controls="tech-docs-modal">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/></svg>기술 설명
     </button>
-    <div class="actors group" role="group" aria-label="캐릭터">
-      <button data-cmd="shino" aria-pressed="true">시노</button>
-      <button data-cmd="vita" aria-pressed="false">비타</button>
-      <button data-cmd="vivi" aria-pressed="false">비비</button>
-    </div>
+    <button type="button" id="actor-btn" class="docs-btn actor-trigger" aria-expanded="false" aria-controls="actor-panel" title="캐릭터 선택 (CC0 3종 · 로컬 연구 5종)">
+      <span id="actor-btn-label">시노</span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+    </button>
   </div>
   <main>
-    <iframe id="engine" src="./engine/index.html" title="EzCloth 3D 실험 화면" allow="fullscreen"></iframe>
+    <iframe id="engine" title="EzCloth 3D 실험 화면" allow="fullscreen"></iframe>
     <div class="vp-top-gizmos" id="vp-top-gizmos" role="toolbar" aria-label="뷰포트 조절 아이콘">
       <button type="button" class="gizmo-icon-btn gizmo-gravity" id="gizmo-gravity" aria-label="중력 설정" aria-controls="gravity-panel" aria-expanded="false" title="중력 설정"><span aria-hidden="true">G</span></button>
       <button type="button" class="gizmo-icon-btn" id="gizmo-view-mode" aria-label="보기 모드: 기본 · 탭하여 전환" title="보기 모드: 기본">
@@ -807,7 +846,28 @@
         <button type="button" data-toon-preset="off" aria-pressed="false" title="모든 카툰 효과를 끄고 부드러운 음영으로 표시">전체 끔</button>
       </div>
     </div>
+    <div id="actor-panel" role="region" aria-label="캐릭터 선택" hidden>
+      <div class="actor-group">
+        <div class="actor-group-title">공개 체험 · CC0</div>
+        <div class="actor-grid" role="group" aria-label="CC0 캐릭터">
+          <button type="button" data-cmd="shino" aria-pressed="true" title="Sendagaya Shino · 헤어·치마">시노</button>
+          <button type="button" data-cmd="vita" aria-pressed="false" title="Vita · 헤어·치마">비타</button>
+          <button type="button" data-cmd="vivi" aria-pressed="false" title="Vivi · 헤어·치마">비비</button>
+        </div>
+      </div>
+      <div class="actor-group actor-research">
+        <div class="actor-group-title">로컬 연구 · 5종</div>
+        <div class="actor-grid" role="group" aria-label="로컬 연구 캐릭터">
+          <button type="button" data-cmd="firefly" aria-pressed="false" title="Firefly · 치마·날개·가슴 리본·손목 끈">반디</button>
+          <button type="button" data-cmd="furina" aria-pressed="false" title="Furina · 긴 헤어·앞머리·리본·꼬리">푸리나</button>
+          <button type="button" data-cmd="kiana_hof" aria-pressed="false" title="Kiana HoF · 열린 치마·가슴 앞 긴 천·팔 장식">키아나</button>
+          <button type="button" data-cmd="ellen_campus" aria-pressed="false" title="Ellen Campus · 치마·이분지 꼬리 지느러미">엘렌</button>
+          <button type="button" data-cmd="nocturne" aria-pressed="false" title="Nocturne Mobile · 헤어 39체인·치마·앞트임 망토">녹턴</button>
+        </div>
+      </div>
+    </div>
     <div id="physics-toggles">
+      <span id="parts-physics" hidden></span>
       <span id="skirt-physics" hidden>치마 · EzCloth 60Hz</span>
       <span id="hair-physics" hidden>헤어 · EzCloth 60Hz</span>
     </div>
@@ -823,7 +883,7 @@
             <button type="button" data-graph-pts="4" aria-pressed="false" title="제어점 4개">4</button>
             <button type="button" data-graph-pts="5" aria-pressed="false" title="제어점 5개">5</button>
           </div>
-          <button type="button" id="sim-graph-save" class="sim-graph-icon" title="이 브라우저에 현재 캐릭터의 그래프 저장" disabled>저장</button>
+          <button type="button" id="sim-graph-save" class="sim-graph-icon" title="현재 캐릭터의 배포용 그래프 저장" disabled>저장</button>
           <button type="button" id="sim-graph-reset" class="sim-graph-icon" aria-label="선택 부위 초기화" title="선택 부위의 강성과 그래프 기본값 복원">↺</button>
           <button type="button" id="sim-graph-close" class="sim-graph-icon" aria-label="그래프 팝업 접기" title="팝업 접기">×</button>
         </div>
@@ -851,7 +911,7 @@
           </div>
         </div>
         <div class="sim-graph-card" role="tab" tabindex="0" data-graph="reference_pose" aria-selected="false" title="Ref.Pos · 세로축 0–10cm · 더블클릭 초기화">
-          <div class="sim-graph-card-head"><span class="sim-graph-title">Ref.Pos</span><span class="sim-graph-range" data-graph-range="reference_pose">0cm–10cm</span></div>
+          <div class="sim-graph-card-head"><span class="sim-graph-title">Ref.Pos</span><span class="sim-graph-range" data-graph-range="reference_pose">0–10cm</span></div>
           <canvas class="sim-graph-canvas" data-graph-canvas="reference_pose" width="240" height="128" aria-label="레퍼런스 포즈 그래프 편집기"></canvas>
         </div>
         <div class="sim-graph-card" role="tab" tabindex="0" data-graph="bend" aria-selected="false" title="밴딩 강성 그라데이션 (위=탄탄, 아래=부드러움 · 더블클릭 초기화)">
@@ -912,6 +972,7 @@
         <div class="docs-tabs" role="tablist" aria-label="발표자료 주제">
           <button type="button" role="tab" data-doc="cartoon" aria-selected="true">카툰 셰이딩 · 의상 찢기</button>
           <button type="button" role="tab" data-doc="cutting" aria-selected="false">EzCloth 커팅 · 물리</button>
+          <button type="button" role="tab" data-doc="bend" aria-selected="false">밴딩 강성</button>
           <button type="button" role="tab" data-doc="license" aria-selected="false">공개 체험 라이선스 (CC0)</button>
         </div>
         <a id="tech-docs-ext" class="docs-ext" href="./docs/cartoon.html" target="_blank" rel="noopener">새 탭</a>
@@ -944,7 +1005,17 @@
     let latestRole = '';
     let latestTool = 'suit';
     let switchingRole = '';
-    const ROLE_LABELS = { shino: '시노', vita: '비타', vivi: '비비' };
+    const fixedProfile = document.documentElement.hasAttribute('data-fixed');
+    const publicOnly = document.documentElement.hasAttribute('data-public');
+    const CC0_ROLES = ['shino', 'vita', 'vivi'];
+    const ALL_ROLES = publicOnly ? CC0_ROLES : ['shino', 'vita', 'vivi', 'firefly', 'furina', 'kiana_hof', 'ellen_campus', 'nocturne'];
+    const ROLE_LABELS = {
+      shino: '시노', vita: '비타', vivi: '비비',
+      firefly: '반디', furina: '푸리나', kiana_hof: '키아나', ellen_campus: '엘렌', nocturne: '녹턴',
+    };
+    const actorButton = find('#actor-btn');
+    const actorLabel = find('#actor-btn-label');
+    const actorPanel = find('#actor-panel');
     const ROLE_THUMBS = {
       shino: 'data:image/jpeg;base64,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',
       vita: 'data:image/jpeg;base64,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',
@@ -952,7 +1023,7 @@
     };
     const startupBg = find('#startup-bg');
     function setStartupThumb(role) {
-      const src = ROLE_THUMBS[role] || ROLE_THUMBS.shino;
+      const src = ROLE_THUMBS[role] || (ALL_ROLES.includes(role) ? `./assets/${role}_thumb.jpg` : ROLE_THUMBS.shino);
       if (startupBg && src) startupBg.style.backgroundImage = `url("${src}")`;
     }
     const TOON_MODES = {
@@ -1028,7 +1099,16 @@
         startup.classList.remove('switching');
         startup.hidden = true;
       }
-      if (state.role) latestRole = state.role;
+      if (state.role) {
+        latestRole = state.role;
+        if (actorLabel) actorLabel.textContent = ROLE_LABELS[state.role] || state.role;
+      }
+      if (cartoonButton) {
+        cartoonButton.title = state.is_nocturne
+          ? 'Nocturne 전용 원본 웹 셰이더 사용 중 (EzCloth 물리·그래프·커팅 정상 동작)'
+          : '카툰 렌더링 주요 기능 켜기/끄기';
+        cartoonButton.style.opacity = state.is_nocturne ? '0.62' : '';
+      }
       if (state.tool) latestTool = state.tool;
       const mask = state.soft_stats?.mask;
       const softVisible = false;
@@ -1055,10 +1135,22 @@
         if (!button.hasAttribute('aria-pressed')) continue;
         button.setAttribute('aria-pressed', String([state.role, state.tool].includes(button.dataset.cmd)));
       }
+      const partsBadge = find('#parts-physics');
       const skirtBadge = find('#skirt-physics');
-      skirtBadge.hidden = !state.skirtEz;
       const hairBadge = find('#hair-physics');
-      hairBadge.hidden = !state.hairEz;
+      if (Array.isArray(state.part_badges) && state.part_badges.length > 0) {
+        const shown = state.part_badges.length > 4
+          ? `${state.part_badges.slice(0, 4).join(' · ')} +${state.part_badges.length - 4}`
+          : state.part_badges.join(' · ');
+        partsBadge.textContent = `${shown} · EzCloth 60Hz`;
+        partsBadge.hidden = false;
+        skirtBadge.hidden = true;
+        hairBadge.hidden = true;
+      } else {
+        partsBadge.hidden = true;
+        skirtBadge.hidden = !state.skirtEz;
+        hairBadge.hidden = !state.hairEz;
+      }
       const motionBtn = find('[data-cmd="motion"]');
       motionBtn.hidden = false;
       motionBtn.querySelector('.tool-label').textContent = state.motion || '대기';
@@ -1090,8 +1182,9 @@
       button.addEventListener('click', () => {
         if (!ready || button.disabled) return;
         const cmd = button.dataset.cmd;
-        if (['shino', 'vita', 'vivi'].includes(cmd) && cmd !== latestRole) {
-          showSwitching(cmd);
+        if (ALL_ROLES.includes(cmd)) {
+          showActors(false);
+          if (cmd !== latestRole) showSwitching(cmd);
         }
         engine.contentWindow.postMessage({ type: 'cut-command', cmd }, location.origin);
       });
@@ -1146,17 +1239,25 @@
       const visible = open && Object.keys(graphData).length > 0;
       const opening = visible && simGraphPanel.hidden;
       simGraphPanel.hidden = !visible;
-      simGraphReopen.hidden = visible || !ready;
+      simGraphReopen.hidden = fixedProfile || visible || !ready;
       physicsToggles.hidden = visible;
       if (opening) drawAllSimGraphs();
     }
+    let pendingViewTip = false;
     function syncViewMode(value) {
       const label = '보기 모드: ' + viewModeLabels[value];
       viewModeButton.setAttribute('aria-label', label + ' · 탭하여 전환');
+      if (pendingViewTip && viewModeButton.title !== label) {
+        pendingViewTip = false;
+        showTip(label);
+      }
       viewModeButton.title = label;
       viewModeButton.setAttribute('aria-pressed', String(value !== 0));
     }
-    viewModeButton.addEventListener('click', () => sendCommand('view_mode'));
+    viewModeButton.addEventListener('click', () => {
+      pendingViewTip = ready;
+      sendCommand('view_mode');
+    });
     find('#sim-graph-close').addEventListener('click', () => sendCommand('graph_close'));
     simGraphReopen.addEventListener('click', () => sendCommand('graph_open'));
 
@@ -1221,7 +1322,7 @@
     }
     graphSave.addEventListener('click', () => sendCommand('ez_curve_save'));
     function receiveGraphs(state) {
-      graphSave.disabled = !state.graph_dirty;
+      graphSave.disabled = fixedProfile || !state.ez_graphs;
       if (graphDrag || !state.ez_graphs) return;
       const version = state.role + '/' + state.graph_revision;
       if (version === graphVersion) return;
@@ -1556,25 +1657,30 @@
       tip.hidden = false;
       tipTimer = setTimeout(() => { tip.hidden = true; }, 3000);
     }
+    function showActors(open) {
+      actorPanel.hidden = !open;
+      actorButton.setAttribute('aria-expanded', String(open));
+      if (open) { showWind(false); showRates(false); showGravity(false); showCartoon(false); tip.hidden = true; clearTimeout(tipTimer); }
+    }
     function showWind(open) {
       windPanel.hidden = !open;
       windButton.setAttribute('aria-expanded', String(open));
-      if (open) { showRates(false); showGravity(false); showCartoon(false); tip.hidden = true; clearTimeout(tipTimer); syncWind(); }
+      if (open) { showRates(false); showGravity(false); showCartoon(false); showActors(false); tip.hidden = true; clearTimeout(tipTimer); syncWind(); }
     }
     function showRates(open) {
       speedPanel.hidden = !open;
       speedButton.setAttribute('aria-expanded', String(open));
-      if (open) { showWind(false); showGravity(false); showCartoon(false); tip.hidden = true; clearTimeout(tipTimer); }
+      if (open) { showWind(false); showGravity(false); showCartoon(false); showActors(false); tip.hidden = true; clearTimeout(tipTimer); }
     }
     function showGravity(open) {
       gravityPanel.hidden = !open;
       gravityButton.setAttribute('aria-expanded', String(open));
-      if (open) { showWind(false); showRates(false); showCartoon(false); tip.hidden = true; clearTimeout(tipTimer); }
+      if (open) { showWind(false); showRates(false); showCartoon(false); showActors(false); tip.hidden = true; clearTimeout(tipTimer); }
     }
     function showCartoon(open) {
       cartoonPanel.hidden = !open;
       cartoonButton.setAttribute('aria-expanded', String(open));
-      if (open) { showWind(false); showRates(false); showGravity(false); tip.hidden = true; clearTimeout(tipTimer); }
+      if (open) { showWind(false); showRates(false); showGravity(false); showActors(false); tip.hidden = true; clearTimeout(tipTimer); }
     }
     function syncWind() {
       const w = latestState.wind;
@@ -1667,6 +1773,7 @@
     }
     speedButton.addEventListener('click', () => showRates(speedPanel.hidden));
     cartoonButton.addEventListener('click', () => showCartoon(cartoonPanel.hidden));
+    actorButton.addEventListener('click', () => showActors(actorPanel.hidden));
     for (const btn of toonToggleButtons) {
       btn.addEventListener('click', event => {
         if (!ready || switchingRole) return;
@@ -1706,13 +1813,15 @@
       if (!speedPanel.contains(event.target) && !speedButton.contains(event.target)) showRates(false);
       if (!gravityPanel.contains(event.target) && !gravityButton.contains(event.target)) showGravity(false);
       if (!cartoonPanel.contains(event.target) && !cartoonButton.contains(event.target)) showCartoon(false);
+      if (!actorPanel.contains(event.target) && !actorButton.contains(event.target)) showActors(false);
     }, true);
-    window.addEventListener('blur', () => { showWind(false); showRates(false); showGravity(false); showCartoon(false); });
+    window.addEventListener('blur', () => { showWind(false); showRates(false); showGravity(false); showCartoon(false); showActors(false); });
     window.addEventListener('keydown', event => {
-      if (event.key === 'Escape') { showWind(false); showRates(false); showGravity(false); showCartoon(false); tip.hidden = true; }
+      if (event.key === 'Escape') { showWind(false); showRates(false); showGravity(false); showCartoon(false); showActors(false); tip.hidden = true; }
     });
     toolbar.addEventListener('pointerdown', event => {
       const item = event.target.closest('.gizmo-dial, .gizmo-icon-btn');
+      pendingViewTip = false;
       tapStart = item && event.isPrimary ? {item, id:event.pointerId, x:event.clientX, y:event.clientY, time:performance.now()} : null;
       tip.hidden = true;
     }, true);
@@ -1724,7 +1833,7 @@
     toolbar.addEventListener('pointerup', event => {
       const tap = tapStart;
       tapStart = null;
-      if (tap && event.pointerId === tap.id && performance.now() - tap.time < 500 && speedPanel.hidden && gravityPanel.hidden && windPanel.hidden)
+      if (tap && tap.item !== viewModeButton && event.pointerId === tap.id && performance.now() - tap.time < 500 && speedPanel.hidden && gravityPanel.hidden && windPanel.hidden)
         showTip(tap.item.getAttribute('aria-label'));
     }, true);
     const wrapAngle = value => ((Math.round(value) % 360 + 540) % 360) - 180;
@@ -1853,6 +1962,7 @@
     const DOC_URLS = {
       cartoon: './docs/cartoon.html',
       cutting: './docs/cutting.html',
+      bend: './docs/bending.html',
       license: './docs/license.html'
     };
     function selectDoc(topic) {
@@ -1867,7 +1977,7 @@
       docsExt.href = DOC_URLS[key];
     }
     docsBtn.addEventListener('click', () => {
-      selectDoc(latestTool === 'hair' ? 'cutting' : 'cartoon');
+      selectDoc(!simGraphPanel.hidden && activeGraph === 'bend' ? 'bend' : (latestTool === 'hair' ? 'cutting' : 'cartoon'));
       docsModal.hidden = false;
     });
     for (const tab of docsTabs) {
@@ -1887,7 +1997,7 @@
       const data = event.data;
       if (data?.type === 'cut-state') updateState(data);
       if (data?.type === 'graph-saved' && data.role === latestRole)
-        showTip(data.ok ? '이 브라우저에 그래프를 저장했습니다' : '저장 실패 · 브라우저 저장 공간을 확인하세요');
+        showTip(data.ok ? '그래프를 저장했습니다' : '저장 실패 · 편집 서버를 확인하세요');
       if (data?.type === 'cut-error') showError(data.message);
       if (data?.type === 'cut-loading' && !progress.hidden && Number.isFinite(data.progress)) {
         const value = Math.max(0, Math.min(1, data.progress));
@@ -1898,7 +2008,15 @@
         statusText.textContent = value < 1 ? label + ' 불러오는 중 · ' + Math.floor(value * 100) + '%' : '그래픽과 시뮬레이션 준비 중';
       }
     });
-    loadingTimeout();
+    const reqRole = new URLSearchParams(location.search).get('role');
+    const initialRole = ALL_ROLES.includes(reqRole) ? reqRole : 'shino';
+    if (actorLabel) actorLabel.textContent = ROLE_LABELS[initialRole] || initialRole;
+    for (const button of commands) {
+      if (Object.hasOwn(ROLE_LABELS, button.dataset.cmd))
+        button.setAttribute('aria-pressed', String(button.dataset.cmd === initialRole));
+    }
+    showSwitching(initialRole);
+    engine.src = './engine/index.html?role=' + initialRole;
   </script>
 </body>
 </html>

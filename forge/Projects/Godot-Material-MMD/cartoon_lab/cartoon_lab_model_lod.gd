@@ -3,6 +3,7 @@ extends RefCounted
 ## Only triangle draw indices change across LOD 0 / 1 / 2.
 
 const DEFAULT_PATH := "res://cartoon_lab/cartoon_lab_lod.res"
+const RESEARCH_PATH := "res://cartoon_lab/cartoon_lab_lod_research.res"
 
 var entries: Array[Dictionary] = []
 var triangles := 0
@@ -25,6 +26,16 @@ func bind(model_root: Node3D, role: String, fallback_res_path := "") -> void:
 	elif not fallback_res_path.is_empty() and FileAccess.file_exists(fallback_res_path):
 		res = ResourceLoader.load(fallback_res_path)
 	var models: Dictionary = res.get_meta(role, {}) if res != null else {}
+	if models.is_empty():
+		var research_res: Resource = null
+		if ResourceLoader.exists(RESEARCH_PATH):
+			research_res = load(RESEARCH_PATH)
+		elif not fallback_res_path.is_empty():
+			var sibling := fallback_res_path.get_base_dir().path_join("cartoon_lab_lod_research.res")
+			if FileAccess.file_exists(sibling):
+				research_res = ResourceLoader.load(sibling)
+		if research_res != null:
+			models = research_res.get_meta(role, {})
 
 	var t1 := 0
 	var t2 := 0

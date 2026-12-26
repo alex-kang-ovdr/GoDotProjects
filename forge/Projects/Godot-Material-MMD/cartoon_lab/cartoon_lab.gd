@@ -12,8 +12,10 @@ const SHADER_TOON_OPAQUE := preload("res://cartoon_lab/cartoon_lab_toon_opaque.g
 const SHADER_TOON_ALPHA := preload("res://cartoon_lab/cartoon_lab_toon_alpha.gdshader")
 const SHADER_OUTLINE := preload("res://cartoon_lab/cartoon_lab_outline.gdshader")
 const SHADER_OUTLINE_OPAQUE := preload("res://cartoon_lab/cartoon_lab_outline_opaque.gdshader")
+const SHADER_NOCTURNE_BODY := preload("res://addons/playforge_material_mmd/shaders/nocturne.gdshader")
+const SHADER_NOCTURNE_FRINGE := preload("res://addons/playforge_material_mmd/shaders/nocturne_fringe.gdshader")
 
-const ACTORS := ["shino", "vita", "vivi"]
+const ACTORS := ["shino", "vita", "vivi", "firefly", "furina", "kiana_hof", "ellen_campus", "nocturne"]
 const TOOLS := ["suit", "hair", "tie", "pull", "water", "press"]
 const MOTION_MODES := [
 	{"id": "idle_alive", "label": "대기"},
@@ -89,7 +91,28 @@ const DEFAULT_LOD := 1
 const VIEW_CYCLE := [0, 1, 3, 2]
 const GRAPH_KEYS := ["base", "reference_pose", "bend"]
 const GRAPH_PARAMS := ["standard", "stretch", "bend_angle", "min_normal", "min_cm"]
-const PART_LABELS := {"hair": "헤어", "skirt": "치마"}
+const PART_LABELS := {
+	"hair": "헤어",
+	"skirt": "치마",
+	"cape": "망토",
+	"wing": "날개",
+	"tail": "꼬리",
+	"bangs": "앞머리",
+	"curl": "바보털",
+	"chestcloth": "가슴리본",
+	"handcloth": "손목끈",
+	"frontcloth": "앞천",
+	"armclothl": "왼팔천",
+	"armclothr": "오른팔천",
+	"cuffr": "소매",
+	"finup": "위지느러미",
+	"findown": "아래지느러미",
+	"armcloth_r_a": "팔장식A",
+	"armcloth_r_b": "팔장식B",
+	"armcloth_r_c": "팔장식C",
+	"armcloth_r_d": "팔장식D",
+	"armcloth_r_e": "팔장식E",
+}
 var _lod_level := DEFAULT_LOD
 var _ez_spec_orig: Dictionary = {}
 var _active_graph := "base"
@@ -179,7 +202,10 @@ func _ready() -> void:
 	get_viewport().size_changed.connect(_update_camera)
 
 	if _is_web:
-		_request_actor("shino")
+		var init_role := str(_bridge.initialRole) if (_bridge != null and _bridge.initialRole != null) else "shino"
+		if not ACTORS.has(init_role):
+			init_role = "shino"
+		_request_actor(init_role)
 	else:
 		_handle_desktop_args()
 
@@ -481,7 +507,8 @@ func _install_actor(id: String, glb_bytes: PackedByteArray, ez_spec: Dictionary,
 	_clear_actor()
 	var doc := GLTFDocument.new()
 	var state := GLTFState.new()
-	var err := doc.append_from_buffer(glb_bytes, "", state)
+	var import_flags := GLTFDocument.IMPORT_FLAG_FORCE_DISABLE_MESH_COMPRESSION if id == "nocturne" else 0
+	var err := doc.append_from_buffer(glb_bytes, "", state, import_flags)
 	if err != OK:
 		var msg := "캐릭터 GLB 로드 실패 (%d)" % err
 		if _bridge != null:
@@ -503,6 +530,25 @@ func _install_actor(id: String, glb_bytes: PackedByteArray, ez_spec: Dictionary,
 	if not skels.is_empty():
 		_skeleton = skels[0] as Skeleton3D
 
+	# Center character on the turntable before EzCloth setup (some MMD GLBs have non-zero Hips Z).
+	var off_x := 0.0
+	var off_z := 0.0
+	var ro_xz_v: Variant = manifest.get("root_offset_xz", null)
+	if ro_xz_v is Array and (ro_xz_v as Array).size() >= 2:
+		off_x = float((ro_xz_v as Array)[0])
+		off_z = float((ro_xz_v as Array)[1])
+	elif _skeleton != null:
+		var bmap_c: Dictionary = ez_spec.get("bodyBoneMap", {}) if ez_spec.get("bodyBoneMap") is Dictionary else {}
+		var hips_bi := _skeleton.find_bone(str(bmap_c.get("Hips", "Hips")))
+		if hips_bi >= 0:
+			var hips_pos := _skeleton.get_bone_global_rest(hips_bi).origin
+			if absf(hips_pos.x) > 0.03 or absf(hips_pos.z) > 0.03:
+				off_x = -hips_pos.x
+				off_z = -hips_pos.z
+	_model_root.position = Vector3(off_x, 0.0, off_z)
+
+	var is_nocturne := (id == "nocturne") or str(manifest.get("shader_mode", "")) == "nocturne"
+
 	# Build material role lookup from manifest
 	var mat_info_by_name := {}
 	for entry_v in manifest.get("materials", []):
@@ -517,7 +563,7 @@ func _install_actor(id: String, glb_bytes: PackedByteArray, ez_spec: Dictionary,
 	var face_radii := Vector3(float(fr_arr[0]), float(fr_arr[1]), float(fr_arr[2]))
 	var hair_center := Vector3(float(hc_arr[0]), float(hc_arr[1]), float(hc_arr[2]))
 
-	# Apply cartoon toon shader + outline next_pass + pack CUSTOM0 rest coords
+	# Apply cartoon toon shader + outline next_pass + pack CUSTOM0 rest coords (skip for Nocturne custom vertex attribs)
 	var meshes := _model_root.find_children("*", "MeshInstance3D", true, false)
 	for n in meshes:
 		var mi := n as MeshInstance3D
@@ -526,6 +572,14 @@ func _install_actor(id: String, glb_bytes: PackedByteArray, ez_spec: Dictionary,
 				mi.visible = false
 			continue
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if is_nocturne:
+			var nsh: Shader = SHADER_NOCTURNE_FRINGE if str(mi.name) == "Nocturne_Fringe" else (SHADER_NOCTURNE_BODY if str(mi.name) == "Nocturne_Body" else null)
+			if nsh != null:
+				var nmat := ShaderMaterial.new()
+				nmat.shader = nsh
+				for si in mi.mesh.get_surface_count():
+					mi.set_surface_override_material(si, nmat)
+			continue
 		_pack_custom0_rest_coords(mi)
 		if _face_mesh == null and mi.get_blend_shape_count() >= 34:
 			_face_mesh = mi
@@ -559,9 +613,15 @@ func _install_actor(id: String, glb_bytes: PackedByteArray, ez_spec: Dictionary,
 				mi.set_surface_override_material(si, am)
 				continue
 
-			var need_scissor := is_hair or role_str == "cloth" or is_eye
-			var cutoff := 0.35 if is_hair else (0.45 if is_eye else 0.5)
-			var is_opaque_fast := (not need_scissor) and (not is_tear)
+			var alpha_mode := str(info.get("alpha_mode", "opaque")).to_lower()
+			var need_scissor := (alpha_mode == "mask" or alpha_mode == "scissor") or (is_hair and alpha_mode != "opaque") or (role_str == "cloth")
+			if not bool(manifest.get("research_only", false)):
+				need_scissor = is_hair or role_str == "cloth" or is_eye
+			var cutoff := float(info.get("alpha_scissor", 0.0))
+			if cutoff <= 0.001:
+				cutoff = 0.35 if is_hair else (0.45 if is_eye else 0.5)
+			var is_double_sided := bool(info.get("double_sided", false))
+			var is_opaque_fast := (not need_scissor) and (not is_tear) and (not (bool(manifest.get("research_only", false)) and is_double_sided))
 			var sm := ShaderMaterial.new()
 			sm.shader = SHADER_TOON_OPAQUE if is_opaque_fast else SHADER_TOON
 			if tex != null:
@@ -584,7 +644,8 @@ func _install_actor(id: String, glb_bytes: PackedByteArray, ez_spec: Dictionary,
 			sm.set_shader_parameter("fill_dir_world", DEFAULT_FILL_DIR.normalized())
 			sm.set_shader_parameter("backlight_scale", _backlight)
 
-			if not is_eye:
+			var has_outline := bool(info.get("has_outline", not is_eye))
+			if has_outline:
 				var om := ShaderMaterial.new()
 				om.shader = SHADER_OUTLINE_OPAQUE if is_opaque_fast else SHADER_OUTLINE
 				if not is_opaque_fast:
@@ -615,7 +676,7 @@ func _install_actor(id: String, glb_bytes: PackedByteArray, ez_spec: Dictionary,
 			"enabled": true,
 			"useNativeSolver": true,
 			"motionMode": MOTION_MODES[_motion_idx]["id"],
-			"armRelaxDeg": 64.0,
+			"armRelaxDeg": float(manifest.get("arm_relax_deg", 64.0)),
 			"gravityDir": _gravity_dir,
 			"gravityScale": _gravity_scale,
 			"clothSlomo": _cloth_slomo,
@@ -1197,8 +1258,15 @@ func _publish(busy: bool = false) -> void:
 	var stats: Dictionary = _ez_sim.get_stats() if is_instance_valid(_ez_sim) else {}
 	var has_hair := int(stats.get("hairBones", 0)) > 0
 	var has_skirt := int(stats.get("skirtBones", 0)) > 0
+	if _view_mode != 1:
+		_graph_return_mode = -1
+	var part_badges: Array = []
+	for lbl_v in _graph_labels.values():
+		part_badges.append(str(lbl_v))
 	var payload := {
 		"role": _role,
+		"is_nocturne": _role == "nocturne",
+		"part_badges": part_badges,
 		"tool": "camera" if _camera_mode else TOOLS[_tool_id],
 		"motion": MOTION_MODES[_motion_idx]["label"],
 		"collider": _collider_dbg,
@@ -1281,10 +1349,11 @@ func _process(dt: float) -> void:
 		if not _pending_role.is_empty():
 			break
 		var cmd := str(e[0])
+		if ACTORS.has(cmd):
+			if _role != cmd:
+				_request_actor(cmd)
+			continue
 		match cmd:
-			"shino", "vita", "vivi":
-				if _role != cmd:
-					_request_actor(cmd)
 			"down":
 				var p := Vector2(float(e[1]), float(e[2])) * vp_sz
 				_begin_pointer(p)
@@ -1370,9 +1439,11 @@ func _process(dt: float) -> void:
 				_apply_view_mode()
 				_publish(false)
 			"ez_curve_save":
-				if _graph_return_mode >= 0 and _graph_dirty and _bridge != null:
-					if _bridge.saveGraphs(_role, JSON.stringify(_graph_overrides)):
-						_mark_graphs_saved()
+				if _graph_return_mode >= 0 and _bridge != null:
+					_bridge.saveGraphs(_role, JSON.stringify(_graph_overrides), _graph_revision)
+			"graph_saved":
+				if e.size() >= 3 and str(e[1]) == _role and int(e[2]) == _graph_revision:
+					_mark_graphs_saved()
 					_publish(false)
 			"ez_curve_select", "ez_curve_set", "ez_curve_reset", "ez_standard_set", "ez_stretch_set", "ez_min_normal_set", "ez_min_cm_set", "ez_bend_angle_set":
 				if _graph_return_mode >= 0 and e.size() == 2 and e[1] is Dictionary:

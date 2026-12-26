@@ -94,6 +94,7 @@ var _rng := RandomNumberGenerator.new()
 
 # Hair/skirt cut counts
 var ez_cut_count := 0
+var _cut_surfaces_ready := false
 
 
 func setup(p_model: Node3D, p_skel: Skeleton3D, p_sim: Node, p_materials: Array[ShaderMaterial], p_outlines: Array[ShaderMaterial], p_tear_mats: Array[ShaderMaterial], p_debris_parent: Node3D) -> void:
@@ -112,7 +113,8 @@ func setup(p_model: Node3D, p_skel: Skeleton3D, p_sim: Node, p_materials: Array[
 
 	_init_buffers()
 	_cache_cloth_surfaces()
-	_cache_cut_surfaces()
+	_cut_surfaces.clear()
+	_cut_surfaces_ready = false
 	_setup_water_multimesh()
 	reset_all()
 
@@ -505,6 +507,9 @@ func ez_cut_stroke(camera: Camera3D, p0: Vector2, p1: Vector2) -> bool:
 						ez_sim.set_chain_cut_row(pid, ci, cut_row)
 						ez_cut_count += 1
 						hit_any = true
+						if not _cut_surfaces_ready:
+							_cache_cut_surfaces()
+							_cut_surfaces_ready = true
 						_prune_and_spawn_debris(pid, ci, cut_row, (a + b) * 0.5)
 					break
 	return hit_any
@@ -1019,6 +1024,7 @@ func _upload_pull() -> void:
 
 
 func reset_all() -> void:
+	var had_ez_cuts := ez_cut_count > 0
 	cut_count = 0
 	ez_cut_count = 0
 	_cut_paths.fill(Vector4.ZERO)
@@ -1062,29 +1068,30 @@ func reset_all() -> void:
 		_jet_mesh.visible_instance_count = 0
 
 	# Restore pruned hair/skirt triangles
-	for sd in _cut_surfaces:
-		var orig: PackedInt32Array = sd["orig_indices"]
-		sd["active_indices"] = orig.duplicate()
-		var mi: MeshInstance3D = sd["mi"]
-		var surf_idx := int(sd["surf"])
-		var am := mi.mesh as ArrayMesh
-		if am != null and surf_idx < am.get_surface_count():
-			var all_arrs: Array = []
-			var all_fmts: Array = []
-			var all_mats: Array = []
-			for k in am.get_surface_count():
-				var a := am.surface_get_arrays(k)
-				if k == surf_idx:
-					a = (sd["arr"] as Array).duplicate()
-					a[Mesh.ARRAY_INDEX] = orig.duplicate()
-				all_arrs.append(a)
-				all_fmts.append(am.surface_get_format(k))
-				all_mats.append(am.surface_get_material(k))
-			am.clear_surfaces()
-			for k in all_arrs.size():
-				am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, all_arrs[k], [], {}, all_fmts[k])
-				if all_mats[k] != null:
-					am.surface_set_material(k, all_mats[k])
+	if had_ez_cuts:
+		for sd in _cut_surfaces:
+			var orig: PackedInt32Array = sd["orig_indices"]
+			sd["active_indices"] = orig.duplicate()
+			var mi: MeshInstance3D = sd["mi"]
+			var surf_idx := int(sd["surf"])
+			var am := mi.mesh as ArrayMesh
+			if am != null and surf_idx < am.get_surface_count():
+				var all_arrs: Array = []
+				var all_fmts: Array = []
+				var all_mats: Array = []
+				for k in am.get_surface_count():
+					var a := am.surface_get_arrays(k)
+					if k == surf_idx:
+						a = (sd["arr"] as Array).duplicate()
+						a[Mesh.ARRAY_INDEX] = orig.duplicate()
+					all_arrs.append(a)
+					all_fmts.append(am.surface_get_format(k))
+					all_mats.append(am.surface_get_material(k))
+				am.clear_surfaces()
+				for k in all_arrs.size():
+					am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, all_arrs[k], [], {}, all_fmts[k])
+					if all_mats[k] != null:
+						am.surface_set_material(k, all_mats[k])
 
 	for d in _debris_list:
 		if is_instance_valid(d["node"]):
@@ -1108,7 +1115,7 @@ func sync_mesh_lod() -> void:
 			if arr.size() > Mesh.ARRAY_INDEX and arr[Mesh.ARRAY_INDEX] is PackedInt32Array:
 				cs["indices"] = (arr[Mesh.ARRAY_INDEX] as PackedInt32Array).duplicate()
 
-	if ez_sim == null:
+	if ez_sim == null or not _cut_surfaces_ready or _cut_surfaces.is_empty():
 		return
 	var touched_meshes := {}
 	for sd: Dictionary in _cut_surfaces:
@@ -1121,6 +1128,9 @@ func sync_mesh_lod() -> void:
 		sd["arr"] = arr
 		sd["fmt"] = mi.mesh.surface_get_format(si)
 		sd["orig_indices"] = idxs.duplicate()
+		if ez_cut_count <= 0:
+			sd["active_indices"] = idxs.duplicate()
+			continue
 		var op: Array[String] = sd["owners_part"]
 		var oc: PackedInt32Array = sd["owners_chain"]
 		var orow: PackedInt32Array = sd["owners_row"]

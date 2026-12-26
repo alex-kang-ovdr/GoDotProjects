@@ -95,6 +95,7 @@ var _chain_cut_rows := {}
 var _chain_wetness := {}
 var _chain_pull := {}
 var _arm_relax_deg := 0.0
+var _arm_relax_explicit := false
 
 # Debug visualization (unshaded, no depth test, top-level synced to skeleton)
 var _dbg_sim_mi: MeshInstance3D = null
@@ -1333,6 +1334,7 @@ func apply_config(cfg: Dictionary) -> void:
 		_gravity_scale = clampf(float(cfg["gravity_scale"]), 0.0, 2.5)
 	if cfg.has("armRelaxDeg"):
 		_arm_relax_deg = clampf(float(cfg["armRelaxDeg"]), 0.0, 80.0)
+		_arm_relax_explicit = true
 	if cfg.has("wind") and cfg["wind"] is Dictionary:
 		var wd: Dictionary = cfg["wind"]
 		if wd.has("strength"): _wind_strength = clampf(float(wd["strength"]), 0.0, 3.0)
@@ -1854,8 +1856,8 @@ func _apply_body_motion(t: float) -> void:
 			rot_add.call("Head", Vector3.FORWARD, sin(t * 0.62) * 3.5 + wave_env * 5.5 - shy_env * 4.0)
 			rot_add.call("Head", Vector3.RIGHT, breath * 1.2 - surp_env * 4.5 + shy_env * 5.5)
 
-			var base_relax := _arm_relax_deg if _arm_relax_deg > 0.1 else 62.0
-			var l_drop := lerpf(base_relax, 60.0, wave_env) + breath * 1.6
+			var base_relax := _arm_relax_deg if _arm_relax_explicit else (_arm_relax_deg if _arm_relax_deg > 0.1 else 62.0)
+			var l_drop := base_relax - 4.0 * wave_env + breath * 1.6
 			rot_add.call("L_UpperArm", Vector3.FORWARD, l_drop)
 			rot_add.call("L_UpperArm", Vector3.UP, -6.0 - wave_env * 6.0)
 			rot_add.call("L_UpperArm", Vector3.RIGHT, 6.0 + wave_env * 4.0)
@@ -1863,10 +1865,12 @@ func _apply_body_motion(t: float) -> void:
 			rot_add.call("L_Hand", Vector3.FORWARD, -4.0 - wave_env * 4.0)
 
 			var wave_osc := sin((t - 4.8) * 6.2) * wave_env
-			var r_drop := lerpf(-base_relax, -30.0, wave_env) - breath * 1.6 + wave_osc * 5.0
+			var r_lift := 34.0 if base_relax >= 1.0 else 28.0
+			var r_fwd := 54.0 if base_relax >= 1.0 else 42.0
+			var r_drop := -base_relax + r_lift * wave_env - breath * 1.6 + wave_osc * 5.0
 			rot_add.call("R_UpperArm", Vector3.FORWARD, r_drop)
 			rot_add.call("R_UpperArm", Vector3.UP, 8.0 + wave_env * 16.0)
-			rot_add.call("R_UpperArm", Vector3.RIGHT, -6.0 - wave_env * 54.0)
+			rot_add.call("R_UpperArm", Vector3.RIGHT, -6.0 - wave_env * r_fwd)
 			rot_add.call("R_LowerArm", Vector3.UP, 18.0 + wave_env * 82.0 + wave_osc * 9.0)
 			rot_add.call("R_Hand", Vector3.UP, wave_osc * 12.0)
 			rot_add.call("R_Hand", Vector3.FORWARD, 6.0 - wave_env * 10.0)
@@ -4183,6 +4187,15 @@ func _get_or_build_lod_snapshot(part: Dictionary, lv: int) -> Dictionary:
 	var stitch_links: Array = []
 
 	var lod_interp := {}
+	if (shared_grid and not closed_loop) or orig_rest.size() <= 24:
+		var preserved := lod0.duplicate(false)
+		preserved["substeps"] = sub_out
+		preserved["iterations"] = it_out
+		preserved["enable_bend"] = en_bend
+		preserved["edge_collide"] = edge_col
+		preserved["lod_interp"] = {}
+		cache[lv] = preserved
+		return preserved
 	if shared_grid and closed_loop:
 		var col_stride := maxi(1, int(prof.get("skirtColStride", 2)))
 		var row_stride := maxi(1, int(prof.get("skirtRowStride", 2 if lv == 1 else 99)))
@@ -4464,6 +4477,7 @@ func _reconstruct_lod0_pos(part: Dictionary, anchor_delta: Transform3D) -> void:
 	var interp: Dictionary = part.get("lod_interp", {})
 	if interp.is_empty():
 		part["lod0_pos"] = part["pos"]
+		part["lod0_eff_alpha"] = part["eff_alpha"]
 		return
 	var sim_pos: PackedVector3Array = part["pos"]
 	var sim_rest: PackedVector3Array = part["rest_local"]

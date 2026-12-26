@@ -1,8 +1,11 @@
 import http from 'node:http';
 import { readFileSync, statSync } from 'node:fs';
 import { brotliCompressSync, constants as zlibConst, gzipSync } from 'node:zlib';
+import { handleProfile, CC0_ROLES, ROLES } from './cartoon_profile.mjs';
 
 const root = new URL('file:///D:/Github/output/ezcloth-cartoon-lab/web/');
+const profileFile = process.env.CARTOON_PROFILE || 'D:/Github/output/ezcloth-cartoon-lab/cartoon-profile.json';
+const publicOnly = process.env.CARTOON_PUBLIC_ONLY === '1';
 const types = {
   html: 'text/html; charset=utf-8',
   js: 'text/javascript; charset=utf-8',
@@ -15,13 +18,17 @@ const types = {
   glb: 'model/gltf-binary',
 };
 
-// STRICT CC0-ONLY ALLOWLIST: impossible to expose any MMD / non-CC0 files.
-const allowed = /^(?:index\.html|docs\/(?:cartoon|cutting|license)\.html|engine\/(?:bridge\.js|ezcloth\.wasm|index(?:\.side|\.audio(?:\.position)?\.worklet)?\.(?:wasm|png|pck|js|html))|assets\/(?:(?:shino|vita|vivi)(?:_ezcloth|_manifest)?\.(?:glb|json)|licenses\.json))$/;
+const activeRoles = publicOnly ? CC0_ROLES : ROLES;
+const rolePattern = activeRoles.join('|');
+const allowed = new RegExp(
+  `^(?:index\\.html|docs\\/(?:cartoon|cutting|bending|license)\\.html|engine\\/(?:bridge\\.js|ezcloth\\.wasm|index(?:\\.side|\\.audio(?:\\.position)?\\.worklet)?\\.(?:wasm|png|pck|js|html))|assets\\/(?:(?:${rolePattern})(?:_ezcloth|_manifest)?\\.(?:glb|json)|(?:${rolePattern})_thumb\\.jpg|licenses\\.json))$`
+);
 const cache = new Map();
 
 const port = Number(process.env.CARTOON_PORT || 18530);
 
 const server = http.createServer((req, res) => {
+  if (!publicOnly && handleProfile(req, res, profileFile, activeRoles)) return;
   const key = (req.url || '/').split('?')[0].slice(1) || 'index.html';
   if (!allowed.test(key) || !['GET', 'HEAD'].includes(req.method || '')) {
     res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
@@ -71,5 +78,5 @@ const server = http.createServer((req, res) => {
 });
 
 server.listen(port, '127.0.0.1', () => {
-  console.log(`EzCloth Cartoon Lab (CC0-only) ready on http://127.0.0.1:${server.address().port}/`);
+  console.log(`EzCloth Cartoon Lab (${publicOnly ? 'CC0-only' : 'CC0 + Local R&D'}) ready on http://127.0.0.1:${server.address().port}/`);
 });
