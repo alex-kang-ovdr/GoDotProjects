@@ -1033,7 +1033,7 @@ func _apply_toon_state() -> void:
 
 
 func _current_key_dir() -> Vector3:
-	return (Basis(Vector3.UP, deg_to_rad(_light_yaw + _turn_deg)) * DEFAULT_KEY_DIR).normalized()
+	return (Basis(Vector3.UP, deg_to_rad(_light_yaw)) * DEFAULT_KEY_DIR).normalized()
 
 
 func _sync_lighting() -> void:
@@ -1732,7 +1732,7 @@ func _process(dt: float) -> void:
 func _orbit_delta(delta: Vector2, zoom: float) -> void:
 	var sz := get_viewport().get_visible_rect().size
 	if absf(delta.x) > 0.0:
-		_turn_deg = wrapf(_turn_deg + delta.x / maxf(sz.x, 1.0) * 252.0, -180.0, 180.0)
+		_turn_deg = wrapf(_turn_deg + delta.x / maxf(sz.x, 1.0) * 360.0, -180.0, 180.0)
 		if _turntable != null:
 			_turntable.rotation_degrees.y = _turn_deg
 		_sync_lighting()

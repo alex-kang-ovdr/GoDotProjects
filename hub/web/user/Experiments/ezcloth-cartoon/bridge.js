@@ -82,6 +82,13 @@
   function enqueue(cmd) {
     if (busy) return;
     if (cmd[0] === 'move' && queue.at(-1)?.[0] === 'move') queue.pop();
+    if (cmd[0] === 'orbit' && queue.at(-1)?.[0] === 'orbit') {
+      const last = queue.at(-1);
+      last[1] += cmd[1];
+      last[2] += cmd[2];
+      last[3] *= cmd[3];
+      return;
+    }
     queue.push(cmd);
   }
   function fail(message) { send({ type: 'cut-error', message }); }
@@ -243,7 +250,7 @@
   addEventListener('pointerdown', e => {
     if (busy || e.target.tagName !== 'CANVAS') return;
     e.preventDefault();
-    e.target.setPointerCapture(e.pointerId);
+    try { e.target.setPointerCapture(e.pointerId); } catch {}
     if (e.button === 2) { pointers.set(e.pointerId, pos(e)); multi = true; enqueue(['cancel']); return; }
     pointers.set(e.pointerId, pos(e));
     multi = pointers.size > 1;

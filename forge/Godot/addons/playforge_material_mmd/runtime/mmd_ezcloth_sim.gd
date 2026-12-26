@@ -41,7 +41,7 @@ const EXTRA_PART_PARAMS := {
 	"pin_mode": 0, "fixed_vertex_alpha": 10.0, "top_pin_band": 0.10, "particle_mass": 15.0,
 	"use_mesh_topology": true, "use_fixed_timestep": true,
 	"slow_motion_factor": 1.0, "target_framerate": 60.0,
-	"teleport_velocity": 1500.0, "reset_after_teleport": true,
+	"teleport_velocity": 3500.0, "reset_after_teleport": true,
 	"use_blend_translation": false, "min_translation_blend": 0.0, "max_translation_blend": 1.0,
 }
 
@@ -501,8 +501,8 @@ func _default_part_params(part_id: String) -> Dictionary:
 			"damping": 0.036,
 			"particle_friction": 0.30,
 			"particle_radius": 0.8,
-			"world_damp_loc": 0.35,
-			"world_damp_rot": 0.45,
+			"world_damp_loc": 0.25,
+			"world_damp_rot": 0.20,
 			"wind_scale": 1.05,
 			"iterations": 3,
 			"substeps": 2,
@@ -539,8 +539,8 @@ func _default_part_params(part_id: String) -> Dictionary:
 		"damping": 0.032,
 		"particle_friction": 0.35,
 		"particle_radius": 0.9,
-		"world_damp_loc": 0.30,
-		"world_damp_rot": 0.40,
+		"world_damp_loc": 0.25,
+		"world_damp_rot": 0.20,
 		"wind_scale": 1.25,
 		"iterations": 4,
 		"substeps": 2,
@@ -2160,12 +2160,15 @@ func _step_fixed(dt: float) -> void:
 	var az := deg_to_rad(_wind_az_deg)
 	var el := deg_to_rad(_wind_el_deg)
 	var wind_dir := Vector3(cos(el) * sin(az), sin(el), cos(el) * cos(az)).normalized()
-	# Convert world wind direction into Skeleton3D-local space
+	# Convert world wind direction into Skeleton3D-local space for GDScript fallback
 	var sk_inv_basis := _skeleton.global_transform.basis.orthonormalized().transposed()
 	var wind_local_dir := (sk_inv_basis * wind_dir).normalized()
 	var gust_wave := 1.0 + _wind_gust * (0.65 * sin(_clock * _wind_freq) + 0.35 * cos(_clock * _wind_freq * 1.73 + 1.1))
-	var wind_vec_base := wind_local_dir * (_wind_strength * maxf(0.0, gust_wave) * 3.4)
-	var grav_base := (sk_inv_basis * (_gravity_dir_vec() * (9.81 * _gravity_scale)))
+	var wind_mag := _wind_strength * maxf(0.0, gust_wave) * 3.4
+	var wind_vec_base := wind_local_dir * wind_mag
+	var grav_world := _gravity_dir_vec() * (9.81 * _gravity_scale)
+	var grav_base := sk_inv_basis * grav_world
+	var wind_world := wind_dir * wind_mag
 
 	for pid in _parts:
 		var part: Dictionary = _parts[pid]
@@ -2195,7 +2198,7 @@ func _step_fixed(dt: float) -> void:
 			part["step_accum"] = maxf(0.0, accum - tick_count * fixed_delta)
 			tick_count = mini(tick_count, max_ticks)
 			for tick in tick_count:
-				if not (use_native and _solve_part_native(part, grav_base, wind_vec_base, p_rad, fixed_delta)):
+				if not (use_native and _solve_part_native(part, grav_world, wind_world, p_rad, fixed_delta)):
 					_solve_part(part, _live_colliders, grav_base, wind_vec_base, p_rad, fixed_delta)
 			if tick_count > 0:
 				if int(part.get("lod_level", 0)) > 0:
@@ -2203,7 +2206,7 @@ func _step_fixed(dt: float) -> void:
 				_apply_part_bones(part)
 		else:
 			part["step_accum"] = 0.0
-			if not (use_native and _solve_part_native(part, grav_base, wind_vec_base, p_rad, scaled_delta)):
+			if not (use_native and _solve_part_native(part, grav_world, wind_world, p_rad, scaled_delta)):
 				_solve_part(part, _live_colliders, grav_base, wind_vec_base, p_rad, scaled_delta)
 			if int(part.get("lod_level", 0)) > 0:
 				_reconstruct_lod0_pos(part, anchor_delta)
@@ -3408,6 +3411,7 @@ func _update_debug_overlays() -> void:
 	if show_ranges and _dbg_range_mm != null and _dbg_range_imm != null:
 		var range_links := PackedVector3Array()
 		var range_colors := PackedColorArray()
+		var sk_inv := _safe_ortho_xf(sk_xf).affine_inverse()
 		for pid in _parts:
 			if _graph_focus_part != "all" and _graph_focus_part != str(pid):
 				continue
@@ -3417,9 +3421,9 @@ func _update_debug_overlays() -> void:
 				continue
 			var geom: PackedVector3Array = solver.call("read_constraint_lines", 1)
 			for gi in range(0, geom.size() - 3, 4):
-				var center := geom[gi]
-				var particle := geom[gi + 1]
-				var rad := center.distance_to((geom[gi + 2] + geom[gi + 3]) * 0.5)
+				var center := sk_inv * geom[gi]
+				var particle := sk_inv * geom[gi + 1]
+				var rad := geom[gi].distance_to((geom[gi + 2] + geom[gi + 3]) * 0.5)
 				var rcol := _range_color(rad)
 				range_links.append(center)
 				range_links.append(particle)
@@ -4654,10 +4658,11 @@ func _rebuild_native_colliders() -> void:
 func _update_native_colliders() -> void:
 	if _skeleton == null or _native_csets.is_empty():
 		return
+	var sk_xf := _safe_ortho_xf(_skeleton.global_transform)
 	var poses: Array = []
 	poses.resize(_native_driver_bones.size())
 	for i in _native_driver_bones.size():
-		poses[i] = _safe_ortho_xf(_skeleton.get_bone_global_pose(_native_driver_bones[i]))
+		poses[i] = _safe_ortho_xf(sk_xf * _skeleton.get_bone_global_pose(_native_driver_bones[i]))
 	for pid in _native_csets:
 		var cset: RefCounted = _native_csets[pid]
 		if cset != null:
@@ -4761,7 +4766,7 @@ func _build_native_settings(part: Dictionary, cut_verts: PackedByteArray, has_cu
 		"fixedVertexAlpha": 0.3,
 		"particleWidth": 4,
 		"resetAfterTeleport": bool(pr.get("reset_after_teleport", true)),
-		"teleportVelocity": clampf(float(pr.get("teleport_velocity", 1500.0)), 0.0, 100000.0),
+		"teleportVelocity": clampf(float(pr.get("teleport_velocity", 3500.0)), 0.0, 100000.0),
 	}
 	if en_min:
 		var slack_v: Variant = part.get("min_normal_slack_cm", null)
@@ -4864,7 +4869,7 @@ func _configure_native_part(part: Dictionary) -> bool:
 	return true
 
 
-func _solve_part_native(part: Dictionary, grav_base: Vector3, wind_vec_base: Vector3, p_rad: float, dt: float) -> bool:
+func _solve_part_native(part: Dictionary, grav_world: Vector3, wind_world: Vector3, p_rad: float, dt: float) -> bool:
 	var pid_str := str(part["id"])
 	if bool(part.get("native_dirty_configure", true)) or part.get("native_solver", null) == null:
 		if not _configure_native_part(part):
@@ -4878,8 +4883,11 @@ func _solve_part_native(part: Dictionary, grav_base: Vector3, wind_vec_base: Vec
 		solver.call("set_lod_settings", _native_lod_dict(part))
 		part["native_dirty_update"] = false
 
+	var sk_xf := _safe_ortho_xf(_skeleton.global_transform)
+	var sk_inv := sk_xf.affine_inverse()
 	var anchor_bi := int(part["anchor_bi"])
 	var anchor_g := _safe_ortho_xf(_skeleton.get_bone_global_pose(anchor_bi))
+	var anchor_w := _safe_ortho_xf(sk_xf * anchor_g)
 	var anchor_rest := _skeleton.get_bone_global_rest(anchor_bi)
 	var anchor_delta := anchor_g * anchor_rest.affine_inverse()
 	var rest_l: PackedVector3Array = part["rest_local"]
@@ -4887,16 +4895,19 @@ func _solve_part_native(part: Dictionary, grav_base: Vector3, wind_vec_base: Vec
 	var n_verts := rest_l.size()
 	if targets.size() != n_verts:
 		targets.resize(n_verts)
+	var targets_w := PackedVector3Array()
+	targets_w.resize(n_verts)
 	for i in n_verts:
 		targets[i] = anchor_delta * rest_l[i]
+		targets_w[i] = sk_xf * targets[i]
 
 	var cap_ids: PackedInt32Array = _native_capsule_indices.get(pid_str, PackedInt32Array())
 	var caps := PackedVector4Array()
 	caps.resize(cap_ids.size() * 2)
 	for k in cap_ids.size():
 		var c: Dictionary = _live_colliders[cap_ids[k]]
-		var p0: Vector3 = c["p0"]
-		var p1: Vector3 = c["p1"]
+		var p0: Vector3 = sk_xf * (c["p0"] as Vector3)
+		var p1: Vector3 = sk_xf * (c["p1"] as Vector3)
 		caps[k * 2] = Vector4(p0.x, p0.y, p0.z, float(c["r0"]))
 		caps[k * 2 + 1] = Vector4(p1.x, p1.y, p1.z, float(c["r1"]))
 
@@ -4911,7 +4922,7 @@ func _solve_part_native(part: Dictionary, grav_base: Vector3, wind_vec_base: Vec
 		solver.call("set_mass_scale", target_mass_scale)
 		part["native_last_mass_scale"] = target_mass_scale
 
-	var wind_eff := wind_vec_base * (0.85 * (1.0 - 0.55 * max_wet))
+	var wind_eff := wind_world * (0.85 * (1.0 - 0.55 * max_wet))
 	solver.call("set_wind", wind_eff)
 
 	if not _chain_pull.is_empty():
@@ -4937,7 +4948,7 @@ func _solve_part_native(part: Dictionary, grav_base: Vector3, wind_vec_base: Vec
 				var w_r := smoothstep(0.0, p_row_eff, float(ri_p)) * p_str
 				for vi_p in [rw_p.x, rw_p.y]:
 					if vi_p >= 0 and vi_p < n_verts and (not has_cuts or cut_verts[vi_p] == 0):
-						solver.call("set_dynamic_attachment", vi_p, targets[vi_p] + off_sk * w_r, 0.85)
+						solver.call("set_dynamic_attachment", vi_p, sk_xf * (targets[vi_p] + off_sk * w_r), 0.85)
 						attached = true
 		part["native_had_pull"] = attached
 	elif bool(part.get("native_had_pull", false)):
@@ -4945,12 +4956,19 @@ func _solve_part_native(part: Dictionary, grav_base: Vector3, wind_vec_base: Vec
 		part["native_had_pull"] = false
 
 	var fresh := bool(part["fresh_pose"])
-	var out_pos: PackedVector3Array = solver.call("advance", targets, caps, anchor_g, grav_base, dt, fresh)
-	if out_pos.size() != n_verts:
+	var out_w: PackedVector3Array = solver.call("advance", targets_w, caps, anchor_w, grav_world, dt, fresh)
+	if out_w.size() != n_verts:
 		if not _native_fallback_warned:
 			_native_fallback_warned = true
-			push_warning("EzClothSolver advance returned %d (expected %d) for %s; falling back to GDScript" % [out_pos.size(), n_verts, pid_str])
+			push_warning("EzClothSolver advance returned %d (expected %d) for %s; falling back to GDScript" % [out_w.size(), n_verts, pid_str])
 		return false
+	var out_pos := PackedVector3Array()
+	out_pos.resize(n_verts)
+	for i in n_verts:
+		out_pos[i] = sk_inv * out_w[i]
+	part["last_skeleton_transform"] = sk_xf
+	part["last_anchor_pos"] = anchor_g.origin
+	part["last_anchor_basis"] = anchor_g.basis
 
 	# Keep hair scalp/bangs flush against head cranium sphere without popping outward
 	if pid_str == "hair" and _native_head_sph_idx >= 0 and _native_head_sph_idx < _live_colliders.size():
