@@ -754,14 +754,14 @@ def build_shino_hair_textures(vrm_path: Path, out_scalp_png: Path, out_cards_png
     opaque_px = orig_rgb[orig_a >= 200]
     orig_med = np.median(opaque_px, axis=0) if len(opaque_px) >= 20 else np.array([163.0, 163.0, 163.0], dtype=np.float32)
     strand_tex = 1.0 + 0.07 * np.sin(az_full * 85.0) + 0.04 * np.cos(az_full * 190.0)
-    root_ao = 0.76 + 0.10 * _smoothstep(1.56, 1.625, py)
+    root_ao = 0.90 + 0.06 * _smoothstep(1.56, 1.625, py)
     synth_rgb = np.clip(orig_med[None, None, :] * (strand_tex * root_ao)[:, :, None], 0.0, 255.0)
 
     fill_w = np.clip((new_a - orig_a) / 255.0, 0.0, 1.0)[:, :, None]
     out_rgb = orig_rgb * (1.0 - fill_w) + synth_rgb * fill_w
     # Gently darken existing opaque HairBack pixels to match root AO seamlessly
     exist_w = np.clip(orig_a / 255.0, 0.0, 1.0)[:, :, None] * (1.0 - fill_w)
-    out_rgb = out_rgb * (1.0 - exist_w) + (orig_rgb * 0.86) * exist_w
+    out_rgb = out_rgb * (1.0 - exist_w) + (orig_rgb * 0.94) * exist_w
 
     # Propagate sealed color slightly into transparent margin so mipmaps have no dark halo
     out_rgba = np.dstack([np.clip(np.round(out_rgb), 0, 255).astype(np.uint8), np.clip(np.round(new_a), 0, 255).astype(np.uint8)])
@@ -915,6 +915,8 @@ def blender_worker(slug: str) -> None:
 
     shino_hair_obj = None
     shino_root_t_by_vert: dict[int, float] = {}
+    shino_scalp_bvh = None
+    shino_cran_c = Vector((0.0, 0.0, 1.50))
     if slug == "shino":
         body_obj_hr = next((o for o in meshes if "body" in o.name.lower()), None)
         face_obj_hr = next((o for o in meshes if "face" in o.name.lower()), None)
@@ -926,6 +928,7 @@ def blender_worker(slug: str) -> None:
             None,
         )
         cran_c = Vector((head_world.x, head_world.y - 0.005, head_world.z + 0.070))
+        shino_cran_c = cran_c
 
         # 1) Enforce HairBack_00_HAIR clearance >= +1.8mm over Face_00_SKIN to prevent hairline Z-fighting
         if body_obj_hr is not None and face_obj_hr is not None:
@@ -982,6 +985,7 @@ def blender_worker(slug: str) -> None:
             hb_polys = [tuple(p.vertices) for p in body_obj_hr.data.polygons if p.material_index in hb_idxs]
             if hb_polys:
                 scalp_bvh = BVHTree.FromPolygons(hb_verts, hb_polys)
+                shino_scalp_bvh = scalp_bvh
                 hmw = shino_hair_obj.matrix_world
                 hmw_inv = hmw.inverted()
                 h01_idxs = {
@@ -1488,53 +1492,123 @@ def blender_worker(slug: str) -> None:
         chain_bvh = _build_chain_bvh(ci)
         raw_snapped = [_snap_to_bvh(chain_bvh, p, 0.003) for p in raw_pts]
 
-        # Raise root upward along ci's own connected island (skips crown horns/ahoge near skull_top_z)
+        # Raise root upward along ci's own connected island (Shino connects all the way to HairBack scalp dome!)
         orig_root_z = raw_pts[0].z
         isl_z_max = max((p.z for p in isl_pts), default=orig_root_z)
         avail_up = isl_z_max - orig_root_z
         is_front_bang = (raw_pts[0].y < head_world.y - 0.05) and (orig_root_z > head_world.z + 0.08)
-        if avail_up <= 0.020 or orig_root_z >= skull_top_z - 0.038:
-            z_target = orig_root_z
-        elif is_front_bang:
-            z_target = min(orig_root_z + min(0.055, avail_up * 0.58), skull_top_z - 0.032)
-        else:
-            z_target = min(orig_root_z + avail_up * 0.65, skull_top_z - 0.055)
-
         raised_prefix: list[Vector] = []
-        if z_target > orig_root_z + 0.012 and isl_pts:
-            up_steps: list[Vector] = []
-            cur = raw_snapped[0].copy()
-            z_cur = cur.z
-            z_targets: list[float] = []
-            z_walk = z_cur + 0.022
-            while z_walk < z_target - 0.008:
-                z_targets.append(z_walk)
-                z_walk += 0.022
-            z_targets.append(z_target)
-            for z_lvl in z_targets:
-                same_half = abs(cur.y - head_world.y) > 0.03
-                cand = [
-                    p for p in isl_pts
-                    if abs(p.z - z_lvl) <= 0.016
-                    and math.hypot(p.x - cur.x, p.y - cur.y) <= 0.048
-                    and (not same_half or (p.y - head_world.y) * (cur.y - head_world.y) > 0.0)
-                ]
-                if len(cand) < 4:
+        if slug == "shino" and shino_scalp_bvh is not None and shino_hair_obj is not None:
+            tr_entries = [
+                (wv, shino_root_t_by_vert[vi])
+                for (o, vi, wv) in isl_entries
+                if o is shino_hair_obj and vi in shino_root_t_by_vert
+            ]
+            if tr_entries:
+                near_cur = sorted(tr_entries, key=lambda x: (x[0] - raw_snapped[0]).length_squared)[:6]
+                tr_cur = float(np.median([x[1] for x in near_cur]))
+                if tr_cur > 0.04:
+                    r0_pts = [wv for wv, tr in tr_entries if tr <= 0.05]
+                    if r0_pts:
+                        r0_near = min(r0_pts, key=lambda p: (p - raw_snapped[0]).length_squared)
+                        arc_est = (r0_near - raw_snapped[0]).length
+                    else:
+                        arc_est = max(0.05, isl_z_max - orig_root_z)
+                    n_up = max(2, min(6, int(round(arc_est / 0.026))))
+                    up_steps: list[Vector] = []
+                    cur = raw_snapped[0].copy()
+                    for j in range(n_up - 1, -1, -1):
+                        if j == 0:
+                            cands = [(wv, tr) for wv, tr in tr_entries if tr <= 0.045]
+                        else:
+                            tr_lvl = tr_cur * (float(j) / float(n_up))
+                            tr_band = max(0.038, 0.60 * tr_cur / float(n_up))
+                            cands = [(wv, tr) for wv, tr in tr_entries if abs(tr - tr_lvl) <= tr_band]
+                        if not cands:
+                            continue
+                        loc_c = [(wv, tr) for wv, tr in cands if (wv - cur).length <= 0.070]
+                        if len(loc_c) < 3:
+                            loc_c = [(wv, tr) for wv, tr in cands if (wv - cur).length <= 0.115]
+                        if not loc_c:
+                            loc_c = cands
+                        w_sum = 0.0
+                        acc_p = Vector((0.0, 0.0, 0.0))
+                        for wv, _tr in loc_c:
+                            d_c = (wv - cur).length
+                            w_c = math.exp(-((d_c / 0.036) ** 2))
+                            acc_p += wv * w_c
+                            w_sum += w_c
+                        centroid = acc_p / max(1e-8, w_sum)
+                        if j == 0:
+                            hit_s, hn_s, _hi, _ds = shino_scalp_bvh.find_nearest(centroid)
+                            if hit_s is not None:
+                                hn_o = hn_s.copy() if hn_s is not None else (hit_s - shino_cran_c).normalized()
+                                if hn_o.dot(hit_s - shino_cran_c) < 0.0:
+                                    hn_o = -hn_o
+                                if hn_o.length > 1e-6:
+                                    hn_o.normalize()
+                                pt = hit_s + hn_o * 0.0010
+                            else:
+                                pt = centroid
+                            up_steps.append(pt)
+                            cur = pt
+                        else:
+                            pt = _snap_to_bvh(chain_bvh, centroid, 0.0)
+                            hit_s, hn_s, _hi, _ds = shino_scalp_bvh.find_nearest(pt)
+                            if hit_s is not None:
+                                hn_o = hn_s.copy() if hn_s is not None else (hit_s - shino_cran_c).normalized()
+                                if hn_o.dot(hit_s - shino_cran_c) < 0.0:
+                                    hn_o = -hn_o
+                                if hn_o.length > 1e-6:
+                                    hn_o.normalize()
+                                if (pt - hit_s).dot(hn_o) < 0.0015:
+                                    pt = hit_s + hn_o * 0.0018
+                            if (pt - cur).length >= 0.006:
+                                up_steps.append(pt)
+                                cur = pt
+                    raised_prefix = list(reversed(up_steps))
+        else:
+            if avail_up <= 0.020 or orig_root_z >= skull_top_z - 0.038:
+                z_target = orig_root_z
+            elif is_front_bang:
+                z_target = min(orig_root_z + min(0.055, avail_up * 0.58), skull_top_z - 0.032)
+            else:
+                z_target = min(orig_root_z + avail_up * 0.65, skull_top_z - 0.055)
+
+            if z_target > orig_root_z + 0.012 and isl_pts:
+                up_steps = []
+                cur = raw_snapped[0].copy()
+                z_cur = cur.z
+                z_targets: list[float] = []
+                z_walk = z_cur + 0.022
+                while z_walk < z_target - 0.008:
+                    z_targets.append(z_walk)
+                    z_walk += 0.022
+                z_targets.append(z_target)
+                for z_lvl in z_targets:
+                    same_half = abs(cur.y - head_world.y) > 0.03
                     cand = [
                         p for p in isl_pts
-                        if abs(p.z - z_lvl) <= 0.020
-                        and math.hypot(p.x - cur.x, p.y - cur.y) <= 0.075
+                        if abs(p.z - z_lvl) <= 0.016
+                        and math.hypot(p.x - cur.x, p.y - cur.y) <= 0.048
                         and (not same_half or (p.y - head_world.y) * (cur.y - head_world.y) > 0.0)
                     ]
-                if not cand:
-                    continue
-                centroid = sum(cand, Vector((0, 0, 0))) / len(cand)
-                hit = _snap_to_bvh(chain_bvh, centroid, 0.0)
-                step = hit - cur
-                if 0.008 <= step.length <= 0.048 and step.z > 0.004:
-                    up_steps.append(hit)
-                    cur = hit
-            raised_prefix = list(reversed(up_steps))
+                    if len(cand) < 4:
+                        cand = [
+                            p for p in isl_pts
+                            if abs(p.z - z_lvl) <= 0.020
+                            and math.hypot(p.x - cur.x, p.y - cur.y) <= 0.075
+                            and (not same_half or (p.y - head_world.y) * (cur.y - head_world.y) > 0.0)
+                        ]
+                    if not cand:
+                        continue
+                    centroid = sum(cand, Vector((0, 0, 0))) / len(cand)
+                    hit = _snap_to_bvh(chain_bvh, centroid, 0.0)
+                    step = hit - cur
+                    if 0.008 <= step.length <= 0.048 and step.z > 0.004:
+                        up_steps.append(hit)
+                        cur = hit
+                raised_prefix = list(reversed(up_steps))
 
         # True tip direction & zero phantom overhang
         if len(raw_snapped) >= 2 and (raw_snapped[-1] - raw_snapped[-2]).length > 1e-5:
@@ -1550,7 +1624,8 @@ def blender_worker(slug: str) -> None:
         if end_head is not None and chain_bvh is not None:
             eh_hit, _hn, _hi, eh_d = chain_bvh.find_nearest(end_head)
             dv = end_head - raw_snapped[-1]
-            if eh_hit is not None and eh_d <= 0.008 and dv.length > 0.008 and dv.normalized().dot(t_dir) > 0.60:
+            eh_thr = 0.005 if slug == "shino" else 0.008
+            if eh_hit is not None and eh_d <= eh_thr and dv.length > 0.008 and dv.normalized().dot(t_dir) > 0.60:
                 tip_pos = eh_hit.copy()
         if tip_pos is None and tip_pts:
             tip_cands = []
@@ -1571,6 +1646,10 @@ def blender_worker(slug: str) -> None:
                     dv_h = hit_t - raw_snapped[-1]
                     if dv_h.length > 0.006 and dv_h.normalized().dot(t_dir) > 0.65:
                         tip_pos = hit_t
+        if tip_pos is not None and chain_bvh is not None:
+            chk_h, _chk_n, _chk_i, chk_d = chain_bvh.find_nearest(tip_pos)
+            if chk_h is not None and chk_d > 0.004:
+                tip_pos = chk_h.copy()
 
         raw_ctrl = raised_prefix + raw_snapped + ([tip_pos] if tip_pos is not None else [])
         ctrl_pts: list[Vector] = []
@@ -1581,7 +1660,10 @@ def blender_worker(slug: str) -> None:
             ctrl_pts = raw_snapped[:] if len(raw_snapped) >= 2 else [raw_snapped[0], raw_snapped[0] + t_dir * 0.03]
 
         total_len = sum((ctrl_pts[i + 1] - ctrl_pts[i]).length for i in range(len(ctrl_pts) - 1))
-        n_bones = max(3 if total_len < 0.065 else 4, min(10, int(round(total_len / 0.028))))
+        if slug == "shino":
+            n_bones = max(5 if total_len < 0.22 else 7, min(14, int(round(total_len / 0.036))))
+        else:
+            n_bones = max(3 if total_len < 0.065 else 4, min(10, int(round(total_len / 0.028))))
         pts = _catmull_rom_resample(ctrl_pts, n_bones)
         pts = [_snap_to_bvh(chain_bvh, p, 0.003) for p in pts]
         if len(pts) >= 3:
@@ -1590,6 +1672,26 @@ def blender_worker(slug: str) -> None:
                 sm_pts.append(pts[ri].lerp((pts[ri - 1] + pts[ri + 1]) * 0.5, 0.25))
             sm_pts.append(pts[-1].copy())
             pts = [_snap_to_bvh(chain_bvh, p, 0.004) for p in sm_pts]
+
+        if slug == "shino" and shino_scalp_bvh is not None:
+            hit_s0, hn_s0, _hi0, _d0 = shino_scalp_bvh.find_nearest(pts[0])
+            if hit_s0 is not None:
+                hn0 = hn_s0.copy() if hn_s0 is not None else (hit_s0 - shino_cran_c).normalized()
+                if hn0.dot(hit_s0 - shino_cran_c) < 0.0:
+                    hn0 = -hn0
+                if hn0.length > 1e-6:
+                    hn0.normalize()
+                pts[0] = hit_s0 + hn0 * 0.0010
+            for ri_sc in range(1, len(pts)):
+                hit_sr, hn_sr, _hir, d_sr = shino_scalp_bvh.find_nearest(pts[ri_sc])
+                if hit_sr is not None and d_sr is not None and d_sr < 0.015:
+                    hnr = hn_sr.copy() if hn_sr is not None else (hit_sr - shino_cran_c).normalized()
+                    if hnr.dot(hit_sr - shino_cran_c) < 0.0:
+                        hnr = -hnr
+                    if hnr.length > 1e-6:
+                        hnr.normalize()
+                    if (pts[ri_sc] - hit_sr).dot(hnr) < 0.0015:
+                        pts[ri_sc] = hit_sr + hnr * 0.0018
 
         end_dir_ref = (ctrl_pts[-1] - ctrl_pts[-2]).normalized() if (ctrl_pts[-1] - ctrl_pts[-2]).length > 1e-5 else t_dir
         cur_end_dir = (pts[-1] - pts[-2]).normalized() if (pts[-1] - pts[-2]).length > 1e-5 else end_dir_ref
@@ -1710,6 +1812,15 @@ def blender_worker(slug: str) -> None:
         rec["bones"] = [f"EzHair_{ci:02d}_{ri:02d}" for ri in range(rec["n_bones"])]
     raised_summary = ", ".join(f"ch{ci:02d}:{rec['raised_mm']:+.0f}mm({'B' if rec['is_front_bang'] else 'H'})" for ci, rec in enumerate(hair_recs))
     print(f"HAIR_ROOTS {slug}: [{raised_summary}]")
+    if slug == "shino" and shino_scalp_bvh is not None:
+        root_ds = [float(shino_scalp_bvh.find_nearest(rec["pts"][0])[3]) * 1000.0 for rec in hair_recs]
+        root_zs = [float(rec["pts"][0].z) for rec in hair_recs]
+        max_sc_mm = max(root_ds) if root_ds else 0.0
+        min_rz = min(root_zs) if root_zs else 0.0
+        max_rz = max(root_zs) if root_zs else 0.0
+        print(f"SHINO_HAIR_CHAIN_SCALP: chains={len(hair_recs)} max_root_scalp_mm={max_sc_mm:.2f} min_root_z={min_rz:.3f} max_root_z={max_rz:.3f}")
+        assert max_sc_mm <= 3.0, f"Shino hair chain root exceeded 3mm from scalp: {max_sc_mm:.2f}mm"
+        assert min_rz >= 1.590, f"Shino hair chain root too low: {min_rz:.3f}m"
 
     # Build closed-ring Skirt 16 cols x 5 bones (6 rows) projected onto actual skirt BVH surface (CW from above -> outward winding!)
     skirt_part_spec = None
@@ -2120,12 +2231,12 @@ def blender_worker(slug: str) -> None:
                 sl_skin = [
                     (body_obj, vi, sl_verts[vi])
                     for vi in all_sl_vset
-                    if (sl_verts[vi] - p0).dot(a_dir) >= 0.020
+                    if (sl_verts[vi] - p0).dot(a_dir) >= 0.042
                 ]
                 extra_ring_parts.append(_build_closed_tube(
                     pid_s, s_name, b_pref, anch_c, b_up,
                     12, 4, p0, a_dir, e_u, e_v,
-                    lambda _th: 0.028, _sl_ut, sl_bvh, sl_outer_pts, (0.032, 0.105),
+                    lambda _th: 0.048, _sl_ut, sl_bvh, sl_outer_pts, (0.032, 0.068),
                     sl_skin, 0.09,
                     {
                         "stiffness": 0.94, "lateral_stiffness": 0.90, "shear_stiffness": 0.85,
@@ -2345,7 +2456,7 @@ def blender_worker(slug: str) -> None:
 
             for vi, (wv, orig_w) in uniq_v.items():
                 if (wv - pts[0]).dot(root_dir) <= 0.0 and orig_w <= 0.01:
-                    if slug == "shino" and obj is shino_hair_obj and vi in shino_root_t_by_vert and shino_root_t_by_vert[vi] <= 0.22:
+                    if slug == "shino" and obj is shino_hair_obj and vi in shino_root_t_by_vert and shino_root_t_by_vert[vi] <= 0.20:
                         hair_override_verts[vi] = 0.0
                         add_weights.setdefault(vi, {})
                     continue
@@ -2354,7 +2465,7 @@ def blender_worker(slug: str) -> None:
                 w_hair = max(orig_w, t_mob) if orig_w > 0.01 else t_mob
                 if slug == "shino" and obj is shino_hair_obj and vi in shino_root_t_by_vert:
                     rt = shino_root_t_by_vert[vi]
-                    w_hair *= float(_smoothstep(0.08, 0.22, rt))
+                    w_hair *= float(_smoothstep(0.08, 0.20, rt))
                     if w_hair <= 0.01:
                         hair_override_verts[vi] = 0.0
                         add_weights.setdefault(vi, {})
@@ -2950,6 +3061,79 @@ def blender_worker(slug: str) -> None:
         {"id": "l_calf", "part": "skirt", "type": "tapered_capsule", "bone_a": "L_LowerLeg", "bone_b": "L_Foot", "p0_rest": [round(x, 4) for x in l_kn], "p1_rest": [round(x, 4) for x in l_ft], "radius_a": 0.038, "radius_b": 0.028},
         {"id": "r_calf", "part": "skirt", "type": "tapered_capsule", "bone_a": "R_LowerLeg", "bone_b": "R_Foot", "p0_rest": [round(x, 4) for x in r_kn], "p1_rest": [round(x, 4) for x in r_ft], "radius_a": 0.038, "radius_b": 0.028},
     ]
+    if slug == "shino":
+        tb_pitch = 8.0
+        tb_rot = Matrix.Rotation(math.radians(tb_pitch), 3, "X")
+        tb_rot_inv = tb_rot.transposed()
+        tb_ctr = Vector((chest_g.x, 1.185, -0.028))
+        tb_hx, tb_hy, tb_hz = 0.098, 0.140, 0.052
+        tb_margin = 0.004
+        for _ in range(6):
+            tb_changed = False
+            for p in hair_g:
+                lp = tb_rot_inv @ (p - tb_ctr)
+                if abs(lp.x) < tb_hx + tb_margin and abs(lp.y) < tb_hy + tb_margin and abs(lp.z) < tb_hz + tb_margin:
+                    pen_back = lp.z + tb_hz + tb_margin
+                    pen_front = tb_hz + tb_margin - lp.z
+                    pen_side = tb_hx + tb_margin - abs(lp.x)
+                    if lp.z < 0.0 and pen_back <= pen_side + 0.015 and tb_hz - pen_back * 0.5 >= 0.024:
+                        sh_z = pen_back * 0.5
+                        tb_hz -= sh_z
+                        tb_ctr = tb_ctr + tb_rot @ Vector((0.0, 0.0, sh_z))
+                        tb_changed = True
+                    elif lp.z >= 0.0 and pen_front <= pen_side + 0.015 and tb_hz - pen_front * 0.5 >= 0.024:
+                        sh_z = pen_front * 0.5
+                        tb_hz -= sh_z
+                        tb_ctr = tb_ctr - tb_rot @ Vector((0.0, 0.0, sh_z))
+                        tb_changed = True
+                    elif tb_hx > 0.060:
+                        tb_hx = max(0.060, abs(lp.x) - tb_margin)
+                        tb_changed = True
+            if not tb_changed:
+                break
+        colliders.append({
+            "id": "torso_back_hair",
+            "part": "hair",
+            "type": "box",
+            "bone": "Chest",
+            "center_rest": [round(tb_ctr.x, 4), round(tb_ctr.y, 4), round(tb_ctr.z, 4)],
+            "half_extents": [round(tb_hx, 4), round(tb_hy, 4), round(tb_hz, 4)],
+            "pitch_deg": tb_pitch,
+            "hair_z_bias": -1,
+        })
+        if skirt_rail_pts:
+            sk_g_pts = [Vector(bl_to_godot(p)) for col in skirt_rail_pts for p in col]
+            pb_ctr = Vector((hips_g.x, 0.905, -0.006))
+            pb_hx, pb_hy, pb_hz = 0.122, 0.078, 0.095
+            pb_margin = 0.006
+            for _ in range(8):
+                pb_changed = False
+                for p in sk_g_pts:
+                    lp = p - pb_ctr
+                    if abs(lp.x) < pb_hx + pb_margin and abs(lp.y) < pb_hy + pb_margin and abs(lp.z) < pb_hz + pb_margin:
+                        pen_back = lp.z + pb_hz + pb_margin
+                        pen_front = pb_hz + pb_margin - lp.z
+                        pen_side = pb_hx + pb_margin - abs(lp.x)
+                        if lp.z < 0.0 and pen_back <= pen_side + 0.015 and pb_hz - pen_back * 0.5 >= 0.036:
+                            sh_z = pen_back * 0.5
+                            pb_hz -= sh_z
+                            pb_ctr.z += sh_z
+                            pb_changed = True
+                        elif lp.z >= 0.0 and pen_front <= pen_side + 0.015 and pb_hz - pen_front * 0.5 >= 0.036:
+                            sh_z = pen_front * 0.5
+                            pb_hz -= sh_z
+                            pb_ctr.z -= sh_z
+                            pb_changed = True
+                        elif pb_hx > 0.062:
+                            pb_hx = max(0.062, abs(lp.x) - pb_margin)
+                            pb_changed = True
+                if not pb_changed:
+                    break
+            for c_entry in colliders:
+                if c_entry["id"] == "pelvis_box":
+                    c_entry["center_rest"] = [round(pb_ctr.x, 4), round(pb_ctr.y, 4), round(pb_ctr.z, 4)]
+                    c_entry["half_extents"] = [round(pb_hx, 4), round(pb_hy, 4), round(pb_hz, 4)]
+                    break
     if "tophem" in extra_g_pts:
         th_pts_g = extra_g_pts["tophem"]
         th_ys = [p.y for p in th_pts_g]
@@ -3383,11 +3567,20 @@ def blender_worker(slug: str) -> None:
                 },
             },
             "alphaCurve": {
-                "points": [
-                    {"x": 0.0, "y": 1.0},
-                    {"x": 0.15, "y": 0.0},
-                    {"x": 1.0, "y": 0.0},
-                ],
+                "points": (
+                    [
+                        {"x": 0.0, "y": 1.0},
+                        {"x": 0.14, "y": 1.0},
+                        {"x": 0.28, "y": 0.0},
+                        {"x": 1.0, "y": 0.0},
+                    ]
+                    if slug == "shino"
+                    else [
+                        {"x": 0.0, "y": 1.0},
+                        {"x": 0.15, "y": 0.0},
+                        {"x": 1.0, "y": 0.0},
+                    ]
+                ),
             },
         }
     }

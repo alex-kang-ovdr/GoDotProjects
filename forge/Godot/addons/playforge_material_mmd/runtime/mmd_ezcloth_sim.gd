@@ -108,6 +108,8 @@ var _dbg_sim_mi: MeshInstance3D = null
 var _dbg_sim_imm: ImmediateMesh = null
 var _dbg_bones_mi: MeshInstance3D = null
 var _dbg_bones_imm: ImmediateMesh = null
+var _dbg_bones_solid_mmi: MultiMeshInstance3D = null
+var _dbg_bones_solid_mm: MultiMesh = null
 var _dbg_col_mi: MeshInstance3D = null
 var _dbg_col_imm: ImmediateMesh = null
 var _dbg_const_mi: MeshInstance3D = null
@@ -129,7 +131,7 @@ const CONSTRAINT_COLORS := [Color.TRANSPARENT, Color("55dfff"), Color("ffae48"),
 const PT_PINNED := Color(0.45, 0.56, 0.72, 0.88)
 const PT_ACTIVE := Color(0.24, 0.94, 0.78, 0.94)
 const PT_COLLIDING := Color(1.0, 0.62, 0.18, 0.98)
-const BONE_BODY_COL := Color(1.0, 0.78, 0.24, 0.86)
+const BONE_BODY_COL := Color(1.0, 0.78, 0.24, 0.62)
 
 
 func _init() -> void:
@@ -140,7 +142,23 @@ func _init() -> void:
 
 	_dbg_bones_mi = _make_debug_mesh("EzDbgBones", true)
 	_dbg_bones_imm = _dbg_bones_mi.mesh as ImmediateMesh
+	(_dbg_bones_mi.material_override as StandardMaterial3D).render_priority = 5
 	add_child(_dbg_bones_mi)
+
+	_dbg_bones_solid_mmi = MultiMeshInstance3D.new()
+	_dbg_bones_solid_mmi.name = "EzDbgBonesSolid"
+	_dbg_bones_solid_mmi.top_level = true
+	_dbg_bones_solid_mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_dbg_bones_solid_mmi.visible = false
+	_dbg_bones_solid_mmi.custom_aabb = AABB(Vector3(-3.0, -3.0, -3.0), Vector3(6.0, 6.0, 6.0))
+	_dbg_bones_solid_mmi.material_override = _make_blender_bone_material()
+	_dbg_bones_solid_mm = MultiMesh.new()
+	_dbg_bones_solid_mm.transform_format = MultiMesh.TRANSFORM_3D
+	_dbg_bones_solid_mm.use_colors = true
+	_dbg_bones_solid_mm.use_custom_data = true
+	_dbg_bones_solid_mm.mesh = _make_blender_octa_bone_mesh()
+	_dbg_bones_solid_mmi.multimesh = _dbg_bones_solid_mm
+	add_child(_dbg_bones_solid_mmi)
 
 	_dbg_col_mi = _make_debug_mesh("EzDbgColliders", true)
 	_dbg_col_imm = _dbg_col_mi.mesh as ImmediateMesh
@@ -3330,6 +3348,10 @@ func _update_debug_overlays() -> void:
 	if _skeleton == null or not _active:
 		_dbg_sim_mi.visible = false
 		_dbg_bones_mi.visible = false
+		if _dbg_bones_solid_mm != null:
+			_dbg_bones_solid_mm.visible_instance_count = 0
+		if _dbg_bones_solid_mmi != null:
+			_dbg_bones_solid_mmi.visible = false
 		_dbg_col_mi.visible = false
 		_dbg_const_mi.visible = false
 		_dbg_pts_mi.visible = false
@@ -3338,6 +3360,8 @@ func _update_debug_overlays() -> void:
 	var sk_xf := _skeleton.global_transform
 	_dbg_sim_mi.global_transform = sk_xf
 	_dbg_bones_mi.global_transform = sk_xf
+	if _dbg_bones_solid_mmi != null:
+		_dbg_bones_solid_mmi.global_transform = sk_xf
 	_dbg_col_mi.global_transform = sk_xf
 	_dbg_const_mi.global_transform = sk_xf
 	_dbg_pts_mi.global_transform = sk_xf
@@ -3470,9 +3494,21 @@ func _update_debug_overlays() -> void:
 				_dbg_range_dots_imm.surface_end()
 				_dbg_range_dots_mi.visible = true
 
-	# 2) Body skeleton hierarchy + planted cloth bone chains
+	# 2) Body skeleton hierarchy + solid Blender-style octahedral cloth bone chains
 	_dbg_bones_mi.visible = _debug_bones
-	if _debug_bones:
+	if not _debug_bones:
+		if _dbg_bones_solid_mm != null:
+			_dbg_bones_solid_mm.visible_instance_count = 0
+		if _dbg_bones_solid_mmi != null:
+			_dbg_bones_solid_mmi.visible = false
+	else:
+		var cam := get_viewport().get_camera_3d() if get_viewport() != null else null
+		var sort_dir := Vector3.BACK
+		if cam != null:
+			var cam_fwd_w := -cam.global_transform.basis.z
+			sort_dir = (_safe_ortho_xf(sk_xf).basis.inverse() * cam_fwd_w).normalized()
+		var solid_bones: Array[Dictionary] = []
+
 		_dbg_bones_imm.clear_surfaces()
 		_dbg_bones_imm.surface_begin(Mesh.PRIMITIVE_LINES)
 		for bi in _skeleton.get_bone_count():
@@ -3492,7 +3528,6 @@ func _update_debug_overlays() -> void:
 			var part: Dictionary = _parts[pid]
 			var pos: PackedVector3Array = part["lod0_pos"] if int(part.get("lod_level", 0)) > 0 else part["pos"]
 			var col: Color = PART_WIRE_COLORS.get(pid, Color(0.9, 0.65, 1.0))
-			var tip_col := Color(0.95, 1.0, 1.0, 1.0)
 			var root_pts: Array[Vector3] = []
 			var chains_b: Array = part["lod0_chains"]
 			for ci_b in chains_b.size():
@@ -3503,15 +3538,31 @@ func _update_debug_overlays() -> void:
 					if cut_r_b >= 1 and k >= cut_r_b - 1:
 						break
 					var bi := int(b_list[k]["bi"])
-					var p0 := _skeleton.get_bone_global_pose(bi).origin
+					var bone_xf := _skeleton.get_bone_global_pose(bi)
+					var p0 := bone_xf.origin
 					if k == 0:
 						root_pts.append(p0)
-					var p1: Vector3
-					if k + 1 < b_list.size() and (cut_r_b < 1 or (k + 1) < cut_r_b - 1):
-						p1 = _skeleton.get_bone_global_pose(int(b_list[k + 1]["bi"])).origin
-					else:
-						p1 = _row_center(pos, b_list[k]["tail_row"], p0)
-					_draw_octa_bone(p0, p1, col, tip_col, k == 0)
+					var has_next := k + 1 < b_list.size() and (cut_r_b < 1 or (k + 1) < cut_r_b - 1)
+					var p1: Vector3 = _skeleton.get_bone_global_pose(int(b_list[k + 1]["bi"])).origin if has_next else _row_center(pos, b_list[k]["tail_row"], p0)
+					var seg := p1 - p0
+					var seg_len := seg.length()
+					if seg_len < 1e-5:
+						continue
+					var axis := seg / seg_len
+					var bx := bone_xf.basis.x
+					var u := bx - axis * bx.dot(axis)
+					if u.length_squared() < 1e-6:
+						var ref_v := Vector3.FORWARD if absf(axis.dot(Vector3.FORWARD)) < 0.90 else Vector3.RIGHT
+						u = axis.cross(ref_v)
+					u = u.normalized()
+					var v := u.cross(axis).normalized()
+					var r := clampf(seg_len * 0.14, 0.0030, 0.0076)
+					solid_bones.append({
+						"d": ((p0 + p1) * 0.5).dot(sort_dir),
+						"xf": Transform3D(Basis(u, axis, v), p0),
+						"col": Color(col.r, col.g, col.b, 0.92),
+						"custom": Color(r, seg_len, 1.0 if k == 0 else 0.0, 0.0 if has_next else 1.0),
+					})
 			if bool(part.get("closed_loop", false)) and root_pts.size() >= 3:
 				var ring_col := Color(1.0, 0.48, 0.26, 0.95)
 				for ri_r in root_pts.size():
@@ -3522,6 +3573,19 @@ func _update_debug_overlays() -> void:
 					_dbg_bones_imm.surface_set_color(ring_col)
 					_dbg_bones_imm.surface_add_vertex(rb)
 		_dbg_bones_imm.surface_end()
+
+		if _dbg_bones_solid_mm != null and _dbg_bones_solid_mmi != null:
+			solid_bones.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a["d"]) > float(b["d"]))
+			var sb_count := solid_bones.size()
+			if _dbg_bones_solid_mm.instance_count < sb_count:
+				_dbg_bones_solid_mm.instance_count = maxi(256, sb_count)
+			for i_sb in sb_count:
+				var rec_sb: Dictionary = solid_bones[i_sb]
+				_dbg_bones_solid_mm.set_instance_transform(i_sb, rec_sb["xf"] as Transform3D)
+				_dbg_bones_solid_mm.set_instance_color(i_sb, rec_sb["col"] as Color)
+				_dbg_bones_solid_mm.set_instance_custom_data(i_sb, rec_sb["custom"] as Color)
+			_dbg_bones_solid_mm.visible_instance_count = sb_count
+			_dbg_bones_solid_mmi.visible = sb_count > 0
 
 	# 3) Live Eve-style colliders (3 spheres + 2 OBB boxes + 9 tapered capsules + ground plane grid)
 	_dbg_col_mi.visible = _debug_colliders
@@ -3728,42 +3792,191 @@ func _draw_sim_wire(p0: Vector3, p1: Vector3, color: Color) -> void:
 	_dbg_sim_imm.surface_add_vertex(p1)
 
 
-func _draw_octa_bone(p0: Vector3, p1: Vector3, head_col: Color, tip_col: Color, is_root: bool) -> void:
-	var seg := p1 - p0
-	var seg_len := seg.length()
-	if seg_len < 1e-5:
+func _push_outward_tri(
+	verts: PackedVector3Array,
+	norms: PackedVector3Array,
+	uvs: PackedVector2Array,
+	uv2s: PackedVector2Array,
+	a: Vector3,
+	b: Vector3,
+	c: Vector3,
+	centroid: Vector3,
+	uv2_tag: Vector2,
+	smooth_sphere: bool
+) -> void:
+	var n := (c - a).cross(b - a)
+	if n.length_squared() < 1e-12:
 		return
-	var axis := seg / seg_len
-	var ref_v := Vector3.FORWARD if absf(axis.dot(Vector3.FORWARD)) < 0.90 else Vector3.RIGHT
-	var u := axis.cross(ref_v).normalized()
-	var v := axis.cross(u).normalized()
-	var pm := p0 + seg * 0.20
-	var r := clampf(seg_len * 0.10, 0.0022, 0.0055)
-	var c0 := pm + u * r
-	var c1 := pm + v * r
-	var c2 := pm - u * r
-	var c3 := pm - v * r
-	var ring := [c0, c1, c2, c3]
+	n = n.normalized()
+	var bb := b
+	var cc := c
+	if n.dot(((a + bb + cc) / 3.0) - centroid) < 0.0:
+		var tmp := bb
+		bb = cc
+		cc = tmp
+		n = -n
+	verts.append(a)
+	verts.append(bb)
+	verts.append(cc)
+	if smooth_sphere:
+		norms.append((a - centroid).normalized())
+		norms.append((bb - centroid).normalized())
+		norms.append((cc - centroid).normalized())
+		uvs.append(Vector2(0.5, 0.5))
+		uvs.append(Vector2(0.5, 0.5))
+		uvs.append(Vector2(0.5, 0.5))
+	else:
+		norms.append(n)
+		norms.append(n)
+		norms.append(n)
+		uvs.append(Vector2(1.0, 0.0))
+		uvs.append(Vector2(0.0, 1.0))
+		uvs.append(Vector2(0.0, 0.0))
+	uv2s.append(uv2_tag)
+	uv2s.append(uv2_tag)
+	uv2s.append(uv2_tag)
+
+
+func _make_blender_octa_bone_mesh() -> ArrayMesh:
+	var verts := PackedVector3Array()
+	var norms := PackedVector3Array()
+	var uvs := PackedVector2Array()
+	var uv2s := PackedVector2Array()
+
+	# Part A: Blender octahedral prism (head at 0, tail at +Y=1, 45-deg collar at y=0.14)
+	var h_pt := Vector3(0.0, 0.0, 0.0)
+	var t_pt := Vector3(0.0, 1.0, 0.0)
+	var s := 0.70710678
+	var ring: Array[Vector3] = [
+		Vector3(s, 0.14, s),
+		Vector3(s, 0.14, -s),
+		Vector3(-s, 0.14, -s),
+		Vector3(-s, 0.14, s),
+	]
+	var octa_center := Vector3(0.0, 0.25, 0.0)
 	for i in 4:
-		var ci: Vector3 = ring[i]
-		var cn: Vector3 = ring[(i + 1) % 4]
-		_dbg_bones_imm.surface_set_color(head_col); _dbg_bones_imm.surface_add_vertex(p0)
-		_dbg_bones_imm.surface_set_color(head_col); _dbg_bones_imm.surface_add_vertex(ci)
-		_dbg_bones_imm.surface_set_color(head_col); _dbg_bones_imm.surface_add_vertex(ci)
-		_dbg_bones_imm.surface_set_color(head_col); _dbg_bones_imm.surface_add_vertex(cn)
-		_dbg_bones_imm.surface_set_color(head_col); _dbg_bones_imm.surface_add_vertex(ci)
-		_dbg_bones_imm.surface_set_color(tip_col); _dbg_bones_imm.surface_add_vertex(p1)
-	if is_root:
-		var root_col := Color(1.0, 0.42, 0.22, 1.0)
-		var rr := r * 1.15
-		var d0 := p0 + u * rr
-		var d1 := p0 + v * rr
-		var d2 := p0 - u * rr
-		var d3 := p0 - v * rr
-		var d_ring := [d0, d1, d2, d3]
-		for i in 4:
-			_dbg_bones_imm.surface_set_color(root_col); _dbg_bones_imm.surface_add_vertex(d_ring[i])
-			_dbg_bones_imm.surface_set_color(root_col); _dbg_bones_imm.surface_add_vertex(d_ring[(i + 1) % 4])
+		var c0: Vector3 = ring[i]
+		var c1: Vector3 = ring[(i + 1) % 4]
+		_push_outward_tri(verts, norms, uvs, uv2s, h_pt, c0, c1, octa_center, Vector2(0.0, 0.0), false)
+		_push_outward_tri(verts, norms, uvs, uv2s, c0, t_pt, c1, octa_center, Vector2(0.0, 0.0), false)
+
+	# Part B: Unit UV spheres for head joint (uv2=(1,0)) and leaf tail tip (uv2=(1,1))
+	var rings := 4
+	var segs := 8
+	for uv2_tag in [Vector2(1.0, 0.0), Vector2(1.0, 1.0)]:
+		for ri in rings:
+			var p0 := PI * float(ri) / float(rings)
+			var p1 := PI * float(ri + 1) / float(rings)
+			for si in segs:
+				var a0 := TAU * float(si) / float(segs)
+				var a1 := TAU * float(si + 1) / float(segs)
+				var v00 := Vector3(sin(p0) * cos(a0), cos(p0), sin(p0) * sin(a0))
+				var v01 := Vector3(sin(p0) * cos(a1), cos(p0), sin(p0) * sin(a1))
+				var v10 := Vector3(sin(p1) * cos(a0), cos(p1), sin(p1) * sin(a0))
+				var v11 := Vector3(sin(p1) * cos(a1), cos(p1), sin(p1) * sin(a1))
+				if ri > 0:
+					_push_outward_tri(verts, norms, uvs, uv2s, v00, v10, v11, Vector3.ZERO, uv2_tag, true)
+				if ri < rings - 1:
+					_push_outward_tri(verts, norms, uvs, uv2s, v00, v11, v01, Vector3.ZERO, uv2_tag, true)
+
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = verts
+	arrays[Mesh.ARRAY_NORMAL] = norms
+	arrays[Mesh.ARRAY_TEX_UV] = uvs
+	arrays[Mesh.ARRAY_TEX_UV2] = uv2s
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	return mesh
+
+
+func _make_blender_bone_material() -> ShaderMaterial:
+	var sh := Shader.new()
+	sh.code = """shader_type spatial;
+render_mode unshaded, cull_back, depth_test_disabled, blend_mix;
+
+varying vec3 v_view_n;
+varying vec3 v_bary;
+varying float v_kind;
+varying float v_is_root;
+varying float v_is_tail;
+
+void vertex() {
+	float r = INSTANCE_CUSTOM.r;
+	float seg_len = INSTANCE_CUSTOM.g;
+	v_is_root = INSTANCE_CUSTOM.b;
+	float is_leaf = INSTANCE_CUSTOM.a;
+	v_kind = UV2.x;
+	v_is_tail = UV2.y;
+	v_bary = vec3(UV.x, UV.y, 1.0 - UV.x - UV.y);
+
+	vec3 pos = VERTEX;
+	if (v_kind < 0.5) {
+		pos = vec3(pos.x * r, pos.y * seg_len, pos.z * r);
+	} else {
+		float rb = min(r * 0.46, seg_len * 0.22);
+		if (v_is_tail < 0.5) {
+			float root_scale = mix(1.0, 1.26, step(0.5, v_is_root));
+			pos = pos * (rb * root_scale);
+		} else {
+			pos = vec3(0.0, seg_len, 0.0) + pos * (rb * 0.78 * step(0.5, is_leaf));
+		}
+	}
+	VERTEX = pos;
+	v_view_n = normalize((MODELVIEW_MATRIX * vec4(NORMAL, 0.0)).xyz);
+}
+
+void fragment() {
+	vec3 view_dir = normalize(-VERTEX);
+	vec3 fn;
+	if (v_kind < 0.5) {
+		vec3 raw_n = cross(dFdx(VERTEX), dFdy(VERTEX));
+		float n_len = length(raw_n);
+		fn = (n_len > 1e-6) ? (raw_n / n_len) : normalize(v_view_n);
+		if (dot(fn, view_dir) < 0.0) {
+			fn = -fn;
+		}
+	} else {
+		fn = normalize(v_view_n);
+	}
+
+	vec3 l1 = normalize(vec3(0.38, 0.72, 0.58));
+	vec3 l2 = normalize(vec3(-0.62, -0.20, 0.76));
+	float diff1 = max(dot(fn, l1), 0.0);
+	float diff2 = max(dot(fn, l2), 0.0);
+	float hemi = 0.5 + 0.5 * fn.y;
+	vec3 half_v = normalize(l1 + view_dir);
+	float spec = pow(max(dot(fn, half_v), 0.0), 26.0) * 0.24;
+	float shade = 0.36 + 0.50 * diff1 + 0.16 * diff2 + 0.08 * hemi;
+
+	vec3 base_col = COLOR.rgb;
+	float out_alpha = COLOR.a;
+	if (v_kind >= 0.5) {
+		if (v_is_tail < 0.5 && v_is_root > 0.5) {
+			base_col = vec3(1.0, 0.44, 0.18);
+			out_alpha = 0.96;
+		} else {
+			base_col = mix(base_col, vec3(0.95, 0.98, 1.0), 0.35);
+			out_alpha = 0.95;
+		}
+	}
+
+	vec3 lit = base_col * shade + vec3(spec);
+	if (v_kind < 0.5) {
+		vec3 fw = max(fwidth(v_bary), vec3(0.0001));
+		vec3 edge_a = smoothstep(vec3(0.0), fw * 1.35, v_bary);
+		float edge = min(edge_a.x, min(edge_a.y, edge_a.z));
+		vec3 edge_col = mix(vec3(0.05, 0.08, 0.13), base_col * 0.24, 0.45);
+		lit = mix(edge_col, lit, edge);
+	}
+	ALBEDO = lit;
+	ALPHA = out_alpha;
+}
+"""
+	var mat := ShaderMaterial.new()
+	mat.shader = sh
+	mat.render_priority = 6
+	return mat
 
 
 func _draw_tapered_capsule_wire(wa: Vector3, wb: Vector3, ra: float, rb: float, col: Color) -> void:
