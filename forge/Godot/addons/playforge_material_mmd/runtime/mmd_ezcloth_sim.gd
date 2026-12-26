@@ -107,6 +107,16 @@ var _dbg_const_mi: MeshInstance3D = null
 var _dbg_const_imm: ImmediateMesh = null
 var _dbg_pts_mi: MeshInstance3D = null
 var _dbg_pts_imm: ImmediateMesh = null
+var _dbg_range_mmi: MultiMeshInstance3D = null
+var _dbg_range_mm: MultiMesh = null
+var _dbg_range_lines_mi: MeshInstance3D = null
+var _dbg_range_imm: ImmediateMesh = null
+var _dbg_range_dots_mi: MeshInstance3D = null
+var _dbg_range_dots_imm: ImmediateMesh = null
+var _range_count := 0
+var _graph_overlay_active := false
+var _graph_focus_part := "all"
+var _graph_active_key := "base"
 
 const CONSTRAINT_COLORS := [Color.TRANSPARENT, Color("55dfff"), Color("ffae48"), Color("71ffb5"), Color("e592ff")]
 const PT_PINNED := Color(0.45, 0.56, 0.72, 0.88)
@@ -141,6 +151,44 @@ func _init() -> void:
 	pmat.point_size = 6.5
 	pmat.render_priority = 10
 	add_child(_dbg_pts_mi)
+
+	_dbg_range_mmi = MultiMeshInstance3D.new()
+	_dbg_range_mmi.name = "EzDbgRangeSpheres"
+	_dbg_range_mmi.top_level = true
+	_dbg_range_mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_dbg_range_mmi.visible = false
+	var r_sphere := SphereMesh.new()
+	r_sphere.radial_segments = 16
+	r_sphere.rings = 8
+	r_sphere.radius = 1.0
+	r_sphere.height = 2.0
+	var r_mat := StandardMaterial3D.new()
+	r_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	r_mat.no_depth_test = true
+	r_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	r_mat.vertex_color_use_as_albedo = true
+	r_mat.albedo_color = Color(1.0, 1.0, 1.0, 1.0)
+	r_mat.render_priority = 7
+	r_sphere.material = r_mat
+	_dbg_range_mm = MultiMesh.new()
+	_dbg_range_mm.transform_format = MultiMesh.TRANSFORM_3D
+	_dbg_range_mm.use_colors = true
+	_dbg_range_mm.mesh = r_sphere
+	_dbg_range_mmi.multimesh = _dbg_range_mm
+	add_child(_dbg_range_mmi)
+
+	_dbg_range_lines_mi = _make_debug_mesh("EzDbgRangeLines", true)
+	_dbg_range_imm = _dbg_range_lines_mi.mesh as ImmediateMesh
+	(_dbg_range_lines_mi.material_override as StandardMaterial3D).render_priority = 8
+	add_child(_dbg_range_lines_mi)
+
+	_dbg_range_dots_mi = _make_debug_mesh("EzDbgRangeDots", true)
+	_dbg_range_dots_imm = _dbg_range_dots_mi.mesh as ImmediateMesh
+	var r_dmat := _dbg_range_dots_mi.material_override as StandardMaterial3D
+	r_dmat.use_point_size = true
+	r_dmat.point_size = 6.0
+	r_dmat.render_priority = 10
+	add_child(_dbg_range_dots_mi)
 
 
 func _make_debug_mesh(nm: String, no_depth: bool) -> MeshInstance3D:
@@ -1318,12 +1366,39 @@ func apply_config(cfg: Dictionary) -> void:
 				var dst_p: Dictionary = part["params"]
 				var src_p: Dictionary = src["params"]
 				var prev_ref_en := bool(dst_p["enable_reference_pose"])
+				var prev_min_n := bool(dst_p.get("use_min_normal_dist", false))
 				for k in src_p.keys():
 					var ck := _canonical_param_key(str(k))
 					if dst_p.has(ck):
 						dst_p[ck] = src_p[k]
 				if bool(dst_p["enable_reference_pose"]) != prev_ref_en:
 					part["prev"] = (part["pos"] as PackedVector3Array).duplicate()
+				if bool(dst_p.get("use_min_normal_dist", false)) != prev_min_n:
+					part["native_dirty_configure"] = true
+			if src.has("graphBaseCurve"):
+				var gbc: Variant = src["graphBaseCurve"]
+				var next_gbc: Dictionary = (gbc as Dictionary).duplicate(true) if gbc is Dictionary else {}
+				if next_gbc != part.get("graph_base_curve", {}):
+					part["graph_base_curve"] = next_gbc
+					part["native_dirty_configure"] = true
+			if src.has("graphTravelCmCurve"):
+				var gtc: Variant = src["graphTravelCmCurve"]
+				var next_gtc: Dictionary = (gtc as Dictionary).duplicate(true) if gtc is Dictionary else {}
+				if next_gtc != part.get("graph_travel_curve", {}):
+					part["graph_travel_curve"] = next_gtc
+					part["native_dirty_configure"] = true
+			if src.has("graphBendCurve"):
+				var gbnc: Variant = src["graphBendCurve"]
+				var next_gbnc: Dictionary = (gbnc as Dictionary).duplicate(true) if gbnc is Dictionary else {}
+				if next_gbnc != part.get("graph_bend_curve", {}):
+					part["graph_bend_curve"] = next_gbnc
+					part["native_dirty_update"] = true
+			if src.has("minNormalSlackCm"):
+				var next_slack: Variant = src["minNormalSlackCm"]
+				var prev_slack: Variant = part.get("min_normal_slack_cm", null)
+				if next_slack != prev_slack:
+					part["min_normal_slack_cm"] = next_slack
+					part["native_dirty_configure"] = true
 			if src.has("paramCurves") and src["paramCurves"] is Dictionary:
 				var next_pc := {}
 				var raw_pc_in: Dictionary = src["paramCurves"]
@@ -1443,33 +1518,58 @@ func _refresh_part_alpha(part: Dictionary) -> void:
 	var effective := base_alpha.duplicate()
 	var depth_t: PackedFloat32Array = part["depth_t"]
 	var params: Dictionary = part["params"]
-	if int(params.get("pin_mode", 0)) == 1:
-		var rest: PackedVector3Array = part["rest_local"]
-		var hi := -INF
-		var lo := INF
-		for point in rest:
-			hi = maxf(hi, point.y)
-			lo = minf(lo, point.y)
-		var pin_y := lerpf(hi, lo, clampf(float(params.get("top_pin_band", 0.10)), 0.0, 0.5))
+	var gb_v: Variant = part.get("graph_base_curve", {})
+	var gb: Dictionary = gb_v if gb_v is Dictionary else {}
+	var gb_pts: Variant = gb.get("points", [])
+	var use_graph_base := (gb_pts is Array) and (gb_pts as Array).size() >= 3
+	if use_graph_base:
+		var ref_mask := PackedFloat32Array()
+		ref_mask.resize(effective.size())
 		for vi in effective.size():
-			effective[vi] = 0.0 if depth_t[vi] == 0.0 or rest[vi].y >= pin_y else 1.0
-	else:
-		var cutoff := clampf(float(params.get("fixed_vertex_alpha", 10.0)), 0.0, 255.0) / 255.0
-		for vi in effective.size():
-			if effective[vi] <= cutoff:
+			var k := clampf(_eval_smoothstep_curve(depth_t[vi], gb), 0.0, 1.0)
+			if k >= 1.0:
 				effective[vi] = 0.0
-	if points.size() >= 3:
-		var slopes := _curve_slopes(points)
-		for vi in effective.size():
-			effective[vi] *= 1.0 - _eval_alpha_curve(depth_t[vi], points, slopes)
+				ref_mask[vi] = 0.0
+			elif k <= 0.01:
+				effective[vi] = 1.0
+				ref_mask[vi] = 0.0
+			else:
+				effective[vi] = 1.0
+				ref_mask[vi] = k
+		part["graph_ref_mask"] = ref_mask
+	else:
+		part.erase("graph_ref_mask")
+		if int(params.get("pin_mode", 0)) == 1:
+			var rest: PackedVector3Array = part["rest_local"]
+			var hi := -INF
+			var lo := INF
+			for point in rest:
+				hi = maxf(hi, point.y)
+				lo = minf(lo, point.y)
+			var pin_y := lerpf(hi, lo, clampf(float(params.get("top_pin_band", 0.10)), 0.0, 0.5))
+			for vi in effective.size():
+				effective[vi] = 0.0 if depth_t[vi] == 0.0 or rest[vi].y >= pin_y else 1.0
+		else:
+			var cutoff := clampf(float(params.get("fixed_vertex_alpha", 10.0)), 0.0, 255.0) / 255.0
+			for vi in effective.size():
+				if effective[vi] <= cutoff:
+					effective[vi] = 0.0
+		if points.size() >= 3:
+			var slopes := _curve_slopes(points)
+			for vi in effective.size():
+				effective[vi] *= 1.0 - _eval_alpha_curve(depth_t[vi], points, slopes)
 	var disabled_roots: Dictionary = part["disabled_roots"]
 	for chain: Dictionary in part["chains"]:
 		if disabled_roots.has(chain["name"]):
 			for row: Vector2i in chain["rows"]:
 				if row.x >= 0:
 					effective[row.x] = 0.0
+					if use_graph_base:
+						(part["graph_ref_mask"] as PackedFloat32Array)[row.x] = 0.0
 				if row.y >= 0:
 					effective[row.y] = 0.0
+					if use_graph_base:
+						(part["graph_ref_mask"] as PackedFloat32Array)[row.y] = 0.0
 	var previous_alpha: PackedFloat32Array = part["eff_alpha"]
 	var positions: PackedVector3Array = part["pos"]
 	var previous_positions: PackedVector3Array = part["prev"]
@@ -3095,6 +3195,107 @@ func _apply_part_bones(part: Dictionary) -> void:
 		push_error("EzClothBoneMap returned extra poses for %s" % str(part.id))
 
 
+static func _eval_smoothstep_curve(t: float, curve: Dictionary) -> float:
+	var pts_v: Variant = curve.get("points", [])
+	if not (pts_v is Array) or (pts_v as Array).is_empty():
+		return 1.0
+	var arr: Array = pts_v
+	var y := float((arr[-1] as Dictionary).get("y", 1.0))
+	for i in range(1, arr.size()):
+		var px := float((arr[i] as Dictionary).get("x", 1.0))
+		if t <= px:
+			var prev_x := float((arr[i - 1] as Dictionary).get("x", 0.0))
+			var w := smoothstep(prev_x, px, t)
+			y = lerpf(float((arr[i - 1] as Dictionary).get("y", 1.0)), float((arr[i] as Dictionary).get("y", 1.0)), w)
+			break
+	return lerpf(float(curve.get("y_min", 0.0)), float(curve.get("y_max", 1.0)), clampf(y, 0.0, 1.0))
+
+
+static func _range_color(m: float) -> Color:
+	if m < 0.0:
+		return Color("526172")
+	if m < 0.025:
+		return Color("4285ff").lerp(Color("35e5cc"), m / 0.025)
+	if m < 0.05:
+		return Color("35e5cc").lerp(Color("ffda47"), (m - 0.025) / 0.025)
+	return Color("ffda47").lerp(Color("ff7038"), clampf((m - 0.05) * 20.0, 0.0, 1.0))
+
+
+func set_graph_overlay(active: bool, focus_part: String = "all", active_key: String = "base") -> void:
+	_graph_overlay_active = active
+	_graph_focus_part = focus_part if not focus_part.is_empty() else "all"
+	_graph_active_key = active_key if active_key in ["base", "reference_pose", "bend"] else "base"
+	_update_debug_overlays()
+
+
+func get_range_count() -> int:
+	return _range_count
+
+
+func get_part_authored_range_preview(pid: String) -> Dictionary:
+	var fallback := {"y_min": 0.0, "y_max": 1.0, "points": [{"x": 0.0, "y": 0.0}, {"x": 0.5, "y": 1.0}, {"x": 1.0, "y": 1.0}]}
+	if not _parts.has(pid):
+		return fallback
+	var part: Dictionary = _parts[pid]
+	var max_cm := float(part.get("max_travel_m", 0.22)) * 100.0
+	var ea: PackedFloat32Array = part.get("lod0_eff_alpha", part.get("eff_alpha", PackedFloat32Array()))
+	var dt: PackedFloat32Array = part.get("lod0_depth_t", part.get("depth_t", PackedFloat32Array()))
+	if ea.is_empty() or ea.size() != dt.size():
+		return fallback
+	var pts: Array = []
+	for t_v in [0.0, 0.5, 1.0]:
+		var target_t := float(t_v)
+		var best_d := INF
+		var sum_cm := 0.0
+		var cnt := 0
+		for i in dt.size():
+			var d := absf(dt[i] - target_t)
+			if d < best_d - 0.001:
+				best_d = d
+				sum_cm = ea[i] * max_cm
+				cnt = 1
+			elif absf(d - best_d) <= 0.001:
+				sum_cm += ea[i] * max_cm
+				cnt += 1
+		var cm := (sum_cm / float(cnt)) if cnt > 0 else 0.0
+		pts.append({"x": target_t, "y": clampf(cm / 10.0, 0.0, 1.0)})
+	return {"y_min": 0.0, "y_max": 1.0, "points": pts}
+
+
+func get_part_default_params(pid: String) -> Dictionary:
+	if _parts.has(pid):
+		return (_parts[pid]["params"] as Dictionary).duplicate(true)
+	return _default_part_params(pid)
+
+
+func get_part_native_counts(pid: String) -> Dictionary:
+	if not _parts.has(pid):
+		return {}
+	var solver: RefCounted = _parts[pid].get("native_solver", null)
+	if solver == null:
+		return {}
+	var res: Variant = solver.call("read_spring_counts")
+	return res if res is Dictionary else {}
+
+
+func get_part_native_constraint_lines(pid: String, mode: int) -> PackedVector3Array:
+	if not _parts.has(pid):
+		return PackedVector3Array()
+	var solver: RefCounted = _parts[pid].get("native_solver", null)
+	if solver == null:
+		return PackedVector3Array()
+	return solver.call("read_constraint_lines", mode)
+
+
+func get_part_native_spheres(pid: String) -> PackedVector4Array:
+	if not _parts.has(pid):
+		return PackedVector4Array()
+	var solver: RefCounted = _parts[pid].get("native_solver", null)
+	if solver == null:
+		return PackedVector4Array()
+	return solver.call("read_reference_spheres")
+
+
 func _heat_color(a: float) -> Color:
 	var t := clampf(a, 0.0, 1.0)
 	if t < 0.5:
@@ -3104,6 +3305,15 @@ func _heat_color(a: float) -> Color:
 
 
 func _update_debug_overlays() -> void:
+	_range_count = 0
+	if _dbg_range_mm != null:
+		_dbg_range_mm.visible_instance_count = 0
+	if _dbg_range_mmi != null:
+		_dbg_range_mmi.visible = false
+	if _dbg_range_lines_mi != null:
+		_dbg_range_lines_mi.visible = false
+	if _dbg_range_dots_mi != null:
+		_dbg_range_dots_mi.visible = false
 	if _skeleton == null or not _active:
 		_dbg_sim_mi.visible = false
 		_dbg_bones_mi.visible = false
@@ -3118,10 +3328,21 @@ func _update_debug_overlays() -> void:
 	_dbg_col_mi.global_transform = sk_xf
 	_dbg_const_mi.global_transform = sk_xf
 	_dbg_pts_mi.global_transform = sk_xf
+	if _dbg_range_mmi != null:
+		_dbg_range_mmi.global_transform = sk_xf
+	if _dbg_range_lines_mi != null:
+		_dbg_range_lines_mi.global_transform = sk_xf
+	if _dbg_range_dots_mi != null:
+		_dbg_range_dots_mi.global_transform = sk_xf
+
+	var overlay_on := _graph_overlay_active and _debug_sim_mesh
+	var ref_only := overlay_on and _graph_active_key == "reference_pose"
+	var show_ranges := overlay_on and _graph_active_key in ["base", "reference_pose"]
+	var show_base_pts := overlay_on and _graph_active_key == "base"
 
 	# 1) SimMesh translucent alpha heatmap + crisp wireframe
-	_dbg_sim_mi.visible = _debug_sim_mesh
-	if _debug_sim_mesh:
+	_dbg_sim_mi.visible = _debug_sim_mesh and not ref_only
+	if _dbg_sim_mi.visible:
 		_dbg_sim_imm.clear_surfaces()
 		var drew_any := false
 		for pid in _parts:
@@ -3178,6 +3399,62 @@ func _update_debug_overlays() -> void:
 			_dbg_sim_imm.surface_end()
 		if not drew_any:
 			_dbg_sim_mi.visible = false
+
+	# 1b) Reference Pose 3D range spheres, tether lines & center/particle dots
+	if show_ranges and _dbg_range_mm != null and _dbg_range_imm != null:
+		var range_links := PackedVector3Array()
+		var range_colors := PackedColorArray()
+		for pid in _parts:
+			if _graph_focus_part != "all" and _graph_focus_part != str(pid):
+				continue
+			var part: Dictionary = _parts[pid]
+			var solver: RefCounted = part.get("native_solver", null)
+			if solver == null:
+				continue
+			var geom: PackedVector3Array = solver.call("read_constraint_lines", 1)
+			for gi in range(0, geom.size() - 3, 4):
+				var center := geom[gi]
+				var particle := geom[gi + 1]
+				var rad := center.distance_to((geom[gi + 2] + geom[gi + 3]) * 0.5)
+				var rcol := _range_color(rad)
+				range_links.append(center)
+				range_links.append(particle)
+				range_colors.append(rcol)
+				if rad <= 0.000001:
+					continue
+				if _range_count == _dbg_range_mm.instance_count:
+					var prev_buf := _dbg_range_mm.buffer
+					_dbg_range_mm.instance_count = maxi(64, _range_count * 2)
+					if _range_count > 0:
+						prev_buf.resize(_dbg_range_mm.instance_count * 16)
+						_dbg_range_mm.buffer = prev_buf
+				_dbg_range_mm.set_instance_transform(_range_count, Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * rad), center))
+				var base_a := 0.022 if _graph_active_key == "base" else 0.045
+				var rad_fade := clampf(0.06 / maxf(rad, 0.06), 0.30, 1.0)
+				_dbg_range_mm.set_instance_color(_range_count, Color(rcol.r, rcol.g, rcol.b, base_a * rad_fade))
+				_range_count += 1
+		if not range_links.is_empty():
+			_dbg_range_mm.visible_instance_count = _range_count
+			_dbg_range_mmi.visible = _range_count > 0
+			_dbg_range_imm.clear_surfaces()
+			_dbg_range_imm.surface_begin(Mesh.PRIMITIVE_LINES)
+			for ri in range_colors.size():
+				_dbg_range_imm.surface_set_color(range_colors[ri])
+				_dbg_range_imm.surface_add_vertex(range_links[ri * 2])
+				_dbg_range_imm.surface_set_color(range_colors[ri])
+				_dbg_range_imm.surface_add_vertex(range_links[ri * 2 + 1])
+			_dbg_range_imm.surface_end()
+			_dbg_range_lines_mi.visible = true
+			if ref_only and _dbg_range_dots_imm != null:
+				_dbg_range_dots_imm.clear_surfaces()
+				_dbg_range_dots_imm.surface_begin(Mesh.PRIMITIVE_POINTS)
+				for ri in range_colors.size():
+					_dbg_range_dots_imm.surface_set_color(Color.WHITE)
+					_dbg_range_dots_imm.surface_add_vertex(range_links[ri * 2])
+					_dbg_range_dots_imm.surface_set_color(range_colors[ri])
+					_dbg_range_dots_imm.surface_add_vertex(range_links[ri * 2 + 1])
+				_dbg_range_dots_imm.surface_end()
+				_dbg_range_dots_mi.visible = true
 
 	# 2) Body skeleton hierarchy + planted cloth bone chains
 	_dbg_bones_mi.visible = _debug_bones
@@ -3385,15 +3662,18 @@ func _update_debug_overlays() -> void:
 			_dbg_const_mi.visible = false
 
 	# 5) Active-LOD particle state dots (pinned / active / colliding)
-	_dbg_pts_mi.visible = _debug_particles
-	if _debug_particles:
+	_dbg_pts_mi.visible = _debug_particles or show_base_pts
+	if _dbg_pts_mi.visible:
 		_dbg_pts_imm.clear_surfaces()
 		var drew_p := false
 		for pid in _parts:
+			if show_base_pts and not _debug_particles and _graph_focus_part != "all" and _graph_focus_part != str(pid):
+				continue
 			var part: Dictionary = _parts[pid]
 			var pos: PackedVector3Array = part["pos"]
 			var ea: PackedFloat32Array = part["eff_alpha"]
 			var cm: PackedByteArray = part["contact_mask"]
+			var nstates: PackedByteArray = part.get("native_states", PackedByteArray())
 			var has_p_cuts := bool(part.get("has_cuts", false))
 			var cut_v: PackedByteArray = part.get("cut_verts", PackedByteArray())
 			if pos.is_empty():
@@ -3404,7 +3684,12 @@ func _update_debug_overlays() -> void:
 				if not drew_p:
 					_dbg_pts_imm.surface_begin(Mesh.PRIMITIVE_POINTS)
 					drew_p = true
-				var pcol := PT_PINNED if ea[i] <= PIN_EPSILON else (PT_COLLIDING if (i < cm.size() and cm[i] != 0) else PT_ACTIVE)
+				var pcol: Color
+				if i < nstates.size():
+					var st := int(nstates[i])
+					pcol = PT_PINNED if st == 0 else (PT_COLLIDING if st == 2 else PT_ACTIVE)
+				else:
+					pcol = PT_PINNED if ea[i] <= PIN_EPSILON else (PT_COLLIDING if (i < cm.size() and cm[i] != 0) else PT_ACTIVE)
 				_dbg_pts_imm.surface_set_color(pcol)
 				_dbg_pts_imm.surface_add_vertex(pos[i])
 		if drew_p:
@@ -3814,6 +4099,7 @@ func set_lod_level(level: int) -> bool:
 		cm.resize(nv)
 		cm.fill(0)
 		part["contact_mask"] = cm
+		part["native_states"] = PackedByteArray()
 		part["fresh_pose"] = true
 		part["step_accum"] = 0.0
 		part["native_dirty_configure"] = true
@@ -4393,27 +4679,32 @@ func _build_native_settings(part: Dictionary, cut_verts: PackedByteArray, has_cu
 	var n_verts := depths.size()
 	var ref_pose_settings: PackedVector3Array = (part["spring_settings"] as Dictionary)["reference_pose"]
 	var ref_mask := PackedFloat32Array()
-	ref_mask.resize(n_verts)
-	var raw_curves: Dictionary = part["param_curves"]
-	var ref_curve_v: Variant = raw_curves.get("reference_pose_stiffness", raw_curves.get("local_range_stiffness", null))
-	var use_ref_curve := false
-	var ref_pts: Array[Vector2] = []
-	var ref_slopes := PackedFloat32Array()
-	var ref_lo := 0.0
-	var ref_hi := 1.0
-	if ref_curve_v is Dictionary:
-		var rc: Dictionary = ref_curve_v
-		ref_pts = _curve_points(rc)
-		ref_lo = float(rc.get("y_min", 0.0))
-		ref_hi = float(rc.get("y_max", 1.0))
-		if ref_pts.size() >= 3 and is_finite(ref_lo) and is_finite(ref_hi) and ref_hi > ref_lo:
-			ref_slopes = _curve_slopes(ref_pts)
-			use_ref_curve = true
-	for i in n_verts:
-		if use_ref_curve:
-			ref_mask[i] = clampf(lerpf(ref_lo, ref_hi, _eval_alpha_curve(depths[i], ref_pts, ref_slopes)), 0.0, 1.0)
-		else:
-			ref_mask[i] = clampf(ref_pose_settings[i].x, 0.0, 1.0)
+	var graph_rm_v: Variant = part.get("graph_ref_mask", PackedFloat32Array())
+	var graph_rm: PackedFloat32Array = graph_rm_v if graph_rm_v is PackedFloat32Array else PackedFloat32Array()
+	if graph_rm.size() == n_verts:
+		ref_mask = graph_rm
+	else:
+		ref_mask.resize(n_verts)
+		var raw_curves: Dictionary = part["param_curves"]
+		var ref_curve_v: Variant = raw_curves.get("reference_pose_stiffness", raw_curves.get("local_range_stiffness", null))
+		var use_ref_curve := false
+		var ref_pts: Array[Vector2] = []
+		var ref_slopes := PackedFloat32Array()
+		var ref_lo := 0.0
+		var ref_hi := 1.0
+		if ref_curve_v is Dictionary:
+			var rc: Dictionary = ref_curve_v
+			ref_pts = _curve_points(rc)
+			ref_lo = float(rc.get("y_min", 0.0))
+			ref_hi = float(rc.get("y_max", 1.0))
+			if ref_pts.size() >= 3 and is_finite(ref_lo) and is_finite(ref_hi) and ref_hi > ref_lo:
+				ref_slopes = _curve_slopes(ref_pts)
+				use_ref_curve = true
+		for i in n_verts:
+			if use_ref_curve:
+				ref_mask[i] = clampf(lerpf(ref_lo, ref_hi, _eval_alpha_curve(depths[i], ref_pts, ref_slopes)), 0.0, 1.0)
+			else:
+				ref_mask[i] = clampf(ref_pose_settings[i].x, 0.0, 1.0)
 	var col_mask := PackedFloat32Array()
 	col_mask.resize(n_verts)
 	for i in n_verts:
@@ -4421,6 +4712,7 @@ func _build_native_settings(part: Dictionary, cut_verts: PackedByteArray, has_cu
 	var sub_n := clampi(int(pr.get("substeps", 2)), 1, 4)
 	if _quality_tier == "low":
 		sub_n = 1
+	var en_min := bool(pr.get("use_min_normal_dist", false))
 	var settings := {
 		"particleMass": clampf(float(pr.get("particle_mass", 15.0)), 0.01, 1000.0),
 		"particleRadius": clampf(float(pr.get("particle_radius", 0.8)), 0.0, 5.0),
@@ -4438,8 +4730,11 @@ func _build_native_settings(part: Dictionary, cut_verts: PackedByteArray, has_cu
 		"stretchStiffness": clampf(float(pr.get("stretch_stiffness", 0.96)), 0.0, 1.0),
 		"enableBend": bool(pr.get("enable_bend", true)),
 		"bendStiffness": clampf(float(pr.get("bend_stiffness", 0.5)), 0.0, 1.0),
+		"bendMaxAngleDeg": clampf(float(pr.get("bend_max_angle_deg", 180.0)), 1.0, 180.0),
+		"enableMinNormal": en_min,
 		"enableReferencePose": bool(pr.get("enable_reference_pose", true)),
 		"referencePoseStiffness": clampf(float(pr.get("reference_pose_stiffness", 0.44)), 0.0, 1.0),
+		"referencePoseNormalStiffness": 0.0,
 		"maxTravelCm": maxf(0.0, float(part["max_travel_m"]) * 100.0),
 		"weightedTravel": true,
 		"referencePoseMask": ref_mask,
@@ -4454,9 +4749,30 @@ func _build_native_settings(part: Dictionary, cut_verts: PackedByteArray, has_cu
 		"resetAfterTeleport": bool(pr.get("reset_after_teleport", true)),
 		"teleportVelocity": clampf(float(pr.get("teleport_velocity", 1500.0)), 0.0, 100000.0),
 	}
-	var bend_samples := _sample_curve_unit_33(part, "bend_stiffness")
-	if not bend_samples.is_empty():
-		settings["bendScaleSamples"] = bend_samples
+	if en_min:
+		var slack_v: Variant = part.get("min_normal_slack_cm", null)
+		var slack_cm := clampf(float(slack_v), 0.0, 10.0) if slack_v != null else clampf(absf(float(pr.get("min_normal_dist", -0.02))) * 100.0, 0.0, 10.0)
+		settings["minNormalSlackCm"] = slack_cm
+	var gtc_v: Variant = part.get("graph_travel_curve", {})
+	var gtc: Dictionary = gtc_v if gtc_v is Dictionary else {}
+	if (gtc.get("points", []) is Array) and (gtc.get("points", []) as Array).size() >= 3:
+		var travel_cm := PackedFloat32Array()
+		travel_cm.resize(n_verts)
+		for i in n_verts:
+			travel_cm[i] = clampf(_eval_smoothstep_curve(depths[i], gtc) * 10.0, 0.0, 10.0)
+		settings["travelCm"] = travel_cm
+	var gbnc_v: Variant = part.get("graph_bend_curve", {})
+	var gbnc: Dictionary = gbnc_v if gbnc_v is Dictionary else {}
+	if (gbnc.get("points", []) is Array) and (gbnc.get("points", []) as Array).size() >= 3:
+		var bend_s := PackedFloat32Array()
+		bend_s.resize(33)
+		for i in 33:
+			bend_s[i] = clampf(_eval_smoothstep_curve(float(i) / 32.0, gbnc), 0.0, 1.0)
+		settings["bendScaleSamples"] = bend_s
+	else:
+		var bend_samples := _sample_curve_unit_33(part, "bend_stiffness")
+		if not bend_samples.is_empty():
+			settings["bendScaleSamples"] = bend_samples
 	var std_samples := _sample_curve_unit_33(part, "stiffness")
 	if not std_samples.is_empty():
 		settings["standardScaleSamples"] = std_samples
@@ -4681,8 +4997,9 @@ func _solve_part_native(part: Dictionary, grav_base: Vector3, wind_vec_base: Vec
 	part["prev"] = out_pos
 	part["targets"] = targets
 	part["fresh_pose"] = false
-	if _debug_particles:
+	if _debug_particles or _graph_overlay_active:
 		var states: PackedByteArray = solver.call("read_particle_states")
+		part["native_states"] = states
 		var cm: PackedByteArray = part["contact_mask"]
 		if cm.size() != n_verts:
 			cm.resize(n_verts)

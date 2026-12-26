@@ -464,6 +464,12 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
+    .sim-graph-card[data-graph="base"] .sim-graph-title { white-space:normal; word-break:keep-all; text-wrap:balance; }
+    .sim-graphs-row { container-type:inline-size; }
+    @container (max-width:600px) {
+      .sim-graph-card-head { min-height:2.2em; }
+      .sim-graph-card[data-graph="base"] .sim-graph-range { display:none; }
+    }
     .sim-graph-card[aria-selected="true"] .sim-graph-title {
       color: var(--gold);
     }
@@ -486,6 +492,20 @@
       touch-action: none;
       cursor: crosshair;
     }
+    .graph-option { display:none; border-top:1px solid #354254; padding-top:1px; cursor:default; }
+    .graph-option.min-normal, .sim-graph-card[aria-selected="true"] .graph-option { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; column-gap:2px; }
+    .graph-option label,.graph-option button { font-size:11px; line-height:1.1; font-weight:600; color:#d3dcea; }
+    .graph-option button { min-width:0; height:22px; padding:0 1px; line-height:1; background:#202d3b; border:1px solid #425468; border-radius:6px; }
+    .graph-option button[aria-pressed="true"] { background:#16473f; border-color:#51cdb6; color:#abffed; }
+    .graph-option button[aria-pressed="mixed"] { border-color:var(--gold); }
+    .graph-option input[type=range] { grid-column:1/-1; width:100%; min-width:0; margin:0; height:16px; accent-color:#63e3ca; }
+    .graph-number { display:flex; align-items:center; gap:1px; font-size:10px; color:#b5c5d7; }
+    .graph-number input { width:37px; height:22px; padding:0; font-size:11px; color:white; text-align:center; background:#0d1520; border:1px solid #3c5066; border-radius:5px; appearance:textfield; }
+    .graph-number input::-webkit-inner-spin-button { appearance:none; margin:0; }
+    .min-normal button[aria-pressed="false"] { background:#121b25; color:#97a6b9; }
+    .min-normal button[aria-pressed="false"] ~ * { opacity:.4; cursor:not-allowed; }
+    .min-normal input:disabled { cursor:not-allowed; }
+    @media(max-width:480px) { .graph-option button,.graph-option label { font-size:10px; } .graph-number input { width:31px; } }
     #sim-graph-reopen {
       position: absolute;
       left: 10px;
@@ -510,12 +530,34 @@
       .sim-graphs-row { gap: 4px; }
       .sim-graph-card { padding: 4px 3px 4px; border-radius: 8px; }
       .sim-graph-card-head { font-size: 9.5px; letter-spacing: -0.02em; }
-      .sim-graph-range { font-size: 8px; }
+      .sim-graph-range { display:none; }
       .sim-graph-canvas { height: 76px; }
       .sim-graph-parts button, .sim-graph-pts button { height: 22px; padding: 0 6px; font-size: 10.5px; }
       .sim-graph-icon { width: 24px; height: 24px; font-size: 13px; }
       #sim-graph-status { display: none; }
     }
+    .sim-graph-parts { min-width:0; flex:0 1 auto; overflow-x:auto; scrollbar-width:none; }
+    .sim-graph-parts button { flex:none; }
+    .sim-graph-actions { flex:none; }
+    .spring-controls { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+    .spring-field { display:grid; grid-template-columns:minmax(0,1fr) 50px; align-items:center; column-gap:6px; }
+    .spring-field label { font-size:11px; line-height:1.15; color:#cdd9e6; font-weight:600; white-space:nowrap; }
+    .spring-field input { width:100%; min-width:0; margin:0; }
+    .spring-field input[type=range] { height:18px; accent-color:#63e3ca; touch-action:pan-y; }
+    .spring-field input[type=number] { grid-column:2; grid-row:1 / 3; appearance:textfield; padding:5px 2px; background:#101b26; color:#fff; border:1px solid #587185; border-radius:6px; font:600 12px monospace; text-align:center; }
+    .spring-field input::-webkit-inner-spin-button { appearance:none; margin:0; }
+    @media(max-width:420px) {
+      .spring-controls { gap:8px; }
+      .spring-field { grid-template-columns:minmax(0,1fr) 43px; column-gap:4px; }
+      .spring-field label { font-size:10px; letter-spacing:-.2px; }
+    }
+    @media(max-width:350px) { .spring-field label span { display:none; } }
+    #sim-graph-save { width:auto; padding:0 8px; font-size:11px; font-weight:700; }
+    #sim-graph-save:disabled { opacity:.46; cursor:default; }
+    #sim-graph-save:enabled { background:#62ead0; border-color:#62ead0; color:#071c1b; }
+    .sim-graph-head { justify-content:space-between; }
+    #sim-graph-panel { max-height:calc(100% - 54px); overflow-y:auto; }
+    @media(max-height:510px) { .sim-graph-canvas { height:64px; } }
     #retry, .tools button[aria-pressed="true"] { color: #1b1712; background: var(--gold); }
     .dock { grid-area: dock; justify-content: center; flex-direction: column; gap: 4px; padding: 6px var(--edge); }
     .vp-top-gizmos { position: absolute; z-index: 3; top: 10px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 5px; max-width: calc(100% - 16px); padding: 5px 7px; overflow-x: auto; scrollbar-width: none; border: 1px solid #465467; border-radius: 24px; background: #101720eF; box-shadow: 0 5px 18px #0006; touch-action: pan-x; }
@@ -688,9 +730,6 @@
       <button type="button" class="gizmo-icon-btn" id="gizmo-view-mode" aria-label="보기 모드: 기본 · 탭하여 전환" title="보기 모드: 기본">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.5h18v13H3z"/><path d="M7 9h10M7 12h6M7 15h8"/><circle cx="17" cy="14.5" r="2.5"/></svg>
       </button>
-      <button type="button" class="gizmo-icon-btn" id="gizmo-constraint-mode" aria-label="제약 시각화: 끔 · 탭하여 전환" title="제약 시각화: 끔">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h4v4H5zM15 15h4v4h-4z"/><path d="m9 7 6 2m-6 2 6 6M7 9v6m10-4v4"/><circle cx="12" cy="12" r="2"/></svg>
-      </button>
       <button type="button" class="gizmo-icon-btn" id="gizmo-lod" title="모델 + 심메시 LOD 1 · 중간" aria-label="모델과 심메시 LOD 전환">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 7 9-4 9 4-9 4zM3 11l9 4 9-4M3 15l9 4 9-4"/></svg><span>1</span>
       </button>
@@ -772,37 +811,57 @@
       <span id="skirt-physics" hidden>치마 · EzCloth 60Hz</span>
       <span id="hair-physics" hidden>헤어 · EzCloth 60Hz</span>
     </div>
-    <button type="button" id="sim-graph-reopen" hidden title="심메시 그래프 조절 팝업 열기">그래프</button>
+    <button type="button" id="sim-graph-reopen" hidden aria-controls="sim-graph-panel" title="그래프 편집">그래프 편집</button>
     <section id="sim-graph-panel" role="region" aria-label="심메시 그래프 조절" hidden>
       <div class="sim-graph-head">
         <div class="sim-graph-parts" role="group" aria-label="적용 부위">
-          <button type="button" data-graph-part="hair" aria-pressed="true" title="헤어 SimMesh 그래프">헤어</button>
-          <button type="button" data-graph-part="skirt" aria-pressed="false" title="치마 SimMesh 그래프">치마</button>
-          <button type="button" data-graph-part="all" aria-pressed="false" title="헤어와 치마에 동시 적용">전체</button>
         </div>
-        <span id="sim-graph-status">히트맵: 기본 (0–1 고정)</span>
+        <span id="sim-graph-status">고정점 선택 · Ref Pos 강성</span>
         <div class="sim-graph-actions">
           <div class="sim-graph-pts" role="group" aria-label="선택 그래프 제어점 개수">
             <button type="button" data-graph-pts="3" aria-pressed="true" title="제어점 3개">3</button>
             <button type="button" data-graph-pts="4" aria-pressed="false" title="제어점 4개">4</button>
             <button type="button" data-graph-pts="5" aria-pressed="false" title="제어점 5개">5</button>
           </div>
-          <button type="button" id="sim-graph-reset" class="sim-graph-icon" aria-label="그래프 초기화" title="선택 부위 그래프 기본값 복원">↺</button>
+          <button type="button" id="sim-graph-save" class="sim-graph-icon" title="이 브라우저에 현재 캐릭터의 그래프 저장" disabled>저장</button>
+          <button type="button" id="sim-graph-reset" class="sim-graph-icon" aria-label="선택 부위 초기화" title="선택 부위의 강성과 그래프 기본값 복원">↺</button>
           <button type="button" id="sim-graph-close" class="sim-graph-icon" aria-label="그래프 팝업 접기" title="팝업 접기">×</button>
         </div>
       </div>
-      <div class="sim-graphs-row" role="tablist" aria-label="심메시 커브 선택">
-        <div class="sim-graph-card" role="tab" tabindex="0" data-graph="base" aria-selected="true" title="기본 Movable/Fixed 마스크 (0–1 고정 · 빨강=고정, 청록=자유 · 더블클릭 초기화)">
-          <div class="sim-graph-card-head"><span class="sim-graph-title">기본</span><span class="sim-graph-range" data-graph-range="base">0–1</span></div>
-          <canvas class="sim-graph-canvas" data-graph-canvas="base" width="240" height="128" aria-label="기본 그래프 편집기"></canvas>
+      <div class="spring-controls" role="group" aria-label="스프링 강성">
+        <div class="spring-field">
+          <label for="standard-value">Standard<span> Stiffness</span></label>
+          <input type="range" min="0" max="1" step="0.01" id="standard-slider" aria-label="Standard 강성">
+          <input type="number" min="0" max="1" step="0.01" inputmode="decimal" id="standard-value" aria-label="Standard 강성 직접 입력">
         </div>
-        <div class="sim-graph-card" role="tab" tabindex="0" data-graph="reference_pose" aria-selected="false" title="레퍼런스 포즈(Reference Pose) 강성 그라데이션 (위=형태 고정, 아래=유연 · 더블클릭 초기화)">
-          <div class="sim-graph-card-head"><span class="sim-graph-title">레퍼런스 포즈</span><span class="sim-graph-range" data-graph-range="reference_pose">0–1</span></div>
+        <div class="spring-field">
+          <label for="stretch-value">Stretch<span> Stiffness</span></label>
+          <input type="range" min="0" max="1" step="0.01" id="stretch-slider" aria-label="Stretch 강성">
+          <input type="number" min="0" max="1" step="0.01" inputmode="decimal" id="stretch-value" aria-label="Stretch 강성 직접 입력">
+        </div>
+      </div>
+      <div class="sim-graphs-row" role="tablist" aria-label="심메시 커브 선택">
+        <div class="sim-graph-card" role="tab" tabindex="0" data-graph="base" aria-selected="true" title="고정점 선택 · Ref Pos 강성 (1 = 고정, 0.01 이하 = 거리 제약 해제 · 더블클릭 초기화)">
+          <div class="sim-graph-card-head"><span class="sim-graph-title">고정점 선택 · Ref Pos 강성</span><span class="sim-graph-range" data-graph-range="base">Fixed–Free</span></div>
+          <canvas class="sim-graph-canvas" data-graph-canvas="base" width="240" height="128" aria-label="고정점 선택 · Ref Pos 강성 및 이동 반경 그래프 편집기"></canvas>
+          <div class="graph-option min-normal" title="기준면 안쪽으로 허용할 거리 · 기본은 부위별 설정">
+            <button type="button" id="min-normal-toggle" aria-pressed="false">Min Normal</button>
+            <span class="graph-number"><input type="number" id="min_cm-value" aria-label="Min Normal 허용 거리(cm)" inputmode="decimal" min="0" max="10" step="0.1">cm</span>
+            <input type="range" id="min_cm-slider" aria-label="Min Normal 거리 조절" min="0" max="10" step="0.1">
+          </div>
+        </div>
+        <div class="sim-graph-card" role="tab" tabindex="0" data-graph="reference_pose" aria-selected="false" title="Ref.Pos · 세로축 0–10cm · 더블클릭 초기화">
+          <div class="sim-graph-card-head"><span class="sim-graph-title">Ref.Pos</span><span class="sim-graph-range" data-graph-range="reference_pose">0cm–10cm</span></div>
           <canvas class="sim-graph-canvas" data-graph-canvas="reference_pose" width="240" height="128" aria-label="레퍼런스 포즈 그래프 편집기"></canvas>
         </div>
-        <div class="sim-graph-card" role="tab" tabindex="0" data-graph="bend" aria-selected="false" title="밴드(Bend) 굽힘 강성 그라데이션 (위=탄탄, 아래=부드러움 · 더블클릭 초기화)">
-          <div class="sim-graph-card-head"><span class="sim-graph-title">밴드</span><span class="sim-graph-range" data-graph-range="bend">0.44–1</span></div>
-          <canvas class="sim-graph-canvas" data-graph-canvas="bend" width="240" height="128" aria-label="밴드 그래프 편집기"></canvas>
+        <div class="sim-graph-card" role="tab" tabindex="0" data-graph="bend" aria-selected="false" title="밴딩 강성 그라데이션 (위=탄탄, 아래=부드러움 · 더블클릭 초기화)">
+          <div class="sim-graph-card-head"><span class="sim-graph-title">밴딩 강성</span><span class="sim-graph-range" data-graph-range="bend">Hard–Soft</span></div>
+          <canvas class="sim-graph-canvas" data-graph-canvas="bend" width="240" height="128" aria-label="밴딩 강성 그래프 편집기"></canvas>
+          <div class="graph-option" title="각도가 작을수록 굽힘 저항이 증가합니다">
+            <label for="bend_angle-value">굽힘 각도</label>
+            <span class="graph-number"><input type="number" id="bend_angle-value" aria-label="굽힘 각도(도)" inputmode="numeric" min="1" max="180" step="1">°</span>
+            <input type="range" id="bend_angle-slider" aria-label="굽힘 각도 조절" min="1" max="180" step="1">
+          </div>
         </div>
       </div>
     </section>
@@ -916,6 +975,10 @@
 
     // 캐릭터 전환 시 반투명 로딩 창을 즉시 띄우고 진행률을 초기화한다.
     function showSwitching(role) {
+      graphVersion = '';
+      graphDrag = null;
+      graphData = {};
+      syncSimGraphVisibility(false);
       switchingRole = role || '';
       setStartupThumb(switchingRole || 'shino');
       clearTimeout(watchdog);
@@ -1006,13 +1069,11 @@
       if (Number.isFinite(state.speed)) syncSpeed(state.speed);
       if (Number.isFinite(state.cloth_slomo)) syncClothSlomo(state.cloth_slomo);
       if (Number.isInteger(state.view_mode)) syncViewMode(state.view_mode);
-      if (Number.isInteger(state.constraint_mode)) syncConstraintMode(state.constraint_mode);
       if (Array.isArray(state.lod_triangles)) latestState.lod_triangles = state.lod_triangles.slice();
       if (Array.isArray(state.lod_particles)) latestState.lod_particles = state.lod_particles.slice();
       if (Number.isInteger(state.lod)) syncLod(state.lod, state.model_triangles, state.sim_particles);
-      if (state.ez_graphs && typeof state.ez_graphs === 'object') {
-        syncGraphStateFromEngine(state.ez_graphs, state.active_graph, state.graph_part);
-      }
+      receiveGraphs(state);
+      syncSimGraphVisibility(Boolean(state.graph_editing));
       if (Number.isInteger(state.gravity_dir)) latestState.gravity_dir = Math.max(0, Math.min(5, state.gravity_dir));
       if (Number.isFinite(state.gravity_scale)) latestState.gravity_scale = Math.max(0, Math.min(2, state.gravity_scale));
       if (Number.isFinite(state.turn)) latestState.turn = state.turn;
@@ -1076,58 +1137,35 @@
       showTip(lodButton.title);
     });
     const viewModeButton = find('#gizmo-view-mode');
-    const viewModeLabels = ['기본', '심메시', '본', '충돌체', '전체'];
-    let viewMode = 0;
+    const viewModeLabels = ['기본', '심메시', '본', '충돌체'];
     const simGraphPanel = find('#sim-graph-panel');
     const simGraphReopen = find('#sim-graph-reopen');
     const simGraphStatus = find('#sim-graph-status');
     const physicsToggles = find('#physics-toggles');
-    let simGraphCollapsed = false;
-    function syncSimGraphVisibility(enteringSim = false) {
-      const showSim = viewMode === 1 || viewMode === 4;
-      if (!showSim) {
-        simGraphCollapsed = false;
-        simGraphPanel.hidden = true;
-        simGraphReopen.hidden = true;
-        physicsToggles.hidden = false;
-        return;
-      }
-      if (enteringSim) simGraphCollapsed = false;
-      simGraphPanel.hidden = simGraphCollapsed;
-      simGraphReopen.hidden = !simGraphCollapsed;
-      physicsToggles.hidden = !simGraphCollapsed;
-      if (!simGraphPanel.hidden) drawAllSimGraphs();
+    function syncSimGraphVisibility(open = false) {
+      const visible = open && Object.keys(graphData).length > 0;
+      const opening = visible && simGraphPanel.hidden;
+      simGraphPanel.hidden = !visible;
+      simGraphReopen.hidden = visible || !ready;
+      physicsToggles.hidden = visible;
+      if (opening) drawAllSimGraphs();
     }
     function syncViewMode(value) {
-      const prevShow = viewMode === 1 || viewMode === 4;
-      viewMode = ((Number(value) % viewModeLabels.length) + viewModeLabels.length) % viewModeLabels.length;
-      const nextShow = viewMode === 1 || viewMode === 4;
-      const label = '보기 모드: ' + viewModeLabels[viewMode];
+      const label = '보기 모드: ' + viewModeLabels[value];
       viewModeButton.setAttribute('aria-label', label + ' · 탭하여 전환');
       viewModeButton.title = label;
-      viewModeButton.setAttribute('aria-pressed', String(viewMode !== 0));
-      syncSimGraphVisibility(!prevShow && nextShow);
+      viewModeButton.setAttribute('aria-pressed', String(value !== 0));
     }
-    viewModeButton.addEventListener('click', () => {
-      syncViewMode(viewMode + 1);
-      sendCommand('view_mode');
-      showTip('보기 모드: ' + viewModeLabels[viewMode]);
-    });
-    find('#sim-graph-close').addEventListener('click', () => {
-      simGraphCollapsed = true;
-      syncSimGraphVisibility(false);
-    });
-    simGraphReopen.addEventListener('click', () => {
-      simGraphCollapsed = false;
-      syncSimGraphVisibility(false);
-    });
+    viewModeButton.addEventListener('click', () => sendCommand('view_mode'));
+    find('#sim-graph-close').addEventListener('click', () => sendCommand('graph_close'));
+    simGraphReopen.addEventListener('click', () => sendCommand('graph_open'));
 
-    // SimMesh 3-in-1-row real-time curve editor (기본 / 레퍼런스 포즈 / 밴드)
+    // SimMesh 3-in-1-row real-time curve editor (고정점 선택 / 레퍼런스 포즈 / 밴딩 강성)
     const GRAPH_KEYS = ['base', 'reference_pose', 'bend'];
     const GRAPH_LABELS = {
-      base: '기본 (0–1 고정)',
-      reference_pose: '레퍼런스 포즈',
-      bend: '밴드',
+      base: '고정점 선택 · Ref Pos 강성',
+      reference_pose: '이동 범위',
+      bend: '밴딩 강성',
     };
     const HANDLE_SPECS = {
       3: [['F', '#ff5f6d'], ['M', '#ffda47'], ['L', '#56efda']],
@@ -1138,18 +1176,68 @@
     let activeGraph = 'base';
     let graphDrag = null;
     let lastGraphPushMs = 0;
-    let graphData = {
-      hair: {
-        base: { y_min: 0, y_max: 1, points: [{ x: 0, y: 1 }, { x: 0.15, y: 0 }, { x: 1, y: 0 }] },
-        reference_pose: { y_min: 0, y_max: 1, points: [{ x: 0, y: 1 }, { x: 0.18, y: 0 }, { x: 1, y: 0.03 }] },
-        bend: { y_min: 0.44, y_max: 1, points: [{ x: 0, y: 1 }, { x: 0.42, y: 0.48 }, { x: 1, y: 0.48 }] },
-      },
-      skirt: {
-        base: { y_min: 0, y_max: 1, points: [{ x: 0, y: 1 }, { x: 0.15, y: 0 }, { x: 1, y: 0 }] },
-        reference_pose: { y_min: 0, y_max: 1, points: [{ x: 0, y: 1 }, { x: 0.18, y: 0 }, { x: 1, y: 0.03 }] },
-        bend: { y_min: 0.35, y_max: 1, points: [{ x: 0, y: 1 }, { x: 0.42, y: 0.48 }, { x: 1, y: 0.48 }] },
-      },
-    };
+    let graphData = {};
+    let graphVersion = '';
+    const graphParts = simGraphPanel.querySelector('.sim-graph-parts');
+    const graphSave = find('#sim-graph-save');
+    const minToggle = find('#min-normal-toggle');
+    minToggle.addEventListener('click', () => {
+      const value = minToggle.getAttribute('aria-pressed') !== 'true';
+      sendValue('ez_min_normal_set', { part: graphPart, value });
+    });
+    for (const option of simGraphPanel.querySelectorAll('.graph-option')) {
+      for (const type of ['click', 'dblclick', 'keydown']) option.addEventListener(type, e => e.stopPropagation());
+    }
+    const springs = ['standard', 'stretch', 'min_cm', 'bend_angle'].map(key => {
+      const slider = find('#' + key + '-slider'), field = find('#' + key + '-value');
+      function commit(value) {
+        if (slider.disabled || !Number.isFinite(value)) return syncSprings();
+        slider.value = value;
+        value = slider.valueAsNumber;
+        field.value = value;
+        sendValue('ez_' + key + '_set', { part: graphPart, value });
+      }
+      slider.addEventListener('input', () => field.value = slider.value);
+      slider.addEventListener('change', () => commit(slider.valueAsNumber));
+      field.addEventListener('change', () => commit(field.valueAsNumber));
+      field.addEventListener('keydown', e => { if (e.key === 'Enter') field.blur(); });
+      field.addEventListener('blur', () => { if (field.value === '') syncSprings(); });
+      return { key, slider, field };
+    });
+    function syncSprings() {
+      const current = graphData[activePartKey()];
+      if (!current) return;
+      const mixedNormal = graphPart === 'all' && Object.values(graphData).some(p => p.min_normal !== current.min_normal);
+      minToggle.setAttribute('aria-pressed', mixedNormal ? 'mixed' : String(current.min_normal));
+      for (const { key, slider, field } of springs) {
+        if (key === 'min_cm') slider.disabled = field.disabled = !current.min_normal || mixedNormal;
+        if (document.activeElement === field || slider.matches(':active')) continue;
+        const value = current[key];
+        const mixed = graphPart === 'all' && Object.values(graphData).some(p => p[key] !== value);
+        slider.value = value ?? 0;
+        field.placeholder = mixed ? '혼합' : value == null ? '기본' : '';
+        field.value = mixed || value == null ? '' : String(Number(value.toFixed(4)));
+      }
+    }
+    graphSave.addEventListener('click', () => sendCommand('ez_curve_save'));
+    function receiveGraphs(state) {
+      graphSave.disabled = !state.graph_dirty;
+      if (graphDrag || !state.ez_graphs) return;
+      const version = state.role + '/' + state.graph_revision;
+      if (version === graphVersion) return;
+      graphVersion = version;
+      const parts = Object.entries(state.graph_labels || {});
+      if (parts.length > 1) parts.push(['all', '전체']);
+      graphParts.replaceChildren(...parts.map(([part, label]) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.dataset.graphPart = part;
+        button.textContent = label;
+        return button;
+      }));
+      graphData = {};
+      syncGraphStateFromEngine(state.ez_graphs, state.active_graph, state.graph_part);
+    }
     function cloneCurve(cv) {
       return {
         y_min: Number(cv?.y_min ?? 0),
@@ -1164,7 +1252,7 @@
         x: Math.max(0, Math.min(1, Number(pt.x))),
         y: Math.max(0, Math.min(1, Number(pt.y))),
       }));
-      if (pts.length < 3) return cloneCurve(graphData.hair.base);
+      if (pts.length < 3) throw new Error('Missing graph points');
       pts.sort((a, b) => a.x - b.x);
       pts[0].x = 0;
       pts[pts.length - 1].x = 1;
@@ -1189,11 +1277,11 @@
       return pts[pts.length - 1].y;
     }
     function activePartKey() {
-      return graphPart === 'all' ? (graphData.hair ? 'hair' : Object.keys(graphData)[0]) : (graphData[graphPart] ? graphPart : 'hair');
+      return graphData[graphPart] ? graphPart : Object.keys(graphData)[0];
     }
     function getCurve(gk) {
       const pk = activePartKey();
-      return graphData[pk]?.[gk] || graphData.hair[gk];
+      return graphData[pk][gk];
     }
     function resamplePoints(cv, nCount) {
       const safe = sanitizeUiCurve(cv, false);
@@ -1204,25 +1292,29 @@
       }
       return { y_min: safe.y_min, y_max: safe.y_max, points: pts };
     }
-    function fmtRange(cv, gk) {
-      if (gk === 'base') return '0–1';
-      const lo = Number(cv.y_min ?? 0);
-      const hi = Number(cv.y_max ?? 1);
-      const f = v => Math.abs(v - Math.round(v)) < 0.005 ? String(Math.round(v)) : v.toFixed(2).replace(/0$/, '');
-      return `${f(lo)}–${f(hi)}`;
+    const graphAxis = { base: ['Fixed', 'Free'], reference_pose: ['0cm', '10cm'], bend: ['Hard', 'Soft'] };
+    function graphValue(gk, value) {
+      if (gk === 'base' && value <= 0.01) return 'Free';
+      if (gk === 'base' && value === 1) return 'Fixed';
+      if (gk === 'reference_pose') return `${Math.round(value * 100) / 10}cm`;
+      if (value <= 0) return graphAxis[gk][1];
+      if (value === 1) return graphAxis[gk][0];
+      return value.toFixed(2);
     }
-    const GRAPH_PAD = { l: 24, r: 10, t: 10, b: 14 };
+    const GRAPH_PAD = { l: 53, r: 10, t: 10, b: 14 };
+    // The same transform maps values to canvas fractions and pointer fractions back to values.
+    const graphY = (gk, y) => gk === 'reference_pose' ? y : 1 - y;
     function drawSimGraph(gk) {
       const canvas = simGraphPanel.querySelector(`[data-graph-canvas="${gk}"]`);
       if (!canvas) return;
       const cv = sanitizeUiCurve(getCurve(gk), gk === 'base');
       const rngEl = simGraphPanel.querySelector(`[data-graph-range="${gk}"]`);
-      if (rngEl) rngEl.textContent = fmtRange(cv, gk);
+      if (rngEl) rngEl.textContent = graphAxis[gk].join('–');
       const ctx = canvas.getContext('2d');
       const w = canvas.width, h = canvas.height;
       const pw = w - GRAPH_PAD.l - GRAPH_PAD.r;
       const ph = h - GRAPH_PAD.t - GRAPH_PAD.b;
-      const toXY = (x, y) => [GRAPH_PAD.l + x * pw, GRAPH_PAD.t + (1 - y) * ph];
+      const toXY = (x, y) => [GRAPH_PAD.l + x * pw, GRAPH_PAD.t + graphY(gk, y) * ph];
       ctx.clearRect(0, 0, w, h);
 
       // Subtle background gradient matching heatmap polarity (red=fixed/strong -> cyan=free/soft)
@@ -1245,8 +1337,12 @@
         ctx.textAlign = 'center';
         ctx.fillText(f === 0 ? '0%' : (f === 1 ? '100%' : '50%'), gx, h - 3);
         ctx.textAlign = 'right';
-        const yv = gk === 'base' ? f : (cv.y_min + (cv.y_max - cv.y_min) * f);
-        ctx.fillText(Math.abs(yv - Math.round(yv)) < 0.01 ? String(Math.round(yv)) : yv.toFixed(1), GRAPH_PAD.l - 4, gy + 3);
+        ctx.save();
+        ctx.fillStyle = '#bfcede';
+        ctx.font = '600 16px system-ui, sans-serif';
+        const axisLabel = f === 0.5 && gk !== 'reference_pose' ? '0.5' : graphValue(gk, f);
+        ctx.fillText(axisLabel, GRAPH_PAD.l - 10, gy + 5, GRAPH_PAD.l - 12);
+        ctx.restore();
       }
 
       // Curve fill & stroke
@@ -1283,8 +1379,8 @@
       if (activeIdx !== null && cv.points[activeIdx]) {
         const pt = cv.points[activeIdx];
         const [hx, hy] = toXY(pt.x, pt.y);
-        const yReal = gk === 'base' ? pt.y : (cv.y_min + (cv.y_max - cv.y_min) * pt.y);
-        const tag = `${Math.round(pt.x * 100)}%, ${yReal.toFixed(2)}`;
+        const yReal = gk === 'base' ? pt.y : gk === 'reference_pose' ? pt.y : (cv.y_min + (cv.y_max - cv.y_min) * pt.y);
+        const tag = `${Math.round(pt.x * 100)}%, ${graphValue(gk, yReal)}`;
         ctx.font = '700 9.5px ui-monospace, monospace';
         const tw = ctx.measureText(tag).width + 8;
         const bx = Math.max(2, Math.min(w - tw - 2, hx - tw / 2));
@@ -1300,6 +1396,7 @@
       }
     }
     function syncGraphChrome() {
+      syncSprings();
       for (const b of simGraphPanel.querySelectorAll('[data-graph-part]')) {
         b.setAttribute('aria-pressed', String(b.dataset.graphPart === graphPart));
       }
@@ -1310,9 +1407,10 @@
       for (const b of simGraphPanel.querySelectorAll('[data-graph-pts]')) {
         b.setAttribute('aria-pressed', String(Number(b.dataset.graphPts) === nPts));
       }
-      simGraphStatus.textContent = '히트맵: ' + (GRAPH_LABELS[activeGraph] || activeGraph);
+      simGraphStatus.textContent = GRAPH_LABELS[activeGraph];
     }
     function drawAllSimGraphs() {
+      if (!Object.keys(graphData).length) return;
       syncGraphChrome();
       for (const gk of GRAPH_KEYS) drawSimGraph(gk);
     }
@@ -1321,6 +1419,11 @@
       for (const pid of Object.keys(ezGraphs)) {
         if (!ezGraphs[pid] || typeof ezGraphs[pid] !== 'object') continue;
         graphData[pid] = {
+          standard: Number(ezGraphs[pid].standard),
+          stretch: Number(ezGraphs[pid].stretch),
+          bend_angle: Number(ezGraphs[pid].bend_angle ?? 180),
+          min_normal: !!ezGraphs[pid].min_normal,
+          min_cm: ezGraphs[pid].min_cm ?? null,
           base: sanitizeUiCurve(ezGraphs[pid].base, true),
           reference_pose: sanitizeUiCurve(ezGraphs[pid].reference_pose ?? ezGraphs[pid].distance, false),
           bend: sanitizeUiCurve(ezGraphs[pid].bend, false),
@@ -1349,18 +1452,17 @@
       activeGraph = gk;
       drawAllSimGraphs();
       const now = performance.now();
-      if (force || now - lastGraphPushMs >= 33) {
+      if (force || now - lastGraphPushMs >= 80) {
         lastGraphPushMs = now;
         sendValue('ez_curve_set', { part: graphPart, graph: gk, activeGraph, curve: clean });
       }
     }
-    for (const b of simGraphPanel.querySelectorAll('[data-graph-part]')) {
-      b.addEventListener('click', () => {
-        graphPart = b.dataset.graphPart;
-        drawAllSimGraphs();
-        sendValue('ez_curve_select', { part: graphPart, activeGraph });
-      });
-    }
+    graphParts.addEventListener('click', event => {
+      const part = event.target.closest('[data-graph-part]');
+      if (!part) return;
+      graphPart = part.dataset.graphPart;
+      selectGraph(activeGraph);
+    });
     for (const b of simGraphPanel.querySelectorAll('[data-graph-pts]')) {
       b.addEventListener('click', () => {
         const n = Number(b.dataset.graphPts);
@@ -1384,7 +1486,7 @@
       };
       const xyToNorm = (cx, cy) => [
         Math.max(0, Math.min(1, (cx - GRAPH_PAD.l) / (canvas.width - GRAPH_PAD.l - GRAPH_PAD.r))),
-        Math.max(0, Math.min(1, 1 - (cy - GRAPH_PAD.t) / (canvas.height - GRAPH_PAD.t - GRAPH_PAD.b))),
+        graphY(gk, Math.max(0, Math.min(1, (cy - GRAPH_PAD.t) / (canvas.height - GRAPH_PAD.t - GRAPH_PAD.b)))),
       ];
       canvas.addEventListener('pointerdown', ev => {
         ev.stopPropagation();
@@ -1395,13 +1497,13 @@
         let best = 0, bestD = Infinity;
         for (let i = 0; i < cv.points.length; i++) {
           const px = GRAPH_PAD.l + cv.points[i].x * pw;
-          const py = GRAPH_PAD.t + (1 - cv.points[i].y) * ph;
+          const py = GRAPH_PAD.t + graphY(gk, cv.points[i].y) * ph;
           const d = Math.hypot(cx - px, cy - py);
           if (d < bestD) { bestD = d; best = i; }
         }
         selectGraph(gk, true);
         if (bestD > 42) return;
-        graphDrag = { graph: gk, idx: best, id: ev.pointerId };
+        graphDrag = { graph: gk, idx: best, id: ev.pointerId, changed: false };
         canvas.setPointerCapture(ev.pointerId);
         drawSimGraph(gk);
       });
@@ -1419,32 +1521,20 @@
           cv.points[i].x = Math.max(lo, Math.min(Math.max(lo, hi), nx));
         }
         cv.points[i].y = ny;
+        graphDrag.changed = true;
         pushCurve(gk, cv, false);
       });
       const finishDrag = ev => {
         if (!graphDrag || graphDrag.graph !== gk || graphDrag.id !== ev.pointerId) return;
         const finalCv = cloneCurve(getCurve(gk));
+        const changed = graphDrag.changed;
         graphDrag = null;
-        pushCurve(gk, finalCv, true);
+        if (changed) pushCurve(gk, finalCv, true);
       };
       canvas.addEventListener('pointerup', finishDrag);
       canvas.addEventListener('pointercancel', finishDrag);
+      canvas.addEventListener('lostpointercapture', finishDrag);
     }
-    const constraintModeButton = find('#gizmo-constraint-mode');
-    const constraintModeLabels = ['끔', '레퍼런스 포즈', '미니멈 노멀', '스트레치 스프링', '밴드 스프링'];
-    let constraintMode = 0;
-    function syncConstraintMode(value) {
-      constraintMode = ((Number(value) % constraintModeLabels.length) + constraintModeLabels.length) % constraintModeLabels.length;
-      const label = '제약 시각화: ' + constraintModeLabels[constraintMode];
-      constraintModeButton.setAttribute('aria-label', label + ' · 탭하여 전환');
-      constraintModeButton.title = label;
-      constraintModeButton.setAttribute('aria-pressed', String(constraintMode !== 0));
-    }
-    constraintModeButton.addEventListener('click', () => {
-      syncConstraintMode(constraintMode + 1);
-      sendCommand('constraint_mode');
-      showTip('제약 시각화: ' + constraintModeLabels[constraintMode]);
-    });
     const windPanel = find('#wind-panel');
     const windButton = find('#gizmo-wind');
     const cartoonButton = find('#cartoon-btn');
@@ -1744,7 +1834,6 @@
       syncSpeed(1);
       syncClothSlomo(1);
       syncViewMode(0);
-      syncConstraintMode(0);
       syncLod(1);
       syncGizmos();
       if (ready) engine.contentWindow.postMessage({ type: 'cut-command', cmd: 'home' }, location.origin);
@@ -1752,9 +1841,7 @@
     syncToon(TOON_PRESETS.default);
     syncClothSlomo(1);
     syncViewMode(0);
-    syncConstraintMode(0);
     syncLod(1);
-    drawAllSimGraphs();
     syncGizmos();
     // 기술 설명 발표자료 모달 제어(현재 선택 도구에 맞춰 기본 발표자료 자동 선택)
     const docsModal = find('#tech-docs-modal');
@@ -1799,6 +1886,8 @@
       if (event.origin !== location.origin || event.source !== engine.contentWindow) return;
       const data = event.data;
       if (data?.type === 'cut-state') updateState(data);
+      if (data?.type === 'graph-saved' && data.role === latestRole)
+        showTip(data.ok ? '이 브라우저에 그래프를 저장했습니다' : '저장 실패 · 브라우저 저장 공간을 확인하세요');
       if (data?.type === 'cut-error') showError(data.message);
       if (data?.type === 'cut-loading' && !progress.hidden && Number.isFinite(data.progress)) {
         const value = Math.max(0, Math.min(1, data.progress));

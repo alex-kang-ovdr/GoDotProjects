@@ -105,7 +105,7 @@ func setup(p_model: Node3D, p_skel: Skeleton3D, p_sim: Node, p_materials: Array[
 	tear_materials = p_tear_mats
 	_tear_outlines.clear()
 	for om in outline_materials:
-		if om != null and bool(om.get_shader_parameter("tearable")):
+		if om != null and om.get_shader_parameter("tearable") == true:
 			_tear_outlines.append(om)
 	_debris_parent = p_debris_parent
 	_rng.seed = 0x43415254

@@ -56,6 +56,17 @@
   function fail(message) { send({ type: 'cut-error', message }); }
 
   window.CutBridge = {
+    loadGraphs(role) {
+      try {
+        return localStorage.getItem('cartoon.graphs.v3.' + role) || '{}';
+      } catch { return '{}'; }
+    },
+    saveGraphs(role, json) {
+      let ok = false;
+      try { localStorage.setItem('cartoon.graphs.v3.' + role, json); ok = true; } catch {}
+      send({ type: 'graph-saved', role, ok });
+      return ok;
+    },
     fail,
     state(json) {
       const state = JSON.parse(json);
@@ -99,7 +110,7 @@
     },
   };
 
-  const actions = ['shino', 'vita', 'vivi', 'suit', 'hair', 'cut', 'pull', 'water', 'press', 'camera', 'fringe', 'tie', 'home', 'full', 'motion', 'collider', 'view_mode', 'constraint_mode', 'lod'];
+  const actions = ['shino', 'vita', 'vivi', 'suit', 'hair', 'cut', 'pull', 'water', 'press', 'camera', 'fringe', 'tie', 'home', 'full', 'motion', 'collider', 'view_mode', 'graph_open', 'graph_close', 'lod'];
   addEventListener('message', e => {
     if (e.origin !== location.origin || e.source !== parent || e.data?.type !== 'cut-command') return;
     const { cmd, value } = e.data;
@@ -128,14 +139,14 @@
       }
       enqueue(['toon_preset', clean]);
     }
-    if (cmd === 'ez_curve_set' && value && typeof value === 'object') {
-      if (queue.at(-1)?.[0] === cmd && queue.at(-1)?.[1]?.graph === value.graph && queue.at(-1)?.[1]?.part === value.part) {
+    if (cmd === 'ez_curve_save') enqueue([cmd]);
+    if (['ez_curve_select', 'ez_curve_set', 'ez_curve_reset', 'ez_standard_set', 'ez_stretch_set', 'ez_min_normal_set', 'ez_min_cm_set', 'ez_bend_angle_set'].includes(cmd) && value && typeof value === 'object') {
+      const last = queue.at(-1);
+      if (cmd === 'ez_curve_set' && last?.[0] === cmd && last[1]?.graph === value.graph && last[1]?.part === value.part) {
         queue.pop();
       }
       enqueue([cmd, value]);
-    }
-    if ((cmd === 'ez_curve_select' || cmd === 'ez_curve_reset') && value && typeof value === 'object') {
-      enqueue([cmd, value]);
+      return;
     }
   });
 
