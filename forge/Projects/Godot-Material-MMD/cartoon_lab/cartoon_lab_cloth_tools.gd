@@ -6,16 +6,17 @@ extends RefCounted
 ##   - Water Jet (MultiMesh curved stream + splash droplets + material wet_spots + EzCloth chain wetness)
 ##   - Press (120Hz damped spring contact driving vertex depression + rim bulge)
 
-const MAX_CUTS := 8
+const Deform = preload("res://addons/playforge_material_deform/runtime/deform_binder.gd")
+const MAX_CUTS := Deform.Limits.MAX_CUTS
 const TEAR_HOLD := 8.0
 const TEAR_REPAIR := 2.0
-const TEAR_SAMPLES := 9
+const TEAR_SAMPLES := Deform.Limits.PATH_SAMPLES
 const PULL_RADIUS := 0.036
 const PULL_LIMIT := 0.078
 const PULL_TEAR_DIST := 0.145
 const PRESS_STEP := 1.0 / 120.0
 const PRESS_DEPTH := 0.0384
-const WET_SLOTS := 16
+const WET_SLOTS := Deform.Limits.WET_SPOTS
 const WET_DRY_DELAY := 4.0
 const WET_DRY_DUR := 6.0
 const JET_SHOT_TIME := 0.30
@@ -131,7 +132,7 @@ func _init_buffers() -> void:
 	_cut_active.resize(MAX_CUTS)
 	_cut_active.fill(0)
 
-	_pull_offsets.resize(9)
+	_pull_offsets.resize(Deform.Limits.PULL_NODES)
 	_pull_offsets.fill(Vector3.ZERO)
 
 	_wet_spots.resize(WET_SLOTS)
@@ -460,15 +461,11 @@ func _record_tear(sampled: PackedVector4Array, bound: Vector4) -> void:
 
 func _upload_tears() -> void:
 	for mat in tear_materials:
-		mat.set_shader_parameter("cut_count", cut_count)
-		mat.set_shader_parameter("paths", _cut_paths)
-		mat.set_shader_parameter("bounds", _cut_bounds)
-		mat.set_shader_parameter("closure", _cut_closure)
+		Deform.cuts(mat, _cut_paths, _cut_bounds, cut_count)
+		Deform.closure(mat, _cut_closure)
 	for om in _tear_outlines:
-		om.set_shader_parameter("cut_count", cut_count)
-		om.set_shader_parameter("paths", _cut_paths)
-		om.set_shader_parameter("bounds", _cut_bounds)
-		om.set_shader_parameter("closure", _cut_closure)
+		Deform.cuts(om, _cut_paths, _cut_bounds, cut_count)
+		Deform.closure(om, _cut_closure)
 
 
 static func _seg_intersect_2d(a: Vector2, b: Vector2, c: Vector2, d: Vector2) -> bool:
@@ -848,11 +845,9 @@ func advance(dt: float, paused: bool) -> void:
 			_press_active = false
 		var disp := _press_axis * press_depth
 		for mat in all_materials:
-			mat.set_shader_parameter("press_center", _press_center)
-			mat.set_shader_parameter("press_offset", disp)
+			Deform.press(mat, _press_center, disp)
 		for om in outline_materials:
-			om.set_shader_parameter("press_center", _press_center)
-			om.set_shader_parameter("press_offset", disp)
+			Deform.press(om, _press_center, disp)
 
 	# 3) Pull spring (suit radial & EzCloth chains)
 	if pull_active:
@@ -927,9 +922,7 @@ func advance(dt: float, paused: bool) -> void:
 			_wet_chain_vals.erase(dk)
 
 	for mat in all_materials:
-		mat.set_shader_parameter("wet_count", active_cnt)
-		mat.set_shader_parameter("wet_spots", _wet_spots)
-		mat.set_shader_parameter("wet_time", _wet_elapsed)
+		Deform.wet(mat, _wet_spots, active_cnt, _wet_elapsed)
 	_update_water_multimesh()
 
 	# 5) Falling cut debris
@@ -1006,21 +999,14 @@ func _update_water_multimesh() -> void:
 
 func _upload_pull() -> void:
 	var active := pull_active and pull_mode == "suit"
-	for i in 9:
-		var t := float(i) / 8.0
+	for i in Deform.Limits.PULL_NODES:
+		var t := float(i) / float(Deform.Limits.PULL_NODES - 1)
 		var falloff := pow(1.0 - t, 1.65)
 		_pull_offsets[i] = _pull_cur_world * falloff if active else Vector3.ZERO
 	for mat in tear_materials:
-		mat.set_shader_parameter("pull_active", active)
-		mat.set_shader_parameter("pull_center", _pull_center)
-		mat.set_shader_parameter("pull_radius", PULL_RADIUS)
-		mat.set_shader_parameter("pull_limit", PULL_LIMIT)
-		mat.set_shader_parameter("pull_offsets", _pull_offsets)
-	for om in outline_materials:
-		om.set_shader_parameter("pull_active", active)
-		om.set_shader_parameter("pull_center", _pull_center)
-		om.set_shader_parameter("pull_radius", PULL_RADIUS)
-		om.set_shader_parameter("pull_offsets", _pull_offsets)
+		Deform.pull(mat, _pull_center, PULL_RADIUS, PULL_LIMIT, _pull_offsets, active)
+	for om in _tear_outlines:
+		Deform.pull(om, _pull_center, PULL_RADIUS, PULL_LIMIT, _pull_offsets, active)
 
 
 func set_active(active: bool) -> void:
@@ -1067,9 +1053,9 @@ func reset_all() -> void:
 	press_depth = 0.0
 	_press_vel = 0.0
 	for mat in all_materials:
-		mat.set_shader_parameter("press_offset", Vector3.ZERO)
+		Deform.press(mat, _press_center, Vector3.ZERO)
 	for om in outline_materials:
-		om.set_shader_parameter("press_offset", Vector3.ZERO)
+		Deform.press(om, _press_center, Vector3.ZERO)
 
 	water_held = false
 	wetness = 0.0
@@ -1080,8 +1066,7 @@ func reset_all() -> void:
 	_wet_active.fill(0)
 	_wet_last_hit.fill(-100000.0)
 	for mat in all_materials:
-		mat.set_shader_parameter("wet_count", 0)
-		mat.set_shader_parameter("wet_spots", _wet_spots)
+		Deform.wet(mat, _wet_spots, 0, _wet_elapsed)
 	if _jet_mesh != null:
 		_jet_mesh.visible_instance_count = 0
 

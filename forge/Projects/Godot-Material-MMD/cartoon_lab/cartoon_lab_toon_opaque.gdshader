@@ -72,11 +72,8 @@ uniform vec3 hair_center_local = vec3(0.0, 1.48, 0.0);
 uniform bool tearable = false;
 uniform vec3 skin_reveal_color = vec3(0.91, 0.62, 0.48);
 uniform bool has_custom_rest = false;
-uniform int wet_count = 0;
-uniform vec4 wet_spots[16];
-uniform float wet_time = 0.0;
-uniform vec3 press_center = vec3(0.0);
-uniform vec3 press_offset = vec3(0.0);
+#define CARTOON_WET
+#include "res://cartoon_lab/cartoon_deform.gdshaderinc"
 
 varying vec3 v_rest;
 varying vec3 v_face_pivot_normal_view;
@@ -118,14 +115,9 @@ void vertex() {
 	vec3 rest_p = has_custom_rest ? CUSTOM0.xyz : VERTEX;
 	v_rest = rest_p;
 
-	if (has_custom_rest && dot(press_offset, press_offset) > 0.0) {
-		float r = length(rest_p - press_center) / 0.095;
-		float dent = exp(-5.6 * r * r);
-		float rim = 0.16 * exp(-24.0 * (r - 0.65) * (r - 0.65));
-		vec3 disp = press_offset * (dent - rim) * (1.0 - smoothstep(0.78, 1.0, r));
-		VERTEX += transpose(mat3(MODEL_MATRIX)) * disp;
+	if (has_custom_rest) {
+		cartoon_contact(rest_p, false, transpose(mat3(MODEL_MATRIX)), VERTEX);
 	}
-
 	vec3 pn_local = NORMAL;
 	if (is_face_surface && face_normal_mode > 0) {
 		vec3 fwd = vec3(0.0, 0.0, 1.0);
@@ -191,18 +183,7 @@ void light() {
 
 			vec3 base_col = (texture(albedo_tex, UV) * albedo_color).rgb;
 
-			float wet_amt = 0.0;
-			if (has_custom_rest && wet_count > 0) {
-				for (int wi = 0; wi < 16; wi++) {
-					if (wi >= wet_count) { break; }
-					vec4 ws = wet_spots[wi];
-					if (ws.w <= 0.001) { continue; }
-					float dist = length(v_rest - ws.xyz);
-					float rad_w = 0.068 + 0.016 * sin(wet_time * 3.0 + float(wi) * 1.7);
-					float mask = (1.0 - smoothstep(rad_w * 0.35, rad_w, dist)) * ws.w;
-					wet_amt = max(wet_amt, mask);
-				}
-			}
+			float wet_amt = has_custom_rest ? cartoon_wet(v_rest) : 0.0;
 			if (wet_amt > 0.001) {
 				base_col *= mix(1.0, 0.68, wet_amt);
 			}

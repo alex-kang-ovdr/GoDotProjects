@@ -8,17 +8,12 @@ uniform bool screen_space_mode = false;
 uniform float outline_width_px : hint_range(0.0, 12.0) = 2.2;
 uniform vec3 outline_color : source_color = vec3(0.09, 0.06, 0.08);
 uniform bool has_custom_rest = false;
-uniform vec3 press_center = vec3(0.0);
-uniform vec3 press_offset = vec3(0.0);
+#include "res://cartoon_lab/cartoon_deform.gdshaderinc"
 
 void vertex() {
 	vec3 rest_p = has_custom_rest ? CUSTOM0.xyz : VERTEX;
-	if (has_custom_rest && dot(press_offset, press_offset) > 0.0) {
-		float r = length(rest_p - press_center) / 0.095;
-		float dent = exp(-5.6 * r * r);
-		float rim = 0.16 * exp(-24.0 * (r - 0.65) * (r - 0.65));
-		vec3 disp = press_offset * (dent - rim) * (1.0 - smoothstep(0.78, 1.0, r));
-		VERTEX += transpose(mat3(MODEL_MATRIX)) * disp;
+	if (has_custom_rest) {
+		cartoon_contact(rest_p, false, transpose(mat3(MODEL_MATRIX)), VERTEX);
 	}
 	vec3 n = NORMAL * inversesqrt(max(dot(NORMAL, NORMAL), 0.000001));
 	if (screen_space_mode) {

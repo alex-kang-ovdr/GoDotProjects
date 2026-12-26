@@ -2,4 +2,5 @@
 local_assets/
 renders_raw/
 addons/playforge_material_mmd
+addons/playforge_material_deform
 *.import

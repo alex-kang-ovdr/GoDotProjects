@@ -2,18 +2,45 @@ param(
   [string]$Engine = 'D:\Github\GoDotProjects\Godot_v4.7.2-stable_win64_console.exe',
   [switch]$PublicOnly,
   [switch]$Experiment,
-  [string]$Profile = $env:CARTOON_PROFILE
+  [string]$Profile = $env:CARTOON_PROFILE,
+  [string]$OutputRoot = $env:CARTOON_OUTPUT_ROOT,
+  [string]$DeformAddon = $env:PLAYFORGE_MATERIAL_DEFORM_DIR
 )
 $ErrorActionPreference = 'Stop'
 
 $projRoot = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $webSrc = (Resolve-Path (Join-Path $projRoot '..\..\..\hub\web\user\Experiments\ezcloth-cartoon')).Path
-$outRoot = 'D:\Github\output\ezcloth-cartoon-lab'
+$deformSrc = & (Join-Path $PSScriptRoot 'link_deform_addon.ps1') -DeformAddon $DeformAddon -ResolveOnly
+$defaultRoot = 'D:\Github\output\ezcloth-cartoon-lab'
+$outRoot = if ($OutputRoot) {
+  $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($OutputRoot)
+} else { $defaultRoot }
 $stage = Join-Path $outRoot 'stage'
 $webOut = Join-Path $outRoot 'web'
-$assetsSrc = Join-Path $outRoot 'assets'
+$assetsSrc = Join-Path $defaultRoot 'assets'
 $logs = Join-Path $outRoot 'qa'
 
+# Only reuse a custom build directory created by this script. Never clean through links.
+if ($outRoot -eq [IO.Path]::GetPathRoot($outRoot)) { throw "Unsafe output root: $outRoot" }
+$marker = Join-Path $outRoot '.cartoon-lab-output'
+if ($outRoot -ne $defaultRoot -and -not (Test-Path -LiteralPath $marker -PathType Leaf)) {
+  foreach ($target in @($stage, $webOut, $logs, "$webOut-experiment")) {
+    if (Test-Path -LiteralPath $target) { throw "Refusing to overwrite unmarked output: $target" }
+  }
+}
+foreach ($target in @($outRoot, $stage, $webOut, $logs, "$webOut-experiment")) {
+  if (-not (Test-Path -LiteralPath $target)) { continue }
+  if ((Get-Item -LiteralPath $target -Force).Attributes -band [IO.FileAttributes]::ReparsePoint) {
+    throw "Refusing to build through link: $target"
+  }
+  if ($target -ne $outRoot -and (Get-ChildItem -LiteralPath $target -Recurse -Force -Attributes ReparsePoint | Select-Object -First 1)) {
+    throw "Refusing to build through nested link in $target"
+  }
+}
+if ($outRoot -ne $defaultRoot) {
+  New-Item -ItemType Directory -Force -Path $outRoot | Out-Null
+  if (-not (Test-Path -LiteralPath $marker)) { New-Item -ItemType File -Path $marker | Out-Null }
+}
 foreach ($d in @($stage, $webOut, "$webOut\engine", "$webOut\assets", "$webOut\docs", $logs)) {
   New-Item -ItemType Directory -Force -Path $d | Out-Null
 }
@@ -25,7 +52,9 @@ foreach ($sub in @('cartoon_lab', 'addons')) {
 }
 
 Copy-Item -LiteralPath (Join-Path $projRoot 'cartoon_lab') -Destination (Join-Path $stage 'cartoon_lab') -Recurse -Force
+New-Item -ItemType Directory -Force -Path (Join-Path $stage 'addons') | Out-Null
 Copy-Item -LiteralPath (Join-Path $projRoot 'addons\playforge_material_mmd') -Destination (Join-Path $stage 'addons\playforge_material_mmd') -Recurse -Force
+Copy-Item -LiteralPath $deformSrc -Destination (Join-Path $stage 'addons\playforge_material_deform') -Recurse -Force
 
 $lodResSrc = Join-Path $assetsSrc 'cartoon_lab_lod.res'
 if (-not (Test-Path -LiteralPath $lodResSrc)) { throw "Missing LOD resource: $lodResSrc" }
@@ -35,13 +64,6 @@ if (-not $PublicOnly) {
   $researchLodSrc = Join-Path $assetsSrc 'cartoon_lab_lod_research.res'
   if (-not (Test-Path -LiteralPath $researchLodSrc)) { throw "Missing research LOD resource: $researchLodSrc" }
   Copy-Item -LiteralPath $researchLodSrc -Destination (Join-Path $stage 'cartoon_lab\cartoon_lab_lod_research.res') -Force
-}
-
-# Sync shared EzCloth native/WASM binaries if missing in stage
-$binDir = Join-Path $stage 'addons\playforge_material_mmd\bin'
-if (-not (Test-Path -LiteralPath (Join-Path $binDir 'ezcloth.wasm'))) {
-  python (Join-Path $projRoot 'tools\sync_ezcloth_extension.py') --project-root $stage
-  if ($LASTEXITCODE -ne 0) { throw 'Failed to sync shared EzCloth binaries' }
 }
 
 $utf8NoBom = New-Object System.Text.UTF8Encoding $false
@@ -99,6 +121,13 @@ html/focus_canvas_on_start=false
 progressive_web_app/enabled=false
 "@, $utf8NoBom)
 
+# The sync tool validates project.godot, including on a completely fresh stage.
+$binDir = Join-Path $stage 'addons\playforge_material_mmd\bin'
+if (-not (Test-Path -LiteralPath (Join-Path $binDir 'ezcloth.wasm'))) {
+  python (Join-Path $projRoot 'tools\sync_ezcloth_extension.py') --project-root $stage
+  if ($LASTEXITCODE -ne 0) { throw 'Failed to sync shared EzCloth binaries' }
+}
+
 Write-Host 'Importing staged Cartoon Lab project ...'
 $imp = Start-Process -FilePath $Engine -WorkingDirectory $stage -ArgumentList '--headless --path . --editor --import --quit' -WindowStyle Hidden -Wait -PassThru -RedirectStandardOutput "$logs\import.log" -RedirectStandardError "$logs\import.err"
 if ($imp.ExitCode -ne 0) {
@@ -120,8 +149,9 @@ if ($errHits) {
 
 # Copy UI shell, bridge, docs
 $shellHtml = Get-Content -LiteralPath (Join-Path $webSrc 'index.html') -Raw -Encoding UTF8
-if ($PublicOnly -and -not $shellHtml.Contains('data-public')) {
-  $shellHtml = $shellHtml.Replace('<html lang="ko">', '<html lang="ko" data-public>')
+if ($PublicOnly -and $shellHtml -notmatch '<html\b[^>]*\sdata-public\b') {
+  $shellHtml = $shellHtml -replace '<html\b', '<html data-public'
+  if ($shellHtml -notmatch '<html\b[^>]*\sdata-public\b') { throw 'Missing Cartoon Lab public marker' }
 }
 [System.IO.File]::WriteAllText((Join-Path $webOut 'index.html'), $shellHtml, $utf8NoBom)
 Copy-Item -LiteralPath (Join-Path $webSrc 'bridge.js') -Destination (Join-Path $webOut 'engine\bridge.js') -Force

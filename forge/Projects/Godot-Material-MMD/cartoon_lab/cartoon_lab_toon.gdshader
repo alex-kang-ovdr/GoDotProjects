@@ -74,37 +74,14 @@ uniform vec3 hair_center_local = vec3(0.0, 1.48, 0.0);
 uniform bool tearable = false;
 uniform vec3 skin_reveal_color = vec3(0.91, 0.62, 0.48); // retained for material compat
 uniform bool has_custom_rest = false;
-uniform int cut_count = 0;
-uniform float closure[8];
-uniform vec4 bounds[8];
-uniform vec4 paths[72];
-uniform int wet_count = 0;
-uniform vec4 wet_spots[16];
-uniform float wet_time = 0.0;
-uniform vec3 press_center = vec3(0.0);
-uniform vec3 press_offset = vec3(0.0);
-uniform bool pull_active = false;
-uniform vec3 pull_center = vec3(0.0);
-uniform float pull_radius = 0.036;
-uniform float pull_limit = 0.078;
-uniform vec3 pull_offsets[9];
+#define CARTOON_TEAR
+#define CARTOON_WET
+#include "res://cartoon_lab/cartoon_deform.gdshaderinc"
 
 varying vec3 v_rest;
 varying vec3 v_face_pivot_normal_view;
 varying vec3 v_hair_strand_view;
 varying float v_strain;
-
-float hash_f(float x) {
-	x = fract(x * 0.1031);
-	x *= x + 33.33;
-	return fract(x * (x + x));
-}
-
-float fiber_noise(float x) {
-	float i = floor(x);
-	float f = fract(x);
-	return mix(hash_f(i), hash_f(i + 1.0), f * f * (3.0 - 2.0 * f)) - 0.5;
-}
 
 float cartoon_halftone_ink(vec2 pixel, float shade, int mode, float pitch) {
 	vec2 p = pixel / max(pitch, 2.0);
@@ -141,83 +118,6 @@ float cartoon_surface_df(vec2 uv, vec3 n_mesh) {
 	return min(tex_df, geo_df);
 }
 
-// Evaluates bind-space tear distance field -> vec4(edge, along, offset, merged)
-vec4 eval_cloth_tear(vec3 rp) {
-	float edge = 1.0;
-	float along = 0.0;
-	float offset = 0.0;
-	float overlap = 0.0;
-	for (int c = 0; c < 8; c++) {
-		if (c >= cut_count) { break; }
-		if (bounds[c].w <= 0.0) { continue; }
-		float close_t = closure[c];
-		if (close_t >= 0.999) { continue; }
-		vec3 d_b = rp - bounds[c].xyz;
-		if (dot(d_b, d_b) > bounds[c].w * bounds[c].w) { continue; }
-		int first = c * 9;
-		if (paths[first].w < 0.0) {
-			vec2 hxz_c = bounds[c].xz;
-			vec3 rdir_c = length(hxz_c) > 0.01 ? normalize(vec3(hxz_c.x, 0.0, hxz_c.y)) : vec3(0.0, 0.0, 1.0);
-			float dr_c = dot(d_b, rdir_c);
-			if (abs(dr_c) > 0.065) { continue; }
-			vec3 dt_c = d_b - rdir_c * dr_c;
-			float eff_d = length(dt_c + rdir_c * (dr_c * 0.18));
-			float rad = max(abs(paths[first].w), 0.022) * (1.0 - close_t);
-			float phi = atan(d_b.y + d_b.z * 0.25, d_b.x + 1e-5);
-			float rim = rad * (1.0 + 0.05 * cos(phi * 9.0) + 0.03 * sin(phi * 17.0));
-			float sd = eff_d - rim;
-			overlap += 1.0 - smoothstep(-0.005, 0.001, sd);
-			if (sd < edge) {
-				edge = sd;
-				along = phi * 0.04 + float(c) * 1.13;
-				offset = d_b.y;
-			}
-			continue;
-		}
-		float total = max(paths[first + 8].w, 0.005);
-		float best_d2 = 1.0;
-		float arc = 0.0;
-		float side = 1.0;
-		for (int s = 0; s < 8; s++) {
-			vec4 a = paths[first + s];
-			vec4 b = paths[first + s + 1];
-			vec3 ab = b.xyz - a.xyz;
-			float t = clamp(dot(rp - a.xyz, ab) / max(dot(ab, ab), 1e-10), 0.0, 1.0);
-			vec3 pt = a.xyz + ab * t;
-			vec3 rel_s = rp - pt;
-			vec2 hxz = pt.xz;
-			vec3 rdir = length(hxz) > 0.01 ? normalize(vec3(hxz.x, 0.0, hxz.y)) : vec3(0.0, 0.0, 1.0);
-			float dr = dot(rel_s, rdir);
-			if (abs(dr) > 0.065) { continue; }
-			vec3 rel_t = rel_s - rdir * dr;
-			float d2 = dot(rel_t, rel_t) + (dr * 0.18) * (dr * 0.18);
-			if (d2 < best_d2) {
-				best_d2 = d2;
-				arc = mix(a.w, b.w, t);
-				side = (rel_s.y >= 0.0 ? 1.0 : -1.0);
-			}
-		}
-		if (best_d2 >= 0.99) { continue; }
-		float dist = sqrt(best_d2);
-		float u = clamp(arc / total, 0.0, 1.0);
-		float taper = pow(max(4.0 * u * (1.0 - u), 0.0), 0.65);
-		float width = min(0.034, max(0.016, total * 0.23)) * taper * (1.0 - close_t);
-		float s_val = arc + float(c) * 1.37;
-		float fray = fiber_noise(s_val * 95.0) * 0.24 + fiber_noise(s_val * 260.0) * 0.14;
-		float zip = smoothstep(0.0, 0.27, close_t - 0.73 * (1.0 - abs(u * 2.0 - 1.0)));
-		float sd = dist - width * (1.0 + fray) + 0.018 * zip;
-		overlap += 1.0 - smoothstep(-0.005, 0.001, sd);
-		if (sd < edge) {
-			edge = sd;
-			along = s_val;
-			offset = dist * side;
-		}
-	}
-	float merged = smoothstep(1.0, 1.8, overlap);
-	edge -= 0.007 * merged;
-	return vec4(edge, along, offset, merged);
-}
-
 // Stray broken warp threads spanning slightly across torn cloth edge
 float eval_tear_yarn(float edge, float along, float offset, float merged) {
 	if (edge > 0.0015 || edge < -0.0068) {
@@ -225,10 +125,10 @@ float eval_tear_yarn(float edge, float along, float offset, float merged) {
 	}
 	float warp = (along + offset * 0.28) * 155.0;
 	float strand = floor(warp);
-	float r = hash_f(strand + 1.8);
+	float r = msd_hash(strand + 1.8);
 	float thread = abs(fract(warp) - (0.25 + r * 0.49)) / 155.0;
-	float rad = 0.00028 + 0.00042 * hash_f(strand + 17.2);
-	float span = 0.0015 + 0.0052 * hash_f(strand + 7.0);
+	float rad = 0.00028 + 0.00042 * msd_hash(strand + 17.2);
+	float span = 0.0015 + 0.0052 * msd_hash(strand + 7.0);
 	float fiber = (1.0 - smoothstep(rad * 0.5, rad + 0.00025, thread))
 		* smoothstep(-span - 0.0008, -span + 0.0006, edge);
 	return fiber * (1.0 - merged);
@@ -239,23 +139,9 @@ void vertex() {
 	v_rest = rest_p;
 	v_strain = 0.0;
 
-	if (has_custom_rest && dot(press_offset, press_offset) > 0.0) {
-		float r = length(rest_p - press_center) / 0.095;
-		float dent = exp(-5.6 * r * r);
-		float rim = 0.16 * exp(-24.0 * (r - 0.65) * (r - 0.65));
-		vec3 disp = press_offset * (dent - rim) * (1.0 - smoothstep(0.78, 1.0, r));
-		VERTEX += transpose(mat3(MODEL_MATRIX)) * disp;
+	if (has_custom_rest) {
+		v_strain = cartoon_contact(rest_p, tearable, transpose(mat3(MODEL_MATRIX)), VERTEX);
 	}
-
-	if (has_custom_rest && pull_active && tearable) {
-		vec3 delta = rest_p - pull_center;
-		float ring = min(length(delta) * (8.0 / max(pull_radius, 0.005)), 8.0);
-		int idx = min(int(ring), 7);
-		vec3 drag = mix(pull_offsets[idx], pull_offsets[idx + 1], ring - float(idx));
-		v_strain = clamp(length(drag) / max(pull_limit, 0.01), 0.0, 1.0);
-		VERTEX += transpose(mat3(MODEL_MATRIX)) * drag;
-	}
-
 	vec3 pn_local = NORMAL;
 	if (is_face_surface && face_normal_mode > 0) {
 		vec3 fwd = vec3(0.0, 0.0, 1.0);
@@ -294,7 +180,7 @@ void fragment() {
 		}
 	}
 	// Real 3D garment cutout exposing bone-skinned inner Body_00_SKIN + underwear
-	if (tearable && has_custom_rest && cut_count > 0) {
+	if (deform_damage_enabled && tearable && has_custom_rest && cut_count > 0) {
 		vec4 td = eval_cloth_tear(v_rest);
 		if (td.x < -0.0004) {
 			float yarn = eval_tear_yarn(td.x, td.y, td.z, td.w);
@@ -352,18 +238,7 @@ void light() {
 			}
 
 			// Evaluate wet spots on garment/hair/skin
-			float wet_amt = 0.0;
-			if (has_custom_rest && wet_count > 0) {
-				for (int wi = 0; wi < 16; wi++) {
-					if (wi >= wet_count) { break; }
-					vec4 ws = wet_spots[wi];
-					if (ws.w <= 0.001) { continue; }
-					float dist = length(v_rest - ws.xyz);
-					float rad_w = 0.068 + 0.016 * sin(wet_time * 3.0 + float(wi) * 1.7);
-					float mask = (1.0 - smoothstep(rad_w * 0.35, rad_w, dist)) * ws.w;
-					wet_amt = max(wet_amt, mask);
-				}
-			}
+			float wet_amt = has_custom_rest ? cartoon_wet(v_rest) : 0.0;
 			if (wet_amt > 0.001) {
 				base_col *= mix(1.0, 0.68, wet_amt);
 			}
@@ -400,7 +275,7 @@ void light() {
 			}
 
 			// Torn cloth edge styling (folded lip darkening, ink seam, pale broken yarn)
-			if (tearable && has_custom_rest && cut_count > 0) {
+			if (deform_damage_enabled && tearable && has_custom_rest && cut_count > 0) {
 				vec4 td = eval_cloth_tear(v_rest);
 				float edge = td.x;
 				if (edge < 0.012) {
@@ -409,7 +284,7 @@ void light() {
 					float yarn = eval_tear_yarn(edge, td.y, td.z, td.w);
 					cel_col *= mix(1.0, 0.66, lip_fold * 0.85);
 					cel_col = mix(cel_col, vec3(0.05, 0.04, 0.07), ink_seam * 0.90);
-					vec3 yarn_col = mix(vec3(0.55, 0.52, 0.48), vec3(0.90, 0.87, 0.80), hash_f(floor((td.y + td.z * 0.28) * 155.0) + 3.1));
+					vec3 yarn_col = mix(vec3(0.55, 0.52, 0.48), vec3(0.90, 0.87, 0.80), msd_hash(floor((td.y + td.z * 0.28) * 155.0) + 3.1));
 					cel_col = mix(cel_col, yarn_col, clamp(yarn, 0.0, 1.0));
 				}
 			}

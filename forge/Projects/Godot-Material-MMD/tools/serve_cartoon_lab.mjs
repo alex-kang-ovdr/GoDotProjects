@@ -1,10 +1,13 @@
 import http from 'node:http';
 import { readFileSync, statSync } from 'node:fs';
+import { resolve, sep } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { brotliCompressSync, constants as zlibConst, gzipSync } from 'node:zlib';
 import { handleProfile, CC0_ROLES, ROLES } from './cartoon_profile.mjs';
 
-const root = new URL('file:///D:/Github/output/ezcloth-cartoon-lab/web/');
-const profileFile = process.env.CARTOON_PROFILE || 'D:/Github/output/ezcloth-cartoon-lab/cartoon-profile.json';
+const outputRoot = resolve(process.env.CARTOON_OUTPUT_ROOT || 'D:/Github/output/ezcloth-cartoon-lab');
+const root = pathToFileURL(resolve(outputRoot, 'web') + sep);
+const profileFile = process.env.CARTOON_PROFILE || resolve(outputRoot, 'cartoon-profile.json');
 const publicOnly = process.env.CARTOON_PUBLIC_ONLY === '1';
 const types = {
   html: 'text/html; charset=utf-8',
