@@ -521,9 +521,6 @@
     .vp-top-gizmos { position: absolute; z-index: 3; top: 10px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 5px; max-width: calc(100% - 16px); padding: 5px 7px; overflow-x: auto; scrollbar-width: none; border: 1px solid #465467; border-radius: 24px; background: #101720eF; box-shadow: 0 5px 18px #0006; touch-action: pan-x; }
     .vp-top-gizmos::-webkit-scrollbar { display: none; }
     .vp-top-gizmos > * { flex: none; }
-    .camera-mode-toggle { display: inline-flex; height: 30px; padding: 2px; border: 1px solid #465467; border-radius: 20px; background: #111924; color: #afbdce; font: 600 11px/20px system-ui, sans-serif; cursor: pointer; }
-    .camera-mode-toggle span { padding: 0 6px; border-radius: 16px; }
-    .camera-mode-toggle[aria-pressed=false] span:first-child, .camera-mode-toggle[aria-pressed=true] span:last-child { background: #68d9ca; color: #09241f; }
     .gizmo-dial, .gizmo-icon-btn { position: relative; display: grid; place-items: center; width: 34px; height: 34px; padding: 3px; border: 1px solid #3a495a; border-radius: 50%; background: #17212c; color: #b5c3d3; cursor: pointer; touch-action: none; user-select: none; }
     .gizmo-dial { --accent: #68d9ca; }
     .gizmo-light { --accent: #f5b951; }
@@ -532,8 +529,6 @@
     #gizmo-wind { --accent:#54ebd7; color:var(--accent); }
     .gizmo-power { --accent: #f5b951; }
     .vp-top-gizmos { background: #0b111beb; border-color: #354051; }
-    .camera-mode-toggle { gap: 1px; height: 32px; font-size: 12px; line-height: 24px; }
-    .camera-mode-toggle[aria-pressed=false] span:first-child, .camera-mode-toggle[aria-pressed=true] span:last-child { background: #42e5d4; box-shadow: inset 0 1px 4px #a5fff1, 0 0 8px #12d5c747; }
     .gizmo-dial, .gizmo-icon-btn { background: #141c29; border-color: #283142; color: #8b9bb2; }
     .gizmo-gravity { font:700 18px/1 Georgia,serif; color:#f1bd7a; }
     .gizmo-power:not([aria-valuenow="0"]) { color: #ffc262; background: #30271f; border-color: #a07b4e; box-shadow: 0 0 11px #e9a43932; }
@@ -547,7 +542,6 @@
     @media(max-width: 350px) {
       #vp-top-gizmos { gap: 2px; padding-inline: 3px; }
       #vp-top-gizmos .gizmo-dial, #vp-top-gizmos .gizmo-icon-btn { width: 28px; height: 28px; padding: 1px; }
-      #camera-mode-toggle span { padding-inline: 4px; }
     }
     .gizmo-dial:hover, .gizmo-dial.dragging, .gizmo-icon-btn:hover { border-color: var(--accent, #68d9ca); color: var(--accent, #68d9ca); background: #202d39; }
     .gizmo-svg { display: block; width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
@@ -597,7 +591,6 @@
       .tools svg { width: 16px; height: 16px; }
       .vp-top-gizmos { top: 5px; gap: 3px; padding: 3px 5px; }
       .gizmo-dial, .gizmo-icon-btn { width: 32px; height: 32px; }
-      .camera-mode-toggle span { padding-inline: 5px; }
     }
     @media (max-width: 460px) {
       :root { --edge: 8px; }
@@ -660,12 +653,10 @@
     #gravity-reset { align-self:flex-end; }
     @media(max-width:450px) {
       #vp-top-gizmos { max-width: calc(100% - 8px); gap:2px; padding:3px 4px; }
-      #vp-top-gizmos .gizmo-dial, #vp-top-gizmos .gizmo-icon-btn { width:25px; height:25px; padding:1px; }
-      #vp-top-gizmos .gizmo-svg, #vp-top-gizmos .gizmo-bl-icon svg, #vp-top-gizmos .gizmo-icon-btn svg { width:18px; height:18px; }
-      #vp-top-gizmos #gizmo-lod svg { width:17px; height:17px; }
+      #vp-top-gizmos .gizmo-dial, #vp-top-gizmos .gizmo-icon-btn { width:28px; height:28px; padding:1px; }
+      #vp-top-gizmos .gizmo-svg, #vp-top-gizmos .gizmo-bl-icon svg, #vp-top-gizmos .gizmo-icon-btn svg { width:20px; height:20px; }
+      #vp-top-gizmos #gizmo-lod svg { width:18px; height:18px; }
       #vp-top-gizmos #gizmo-lod span { font-size:9px; padding:1px 2px; right:-2px; bottom:-2px; }
-      #vp-top-gizmos .camera-mode-toggle { height:26px; font-size:10.5px; line-height:20px; }
-      #vp-top-gizmos .camera-mode-toggle span { padding-inline:3px; }
     }
   </style>
 </head>
@@ -692,8 +683,7 @@
   </div>
   <main>
     <iframe id="engine" src="./engine/index.html" title="EzCloth 3D 실험 화면" allow="fullscreen"></iframe>
-    <div class="vp-top-gizmos" id="vp-top-gizmos" role="toolbar" aria-label="카메라 모드 및 원형 조절 아이콘">
-      <button type="button" id="camera-mode-toggle" class="camera-mode-toggle" aria-pressed="false" aria-label="카메라 모드 전환" title="Orbit / Fly"><span>Orbit</span><span>Fly</span></button>
+    <div class="vp-top-gizmos" id="vp-top-gizmos" role="toolbar" aria-label="뷰포트 조절 아이콘">
       <button type="button" class="gizmo-icon-btn gizmo-gravity" id="gizmo-gravity" aria-label="중력 설정" aria-controls="gravity-panel" aria-expanded="false" title="중력 설정"><span aria-hidden="true">G</span></button>
       <button type="button" class="gizmo-icon-btn" id="gizmo-view-mode" aria-label="보기 모드: 기본 · 탭하여 전환" title="보기 모드: 기본">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.5h18v13H3z"/><path d="M7 9h10M7 12h6M7 15h8"/><circle cx="17" cy="14.5" r="2.5"/></svg>
@@ -922,7 +912,7 @@
       off: { outline: 0, ink: 0, cel: 0, halftone: 0, face_normal: 0, face_sss: 0, hair_gloss: 0, rim: 0 },
     };
     const sameToon = (a, b) => Object.keys(TOON_MODES).every(k => Number(a?.[k] ?? 0) === Number(b?.[k] ?? 0));
-    let latestState = { gravity_dir: 0, gravity_scale: 1, speed: 1, turn: 0, light: 0, yaw: 0, backlight: 1, spin: 0, fly: false, wind: [1, 0, 8, 0.45, 4.2], toon: { ...TOON_PRESETS.default } };
+    let latestState = { gravity_dir: 0, gravity_scale: 1, speed: 1, turn: 0, light: 0, yaw: 0, backlight: 1, spin: 0, wind: [1, 0, 8, 0.45, 4.2], toon: { ...TOON_PRESETS.default } };
 
     // 캐릭터 전환 시 반투명 로딩 창을 즉시 띄우고 진행률을 초기화한다.
     function showSwitching(role) {
@@ -1030,7 +1020,6 @@
       if (Number.isFinite(state.yaw)) latestState.yaw = state.yaw;
       if (Number.isFinite(state.backlight)) latestState.backlight = state.backlight;
       if (Number.isFinite(state.spin)) latestState.spin = state.spin;
-      if (typeof state.fly === 'boolean') latestState.fly = state.fly;
       if (Array.isArray(state.wind) && state.wind.length === 5) latestState.wind = state.wind.slice();
       syncGizmos();
     }
@@ -1633,7 +1622,7 @@
       if (event.key === 'Escape') { showWind(false); showRates(false); showGravity(false); showCartoon(false); tip.hidden = true; }
     });
     toolbar.addEventListener('pointerdown', event => {
-      const item = event.target.closest('.gizmo-dial, .gizmo-icon-btn, #camera-mode-toggle');
+      const item = event.target.closest('.gizmo-dial, .gizmo-icon-btn');
       tapStart = item && event.isPrimary ? {item, id:event.pointerId, x:event.clientX, y:event.clientY, time:performance.now()} : null;
       tip.hidden = true;
     }, true);
@@ -1659,7 +1648,6 @@
       return Number(latestState[key] ?? 0);
     }
     function syncGizmos() {
-      find('#camera-mode-toggle').setAttribute('aria-pressed', String(latestState.fly));
       syncGravity();
       syncWind();
       for (const [key, def] of Object.entries(dialDefs)) {
@@ -1681,14 +1669,6 @@
       sendValue(def.cmd, value);
     }
     let suppressBacklightClick = false;
-    find('#camera-mode-toggle').addEventListener('click', event => {
-      const toggle = event.currentTarget;
-      latestState.fly = event.detail === 0 ? !latestState.fly :
-        event.clientX >= toggle.lastElementChild.getBoundingClientRect().left;
-      syncGizmos();
-
-      sendValue('fly', latestState.fly ? 1 : 0);
-    });
     for (const [key, def] of Object.entries(dialDefs)) {
       const dial = find(`#${def.id}`);
       let pointer = null;
@@ -1759,7 +1739,7 @@
       syncGizmos(); sendValue('backlight', latestState.backlight);
     });
     find('#gizmo-reset-btn').addEventListener('click', () => {
-      latestState = { gravity_dir: 0, gravity_scale: 1, speed: 1, cloth_slomo: 1, turn: 0, light: 0, yaw: 0, backlight: 1, spin: 0, fly: false, wind: [1, 0, 8, 0.45, 4.2], toon: { ...TOON_PRESETS.default }, lod_triangles: latestState.lod_triangles, lod_particles: latestState.lod_particles };
+      latestState = { gravity_dir: 0, gravity_scale: 1, speed: 1, cloth_slomo: 1, turn: 0, light: 0, yaw: 0, backlight: 1, spin: 0, wind: [1, 0, 8, 0.45, 4.2], toon: { ...TOON_PRESETS.default }, lod_triangles: latestState.lod_triangles, lod_particles: latestState.lod_particles };
       syncToon(TOON_PRESETS.default);
       syncSpeed(1);
       syncClothSlomo(1);

@@ -69,9 +69,6 @@ var _pending_role := ""
 var _role := "shino"
 var _tool_id := 0
 var _camera_mode := false
-var _fly := false
-var _fly_pos := Vector3.ZERO
-var _fly_keys := {}
 var _yaw := 0.0
 var _pitch := 0.0
 var _height := 1.25
@@ -105,6 +102,7 @@ var _orbiting := false
 var _drag_start := Vector2.ZERO
 var _drag_tip := Vector2.ZERO
 var _state_timer := 0.0
+var _state_dirty := false
 
 var _camera: Camera3D
 var _key_light: DirectionalLight3D
@@ -640,9 +638,8 @@ func _install_actor(id: String, glb_bytes: PackedByteArray, ez_spec: Dictionary,
 		_camera_initialized = true
 		_framing(false)
 	else:
-		if not _fly:
-			_height = _char_height * 0.76
-			_span = _char_height * 0.72
+		_height = _char_height * 0.76
+		_span = _char_height * 0.72
 		_update_camera()
 	_sync_lighting()
 	_apply_toon_state()
@@ -713,16 +710,15 @@ func _update_camera() -> void:
 		return
 	var aspect := maxf(0.25, get_viewport().get_visible_rect().size.aspect())
 	_camera.size = maxf(_span, 0.24 / aspect) if aspect < 1.0 else _span
-	_camera.projection = Camera3D.PROJECTION_PERSPECTIVE if _fly else Camera3D.PROJECTION_ORTHOGONAL
+	_camera.projection = Camera3D.PROJECTION_ORTHOGONAL
 	_camera.fov = 38.0
 	_camera.rotation = Vector3(-_pitch, _yaw, 0.0)
-	_camera.position = _fly_pos if _fly else (Vector3(0.0, _height, 0.0) + _camera.basis.z * 3.5)
+	_camera.position = Vector3(0.0, _height, 0.0) + _camera.basis.z * 3.5
 	_camera.h_offset = 0.0
 
 
 func _framing(full: bool) -> void:
 	_cancel_drag()
-	_fly = false
 	_spin = 0.0
 	_turn_deg = 0.0
 	if _turntable != null:
@@ -736,7 +732,6 @@ func _framing(full: bool) -> void:
 
 
 func _cancel_drag() -> void:
-	_fly_keys.clear()
 	_dragging = false
 	_orbiting = false
 	if _overlay != null:
@@ -812,13 +807,6 @@ func _gizmo(cmd: String, val: float = 0.0) -> void:
 				_ez_sim.set_constraint_mode(_constraint_mode)
 		"lod":
 			_set_lod_level((_lod_level + 1) % 3)
-		"fly":
-			_cancel_drag()
-			_camera_mode = true
-			_fly = val > 0.5
-			if _fly:
-				_fly_pos = Vector3(0.0, _height, 0.0) + _camera.basis.z * (_span * 0.5 / tan(deg_to_rad(19.0)))
-			_update_camera()
 		"collider":
 			_collider_dbg = not _collider_dbg
 			_apply_view_mode()
@@ -1044,6 +1032,8 @@ func _publish(busy: bool = false) -> void:
 		"spin": _spin,
 		"yaw": wrapf(rad_to_deg(_yaw), -180.0, 180.0),
 		"pitch": rad_to_deg(_pitch),
+		"height": _height,
+		"span": _span,
 		"light": _light_yaw,
 		"backlight": _backlight,
 		"gravity_dir": _gravity_dir,
@@ -1062,7 +1052,6 @@ func _publish(busy: bool = false) -> void:
 		"active_graph": _active_graph,
 		"graph_part": _graph_part,
 		"wind": _wind.duplicate(),
-		"fly": _fly,
 		"paused": _paused,
 		"busy": busy,
 		"cuts": (_tools.cut_count + _tools.ez_cut_count) if _tools != null else 0,
@@ -1089,9 +1078,10 @@ func _process(dt: float) -> void:
 		return
 
 	_state_timer += dt
-	if _state_timer >= 0.16:
+	if _state_timer >= 0.10:
 		_state_timer = 0.0
-		if _spin != 0.0 or (_tools != null and (_tools.wetness > 0.01 or _tools.press_depth > 0.001)):
+		if _state_dirty or _spin != 0.0 or (_tools != null and (_tools.wetness > 0.01 or _tools.press_depth > 0.001)):
+			_state_dirty = false
 			_publish(false)
 
 	if not _bridge.events:
@@ -1122,11 +1112,6 @@ func _process(dt: float) -> void:
 			"cancel":
 				_cancel_drag()
 				_publish(false)
-			"key":
-				if _fly and bool(e[2]):
-					_fly_keys[str(e[1])] = true
-				else:
-					_fly_keys.erase(str(e[1]))
 			"rotate":
 				_yaw -= float(e[1]) * 0.008
 				_pitch = clampf(_pitch + float(e[2]) * 0.006, -1.25, 1.25)
@@ -1134,6 +1119,9 @@ func _process(dt: float) -> void:
 			"orbit":
 				_cancel_drag()
 				_orbit_delta(Vector2(float(e[1]), float(e[2])) * vp_sz, float(e[3]))
+			"sync":
+				_state_dirty = false
+				_publish(false)
 			"suit", "hair", "pull", "water", "press":
 				_cancel_drag()
 				_camera_mode = false
@@ -1151,7 +1139,7 @@ func _process(dt: float) -> void:
 			"home", "full", "collider", "motion", "view_mode", "constraint_mode", "lod":
 				_gizmo(cmd)
 				_publish(false)
-			"turn", "light", "backlight", "yaw", "azimuth", "strength", "gravity_dir", "gravity_scale", "speed", "cloth_slomo", "fly", "spin":
+			"turn", "light", "backlight", "yaw", "azimuth", "strength", "gravity_dir", "gravity_scale", "speed", "cloth_slomo", "spin":
 				_gizmo(cmd, float(e[1]))
 				_publish(false)
 			"wind_params":
@@ -1225,13 +1213,18 @@ func _process(dt: float) -> void:
 
 func _orbit_delta(delta: Vector2, zoom: float) -> void:
 	var sz := get_viewport().get_visible_rect().size
-	if _fly:
-		_fly_pos = (_fly_pos + _camera.basis * Vector3(-delta.x / maxf(sz.x, 1.0), delta.y / maxf(sz.y, 1.0), log(maxf(zoom, 0.05))) * _span).limit_length(12.0)
-		_update_camera()
-		return
-	_yaw -= delta.x / maxf(sz.x, 1.0) * 4.4
-	_height = clampf(_height + delta.y * _camera.size / maxf(sz.y, 1.0), 0.15, _char_height * 1.15)
-	_span = clampf(_span * zoom, 0.22, 2.8)
+	if absf(delta.x) > 0.0:
+		_turn_deg = wrapf(_turn_deg + delta.x / maxf(sz.x, 1.0) * 252.0, -180.0, 180.0)
+		if _turntable != null:
+			_turntable.rotation_degrees.y = _turn_deg
+		_sync_lighting()
+		_state_dirty = true
+	if absf(delta.y) > 0.0:
+		_height = clampf(_height + delta.y * _camera.size / maxf(sz.y, 1.0), 0.10, _char_height * 1.15)
+		_state_dirty = true
+	if absf(zoom - 1.0) > 0.0001:
+		_span = clampf(_span * zoom, 0.22, 2.8)
+		_state_dirty = true
 	_update_camera()
 
 
@@ -1295,15 +1288,6 @@ func _end_pointer(p: Vector2) -> void:
 
 
 func _physics_process(dt: float) -> void:
-	if _fly and not _fly_keys.is_empty():
-		var mv := Vector3(
-			float(_fly_keys.has("D")) - float(_fly_keys.has("A")),
-			float(_fly_keys.has("E")) - float(_fly_keys.has("Q")),
-			float(_fly_keys.has("S")) - float(_fly_keys.has("W"))
-		)
-		if mv.length_squared() > 0.0:
-			_fly_pos = (_fly_pos + _camera.basis * mv.normalized() * dt * 1.2).limit_length(12.0)
-			_update_camera()
 	var sim_dt := dt * _speed
 	if not _paused and _spin != 0.0 and not _orbiting and not _dragging:
 		_turn_deg = wrapf(_turn_deg + _spin * sim_dt, -180.0, 180.0)

@@ -108,7 +108,7 @@
       enqueue([cmd, value]);
     }
     if (actions.includes(cmd)) enqueue([cmd]);
-    if (['gravity_dir', 'gravity_scale', 'speed', 'cloth_slomo', 'turn', 'spin', 'yaw', 'light', 'azimuth', 'strength', 'backlight', 'fly'].includes(cmd) && Number.isFinite(value)) {
+    if (['gravity_dir', 'gravity_scale', 'speed', 'cloth_slomo', 'turn', 'spin', 'yaw', 'light', 'azimuth', 'strength', 'backlight'].includes(cmd) && Number.isFinite(value)) {
       enqueue([cmd, value]);
     }
     const TOON_MAX = { outline: 3, ink: 3, cel: 3, halftone: 3, face_normal: 3, face_sss: 2, hair_gloss: 2, rim: 2 };
@@ -137,7 +137,6 @@
     if ((cmd === 'ez_curve_select' || cmd === 'ez_curve_reset') && value && typeof value === 'object') {
       enqueue([cmd, value]);
     }
-    if (cmd === 'fly') document.querySelector('canvas')?.focus({ preventScroll: true });
   });
 
   const pair = () => {
@@ -177,10 +176,6 @@
     if (!pointers.size) { touchStart = null; if (multi) enqueue(['sync']); multi = false; }
   }
   for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) addEventListener(type, finish, true);
-  const flyKeys = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyQ', 'KeyE']);
-  for (const type of ['keydown', 'keyup']) addEventListener(type, e => {
-    if (flyKeys.has(e.code) && !e.repeat) enqueue(['key', e.code.slice(-1), type === 'keydown']);
-  }, true);
   addEventListener('blur', () => { pointers.clear(); enqueue(['cancel']); });
   addEventListener('wheel', e => { e.preventDefault(); enqueue(['orbit', 0, 0, Math.exp(Math.sign(e.deltaY) * 0.10)]); }, { passive: false });
   addEventListener('error', e => { if (e.message) fail('3D 실행 오류 · ' + e.message.slice(0, 90)); });
