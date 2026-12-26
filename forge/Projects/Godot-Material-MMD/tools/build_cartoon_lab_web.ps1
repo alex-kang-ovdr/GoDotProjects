@@ -166,8 +166,37 @@ foreach ($af in $assetFiles) {
   Copy-Item -LiteralPath $srcA -Destination (Join-Path $webOut "assets\$af") -Force
 }
 
+$hashMap = [ordered]@{}
+$engineCacheFiles = @(
+  'engine/index.js',
+  'engine/index.wasm',
+  'engine/index.side.wasm',
+  'engine/index.pck',
+  'engine/ezcloth.wasm',
+  'engine/index.png',
+  'engine/index.audio.worklet.js',
+  'engine/index.audio.position.worklet.js'
+)
+foreach ($rel in $engineCacheFiles) {
+  $fp = Join-Path $webOut ($rel -replace '/', '\')
+  if (Test-Path -LiteralPath $fp) {
+    $hashMap[$rel] = (Get-FileHash -LiteralPath $fp -Algorithm SHA256).Hash.Substring(0, 12).ToLowerInvariant()
+  }
+}
+Get-ChildItem -LiteralPath (Join-Path $webOut 'assets') -File |
+  Where-Object { $_.Extension -eq '.glb' -or $_.Name.EndsWith('_thumb.jpg') } |
+  Sort-Object Name |
+  ForEach-Object {
+    $rel = "assets/$($_.Name)"
+    $hashMap[$rel] = (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash.Substring(0, 12).ToLowerInvariant()
+  }
+$swSrc = Get-Content -LiteralPath (Join-Path $webSrc 'sw.js') -Raw -Encoding UTF8
+$hashJson = ($hashMap | ConvertTo-Json -Compress)
+$swOut = $swSrc.Replace('const ASSET_HASHES = {};', "const ASSET_HASHES = $hashJson;")
+[System.IO.File]::WriteAllText((Join-Path $webOut 'sw.js'), $swOut, $utf8NoBom)
+
 $required = @(
-  'index.html',
+  'index.html', 'sw.js',
   'docs\cartoon.html', 'docs\cutting.html', 'docs\bending.html', 'docs\license.html',
   'engine\index.html', 'engine\index.js', 'engine\index.pck', 'engine\index.wasm', 'engine\index.side.wasm', 'engine\ezcloth.wasm', 'engine\bridge.js',
   'assets\shino.glb', 'assets\vita.glb', 'assets\vivi.glb', 'assets\licenses.json'

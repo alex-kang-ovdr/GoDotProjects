@@ -70,7 +70,16 @@ const TOON_MAX := {
 var _is_web := false
 var _bridge: Variant = null
 var _pending_role := ""
+var _pending_cached := false
+var _last_switch_cached := false
 var _role := "shino"
+const MAX_ACTOR_CACHE_DESKTOP := 8
+const MAX_ACTOR_CACHE_MOBILE := 6
+var _actor_cache := {}
+var _actor_cache_order: Array[String] = []
+var _actor_cache_cap := MAX_ACTOR_CACHE_DESKTOP
+var _cur_spec_hash := 0
+var _cur_arm_relax_deg := 64.0
 var _tool_id := 0
 var _camera_mode := false
 var _yaw := 0.0
@@ -192,6 +201,8 @@ func _ready() -> void:
 	_is_web = OS.has_feature("web")
 	if _is_web:
 		_bridge = JavaScriptBridge.get_interface("CutBridge")
+		if _bridge != null and bool(_bridge.isMobile):
+			_actor_cache_cap = MAX_ACTOR_CACHE_MOBILE
 		get_viewport().msaa_3d = Viewport.MSAA_DISABLED
 		Engine.max_fps = 45
 	else:
@@ -402,10 +413,240 @@ func _run_desktop_qa_capture(assets_dir: String, qa_dir: String) -> void:
 		_ez_sim.reset_sim()
 
 
+func _exit_tree() -> void:
+	for k in _actor_cache.keys():
+		var entry: Dictionary = _actor_cache[k]
+		if entry.get("model_root") != _model_root:
+			_free_cached_entry(entry)
+	_actor_cache.clear()
+	_actor_cache_order.clear()
+
+
+static func _spec_fingerprint(ez_spec: Dictionary, manifest: Dictionary) -> int:
+	return (JSON.stringify(ez_spec) + "|" + JSON.stringify(manifest)).hash()
+
+
+func _touch_cache_order(id: String) -> void:
+	var idx := _actor_cache_order.find(id)
+	if idx >= 0:
+		_actor_cache_order.remove_at(idx)
+	_actor_cache_order.append(id)
+
+
+func _free_cached_entry(entry: Dictionary) -> void:
+	var t: RefCounted = entry.get("tools", null)
+	if t != null and t.has_method("dispose"):
+		t.dispose()
+	var mr: Variant = entry.get("model_root", null)
+	if mr != null and is_instance_valid(mr):
+		(mr as Node).queue_free()
+
+
+func _evict_cached_actor(id: String) -> void:
+	if not _actor_cache.has(id):
+		return
+	var entry: Dictionary = _actor_cache[id]
+	_actor_cache.erase(id)
+	var idx := _actor_cache_order.find(id)
+	if idx >= 0:
+		_actor_cache_order.remove_at(idx)
+	if entry.get("model_root") != _model_root:
+		_free_cached_entry(entry)
+
+
+func _enforce_cache_cap(keep_id: String = "") -> void:
+	while _actor_cache_order.size() > _actor_cache_cap:
+		var evict_id := ""
+		for cid in _actor_cache_order:
+			if cid != _role and cid != keep_id:
+				evict_id = cid
+				break
+		if evict_id.is_empty():
+			break
+		_evict_cached_actor(evict_id)
+
+
+func _store_active_in_cache() -> void:
+	if not is_instance_valid(_model_root) or _role.is_empty():
+		return
+	_actor_cache[_role] = {
+		"model_root": _model_root,
+		"skeleton": _skeleton,
+		"ez_sim": _ez_sim,
+		"tools": _tools,
+		"model_lod": _model_lod,
+		"all_mats": _all_mats.duplicate(),
+		"outline_mats": _outline_mats.duplicate(),
+		"mat_outlines": _mat_outlines.duplicate(),
+		"tear_mats": _tear_mats.duplicate(),
+		"char_height": _char_height,
+		"face_mesh": _face_mesh,
+		"face_weights": _face_weights.duplicate(),
+		"eye_l_bi": _eye_l_bi,
+		"eye_r_bi": _eye_r_bi,
+		"eye_l_rest": _eye_l_rest,
+		"eye_r_rest": _eye_r_rest,
+		"eye_l_rgb": _eye_l_rgb,
+		"eye_r_rgb": _eye_r_rgb,
+		"ez_spec_orig": _ez_spec_orig,
+		"arm_relax_deg": _cur_arm_relax_deg,
+		"spec_hash": _cur_spec_hash,
+		"lod_level": _lod_level,
+		"expr_clock": _expr_clock,
+	}
+	_touch_cache_order(_role)
+	_enforce_cache_cap(_role)
+
+
+func _stash_current_actor() -> void:
+	if not is_instance_valid(_model_root):
+		return
+	_cancel_drag()
+	if _tools != null:
+		_tools.reset_all()
+		_tools.set_active(false)
+	if is_instance_valid(_ez_sim):
+		_ez_sim.apply_config({
+			"debugSimMesh": false,
+			"debugBones": false,
+			"debugColliders": false,
+			"debugParticles": false,
+		})
+		_ez_sim.set_graph_overlay(false, _graph_part, _active_graph)
+	_store_active_in_cache()
+	if _model_root.get_parent() == _turntable:
+		_turntable.remove_child(_model_root)
+	_model_root = null
+	_skeleton = null
+	_ez_sim = null
+	_tools = null
+	_model_lod = ModelLod.new()
+	_face_mesh = null
+	_face_weights = PackedFloat32Array()
+	_all_mats.clear()
+	_outline_mats.clear()
+	_mat_outlines.clear()
+	_tear_mats.clear()
+	_ez_spec_orig = {}
+	_active_graph = "base"
+	_graph_part = "hair"
+	_graph_return_mode = -1
+	_graph_overlay = false
+	_graph_revision = 0
+	_graph_saved = ""
+	_graph_dirty = false
+	_graph_labels.clear()
+	_graph_overrides.clear()
+	_graph_defaults.clear()
+	_graph_data.clear()
+	_enforce_cache_cap("")
+
+
+func _activate_cached_actor(id: String, ez_spec: Dictionary, manifest: Dictionary) -> bool:
+	if not _actor_cache.has(id):
+		return false
+	var entry: Dictionary = _actor_cache[id]
+	var mr: Variant = entry.get("model_root", null)
+	if mr == null or not is_instance_valid(mr):
+		_evict_cached_actor(id)
+		return false
+	var next_hash := _spec_fingerprint(ez_spec, manifest)
+	if int(entry.get("spec_hash", 0)) != next_hash:
+		_evict_cached_actor(id)
+		return false
+	if _role == id and _model_root == mr:
+		_init_graph_state()
+		_push_graphs_to_sim()
+		_last_switch_cached = true
+		return true
+
+	var target_lod := _lod_level
+	_stash_current_actor()
+	_actor_cache.erase(id)
+	_role = id
+	_model_root = mr as Node3D
+	_turntable.add_child(_model_root)
+	_skeleton = entry.get("skeleton", null)
+	_ez_sim = entry.get("ez_sim", null)
+	_tools = entry.get("tools", null)
+	_model_lod = entry.get("model_lod", ModelLod.new())
+	_all_mats = entry.get("all_mats", [])
+	_outline_mats = entry.get("outline_mats", [])
+	_mat_outlines = entry.get("mat_outlines", {})
+	_tear_mats = entry.get("tear_mats", [])
+	_char_height = float(entry.get("char_height", 1.62))
+	_face_mesh = entry.get("face_mesh", null)
+	_face_weights = entry.get("face_weights", PackedFloat32Array())
+	_eye_l_bi = int(entry.get("eye_l_bi", -1))
+	_eye_r_bi = int(entry.get("eye_r_bi", -1))
+	_eye_l_rest = entry.get("eye_l_rest", Quaternion.IDENTITY)
+	_eye_r_rest = entry.get("eye_r_rest", Quaternion.IDENTITY)
+	_eye_l_rgb = entry.get("eye_l_rgb", Basis.IDENTITY)
+	_eye_r_rgb = entry.get("eye_r_rgb", Basis.IDENTITY)
+	_ez_spec_orig = entry.get("ez_spec_orig", {})
+	_cur_arm_relax_deg = float(entry.get("arm_relax_deg", 64.0))
+	_cur_spec_hash = next_hash
+	_lod_level = int(entry.get("lod_level", DEFAULT_LOD))
+	_expr_clock = float(entry.get("expr_clock", 0.0))
+	_react_timer = 0.0
+	_gaze_yaw = 0.0
+	_gaze_pitch = 0.0
+	if _tools != null:
+		_tools.set_active(true)
+	if _lod_level != target_lod:
+		_set_lod_level(target_lod)
+	if is_instance_valid(_ez_sim):
+		_ez_sim.apply_config({
+			"enabled": true,
+			"useNativeSolver": true,
+			"motionMode": MOTION_MODES[_motion_idx]["id"],
+			"armRelaxDeg": _cur_arm_relax_deg,
+			"gravityDir": _gravity_dir,
+			"gravityScale": _gravity_scale,
+			"clothSlomo": _cloth_slomo,
+			"constraintMode": _constraint_mode,
+			"wind": {
+				"strength": _wind[0],
+				"azimuth_deg": _wind[1],
+				"elevation_deg": _wind[2],
+				"gust": _wind[3],
+				"freq": _wind[4],
+			},
+			"debugSimMesh": _collider_dbg or _view_mode == 1,
+			"debugBones": _view_mode == 2,
+			"debugColliders": _collider_dbg or _view_mode == 3,
+			"debugParticles": _view_mode == 3,
+		})
+		_ez_sim.reset_sim()
+	_init_graph_state()
+	_push_graphs_to_sim()
+	if is_instance_valid(_ez_sim):
+		_ez_sim.step(1.0 / 60.0)
+	if not _camera_initialized:
+		_camera_initialized = true
+		_framing(false)
+	else:
+		_height = _char_height * 0.76
+		_span = _char_height * 0.72
+		_update_camera()
+	_sync_lighting()
+	_apply_toon_state()
+	_last_switch_cached = true
+	_store_active_in_cache()
+	return true
+
+
 func _request_actor(id: String) -> void:
 	if not ACTORS.has(id) or not _pending_role.is_empty():
 		return
 	_pending_role = id
+	if _actor_cache.has(id) and is_instance_valid(_actor_cache[id].get("model_root", null)):
+		_pending_cached = true
+		_cancel_drag()
+		if _bridge != null:
+			_bridge.requestSettings(id)
+		return
+	_pending_cached = false
 	if is_instance_valid(_model_root):
 		_cancel_drag()
 		_publish(true)
@@ -415,7 +656,7 @@ func _request_actor(id: String) -> void:
 
 func _clear_actor() -> void:
 	if _tools != null:
-		_tools.reset_all()
+		_tools.dispose()
 		_tools = null
 	if is_instance_valid(_ez_sim):
 		_ez_sim.queue_free()
@@ -504,7 +745,19 @@ func _pack_custom0_rest_coords(mi: MeshInstance3D) -> void:
 
 
 func _install_actor(id: String, glb_bytes: PackedByteArray, ez_spec: Dictionary, manifest: Dictionary) -> void:
-	_clear_actor()
+	if _actor_cache.has(id) and _activate_cached_actor(id, ez_spec, manifest):
+		return
+	var target_lod := _lod_level
+	if is_instance_valid(_model_root):
+		if id != _role:
+			_stash_current_actor()
+		else:
+			_evict_cached_actor(id)
+			_clear_actor()
+	_model_lod = ModelLod.new()
+	_cur_spec_hash = _spec_fingerprint(ez_spec, manifest)
+	_cur_arm_relax_deg = float(manifest.get("arm_relax_deg", 64.0))
+	_last_switch_cached = false
 	var doc := GLTFDocument.new()
 	var state := GLTFState.new()
 	var import_flags := GLTFDocument.IMPORT_FLAG_FORCE_DISABLE_MESH_COMPRESSION if id == "nocturne" else 0
@@ -676,7 +929,7 @@ func _install_actor(id: String, glb_bytes: PackedByteArray, ez_spec: Dictionary,
 			"enabled": true,
 			"useNativeSolver": true,
 			"motionMode": MOTION_MODES[_motion_idx]["id"],
-			"armRelaxDeg": float(manifest.get("arm_relax_deg", 64.0)),
+			"armRelaxDeg": _cur_arm_relax_deg,
 			"gravityDir": _gravity_dir,
 			"gravityScale": _gravity_scale,
 			"clothSlomo": _cloth_slomo,
@@ -702,7 +955,7 @@ func _install_actor(id: String, glb_bytes: PackedByteArray, ez_spec: Dictionary,
 	_tools = ClothTools.new()
 	_tools.setup(_model_root, _skeleton, _ez_sim, _all_mats, _outline_mats, _tear_mats, _debris_root)
 	_model_lod.bind(_model_root, id, _assets_dir.path_join("cartoon_lab_lod.res"))
-	_set_lod_level(DEFAULT_LOD)
+	_set_lod_level(target_lod)
 	_init_graph_state()
 	_push_graphs_to_sim()
 	if is_instance_valid(_ez_sim):
@@ -729,6 +982,7 @@ func _install_actor(id: String, glb_bytes: PackedByteArray, ez_spec: Dictionary,
 		_update_camera()
 	_sync_lighting()
 	_apply_toon_state()
+	_store_active_in_cache()
 
 
 func _apply_toon_state() -> void:
@@ -1265,6 +1519,8 @@ func _publish(busy: bool = false) -> void:
 		part_badges.append(str(lbl_v))
 	var payload := {
 		"role": _role,
+		"cached_roles": _actor_cache_order.duplicate(),
+		"cache_hit": _last_switch_cached,
 		"is_nocturne": _role == "nocturne",
 		"part_badges": part_badges,
 		"tool": "camera" if _camera_mode else TOOLS[_tool_id],
@@ -1320,6 +1576,25 @@ func _process(dt: float) -> void:
 	if not _is_web or _bridge == null:
 		return
 	if not _pending_role.is_empty():
+		if _pending_cached:
+			if _bridge.specReady:
+				var spec_raw_c := str(_bridge.takeSpec())
+				var spec_parsed_c: Variant = JSON.parse_string(spec_raw_c)
+				var ez_dc: Dictionary = spec_parsed_c.get("ezcloth", {}) if (spec_parsed_c is Dictionary) else {}
+				var mf_dc: Dictionary = spec_parsed_c.get("manifest", {}) if (spec_parsed_c is Dictionary) else {}
+				var target_id_c := _pending_role
+				if _activate_cached_actor(target_id_c, ez_dc, mf_dc):
+					_pending_role = ""
+					_pending_cached = false
+					_publish(false)
+				else:
+					# Settings changed on the server; fetch fresh bundle and rebuild.
+					_pending_cached = false
+					if is_instance_valid(_model_root):
+						_cancel_drag()
+						_publish(true)
+					_bridge.request(target_id_c)
+			return
 		if _bridge.ready:
 			var glb_bytes: PackedByteArray = JavaScriptBridge.js_buffer_to_packed_byte_array(_bridge.take())
 			var spec_raw := str(_bridge.takeSpec())

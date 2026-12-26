@@ -1023,6 +1023,24 @@ func _upload_pull() -> void:
 		om.set_shader_parameter("pull_offsets", _pull_offsets)
 
 
+func set_active(active: bool) -> void:
+	if is_instance_valid(_jet_node):
+		_jet_node.visible = active
+
+
+func dispose() -> void:
+	if is_instance_valid(model_root) and model_root.is_inside_tree():
+		reset_all()
+	else:
+		for d in _debris_list:
+			if is_instance_valid(d["node"]):
+				(d["node"] as Node).queue_free()
+		_debris_list.clear()
+	if is_instance_valid(_jet_node):
+		_jet_node.queue_free()
+		_jet_node = null
+
+
 func reset_all() -> void:
 	var had_ez_cuts := ez_cut_count > 0
 	cut_count = 0

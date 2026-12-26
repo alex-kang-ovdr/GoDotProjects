@@ -2,7 +2,16 @@
   const send = data => parent.postMessage(data, location.origin);
   // Replaced at packaging time for frozen -Experiment builds.
   const fixedProfile = null;
-  const profileReady = fixedProfile
+  const isMobile = (typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches) ||
+    /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
+  // Remove legacy localStorage graph caches so settings are never served stale.
+  try {
+    for (let i = localStorage.length - 1; i >= 0; i--) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith('cartoon.graphs.')) localStorage.removeItem(k);
+    }
+  } catch {}
+  const fetchProfile = () => fixedProfile !== null
     ? Promise.resolve(fixedProfile)
     : fetch('../api/cartoon-profile', { cache: 'no-store' }).then(r => r.ok ? r.json() : {}).catch(() => ({}));
   let profile = {};
@@ -11,11 +20,24 @@
   const requestedRole = new URLSearchParams(location.search).get('role');
   const initialRole = VALID_ROLES.includes(requestedRole) ? requestedRole : 'shino';
 
+  async function fetchSettings(role) {
+    const [ezRes, mfRes, prof] = await Promise.all([
+      fetch(`../assets/${role}_ezcloth.json`, { cache: 'no-store' }),
+      fetch(`../assets/${role}_manifest.json`, { cache: 'no-store' }),
+      fetchProfile(),
+    ]);
+    const ezcloth = ezRes.ok ? await ezRes.json() : {};
+    const manifest = mfRes.ok ? await mfRes.json() : {};
+    return {
+      profile: prof || {},
+      specJson: JSON.stringify({ ezcloth, manifest }),
+    };
+  }
+
   async function fetchBundle(role, reportProgress) {
-    const [glbRes, ezRes, mfRes] = await Promise.all([
+    const [glbRes, settings] = await Promise.all([
       fetch(`../assets/${role}.glb`),
-      fetch(`../assets/${role}_ezcloth.json`),
-      fetch(`../assets/${role}_manifest.json`),
+      fetchSettings(role),
     ]);
     if (!glbRes.ok) throw Error(`asset ${role}.glb (${glbRes.status})`);
     const totalLen = Number(glbRes.headers.get('content-length')) || 0;
@@ -40,11 +62,10 @@
     }
     const magic = new DataView(body).getUint32(0, true);
     if (magic !== 0x46546c67) throw Error(`invalid glTF magic: ${role}.glb`);
-    const ezcloth = ezRes.ok ? await ezRes.json() : {};
-    const manifest = mfRes.ok ? await mfRes.json() : {};
     return {
       bytes: new Uint8Array(body),
-      specJson: JSON.stringify({ ezcloth, manifest }),
+      profile: settings.profile,
+      specJson: settings.specJson,
     };
   }
 
@@ -52,6 +73,8 @@
   let first = fetchBundle(initialRole, null).catch(() => null);
   let buffer = null;
   let specStr = '{}';
+  let specReady = false;
+  let specOnly = false;
   let busy = false;
   let tool = '';
   let touchStart = null;
@@ -65,12 +88,11 @@
 
   window.CutBridge = {
     initialRole,
+    get isMobile() { return isMobile; },
     get locked() { return fixedProfile !== null; },
     loadGraphs(role) {
-      if (fixedProfile || profile.graphs?.[role]) return JSON.stringify(profile.graphs?.[role] || {});
-      try {
-        return localStorage.getItem('cartoon.graphs.v3.' + role) || '{}';
-      } catch { return '{}'; }
+      const src = fixedProfile !== null ? fixedProfile : profile;
+      return JSON.stringify(src?.graphs?.[role] || {});
     },
     async saveGraphs(role, json, revision) {
       if (fixedProfile !== null) return false;
@@ -79,6 +101,7 @@
         const parsed = JSON.parse(json);
         const res = await fetch('../api/cartoon-profile', {
           method: 'POST',
+          cache: 'no-store',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ role, graphs: parsed }),
         });
@@ -86,7 +109,6 @@
         const saved = await res.json();
         if (!saved.graphs || !Object.hasOwn(saved.graphs, role)) throw Error('invalid save');
         profile.graphs = saved.graphs;
-        try { localStorage.setItem('cartoon.graphs.v3.' + role, json); } catch {}
         ok = true;
         enqueue(['graph_saved', role, revision]);
       } catch {}
@@ -100,22 +122,52 @@
       send({ type: 'cut-state', ...state });
     },
     get ready() { return Boolean(buffer); },
+    get specReady() { return specReady; },
     get events() { return queue.length > 0; },
     drain: () => JSON.stringify(queue.splice(0)),
     take() {
       const data = buffer;
       buffer = null;
+      specReady = false;
+      specOnly = false;
       busy = false;
       return data;
     },
     takeSpec() {
       const out = specStr;
       specStr = '{}';
+      specReady = false;
+      if (specOnly) {
+        specOnly = false;
+        busy = false;
+      }
       return out;
+    },
+    async requestSettings(role) {
+      if (busy || !VALID_ROLES.includes(role)) return;
+      busy = true;
+      specOnly = true;
+      specReady = false;
+      queue.length = 0;
+      pointers.clear();
+      try {
+        const settings = await fetchSettings(role);
+        profile = settings.profile;
+        specStr = settings.specJson;
+        specReady = true;
+      } catch (e) {
+        console.error(e);
+        specOnly = false;
+        specReady = false;
+        busy = false;
+        fail('캐릭터 설정을 불러올 수 없습니다. 연결을 확인해 주세요.');
+      }
     },
     async request(role) {
       if (busy || !VALID_ROLES.includes(role)) return;
       busy = true;
+      specOnly = false;
+      specReady = false;
       queue.length = 0;
       pointers.clear();
       try {
@@ -125,7 +177,7 @@
         if (!bundle) {
           bundle = await fetchBundle(role, p => send({ type: 'cut-loading', progress: p }));
         }
-        profile = await profileReady;
+        profile = bundle.profile || {};
         send({ type: 'cut-loading', progress: 1 });
         buffer = bundle.bytes;
         specStr = bundle.specJson;

@@ -1005,6 +1005,7 @@
     let latestRole = '';
     let latestTool = 'suit';
     let switchingRole = '';
+    let cachedRoles = new Set();
     const fixedProfile = document.documentElement.hasAttribute('data-fixed');
     const publicOnly = document.documentElement.hasAttribute('data-public');
     const CC0_ROLES = ['shino', 'vita', 'vivi'];
@@ -1099,6 +1100,9 @@
         startup.classList.remove('switching');
         startup.hidden = true;
       }
+      if (Array.isArray(state.cached_roles)) {
+        cachedRoles = new Set(state.cached_roles);
+      }
       if (state.role) {
         latestRole = state.role;
         if (actorLabel) actorLabel.textContent = ROLE_LABELS[state.role] || state.role;
@@ -1184,7 +1188,18 @@
         const cmd = button.dataset.cmd;
         if (ALL_ROLES.includes(cmd)) {
           showActors(false);
-          if (cmd !== latestRole) showSwitching(cmd);
+          if (cmd !== latestRole) {
+            if (cachedRoles.has(cmd)) {
+              graphVersion = '';
+              graphDrag = null;
+              graphData = {};
+              syncSimGraphVisibility(false);
+              switchingRole = cmd;
+              for (const b of commands) b.disabled = true;
+            } else {
+              showSwitching(cmd);
+            }
+          }
         }
         engine.contentWindow.postMessage({ type: 'cut-command', cmd }, location.origin);
       });
@@ -2015,8 +2030,33 @@
       if (Object.hasOwn(ROLE_LABELS, button.dataset.cmd))
         button.setAttribute('aria-pressed', String(button.dataset.cmd === initialRole));
     }
+    async function readyCacheWorker() {
+      if (!('serviceWorker' in navigator) || !window.isSecureContext) return;
+      try { navigator.storage?.persist?.().catch(() => {}); } catch {}
+      const timeout = new Promise(resolve => setTimeout(resolve, 1500));
+      try {
+        await Promise.race([
+          (async () => {
+            const reg = await navigator.serviceWorker.register('./sw.js', { scope: './', updateViaCache: 'none' });
+            await reg.update().catch(() => {});
+            if (!navigator.serviceWorker.controller || reg.installing || reg.waiting) {
+              await new Promise(resolve => {
+                const onChange = () => {
+                  navigator.serviceWorker.removeEventListener('controllerchange', onChange);
+                  resolve();
+                };
+                navigator.serviceWorker.addEventListener('controllerchange', onChange);
+              });
+            }
+          })(),
+          timeout,
+        ]);
+      } catch {}
+    }
     showSwitching(initialRole);
-    engine.src = './engine/index.html?role=' + initialRole;
+    readyCacheWorker().finally(() => {
+      engine.src = './engine/index.html?role=' + initialRole;
+    });
   </script>
 </body>
 </html>

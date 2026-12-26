@@ -21,7 +21,7 @@ const types = {
 const activeRoles = publicOnly ? CC0_ROLES : ROLES;
 const rolePattern = activeRoles.join('|');
 const allowed = new RegExp(
-  `^(?:index\\.html|docs\\/(?:cartoon|cutting|bending|license)\\.html|engine\\/(?:bridge\\.js|ezcloth\\.wasm|index(?:\\.side|\\.audio(?:\\.position)?\\.worklet)?\\.(?:wasm|png|pck|js|html))|assets\\/(?:(?:${rolePattern})(?:_ezcloth|_manifest)?\\.(?:glb|json)|(?:${rolePattern})_thumb\\.jpg|licenses\\.json))$`
+  `^(?:index\\.html|sw\\.js|docs\\/(?:cartoon|cutting|bending|license)\\.html|engine\\/(?:bridge\\.js|ezcloth\\.wasm|index(?:\\.side|\\.audio(?:\\.position)?\\.worklet)?\\.(?:wasm|png|pck|js|html))|assets\\/(?:(?:${rolePattern})(?:_ezcloth|_manifest)?\\.(?:glb|json)|(?:${rolePattern})_thumb\\.jpg|licenses\\.json))$`
 );
 const cache = new Map();
 
@@ -58,7 +58,8 @@ const server = http.createServer((req, res) => {
       payload = item.gz;
     }
     const tag = `"${Math.trunc(mtime).toString(36)}-${payload.length}-${enc || 'raw'}"`;
-    res.setHeader('Cache-Control', ext === 'html' ? 'no-store' : 'public, max-age=3600');
+    const noCache = ext === 'html' || ext === 'json' || key === 'sw.js' || key === 'engine/bridge.js';
+    res.setHeader('Cache-Control', noCache ? 'no-store' : 'public, max-age=604800');
     res.setHeader('ETag', tag);
     res.setHeader('Vary', 'Accept-Encoding');
     res.setHeader('X-Content-Type-Options', 'nosniff');
