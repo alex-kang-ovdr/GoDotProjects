@@ -12,7 +12,7 @@ const BASE := {
 	"allowed_stretch": 0.12, "stretch_rigid_factor": 0.22,
 	"bend_stiffness": 0.43, "bend_curvature": 1.20, "bend_flatness": 0.40, "bend_max_angle_deg": 70.0,
 	"stitch_stiffness": 0.46, "allowed_stitch_distance": 0.10,
-	"local_range_scale": 2.5, "local_range_max_cm": 60.0, "local_range_stiffness": 0.14,
+	"reference_pose_scale": 2.5, "reference_pose_max_cm": 60.0, "reference_pose_stiffness": 0.14,
 	"min_normal_dist": -0.08, "max_normal_dist": 0.12, "normal_stiffness": 0.55,
 	"use_min_normal_dist": true, "use_max_normal_dist": true,
 	"iterations": 2, "substeps": 3, "world_damp_loc": 0.3, "world_damp_rot": 0.3,
@@ -153,9 +153,9 @@ func _expect(label: String, ok: bool, delta := 0.0) -> void:
 
 func _isolated_family(key: String) -> Dictionary:
 	if key in ["enable_stretch", "stretch_use_substep", "stretch_stiffness", "stretch_rigid_factor", "allowed_stretch"]:
-		return {"enable_standard": false, "enable_bend": false, "enable_stitch": false, "enable_local_range": false}
+		return {"enable_standard": false, "enable_bend": false, "enable_stitch": false, "enable_reference_pose": false}
 	if key in ["enable_stitch", "stitch_use_substep", "stitch_stiffness", "allowed_stitch_distance"]:
-		return {"enable_standard": false, "enable_bend": false, "enable_stretch": false, "enable_local_range": false}
+		return {"enable_standard": false, "enable_bend": false, "enable_stretch": false, "enable_reference_pose": false}
 	return {}
 
 
@@ -170,7 +170,7 @@ func _run() -> void:
 		["stretch_stiffness", 0.1, 1.0], ["allowed_stretch", 0.0, 0.5], ["stretch_rigid_factor", 0.0, 1.0],
 		["bend_stiffness", 0.0, 1.0], ["bend_curvature", 0.3, 1.6], ["bend_flatness", 0.0, 1.0],
 		["bend_max_angle_deg", 5.0, 180.0], ["stitch_stiffness", 0.0, 1.0], ["allowed_stitch_distance", 0.0, 0.5],
-		["local_range_scale", 0.2, 3.0], ["local_range_max_cm", 2.0, 100.0], ["local_range_stiffness", 0.0, 1.0],
+		["reference_pose_scale", 0.2, 3.0], ["reference_pose_max_cm", 2.0, 100.0], ["reference_pose_stiffness", 0.0, 1.0],
 		["min_normal_dist", -0.19, 0.04], ["max_normal_dist", 0.01, 0.34], ["normal_stiffness", 0.0, 1.0],
 		["damping", 0.0, 0.45], ["particle_friction", 0.0, 1.0], ["particle_radius", 0.0, 5.0],
 		["world_damp_loc", 0.0, 1.0], ["world_damp_rot", 0.0, 1.0], ["wind_scale", 0.0, 2.5],
@@ -182,7 +182,7 @@ func _run() -> void:
 		["min_translation_blend", 0.0, 0.9, {"use_blend_translation": true}],
 		["max_translation_blend", 0.0, 1.0, {"use_blend_translation": true}],
 	]
-	for key in ["enable_standard", "enable_stretch", "enable_bend", "enable_stitch", "enable_local_range", "use_min_normal_dist", "use_max_normal_dist",
+	for key in ["enable_standard", "enable_stretch", "enable_bend", "enable_stitch", "enable_reference_pose", "use_min_normal_dist", "use_max_normal_dist",
 			"standard_use_substep", "stretch_use_substep", "bend_use_substep", "stitch_use_substep", "use_substep_collidable", "use_mesh_topology", "use_fixed_timestep"]:
 		cases.append([key, false, true])
 	for row in cases:
@@ -218,21 +218,21 @@ func _run() -> void:
 
 func _check_live_spring_curve_refresh() -> void:
 	var zero_curve := _curve(0.0)
-	_sim.apply_config({"parts": {"skirt": {"paramCurves": {"local_range_stiffness": zero_curve, "stiffness": zero_curve, "bend_stiffness": zero_curve}}}})
+	_sim.apply_config({"parts": {"skirt": {"paramCurves": {"reference_pose_stiffness": zero_curve, "stiffness": zero_curve, "bend_stiffness": zero_curve}}}})
 	var spring_settings: Dictionary = _part["spring_settings"]
-	var zero_excluded: bool = spring_settings.local_range_active.is_empty() and spring_settings.std_vertical_active.is_empty() and spring_settings.bend_links_active.is_empty() and spring_settings.bend_hinges_active.is_empty()
+	var zero_excluded: bool = spring_settings.reference_pose_active.is_empty() and spring_settings.std_vertical_active.is_empty() and spring_settings.bend_links_active.is_empty() and spring_settings.bend_hinges_active.is_empty()
 	_expect("spring_curve/zero_excluded_immediately", zero_excluded)
-	_sim.apply_config({"parts": {"skirt": {"paramCurves": {"local_range_stiffness": _curve(1.0), "stiffness": _curve(1.0), "bend_stiffness": _curve(1.0)}}}})
+	_sim.apply_config({"parts": {"skirt": {"paramCurves": {"reference_pose_stiffness": _curve(1.0), "stiffness": _curve(1.0), "bend_stiffness": _curve(1.0)}}}})
 	spring_settings = _part["spring_settings"]
-	var reactivated: bool = not spring_settings.local_range_active.is_empty() and not spring_settings.std_vertical_active.is_empty() and not spring_settings.bend_links_active.is_empty() and not spring_settings.bend_hinges_active.is_empty()
+	var reactivated: bool = not spring_settings.reference_pose_active.is_empty() and not spring_settings.std_vertical_active.is_empty() and not spring_settings.bend_links_active.is_empty() and not spring_settings.bend_hinges_active.is_empty()
 	_expect("spring_curve/graph_edit_reactivates_immediately", reactivated)
-	_sim.apply_config({"parts": {"skirt": {"paramCurves": {"local_range_stiffness": _curve(0.0005)}}}})
+	_sim.apply_config({"parts": {"skirt": {"paramCurves": {"reference_pose_stiffness": _curve(0.0005)}}}})
 	spring_settings = _part["spring_settings"]
-	_expect("spring_curve/positive_subthreshold_keeps_distance_limit", not spring_settings.local_range_active.is_empty())
+	_expect("spring_curve/positive_subthreshold_keeps_reference_pose_limit", not spring_settings.reference_pose_active.is_empty())
 
 
 func _check_alpha_release() -> void:
-	_snapshot({"enable_local_range": false})
+	_snapshot({"enable_reference_pose": false})
 	var fixed := _curve(1.0)
 	_sim.apply_config({"parts": {"skirt": {"alphaCurve": fixed}}})
 	var pinned: PackedFloat32Array = _part["eff_alpha"]

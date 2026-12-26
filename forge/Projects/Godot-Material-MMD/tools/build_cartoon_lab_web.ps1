@@ -23,6 +23,9 @@ foreach ($sub in @('cartoon_lab', 'addons')) {
 
 Copy-Item -LiteralPath (Join-Path $projRoot 'cartoon_lab') -Destination (Join-Path $stage 'cartoon_lab') -Recurse -Force
 Copy-Item -LiteralPath (Join-Path $projRoot 'addons\playforge_material_mmd') -Destination (Join-Path $stage 'addons\playforge_material_mmd') -Recurse -Force
+$lodResSrc = Join-Path $assetsSrc 'cartoon_lab_lod.res'
+if (-not (Test-Path -LiteralPath $lodResSrc)) { throw "Missing LOD resource: $lodResSrc" }
+Copy-Item -LiteralPath $lodResSrc -Destination (Join-Path $stage 'cartoon_lab\cartoon_lab_lod.res') -Force
 
 # Sync shared EzCloth native/WASM binaries if missing in stage
 $binDir = Join-Path $stage 'addons\playforge_material_mmd\bin'
@@ -64,7 +67,7 @@ name="Web"
 platform="Web"
 runnable=true
 export_filter="all_resources"
-include_filter="*.gdshader,*.gdshaderinc,*.json"
+include_filter="*.gdshader,*.gdshaderinc,*.json,*.res"
 exclude_filter=""
 export_path=""
 script_export_mode=2

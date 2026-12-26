@@ -297,14 +297,44 @@
       padding: 16px;
       text-align: center;
       background: radial-gradient(ellipse at center, #1a2736, #0a111b 75%);
+      overflow: hidden;
       word-break: keep-all;
       z-index: 6;
     }
+    #startup-bg {
+      position: absolute;
+      inset: -24px;
+      background-position: center 35%;
+      background-size: cover;
+      background-repeat: no-repeat;
+      filter: blur(18px) saturate(1.12) brightness(0.62);
+      transform: scale(1.06);
+      opacity: 0.94;
+      transition: opacity 0.22s ease;
+      pointer-events: none;
+      z-index: 0;
+    }
+    #startup::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at center, rgba(12, 20, 31, 0.34), rgba(8, 14, 22, 0.78) 76%);
+      pointer-events: none;
+      z-index: 1;
+    }
     /* 캐릭터 전환 시 3D 화면 위 반투명 로딩 창 */
     #startup.switching {
-      background: rgba(10, 17, 27, 0.78);
+      background: rgba(10, 17, 27, 0.72);
       backdrop-filter: blur(6px);
       -webkit-backdrop-filter: blur(6px);
+    }
+    #startup.switching #startup-bg {
+      opacity: 0.80;
+      filter: blur(16px) saturate(1.1) brightness(0.56);
+    }
+    #startup::before, #startup > :not(#startup-bg) {
+      position: relative;
+      z-index: 2;
     }
     #startup p { max-width: 32em; max-height: 30vh; overflow: auto; overflow-wrap: anywhere; }
     #startup::before {
@@ -316,6 +346,176 @@
     progress { width: min(240px, 65vw); height: 6px; accent-color: var(--gold); }
     #physics-toggles { position:absolute; z-index:3; right:12px; bottom:12px; display:flex; flex-direction:column; align-items:flex-end; gap:7px; }
     #physics-toggles span { min-height:32px; padding:0 13px; display:flex; align-items:center; border:1px solid #53677c; border-radius:20px; color:#eef5ff; background:#101720ef; font:600 12px system-ui,sans-serif; }
+    #sim-graph-panel {
+      position: absolute;
+      left: 50%;
+      bottom: 10px;
+      transform: translateX(-50%);
+      z-index: 4;
+      width: min(760px, calc(100% - 16px));
+      padding: 8px 10px 9px;
+      background: rgba(11, 18, 28, 0.94);
+      border: 1px solid #3f5166;
+      border-radius: 13px;
+      color: #e7f1ff;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.52);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .sim-graph-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      min-width: 0;
+    }
+    .sim-graph-parts, .sim-graph-pts {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 2px;
+      border: 1px solid #2e3e50;
+      border-radius: 9px;
+      background: #0a1119;
+      flex: none;
+    }
+    .sim-graph-parts button, .sim-graph-pts button {
+      height: 24px;
+      padding: 0 8px;
+      font-size: 11.5px;
+      border-radius: 6px;
+      color: #a9bacb;
+    }
+    .sim-graph-parts button[aria-pressed="true"] {
+      background: #34302b;
+      color: var(--gold);
+    }
+    .sim-graph-pts button[aria-pressed="true"] {
+      background: #143634;
+      color: #56efda;
+    }
+    #sim-graph-status {
+      font-size: 11px;
+      font-weight: 600;
+      color: #8eeadd;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+      flex: 1 1 auto;
+      text-align: center;
+    }
+    .sim-graph-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex: none;
+    }
+    .sim-graph-icon {
+      width: 26px;
+      height: 26px;
+      padding: 0;
+      border: 1px solid #324356;
+      border-radius: 7px;
+      background: #141e2b;
+      color: #cdd9e6;
+      font-size: 14px;
+      line-height: 1;
+    }
+    .sim-graphs-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      min-width: 0;
+    }
+    .sim-graph-card {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+      padding: 5px 6px 6px;
+      border: 1px solid #2b3a4c;
+      border-radius: 10px;
+      background: #0d1520;
+      cursor: pointer;
+      transition: border-color .14s ease, background .14s ease, box-shadow .14s ease;
+    }
+    .sim-graph-card[aria-selected="true"] {
+      border-color: var(--gold);
+      background: #141b25;
+      box-shadow: inset 0 0 0 1px rgba(241, 189, 122, 0.35), 0 0 12px rgba(241, 189, 122, 0.14);
+    }
+    .sim-graph-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      min-width: 0;
+      font-size: 11.5px;
+      line-height: 1.1;
+    }
+    .sim-graph-title {
+      font-weight: 700;
+      color: #d7e3ef;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .sim-graph-card[aria-selected="true"] .sim-graph-title {
+      color: var(--gold);
+    }
+    .sim-graph-range {
+      font: 600 9.5px/1 ui-monospace, monospace;
+      color: #8297ae;
+      white-space: nowrap;
+      flex: none;
+    }
+    .sim-graph-card[data-graph="base"] .sim-graph-range {
+      color: #f1bd7a;
+    }
+    .sim-graph-canvas {
+      display: block;
+      width: 100%;
+      height: 104px;
+      border-radius: 6px;
+      background: #080e16;
+      border: 1px solid #1c2a3a;
+      touch-action: none;
+      cursor: crosshair;
+    }
+    #sim-graph-reopen {
+      position: absolute;
+      left: 10px;
+      bottom: 10px;
+      z-index: 4;
+      height: 32px;
+      padding: 0 11px;
+      border: 1px solid #4a5e74;
+      border-radius: 16px;
+      background: rgba(12, 21, 33, 0.92);
+      color: var(--gold);
+      font-size: 12px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+    }
+    @media (max-width: 600px) {
+      #sim-graph-panel {
+        width: calc(100% - 10px);
+        bottom: 6px;
+        padding: 6px 6px 7px;
+        gap: 5px;
+      }
+      .sim-graphs-row { gap: 4px; }
+      .sim-graph-card { padding: 4px 3px 4px; border-radius: 8px; }
+      .sim-graph-card-head { font-size: 9.5px; letter-spacing: -0.02em; }
+      .sim-graph-range { font-size: 8px; }
+      .sim-graph-canvas { height: 76px; }
+      .sim-graph-parts button, .sim-graph-pts button { height: 22px; padding: 0 6px; font-size: 10.5px; }
+      .sim-graph-icon { width: 24px; height: 24px; font-size: 13px; }
+      #sim-graph-status { display: none; }
+    }
     #retry, .tools button[aria-pressed="true"] { color: #1b1712; background: var(--gold); }
     .dock { grid-area: dock; justify-content: center; flex-direction: column; gap: 4px; padding: 6px var(--edge); }
     .vp-top-gizmos { position: absolute; z-index: 3; top: 10px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 5px; max-width: calc(100% - 16px); padding: 5px 7px; overflow-x: auto; scrollbar-width: none; border: 1px solid #465467; border-radius: 24px; background: #101720eF; box-shadow: 0 5px 18px #0006; touch-action: pan-x; }
@@ -329,13 +529,16 @@
     .gizmo-light { --accent: #f5b951; }
     .gizmo-cam { --accent: #6aa9ff; }
     .gizmo-wind { --accent: #56efda; }
+    #gizmo-wind { --accent:#54ebd7; color:var(--accent); }
     .gizmo-power { --accent: #f5b951; }
     .vp-top-gizmos { background: #0b111beb; border-color: #354051; }
     .camera-mode-toggle { gap: 1px; height: 32px; font-size: 12px; line-height: 24px; }
     .camera-mode-toggle[aria-pressed=false] span:first-child, .camera-mode-toggle[aria-pressed=true] span:last-child { background: #42e5d4; box-shadow: inset 0 1px 4px #a5fff1, 0 0 8px #12d5c747; }
     .gizmo-dial, .gizmo-icon-btn { background: #141c29; border-color: #283142; color: #8b9bb2; }
+    .gizmo-gravity { font:700 18px/1 Georgia,serif; color:#f1bd7a; }
     .gizmo-power:not([aria-valuenow="0"]) { color: #ffc262; background: #30271f; border-color: #a07b4e; box-shadow: 0 0 11px #e9a43932; }
-    .gizmo-wind, .gizmo-wind-power:not([aria-valuenow="0"]) { --accent: #54ebd7; color: #54ebd7; }
+    #gizmo-wind[aria-expanded=true] { border-color:var(--accent); background:#14302d; }
+    #gizmo-gravity[aria-expanded=true] { border-color:#f1bd7a; color:#f1bd7a; background:#30271f; }
     .gizmo-hand circle { stroke: none; }
     .gizmo-dial[data-gizmo="charYaw"][aria-pressed=true] { border-color: #42e5d4; color: #42e5d4; }
     .vp-top-gizmos .gizmo-svg { height: 25px; width: 25px; }
@@ -354,7 +557,11 @@
     .gizmo-bl-icon svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
     .bl-slash { opacity: 0; }
     .gizmo-backlight[data-muted=true] .bl-slash { opacity: 1; }
-    .gizmo-wind-power .gizmo-bl-icon { font-size: 19px; line-height: 1; }
+    #gizmo-wind[data-calm=true] { color:#8b9bb2; }
+    #gizmo-lod { color:#84e1d5; font:700 10px/1 system-ui; }
+    #gizmo-lod[hidden] { display:none; }
+    #gizmo-lod svg { width:21px; height:21px; stroke-width:1.6; }
+    #gizmo-lod span { position:absolute; right:-2px; bottom:-2px; border-radius:6px; background:#153e42; padding:2px 3px; color:#e8fffc; }
     .gizmo-icon-btn { color: #d1dce6; }
     .gizmo-icon-btn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
     .gizmo-icon-btn[aria-pressed="true"] { border-color: #42e5d4; color: #42e5d4; background: #14302d; }
@@ -424,22 +631,41 @@
     #gizmo-speed[aria-expanded=true], #gizmo-speed.scaled { color:#68e7d4; border-color:currentColor; }
     #gizmo-speed.scaled svg, #gizmo-speed:not(.scaled) span { display:none; }
     #gizmo-speed span { font:600 10px system-ui; letter-spacing:-.6px; }
-    #toolbar-tip, #speed-panel {
-      position:absolute; left:50%; transform:translateX(-50%); z-index:5;
+    #toolbar-tip, #speed-panel, #gravity-panel, #wind-panel {
+      position:absolute; top:var(--toolbar-bottom, 54px); left:50%; transform:translateX(-50%); z-index:5;
       background:#0c1521f5; border:1px solid #415164; border-radius:12px;
       color:#e7f1ff; box-shadow:0 4px 16px #0005; white-space:nowrap;
     }
-    #toolbar-tip { top:62px; padding:6px 11px; font-size:13px; pointer-events:none; }
-    #speed-panel { top:99px; padding:4px; gap:2px; }
-    #speed-panel:not([hidden]) { display:flex; }
-    #speed-panel button { font-size:14px; height:40px; min-width:48px; padding:0 6px; border-radius:8px; }
+    #toolbar-tip { padding:6px 11px; font-size:13px; pointer-events:none; }
+    #speed-panel { width:min(370px,calc(100% - 20px)); padding:5px; flex-direction:column; gap:4px; }
+    #speed-panel:not([hidden]), #gravity-panel:not([hidden]), #wind-panel:not([hidden]) { display:flex; }
+    #speed-panel .rate-row { display:grid; grid-template-columns:78px minmax(0,1fr); gap:3px; align-items:center; }
+    #speed-panel .rate-title { color:#afbdce; font-size:11px; font-weight:650; white-space:nowrap; }
+    #speed-panel .rate-options { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:2px; }
+    #speed-panel button { font-size:11px; height:32px; min-width:0; padding:0 2px; border-radius:8px; }
     #speed-panel button[aria-pressed=true] { background:#68e7d4; color:#0c1521; }
-    @media(max-width:400px) {
-      #vp-top-gizmos { gap:2px; padding-inline:3px; }
-      #vp-top-gizmos .gizmo-dial, #vp-top-gizmos .gizmo-icon-btn { width:28px; height:28px; padding:1px; }
+    #gravity-panel, #wind-panel { width:min(340px,calc(100% - 20px)); padding:6px; flex-direction:column; gap:4px; white-space:normal; }
+    #wind-panel { max-height:calc(100% - var(--toolbar-bottom, 54px) - 4px); overflow:auto; overscroll-behavior:contain; font-size:13px; }
+    #wind-panel .choices { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:3px; }
+    #wind-panel button[aria-pressed=true] { background:#68e7d4; border-color:#68e7d4; color:#0c1521; }
+    #wind-panel label { display:grid; grid-template-columns:60px 1fr 48px; gap:8px; align-items:center; }
+    #wind-panel input { width:100%; min-width:0; height:28px; margin:0; accent-color:#68e7d4; }
+    #wind-panel output { text-align:right; font-variant-numeric:tabular-nums; }
+    .gravity-directions { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:3px; }
+    #gravity-panel button, #wind-panel button { min-height:32px; height:auto; padding:3px 5px; border:1px solid #344456; background:#141e2a; font-size:13px; }
+    #gravity-panel button[aria-pressed=true] { color:#121920; background:var(--gold); border-color:var(--gold); }
+    .gravity-scale-row { display:grid; grid-template-columns:auto minmax(70px,1fr) 42px; align-items:center; gap:9px; }
+    #gravity-scale { width:100%; height:28px; margin:0; accent-color:var(--gold); touch-action:pan-x; }
+    #gravity-scale-value { text-align:right; font-variant-numeric:tabular-nums; }
+    #gravity-reset { align-self:flex-end; }
+    @media(max-width:450px) {
+      #vp-top-gizmos { max-width: calc(100% - 8px); gap:2px; padding:3px 4px; }
+      #vp-top-gizmos .gizmo-dial, #vp-top-gizmos .gizmo-icon-btn { width:25px; height:25px; padding:1px; }
+      #vp-top-gizmos .gizmo-svg, #vp-top-gizmos .gizmo-bl-icon svg, #vp-top-gizmos .gizmo-icon-btn svg { width:18px; height:18px; }
+      #vp-top-gizmos #gizmo-lod svg { width:17px; height:17px; }
+      #vp-top-gizmos #gizmo-lod span { font-size:9px; padding:1px 2px; right:-2px; bottom:-2px; }
+      #vp-top-gizmos .camera-mode-toggle { height:26px; font-size:10.5px; line-height:20px; }
       #vp-top-gizmos .camera-mode-toggle span { padding-inline:3px; }
-      #toolbar-tip { top:48px; }
-      #speed-panel { top:86px; }
     }
   </style>
 </head>
@@ -468,6 +694,16 @@
     <iframe id="engine" src="./engine/index.html" title="EzCloth 3D 실험 화면" allow="fullscreen"></iframe>
     <div class="vp-top-gizmos" id="vp-top-gizmos" role="toolbar" aria-label="카메라 모드 및 원형 조절 아이콘">
       <button type="button" id="camera-mode-toggle" class="camera-mode-toggle" aria-pressed="false" aria-label="카메라 모드 전환" title="Orbit / Fly"><span>Orbit</span><span>Fly</span></button>
+      <button type="button" class="gizmo-icon-btn gizmo-gravity" id="gizmo-gravity" aria-label="중력 설정" aria-controls="gravity-panel" aria-expanded="false" title="중력 설정"><span aria-hidden="true">G</span></button>
+      <button type="button" class="gizmo-icon-btn" id="gizmo-view-mode" aria-label="보기 모드: 기본 · 탭하여 전환" title="보기 모드: 기본">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.5h18v13H3z"/><path d="M7 9h10M7 12h6M7 15h8"/><circle cx="17" cy="14.5" r="2.5"/></svg>
+      </button>
+      <button type="button" class="gizmo-icon-btn" id="gizmo-constraint-mode" aria-label="제약 시각화: 끔 · 탭하여 전환" title="제약 시각화: 끔">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h4v4H5zM15 15h4v4h-4z"/><path d="m9 7 6 2m-6 2 6 6M7 9v6m10-4v4"/><circle cx="12" cy="12" r="2"/></svg>
+      </button>
+      <button type="button" class="gizmo-icon-btn" id="gizmo-lod" title="모델 + 심메시 LOD 1 · 중간" aria-label="모델과 심메시 LOD 전환">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 7 9-4 9 4-9 4zM3 11l9 4 9-4M3 15l9 4 9-4"/></svg><span>1</span>
+      </button>
       <div class="gizmo-dial" id="gizmo-char-yaw" data-gizmo="charYaw" role="slider" tabindex="0" aria-label="캐릭터 회전, 탭하여 자동 회전 전환" aria-valuemin="-180" aria-valuemax="180" aria-valuenow="0" title="드래그/휠 회전 · 탭 자동 회전 · 더블탭 초기화">
         <svg class="gizmo-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" stroke-width="1.3" opacity=".45"/><circle cx="12" cy="9.5" r="2.3" fill="currentColor" opacity=".88"/><path d="M8.1 16.3c.7-2.2 2.2-3.3 3.9-3.3s3.2 1.1 3.9 3.3" stroke-width="1.5" opacity=".88"/><g class="gizmo-hand" id="hand-char-yaw"><circle cx="12" cy="2.5" r="2.1" fill="#39d0a8"/></g></svg>
         <span class="gizmo-label">캐릭터</span><span class="gizmo-val" id="out-gizmo-char-yaw">0°</span>
@@ -480,15 +716,11 @@
         <svg class="gizmo-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" stroke-width="1.3" opacity=".45"/><rect x="7.4" y="9.4" width="6.9" height="5.2" rx="1.2" fill="currentColor" opacity=".9"/><path d="m14.3 10.9 2.6-1.4v5l-2.6-1.4z" fill="currentColor" opacity=".9"/><g class="gizmo-hand" id="hand-cam-yaw"><circle cx="12" cy="2.5" r="2.1" fill="#6aa9ff"/></g></svg>
         <span class="gizmo-label">카메라</span><span class="gizmo-val" id="out-gizmo-cam-yaw">0°</span>
       </div>
-      <div class="gizmo-dial gizmo-wind" id="gizmo-wind-yaw" data-gizmo="windYaw" role="slider" tabindex="0" aria-label="바람 방향" aria-valuemin="-180" aria-valuemax="180" aria-valuenow="0" title="드래그/휠로 바람 방향 조절 · 더블탭 초기화">
-        <svg class="gizmo-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" stroke-width="1.3" opacity=".45"/><path d="M4.5 9.2c2.1-2.2 3.7.8 5.7-1.4s3.6.7 5.2-.6M4.8 14.2c1.8-1.9 3.3.7 5.1-1.1s3 .6 4.7-.5" stroke-width="1.4"/><g class="gizmo-hand" id="hand-wind-yaw"><circle cx="12" cy="2.5" r="2.1" fill="#56efda"/></g></svg>
-        <span class="gizmo-label">바람 방향</span><span class="gizmo-val" id="out-gizmo-wind-yaw">0°</span>
-      </div>
+      <button type="button" class="gizmo-icon-btn" id="gizmo-wind" aria-label="바람 설정" aria-controls="wind-panel" aria-expanded="false" title="바람 설정">
+        <svg viewBox="0 0 24 24" aria-hidden="true" stroke-width="1.8"><path d="M3 8h9a3 3 0 1 0-3-3M2 12h17a2.5 2.5 0 1 0-2.5-2.5M5 16h9a3 3 0 1 1-3 3"/></svg>
+      </button>
       <div class="gizmo-backlight gizmo-dial gizmo-power" id="gizmo-backlight" data-power="backlight" role="slider" tabindex="0" aria-label="백라이트 세기" aria-valuemin="0" aria-valuemax="3" aria-valuenow="1" title="드래그/휠로 백라이트 조절 · 아이콘 탭 음소거/복원 · 더블탭 초기화">
         <button type="button" class="gizmo-bl-icon" id="gizmo-backlight-icon" aria-pressed="true" aria-label="백라이트 음소거/복원"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.5" fill="currentColor" opacity=".18"/><path d="M12 3.2v2.2M5.6 5.6l1.5 1.5M18.4 5.6l-1.5 1.5M3.2 12h2.2M18.6 12h2.2" stroke-width="1.7"/><circle cx="12" cy="11.2" r="2.9" fill="#0d1118" stroke-width="1.5"/><path d="M7.6 18.7c.9-2.5 2.5-3.8 4.4-3.8s3.5 1.3 4.4 3.8" fill="#0d1118" stroke-width="1.5"/><line class="bl-slash" x1="4.5" y1="19.5" x2="19.5" y2="4.5" stroke="#ff6b6b" stroke-width="2.1"/></svg></button><span class="gizmo-val" id="out-gizmo-backlight">1.0×</span>
-      </div>
-      <div class="gizmo-backlight gizmo-dial gizmo-power gizmo-wind-power" id="gizmo-wind-strength" data-power="wind" role="slider" tabindex="0" aria-label="바람 세기" aria-valuemin="0" aria-valuemax="3" aria-valuenow="0" title="드래그/휠로 바람 세기 조절">
-        <span class="gizmo-bl-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.6" stroke-width="1.1"/><path d="M5.5 11c2.2-5.6 3.2 6 5.5 0s3.4 6 6.9 0" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span><span class="gizmo-label">바람 세기</span><span class="gizmo-val" id="out-gizmo-wind-strength">0.0×</span>
       </div>
       <button type="button" class="gizmo-icon-btn" id="gizmo-collider-btn" data-cmd="collider" aria-pressed="false" aria-label="충돌체 표시" title="솔리드 충돌체 &amp; 파티클 표시" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 7v10l7 4 7-4V7l-7-4Z" stroke-width="1.6"/><path d="M12 12 19 7M12 12 5 7M12 12v9" stroke-width="1.4" opacity=".8"/></svg></button>
       <button type="button" class="gizmo-icon-btn" id="gizmo-speed" aria-label="시간 배율" aria-controls="speed-panel" aria-expanded="false">
@@ -497,10 +729,37 @@
       <button type="button" class="gizmo-icon-btn" id="gizmo-reset-btn" aria-label="장면과 손상 초기화" title="의상·헤어·시점·조명·바람 초기화"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12a6.5 6.5 0 1 1 1.9 4.6" stroke-width="1.8"/><path d="M5.5 7.5v4.8h4.8" stroke-width="1.8"/></svg></button>
     </div>
     <div id="toolbar-tip" role="tooltip" hidden></div>
+    <div id="wind-panel" role="group" aria-label="바람 설정" hidden>
+      <div class="choices" role="group" aria-label="바람 프리셋">
+        <button data-breeze="0">무풍</button><button data-breeze="1">산들바람</button><button data-breeze="2">기본</button><button data-breeze="3">강풍</button>
+      </div>
+      <div class="choices" role="group" aria-label="바람이 향하는 방향">
+        <button data-az="-180">왼쪽</button><button data-az="0">오른쪽</button><button data-az="-90">앞</button><button data-az="90">뒤</button>
+      </div>
+      <label>방향<input id="wind-angle" type="range" min="-180" max="180" step="1"><output></output></label>
+      <label>바람 세기<input id="wind-power" type="range" min="0" max="3" step="0.1"><output></output></label>
+      <label>돌풍 세기<input id="wind-gust" type="range" min="0" max="1.5" step="0.05"><output></output></label>
+      <label>돌풍 주기<input id="wind-period" type="range" min="0.6" max="12.5" step="0.1"><output></output></label>
+    </div>
+    <div id="gravity-panel" role="group" aria-label="중력 설정" hidden>
+      <div class="gravity-directions" role="group" aria-label="중력 방향">
+        <button type="button" data-gravity-dir="0" aria-pressed="true">아래</button><button type="button" data-gravity-dir="1" aria-pressed="false">위</button><button type="button" data-gravity-dir="2" aria-pressed="false">왼쪽</button>
+        <button type="button" data-gravity-dir="3" aria-pressed="false">오른쪽</button><button type="button" data-gravity-dir="4" aria-pressed="false">앞 (−Z)</button><button type="button" data-gravity-dir="5" aria-pressed="false">뒤 (+Z)</button>
+      </div>
+      <label class="gravity-scale-row" for="gravity-scale"><span>세기</span><input id="gravity-scale" type="range" min="0" max="2" step="0.1" value="1" aria-label="중력 세기"><output id="gravity-scale-value" for="gravity-scale">1.0×</output></label>
+      <button type="button" id="gravity-reset">기본 복원</button>
+    </div>
     <div id="speed-panel" role="group" aria-label="시간 배율 선택" hidden>
-      <button data-speed="0.25">0.25×</button><button data-speed="0.5">0.5×</button>
-      <button data-speed="1" aria-pressed="true">1×</button>
-      <button data-speed="1.5">1.5×</button><button data-speed="2">2×</button>
+      <div class="rate-row" role="group" aria-label="Global Slomo">
+        <span class="rate-title">Global Slomo</span><div class="rate-options">
+          <button type="button" data-speed="0.25">0.25×</button><button type="button" data-speed="0.5">0.5×</button><button type="button" data-speed="0.75">0.75×</button><button type="button" data-speed="1" aria-pressed="true">1×</button><button type="button" data-speed="1.5">1.5×</button><button type="button" data-speed="2">2×</button>
+        </div>
+      </div>
+      <div class="rate-row" role="group" aria-label="Cloth Slomo">
+        <span class="rate-title">Cloth Slomo</span><div class="rate-options">
+          <button type="button" data-cloth-slomo="0.05">0.05×</button><button type="button" data-cloth-slomo="0.1">0.1×</button><button type="button" data-cloth-slomo="0.25">0.25×</button><button type="button" data-cloth-slomo="0.5">0.5×</button><button type="button" data-cloth-slomo="0.75">0.75×</button><button type="button" data-cloth-slomo="1" aria-pressed="true">1×</button>
+        </div>
+      </div>
     </div>
     <div id="cartoon-panel" role="region" aria-label="카툰 렌더링 설정" hidden>
       <div class="cartoon-grid">
@@ -523,7 +782,42 @@
       <span id="skirt-physics" hidden>치마 · EzCloth 60Hz</span>
       <span id="hair-physics" hidden>헤어 · EzCloth 60Hz</span>
     </div>
+    <button type="button" id="sim-graph-reopen" hidden title="심메시 그래프 조절 팝업 열기">그래프</button>
+    <section id="sim-graph-panel" role="region" aria-label="심메시 그래프 조절" hidden>
+      <div class="sim-graph-head">
+        <div class="sim-graph-parts" role="group" aria-label="적용 부위">
+          <button type="button" data-graph-part="hair" aria-pressed="true" title="헤어 SimMesh 그래프">헤어</button>
+          <button type="button" data-graph-part="skirt" aria-pressed="false" title="치마 SimMesh 그래프">치마</button>
+          <button type="button" data-graph-part="all" aria-pressed="false" title="헤어와 치마에 동시 적용">전체</button>
+        </div>
+        <span id="sim-graph-status">히트맵: 기본 (0–1 고정)</span>
+        <div class="sim-graph-actions">
+          <div class="sim-graph-pts" role="group" aria-label="선택 그래프 제어점 개수">
+            <button type="button" data-graph-pts="3" aria-pressed="true" title="제어점 3개">3</button>
+            <button type="button" data-graph-pts="4" aria-pressed="false" title="제어점 4개">4</button>
+            <button type="button" data-graph-pts="5" aria-pressed="false" title="제어점 5개">5</button>
+          </div>
+          <button type="button" id="sim-graph-reset" class="sim-graph-icon" aria-label="그래프 초기화" title="선택 부위 그래프 기본값 복원">↺</button>
+          <button type="button" id="sim-graph-close" class="sim-graph-icon" aria-label="그래프 팝업 접기" title="팝업 접기">×</button>
+        </div>
+      </div>
+      <div class="sim-graphs-row" role="tablist" aria-label="심메시 커브 선택">
+        <div class="sim-graph-card" role="tab" tabindex="0" data-graph="base" aria-selected="true" title="기본 Movable/Fixed 마스크 (0–1 고정 · 빨강=고정, 청록=자유 · 더블클릭 초기화)">
+          <div class="sim-graph-card-head"><span class="sim-graph-title">기본</span><span class="sim-graph-range" data-graph-range="base">0–1</span></div>
+          <canvas class="sim-graph-canvas" data-graph-canvas="base" width="240" height="128" aria-label="기본 그래프 편집기"></canvas>
+        </div>
+        <div class="sim-graph-card" role="tab" tabindex="0" data-graph="reference_pose" aria-selected="false" title="레퍼런스 포즈(Reference Pose) 강성 그라데이션 (위=형태 고정, 아래=유연 · 더블클릭 초기화)">
+          <div class="sim-graph-card-head"><span class="sim-graph-title">레퍼런스 포즈</span><span class="sim-graph-range" data-graph-range="reference_pose">0–1</span></div>
+          <canvas class="sim-graph-canvas" data-graph-canvas="reference_pose" width="240" height="128" aria-label="레퍼런스 포즈 그래프 편집기"></canvas>
+        </div>
+        <div class="sim-graph-card" role="tab" tabindex="0" data-graph="bend" aria-selected="false" title="밴드(Bend) 굽힘 강성 그라데이션 (위=탄탄, 아래=부드러움 · 더블클릭 초기화)">
+          <div class="sim-graph-card-head"><span class="sim-graph-title">밴드</span><span class="sim-graph-range" data-graph-range="bend">0.44–1</span></div>
+          <canvas class="sim-graph-canvas" data-graph-canvas="bend" width="240" height="128" aria-label="밴드 그래프 편집기"></canvas>
+        </div>
+      </div>
+    </section>
     <div id="startup">
+      <div id="startup-bg" aria-hidden="true" style="background-image:url('data:image/jpeg;base64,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')"></div>
       <p id="status" role="status">3D 장면 준비 중</p>
       <progress id="progress" max="1" aria-label="불러오기 진행률"></progress>
       <button id="retry" hidden>다시 시도</button>
@@ -602,6 +896,16 @@
     let latestTool = 'suit';
     let switchingRole = '';
     const ROLE_LABELS = { shino: '시노', vita: '비타', vivi: '비비' };
+    const ROLE_THUMBS = {
+      shino: 'data:image/jpeg;base64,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',
+      vita: 'data:image/jpeg;base64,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',
+      vivi: 'data:image/jpeg;base64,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',
+    };
+    const startupBg = find('#startup-bg');
+    function setStartupThumb(role) {
+      const src = ROLE_THUMBS[role] || ROLE_THUMBS.shino;
+      if (startupBg && src) startupBg.style.backgroundImage = `url("${src}")`;
+    }
     const TOON_MODES = {
       outline: ['OFF', '월드', '화면px', '굵게'],
       ink: ['OFF', '얇게', '보통', '강함'],
@@ -618,11 +922,12 @@
       off: { outline: 0, ink: 0, cel: 0, halftone: 0, face_normal: 0, face_sss: 0, hair_gloss: 0, rim: 0 },
     };
     const sameToon = (a, b) => Object.keys(TOON_MODES).every(k => Number(a?.[k] ?? 0) === Number(b?.[k] ?? 0));
-    let latestState = { turn: 0, light: 0, yaw: 0, backlight: 1, spin: 0, fly: false, wind: [1, 0], toon: { ...TOON_PRESETS.default } };
+    let latestState = { gravity_dir: 0, gravity_scale: 1, speed: 1, turn: 0, light: 0, yaw: 0, backlight: 1, spin: 0, fly: false, wind: [1, 0, 8, 0.45, 4.2], toon: { ...TOON_PRESETS.default } };
 
     // 캐릭터 전환 시 반투명 로딩 창을 즉시 띄우고 진행률을 초기화한다.
     function showSwitching(role) {
       switchingRole = role || '';
+      setStartupThumb(switchingRole || 'shino');
       clearTimeout(watchdog);
       startup.classList.add('switching');
       startup.hidden = false;
@@ -646,6 +951,7 @@
     function showError(message) {
       clearTimeout(watchdog);
       ready = false;
+      setStartupThumb(latestRole || 'shino');
       for (const button of commands) button.disabled = true;
       startup.hidden = false;
       progress.hidden = true;
@@ -704,17 +1010,28 @@
       motionBtn.hidden = false;
       motionBtn.querySelector('.tool-label').textContent = state.motion || '대기';
       const colBtn = find('[data-cmd="collider"]');
-      colBtn.hidden = false;
+      colBtn.hidden = true;
       colBtn.setAttribute('aria-pressed', String(Boolean(state.collider)));
       if (state.toon && typeof state.toon === 'object') syncToon(state.toon);
       if (Number.isFinite(state.speed)) syncSpeed(state.speed);
+      if (Number.isFinite(state.cloth_slomo)) syncClothSlomo(state.cloth_slomo);
+      if (Number.isInteger(state.view_mode)) syncViewMode(state.view_mode);
+      if (Number.isInteger(state.constraint_mode)) syncConstraintMode(state.constraint_mode);
+      if (Array.isArray(state.lod_triangles)) latestState.lod_triangles = state.lod_triangles.slice();
+      if (Array.isArray(state.lod_particles)) latestState.lod_particles = state.lod_particles.slice();
+      if (Number.isInteger(state.lod)) syncLod(state.lod, state.model_triangles, state.sim_particles);
+      if (state.ez_graphs && typeof state.ez_graphs === 'object') {
+        syncGraphStateFromEngine(state.ez_graphs, state.active_graph, state.graph_part);
+      }
+      if (Number.isInteger(state.gravity_dir)) latestState.gravity_dir = Math.max(0, Math.min(5, state.gravity_dir));
+      if (Number.isFinite(state.gravity_scale)) latestState.gravity_scale = Math.max(0, Math.min(2, state.gravity_scale));
       if (Number.isFinite(state.turn)) latestState.turn = state.turn;
       if (Number.isFinite(state.light)) latestState.light = state.light;
       if (Number.isFinite(state.yaw)) latestState.yaw = state.yaw;
       if (Number.isFinite(state.backlight)) latestState.backlight = state.backlight;
       if (Number.isFinite(state.spin)) latestState.spin = state.spin;
       if (typeof state.fly === 'boolean') latestState.fly = state.fly;
-      if (Array.isArray(state.wind)) latestState.wind = [Number(state.wind[0]) || 0, Number(state.wind[1]) || 0];
+      if (Array.isArray(state.wind) && state.wind.length === 5) latestState.wind = state.wind.slice();
       syncGizmos();
     }
 
@@ -736,33 +1053,506 @@
       if (ready) engine.contentWindow.postMessage({ type: 'cut-command', cmd }, location.origin);
     }
     const toolbar = find('#vp-top-gizmos');
+    function alignToolbarPanels() {
+      toolbar.parentElement.style.setProperty('--toolbar-bottom', (toolbar.offsetTop + toolbar.offsetHeight + 3) + 'px');
+    }
+    new ResizeObserver(alignToolbarPanels).observe(toolbar);
+    window.addEventListener('resize', alignToolbarPanels);
+    alignToolbarPanels();
     const tip = find('#toolbar-tip');
     const speedButton = find('#gizmo-speed');
     const speedPanel = find('#speed-panel');
+    const gravityButton = find('#gizmo-gravity');
+    const gravityPanel = find('#gravity-panel');
+    const gravityScale = find('#gravity-scale');
+    const gravityScaleValue = find('#gravity-scale-value');
+    const lodButton = find('#gizmo-lod');
+    const lodNames = ['높음', '중간', '낮음'];
+    let lodLevel = 1;
+    function syncLod(level, liveTris, livePts) {
+      lodLevel = ((Number(level) % 3) + 3) % 3;
+      lodButton.querySelector('span').textContent = String(lodLevel);
+      const tris = Number.isFinite(liveTris) ? liveTris : latestState.lod_triangles?.[lodLevel];
+      const pts = Number.isFinite(livePts) ? livePts : latestState.lod_particles?.[lodLevel];
+      const detail = (Number.isFinite(tris) && tris > 0)
+        ? ` (${tris.toLocaleString()} tris · ${Number.isFinite(pts) ? pts + '점' : ''})`
+        : '';
+      lodButton.title = '모델 + 심메시 LOD ' + lodLevel + ' · ' + lodNames[lodLevel] + detail;
+      lodButton.setAttribute('aria-label', lodButton.title + ' · 탭하여 전환');
+    }
+    lodButton.addEventListener('click', () => {
+      const next = (lodLevel + 1) % 3;
+      syncLod(next);
+      sendCommand('lod');
+      showTip(lodButton.title);
+    });
+    const viewModeButton = find('#gizmo-view-mode');
+    const viewModeLabels = ['기본', '심메시', '본', '충돌체', '전체'];
+    let viewMode = 0;
+    const simGraphPanel = find('#sim-graph-panel');
+    const simGraphReopen = find('#sim-graph-reopen');
+    const simGraphStatus = find('#sim-graph-status');
+    const physicsToggles = find('#physics-toggles');
+    let simGraphCollapsed = false;
+    function syncSimGraphVisibility(enteringSim = false) {
+      const showSim = viewMode === 1 || viewMode === 4;
+      if (!showSim) {
+        simGraphCollapsed = false;
+        simGraphPanel.hidden = true;
+        simGraphReopen.hidden = true;
+        physicsToggles.hidden = false;
+        return;
+      }
+      if (enteringSim) simGraphCollapsed = false;
+      simGraphPanel.hidden = simGraphCollapsed;
+      simGraphReopen.hidden = !simGraphCollapsed;
+      physicsToggles.hidden = !simGraphCollapsed;
+      if (!simGraphPanel.hidden) drawAllSimGraphs();
+    }
+    function syncViewMode(value) {
+      const prevShow = viewMode === 1 || viewMode === 4;
+      viewMode = ((Number(value) % viewModeLabels.length) + viewModeLabels.length) % viewModeLabels.length;
+      const nextShow = viewMode === 1 || viewMode === 4;
+      const label = '보기 모드: ' + viewModeLabels[viewMode];
+      viewModeButton.setAttribute('aria-label', label + ' · 탭하여 전환');
+      viewModeButton.title = label;
+      viewModeButton.setAttribute('aria-pressed', String(viewMode !== 0));
+      syncSimGraphVisibility(!prevShow && nextShow);
+    }
+    viewModeButton.addEventListener('click', () => {
+      syncViewMode(viewMode + 1);
+      sendCommand('view_mode');
+      showTip('보기 모드: ' + viewModeLabels[viewMode]);
+    });
+    find('#sim-graph-close').addEventListener('click', () => {
+      simGraphCollapsed = true;
+      syncSimGraphVisibility(false);
+    });
+    simGraphReopen.addEventListener('click', () => {
+      simGraphCollapsed = false;
+      syncSimGraphVisibility(false);
+    });
+
+    // SimMesh 3-in-1-row real-time curve editor (기본 / 레퍼런스 포즈 / 밴드)
+    const GRAPH_KEYS = ['base', 'reference_pose', 'bend'];
+    const GRAPH_LABELS = {
+      base: '기본 (0–1 고정)',
+      reference_pose: '레퍼런스 포즈',
+      bend: '밴드',
+    };
+    const HANDLE_SPECS = {
+      3: [['F', '#ff5f6d'], ['M', '#ffda47'], ['L', '#56efda']],
+      4: [['F', '#ff5f6d'], ['1', '#ffa85b'], ['2', '#ffda47'], ['L', '#56efda']],
+      5: [['F', '#ff5f6d'], ['1', '#ffa85b'], ['2', '#ffda47'], ['3', '#a3e635'], ['L', '#56efda']],
+    };
+    let graphPart = 'hair';
+    let activeGraph = 'base';
+    let graphDrag = null;
+    let lastGraphPushMs = 0;
+    let graphData = {
+      hair: {
+        base: { y_min: 0, y_max: 1, points: [{ x: 0, y: 1 }, { x: 0.15, y: 0 }, { x: 1, y: 0 }] },
+        reference_pose: { y_min: 0, y_max: 1, points: [{ x: 0, y: 1 }, { x: 0.18, y: 0 }, { x: 1, y: 0.03 }] },
+        bend: { y_min: 0.44, y_max: 1, points: [{ x: 0, y: 1 }, { x: 0.42, y: 0.48 }, { x: 1, y: 0.48 }] },
+      },
+      skirt: {
+        base: { y_min: 0, y_max: 1, points: [{ x: 0, y: 1 }, { x: 0.15, y: 0 }, { x: 1, y: 0 }] },
+        reference_pose: { y_min: 0, y_max: 1, points: [{ x: 0, y: 1 }, { x: 0.18, y: 0 }, { x: 1, y: 0.03 }] },
+        bend: { y_min: 0.35, y_max: 1, points: [{ x: 0, y: 1 }, { x: 0.42, y: 0.48 }, { x: 1, y: 0.48 }] },
+      },
+    };
+    function cloneCurve(cv) {
+      return {
+        y_min: Number(cv?.y_min ?? 0),
+        y_max: Number(cv?.y_max ?? 1),
+        points: Array.isArray(cv?.points) ? cv.points.map(pt => ({ x: Number(pt.x), y: Number(pt.y) })) : [],
+      };
+    }
+    function sanitizeUiCurve(cv, fixedUnit) {
+      const yMin = fixedUnit ? 0 : Math.max(0, Math.min(1, Number(cv?.y_min ?? 0)));
+      const yMax = fixedUnit ? 1 : Math.max(yMin + 0.01, Math.min(2, Number(cv?.y_max ?? 1)));
+      const pts = (Array.isArray(cv?.points) ? cv.points : []).slice(0, 5).map(pt => ({
+        x: Math.max(0, Math.min(1, Number(pt.x))),
+        y: Math.max(0, Math.min(1, Number(pt.y))),
+      }));
+      if (pts.length < 3) return cloneCurve(graphData.hair.base);
+      pts.sort((a, b) => a.x - b.x);
+      pts[0].x = 0;
+      pts[pts.length - 1].x = 1;
+      for (let i = 1; i < pts.length - 1; i++) {
+        const lo = pts[i - 1].x + 0.03;
+        const hi = pts[i + 1].x - 0.03;
+        pts[i].x = Math.max(lo, Math.min(Math.max(lo, hi), pts[i].x));
+      }
+      return { y_min: yMin, y_max: yMax, points: pts };
+    }
+    function evalCurveSmooth(t, cv) {
+      const pts = cv.points;
+      if (!pts.length) return 0;
+      if (t <= pts[0].x) return pts[0].y;
+      for (let i = 0; i < pts.length - 1; i++) {
+        if (t > pts[i + 1].x) continue;
+        const w = Math.max(1e-6, pts[i + 1].x - pts[i].x);
+        const u = (t - pts[i].x) / w;
+        const s = u * u * (3 - 2 * u);
+        return Math.max(0, Math.min(1, pts[i].y + (pts[i + 1].y - pts[i].y) * s));
+      }
+      return pts[pts.length - 1].y;
+    }
+    function activePartKey() {
+      return graphPart === 'all' ? (graphData.hair ? 'hair' : Object.keys(graphData)[0]) : (graphData[graphPart] ? graphPart : 'hair');
+    }
+    function getCurve(gk) {
+      const pk = activePartKey();
+      return graphData[pk]?.[gk] || graphData.hair[gk];
+    }
+    function resamplePoints(cv, nCount) {
+      const safe = sanitizeUiCurve(cv, false);
+      const pts = [];
+      for (let i = 0; i < nCount; i++) {
+        const x = i / (nCount - 1);
+        pts.push({ x, y: evalCurveSmooth(x, safe) });
+      }
+      return { y_min: safe.y_min, y_max: safe.y_max, points: pts };
+    }
+    function fmtRange(cv, gk) {
+      if (gk === 'base') return '0–1';
+      const lo = Number(cv.y_min ?? 0);
+      const hi = Number(cv.y_max ?? 1);
+      const f = v => Math.abs(v - Math.round(v)) < 0.005 ? String(Math.round(v)) : v.toFixed(2).replace(/0$/, '');
+      return `${f(lo)}–${f(hi)}`;
+    }
+    const GRAPH_PAD = { l: 24, r: 10, t: 10, b: 14 };
+    function drawSimGraph(gk) {
+      const canvas = simGraphPanel.querySelector(`[data-graph-canvas="${gk}"]`);
+      if (!canvas) return;
+      const cv = sanitizeUiCurve(getCurve(gk), gk === 'base');
+      const rngEl = simGraphPanel.querySelector(`[data-graph-range="${gk}"]`);
+      if (rngEl) rngEl.textContent = fmtRange(cv, gk);
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width, h = canvas.height;
+      const pw = w - GRAPH_PAD.l - GRAPH_PAD.r;
+      const ph = h - GRAPH_PAD.t - GRAPH_PAD.b;
+      const toXY = (x, y) => [GRAPH_PAD.l + x * pw, GRAPH_PAD.t + (1 - y) * ph];
+      ctx.clearRect(0, 0, w, h);
+
+      // Subtle background gradient matching heatmap polarity (red=fixed/strong -> cyan=free/soft)
+      const bg = ctx.createLinearGradient(GRAPH_PAD.l, 0, GRAPH_PAD.l + pw, 0);
+      bg.addColorStop(0, 'rgba(255, 92, 108, 0.14)');
+      bg.addColorStop(0.5, 'rgba(255, 218, 71, 0.08)');
+      bg.addColorStop(1, 'rgba(86, 239, 218, 0.12)');
+      ctx.fillStyle = bg;
+      ctx.fillRect(GRAPH_PAD.l, GRAPH_PAD.t, pw, ph);
+
+      // Grid lines & labels
+      ctx.strokeStyle = '#1e3044';
+      ctx.lineWidth = 1;
+      ctx.font = '600 9px ui-monospace, monospace';
+      for (const f of [0, 0.5, 1]) {
+        const [gx, gy] = toXY(f, f);
+        ctx.beginPath(); ctx.moveTo(gx, GRAPH_PAD.t); ctx.lineTo(gx, GRAPH_PAD.t + ph); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(GRAPH_PAD.l, gy); ctx.lineTo(GRAPH_PAD.l + pw, gy); ctx.stroke();
+        ctx.fillStyle = '#758da7';
+        ctx.textAlign = 'center';
+        ctx.fillText(f === 0 ? '0%' : (f === 1 ? '100%' : '50%'), gx, h - 3);
+        ctx.textAlign = 'right';
+        const yv = gk === 'base' ? f : (cv.y_min + (cv.y_max - cv.y_min) * f);
+        ctx.fillText(Math.abs(yv - Math.round(yv)) < 0.01 ? String(Math.round(yv)) : yv.toFixed(1), GRAPH_PAD.l - 4, gy + 3);
+      }
+
+      // Curve fill & stroke
+      const lg = ctx.createLinearGradient(GRAPH_PAD.l, 0, GRAPH_PAD.l + pw, 0);
+      lg.addColorStop(0, '#ff5f6d');
+      lg.addColorStop(0.5, '#ffda47');
+      lg.addColorStop(1, '#56efda');
+      ctx.beginPath();
+      for (let i = 0; i <= 48; i++) {
+        const t = i / 48;
+        const [px, py] = toXY(t, evalCurveSmooth(t, cv));
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.strokeStyle = lg;
+      ctx.lineWidth = activeGraph === gk ? 3 : 2.3;
+      ctx.stroke();
+
+      // Handles
+      const specs = HANDLE_SPECS[cv.points.length] || HANDLE_SPECS[5];
+      const activeIdx = graphDrag && graphDrag.graph === gk ? graphDrag.idx : null;
+      for (let i = 0; i < cv.points.length; i++) {
+        const pt = cv.points[i];
+        const [lbl, col] = specs[i] || ['•', '#fff'];
+        const [hx, hy] = toXY(pt.x, pt.y);
+        ctx.fillStyle = col;
+        ctx.strokeStyle = '#071019';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.arc(hx, hy, activeIdx === i ? 9.5 : 7.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#071019';
+        ctx.font = '700 9px ui-monospace, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(lbl, hx, hy + 3.2);
+      }
+      if (activeIdx !== null && cv.points[activeIdx]) {
+        const pt = cv.points[activeIdx];
+        const [hx, hy] = toXY(pt.x, pt.y);
+        const yReal = gk === 'base' ? pt.y : (cv.y_min + (cv.y_max - cv.y_min) * pt.y);
+        const tag = `${Math.round(pt.x * 100)}%, ${yReal.toFixed(2)}`;
+        ctx.font = '700 9.5px ui-monospace, monospace';
+        const tw = ctx.measureText(tag).width + 8;
+        const bx = Math.max(2, Math.min(w - tw - 2, hx - tw / 2));
+        const by = hy - 26 < 2 ? Math.min(h - 18, hy + 11) : hy - 26;
+        ctx.fillStyle = 'rgba(8, 16, 28, 0.94)';
+        ctx.strokeStyle = '#f1bd7a';
+        ctx.lineWidth = 1;
+        ctx.fillRect(bx, by, tw, 15);
+        ctx.strokeRect(bx, by, tw, 15);
+        ctx.fillStyle = '#eef7ff';
+        ctx.textAlign = 'center';
+        ctx.fillText(tag, bx + tw / 2, by + 10.8);
+      }
+    }
+    function syncGraphChrome() {
+      for (const b of simGraphPanel.querySelectorAll('[data-graph-part]')) {
+        b.setAttribute('aria-pressed', String(b.dataset.graphPart === graphPart));
+      }
+      for (const card of simGraphPanel.querySelectorAll('[data-graph]')) {
+        card.setAttribute('aria-selected', String(card.dataset.graph === activeGraph));
+      }
+      const nPts = getCurve(activeGraph)?.points?.length ?? 5;
+      for (const b of simGraphPanel.querySelectorAll('[data-graph-pts]')) {
+        b.setAttribute('aria-pressed', String(Number(b.dataset.graphPts) === nPts));
+      }
+      simGraphStatus.textContent = '히트맵: ' + (GRAPH_LABELS[activeGraph] || activeGraph);
+    }
+    function drawAllSimGraphs() {
+      syncGraphChrome();
+      for (const gk of GRAPH_KEYS) drawSimGraph(gk);
+    }
+    function syncGraphStateFromEngine(ezGraphs, engActive, engPart) {
+      if (graphDrag) return;
+      for (const pid of Object.keys(ezGraphs)) {
+        if (!ezGraphs[pid] || typeof ezGraphs[pid] !== 'object') continue;
+        graphData[pid] = {
+          base: sanitizeUiCurve(ezGraphs[pid].base, true),
+          reference_pose: sanitizeUiCurve(ezGraphs[pid].reference_pose ?? ezGraphs[pid].distance, false),
+          bend: sanitizeUiCurve(ezGraphs[pid].bend, false),
+        };
+      }
+      const normEngActive = engActive === 'distance' ? 'reference_pose' : engActive;
+      if (GRAPH_KEYS.includes(normEngActive)) activeGraph = normEngActive;
+      if (engPart === 'all' || graphData[engPart]) graphPart = engPart;
+      if (!simGraphPanel.hidden) drawAllSimGraphs();
+    }
+    function selectGraph(gk, send = true) {
+      if (!GRAPH_KEYS.includes(gk)) return;
+      activeGraph = gk;
+      drawAllSimGraphs();
+      if (send) sendValue('ez_curve_select', { part: graphPart, activeGraph });
+    }
+    function pushCurve(gk, cv, force = false) {
+      const clean = sanitizeUiCurve(cv, gk === 'base');
+      const targets = graphPart === 'all' ? Object.keys(graphData) : [activePartKey()];
+      for (const pid of targets) {
+        if (!graphData[pid]) continue;
+        const keepMin = gk === 'base' ? 0 : graphData[pid][gk].y_min;
+        const keepMax = gk === 'base' ? 1 : graphData[pid][gk].y_max;
+        graphData[pid][gk] = { y_min: keepMin, y_max: keepMax, points: clean.points.map(pt => ({ ...pt })) };
+      }
+      activeGraph = gk;
+      drawAllSimGraphs();
+      const now = performance.now();
+      if (force || now - lastGraphPushMs >= 33) {
+        lastGraphPushMs = now;
+        sendValue('ez_curve_set', { part: graphPart, graph: gk, activeGraph, curve: clean });
+      }
+    }
+    for (const b of simGraphPanel.querySelectorAll('[data-graph-part]')) {
+      b.addEventListener('click', () => {
+        graphPart = b.dataset.graphPart;
+        drawAllSimGraphs();
+        sendValue('ez_curve_select', { part: graphPart, activeGraph });
+      });
+    }
+    for (const b of simGraphPanel.querySelectorAll('[data-graph-pts]')) {
+      b.addEventListener('click', () => {
+        const n = Number(b.dataset.graphPts);
+        pushCurve(activeGraph, resamplePoints(getCurve(activeGraph), n), true);
+      });
+    }
+    find('#sim-graph-reset').addEventListener('click', () => {
+      sendValue('ez_curve_reset', { part: graphPart, graph: 'all' });
+    });
+    for (const card of simGraphPanel.querySelectorAll('[data-graph]')) {
+      const gk = card.dataset.graph;
+      const canvas = card.querySelector('.sim-graph-canvas');
+      card.addEventListener('click', () => selectGraph(gk, true));
+      card.addEventListener('dblclick', () => sendValue('ez_curve_reset', { part: graphPart, graph: gk }));
+      card.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectGraph(gk, true); }
+      });
+      const toCanvasXY = ev => {
+        const r = canvas.getBoundingClientRect();
+        return [((ev.clientX - r.left) / Math.max(1, r.width)) * canvas.width, ((ev.clientY - r.top) / Math.max(1, r.height)) * canvas.height];
+      };
+      const xyToNorm = (cx, cy) => [
+        Math.max(0, Math.min(1, (cx - GRAPH_PAD.l) / (canvas.width - GRAPH_PAD.l - GRAPH_PAD.r))),
+        Math.max(0, Math.min(1, 1 - (cy - GRAPH_PAD.t) / (canvas.height - GRAPH_PAD.t - GRAPH_PAD.b))),
+      ];
+      canvas.addEventListener('pointerdown', ev => {
+        ev.stopPropagation();
+        const [cx, cy] = toCanvasXY(ev);
+        const cv = sanitizeUiCurve(getCurve(gk), gk === 'base');
+        const pw = canvas.width - GRAPH_PAD.l - GRAPH_PAD.r;
+        const ph = canvas.height - GRAPH_PAD.t - GRAPH_PAD.b;
+        let best = 0, bestD = Infinity;
+        for (let i = 0; i < cv.points.length; i++) {
+          const px = GRAPH_PAD.l + cv.points[i].x * pw;
+          const py = GRAPH_PAD.t + (1 - cv.points[i].y) * ph;
+          const d = Math.hypot(cx - px, cy - py);
+          if (d < bestD) { bestD = d; best = i; }
+        }
+        selectGraph(gk, true);
+        if (bestD > 42) return;
+        graphDrag = { graph: gk, idx: best, id: ev.pointerId };
+        canvas.setPointerCapture(ev.pointerId);
+        drawSimGraph(gk);
+      });
+      canvas.addEventListener('pointermove', ev => {
+        if (!graphDrag || graphDrag.graph !== gk || graphDrag.id !== ev.pointerId) return;
+        ev.preventDefault();
+        const [nx, ny] = xyToNorm(...toCanvasXY(ev));
+        const cv = cloneCurve(getCurve(gk));
+        const i = graphDrag.idx;
+        if (i === 0) cv.points[i].x = 0;
+        else if (i === cv.points.length - 1) cv.points[i].x = 1;
+        else {
+          const lo = cv.points[i - 1].x + 0.03;
+          const hi = cv.points[i + 1].x - 0.03;
+          cv.points[i].x = Math.max(lo, Math.min(Math.max(lo, hi), nx));
+        }
+        cv.points[i].y = ny;
+        pushCurve(gk, cv, false);
+      });
+      const finishDrag = ev => {
+        if (!graphDrag || graphDrag.graph !== gk || graphDrag.id !== ev.pointerId) return;
+        const finalCv = cloneCurve(getCurve(gk));
+        graphDrag = null;
+        pushCurve(gk, finalCv, true);
+      };
+      canvas.addEventListener('pointerup', finishDrag);
+      canvas.addEventListener('pointercancel', finishDrag);
+    }
+    const constraintModeButton = find('#gizmo-constraint-mode');
+    const constraintModeLabels = ['끔', '레퍼런스 포즈', '미니멈 노멀', '스트레치 스프링', '밴드 스프링'];
+    let constraintMode = 0;
+    function syncConstraintMode(value) {
+      constraintMode = ((Number(value) % constraintModeLabels.length) + constraintModeLabels.length) % constraintModeLabels.length;
+      const label = '제약 시각화: ' + constraintModeLabels[constraintMode];
+      constraintModeButton.setAttribute('aria-label', label + ' · 탭하여 전환');
+      constraintModeButton.title = label;
+      constraintModeButton.setAttribute('aria-pressed', String(constraintMode !== 0));
+    }
+    constraintModeButton.addEventListener('click', () => {
+      syncConstraintMode(constraintMode + 1);
+      sendCommand('constraint_mode');
+      showTip('제약 시각화: ' + constraintModeLabels[constraintMode]);
+    });
+    const windPanel = find('#wind-panel');
+    const windButton = find('#gizmo-wind');
     const cartoonButton = find('#cartoon-btn');
     const cartoonPanel = find('#cartoon-panel');
     const toonToggleButtons = cartoonPanel.querySelectorAll('[data-toon-key]');
     const toonPresetButtons = cartoonPanel.querySelectorAll('[data-toon-preset]');
+    const breezes = [[0, 0, 4.2], [0.5, 0.2, 2], [1, 0.45, 4.2], [2.5, 0.85, 6]];
+    const windControls = [
+      ['#wind-angle', 1, 0, '°'], ['#wind-power', 0, 1, '×'],
+      ['#wind-gust', 3, 2, '×'], ['#wind-period', 4, 1, '초']
+    ];
     let tipTimer, tapStart;
     function showTip(text) {
+      showRates(false);
+      showGravity(false);
+      showWind(false);
       clearTimeout(tipTimer);
       tip.textContent = text;
       tip.hidden = false;
       tipTimer = setTimeout(() => { tip.hidden = true; }, 3000);
     }
+    function showWind(open) {
+      windPanel.hidden = !open;
+      windButton.setAttribute('aria-expanded', String(open));
+      if (open) { showRates(false); showGravity(false); showCartoon(false); tip.hidden = true; clearTimeout(tipTimer); syncWind(); }
+    }
     function showRates(open) {
-      if (open) showCartoon(false);
       speedPanel.hidden = !open;
       speedButton.setAttribute('aria-expanded', String(open));
+      if (open) { showWind(false); showGravity(false); showCartoon(false); tip.hidden = true; clearTimeout(tipTimer); }
+    }
+    function showGravity(open) {
+      gravityPanel.hidden = !open;
+      gravityButton.setAttribute('aria-expanded', String(open));
+      if (open) { showWind(false); showRates(false); showCartoon(false); tip.hidden = true; clearTimeout(tipTimer); }
     }
     function showCartoon(open) {
-      if (open) {
-        speedPanel.hidden = true;
-        speedButton.setAttribute('aria-expanded', 'false');
-      }
       cartoonPanel.hidden = !open;
       cartoonButton.setAttribute('aria-expanded', String(open));
+      if (open) { showWind(false); showRates(false); showGravity(false); tip.hidden = true; clearTimeout(tipTimer); }
     }
+    function syncWind() {
+      const w = latestState.wind;
+      windButton.dataset.calm = String(w[0] === 0);
+      windButton.setAttribute('aria-label', '바람 설정 · ' + Math.round(w[1]) + '°, ' + Number(w[0]).toFixed(1) + '배');
+      if (windPanel.hidden) return;
+      for (const [selector, i, precision, unit] of windControls) {
+        const input = find(selector);
+        const value = i === 4 ? 2 * Math.PI / w[i] : w[i];
+        if (!input.matches(':active')) input.value = value;
+        input.nextElementSibling.value = value.toFixed(precision) + unit;
+      }
+      for (const b of windPanel.querySelectorAll('[data-breeze]'))
+        b.setAttribute('aria-pressed', String(breezes[b.dataset.breeze].every((v, j) => Math.abs(w[[0, 3, 4][j]] - v) < 0.0001)));
+      for (const b of windPanel.querySelectorAll('[data-az]'))
+        b.setAttribute('aria-pressed', String(wrapAngle(w[1]) === Number(b.dataset.az)));
+    }
+    function applyWind(changes) {
+      Object.assign(latestState.wind, changes);
+      syncGizmos();
+      sendValue('wind_params', latestState.wind);
+    }
+    function syncGravity() {
+      gravityScale.value = String(latestState.gravity_scale);
+      gravityScaleValue.value = latestState.gravity_scale.toFixed(1) + '×';
+      gravityScaleValue.textContent = gravityScaleValue.value;
+      const directions = ['아래', '위', '왼쪽', '오른쪽', '앞 (−Z)', '뒤 (+Z)'];
+      gravityButton.setAttribute('aria-label', '중력 설정 · ' + directions[latestState.gravity_dir] + ', ' + latestState.gravity_scale.toFixed(1) + '배');
+      for (const option of gravityPanel.querySelectorAll('[data-gravity-dir]'))
+        option.setAttribute('aria-pressed', String(Number(option.dataset.gravityDir) === latestState.gravity_dir));
+    }
+    windButton.addEventListener('click', () => showWind(windPanel.hidden));
+    for (const [selector, i] of windControls) find(selector).addEventListener('input', e => {
+      const v = e.target.valueAsNumber;
+      applyWind({ [i]: i === 4 ? 2 * Math.PI / v : v });
+    });
+    for (const b of windPanel.querySelectorAll('[data-breeze]')) b.addEventListener('click', () => {
+      const [power, gust, freq] = breezes[b.dataset.breeze];
+      applyWind({ 0: power, 3: gust, 4: freq });
+    });
+    for (const b of windPanel.querySelectorAll('[data-az]')) b.addEventListener('click', () => applyWind({ 1: Number(b.dataset.az) }));
+    gravityButton.addEventListener('click', () => showGravity(gravityPanel.hidden));
+    for (const option of gravityPanel.querySelectorAll('[data-gravity-dir]')) {
+      option.addEventListener('click', () => {
+        latestState.gravity_dir = Number(option.dataset.gravityDir);
+        syncGravity(); sendValue('gravity_dir', latestState.gravity_dir);
+      });
+    }
+    gravityScale.addEventListener('input', () => {
+      latestState.gravity_scale = Number(gravityScale.value);
+      syncGravity(); sendValue('gravity_scale', latestState.gravity_scale);
+    });
+    find('#gravity-reset').addEventListener('click', () => {
+      latestState.gravity_dir = 0; latestState.gravity_scale = 1;
+      syncGravity();
+      sendValue('gravity_dir', 0); sendValue('gravity_scale', 1);
+    });
     function syncToon(toon) {
       const next = {};
       for (const k of Object.keys(TOON_MODES)) {
@@ -788,8 +1578,13 @@
       speedButton.classList.toggle('scaled', rate !== 1);
       speedButton.querySelector('span').textContent = rate + '×';
       speedButton.setAttribute('aria-label', '시간 배율 ' + rate + '×');
-      for (const option of speedPanel.children)
+      for (const option of speedPanel.querySelectorAll('[data-speed]'))
         option.setAttribute('aria-pressed', String(Number(option.dataset.speed) === rate));
+    }
+    function syncClothSlomo(rate) {
+      latestState.cloth_slomo = rate;
+      for (const option of speedPanel.querySelectorAll('[data-cloth-slomo]'))
+        option.setAttribute('aria-pressed', String(Number(option.dataset.clothSlomo) === rate));
     }
     speedButton.addEventListener('click', () => showRates(speedPanel.hidden));
     cartoonButton.addEventListener('click', () => showCartoon(cartoonPanel.hidden));
@@ -813,21 +1608,29 @@
         sendValue('toon_preset', { ...preset });
       });
     }
-    for (const option of speedPanel.children) {
+    for (const option of speedPanel.querySelectorAll('[data-speed]')) {
       option.addEventListener('click', () => {
         const rate = Number(option.dataset.speed);
+        syncSpeed(rate);
         sendValue('speed', rate);
-        showRates(false);
-        showTip('시간 배율 ' + rate + '×');
+      });
+    }
+    for (const option of speedPanel.querySelectorAll('[data-cloth-slomo]')) {
+      option.addEventListener('click', () => {
+        const rate = Number(option.dataset.clothSlomo);
+        syncClothSlomo(rate);
+        sendValue('cloth_slomo', rate);
       });
     }
     document.addEventListener('pointerdown', event => {
+      if (!windPanel.contains(event.target) && !windButton.contains(event.target)) showWind(false);
       if (!speedPanel.contains(event.target) && !speedButton.contains(event.target)) showRates(false);
+      if (!gravityPanel.contains(event.target) && !gravityButton.contains(event.target)) showGravity(false);
       if (!cartoonPanel.contains(event.target) && !cartoonButton.contains(event.target)) showCartoon(false);
     }, true);
-    window.addEventListener('blur', () => { showRates(false); showCartoon(false); });
+    window.addEventListener('blur', () => { showWind(false); showRates(false); showGravity(false); showCartoon(false); });
     window.addEventListener('keydown', event => {
-      if (event.key === 'Escape') { showRates(false); showCartoon(false); tip.hidden = true; }
+      if (event.key === 'Escape') { showWind(false); showRates(false); showGravity(false); showCartoon(false); tip.hidden = true; }
     });
     toolbar.addEventListener('pointerdown', event => {
       const item = event.target.closest('.gizmo-dial, .gizmo-icon-btn, #camera-mode-toggle');
@@ -842,7 +1645,7 @@
     toolbar.addEventListener('pointerup', event => {
       const tap = tapStart;
       tapStart = null;
-      if (tap && event.pointerId === tap.id && performance.now() - tap.time < 500)
+      if (tap && event.pointerId === tap.id && performance.now() - tap.time < 500 && speedPanel.hidden && gravityPanel.hidden && windPanel.hidden)
         showTip(tap.item.getAttribute('aria-label'));
     }, true);
     const wrapAngle = value => ((Math.round(value) % 360 + 540) % 360) - 180;
@@ -850,23 +1653,21 @@
       charYaw: { id: 'gizmo-char-yaw', state: 'turn', cmd: 'turn', wrap: true, hand: '#hand-char-yaw', out: '#out-gizmo-char-yaw' },
       keyYaw: { id: 'gizmo-light-yaw', state: 'light', cmd: 'light', wrap: true, hand: '#hand-light-yaw', out: '#out-gizmo-light-yaw' },
       camYaw: { id: 'gizmo-cam-yaw', state: 'yaw', cmd: 'yaw', wrap: true, hand: '#hand-cam-yaw', out: '#out-gizmo-cam-yaw' },
-      windYaw: { id: 'gizmo-wind-yaw', state: 'windYaw', cmd: 'azimuth', wrap: true, hand: '#hand-wind-yaw', out: '#out-gizmo-wind-yaw' },
       backlight: { id: 'gizmo-backlight', state: 'backlight', cmd: 'backlight', min: 0, max: 3, out: '#out-gizmo-backlight' },
-      wind: { id: 'gizmo-wind-strength', state: 'windStrength', cmd: 'strength', min: 0, max: 3, out: '#out-gizmo-wind-strength' }
     };
     function readDial(key) {
-      if (key === 'windYaw') return latestState.wind[1];
-      if (key === 'windStrength') return latestState.wind[0];
       return Number(latestState[key] ?? 0);
     }
     function syncGizmos() {
       find('#camera-mode-toggle').setAttribute('aria-pressed', String(latestState.fly));
+      syncGravity();
+      syncWind();
       for (const [key, def] of Object.entries(dialDefs)) {
         const value = readDial(def.state);
         const dial = find(`#${def.id}`);
         dial.setAttribute('aria-valuenow', String(Math.round(value * 10) / 10));
         if (def.hand) find(def.hand).style.transform = `rotate(${value}deg)`;
-        if (def.out) find(def.out).textContent = `${Number(value).toFixed(key === 'backlight' || key === 'wind' ? 1 : 0)}${key === 'backlight' || key === 'wind' ? '×' : '°'}`;
+        if (def.out) find(def.out).textContent = `${Number(value).toFixed(key === 'backlight' ? 1 : 0)}${key === 'backlight' ? '×' : '°'}`;
       }
       find('#gizmo-char-yaw').setAttribute('aria-pressed', String(latestState.spin !== 0));
       find('#gizmo-backlight-icon').setAttribute('aria-pressed', String(latestState.backlight > 0));
@@ -875,9 +1676,7 @@
     function applyDial(key, rawValue) {
       const def = dialDefs[key];
       const value = def.wrap ? wrapAngle(rawValue) : Math.max(def.min, Math.min(def.max, Math.round(rawValue * 10) / 10));
-      if (key === 'windYaw') latestState.wind[1] = value;
-      else if (key === 'wind') latestState.wind[0] = value;
-      else latestState[def.state] = value;
+      latestState[def.state] = value;
       syncGizmos();
       sendValue(def.cmd, value);
     }
@@ -908,7 +1707,7 @@
         if (!pointer || event.pointerId !== pointer.id) return;
         const dx = event.clientX - pointer.x;
         if (Math.abs(dx) > 2) moved = true;
-        if (moved) applyDial(key, pointer.value + dx * (key === 'backlight' || key === 'wind' ? .02 : key === 'charYaw' ? .65 : 1.2));
+        if (moved) applyDial(key, pointer.value + dx * (key === 'backlight' ? .02 : key === 'charYaw' ? .65 : 1.2));
       });
       const endPointer = event => {
         if (!pointer || (event && event.pointerId !== pointer.id)) return;
@@ -925,13 +1724,13 @@
       dial.addEventListener('pointercancel', endPointer);
       dial.addEventListener('wheel', event => {
         event.preventDefault(); event.stopPropagation();
-        const step = key === 'backlight' || key === 'wind' ? .1 : 15;
+        const step = key === 'backlight' ? .1 : 15;
         applyDial(key, readDial(def.state) + (event.deltaY < 0 ? step : -step));
       }, { passive: false });
       dial.addEventListener('keydown', event => {
         if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
           event.preventDefault();
-          const step = key === 'backlight' || key === 'wind' ? .1 : 15;
+          const step = key === 'backlight' ? .1 : 15;
           applyDial(key, readDial(def.state) + (event.key === 'ArrowRight' ? step : -step));
         } else if (event.key === 'Home' || event.key === '0') {
           event.preventDefault(); applyDial(key, def.wrap ? 0 : 1);
@@ -941,7 +1740,7 @@
         if (suppressClick) { suppressClick = false; return; }
         const now = performance.now();
         if (tapTime && now - tapTime < 320) {
-          clearTimeout(tapTimer); tapTime = 0; applyDial(key, key === 'backlight' || key === 'wind' ? 1 : 0); return;
+          clearTimeout(tapTimer); tapTime = 0; applyDial(key, key === 'backlight' ? 1 : 0); return;
         }
         tapTime = now;
         tapTimer = setTimeout(() => {
@@ -960,12 +1759,22 @@
       syncGizmos(); sendValue('backlight', latestState.backlight);
     });
     find('#gizmo-reset-btn').addEventListener('click', () => {
-      latestState = { turn: 0, light: 0, yaw: 0, backlight: 1, spin: 0, fly: false, wind: [1, 0], toon: { ...TOON_PRESETS.default } };
+      latestState = { gravity_dir: 0, gravity_scale: 1, speed: 1, cloth_slomo: 1, turn: 0, light: 0, yaw: 0, backlight: 1, spin: 0, fly: false, wind: [1, 0, 8, 0.45, 4.2], toon: { ...TOON_PRESETS.default }, lod_triangles: latestState.lod_triangles, lod_particles: latestState.lod_particles };
       syncToon(TOON_PRESETS.default);
+      syncSpeed(1);
+      syncClothSlomo(1);
+      syncViewMode(0);
+      syncConstraintMode(0);
+      syncLod(1);
       syncGizmos();
       if (ready) engine.contentWindow.postMessage({ type: 'cut-command', cmd: 'home' }, location.origin);
     });
     syncToon(TOON_PRESETS.default);
+    syncClothSlomo(1);
+    syncViewMode(0);
+    syncConstraintMode(0);
+    syncLod(1);
+    drawAllSimGraphs();
     syncGizmos();
     // 기술 설명 발표자료 모달 제어(현재 선택 도구에 맞춰 기본 발표자료 자동 선택)
     const docsModal = find('#tech-docs-modal');

@@ -50,9 +50,9 @@ window.MotionTuning = (() => {
     ["bend_max_angle_deg", "Bend Max Angle (°)", 1.0, 180.0, 1.0, 0],
     ["stitch_stiffness", "Stitch Stiffness", 0.00, 1.00, 0.01, 2],
     ["allowed_stitch_distance", "Allowed Stitch Distance (m)", 0.00, 0.50, 0.005, 3],
-    ["local_range_scale", "Local Range Scale", 0.20, 3.00, 0.05, 2],
-    ["local_range_max_cm", "Local Range Max (cm)", -1.0, 100.0, 0.5, 1],
-    ["local_range_stiffness", "Local Range Stiffness", 0.00, 1.00, 0.01, 2],
+    ["reference_pose_scale", "Reference Pose Scale", 0.20, 3.00, 0.05, 2],
+    ["reference_pose_max_cm", "Reference Pose Max (cm)", -1.0, 100.0, 0.5, 1],
+    ["reference_pose_stiffness", "Reference Pose Stiffness", 0.00, 1.00, 0.01, 2],
     ["min_normal_dist", "Min Normal Distance (m)", -0.20, 0.05, 0.005, 3],
     ["max_normal_dist", "Max Normal Distance (m)", 0.00, 0.35, 0.005, 3],
     ["normal_stiffness", "Normal Stiffness", 0.00, 1.00, 0.02, 2],
@@ -121,7 +121,7 @@ window.MotionTuning = (() => {
     max_normal_dist: "use_max_normal_dist",
   };
 
-  const SPRING_CURVE_KEYS = ["standard_curve", "stretch_curve", "bend_curve", "stitch_curve", "local_range_curve"];
+  const SPRING_CURVE_KEYS = ["standard_curve", "stretch_curve", "bend_curve", "stitch_curve", "reference_pose_curve"];
   const DEFAULT_SPRING_CURVE = { root_y: 1.0, mid_x: 0.5, mid_y: 1.0, tip_y: 1.0 };
   const SPRING_CURVE_PRESETS = {
     uniform: { root_y: 1.0, mid_x: 0.5, mid_y: 1.0, tip_y: 1.0 },
@@ -160,12 +160,12 @@ window.MotionTuning = (() => {
   };
 
   const PARAGON_CLOTH_PRESETS = {
-    "Natural":   { stiffness: 0.90, stretch_stiffness: 0.95, bend_stiffness: 0.28, damping: 0.045, local_range_scale: 1.00, particle_friction: 0.40, gravity_scale: 1.00 },
-    "Silky":     { stiffness: 0.72, stretch_stiffness: 0.85, bend_stiffness: 0.10, damping: 0.015, local_range_scale: 1.45, particle_friction: 0.20, gravity_scale: 1.05 },
-    "Free Flow": { stiffness: 0.60, stretch_stiffness: 0.78, bend_stiffness: 0.06, damping: 0.008, local_range_scale: 1.85, particle_friction: 0.12, gravity_scale: 1.00 },
-    "Stiff":     { stiffness: 0.99, stretch_stiffness: 1.00, bend_stiffness: 0.88, damping: 0.220, local_range_scale: 0.35, particle_friction: 0.70, gravity_scale: 0.55 },
-    "Wind Test": { stiffness: 0.80, stretch_stiffness: 0.90, bend_stiffness: 0.16, damping: 0.025, local_range_scale: 1.60, particle_friction: 0.20, gravity_scale: 0.95, wind_strength: 1.80 },
-    "Zero-G":    { stiffness: 0.75, stretch_stiffness: 0.88, bend_stiffness: 0.18, damping: 0.030, local_range_scale: 1.50, particle_friction: 0.20, gravity_scale: 0.00, wind_strength: 0.55 },
+    "Natural":   { stiffness: 0.90, stretch_stiffness: 0.95, bend_stiffness: 0.28, damping: 0.045, reference_pose_scale: 1.00, particle_friction: 0.40, gravity_scale: 1.00 },
+    "Silky":     { stiffness: 0.72, stretch_stiffness: 0.85, bend_stiffness: 0.10, damping: 0.015, reference_pose_scale: 1.45, particle_friction: 0.20, gravity_scale: 1.05 },
+    "Free Flow": { stiffness: 0.60, stretch_stiffness: 0.78, bend_stiffness: 0.06, damping: 0.008, reference_pose_scale: 1.85, particle_friction: 0.12, gravity_scale: 1.00 },
+    "Stiff":     { stiffness: 0.99, stretch_stiffness: 1.00, bend_stiffness: 0.88, damping: 0.220, reference_pose_scale: 0.35, particle_friction: 0.70, gravity_scale: 0.55 },
+    "Wind Test": { stiffness: 0.80, stretch_stiffness: 0.90, bend_stiffness: 0.16, damping: 0.025, reference_pose_scale: 1.60, particle_friction: 0.20, gravity_scale: 0.95, wind_strength: 1.80 },
+    "Zero-G":    { stiffness: 0.75, stretch_stiffness: 0.88, bend_stiffness: 0.18, damping: 0.030, reference_pose_scale: 1.50, particle_friction: 0.20, gravity_scale: 0.00, wind_strength: 0.55 },
   };
 
   const PARAGON_SLIDER_KEYS = new Set(EZ_SLIDERS.map(([key]) => key));
@@ -175,7 +175,7 @@ window.MotionTuning = (() => {
     "enable_stretch",
     "enable_bend",
     "enable_stitch",
-    "enable_local_range",
+    "enable_reference_pose",
   ];
 
   const SPRING_GROUPS = [
@@ -183,7 +183,7 @@ window.MotionTuning = (() => {
     { id: "stretch", short: "Stretch", label: "Stretch Spring", toggleKey: "enable_stretch", curveKey: "stretch_curve", color: "#5caeff", keys: ["stretch_stiffness", "allowed_stretch", "stretch_rigid_factor"], boolKeys: ["stretch_use_substep"] },
     { id: "bend", short: "Bend", label: "Bend Spring", toggleKey: "enable_bend", curveKey: "bend_curve", color: "#ffda47", keys: ["bend_stiffness", "bend_curvature", "bend_flatness", "bend_max_angle_deg"], boolKeys: ["bend_use_substep"] },
     { id: "stitch", short: "Stitch", label: "Stitch Spring", toggleKey: "enable_stitch", curveKey: "stitch_curve", color: "#e879f9", keys: ["stitch_stiffness", "allowed_stitch_distance"], boolKeys: ["stitch_use_substep"] },
-    { id: "local_range", short: "LocalRange", label: "Local Range Spring", toggleKey: "enable_local_range", curveKey: "local_range_curve", color: "#ffa85b", keys: ["local_range_scale", "local_range_max_cm", "local_range_stiffness", "min_normal_dist", "max_normal_dist", "normal_stiffness"], boolKeys: [] },
+    { id: "reference_pose", short: "RefPose", label: "Reference Pose Spring", toggleKey: "enable_reference_pose", curveKey: "reference_pose_curve", color: "#ffa85b", keys: ["reference_pose_scale", "reference_pose_max_cm", "reference_pose_stiffness", "min_normal_dist", "max_normal_dist", "normal_stiffness"], boolKeys: [] },
     { id: "solver", short: "Solver", label: "Solver · Damping · Detail", toggleKey: null, curveKey: null, color: "#8ea5c0", keys: ["damping", "particle_friction", "particle_radius", "world_damp_loc", "world_damp_rot", "radius_scale", "wind_scale", "iterations", "substeps"], boolKeys: [] },
   ];
 
@@ -194,7 +194,7 @@ window.MotionTuning = (() => {
     stretch: "신축·테더 스프링 — 고정 뿌리에서 끝단까지의 최대 늘어남과 강체화 비율을 제어합니다. OFF 시 길이 보정이 비활성화됩니다.",
     bend: "굽힘 스프링 — 4-파티클 힌지의 각도 변화·곡률·평탄화·최대 꺾임 각도를 억제합니다. OFF 시 자유롭게 접힙니다.",
     stitch: "스티치(봉합) 스프링 — btCloth::Spring::SolveStitch 기반 별도 스프링입니다. 패널 경계·심(seam) 간 벌어짐을 방지합니다. OFF 시 봉합 보정이 해제됩니다.",
-    local_range: "로컬 범위 스프링 — 원래 애니메이션 포즈 주변의 최대 이동 반경(scale/cm)과 법선 방향 이탈을 제한합니다. OFF 시 완전히 자유롭게 흔들립니다.",
+    reference_pose: "레퍼런스 포즈 스프링 — 원래 애니메이션 포즈 주변의 최대 이동 반경(scale/cm)과 법선 방향 이탈을 제한합니다. OFF 시 완전히 자유롭게 흔들립니다.",
     solver: "솔버 공통 설정 — 감쇠, 마찰, 충돌 반경, 바람 영향 및 반복 계산 횟수를 제어합니다.",
   };
 
@@ -240,10 +240,10 @@ window.MotionTuning = (() => {
     stitch_stiffness: "별도 SolveStitch 스프링의 봉합 강성(0~1). 인접 패널·심(seam) 경계 파티클이 갈라지지 않게 끌어당깁니다.",
     allowed_stitch_distance: "스티치 봉합을 적용하기 전 허용하는 간격 오차(m, 0~0.5). 이 거리를 초과할 때만 당깁니다.",
     stitch_use_substep: "Stitch(봉합) 스프링 제약을 서브스텝마다 적용해 고속 움직임에서도 경계 벌어짐을 막습니다.",
-    // Local Range Spring
-    local_range_scale: "원래 본 포즈에서 벗어날 수 있는 최대 이동 범위 배율(0.2~3.0). 높일수록 넓게 찰랑거립니다.",
-    local_range_max_cm: "최대 허용 이탈 거리 상한(cm, -1=제한 해제). 0 이상으로 설정하면 Local Range 반경을 이 값으로 클램프합니다.",
-    local_range_stiffness: "원래 본 포즈로 끌어당기는 복원 스프링 강도(0~1). 0이면 자유롭게 흐르고, 높일수록 포즈를 강하게 따라갑니다.",
+    // Reference Pose Spring
+    reference_pose_scale: "원래 레퍼런스 포즈에서 벗어날 수 있는 최대 이동 범위 배율(0.2~3.0). 높일수록 넓게 찰랑거립니다.",
+    reference_pose_max_cm: "최대 허용 이탈 거리 상한(cm, -1=제한 해제). 0 이상으로 설정하면 레퍼런스 포즈 반경을 이 값으로 클램프합니다.",
+    reference_pose_stiffness: "원래 레퍼런스 포즈로 끌어당기는 복원 스프링 강도(0~1). 0이면 자유롭게 흐르고, 높일수록 포즈를 강하게 따라갑니다.",
     min_normal_dist: "표면 법선 안쪽(-) 최소 허용 거리(m). 라벨 클릭으로 ON/OFF 전환하며, 신체 쪽 파고듦을 제한합니다.",
     max_normal_dist: "표면 법선 바깥쪽(+) 최대 허용 거리(m). 라벨 클릭으로 ON/OFF 전환하며, 과도하게 뜨는 현상을 막습니다.",
     normal_stiffness: "Min/Max Normal Distance 경계를 벗어났을 때 밀어내는 법선 방향 보정 강성(0~1).",
@@ -1542,14 +1542,14 @@ window.MotionTuning = (() => {
         const [min, max] = ranges.get(key);
         target[key] = Math.max(min, Math.min(max, Number(value)));
       }
-      if (target.local_range_scale !== undefined && patch.travel_scale === undefined && target.travel_scale !== undefined) {
-        target.travel_scale = target.local_range_scale;
-      } else if (patch.travel_scale !== undefined && patch.local_range_scale === undefined && target.travel_scale !== undefined) {
-        target.local_range_scale = target.travel_scale;
+      if (target.reference_pose_scale !== undefined && patch.travel_scale === undefined && target.travel_scale !== undefined) {
+        target.travel_scale = target.reference_pose_scale;
+      } else if (patch.travel_scale !== undefined && patch.reference_pose_scale === undefined && target.travel_scale !== undefined) {
+        target.reference_pose_scale = target.travel_scale;
       }
     }
     function defaults(profile) {
-      const range = Number(profile.defaults.local_range_scale ?? profile.defaults.travel_scale ?? 1.0);
+      const range = Number(profile.defaults.reference_pose_scale ?? profile.defaults.local_range_scale ?? profile.defaults.travel_scale ?? 1.0);
       profile.params = {
         ...profile.defaults,
         lateral_stiffness: Number(profile.defaults.lateral_stiffness ?? 1.0),
@@ -1571,10 +1571,10 @@ window.MotionTuning = (() => {
         use_max_normal_dist: Boolean(profile.defaults.use_max_normal_dist ?? false),
         max_normal_dist: Number(profile.defaults.max_normal_dist ?? 0.25),
         normal_stiffness: Number(profile.defaults.normal_stiffness ?? 1.0),
-        local_range_max_cm: Number(profile.defaults.local_range_max_cm ?? -1.0),
+        reference_pose_max_cm: Number(profile.defaults.reference_pose_max_cm ?? profile.defaults.local_range_max_cm ?? -1.0),
         iterations: Number(profile.defaults.iterations ?? 3),
         substeps: Number(profile.defaults.substeps ?? 1),
-        local_range_scale: range,
+        reference_pose_scale: range,
         travel_scale: range,
         wind_scale: Number(profile.defaults.wind_scale ?? 1.0),
         enabled: profile.defaults.enabled !== false,
@@ -1582,7 +1582,7 @@ window.MotionTuning = (() => {
         enable_stretch: profile.defaults.enable_stretch !== false,
         enable_bend: profile.defaults.enable_bend !== false,
         enable_stitch: Boolean(profile.defaults.enable_stitch ?? false),
-        enable_local_range: profile.defaults.enable_local_range !== false,
+        enable_reference_pose: (profile.defaults.enable_reference_pose ?? profile.defaults.enable_local_range) !== false,
         pin_mode: Number(profile.defaults.pin_mode ?? 0),
         fixed_vertex_alpha: Number(profile.defaults.fixed_vertex_alpha ?? 10),
         top_pin_band: Number(profile.defaults.top_pin_band ?? 0.10),
@@ -1620,8 +1620,18 @@ window.MotionTuning = (() => {
           snap.ez_params.stitch_stiffness = Number(snap.ez_params.solve_stitch);
           if (snap.ez_params.enable_stitch === undefined) snap.ez_params.enable_stitch = Number(snap.ez_params.solve_stitch) > 0.001;
         }
-        if (snap.ez_params.distance_max_cm !== undefined && snap.ez_params.local_range_max_cm === undefined) {
-          snap.ez_params.local_range_max_cm = Number(snap.ez_params.distance_max_cm);
+        if (snap.ez_params.distance_max_cm !== undefined && snap.ez_params.reference_pose_max_cm === undefined) {
+          snap.ez_params.reference_pose_max_cm = Number(snap.ez_params.distance_max_cm);
+        }
+        for (const [oldK, newK] of [
+          ["local_range_scale", "reference_pose_scale"],
+          ["local_range_max_cm", "reference_pose_max_cm"],
+          ["local_range_stiffness", "reference_pose_stiffness"],
+          ["enable_local_range", "enable_reference_pose"],
+        ]) {
+          if (snap.ez_params[oldK] !== undefined && snap.ez_params[newK] === undefined) {
+            snap.ez_params[newK] = snap.ez_params[oldK];
+          }
         }
         clampKnown(profile.params, snap.ez_params, paramKeys);
         clampKnown(profile.wind, snap.wind, windKeys);
@@ -1787,20 +1797,20 @@ window.MotionTuning = (() => {
       }
       delete active.part_params[partId];
       if (partId === "main") {
-        const range = Number(active.defaults.local_range_scale ?? active.defaults.travel_scale ?? 1.0);
+        const range = Number(active.defaults.reference_pose_scale ?? active.defaults.local_range_scale ?? active.defaults.travel_scale ?? 1.0);
         Object.assign(active.params, {
           stiffness: active.defaults.stiffness,
           stretch_stiffness: active.defaults.stretch_stiffness,
           bend_stiffness: active.defaults.bend_stiffness,
           damping: active.defaults.damping,
           particle_friction: active.defaults.particle_friction,
-          local_range_scale: range,
+          reference_pose_scale: range,
           travel_scale: range,
           wind_scale: 1.0,
           enable_standard: true,
           enable_stretch: true,
           enable_bend: true,
-          enable_local_range: true,
+          enable_reference_pose: true,
         });
       }
       active.revision++;
@@ -1825,12 +1835,12 @@ window.MotionTuning = (() => {
       const revision = ++profile.revision;
       let where = "";
       try {
-        const range = Number(profile.params.local_range_scale ?? profile.params.travel_scale ?? 1.0);
+        const range = Number(profile.params.reference_pose_scale ?? profile.params.travel_scale ?? 1.0);
         const payload = {
           version: 2,
           active_char: profile.id,
           saved_at: new Date().toISOString(),
-          ez_params: { ...profile.params, local_range_scale: range, travel_scale: range },
+          ez_params: { ...profile.params, reference_pose_scale: range, travel_scale: range },
           wind: { ...profile.wind },
           part_params: structuredClone(profile.part_params || {}),
           selected_part: profile.selected_part || "all",

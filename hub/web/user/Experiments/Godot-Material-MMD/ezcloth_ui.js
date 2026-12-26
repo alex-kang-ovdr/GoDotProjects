@@ -64,8 +64,8 @@
       ],
       rootBones: [],
       partOffsets: {
-        hair: { stiffness: 0.85, bend_stiffness: 0.20, damping: 0.036, local_range_scale: 1.15, wind_scale: 1.05 },
-        skirt: { stiffness: 0.88, bend_stiffness: 0.18, damping: 0.032, local_range_scale: 1.30, wind_scale: 1.25 },
+        hair: { stiffness: 0.85, bend_stiffness: 0.20, damping: 0.036, reference_pose_scale: 1.15, wind_scale: 1.05 },
+        skirt: { stiffness: 0.88, bend_stiffness: 0.18, damping: 0.032, reference_pose_scale: 1.30, wind_scale: 1.25 },
       },
     },
     hayakawa: {
@@ -77,8 +77,8 @@
       ],
       rootBones: [],
       partOffsets: {
-        hair: { stiffness: 0.85, bend_stiffness: 0.20, damping: 0.036, local_range_scale: 1.15, wind_scale: 1.05 },
-        skirt: { stiffness: 0.88, bend_stiffness: 0.18, damping: 0.032, local_range_scale: 1.30, wind_scale: 1.25 },
+        hair: { stiffness: 0.85, bend_stiffness: 0.20, damping: 0.036, reference_pose_scale: 1.15, wind_scale: 1.05 },
+        skirt: { stiffness: 0.88, bend_stiffness: 0.18, damping: 0.032, reference_pose_scale: 1.30, wind_scale: 1.25 },
       },
     },
     firefly: {
@@ -91,9 +91,9 @@
       ],
       rootBones: [],
       partOffsets: {
-        hair: { stiffness: 0.85, bend_stiffness: 0.18, damping: 0.034, local_range_scale: 1.20, wind_scale: 1.10 },
-        skirt: { stiffness: 0.87, bend_stiffness: 0.18, damping: 0.034, local_range_scale: 1.30, wind_scale: 1.25 },
-        wing: { stiffness: 0.91, bend_stiffness: 0.26, damping: 0.042, local_range_scale: 1.10, wind_scale: 1.20 },
+        hair: { stiffness: 0.85, bend_stiffness: 0.18, damping: 0.034, reference_pose_scale: 1.20, wind_scale: 1.10 },
+        skirt: { stiffness: 0.87, bend_stiffness: 0.18, damping: 0.034, reference_pose_scale: 1.30, wind_scale: 1.25 },
+        wing: { stiffness: 0.91, bend_stiffness: 0.26, damping: 0.042, reference_pose_scale: 1.10, wind_scale: 1.20 },
       },
     },
     ellen_campus: {
@@ -105,8 +105,8 @@
       ],
       rootBones: [],
       partOffsets: {
-        hair: { stiffness: 0.87, bend_stiffness: 0.24, damping: 0.036, local_range_scale: 1.05, wind_scale: 0.95 },
-        skirt: { stiffness: 0.89, bend_stiffness: 0.30, damping: 0.048, local_range_scale: 1.15, wind_scale: 1.05 },
+        hair: { stiffness: 0.87, bend_stiffness: 0.24, damping: 0.036, reference_pose_scale: 1.05, wind_scale: 0.95 },
+        skirt: { stiffness: 0.89, bend_stiffness: 0.30, damping: 0.048, reference_pose_scale: 1.15, wind_scale: 1.05 },
       },
     },
     kiana_hof: {
@@ -119,8 +119,8 @@
       ],
       rootBones: [],
       partOffsets: {
-        hair: { stiffness: 0.82, bend_stiffness: 0.16, damping: 0.030, local_range_scale: 1.32, wind_scale: 1.20 },
-        skirt: { stiffness: 0.90, bend_stiffness: 0.24, damping: 0.042, local_range_scale: 1.22, wind_scale: 1.10 },
+        hair: { stiffness: 0.82, bend_stiffness: 0.16, damping: 0.030, reference_pose_scale: 1.32, wind_scale: 1.20 },
+        skirt: { stiffness: 0.90, bend_stiffness: 0.24, damping: 0.042, reference_pose_scale: 1.22, wind_scale: 1.10 },
       },
     },
     bronya: {
@@ -131,7 +131,7 @@
       ],
       rootBones: [],
       partOffsets: {
-        hair: { stiffness: 0.88, bend_stiffness: 0.32, damping: 0.042, local_range_scale: 1.00, wind_scale: 0.90 },
+        hair: { stiffness: 0.88, bend_stiffness: 0.32, damping: 0.042, reference_pose_scale: 1.00, wind_scale: 0.90 },
       },
     },
     kiana: {
@@ -142,7 +142,7 @@
       ],
       rootBones: [],
       partOffsets: {
-        hair: { stiffness: 0.84, bend_stiffness: 0.18, damping: 0.034, local_range_scale: 1.22, wind_scale: 1.12 },
+        hair: { stiffness: 0.84, bend_stiffness: 0.18, damping: 0.034, reference_pose_scale: 1.22, wind_scale: 1.12 },
       },
     },
     mei: {
@@ -153,7 +153,7 @@
       ],
       rootBones: [],
       partOffsets: {
-        hair: { stiffness: 0.79, bend_stiffness: 0.14, damping: 0.026, local_range_scale: 1.38, wind_scale: 1.22 },
+        hair: { stiffness: 0.79, bend_stiffness: 0.14, damping: 0.026, reference_pose_scale: 1.38, wind_scale: 1.22 },
       },
     },
     theresa: {
@@ -164,7 +164,7 @@
       ],
       rootBones: [],
       partOffsets: {
-        hair: { stiffness: 0.86, bend_stiffness: 0.22, damping: 0.036, local_range_scale: 1.14, wind_scale: 1.02 },
+        hair: { stiffness: 0.86, bend_stiffness: 0.22, damping: 0.036, reference_pose_scale: 1.14, wind_scale: 1.02 },
       },
     },
     himeko: {
@@ -175,7 +175,7 @@
       ],
       rootBones: [],
       partOffsets: {
-        hair: { stiffness: 0.82, bend_stiffness: 0.16, damping: 0.030, local_range_scale: 1.26, wind_scale: 1.12 },
+        hair: { stiffness: 0.82, bend_stiffness: 0.16, damping: 0.030, reference_pose_scale: 1.26, wind_scale: 1.12 },
       },
     },
     nocturne: {
@@ -188,9 +188,9 @@
       ],
       rootBones: [],
       partOffsets: {
-        hair: { stiffness: 0.84, bend_stiffness: 0.18, damping: 0.034, local_range_scale: 1.22, wind_scale: 1.08 },
-        skirt: { stiffness: 0.90, bend_stiffness: 0.24, damping: 0.042, local_range_scale: 1.22, wind_scale: 1.10 },
-        cape: { stiffness: 0.90, bend_stiffness: 0.34, damping: 0.060, local_range_scale: 1.10, wind_scale: 0.90 },
+        hair: { stiffness: 0.84, bend_stiffness: 0.18, damping: 0.034, reference_pose_scale: 1.22, wind_scale: 1.08 },
+        skirt: { stiffness: 0.90, bend_stiffness: 0.24, damping: 0.042, reference_pose_scale: 1.22, wind_scale: 1.10 },
+        cape: { stiffness: 0.90, bend_stiffness: 0.34, damping: 0.060, reference_pose_scale: 1.10, wind_scale: 0.90 },
       },
     },
     camellya: {
@@ -202,8 +202,8 @@
       ],
       rootBones: [],
       partOffsets: {
-        hair: { stiffness: 0.84, bend_stiffness: 0.18, damping: 0.032, local_range_scale: 1.24, wind_scale: 1.12 },
-        skirt: { stiffness: 0.88, bend_stiffness: 0.20, damping: 0.034, local_range_scale: 1.28, wind_scale: 1.20 },
+        hair: { stiffness: 0.84, bend_stiffness: 0.18, damping: 0.032, reference_pose_scale: 1.24, wind_scale: 1.12 },
+        skirt: { stiffness: 0.88, bend_stiffness: 0.20, damping: 0.034, reference_pose_scale: 1.28, wind_scale: 1.20 },
       },
     },
     nanally: {
@@ -215,8 +215,8 @@
       ],
       rootBones: [],
       partOffsets: {
-        hair: { stiffness: 0.84, bend_stiffness: 0.18, damping: 0.034, local_range_scale: 1.22, wind_scale: 1.10 },
-        skirt: { stiffness: 0.89, bend_stiffness: 0.24, damping: 0.040, local_range_scale: 1.22, wind_scale: 1.12 },
+        hair: { stiffness: 0.84, bend_stiffness: 0.18, damping: 0.034, reference_pose_scale: 1.22, wind_scale: 1.10 },
+        skirt: { stiffness: 0.89, bend_stiffness: 0.24, damping: 0.040, reference_pose_scale: 1.22, wind_scale: 1.12 },
       },
     },
     chitose: {
@@ -228,8 +228,8 @@
       ],
       rootBones: [],
       partOffsets: {
-        hair: { stiffness: 0.83, bend_stiffness: 0.17, damping: 0.032, local_range_scale: 1.26, wind_scale: 1.14 },
-        skirt: { stiffness: 0.89, bend_stiffness: 0.26, damping: 0.042, local_range_scale: 1.20, wind_scale: 1.10 },
+        hair: { stiffness: 0.83, bend_stiffness: 0.17, damping: 0.032, reference_pose_scale: 1.26, wind_scale: 1.14 },
+        skirt: { stiffness: 0.89, bend_stiffness: 0.26, damping: 0.042, reference_pose_scale: 1.20, wind_scale: 1.10 },
       },
     },
     avywenna: {
@@ -241,8 +241,8 @@
       ],
       rootBones: [],
       partOffsets: {
-        hair: { stiffness: 0.86, bend_stiffness: 0.22, damping: 0.036, local_range_scale: 1.12, wind_scale: 1.00 },
-        skirt: { stiffness: 0.89, bend_stiffness: 0.24, damping: 0.040, local_range_scale: 1.22, wind_scale: 1.12 },
+        hair: { stiffness: 0.86, bend_stiffness: 0.22, damping: 0.036, reference_pose_scale: 1.12, wind_scale: 1.00 },
+        skirt: { stiffness: 0.89, bend_stiffness: 0.24, damping: 0.040, reference_pose_scale: 1.22, wind_scale: 1.12 },
       },
     },
     tololo: {
@@ -254,8 +254,8 @@
       ],
       rootBones: [],
       partOffsets: {
-        hair: { stiffness: 0.82, bend_stiffness: 0.16, damping: 0.030, local_range_scale: 1.28, wind_scale: 1.15 },
-        skirt: { stiffness: 0.90, bend_stiffness: 0.28, damping: 0.044, local_range_scale: 1.18, wind_scale: 1.08 },
+        hair: { stiffness: 0.82, bend_stiffness: 0.16, damping: 0.030, reference_pose_scale: 1.28, wind_scale: 1.15 },
+        skirt: { stiffness: 0.90, bend_stiffness: 0.28, damping: 0.044, reference_pose_scale: 1.18, wind_scale: 1.08 },
       },
     },
   };
@@ -276,9 +276,9 @@
       bend_max_angle_deg: 120,
       stitch_stiffness: 0.65,
       allowed_stitch_distance: 0.02,
-      local_range_scale: 1.00,
-      local_range_max_cm: -1.0,
-      local_range_stiffness: 0.25,
+      reference_pose_scale: 1.00,
+      reference_pose_max_cm: -1.0,
+      reference_pose_stiffness: 0.25,
       min_normal_dist: -0.04,
       max_normal_dist: 0.08,
       normal_stiffness: 0.60,
@@ -297,7 +297,7 @@
       enable_stretch: true,
       enable_bend: true,
       enable_stitch: true,
-      enable_local_range: true,
+      enable_reference_pose: true,
     };
     for (const s of SPRING_BOOL_SPECS) out[s.key] = Boolean(s.def);
     for (const s of BUILD_SETUP_SPECS) out[s.key] = s.def;
@@ -328,8 +328,8 @@
     const fin = id.startsWith("fin");
     const reach = { bangs: .6, curl: 1.25, frontcloth: 2.6, chestcloth: 1.1, tail: 11, finup: 3.8, findown: 2.3 };
     return {
-      stiffness: .96, local_range_stiffness: .85, bend_stiffness: shaft ? .72 : .62, damping: .095,
-      local_range_scale: 1, local_range_max_cm: reach[id] ?? .95, enable_local_range: true,
+      stiffness: .96, reference_pose_stiffness: .85, bend_stiffness: shaft ? .72 : .62, damping: .095,
+      reference_pose_scale: 1, reference_pose_max_cm: reach[id] ?? .95, enable_reference_pose: true,
       use_min_normal_dist: !shaft && !fin, min_normal_dist: 0, normal_stiffness: 1,
       wind_scale: shaft ? .65 : fin ? .68 : .42, limit_angle: shaft ? 26 : 18,
       world_damp_loc: .85, world_damp_rot: .85, particle_radius: .2,
@@ -354,8 +354,8 @@
           ],
       rootBones: [],
       partOffsets: {
-        hair: { stiffness: 0.84, bend_stiffness: 0.18, damping: 0.032, local_range_scale: 1.24, wind_scale: 1.12 },
-        skirt: { stiffness: 0.88, bend_stiffness: 0.22, damping: 0.036, local_range_scale: 1.24, wind_scale: 1.15 },
+        hair: { stiffness: 0.84, bend_stiffness: 0.18, damping: 0.032, reference_pose_scale: 1.24, wind_scale: 1.12 },
+        skirt: { stiffness: 0.88, bend_stiffness: 0.22, damping: 0.036, reference_pose_scale: 1.24, wind_scale: 1.15 },
       },
     };
   }
@@ -370,7 +370,7 @@
   }
 
   const ROOT_RANGE_ID = "mmd-root-range";
-  const RANGE_KEY = "local_range_stiffness";
+  const RANGE_KEY = "reference_pose_stiffness";
   const LONG_HAIR = new Set(["furina", "kiana_hof", "firefly", "hayakawa", "kiana", "mei", "camellya", "nanally", "chitose", "tololo"]);
 
   // A chain retains its structural constraints all the way to the tip.
@@ -386,7 +386,7 @@
           setStatus("MMD Fit 적용에 그래프 한 칸이 필요합니다.");
           return false;
         }
-        graph = { id: ROOT_RANGE_ID, name: "Distance · 뿌리 고정" };
+        graph = { id: ROOT_RANGE_ID, name: "레퍼런스 포즈 · 뿌리 고정" };
         p.customGraphs.push(graph);
       }
       graph.curve = sanitizeCurve({ y_min: 0, y_max: 1, points: [
@@ -400,7 +400,7 @@
           setStatus("형태 유지 그래프를 추가할 공간이 필요합니다.");
           return false;
         }
-        graph = { id: DETAIL_RANGE_ID, name: "Distance · 형태 유지" };
+        graph = { id: DETAIL_RANGE_ID, name: "레퍼런스 포즈 · 형태 유지" };
         p.customGraphs.push(graph);
       }
       graph.curve = sanitizeCurve({ y_min: 0, y_max: 1, points: [
@@ -413,8 +413,8 @@
       const garment = pid === "skirt";
       const train = pid === "tail" && p.slug === "kiana_hof";
       const tuning = pid === "cape"
-        ? { damping: 0.075, bend_stiffness: 0.72, local_range_scale: 1.00,
-            local_range_max_cm: 0.65, local_range_stiffness: 0.85, wind_scale: 0.50,
+        ? { damping: 0.075, bend_stiffness: 0.72, reference_pose_scale: 1.00,
+            reference_pose_max_cm: 0.65, reference_pose_stiffness: 0.85, wind_scale: 0.50,
             use_min_normal_dist: true, min_normal_dist: 0, use_max_normal_dist: true,
             max_normal_dist: 0.03, normal_stiffness: 1, world_damp_loc: 0.85,
             world_damp_rot: 0.85, particle_radius: 0.2, limit_angle: 18 }
@@ -423,9 +423,9 @@
             world_damp_rot: 0.72, wind_scale: pid === "wing" ? 0.72 : pid === "tail" ? 0.8 : 1.04,
             limit_angle: train ? 75 : 68 }
         : garment
-          ? { damping: 0.052, bend_stiffness: 0.25, local_range_stiffness: 0.055,
+          ? { damping: 0.052, bend_stiffness: 0.25, reference_pose_stiffness: 0.055,
               wind_scale: 1.15, iterations: 4, particle_radius: p.slug === "hayakawa" ? 1.3 : 0.9 }
-          : { damping: 0.05, local_range_stiffness: 0.14, wind_scale: 1.25, limit_angle: 62 };
+          : { damping: 0.05, reference_pose_stiffness: 0.14, wind_scale: 1.25, limit_angle: 62 };
       part.params = { ...base, ...offsets, ...tuning, ...detailTuning(p.slug, pid) };
       part.alphaCurve = sanitizeBaseCurve(DEFAULT_PARAGON_ALPHA_CURVE);
       part.rangeGraphId = DETAIL_PARTS[p.slug]?.[pid] ? DETAIL_RANGE_ID : ROOT_RANGE_ID;
@@ -2422,7 +2422,19 @@
           p.parts[pid].rangeGraphId = data.parts[pid].rangeGraphId;
           if (typeof data.parts[pid].enabled === "boolean") p.parts[pid].enabled = data.parts[pid].enabled;
           if (data.parts[pid].params && typeof data.parts[pid].params === "object") {
-            Object.assign(p.parts[pid].params, data.parts[pid].params);
+            const migrated = { ...data.parts[pid].params };
+            for (const [oldK, newK] of [
+              ["local_range_scale", "reference_pose_scale"],
+              ["local_range_max_cm", "reference_pose_max_cm"],
+              ["local_range_stiffness", "reference_pose_stiffness"],
+              ["enable_local_range", "enable_reference_pose"],
+            ]) {
+              if (migrated[oldK] !== undefined && migrated[newK] === undefined) {
+                migrated[newK] = migrated[oldK];
+              }
+              delete migrated[oldK];
+            }
+            Object.assign(p.parts[pid].params, migrated);
           }
           if (data.parts[pid].alphaCurve) {
             p.parts[pid].alphaCurve = sanitizeBaseCurve(data.parts[pid].alphaCurve);
@@ -2442,8 +2454,18 @@
       }
       if (Number.isFinite(Number(data.nextGraphSeq))) p.nextGraphSeq = Math.max(1, Number(data.nextGraphSeq));
       if (data.propCurveAssign && typeof data.propCurveAssign === "object") {
+        const pca = { ...data.propCurveAssign };
+        if (typeof pca.local_range_stiffness === "string" && typeof pca.reference_pose_stiffness !== "string") {
+          pca.reference_pose_stiffness = pca.local_range_stiffness;
+        }
+        if (typeof pca.local_range_scale === "string" && typeof pca.reference_pose_scale !== "string") {
+          pca.reference_pose_scale = pca.local_range_scale;
+        }
+        if (typeof pca.local_range_max_cm === "string" && typeof pca.reference_pose_max_cm !== "string") {
+          pca.reference_pose_max_cm = pca.local_range_max_cm;
+        }
         for (const k of SPRING_PROP_KEYS) {
-          if (typeof data.propCurveAssign[k] === "string") p.propCurveAssign[k] = data.propCurveAssign[k];
+          if (typeof pca[k] === "string") p.propCurveAssign[k] = pca[k];
         }
       }
       restoreRangeGraphs(p, createCharacterProfile(p.slug, p.displayName));

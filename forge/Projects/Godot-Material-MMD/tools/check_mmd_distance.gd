@@ -38,14 +38,14 @@ func _run() -> void:
 		sim.step(1.0 / 60.0)
 		for pid in sim._parts:
 			var part: Dictionary = sim._parts[pid]
-			var active: PackedInt32Array = part.spring_settings.local_range_active
+			var active: PackedInt32Array = part.spring_settings.reference_pose_active
 			var invalid := 0
 			var movable := 0
 			var deepest := 0.0
 			for i in part.depth_t.size():
 				var depth := float(part.depth_t[i])
 				var enabled := active.has(i)
-				if enabled != (part.spring_settings.local_range[i].z > 0.0) or (depth >= 0.32 and enabled):
+				if enabled != (part.spring_settings.reference_pose[i].z > 0.0) or (depth >= 0.32 and enabled):
 					invalid += 1
 				if enabled:
 					deepest = maxf(deepest, depth)

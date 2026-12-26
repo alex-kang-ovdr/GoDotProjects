@@ -99,12 +99,16 @@
     },
   };
 
-  const actions = ['shino', 'vita', 'vivi', 'suit', 'hair', 'cut', 'pull', 'water', 'press', 'camera', 'fringe', 'tie', 'home', 'full', 'motion', 'collider'];
+  const actions = ['shino', 'vita', 'vivi', 'suit', 'hair', 'cut', 'pull', 'water', 'press', 'camera', 'fringe', 'tie', 'home', 'full', 'motion', 'collider', 'view_mode', 'constraint_mode', 'lod'];
   addEventListener('message', e => {
     if (e.origin !== location.origin || e.source !== parent || e.data?.type !== 'cut-command') return;
     const { cmd, value } = e.data;
+    if (cmd === 'wind_params' && Array.isArray(value) && value.length === 5 && value.every(Number.isFinite)) {
+      if (queue.at(-1)?.[0] === cmd) queue.pop();
+      enqueue([cmd, value]);
+    }
     if (actions.includes(cmd)) enqueue([cmd]);
-    if (['turn', 'spin', 'yaw', 'light', 'azimuth', 'strength', 'backlight', 'fly'].includes(cmd) && Number.isFinite(value)) {
+    if (['gravity_dir', 'gravity_scale', 'speed', 'cloth_slomo', 'turn', 'spin', 'yaw', 'light', 'azimuth', 'strength', 'backlight', 'fly'].includes(cmd) && Number.isFinite(value)) {
       enqueue([cmd, value]);
     }
     const TOON_MAX = { outline: 3, ink: 3, cel: 3, halftone: 3, face_normal: 3, face_sss: 2, hair_gloss: 2, rim: 2 };
@@ -123,6 +127,15 @@
         }
       }
       enqueue(['toon_preset', clean]);
+    }
+    if (cmd === 'ez_curve_set' && value && typeof value === 'object') {
+      if (queue.at(-1)?.[0] === cmd && queue.at(-1)?.[1]?.graph === value.graph && queue.at(-1)?.[1]?.part === value.part) {
+        queue.pop();
+      }
+      enqueue([cmd, value]);
+    }
+    if ((cmd === 'ez_curve_select' || cmd === 'ez_curve_reset') && value && typeof value === 'object') {
+      enqueue([cmd, value]);
     }
     if (cmd === 'fly') document.querySelector('canvas')?.focus({ preventScroll: true });
   });

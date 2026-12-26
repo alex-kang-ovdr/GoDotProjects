@@ -249,14 +249,14 @@
       ],
     },
     {
-      id: "local_range",
-      short: "LocalRange",
-      label: "Local Range Spring",
+      id: "reference_pose",
+      short: "RefPose",
+      label: "Reference Pose Spring",
       color: "#ffa85b",
       items: [
         {
-          key: "local_range_scale",
-          label: "Local Range Scale",
+          key: "reference_pose_scale",
+          label: "Reference Pose Scale",
           candidates: [
             ["동심원 확장 링", `<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="6.3" stroke-dasharray="2.5 2"/><circle cx="12" cy="12" r="9.3" opacity=".55"/>`],
             ["방사형 스케일 벡터", `<circle cx="12" cy="12" r="2.2"/><path d="M12 3.5V7M10 5.5l2-2 2 2M12 20.5V17M10 18.5l2 2 2-2M3.5 12H7M5.5 10l-2 2 2 2M20.5 12H17M18.5 10l2 2-2 2"/>`],
@@ -266,8 +266,8 @@
           ],
         },
         {
-          key: "local_range_max_cm",
-          label: "Local Range Max (cm)",
+          key: "reference_pose_max_cm",
+          label: "Reference Pose Max (cm)",
           candidates: [
             ["경계 원+반경선", `<circle cx="12" cy="12" r="8.8" stroke-dasharray="2.5 2"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><path d="M12 12h8.2M17.5 9.8l2.5 2.2-2.5 2.2"/>`],
             ["외벽 정지 화살표", `<circle cx="10" cy="12" r="7.5"/><path d="M10 12h7.2M14.8 9.6l2.4 2.4-2.4 2.4"/><path d="M20.5 6v12" stroke-width="2.1"/>`],
@@ -277,8 +277,8 @@
           ],
         },
         {
-          key: "local_range_stiffness",
-          label: "Local Range Stiffness",
+          key: "reference_pose_stiffness",
+          label: "Reference Pose Stiffness",
           candidates: [
             ["복원 스프링 앵커", `<circle cx="7" cy="12" r="2.6" fill="currentColor" fill-opacity=".35"/><circle cx="18.2" cy="12" r="2"/><path d="M9.6 12h1.2l1.1-3 1.6 6 1.6-6 1.1 3"/>`],
             ["중심 복귀 화살표", `<circle cx="12" cy="12" r="2.2"/><path d="M4 4l4.5 4.5M8.5 5.5v3h-3M20 4l-4.5 4.5M15.5 5.5v3h3M4 20l4.5-4.5M8.5 18.5v-3h-3M20 20l-4.5-4.5M15.5 18.5v-3h3"/>`],

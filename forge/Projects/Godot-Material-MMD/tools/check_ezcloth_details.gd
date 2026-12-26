@@ -37,7 +37,7 @@ func _run() -> void:
 			checks[key] = {"peak":0.0,"inward":0.0,"root":0.0,"wind":0.0,"baseline":[]}
 			for preset in profiles[slug].values():
 				var item: Dictionary = preset.parts[key]
-				var curve: Array = item.paramCurves.get("local_range_stiffness", {}).get("points", [])
+				var curve: Array = item.paramCurves.get("reference_pose_stiffness", {}).get("points", [])
 				if curve.size() < 3 or not (curve[0].y > curve[-1].y and curve[-1].y > 0):
 					failures += 1
 		if checks.is_empty() or cfg.parts.size() != spec.parts.size():
@@ -72,7 +72,7 @@ func _run() -> void:
 							check.inward = maxf(check.inward, -offset.dot((delta.basis * normal).normalized()))
 		for key in checks:
 			var q: Dictionary = checks[key]
-			var cap := float(cfg.parts[key].params.local_range_max_cm) * .01
+			var cap := float(cfg.parts[key].params.reference_pose_max_cm) * .01
 			var ok: bool = q.root < .0001 and q.inward < .0001 and q.peak <= cap + .0001 and q.wind > .00001
 			print("%s/%s peak_mm=%.3f wind_delta_mm=%.3f inward_mm=%.4f root_mm=%.4f ok=%s" % [slug,key,q.peak*1000,q.wind*1000,q.inward*1000,q.root*1000,ok])
 			if not ok:

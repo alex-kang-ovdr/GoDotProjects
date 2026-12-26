@@ -544,34 +544,28 @@ func _prune_and_spawn_debris(pid: String, ci: int, cut_row: int, world_origin: V
 		arr[Mesh.ARRAY_INDEX] = kept
 		var am := mi.mesh as ArrayMesh
 		if am != null and surf_idx < am.get_surface_count():
-			var prev_mat := am.surface_get_material(surf_idx)
-			# Replace surface while keeping other surfaces intact
-			var all_arrs: Array = []
-			var all_fmts: Array = []
-			var all_mats: Array = []
+			var ovs: Array[Material] = []
 			for k in am.get_surface_count():
+				ovs.append(mi.get_surface_override_material(k))
+			var new_am := ArrayMesh.new()
+			new_am.custom_aabb = am.custom_aabb
+			for k in am.get_surface_count():
+				var a := am.surface_get_arrays(k)
+				var fmt := am.surface_get_format(k)
+				var sm := am.surface_get_material(k)
 				if k == surf_idx:
-					all_arrs.append(arr)
-					all_fmts.append(int(sd["fmt"]))
-					all_mats.append(prev_mat)
-				else:
-					all_arrs.append(am.surface_get_arrays(k))
-					all_fmts.append(am.surface_get_format(k))
-					all_mats.append(am.surface_get_material(k))
-			am.clear_surfaces()
-			for k in all_arrs.size():
-				if (all_arrs[k][Mesh.ARRAY_INDEX] as PackedInt32Array).size() >= 3:
-					am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, all_arrs[k], [], {}, all_fmts[k])
-					if all_mats[k] != null:
-						am.surface_set_material(am.get_surface_count() - 1, all_mats[k])
-				else:
-					# Keep valid degenerate triangle to avoid shifting surface indices
-					var dummy: Array = (all_arrs[k] as Array).duplicate()
-					var di := PackedInt32Array([0, 0, 0])
-					dummy[Mesh.ARRAY_INDEX] = di
-					am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, dummy, [], {}, all_fmts[k])
-					if all_mats[k] != null:
-						am.surface_set_material(am.get_surface_count() - 1, all_mats[k])
+					a = arr
+					fmt = int(sd["fmt"])
+					if kept.size() < 3:
+						a = arr.duplicate()
+						a[Mesh.ARRAY_INDEX] = PackedInt32Array([0, 0, 0])
+				new_am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a, [], {}, fmt)
+				if sm != null:
+					new_am.surface_set_material(k, sm)
+			mi.mesh = new_am
+			for k in ovs.size():
+				if ovs[k] != null:
+					mi.set_surface_override_material(k, ovs[k])
 		_spawn_debris_chunk(sd, removed_idxs, world_origin)
 
 
@@ -1101,3 +1095,82 @@ func reset_all() -> void:
 		ez_sim.reset_cuts()
 		ez_sim.clear_pull()
 		ez_sim.clear_wetness()
+
+
+func sync_mesh_lod() -> void:
+	## Refresh cached surface indices after ModelLod swaps triangle index buffers,
+	## and reapply any active EzCloth hair/skirt cuts cleanly.
+	for cs: Dictionary in _cloth_surfaces:
+		var mi: MeshInstance3D = cs["mi"]
+		var si := int(cs["surf"])
+		if is_instance_valid(mi) and mi.mesh != null and si < mi.mesh.get_surface_count():
+			var arr := mi.mesh.surface_get_arrays(si)
+			if arr.size() > Mesh.ARRAY_INDEX and arr[Mesh.ARRAY_INDEX] is PackedInt32Array:
+				cs["indices"] = (arr[Mesh.ARRAY_INDEX] as PackedInt32Array).duplicate()
+
+	if ez_sim == null:
+		return
+	var touched_meshes := {}
+	for sd: Dictionary in _cut_surfaces:
+		var mi: MeshInstance3D = sd["mi"]
+		var si := int(sd["surf"])
+		if not is_instance_valid(mi) or mi.mesh == null or si >= mi.mesh.get_surface_count():
+			continue
+		var arr := mi.mesh.surface_get_arrays(si)
+		var idxs: PackedInt32Array = arr[Mesh.ARRAY_INDEX] if arr[Mesh.ARRAY_INDEX] is PackedInt32Array else PackedInt32Array()
+		sd["arr"] = arr
+		sd["fmt"] = mi.mesh.surface_get_format(si)
+		sd["orig_indices"] = idxs.duplicate()
+		var op: Array[String] = sd["owners_part"]
+		var oc: PackedInt32Array = sd["owners_chain"]
+		var orow: PackedInt32Array = sd["owners_row"]
+		var kept := PackedInt32Array()
+		var pruned := false
+		for t in range(0, idxs.size() - 2, 3):
+			var ia := idxs[t]
+			var ib := idxs[t + 1]
+			var ic := idxs[t + 2]
+			var drop := false
+			for vi in [ia, ib, ic]:
+				var cut_r: int = ez_sim.get_chain_cut_row(op[vi], oc[vi]) if oc[vi] >= 0 else -1
+				if cut_r >= 0 and orow[vi] >= maxi(0, cut_r - 1):
+					drop = true
+					break
+			if drop:
+				pruned = true
+			else:
+				kept.append(ia)
+				kept.append(ib)
+				kept.append(ic)
+		sd["active_indices"] = kept
+		if pruned:
+			if not touched_meshes.has(mi):
+				touched_meshes[mi] = {}
+			(touched_meshes[mi] as Dictionary)[si] = sd
+
+	for mi in touched_meshes.keys():
+		var src_am := (mi as MeshInstance3D).mesh as ArrayMesh
+		if src_am == null:
+			continue
+		var ovs: Array[Material] = []
+		for k in src_am.get_surface_count():
+			ovs.append((mi as MeshInstance3D).get_surface_override_material(k))
+		var new_am := ArrayMesh.new()
+		new_am.custom_aabb = src_am.custom_aabb
+		var sd_map: Dictionary = touched_meshes[mi]
+		for k in src_am.get_surface_count():
+			var a := src_am.surface_get_arrays(k)
+			var fmt := src_am.surface_get_format(k)
+			var sm := src_am.surface_get_material(k)
+			if sd_map.has(k):
+				var sd: Dictionary = sd_map[k]
+				a = (sd["arr"] as Array).duplicate()
+				var kept: PackedInt32Array = sd["active_indices"]
+				a[Mesh.ARRAY_INDEX] = kept if kept.size() >= 3 else PackedInt32Array([0, 0, 0])
+			new_am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a, [], {}, fmt)
+			if sm != null:
+				new_am.surface_set_material(k, sm)
+		(mi as MeshInstance3D).mesh = new_am
+		for k in ovs.size():
+			if ovs[k] != null:
+				(mi as MeshInstance3D).set_surface_override_material(k, ovs[k])

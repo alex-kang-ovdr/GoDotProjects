@@ -65,15 +65,15 @@ func _run() -> void:
 				var constrained := _run_case(model, spec, collision, gravity, 0, false)
 				if not constrained.is_empty():
 					var release_effect := _max_position_delta(original.back(), constrained.back())
-					_check(release_effect >= MIN_RELEASE_EFFECT_M, "Local Range release did not affect the settled cloth")
-					print("local_range_release_effect_mm=%.6f" % (release_effect * 1000))
+					_check(release_effect >= MIN_RELEASE_EFFECT_M, "Reference Pose release did not affect the settled cloth")
+					print("reference_pose_release_effect_mm=%.6f" % (release_effect * 1000))
 	turntable.free()
 	print("EZCLOTH_WIND_CHECK failures=", _failures)
 	quit(0 if _failures == 0 else 1)
 
 
 func _run_case(model: Node3D, spec: Dictionary, collision: bool, gravity: float, yaw: int, release_range := true) -> Array[Dictionary]:
-	var label := "collision=%s gravity=%.0f yaw=%d local_range_released=%s" % [collision, gravity, yaw, release_range]
+	var label := "collision=%s gravity=%.0f yaw=%d reference_pose_released=%s" % [collision, gravity, yaw, release_range]
 	var sim := Solver.new()
 	root.add_child(sim)
 	if not sim.setup(model, spec):
@@ -88,7 +88,7 @@ func _run_case(model: Node3D, spec: Dictionary, collision: bool, gravity: float,
 
 	var cfg := {"enabled": true, "motionMode": "static", "wind": {"strength": 0.0}, "gravityScale": gravity, "parts": {}}
 	for key: String in spec.parts:
-		cfg.parts[key] = {"alphaCurve": INITIAL_CURVE, "params": {"enable_local_range": true}}
+		cfg.parts[key] = {"alphaCurve": INITIAL_CURVE, "params": {"enable_reference_pose": true}}
 	sim.apply_config(cfg)
 	sim.simulate_to_time(0.5)
 
@@ -109,14 +109,14 @@ func _run_case(model: Node3D, spec: Dictionary, collision: bool, gravity: float,
 	var before_release := _positions(sim)
 	if release_range:
 		for key: String in cfg.parts:
-			cfg.parts[key].params.enable_local_range = false
+			cfg.parts[key].params.enable_reference_pose = false
 		sim.apply_config(cfg)
 		_check(_max_position_delta(before_release, _positions(sim)) <= NO_FORCE_TOLERANCE_M,
-			"Local Range toggle moved particles before stepping for " + label)
+			"Reference Pose toggle moved particles before stepping for " + label)
 		for key: String in sim._parts:
 			var part: Dictionary = sim._parts[key]
-			_check(not part.params.enable_local_range, "Local Range stayed enabled on " + key + " for " + label)
-			_check(part.prev == part.pos, "Local Range toggle retained velocity on " + key + " for " + label)
+			_check(not part.params.enable_reference_pose, "Reference Pose stayed enabled on " + key + " for " + label)
+			_check(part.prev == part.pos, "Reference Pose toggle retained velocity on " + key + " for " + label)
 
 	var trajectory: Array[Dictionary] = [before_release]
 	var peak_step := 0.0
@@ -144,7 +144,7 @@ func _run_case(model: Node3D, spec: Dictionary, collision: bool, gravity: float,
 		for i in positions.size():
 			final_offset = maxf(final_offset, positions[i].distance_to(targets[i]))
 	_check(is_equal_approx(sim._clock, 0.5 + STEP * (RECOVERY_STEPS + 1)), "Unexpected simulation duration for " + label)
-	_check(peak_step <= MAX_STEP_M, "Local Range release exceeded motion bounds for " + label)
+	_check(peak_step <= MAX_STEP_M, "Reference Pose release exceeded motion bounds for " + label)
 	print(label, " peak_tether_excess_mm=", peak_tether_excess * 1000)
 	_check(peak_tether_excess <= TETHER_SOLVE_TOLERANCE_M, "Cloth exceeded anchor length for " + label)
 	if gravity == 0.0 and not collision:
@@ -152,7 +152,7 @@ func _run_case(model: Node3D, spec: Dictionary, collision: bool, gravity: float,
 		for frame: Dictionary in trajectory:
 			drift = maxf(drift, _max_position_delta(before_release, frame))
 		_check(drift <= NO_FORCE_TOLERANCE_M and final_offset <= NO_FORCE_TOLERANCE_M,
-			"Cloth drifted without forces after the Local Range release for " + label)
+			"Cloth drifted without forces after the Reference Pose release for " + label)
 		print("%s unforced_drift_mm=%.6f" % [label, drift * 1000])
 	elif gravity > 0.0:
 		_check(final_offset > 0.001, "No gravity response for " + label)

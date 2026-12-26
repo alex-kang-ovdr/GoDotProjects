@@ -222,10 +222,10 @@ func _run() -> void:
 		var stats := sim.get_stats()
 		var ok: bool = int(stats.totalBones) == int(spec.totalPlantedBones) and stats.collidersTotal == 14
 		ok = _check_collider_space(sim, model, skel, spec) and ok
-		# No curve, no wind and no Local Range must still retain every authored root.
+		# No curve, no wind and no Reference Pose must still retain every authored root.
 		var free_parts := {}
 		for id in sim._parts:
-			free_parts[id] = {"alphaCurve": {}, "params": {"enable_local_range": false}}
+			free_parts[id] = {"alphaCurve": {}, "params": {"enable_reference_pose": false}}
 		sim.apply_config({"enabled": true, "motionMode": "static", "parts": free_parts, "wind": {"strength": 0.0}})
 		sim.simulate_to_time(0.75)
 		for id in sim._parts:

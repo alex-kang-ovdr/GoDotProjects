@@ -57,16 +57,39 @@ VRM_BODY_BONE_MAP = {
     "Hips": "J_Bip_C_Hips",
     "Spine": "J_Bip_C_Spine",
     "Chest": "J_Bip_C_Chest",
+    "UpperChest": "J_Bip_C_UpperChest",
     "Neck": "J_Bip_C_Neck",
     "Head": "J_Bip_C_Head",
+    "L_Eye": "J_Adj_L_FaceEye",
+    "R_Eye": "J_Adj_R_FaceEye",
     "L_Shoulder": "J_Bip_L_Shoulder",
     "L_UpperArm": "J_Bip_L_UpperArm",
     "L_LowerArm": "J_Bip_L_LowerArm",
     "L_Hand": "J_Bip_L_Hand",
+    "L_Thumb1": "J_Bip_L_Thumb1",
+    "L_Thumb2": "J_Bip_L_Thumb2",
+    "L_Index1": "J_Bip_L_Index1",
+    "L_Index2": "J_Bip_L_Index2",
+    "L_Middle1": "J_Bip_L_Middle1",
+    "L_Middle2": "J_Bip_L_Middle2",
+    "L_Ring1": "J_Bip_L_Ring1",
+    "L_Ring2": "J_Bip_L_Ring2",
+    "L_Little1": "J_Bip_L_Little1",
+    "L_Little2": "J_Bip_L_Little2",
     "R_Shoulder": "J_Bip_R_Shoulder",
     "R_UpperArm": "J_Bip_R_UpperArm",
     "R_LowerArm": "J_Bip_R_LowerArm",
     "R_Hand": "J_Bip_R_Hand",
+    "R_Thumb1": "J_Bip_R_Thumb1",
+    "R_Thumb2": "J_Bip_R_Thumb2",
+    "R_Index1": "J_Bip_R_Index1",
+    "R_Index2": "J_Bip_R_Index2",
+    "R_Middle1": "J_Bip_R_Middle1",
+    "R_Middle2": "J_Bip_R_Middle2",
+    "R_Ring1": "J_Bip_R_Ring1",
+    "R_Ring2": "J_Bip_R_Ring2",
+    "R_Little1": "J_Bip_R_Little1",
+    "R_Little2": "J_Bip_R_Little2",
     "L_UpperLeg": "J_Bip_L_UpperLeg",
     "L_LowerLeg": "J_Bip_L_LowerLeg",
     "L_Foot": "J_Bip_L_Foot",
@@ -726,87 +749,583 @@ def blender_worker(slug: str) -> None:
         if bname not in arm.data.bones:
             print(f"WARN {slug}: missing bone {canon} -> {bname}")
 
-    # Collect active hair and skirt chains (exclude _end tip markers; store their heads as chain tips!)
-    def build_chain_records(raw_chains: list[list[str]], anchor_pos: Vector, is_skirt: bool) -> list[dict]:
-        records = []
+    # Collect original hair & skirt chains, snapshot vertex weights & skirt BVH BEFORE editing bones
+    from mathutils.bvhtree import BVHTree
+
+    def _catmull_rom_resample(ctrl: list[Vector], n_segs: int) -> list[Vector]:
+        if len(ctrl) < 2:
+            return ctrl[:]
+        if len(ctrl) == 2:
+            return [ctrl[0].lerp(ctrl[1], i / n_segs) for i in range(n_segs + 1)]
+        ext = [ctrl[0] + (ctrl[0] - ctrl[1])] + list(ctrl) + [ctrl[-1] + (ctrl[-1] - ctrl[-2])]
+        dense: list[Vector] = [ctrl[0].copy()]
+        steps_per = 12
+        for i in range(len(ctrl) - 1):
+            p0, p1, p2, p3 = ext[i], ext[i + 1], ext[i + 2], ext[i + 3]
+            for s in range(1, steps_per + 1):
+                t = s / steps_per
+                t2 = t * t
+                t3 = t2 * t
+                pt = 0.5 * (
+                    (2.0 * p1)
+                    + (-p0 + p2) * t
+                    + (2.0 * p0 - 5.0 * p1 + 4.0 * p2 - p3) * t2
+                    + (-p0 + 3.0 * p1 - 3.0 * p2 + p3) * t3
+                )
+                dense.append(pt)
+        cum = [0.0]
+        for i in range(1, len(dense)):
+            cum.append(cum[-1] + (dense[i] - dense[i - 1]).length)
+        total = cum[-1]
+        if total < 1e-5:
+            return [ctrl[0].lerp(ctrl[-1], i / n_segs) for i in range(n_segs + 1)]
+        out: list[Vector] = [ctrl[0].copy()]
+        di = 0
+        for k in range(1, n_segs):
+            target = total * (k / n_segs)
+            while di + 1 < len(cum) - 1 and cum[di + 1] < target:
+                di += 1
+            denom = max(1e-8, cum[di + 1] - cum[di])
+            u = (target - cum[di]) / denom
+            out.append(dense[di].lerp(dense[di + 1], u))
+        out.append(ctrl[-1].copy())
+        return out
+
+    def _build_raw_chain_info(raw_chains: list[list[str]]) -> list[dict]:
+        items = []
         for raw_ch in raw_chains:
             active_names = []
-            tip_pos = None
-            for idx, bname in enumerate(raw_ch):
+            end_names = []
+            end_head = None
+            for bname in raw_ch:
                 b = arm.data.bones.get(bname)
                 if b is None:
                     continue
-                is_end = bname.endswith("_end") or (idx == len(raw_ch) - 1 and len(raw_ch) >= 2 and len(b.children) == 0 and b.length < 0.025 and is_skirt is False)
                 if bname.endswith("_end"):
-                    tip_pos = (arm.matrix_world @ b.head_local).copy()
+                    end_names.append(bname)
+                    if end_head is None:
+                        end_head = (arm.matrix_world @ b.head_local).copy()
                     break
                 active_names.append(bname)
             if not active_names:
                 continue
-            # Ensure we have at least 1 active bone and a non-degenerate tip position
-            last_b = arm.data.bones[active_names[-1]]
-            if tip_pos is None:
-                tip_pos = (arm.matrix_world @ last_b.tail_local).copy()
-            root_pos = (arm.matrix_world @ arm.data.bones[active_names[0]].head_local).copy()
-            if (tip_pos - root_pos).length < 0.01:
-                tip_pos = root_pos + Vector((0, 0, -0.06))
-            # Godot XZ azimuth around anchor_pos (x_g = x_bl, z_g = -y_bl)
-            dx = root_pos.x - anchor_pos.x
-            dz = (-root_pos.y) - (-anchor_pos.y)
-            az = math.atan2(dx, dz)
-            records.append({
+            parent_b = arm.data.bones[active_names[0]].parent
+            items.append({
                 "orig_bones": active_names,
-                "tip_world": tip_pos,
-                "root_world": root_pos,
-                "azimuth": az,
+                "end_names": end_names,
+                "end_head": end_head,
+                "parent_name": parent_b.name if parent_b else "J_Bip_C_Head",
             })
-        records.sort(key=lambda r: r["azimuth"])
-        return records
+        return items
 
     hips_bone = arm.data.bones["J_Bip_C_Hips"]
-    hips_world = arm.matrix_world @ hips_bone.head_local
-    hair_recs = build_chain_records(chains_info["hair"], head_world, is_skirt=False)
-    skirt_recs = build_chain_records(chains_info["skirt"], hips_world, is_skirt=True)
+    hips_world = (arm.matrix_world @ hips_bone.head_local).copy()
+    hair_raw = _build_raw_chain_info(chains_info["hair"])
+    skirt_raw = _build_raw_chain_info(chains_info["skirt"])
 
-    # Rename active bones in Blender (automatically updates vertex group names on all meshes!)
-    # Record world heads/tips before rename/edit.
-    def collect_bone_points(rec: dict) -> list[Vector]:
-        pts = [(arm.matrix_world @ arm.data.bones[bn].head_local).copy() for bn in rec["orig_bones"]]
-        pts.append(rec["tip_world"].copy())
-        return pts
+    # Snapshot original vertex weights for each hair chain & the whole skirt
+    hair_bone_to_ci: dict[str, int] = {}
+    for ci, rec in enumerate(hair_raw):
+        for bn in rec["orig_bones"]:
+            hair_bone_to_ci[bn] = ci
+    old_skirt_names: set[str] = set()
+    for rec in skirt_raw:
+        old_skirt_names.update(rec["orig_bones"])
+    # Also include any leftover skirt bone matching J_Sec_*_Skirt* (non-_end)
+    for b in arm.data.bones:
+        if "skirt" in b.name.lower() and not b.name.endswith("_end"):
+            old_skirt_names.add(b.name)
 
-    for rec in hair_recs:
-        rec["pts"] = collect_bone_points(rec)
-    for rec in skirt_recs:
-        rec["pts"] = collect_bone_points(rec)
+    hair_owned: list[list[tuple[object, int, float, Vector]]] = [[] for _ in hair_raw]
+    hair_tip_owned: list[list[Vector]] = [[] for _ in hair_raw]
+    skirt_owned: list[tuple[object, int, float, Vector]] = []
+    skirt_bvh_verts: list[Vector] = []
+    skirt_bvh_polys: list[tuple[int, ...]] = []
+    old_hair_names = set(hair_bone_to_ci.keys())
 
-    # Normalize skirt chains so all columns share the exact same bone count (required by _rebuild_shared_grid)
-    skirt_bone_counts = {len(r["orig_bones"]) for r in skirt_recs}
-    if len(skirt_bone_counts) != 1 and skirt_recs:
-        min_bc = min(skirt_bone_counts)
-        for r in skirt_recs:
-            r["orig_bones"] = r["orig_bones"][:min_bc]
-            r["pts"] = collect_bone_points(r)
+    for obj in meshes:
+        mw = obj.matrix_world
+        vg_names = {vg.index: vg.name for vg in obj.vertex_groups}
+        mesh_skirt_vset = set()
+        for v in obj.data.vertices:
+            wv = mw @ v.co
+            ci_weights: dict[int, float] = {}
+            last_ci_w: dict[int, float] = {}
+            sk_w = 0.0
+            for g in v.groups:
+                gn = vg_names.get(g.group)
+                if not gn or g.weight <= 1e-4:
+                    continue
+                if gn in hair_bone_to_ci:
+                    ci = hair_bone_to_ci[gn]
+                    ci_weights[ci] = ci_weights.get(ci, 0.0) + g.weight
+                    if gn == hair_raw[ci]["orig_bones"][-1]:
+                        last_ci_w[ci] = last_ci_w.get(ci, 0.0) + g.weight
+                elif gn in old_skirt_names:
+                    sk_w += g.weight
+            for ci, wt in ci_weights.items():
+                if wt > 0.01:
+                    hair_owned[ci].append((obj, v.index, wt, wv))
+                    if last_ci_w.get(ci, 0.0) > 0.05:
+                        hair_tip_owned[ci].append(wv)
+            if sk_w > 0.02:
+                skirt_owned.append((obj, v.index, sk_w, wv))
+                mesh_skirt_vset.add(v.index)
+        if mesh_skirt_vset:
+            base_v = len(skirt_bvh_verts)
+            for v in obj.data.vertices:
+                skirt_bvh_verts.append(mw @ v.co)
+            for p in obj.data.polygons:
+                if any(vi in mesh_skirt_vset for vi in p.vertices):
+                    skirt_bvh_polys.append(tuple(base_v + vi for vi in p.vertices))
 
-    # Rename hair bones -> EzHair_{ci:02d}_{ri:02d}
+    # Build hair chain records with true tip direction (fixing inverted leaf tails) & Catmull-Rom densification
+    hair_recs: list[dict] = []
+    for ci, rec in enumerate(hair_raw):
+        orig_bones = rec["orig_bones"]
+        raw_pts = [(arm.matrix_world @ arm.data.bones[bn].head_local).copy() for bn in orig_bones]
+        owned_pts = [x[3] for x in hair_owned[ci]]
+        tip_pts = hair_tip_owned[ci] or owned_pts
+        if len(raw_pts) >= 2:
+            t_dir = (raw_pts[-1] - raw_pts[-2]).normalized()
+        elif owned_pts:
+            mean_v = sum((p - raw_pts[-1] for p in owned_pts), Vector((0, 0, 0))) / len(owned_pts)
+            t_dir = mean_v.normalized() if mean_v.length > 1e-4 else Vector((0.0, 0.0, -1.0))
+        else:
+            t_dir = Vector((0.0, 0.0, -1.0))
+
+        end_head = rec["end_head"]
+        use_end = False
+        if end_head is not None:
+            dv = end_head - raw_pts[-1]
+            if dv.length > 0.008 and dv.normalized().dot(t_dir) > 0.25:
+                use_end = True
+        if use_end:
+            tip_pos = end_head.copy()
+        else:
+            projs = [(p - raw_pts[-1]).dot(t_dir) for p in tip_pts]
+            projs = [x for x in projs if x > 0.002]
+            if projs:
+                ext = float(np.clip(np.percentile(projs, 95), 0.025, 0.085))
+            else:
+                ext = 0.045
+            tip_pos = raw_pts[-1] + t_dir * ext
+
+        ctrl_pts = raw_pts + [tip_pos]
+        total_len = sum((ctrl_pts[i + 1] - ctrl_pts[i]).length for i in range(len(ctrl_pts) - 1))
+        n_bones = max(5, min(10, int(round(total_len / 0.025))))
+        pts = _catmull_rom_resample(ctrl_pts, n_bones)
+        assert (pts[-1] - pts[-2]).normalized().dot(t_dir) > 0.1 or total_len < 0.03, f"Hair tip flip on {slug} chain {ci}"
+
+        dx = pts[0].x - head_world.x
+        dz = (-pts[0].y) - (-head_world.y)
+        az = math.atan2(dx, dz)
+
+        # Parallel-transported orthonormal ribbon & bone frames along pts[0..n_bones]
+        # Eliminates Blender default EditBone roll flips (40°-115° twist jumps) on curved hair/bob strands.
+        x_segs: list[Vector] = []
+        z_segs: list[Vector] = []
+        t_segs: list[Vector] = []
+        for k in range(n_bones):
+            tk = pts[k + 1] - pts[k]
+            tk = tk.normalized() if tk.length > 1e-6 else Vector((0.0, 0.0, -1.0))
+            t_segs.append(tk)
+        out0 = Vector((pts[0].x - head_world.x, pts[0].y - head_world.y, 0.0))
+        if out0.length < 1e-4:
+            out0 = Vector((0.0, -1.0, 0.0))
+        out0.normalize()
+        t0 = t_segs[0]
+        z0 = out0 - t0 * out0.dot(t0)
+        if z0.length < 1e-4:
+            fb = Vector((0.0, -1.0, 0.0)) if abs(t0.y) < 0.9 else Vector((1.0, 0.0, 0.0))
+            z0 = fb - t0 * fb.dot(t0)
+        z0.normalize()
+        x0 = t0.cross(z0)
+        if x0.length < 1e-6:
+            x0 = Vector((1.0, 0.0, 0.0))
+        x0.normalize()
+        x_segs.append(x0)
+        z_segs.append(z0)
+        for k in range(1, n_bones):
+            q_pt = t_segs[k - 1].rotation_difference(t_segs[k])
+            zk = q_pt @ z_segs[k - 1]
+            zk = zk - t_segs[k] * zk.dot(t_segs[k])
+            if zk.length < 1e-5:
+                zk = z_segs[k - 1] - t_segs[k] * z_segs[k - 1].dot(t_segs[k])
+            if zk.length < 1e-5:
+                fb = Vector((0.0, -1.0, 0.0)) if abs(t_segs[k].y) < 0.9 else Vector((1.0, 0.0, 0.0))
+                zk = fb - t_segs[k] * fb.dot(t_segs[k])
+            zk.normalize()
+            xk = t_segs[k].cross(zk).normalized()
+            x_segs.append(xk)
+            z_segs.append(zk)
+
+        row_sides: list[Vector] = [x_segs[0].copy()]
+        for ri in range(1, n_bones):
+            avg_x = x_segs[ri - 1] + x_segs[ri]
+            if avg_x.length < 1e-5:
+                avg_x = x_segs[ri].copy()
+            else:
+                avg_x.normalize()
+            row_sides.append(avg_x)
+        row_sides.append(x_segs[-1].copy())
+
+        side = row_sides[0]
+        if owned_pts:
+            center_p = pts[0].dot(side)
+            spreads = [abs(p.dot(side) - center_p) for p in owned_pts]
+            half_w_base = float(np.clip(np.percentile(spreads, 85), 0.010, 0.026))
+        else:
+            half_w_base = 0.014
+
+        hair_recs.append({
+            "orig_bones": orig_bones,
+            "end_names": rec["end_names"],
+            "parent_name": rec["parent_name"],
+            "owned": hair_owned[ci],
+            "pts": pts,
+            "side": side,
+            "row_sides": row_sides,
+            "z_segs": z_segs,
+            "half_w_base": half_w_base,
+            "n_bones": n_bones,
+            "azimuth": az,
+        })
+    hair_recs.sort(key=lambda r: r["azimuth"])
+
+    # Assign final renamed EzHair_{ci:02d}_{ri:02d} names
     for ci, rec in enumerate(hair_recs):
-        new_names = []
-        for ri, old_bn in enumerate(rec["orig_bones"]):
-            new_bn = f"EzHair_{ci:02d}_{ri:02d}"
-            b = arm.data.bones[old_bn]
-            b.name = new_bn
-            new_names.append(new_bn)
-        rec["bones"] = new_names
+        rec["bones"] = [f"EzHair_{ci:02d}_{ri:02d}" for ri in range(rec["n_bones"])]
 
-    # Rename skirt bones -> EzSkirt_{ci:02d}_{ri:02d}
-    for ci, rec in enumerate(skirt_recs):
-        new_names = []
-        for ri, old_bn in enumerate(rec["orig_bones"]):
-            new_bn = f"EzSkirt_{ci:02d}_{ri:02d}"
-            b = arm.data.bones[old_bn]
-            b.name = new_bn
-            new_names.append(new_bn)
-        rec["bones"] = new_names
+    # Build closed-ring Skirt 16 cols x 5 bones (6 rows) projected onto actual skirt BVH surface
+    skirt_part_spec = None
+    skirt_cols_bones: list[list[str]] = []
+    skirt_bone_pts: list[list[Vector]] = []
+    skirt_z_top_cols: list[float] = []
+    skirt_z_bot_cols: list[float] = []
+    skirt_rail_pts: list[list[Vector]] = []
+    skirt_t_row = [0.0, 0.23, 0.44, 0.64, 0.83, 1.0]
+    skirt_n_cols = 16
+    skirt_n_bones = 5
+    skirt_n_rows = 6
+    if skirt_raw and skirt_owned and skirt_bvh_polys:
+        skirt_bvh = BVHTree.FromPolygons(skirt_bvh_verts, skirt_bvh_polys)
+        s_pts_world = [x[3] for x in skirt_owned]
+        all_r = [math.hypot(p.x - hips_world.x, p.y - hips_world.y) for p in s_pts_world]
+        med_r = float(np.median(all_r)) if all_r else 0.16
+
+        def _ang_diff(a: float, b: float) -> float:
+            d = (a - b + math.pi) % (2.0 * math.pi) - math.pi
+            return d
+
+        def _sector_zs(az_c: float, half_win: float) -> tuple[float, float]:
+            zs = [
+                p.z for p in s_pts_world
+                if abs(_ang_diff(math.atan2(p.x - hips_world.x, -(p.y - hips_world.y)), az_c)) <= half_win
+            ]
+            if len(zs) < 4:
+                zs = [p.z for p in s_pts_world]
+            return float(np.percentile(zs, 90)), float(np.percentile(zs, 3))
+
+        # Clamp waist top below chest/belly bleed while covering actual pleated waist cleanly
+        all_zt_med = float(np.median([_sector_zs(-math.pi + (k / skirt_n_cols) * 2.0 * math.pi, (2.0 * math.pi / skirt_n_cols) * 1.15)[0] for k in range(skirt_n_cols)]))
+        raw_zt = []
+        raw_zb = []
+        rail_azs = [-math.pi + (k / skirt_n_cols) * 2.0 * math.pi for k in range(skirt_n_cols)]
+        for az_k in rail_azs:
+            zt, zb = _sector_zs(az_k, (2.0 * math.pi / skirt_n_cols) * 1.15)
+            # Keep waist line consistent across pleats (avoid random apron/belt outliers spiking up)
+            zt = min(zt, all_zt_med + 0.025)
+            if zt - zb < 0.08:
+                zt = zb + 0.10
+            raw_zt.append(zt)
+            raw_zb.append(zb)
+        # Circular 3-tap smoothing on top & hem bounds
+        zt_sm = [0.25 * raw_zt[(i - 1) % skirt_n_cols] + 0.5 * raw_zt[i] + 0.25 * raw_zt[(i + 1) % skirt_n_cols] for i in range(skirt_n_cols)]
+        zb_sm = [0.25 * raw_zb[(i - 1) % skirt_n_cols] + 0.5 * raw_zb[i] + 0.25 * raw_zb[(i + 1) % skirt_n_cols] for i in range(skirt_n_cols)]
+
+        # Project rail vertices outward onto skirt_bvh along radial direction at each row height
+        radii_grid = [[med_r] * skirt_n_rows for _ in range(skirt_n_cols)]
+        z_grid = [[0.0] * skirt_n_rows for _ in range(skirt_n_cols)]
+        for ci in range(skirt_n_cols):
+            az_k = rail_azs[ci]
+            dir_bl = Vector((math.sin(az_k), -math.cos(az_k), 0.0))
+            for ri in range(skirt_n_rows):
+                z = zt_sm[ci] * (1.0 - skirt_t_row[ri]) + zb_sm[ci] * skirt_t_row[ri]
+                z_grid[ci][ri] = z
+                origin = Vector((hips_world.x, hips_world.y, z))
+                # Raycast outward; if pleats sit at grazing angles, test small ±0.01m z band
+                best_r = None
+                for dz_try in (0.0, 0.008, -0.008):
+                    o_try = Vector((hips_world.x, hips_world.y, z + dz_try))
+                    hit_loc, _hn, _hi, hit_d = skirt_bvh.ray_cast(o_try, dir_bl, 0.45)
+                    if hit_loc is not None and 0.08 <= hit_d <= 0.36:
+                        best_r = hit_d if best_r is None else max(best_r, hit_d)
+                if best_r is None:
+                    # Fallback: percentile 80 radius of nearby skirt vertices at this height band
+                    band_rs = [
+                        math.hypot(p.x - hips_world.x, p.y - hips_world.y)
+                        for p in s_pts_world
+                        if abs(_ang_diff(math.atan2(p.x - hips_world.x, -(p.y - hips_world.y)), az_k)) <= (2.0 * math.pi / skirt_n_cols) * 1.25
+                        and abs(p.z - z) <= 0.045
+                    ]
+                    best_r = float(np.percentile(band_rs, 75)) if band_rs else med_r
+                radii_grid[ci][ri] = float(np.clip(best_r, 0.095, 0.34))
+
+        # 2 light circular Laplacian passes on radius per row for smooth silhouette (keeps hem fitted!)
+        for _ in range(2):
+            nxt_r = [row[:] for row in radii_grid]
+            for ri in range(skirt_n_rows):
+                for ci in range(skirt_n_cols):
+                    rp = radii_grid[(ci - 1) % skirt_n_cols][ri]
+                    rc = radii_grid[ci][ri]
+                    rn = radii_grid[(ci + 1) % skirt_n_cols][ri]
+                    nxt_r[ci][ri] = max(rc * 0.92, 0.25 * rp + 0.5 * rc + 0.25 * rn)
+            radii_grid = nxt_r
+
+        skirt_rail_pts = []
+        for ci in range(skirt_n_cols):
+            az_k = rail_azs[ci]
+            dir_bl = Vector((math.sin(az_k), -math.cos(az_k), 0.0))
+            col_pts = []
+            for ri in range(skirt_n_rows):
+                p = Vector((hips_world.x, hips_world.y, z_grid[ci][ri])) + dir_bl * radii_grid[ci][ri]
+                col_pts.append(p)
+            skirt_rail_pts.append(col_pts)
+
+        # Compute column bone polylines (exact midpoint of shared rails -> 0.000mm offset!)
+        for ci in range(skirt_n_cols):
+            nc = (ci + 1) % skirt_n_cols
+            b_pts = [(skirt_rail_pts[ci][ri] + skirt_rail_pts[nc][ri]) * 0.5 for ri in range(skirt_n_rows)]
+            skirt_bone_pts.append(b_pts)
+            skirt_cols_bones.append([f"EzSkirt_{ci:02d}_{ri:02d}" for ri in range(skirt_n_bones)])
+            skirt_z_top_cols.append((zt_sm[ci] + zt_sm[nc]) * 0.5)
+            skirt_z_bot_cols.append((zb_sm[ci] + zb_sm[nc]) * 0.5)
+
+    # Rebuild Armature bones cleanly in EDIT mode (only hair/skirt chains; body/bust/sleeve untouched!)
+    old_remove_names = set(old_hair_names) | set(old_skirt_names)
+    for rec in hair_recs:
+        old_remove_names.update(rec["end_names"])
+    for rec in skirt_raw:
+        old_remove_names.update(rec["end_names"])
+
+    bpy.ops.object.select_all(action="DESELECT")
+    arm.select_set(True)
+    bpy.context.view_layer.objects.active = arm
+    bpy.ops.object.mode_set(mode="EDIT")
+    ebones = arm.data.edit_bones
+    for bname in list(old_remove_names):
+        eb = ebones.get(bname)
+        if eb is not None:
+            ebones.remove(eb)
+    # Remove any orphaned _end bones whose parent was deleted
+    for eb in list(ebones):
+        if eb.name.endswith("_end") and ("hairjoint" in eb.name.lower() or "skirt" in eb.name.lower()):
+            ebones.remove(eb)
+
+    arm_inv = arm.matrix_world.inverted()
+    arm_inv_rot = arm_inv.to_3x3()
+    for ci, rec in enumerate(hair_recs):
+        pts = rec["pts"]
+        z_segs = rec["z_segs"]
+        parent_eb = ebones.get(rec["parent_name"]) or ebones.get("J_Bip_C_Head")
+        prev_eb = parent_eb
+        for ri, bn in enumerate(rec["bones"]):
+            eb = ebones.new(bn)
+            eb.head = arm_inv @ pts[ri]
+            eb.tail = arm_inv @ pts[ri + 1]
+            eb.align_roll((arm_inv_rot @ z_segs[ri]).normalized())
+            eb.parent = prev_eb
+            eb.use_connect = ri > 0
+            eb.use_deform = True
+            prev_eb = eb
+
+    for ci in range(len(skirt_cols_bones)):
+        b_pts = skirt_bone_pts[ci]
+        nc = (ci + 1) % skirt_n_cols
+        prev_eb = ebones.get("J_Bip_C_Hips")
+        for ri, bn in enumerate(skirt_cols_bones[ci]):
+            eb = ebones.new(bn)
+            eb.head = arm_inv @ b_pts[ri]
+            eb.tail = arm_inv @ b_pts[ri + 1]
+            x_col = skirt_rail_pts[nc][ri] - skirt_rail_pts[ci][ri]
+            t_col = b_pts[ri + 1] - b_pts[ri]
+            z_col = x_col.cross(t_col)
+            if z_col.length > 1e-6:
+                z_col.normalize()
+                out_xy = Vector((b_pts[ri].x - hips_world.x, b_pts[ri].y - hips_world.y, 0.0))
+                if out_xy.length > 1e-5 and z_col.dot(out_xy) < 0.0:
+                    z_col = -z_col
+                eb.align_roll((arm_inv_rot @ z_col).normalized())
+            eb.parent = prev_eb
+            eb.use_connect = ri > 0
+            eb.use_deform = True
+            prev_eb = eb
+
+    bpy.ops.object.mode_set(mode="OBJECT")
+    bpy.context.view_layer.update()
+
+    # Re-skin hair & skirt render vertices cleanly onto the new dense EzHair_* / EzSkirt_* bones
+    all_new_hair_bones = [bn for rec in hair_recs for bn in rec["bones"]]
+    all_new_skirt_bones = [bn for col in skirt_cols_bones for bn in col]
+
+    def _project_chain_u(pt: Vector, pts: list[Vector]) -> float:
+        best_d2 = 1e9
+        best_u = 0.0
+        for s in range(len(pts) - 1):
+            a, b = pts[s], pts[s + 1]
+            ab = b - a
+            l2 = ab.length_squared
+            t = 0.0 if l2 < 1e-10 else max(0.0, min(1.0, (pt - a).dot(ab) / l2))
+            q = a + ab * t
+            d2 = (pt - q).length_squared
+            if d2 < best_d2:
+                best_d2 = d2
+                best_u = float(s) + t
+        return best_u
+
+    # Pre-read non-cloth weights and rebuild mesh vertex groups cleanly
+    for obj in meshes:
+        old_vg_names = {vg.index: vg.name for vg in obj.vertex_groups}
+        # Map per vertex: preserved weights + new hair/skirt weights
+        add_weights: dict[int, dict[str, float]] = {}
+        drop_verts_groups: set[int] = set()
+
+        for rec in hair_recs:
+            pts = rec["pts"]
+            bns = rec["bones"]
+            nb = len(bns)
+            for ow_obj, vi, wt, wv in rec["owned"]:
+                if ow_obj is not obj:
+                    continue
+                u = _project_chain_u(wv, pts)
+                # Smooth blend centered around bone midpoint u_mid = ri + 0.5
+                s_idx = min(nb - 1, max(0, int(math.floor(u))))
+                frac = u - s_idx
+                # Transition near boundaries for silky bending without creases
+                dst = add_weights.setdefault(vi, {})
+                if frac < 0.5 and s_idx > 0:
+                    w_prev = 0.5 * (0.5 - frac) / 0.5
+                    dst[bns[s_idx - 1]] = dst.get(bns[s_idx - 1], 0.0) + wt * w_prev
+                    dst[bns[s_idx]] = dst.get(bns[s_idx], 0.0) + wt * (1.0 - w_prev)
+                elif frac > 0.5 and s_idx + 1 < nb:
+                    w_next = 0.5 * (frac - 0.5) / 0.5
+                    dst[bns[s_idx]] = dst.get(bns[s_idx], 0.0) + wt * (1.0 - w_next)
+                    dst[bns[s_idx + 1]] = dst.get(bns[s_idx + 1], 0.0) + wt * w_next
+                else:
+                    dst[bns[s_idx]] = dst.get(bns[s_idx], 0.0) + wt
+
+        if skirt_cols_bones:
+            for ow_obj, vi, wt, wv in skirt_owned:
+                if ow_obj is not obj:
+                    continue
+                az = math.atan2(wv.x - hips_world.x, -(wv.y - hips_world.y))
+                # Column centers sit at -pi + (ci + 0.5) * 2*pi/n_cols
+                col_f = ((az + math.pi) / (2.0 * math.pi)) * skirt_n_cols - 0.5
+                c0 = int(math.floor(col_f)) % skirt_n_cols
+                c1 = (c0 + 1) % skirt_n_cols
+                fc = col_f - math.floor(col_f)
+                zt = skirt_z_top_cols[c0] * (1.0 - fc) + skirt_z_top_cols[c1] * fc
+                zb = skirt_z_bot_cols[c0] * (1.0 - fc) + skirt_z_bot_cols[c1] * fc
+                tz = max(0.0, min(1.0, (zt - wv.z) / max(1e-4, zt - zb)))
+                # Map tz onto skirt_t_row bone midpoints
+                mids = [(skirt_t_row[i] + skirt_t_row[i + 1]) * 0.5 for i in range(skirt_n_bones)]
+                if tz <= mids[0]:
+                    r0, r1, fr = 0, 0, 0.0
+                elif tz >= mids[-1]:
+                    r0, r1, fr = skirt_n_bones - 1, skirt_n_bones - 1, 0.0
+                else:
+                    r0 = 0
+                    while r0 + 1 < len(mids) and mids[r0 + 1] < tz:
+                        r0 += 1
+                    r1 = r0 + 1
+                    fr = (tz - mids[r0]) / max(1e-5, mids[r1] - mids[r0])
+                dst = add_weights.setdefault(vi, {})
+                for ci_k, wc in ((c0, 1.0 - fc), (c1, fc)):
+                    for ri_k, wr in ((r0, 1.0 - fr), (r1, fr)):
+                        if wc * wr > 1e-4:
+                            bn = skirt_cols_bones[ci_k][ri_k]
+                            dst[bn] = dst.get(bn, 0.0) + wt * wc * wr
+
+        # Collect existing preserved weights for touched vertices before deleting old groups
+        preserved_by_v: dict[int, dict[str, float]] = {}
+        for vi in add_weights:
+            pw: dict[str, float] = {}
+            for g in obj.data.vertices[vi].groups:
+                gn = old_vg_names.get(g.group)
+                if gn and gn not in old_remove_names and g.weight > 1e-4:
+                    pw[gn] = g.weight
+            preserved_by_v[vi] = pw
+
+        # Remove old replaced groups from this mesh
+        for vg in list(obj.vertex_groups):
+            if vg.name in old_remove_names:
+                obj.vertex_groups.remove(vg)
+
+        if not add_weights:
+            continue
+        vg_map = {vg.name: vg for vg in obj.vertex_groups}
+        needed_names = {bn for d in add_weights.values() for bn in d}
+        for bn in sorted(needed_names):
+            if bn not in vg_map:
+                vg_map[bn] = obj.vertex_groups.new(name=bn)
+        for vi, dst in add_weights.items():
+            merged = dict(preserved_by_v.get(vi, {}))
+            for bn, w in dst.items():
+                merged[bn] = merged.get(bn, 0.0) + w
+            # Keep top 4 influences normalized (glTF export_all_influences=False)
+            top4 = sorted(merged.items(), key=lambda kv: kv[1], reverse=True)[:4]
+            s4 = sum(w for _, w in top4)
+            if s4 > 1e-6:
+                for bn, w in top4:
+                    if bn in vg_map:
+                        vg_map[bn].add([vi], w / s4, "REPLACE")
+
+    # Zero-unskinned-bone guard: ensure every EzHair_* / EzSkirt_* bone deforms >= 1 vertex
+    def _weighted_bone_counts(target_names: list[str]) -> dict[str, int]:
+        cnt = {bn: 0 for bn in target_names}
+        tset = set(target_names)
+        for obj in meshes:
+            gmap = {vg.index: vg.name for vg in obj.vertex_groups if vg.name in tset}
+            if not gmap:
+                continue
+            for v in obj.data.vertices:
+                for g in v.groups:
+                    gn = gmap.get(g.group)
+                    if gn and g.weight > 0.005:
+                        cnt[gn] += 1
+        return cnt
+
+    hair_cnt = _weighted_bone_counts(all_new_hair_bones)
+    for rec in hair_recs:
+        if not rec["owned"]:
+            continue
+        for ri, bn in enumerate(rec["bones"]):
+            if hair_cnt[bn] > 0:
+                continue
+            mid = (rec["pts"][ri] + rec["pts"][ri + 1]) * 0.5
+            nearest = sorted(rec["owned"], key=lambda x: (x[3] - mid).length_squared)[:2]
+            for ow_obj, vi, _wt, _wv in nearest:
+                vg = ow_obj.vertex_groups.get(bn) or ow_obj.vertex_groups.new(name=bn)
+                vg.add([vi], 0.15, "ADD")
+                hair_cnt[bn] += 1
+
+    skirt_cnt = _weighted_bone_counts(all_new_skirt_bones)
+    if skirt_cols_bones and skirt_owned:
+        for ci in range(skirt_n_cols):
+            for ri, bn in enumerate(skirt_cols_bones[ci]):
+                if skirt_cnt[bn] > 0:
+                    continue
+                mid = (skirt_bone_pts[ci][ri] + skirt_bone_pts[ci][ri + 1]) * 0.5
+                nearest = sorted(skirt_owned, key=lambda x: (x[3] - mid).length_squared)[:2]
+                for ow_obj, vi, _wt, _wv in nearest:
+                    vg = ow_obj.vertex_groups.get(bn) or ow_obj.vertex_groups.new(name=bn)
+                    vg.add([vi], 0.15, "ADD")
+                    skirt_cnt[bn] += 1
+
+    unskinned = [bn for bn, c in {**hair_cnt, **skirt_cnt}.items() if c == 0]
+    if unskinned:
+        print(f"WARN {slug}: unskinned bones ({len(unskinned)}): {unskinned[:8]}")
 
     # Build vertex-color helper (COLOR_0 RGBA float on POINT domain -> glTF exports exact alpha!)
     def set_vertex_alpha(mesh_obj, alphas: list[float]) -> None:
@@ -815,29 +1334,26 @@ def blender_worker(slug: str) -> None:
             a_c = max(0.0, min(1.0, float(a)))
             ca.data[i].color = (a_c, a_c, a_c, a_c)
 
-    # 1) Create SimMesh_Hair (independent 2-rail ribbon strips whose row midpoint == bone[k].head!)
+    # 1) Create SimMesh_Hair (strand-width tapered 2-rail ribbon strips; midpoint == bone.head)
     hair_verts: list[Vector] = []
     hair_faces: list[tuple[int, int, int, int]] = []
     hair_alphas: list[float] = []
     hair_meta = []
-    half_w = 0.012
     for ci, rec in enumerate(hair_recs):
         pts = rec["pts"]
+        row_sides = rec["row_sides"]
+        half_w_base = rec["half_w_base"]
         n_rows = len(pts)
-        # Choose a consistent horizontal side axis perpendicular to head radial direction
-        rad = Vector((pts[0].x - head_world.x, pts[0].y - head_world.y, 0.0))
-        if rad.length < 1e-4:
-            rad = Vector((0.0, -1.0, 0.0))
-        rad.normalize()
-        side = Vector((-rad.y, rad.x, 0.0)).normalized()
         row_ids = []
         for ri, p in enumerate(pts):
+            t_r = float(ri) / float(max(1, n_rows - 1))
+            hw = half_w_base * (1.0 - 0.45 * t_r)
+            s_vec = row_sides[ri]
             vl = len(hair_verts)
             vr = vl + 1
-            hair_verts.append(p - side * half_w)
-            hair_verts.append(p + side * half_w)
-            a = 0.0 if ri == 0 else float(ri) / float(max(1, n_rows - 1))
-            hair_alphas.extend([a, a])
+            hair_verts.append(p - s_vec * hw)
+            hair_verts.append(p + s_vec * hw)
+            hair_alphas.extend([0.0 if ri == 0 else t_r, 0.0 if ri == 0 else t_r])
             row_ids.append([vl, vr])
             if ri > 0:
                 p0, p1 = row_ids[ri - 1]
@@ -852,33 +1368,23 @@ def blender_worker(slug: str) -> None:
     hair_obj.parent = arm
     set_vertex_alpha(hair_obj, hair_alphas)
 
-    # 2) Create SimMesh_Skirt (closed-loop shared grid with 6 columns matching EzSkirt_00..05!)
-    # Each column's left/right rail sits halfway between adjacent skirt chains in XZ azimuth.
+    # 2) Create SimMesh_Skirt (closed-loop 16x5 surface-fitted shared grid!)
     skirt_part_spec = None
-    if len(skirt_recs) >= 3:
-        n_cols = len(skirt_recs)
-        n_rows = len(skirt_recs[0]["pts"])
-        # Shared boundary rail vertices [col][row] (col=0..n_cols-1, wraps modulo n_cols!)
+    if skirt_rail_pts:
         grid_verts_bl: list[Vector] = []
         grid_alphas: list[float] = []
-        rail_vid = [[0] * n_rows for _ in range(n_cols)]
-        for ci in range(n_cols):
-            prev_c = (ci - 1) % n_cols
-            for ri in range(n_rows):
-                p_prev = skirt_recs[prev_c]["pts"][ri]
-                p_cur = skirt_recs[ci]["pts"][ri]
-                # Place shared rail halfway between neighboring chain bones (slightly outward along radial)
-                mid = (p_prev + p_cur) * 0.5
+        rail_vid = [[0] * skirt_n_rows for _ in range(skirt_n_cols)]
+        for ci in range(skirt_n_cols):
+            for ri in range(skirt_n_rows):
                 rail_vid[ci][ri] = len(grid_verts_bl)
-                grid_verts_bl.append(mid)
-                a = 0.0 if ri == 0 else float(ri) / float(max(1, n_rows - 1))
-                grid_alphas.append(a)
+                grid_verts_bl.append(skirt_rail_pts[ci][ri])
+                grid_alphas.append(0.0 if ri == 0 else skirt_t_row[ri])
         skirt_faces = []
         grid_rows = []
-        for ci in range(n_cols):
-            next_c = (ci + 1) % n_cols
+        for ci in range(skirt_n_cols):
+            next_c = (ci + 1) % skirt_n_cols
             col_rows = []
-            for ri in range(n_rows):
+            for ri in range(skirt_n_rows):
                 lx = rail_vid[ci][ri]
                 ry = rail_vid[next_c][ri]
                 col_rows.append([lx, ry])
@@ -901,16 +1407,82 @@ def blender_worker(slug: str) -> None:
             "bonePrefix": "EzSkirt_",
             "closedLoop": True,
             "panelStarts": [0],
-            "cols": n_cols,
-            "rows": n_rows,
+            "cols": skirt_n_cols,
+            "rows": skirt_n_rows,
             "verts": len(grid_verts_bl),
             "tris": len(skirt_faces) * 2,
             "quads": len(skirt_faces),
-            "chains": n_cols,
-            "bonesPerChain": n_rows - 1,
-            "boneCount": sum(len(r["bones"]) for r in skirt_recs),
+            "chains": skirt_n_cols,
+            "bonesPerChain": skirt_n_bones,
+            "boneCount": skirt_n_cols * skirt_n_bones,
             "gridVertices": [bl_to_godot(v) for v in grid_verts_bl],
             "gridRows": grid_rows,
+            "maxTravelM": 0.22,
+            "defaultParams": {
+                "stiffness": 0.94,
+                "lateral_stiffness": 0.88,
+                "shear_stiffness": 0.82,
+                "stretch_stiffness": 0.96,
+                "allowed_stretch": 0.05,
+                "bend_stiffness": 0.30,
+                "bend_max_angle_deg": 95.0,
+                "reference_pose_scale": 1.24,
+                "reference_pose_stiffness": 0.42,
+                "damping": 0.032,
+                "particle_friction": 0.30,
+                "particle_radius": 0.7,
+                "world_damp_loc": 0.28,
+                "world_damp_rot": 0.36,
+                "wind_scale": 1.25,
+                "iterations": 4,
+                "substeps": 2,
+                "limit_angle": 85.0,
+            },
+            "paramCurves": {
+                "reference_pose_stiffness": {
+                    "y_min": 0.0,
+                    "y_max": 1.0,
+                    "points": [
+                        {"x": 0.0, "y": 1.0},
+                        {"x": 0.18, "y": 0.0},
+                        {"x": 1.0, "y": 0.03},
+                    ],
+                },
+                "reference_pose_scale": {
+                    "y_min": 0.20,
+                    "y_max": 1.26,
+                    "points": [
+                        {"x": 0.0, "y": 0.0},
+                        {"x": 0.18, "y": 1.0},
+                        {"x": 1.0, "y": 0.97},
+                    ],
+                },
+                "bend_stiffness": {
+                    "y_min": 0.35,
+                    "y_max": 1.0,
+                    "points": [
+                        {"x": 0.0, "y": 1.0},
+                        {"x": 0.42, "y": 0.48},
+                        {"x": 1.0, "y": 0.48},
+                    ],
+                },
+                "bend_max_angle_deg": {
+                    "y_min": 0.55,
+                    "y_max": 1.0,
+                    "points": [
+                        {"x": 0.0, "y": 0.0},
+                        {"x": 0.38, "y": 0.42},
+                        {"x": 1.0, "y": 1.0},
+                    ],
+                },
+            },
+            "alphaCurve": {
+                "points": [
+                    {"x": 0.0, "y": 1.0},
+                    {"x": 0.15, "y": 0.0},
+                    {"x": 1.0, "y": 0.0},
+                ],
+            },
         }
 
     # Compute tight anatomical colliders in Godot space from body bones + skin bounds
@@ -930,7 +1502,6 @@ def blender_worker(slug: str) -> None:
 
     face_pts_bl = sample_mat_world_points("Face_00_SKIN")
     hair_pts_bl = sample_mat_world_points("HAIR")
-    body_pts_bl = sample_mat_world_points("Body_00_SKIN")
 
     head_g = bone_g("J_Bip_C_Head")
     neck_g = bone_g("J_Bip_C_Neck")
@@ -957,20 +1528,9 @@ def blender_worker(slug: str) -> None:
         hair_center = [face_pivot[0], face_pivot[1] + 0.03, face_pivot[2]]
 
     # Fit tight head sphere, torso/pelvis boxes, arm & leg tapered capsules
-    # Keep radii slightly inside skirt roots so skirt rests outside colliders with 0 initial penetration.
+    # Size pelvis & thigh strictly inside the actual 16-col skirt surface for 0mm rest overlap!
     head_sph_center = [head_g.x, face_pivot[1] + 0.02, face_pivot[2] - 0.025]
     head_sph_r = round(min(face_radii[0] * 0.96, 0.095), 4)
-    if skirt_recs:
-        skirt_min_r = min(
-            math.hypot(r["root_world"].x - hips_world.x, (-r["root_world"].y) - (-hips_world.y))
-            for r in skirt_recs
-        )
-        pelvis_r_z = max(0.042, min(0.068, skirt_min_r * 0.72))
-        pelvis_r_x = max(0.075, min(0.115, skirt_min_r * 0.92))
-    else:
-        pelvis_r_z = 0.065
-        pelvis_r_x = 0.105
-
     l_sh = bone_g("J_Bip_L_UpperArm")
     l_el = bone_g("J_Bip_L_LowerArm")
     l_ha = bone_g("J_Bip_L_Hand")
@@ -984,22 +1544,150 @@ def blender_worker(slug: str) -> None:
     r_kn = bone_g("J_Bip_R_LowerLeg")
     r_ft = bone_g("J_Bip_R_Foot")
 
-    # Shrink thigh radius safely below skirt rest surface to avoid initial pin-neighbor overlap
-    thigh_r_top = round(max(0.046, min(0.064, abs(l_hi.x - r_hi.x) * 0.42)), 4)
+    if skirt_rail_pts:
+        sk_g = [Vector(bl_to_godot(p)) for col in skirt_rail_pts for p in col]
+        sk_top_g = [Vector(bl_to_godot(col[0])) for col in skirt_rail_pts]
+        pelvis_cy = round((hips_g.y + spine_g.y) * 0.5, 4)
+        near_pelvis = [p for p in sk_g if abs(p.y - pelvis_cy) <= 0.08] or sk_top_g
+        min_px = min(abs(p.x - hips_g.x) for p in near_pelvis if abs(p.x - hips_g.x) > 0.06) if any(abs(p.x - hips_g.x) > 0.06 for p in near_pelvis) else 0.11
+        min_pz = min(abs(p.z - hips_g.z) for p in near_pelvis if abs(p.z - hips_g.z) > 0.04) if any(abs(p.z - hips_g.z) > 0.04 for p in near_pelvis) else 0.075
+        pelvis_r_x = round(max(0.062, min(0.112, min_px - 0.016)), 4)
+        pelvis_r_z = round(max(0.036, min(0.064, min_pz - 0.016)), 4)
+        # Keep thigh capsule radius safely inside the closest skirt rest vertex along hip..knee
+        max_th = max(0.042, min(0.062, abs(l_hi.x - r_hi.x) * 0.42))
+        for p in sk_g:
+            if p.y > l_hi.y + 0.02 or p.y < l_kn.y:
+                continue
+            for hip_p, kn_p in ((l_hi, l_kn), (r_hi, r_kn)):
+                ax = kn_p - hip_p
+                t = max(0.0, min(1.0, (p - hip_p).dot(ax) / max(1e-6, ax.length_squared)))
+                d = (p - (hip_p + ax * t)).length
+                if d < max_th + 0.010:
+                    max_th = max(0.034, min(max_th, d - 0.012))
+        thigh_r_top = round(max_th, 4)
+    else:
+        pelvis_r_x = 0.100
+        pelvis_r_z = 0.058
+        thigh_r_top = round(max(0.046, min(0.062, abs(l_hi.x - r_hi.x) * 0.42)), 4)
+
+    # Eliminate hair rest collider overlap (0.00mm on non-clamped neck_cap / torso_upper / upper_arms)
+    hair_g = [Vector(bl_to_godot(v)) for v in hair_verts]
+
+    def _fit_capsule_to_hair(p0: Vector, p1: Vector, ra: float, rb: float, margin: float, min_r: float) -> tuple[float, float]:
+        ab = p1 - p0
+        l2 = max(1e-8, ab.length_squared)
+        for _ in range(4):
+            max_over = 0.0
+            for p in hair_g:
+                t = max(0.0, min(1.0, (p - p0).dot(ab) / l2))
+                d = (p - (p0 + ab * t)).length
+                r_cur = ra * (1.0 - t) + rb * t
+                over = (r_cur + margin) - d
+                if over > max_over:
+                    max_over = over
+            if max_over <= 1e-5:
+                break
+            ra = max(min_r, ra - max_over)
+            rb = max(min_r, rb - max_over)
+            if ra <= min_r + 1e-5 and rb <= min_r + 1e-5:
+                break
+        return round(ra, 4), round(rb, 4)
+
+    neck_ra, neck_rb = _fit_capsule_to_hair(neck_g, head_g, 0.040, 0.042, 0.006, 0.018)
+    l_ua_ra, l_ua_rb = _fit_capsule_to_hair(l_sh, l_el, 0.038, 0.031, 0.004, 0.020)
+    r_ua_ra, r_ua_rb = _fit_capsule_to_hair(r_sh, r_el, 0.038, 0.031, 0.004, 0.020)
+
+    t_pitch = -6.0
+    t_rot = Matrix.Rotation(math.radians(t_pitch), 3, "X")
+    t_rot_inv = t_rot.transposed()
+    t_ctr = Vector((chest_g.x, (chest_g.y + neck_g.y) * 0.48, chest_g.z))
+    t_hx, t_hy, t_hz = 0.102, 0.092, 0.064
+    t_margin = 0.005
+    for _ in range(8):
+        changed = False
+        for p in hair_g:
+            lp = t_rot_inv @ (p - t_ctr)
+            if abs(lp.x) < t_hx + t_margin and abs(lp.y) < t_hy + t_margin and abs(lp.z) < t_hz + t_margin:
+                pen_back = lp.z + t_hz + t_margin
+                pen_side = (t_hx + t_margin) - abs(lp.x)
+                pen_top = (t_hy + t_margin) - lp.y
+                if lp.z <= 0.01 and pen_back <= pen_side + 0.025 and t_hz - pen_back * 0.5 >= 0.036:
+                    shift = pen_back * 0.5
+                    t_hz -= shift
+                    t_ctr = t_ctr + t_rot @ Vector((0.0, 0.0, shift))
+                    changed = True
+                elif pen_side <= pen_top and t_hx > 0.078:
+                    t_hx = max(0.078, abs(lp.x) - t_margin)
+                    changed = True
+                elif lp.y > 0.0 and t_hy - pen_top * 0.5 >= 0.060:
+                    shift_y = pen_top * 0.5
+                    t_hy -= shift_y
+                    t_ctr = t_ctr + t_rot @ Vector((0.0, -shift_y, 0.0))
+                    changed = True
+                elif t_hz > 0.036:
+                    shift = min(pen_back * 0.5, t_hz - 0.036)
+                    if shift > 1e-5:
+                        t_hz -= shift
+                        t_ctr = t_ctr + t_rot @ Vector((0.0, 0.0, shift))
+                        changed = True
+        if not changed:
+            break
+
     colliders = [
         {"id": "head_cranium", "part": "hair", "type": "sphere", "bone": "Head", "center_rest": [round(x, 4) for x in head_sph_center], "radius": head_sph_r, "use_head_rest_clamp": True},
-        {"id": "neck_cap", "part": "hair", "type": "tapered_capsule", "bone_a": "Neck", "bone_b": "Head", "p0_rest": [round(x, 4) for x in neck_g], "p1_rest": [round(x, 4) for x in head_g], "radius_a": 0.042, "radius_b": 0.044},
-        {"id": "torso_upper", "part": "all", "type": "box", "bone": "Chest", "center_rest": [round(chest_g.x, 4), round((chest_g.y + neck_g.y) * 0.48, 4), round(chest_g.z, 4)], "half_extents": [0.105, 0.095, 0.068], "pitch_deg": -6.0, "hair_z_bias": -1},
-        {"id": "pelvis_box", "part": "skirt", "type": "box", "bone": "Hips", "center_rest": [round(hips_g.x, 4), round((hips_g.y + spine_g.y) * 0.5, 4), round(hips_g.z, 4)], "half_extents": [round(pelvis_r_x, 4), 0.062, round(pelvis_r_z, 4)], "pitch_deg": 0.0},
-        {"id": "l_upper_arm", "part": "all", "type": "tapered_capsule", "bone_a": "L_UpperArm", "bone_b": "L_LowerArm", "p0_rest": [round(x, 4) for x in l_sh], "p1_rest": [round(x, 4) for x in l_el], "radius_a": 0.038, "radius_b": 0.031},
+        {"id": "neck_cap", "part": "hair", "type": "tapered_capsule", "bone_a": "Neck", "bone_b": "Head", "p0_rest": [round(x, 4) for x in neck_g], "p1_rest": [round(x, 4) for x in head_g], "radius_a": neck_ra, "radius_b": neck_rb},
+        {"id": "torso_upper", "part": "all", "type": "box", "bone": "Chest", "center_rest": [round(t_ctr.x, 4), round(t_ctr.y, 4), round(t_ctr.z, 4)], "half_extents": [round(t_hx, 4), round(t_hy, 4), round(t_hz, 4)], "pitch_deg": t_pitch, "hair_z_bias": -1},
+        {"id": "pelvis_box", "part": "skirt", "type": "box", "bone": "Hips", "center_rest": [round(hips_g.x, 4), round((hips_g.y + spine_g.y) * 0.5, 4), round(hips_g.z, 4)], "half_extents": [round(pelvis_r_x, 4), 0.056, round(pelvis_r_z, 4)], "pitch_deg": 0.0},
+        {"id": "l_upper_arm", "part": "all", "type": "tapered_capsule", "bone_a": "L_UpperArm", "bone_b": "L_LowerArm", "p0_rest": [round(x, 4) for x in l_sh], "p1_rest": [round(x, 4) for x in l_el], "radius_a": l_ua_ra, "radius_b": l_ua_rb},
         {"id": "l_lower_arm", "part": "all", "type": "tapered_capsule", "bone_a": "L_LowerArm", "bone_b": "L_Hand", "p0_rest": [round(x, 4) for x in l_el], "p1_rest": [round(x, 4) for x in l_ha], "radius_a": 0.030, "radius_b": 0.023},
-        {"id": "r_upper_arm", "part": "all", "type": "tapered_capsule", "bone_a": "R_UpperArm", "bone_b": "R_LowerArm", "p0_rest": [round(x, 4) for x in r_sh], "p1_rest": [round(x, 4) for x in r_el], "radius_a": 0.038, "radius_b": 0.031},
+        {"id": "r_upper_arm", "part": "all", "type": "tapered_capsule", "bone_a": "R_UpperArm", "bone_b": "R_LowerArm", "p0_rest": [round(x, 4) for x in r_sh], "p1_rest": [round(x, 4) for x in r_el], "radius_a": r_ua_ra, "radius_b": r_ua_rb},
         {"id": "r_lower_arm", "part": "all", "type": "tapered_capsule", "bone_a": "R_LowerArm", "bone_b": "R_Hand", "p0_rest": [round(x, 4) for x in r_el], "p1_rest": [round(x, 4) for x in r_ha], "radius_a": 0.030, "radius_b": 0.023},
-        {"id": "l_thigh", "part": "skirt", "type": "tapered_capsule", "bone_a": "L_UpperLeg", "bone_b": "L_LowerLeg", "p0_rest": [round(x, 4) for x in l_hi], "p1_rest": [round(x, 4) for x in l_kn], "radius_a": thigh_r_top, "radius_b": 0.042},
-        {"id": "r_thigh", "part": "skirt", "type": "tapered_capsule", "bone_a": "R_UpperLeg", "bone_b": "R_LowerLeg", "p0_rest": [round(x, 4) for x in r_hi], "p1_rest": [round(x, 4) for x in r_kn], "radius_a": thigh_r_top, "radius_b": 0.042},
-        {"id": "l_calf", "part": "skirt", "type": "tapered_capsule", "bone_a": "L_LowerLeg", "bone_b": "L_Foot", "p0_rest": [round(x, 4) for x in l_kn], "p1_rest": [round(x, 4) for x in l_ft], "radius_a": 0.040, "radius_b": 0.028},
-        {"id": "r_calf", "part": "skirt", "type": "tapered_capsule", "bone_a": "R_LowerLeg", "bone_b": "R_Foot", "p0_rest": [round(x, 4) for x in r_kn], "p1_rest": [round(x, 4) for x in r_ft], "radius_a": 0.040, "radius_b": 0.028},
+        {"id": "l_thigh", "part": "skirt", "type": "tapered_capsule", "bone_a": "L_UpperLeg", "bone_b": "L_LowerLeg", "p0_rest": [round(x, 4) for x in l_hi], "p1_rest": [round(x, 4) for x in l_kn], "radius_a": thigh_r_top, "radius_b": 0.038},
+        {"id": "r_thigh", "part": "skirt", "type": "tapered_capsule", "bone_a": "R_UpperLeg", "bone_b": "R_LowerLeg", "p0_rest": [round(x, 4) for x in r_hi], "p1_rest": [round(x, 4) for x in r_kn], "radius_a": thigh_r_top, "radius_b": 0.038},
+        {"id": "l_calf", "part": "skirt", "type": "tapered_capsule", "bone_a": "L_LowerLeg", "bone_b": "L_Foot", "p0_rest": [round(x, 4) for x in l_kn], "p1_rest": [round(x, 4) for x in l_ft], "radius_a": 0.038, "radius_b": 0.028},
+        {"id": "r_calf", "part": "skirt", "type": "tapered_capsule", "bone_a": "R_LowerLeg", "bone_b": "R_Foot", "p0_rest": [round(x, 4) for x in r_kn], "p1_rest": [round(x, 4) for x in r_ft], "radius_a": 0.038, "radius_b": 0.028},
     ]
+
+    # Diagnostic rest-pose overlap check (excluding head_cranium which uses per-vertex use_head_rest_clamp)
+    def _measure_max_pen(verts_g: list[Vector], part_tag: str) -> tuple[float, list[str]]:
+        worst = 0.0
+        notes = []
+        for c in colliders:
+            if c["part"] not in ("all", part_tag) or c.get("use_head_rest_clamp"):
+                continue
+            ct = c["type"]
+            cw = 0.0
+            if ct == "sphere":
+                cp = Vector(c["center_rest"])
+                rr = c["radius"]
+                for p in verts_g:
+                    cw = max(cw, rr - (p - cp).length)
+            elif ct == "tapered_capsule":
+                cp0 = Vector(c["p0_rest"])
+                cp1 = Vector(c["p1_rest"])
+                ab = cp1 - cp0
+                l2 = max(1e-8, ab.length_squared)
+                for p in verts_g:
+                    u = max(0.0, min(1.0, (p - cp0).dot(ab) / l2))
+                    rr = c["radius_a"] * (1.0 - u) + c["radius_b"] * u
+                    cw = max(cw, rr - (p - (cp0 + ab * u)).length)
+            elif ct == "box":
+                cc = Vector(c["center_rest"])
+                he = Vector(c["half_extents"])
+                ri_m = Matrix.Rotation(math.radians(-c.get("pitch_deg", 0.0)), 3, "X")
+                for p in verts_g:
+                    lp = ri_m @ (p - cc)
+                    if abs(lp.x) < he.x and abs(lp.y) < he.y and abs(lp.z) < he.z:
+                        cw = max(cw, min(he.x - abs(lp.x), he.y - abs(lp.y), he.z - abs(lp.z)))
+            if cw > 1e-4:
+                notes.append(f"{c['id']}={cw*1000:.2f}mm")
+            worst = max(worst, cw)
+        return worst * 1000.0, notes
+
+    hair_pen_mm, hair_pen_notes = _measure_max_pen(hair_g, "hair")
+    skirt_g_pts = [Vector(bl_to_godot(p)) for col in skirt_rail_pts for p in col] if skirt_rail_pts else []
+    skirt_pen_mm, skirt_pen_notes = _measure_max_pen(skirt_g_pts, "skirt")
+    print(f"REST_PEN {slug}: hair_max_mm={hair_pen_mm:.2f} {hair_pen_notes} skirt_max_mm={skirt_pen_mm:.2f} {skirt_pen_notes} neck=({neck_ra},{neck_rb}) torso_he=({t_hx:.4f},{t_hy:.4f},{t_hz:.4f}) torso_cz={t_ctr.z:.4f}")
 
     # Sample representative skin color from Face_00_SKIN texture for tear reveal
     skin_rgb = [0.96, 0.80, 0.72]
@@ -1269,6 +1957,74 @@ def blender_worker(slug: str) -> None:
             "tris": len(hair_faces) * 2,
             "quads": len(hair_faces),
             "meta": hair_meta,
+            "ribbonAntiTwist": 0.55,
+            "maxTravelM": 0.24,
+            "defaultParams": {
+                "stiffness": 0.96,
+                "lateral_stiffness": 0.96,
+                "shear_stiffness": 0.94,
+                "stretch_stiffness": 0.96,
+                "allowed_stretch": 0.03,
+                "bend_stiffness": 0.84,
+                "bend_max_angle_deg": 38.0,
+                "reference_pose_scale": 1.28,
+                "reference_pose_stiffness": 0.44,
+                "damping": 0.032,
+                "particle_friction": 0.26,
+                "particle_radius": 0.6,
+                "world_damp_loc": 0.28,
+                "world_damp_rot": 0.32,
+                "wind_scale": 1.35,
+                "iterations": 4,
+                "substeps": 2,
+                "limit_angle": 85.0,
+            },
+            "paramCurves": {
+                "reference_pose_stiffness": {
+                    "y_min": 0.0,
+                    "y_max": 1.0,
+                    "points": [
+                        {"x": 0.0, "y": 1.0},
+                        {"x": 0.18, "y": 0.0},
+                        {"x": 1.0, "y": 0.03},
+                    ],
+                },
+                "reference_pose_scale": {
+                    "y_min": 0.14,
+                    "y_max": 1.32,
+                    "points": [
+                        {"x": 0.0, "y": 0.0},
+                        {"x": 0.18, "y": 1.0},
+                        {"x": 1.0, "y": 0.97},
+                    ],
+                },
+                "bend_stiffness": {
+                    "y_min": 0.44,
+                    "y_max": 1.0,
+                    "points": [
+                        {"x": 0.0, "y": 1.0},
+                        {"x": 0.42, "y": 0.48},
+                        {"x": 1.0, "y": 0.48},
+                    ],
+                },
+                "bend_max_angle_deg": {
+                    "y_min": 0.30,
+                    "y_max": 1.0,
+                    "points": [
+                        {"x": 0.0, "y": 0.0},
+                        {"x": 0.35, "y": 0.36},
+                        {"x": 0.70, "y": 0.74},
+                        {"x": 1.0, "y": 1.0},
+                    ],
+                },
+            },
+            "alphaCurve": {
+                "points": [
+                    {"x": 0.0, "y": 1.0},
+                    {"x": 0.15, "y": 0.0},
+                    {"x": 1.0, "y": 0.0},
+                ],
+            },
         }
     }
     if skirt_part_spec is not None:
@@ -1284,6 +2040,11 @@ def blender_worker(slug: str) -> None:
         "rigMode": "vrm_springbone_ezcloth",
         "bodyBoneMap": VRM_BODY_BONE_MAP,
         "groundPlane": {"enabled": True, "y": 0.0},
+        "lodProfiles": {
+            "0": {"label": "높음", "hairRowStride": 1, "hairChainStride": 1, "skirtColStride": 1, "skirtRowStride": 1, "substeps": 2, "iterations": 3, "enableBend": True, "edgeCollide": True},
+            "1": {"label": "중간", "hairRowStride": 2, "hairChainStride": 1, "skirtColStride": 2, "skirtRowStride": 2, "substeps": 1, "iterations": 2, "enableBend": True, "edgeCollide": False},
+            "2": {"label": "낮음", "hairRowStride": 99, "hairChainStride": 2, "skirtColStride": 2, "skirtRowStride": 99, "substeps": 1, "iterations": 1, "enableBend": False, "edgeCollide": False},
+        },
         "parts": parts_meta,
         "colliders": colliders,
     }
@@ -1368,7 +2129,7 @@ def main() -> int:
             print("STDERR:", res.stderr[-2000:])
             raise RuntimeError(f"Blender worker failed for {slug} (rc={res.returncode})")
         for line in res.stdout.splitlines():
-            if line.startswith(("BLENDER_OK", "WARN", "CLEARANCE_GUARD", "VITA_BODYSUIT")):
+            if line.startswith(("BLENDER_OK", "WARN", "CLEARANCE_GUARD", "VITA_BODYSUIT", "REST_PEN")):
                 print(" ", line)
 
         # Optimize GLB textures for instant web/mobile loading (face/eye 1024px, body/cloth/hair 512px)
