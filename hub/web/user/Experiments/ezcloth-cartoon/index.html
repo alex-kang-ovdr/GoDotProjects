@@ -145,6 +145,28 @@
       background: #34302b;
       border-color: #9e7b49;
     }
+    .actor-cache-bar {
+      border-top: 1px solid var(--line);
+      padding-top: 7px;
+      display: flex;
+    }
+    .actor-cache-btn {
+      width: 100%;
+      height: 34px;
+      padding: 0 10px;
+      border: 1px solid #3c2b31;
+      border-radius: 8px;
+      background: #19131a;
+      color: #e2b8be;
+      font-size: 12px;
+      gap: 6px;
+      justify-content: center;
+    }
+    .actor-cache-btn svg { width: 14px; height: 14px; flex: none; }
+    .actor-cache-btn small { color: #9bb0c6; font-weight: 600; font-size: 11px; }
+    @media (hover: hover) {
+      .actor-cache-btn:enabled:hover { background: #291c22; color: #ffcfd5; border-color: #6e444d; }
+    }
     #cartoon-panel {
       position: absolute;
       top: 10px;
@@ -865,6 +887,13 @@
           <button type="button" data-cmd="nocturne" aria-pressed="false" title="Nocturne Mobile · 헤어 39체인·치마·앞트임 망토">녹턴</button>
         </div>
       </div>
+      <div class="actor-cache-bar">
+        <button type="button" id="actor-cache-clear" class="actor-cache-btn" title="현재 선택된 캐릭터의 로컬 및 메모리 캐시를 지우고 다시 불러옵니다">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13M10 11v6M14 11v6"/></svg>
+          <span>현재 캐릭터 캐시 삭제</span>
+          <small id="actor-cache-role">시노</small>
+        </button>
+      </div>
     </div>
     <div id="physics-toggles">
       <span id="parts-physics" hidden></span>
@@ -1017,6 +1046,9 @@
     const actorButton = find('#actor-btn');
     const actorLabel = find('#actor-btn-label');
     const actorPanel = find('#actor-panel');
+    const actorCacheClear = find('#actor-cache-clear');
+    const actorCacheRole = find('#actor-cache-role');
+    let cacheReloadPending = '';
     const ROLE_THUMBS = {
       shino: 'data:image/jpeg;base64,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',
       vita: 'data:image/jpeg;base64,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',
@@ -1062,6 +1094,7 @@
       const label = ROLE_LABELS[switchingRole] || '캐릭터';
       statusText.textContent = label + ' 불러오는 중...';
       for (const button of commands) button.disabled = true;
+      if (actorCacheClear) actorCacheClear.disabled = true;
       loadingTimeout();
     }
 
@@ -1078,6 +1111,7 @@
       ready = false;
       setStartupThumb(latestRole || 'shino');
       for (const button of commands) button.disabled = true;
+      if (actorCacheClear) actorCacheClear.disabled = true;
       startup.hidden = false;
       progress.hidden = true;
       statusText.textContent = message || '3D 장면을 불러오지 못했습니다.';
@@ -1100,12 +1134,19 @@
         startup.classList.remove('switching');
         startup.hidden = true;
       }
+      if (cacheReloadPending && state.role === cacheReloadPending) {
+        const reloadedRole = cacheReloadPending;
+        cacheReloadPending = '';
+        showTip((ROLE_LABELS[reloadedRole] || reloadedRole) + ' 캐시를 삭제하고 다시 불러왔습니다');
+      }
       if (Array.isArray(state.cached_roles)) {
         cachedRoles = new Set(state.cached_roles);
       }
       if (state.role) {
         latestRole = state.role;
-        if (actorLabel) actorLabel.textContent = ROLE_LABELS[state.role] || state.role;
+        const roleLabel = ROLE_LABELS[state.role] || state.role;
+        if (actorLabel) actorLabel.textContent = roleLabel;
+        if (actorCacheRole) actorCacheRole.textContent = roleLabel;
       }
       if (cartoonButton) {
         cartoonButton.title = state.is_nocturne
@@ -1139,6 +1180,7 @@
         if (!button.hasAttribute('aria-pressed')) continue;
         button.setAttribute('aria-pressed', String([state.role, state.tool].includes(button.dataset.cmd)));
       }
+      if (actorCacheClear) actorCacheClear.disabled = Boolean(state.busy);
       const partsBadge = find('#parts-physics');
       const skirtBadge = find('#skirt-physics');
       const hairBadge = find('#hair-physics');
@@ -1789,6 +1831,45 @@
     speedButton.addEventListener('click', () => showRates(speedPanel.hidden));
     cartoonButton.addEventListener('click', () => showCartoon(cartoonPanel.hidden));
     actorButton.addEventListener('click', () => showActors(actorPanel.hidden));
+    async function clearActorBrowserCache(role) {
+      const targets = [`/assets/${role}.glb`, `/assets/${role}_thumb.jpg`];
+      if ('caches' in window) {
+        try {
+          const names = await caches.keys();
+          await Promise.all(names.map(async name => {
+            const cache = await caches.open(name);
+            const keys = await cache.keys();
+            await Promise.all(
+              keys.filter(req => {
+                try {
+                  const p = new URL(req.url).pathname;
+                  return targets.some(suffix => p.endsWith(suffix));
+                } catch { return false; }
+              }).map(req => cache.delete(req))
+            );
+          }));
+        } catch {}
+      }
+      try {
+        navigator.serviceWorker?.controller?.postMessage({ type: 'clear-actor-cache', role });
+        const reg = await navigator.serviceWorker?.getRegistration?.('./');
+        await reg?.update?.().catch(() => {});
+      } catch {}
+    }
+    if (actorCacheClear) {
+      actorCacheClear.disabled = true;
+      actorCacheClear.addEventListener('click', async () => {
+        if (!ready || switchingRole || actorCacheClear.disabled) return;
+        const role = latestRole || initialRole;
+        showActors(false);
+        cachedRoles.delete(role);
+        cacheReloadPending = role;
+        showSwitching(role);
+        statusText.textContent = (ROLE_LABELS[role] || role) + ' 캐시 삭제 후 다시 불러오는 중...';
+        await clearActorBrowserCache(role);
+        engine.contentWindow.postMessage({ type: 'cut-command', cmd: 'reload_actor', value: role }, location.origin);
+      });
+    }
     for (const btn of toonToggleButtons) {
       btn.addEventListener('click', event => {
         if (!ready || switchingRole) return;
@@ -2026,6 +2107,7 @@
     const reqRole = new URLSearchParams(location.search).get('role');
     const initialRole = ALL_ROLES.includes(reqRole) ? reqRole : 'shino';
     if (actorLabel) actorLabel.textContent = ROLE_LABELS[initialRole] || initialRole;
+    if (actorCacheRole) actorCacheRole.textContent = ROLE_LABELS[initialRole] || initialRole;
     for (const button of commands) {
       if (Object.hasOwn(ROLE_LABELS, button.dataset.cmd))
         button.setAttribute('aria-pressed', String(button.dataset.cmd === initialRole));

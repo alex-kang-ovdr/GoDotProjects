@@ -1766,26 +1766,65 @@ def blender_worker(slug: str) -> None:
             return best_u
 
         isl_u = [_proj_u_local(p) for p in isl_pts]
+
+        def _probe_extent(origin: Vector, s_dir: Vector, t_dir: Vector, n_dir: Vector, raw_w: float) -> float:
+            w = min(raw_w, 0.072)
+            if chain_bvh is None:
+                return max(0.0030, w)
+            while w > 0.0035:
+                p_try = origin + s_dir * w
+                hit, _hn, _hi, _d = chain_bvh.find_nearest(p_try)
+                if hit is not None:
+                    err = hit - p_try
+                    if (
+                        abs(err.dot(s_dir)) <= 0.009
+                        and abs(err.dot(t_dir)) <= 0.016
+                        and abs(err.dot(n_dir)) <= 0.036
+                    ):
+                        break
+                w *= 0.88
+            return max(0.0030, w)
+
         row_half_widths: list[float] = []
         for ri in range(n_bones + 1):
-            row_pts = [p for p, u in zip(isl_pts, isl_u) if abs(u - ri) <= 0.70]
+            if ri == 0:
+                t_ri = t_segs[0]
+            elif ri == n_bones:
+                t_ri = t_segs[-1]
+            else:
+                t_sum = t_segs[ri - 1] + t_segs[ri]
+                t_ri = t_sum.normalized() if t_sum.length > 1e-6 else t_segs[ri]
+            s_ri = row_sides[ri]
+            n_ri = s_ri.cross(t_ri)
+            if n_ri.length > 1e-6:
+                n_ri.normalize()
+            else:
+                n_ri = z_segs[min(ri, n_bones - 1)]
+            u_win = 0.45 if ri in (0, n_bones) else 0.72
+            row_pts = [p for p, u in zip(isl_pts, isl_u) if abs(u - ri) <= u_win]
             if len(row_pts) < 4 and isl_pts:
                 row_pts = sorted(isl_pts, key=lambda p: (p - pts[ri]).length_squared)[:12]
             if row_pts:
-                lat = [abs((p - pts[ri]).dot(row_sides[ri])) for p in row_pts]
-                hw = float(np.clip(np.percentile(lat, 80), 0.0035, 0.016))
+                s_lat = [(p - pts[ri]).dot(s_ri) for p in row_pts]
+                raw_neg = max(0.0, float(-np.percentile(s_lat, 4)))
+                raw_pos = max(0.0, float(np.percentile(s_lat, 96)))
+                w_neg = _probe_extent(pts[ri], -s_ri, t_ri, n_ri, raw_neg)
+                w_pos = _probe_extent(pts[ri], s_ri, t_ri, n_ri, raw_pos)
+                hw_avg = 0.5 * (w_neg + w_pos)
+                w_min = min(w_neg, w_pos)
+                asym_allow = 0.018 if w_min >= 0.020 else 0.012
+                hw = min(hw_avg, w_min + asym_allow)
             else:
                 hw = 0.008
-            if ri == n_bones:
-                hw = min(hw, 0.007)
-            if chain_bvh is not None:
-                while hw > 0.0025:
-                    dl = chain_bvh.find_nearest(pts[ri] - row_sides[ri] * hw)[3]
-                    dr = chain_bvh.find_nearest(pts[ri] + row_sides[ri] * hw)[3]
-                    if max(dl, dr) <= 0.007:
-                        break
-                    hw *= 0.80
-            row_half_widths.append(max(0.0025, hw))
+            if ri == 0:
+                hw = min(hw, 0.044)
+            hw = float(np.clip(hw, 0.0035, 0.068))
+            row_half_widths.append(hw)
+        if len(row_half_widths) >= 3:
+            sm_hws = row_half_widths[:]
+            for ri in range(1, len(row_half_widths) - 1):
+                sm_hws[ri] = 0.2 * row_half_widths[ri - 1] + 0.6 * row_half_widths[ri] + 0.2 * row_half_widths[ri + 1]
+            row_half_widths = sm_hws
 
         hair_recs.append({
             "orig_bones": orig_bones,
@@ -1812,6 +1851,13 @@ def blender_worker(slug: str) -> None:
         rec["bones"] = [f"EzHair_{ci:02d}_{ri:02d}" for ri in range(rec["n_bones"])]
     raised_summary = ", ".join(f"ch{ci:02d}:{rec['raised_mm']:+.0f}mm({'B' if rec['is_front_bang'] else 'H'})" for ci, rec in enumerate(hair_recs))
     print(f"HAIR_ROOTS {slug}: [{raised_summary}]")
+    width_items = [
+        (ci, max(rec["row_half_widths"]) * 2000.0, float(np.median(rec["row_half_widths"])) * 2000.0)
+        for ci, rec in enumerate(hair_recs)
+    ]
+    max_w_mm = max((x[1] for x in width_items), default=0.0)
+    wide_str = ", ".join(f"ch{ci:02d}:{mx:.0f}/{md:.0f}mm" for ci, mx, md in width_items if mx >= 36.0)
+    print(f"HAIR_WIDTHS {slug}: max_w_mm={max_w_mm:.1f} wide_chains=[{wide_str}]")
     if slug == "shino" and shino_scalp_bvh is not None:
         root_ds = [float(shino_scalp_bvh.find_nearest(rec["pts"][0])[3]) * 1000.0 for rec in hair_recs]
         root_zs = [float(rec["pts"][0].z) for rec in hair_recs]
@@ -3695,7 +3741,7 @@ def main() -> int:
             print("STDERR:", res.stderr[-2000:])
             raise RuntimeError(f"Blender worker failed for {slug} (rc={res.returncode})")
         for line in res.stdout.splitlines():
-            if line.startswith(("BLENDER_OK", "WARN", "CLEARANCE_GUARD", "VITA_BODYSUIT", "REST_PEN", "HAIR_ROOTS", "TOPHEM", "SLEEVE", "SKIRT_CHAINS", "SHINO_HAIR_")):
+            if line.startswith(("BLENDER_OK", "WARN", "CLEARANCE_GUARD", "VITA_BODYSUIT", "REST_PEN", "HAIR_ROOTS", "HAIR_WIDTHS", "TOPHEM", "SLEEVE", "SKIRT_CHAINS", "SHINO_HAIR_")):
                 print(" ", line)
 
         # Optimize GLB textures for instant web/mobile loading (face/eye 1024px, body/cloth/hair 512px)

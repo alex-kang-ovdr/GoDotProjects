@@ -34,9 +34,11 @@
     };
   }
 
-  async function fetchBundle(role, reportProgress) {
+  async function fetchBundle(role, reportProgress, forceFresh = false) {
+    const glbUrl = forceFresh ? `../assets/${role}.glb?bust=${Date.now()}` : `../assets/${role}.glb`;
+    const glbOpts = forceFresh ? { cache: 'no-store' } : undefined;
     const [glbRes, settings] = await Promise.all([
-      fetch(`../assets/${role}.glb`),
+      fetch(glbUrl, glbOpts),
       fetchSettings(role),
     ]);
     if (!glbRes.ok) throw Error(`asset ${role}.glb (${glbRes.status})`);
@@ -194,6 +196,27 @@
         fail('캐릭터를 불러올 수 없습니다. 연결을 확인해 주세요.');
       }
     },
+    async requestFresh(role) {
+      if (busy || !VALID_ROLES.includes(role)) return;
+      busy = true;
+      specOnly = false;
+      specReady = false;
+      first = null;
+      queue.length = 0;
+      pointers.clear();
+      try {
+        send({ type: 'cut-loading', progress: 0.05 });
+        const bundle = await fetchBundle(role, p => send({ type: 'cut-loading', progress: p }), true);
+        profile = bundle.profile || {};
+        send({ type: 'cut-loading', progress: 1 });
+        buffer = bundle.bytes;
+        specStr = bundle.specJson;
+      } catch (e) {
+        console.error(e);
+        busy = false;
+        fail('캐릭터를 불러올 수 없습니다. 연결을 확인해 주세요.');
+      }
+    },
   };
 
   const actions = [...VALID_ROLES, 'suit', 'hair', 'cut', 'pull', 'water', 'press', 'camera', 'fringe', 'tie', 'home', 'full', 'motion', 'collider', 'view_mode', 'graph_open', 'graph_close', 'lod'];
@@ -206,6 +229,12 @@
       enqueue([cmd, value]);
     }
     if (actions.includes(cmd)) enqueue([cmd]);
+    if (cmd === 'reload_actor') {
+      const target = VALID_ROLES.includes(value) ? value : '';
+      first = null;
+      enqueue(['reload_actor', target]);
+      return;
+    }
     if (['gravity_dir', 'gravity_scale', 'speed', 'cloth_slomo', 'turn', 'spin', 'yaw', 'light', 'azimuth', 'strength', 'backlight'].includes(cmd) && Number.isFinite(value)) {
       enqueue([cmd, value]);
     }

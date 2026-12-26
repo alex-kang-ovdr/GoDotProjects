@@ -657,6 +657,19 @@ func _request_actor(id: String) -> void:
 		_bridge.request(id)
 
 
+func _reload_actor_fresh(id: String) -> void:
+	if not ACTORS.has(id) or not _pending_role.is_empty():
+		return
+	_evict_cached_actor(id)
+	_pending_role = id
+	_pending_cached = false
+	if is_instance_valid(_model_root):
+		_cancel_drag()
+		_publish(true)
+	if _bridge != null:
+		_bridge.requestFresh(id)
+
+
 func _clear_actor() -> void:
 	if _tools != null:
 		_tools.dispose()
@@ -1673,6 +1686,9 @@ func _process(dt: float) -> void:
 			"home", "full", "collider", "motion", "view_mode", "constraint_mode", "lod":
 				_gizmo(cmd)
 				_publish(false)
+			"reload_actor":
+				var reload_id := str(e[1]) if (e.size() >= 2 and ACTORS.has(str(e[1]))) else _role
+				_reload_actor_fresh(reload_id)
 			"turn", "light", "backlight", "yaw", "azimuth", "strength", "gravity_dir", "gravity_scale", "speed", "cloth_slomo", "spin":
 				_gizmo(cmd, float(e[1]))
 				_publish(false)

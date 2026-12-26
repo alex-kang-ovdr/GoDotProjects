@@ -59,7 +59,12 @@ const server = http.createServer((req, res) => {
     }
     const tag = `"${Math.trunc(mtime).toString(36)}-${payload.length}-${enc || 'raw'}"`;
     const noCache = ext === 'html' || ext === 'json' || key === 'sw.js' || key === 'engine/bridge.js';
-    res.setHeader('Cache-Control', noCache ? 'no-store' : 'public, max-age=604800');
+    const hasVersion = /[?&]v=[0-9a-f]{8,}\b/i.test(req.url || '');
+    const hasBust = /[?&]bust=/i.test(req.url || '');
+    const cacheControl = (noCache || hasBust)
+      ? 'no-store'
+      : (hasVersion ? 'public, max-age=31536000, immutable' : 'no-cache');
+    res.setHeader('Cache-Control', cacheControl);
     res.setHeader('ETag', tag);
     res.setHeader('Vary', 'Accept-Encoding');
     res.setHeader('X-Content-Type-Options', 'nosniff');
