@@ -121,6 +121,9 @@ const PART_LABELS := {
 	"armcloth_r_c": "팔장식C",
 	"armcloth_r_d": "팔장식D",
 	"armcloth_r_e": "팔장식E",
+	"tophem": "상의하단",
+	"sleeve_l": "왼소매",
+	"sleeve_r": "오른소매",
 }
 var _lod_level := DEFAULT_LOD
 var _ez_spec_orig: Dictionary = {}

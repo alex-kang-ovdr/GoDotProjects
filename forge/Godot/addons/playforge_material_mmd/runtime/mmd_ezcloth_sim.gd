@@ -6,12 +6,18 @@ extends Node3D
 
 const FIXED_DT := 1.0 / 60.0
 const PIN_EPSILON := 0.000001
-const PART_ANCHORS := {"hair": "Head", "skirt": "Hips", "wing": "Chest", "tail": "Hips"}
+const PART_ANCHORS := {
+	"hair": "Head", "skirt": "Hips", "wing": "Chest", "tail": "Hips",
+	"tophem": "Spine", "sleeve_l": "L_UpperArm", "sleeve_r": "R_UpperArm",
+}
 const PART_WIRE_COLORS := {
 	"hair": Color(0.28, 0.88, 1.0, 0.92),
 	"skirt": Color(1.0, 0.68, 0.24, 0.92),
 	"wing": Color(0.91, 0.48, 0.98, 0.92),
 	"tail": Color(0.48, 0.98, 0.65, 0.92),
+	"tophem": Color(0.98, 0.52, 0.72, 0.92),
+	"sleeve_l": Color(0.55, 0.92, 0.42, 0.92),
+	"sleeve_r": Color(0.55, 0.92, 0.42, 0.92),
 }
 const SPRING_PARAM_RANGES := {
 	"stiffness": Vector2(0.0, 1.0), "lateral_stiffness": Vector2(0.0, 1.0),
